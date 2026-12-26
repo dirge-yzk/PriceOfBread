@@ -1,0 +1,17 @@
+(2309) c360sm 事前登録（恒等・起票の小物の束）。枝 c360sm（origin/main 1852897b3 から）。key＝sm。
+[1] 恒等・予言 0。シミュ（SimCore の計算）は変えない。SimCore に触れるのは Coefficients.p09_kingship_tax.cs の中身の無い見出し 2 行（注だけ）。変わるのは画面の年代記の基準（App）・報せの筆（App）・試験の注・道具の自己試験・台帳の錨。
+[2] 消す物と残す物
+  項目 1 年代記の内戦の基準：置く＝GameViewModel.cs の InitAfterSimReady（BuildLaws の直後）に `_prevCivilWarKeys ??= CivilWarKeysOf(...)`。引き継ぎ（Carry.cs:45）が値を渡した時は null でないので触れない。消す＝News.cs の最初の回の `_prevCivilWarKeys ??=`（旧 140 行）と civilBaseline（旧 151・152・157 行）。残す＝_prevCivilWarKeys の欄・Carry.cs:45・News.cs の更新（curKeys）・CivilWarKeysOf。
+    読み手の grep（git grep _prevCivilWarKeys・civilBaseline）：App の 4 ファイルだけ（Carry・News・本体）。SimCore・Runner・Display・Tests・scripts・measurements・POB_COEF・SaveGame に無い（試験 ViewReattachSaveTests は欄の名を Reattach_CarriesEveryTurningPointBase が News.cs の正規表現で拾う＝名は変えない）。
+    注意：最初の DetectEvents の回は転機の基準だけ置いて戻る（内戦の節に届かない）＝構築の後・最初の回までに始まった内戦の行は 2 回目の回で出る（行は 1 本・増えない）。
+  項目 2 AlertRow の筆：Rows.cs の AlertRow（色の字から作る口）を ImmutableSolidColorBrush へ。読み手＝UiSave.cs の ColorCode（ISolidColorBrush で読む＝変わらない）。他の SolidColorBrush は SeverityBrushes（別の持ち主・触れない）。
+  項目 3 注：PrivateInvestmentScaleTests.cs の要約（κ の語を消し分子と分母の向きを書く・名 IndCapitalOutputYears は名簿 DeletedPu2305 が見張るので書かない）・PopPreferenceTests.cs の頭（poppref_s の書き手は (1540) で消えた）・Coefficients.p09_kingship_tax.cs の中身の無い見出し 2 行（〈スカフォールド〉〈政治資本〉）を消す。行番号を鍵にする物＝Coefficients の行は CallerLineNumber の鍵に使われない（git grep p09_kingship_tax.cs:数 は docs と measurements の古い記録だけ）。
+  項目 4 cearn_line0_selftest.py：REAL を今の基線 D:/PoB_work/keep_2306/base_ins に・--real <フォルダ> で替える・飛ばした確かめ（旧の道具・実物の表）を印字し緑でも終了 3。突然変異の走りは終了を変えない。読み手＝scripts と docs/202609 の記録だけ。
+  項目 5 機能の台帳：S10-H006 の錨を Simulation.cs:2055:foodRatioRaw だけに・世界の列を〈世界（先を追っていない）〉に（旧の 2072→2086→2089 は名で引けない）。S12-H005b（987 行）の消えた門の行番号 3 か所（Meritocracy.cs:122 が 2 回・Coefficients.cs:3365/:3361）を名で言い直す（行は消えた）。ledger_check の S10-H006 の指摘は 0 になる。Simulation.cs の行は mr でも動く＝合流が引き直す。
+  他の線との重なり：mr（EconomyStep.cs・Simulation.cs・BilateralMarket.cs）・sh・pu とファイルは重ならない（台帳の 1 行は mr が Simulation.cs の行を動かすと引き直し）。
+[3] 足す試験と突然変異
+  ViewReattachSaveTests：CivilWarStart_WarBeginningInTheFirstQuarter_GivesOneLine_AfterBuildAndAfterSwitch・CivilWarStart_SameNationReattach_KeepsTheCarriedBase（項目 1）／AlertRowBrush_IsImmutable_AndSavesTwiceFromAnotherThread（項目 2）＝足す 3 本。既存の CivilWarStart_FirstPassIsBaselineOnly_NewWarGivesOneLine・CivilWarStart_AfterLoad_NoStartLineForTheRunningWar は緑のまま。
+  突然変異：①項目 1 の置く行を消す→新しい試験が赤（続く内戦が 1 本ずつ出る）②null の判定を外して常に置く→SameNationReattach が赤（引き継いだ前回値を上書きし付け直しの四半期の内戦が出ない）③AlertRow を可変の筆へ戻す→AlertRowBrush が赤（型の Assert）④cearn_line0_selftest を終了 0 へ戻す→--real に無い場所を渡して終了 3 でない＝手で確かめる（自己試験の自己試験は足さない）。
+  件数の予言：Tests.Ui 498→501（+3）。Tests 4690 のまま。
+[4] 合流の腕 Z に渡す宣言：--tests-delta 3（旧の宣言 4 は済み・累積しない）。
+[5] 腕 Z が〈判定: 恒等〉なら採る。走らせる物：ビルド＋フルスイート（SKIPINS=1 split_suite.sh）1 回。画面は未確認（起動していない）。
