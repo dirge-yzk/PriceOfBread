@@ -4,9 +4,9 @@ R=sys.argv[1];S=R+'/PriceOfBread.SimCore/'
 M=[('対照（変異なし）',None,None,None),
 ('V0 損得の条件を外す','Diplomacy.cs','.Net > 0)) continue;','.Net > -1e300)) continue;'),
 ('V1 船を外す','Diplomacy.cs','internal double Net => Tax - Ship;','internal double Net => Tax;'),
-('V13 社会保障を頭数の満額で引く（反証を受けた形）','Diplomacy.cs','return new(tax, burden *','return new(tax - c.WelfareCostRatePerMonth * w.CostPriceLevel * w.SocialSecurity * target.ColonyList.Sum(x => x.PopSize), burden *'),
+('V13 社会保障を頭数の満額で引く（反証を受けた形）','Diplomacy.cs','return new(tax, burden *','return new(tax - 0.6 * w.CostPriceLevel * w.SocialSecurity * target.ColonyList.Sum(x => x.PopSize), burden *'),
 ('V14 徴税の歩から計器への配線を外す','Fiscal.cs','        Instruments.LandTax(w, taxPayers, taxClaim);',''),
-('V15 給付の請求の枠を外す','Fiscal.cs','=> Math.Min(perHead * w.CostPriceLevel * level * heads, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);','=> perHead * w.CostPriceLevel * level * heads;'),
+('V15 給付の請求の枠を外す（給付を足りない分から決める木では、届きから行政の足り具合を外す）','Fiscal.cs',('=> Math.Min(perHead * w.CostPriceLevel * level * heads, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);',' * PoliticalQuantities.Clamp01(r.AdminFill);'),('=> perHead * w.CostPriceLevel * level * heads;',';')),
 ('V16 計器の税の見込みを半分にする','Instruments/InstrumentsWar.cs','return "\\t" + F(taxM) + ','return "\\t" + F(taxM / 2) + '),
 ('V2 本国の専売の額を農民 1 人あたりに足す（c359el の式そのものではない：届きの割り戻しと行政の満額は入れない）','Diplomacy.cs','return new(farmers > 0 ? tax / farmers : 0,','return new(farmers > 0 ? (tax - w.Region.StateSpent[(int)TreasuryCat.StateMonopoly]) / farmers : 0,'),
 ('V3 充足 1 の届きで読む','Diplomacy.cs','[0.0, 1.0, 0.0, 0.0], AdminFill = 0 }','[0.0, 1.0, 0.0, 0.0], AdminFill = 1 }'),
@@ -27,7 +27,9 @@ M=[('対照（変異なし）',None,None,None),
 if len(sys.argv)>2: M=[M[0]]+[m for m in M if m[0].split()[0] in sys.argv[2:]]
 for n,f,o,w in M:
     if f:
-        b=open(S+f,'rb').read();assert b.count(o.encode())==1,(n,b.count(o.encode()));open(S+f,'wb').write(b.replace(o.encode(),w.encode()))
+        b=open(S+f,'rb').read()
+        if isinstance(o,tuple): o,w=max(zip(o,w),key=lambda x:b.count(x[0].encode()))   # 木によって在る方の字（どちらも無ければ下で止まる）
+        assert b.count(o.encode())==1,(n,b.count(o.encode()));open(S+f,'wb').write(b.replace(o.encode(),w.encode()))
     try:
         a=subprocess.run(['dotnet','test',R+'/PriceOfBread.Tests','-c','Release','--filter','FullyQualifiedName~EmptyLandGainTests'],capture_output=True,text=True,encoding='utf-8',errors='replace').stdout
         red=sorted(set(re.findall(r'^\s+失敗 PriceOfBread\.Tests\.EmptyLandGainTests\.(.+?) \[',a,re.M)));print('##',n,'｜','赤 %d'%len(red) if red else '緑' if '成功!' in a else 'ビルドか実行の失敗');[print('  ',x) for x in red];sys.stdout.flush()

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using PriceOfBread.SimCore;
+using PriceOfBread.SimCore.Display;
 using Xunit;
 
 namespace PriceOfBread.Tests;
@@ -132,15 +133,22 @@ public class EmptyLandGainTests
     }
 
     [Fact]
-    public void 給付の枠に当たる国は住民が増えても社会保障の請求が増えず得の土地を取る()
+    public void 取った月に社会保障の請求は増えず見込みも動かず得の土地を取る()
     {
-        var (sim, w, _) = Board("アクモラ"); w.ShipCapacity = 0; w.SocialSecurity = 1; w.FiscalCapacityPerMonth = new MoneyPerMonth(60);   // 枠＝裁量の余剰 60 の 8 割
+        // 請求は予算表の行で読む（給付の式の名に依らない）。本国の労働者は手持ち 0・裁量の余剰は 60＝1,000 千人の頭数だけで枠に届く
+        var (sim, w, _) = Board("アクモラ"); w.ShipCapacity = 0; w.FiscalCapacityPerMonth = new MoneyPerMonth(60);
+        w.Region.Pops.First(p => p.ClassId == PopClass.Worker).SetSavings(0);
         var t = Empty(sim.Diplomacy, "カザフ草原", 0.5, Land("アクモラ", 800));
-        double before = Fiscal.WelfareClaim(w, w.Coef, w.SocialSecurity); Near(48, before);
-        Assert.True(0.6 * w.CostPriceLevel * 800 > 10 * Gain(w, t).Tax, "前提が崩れた：頭数の満額が税を超えない盤");
+        var g = Gain(w, t);
+        w.SocialSecurityLaw = SocialSecurityLaw.Pension; w.SocialSecurity = 1; w.Policy.SocialSecurityTarget = 1;
+        Assert.Equal(g, Gain(w, t));
+        double Claim() => FiscalTables.Budget(w, FiscalFlows.Zero).Spend.Where(l => l.Key is "welfare" or "pension").Sum(l => l.Forecast);
+        double before = Claim(); Assert.True(before > 0, "前提が崩れた：請求が立たない");
         AiStep(w); Assert.True(Owns(w, "アクモラ"));
-        Assert.Equal(1800, w.Regions.Sum(r => r.Pops.Where(p => !p.Closed && !p.IsModernElite).Sum(p => p.Size)), 6);   // 受け手は 1,000→1,800
-        Assert.Equal(before, Fiscal.WelfareClaim(w, w.Coef, w.SocialSecurity));
+        var col = w.Regions.Single(r => r.Name == "アクモラ");
+        foreach (var f in Catalog.Goods) if (f.Nutrition > 0) { col.Markets[f.Id].Stock = 1e6; col.Markets[f.Id].Price = 1; }   // 食の在る州で手持ち 0 の 800 千人＝役人が居れば給付の受け手
+        Assert.Equal(1800, w.Regions.Sum(r => r.Pops.Where(p => !p.Closed && !p.IsModernElite).Sum(p => p.Size)), 6);   // 1,000→1,800
+        Assert.Equal(before, Claim(), 6);
     }
 
     [Fact]

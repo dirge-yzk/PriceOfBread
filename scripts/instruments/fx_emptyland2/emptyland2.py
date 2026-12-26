@@ -1,8 +1,9 @@
-# 国の無い土地の侵略の門（設計 D:/PoB_work/spare_1205/root1227_emptyland3.md 3 章・W1〜W4 の字は root1226_emptyland.md 版 4 の V5）：python -I -X utf8 emptyland2.py <生> <種の起点> [種の数] [v0]
+# 国の無い土地の侵略の門（設計 D:/PoB_work/spare_1205/root1227_emptyland3.md 3 章・W1〜W4 の字は root1226_emptyland.md 版 4 の V5）：python -I -X utf8 emptyland2.py <生> <種の起点> [種の数] [v0｜count]
+#   末尾の count ＝v0 の腕を回す前に、線なしの木の表で〈読める見込みが在るか〉を数えるだけ（門は読まない・land の列は要らない）。
 #   末尾の v0 ＝損得の条件だけを外した腕（枝 fx/emptyland3_v0・種 1〜10 と 11〜20・348 四半期＝1783〜1870 年）の生。止める門は、本物の腕が W1〜W4、v0 の腕が W5′ と W4′。ほかは記録だけ（W5 は本物の腕でも記録）。
 #   W5′＝見込みの正負が、5 年後の実の得の土地と損の土地を分けるか：J＝（実が得の行のうち見込みが正の割り）＋（実が損の行のうち見込みが正でない割り）−1 が 0.5 以上。いつも取る・いつも断る・でたらめは 0、完全なら 1。得と損の行の片方でも 20 に届かなければ〈読めない〉。
 #   W4′＝同じ行で、W4 と同じ線（見込み÷実の中央が 税 0.70〜1.30・船 0.60〜1.40）。
-#   読む物は invade_s と warentry_s だけ（S11 も書く）。門の字と幅は走りの前に事前登録で固定する。終わりの符号 1＝どれかの門が破れた（列の無い表も破れ）。
+#   読む物は invade_s と warentry_s だけ（S11 も書く）。門の字と幅は走りの前に事前登録で固定する（狭めた形は m2317_20261227_prereg_el.txt の [13]）。終わりの符号 0＝止める門が全部通った・1＝どれかの門が破れた（列の無い表も破れ）・2＝破れは無いが〈読めない〉門が在る（count では、読めない腕）。
 import csv,sys,collections as C,statistics as st
 F=lambda v:float(v) if v not in('','nan','-',None) else float('nan')
 NEED=[f'land{k}' for k in('TaxPerMonth','ShipPerMonth','ShipBurdenIndex','EngineNetPerMonth','ShipBurdenAddedIndex','Count','ShipBurdenAddedLandCount')]+[f'land{y}y{k}' for y in(5,20) for k in('HeldCount','TaxPerMonth','MonopolyPerMonth','AdminPerMonth','ShipPerMonth','PublicPerMonth','BuildPerMonth','StateFactoryPerMonth','ArmyPerMonth')]
@@ -14,7 +15,14 @@ def verdict(g,t,*x):
     if t=='破れた': BROKEN.append(g)
     if t.startswith('読めない'): UNREAD.append(g)
 EI=('Tax','Ship')   # 見込みの項
+def count(d,b,n):   # 5 年後の 1 年が 1870 年までに終わる取り（1864 年まで）の屈服の数＝W5′ の〈得 20・損 20〉の和 40 の上の端
+    t,p=C.Counter(),C.Counter()
+    for s in range(b,b+n):
+        for r in csv.DictReader(open(f'{d}/invade_s{s}.tsv',encoding='utf-8-sig'),delimiter='\t'):
+            if r['targetIsNation']=='0' and r['submitted']=='1' and int(r['year'])<=1864: t[r['invader']]+=1;p[s]+=1
+    k=sum(t.values());print(f'国の無い標的の屈服（1864 年まで）{k} 行',t.most_common(),'種ごと',[p[s] for s in range(b,b+n)],'・v0 の腕の W5′ は','読めない（40 行未満＝得 20 と損 20 に届きようが無い）' if k<40 else '読める見込みが在る（損が 20 行在るかは別）');return 2 if k<40 else 0
 def main():
+    if sys.argv[-1]=='count': return count(sys.argv[1],int(sys.argv[2]),int(sys.argv[3]) if len(sys.argv)>4 else 10)
     v0=sys.argv[-1]=='v0';arg=sys.argv[1:-1] if v0 else sys.argv[1:];STOP.update(("W5′","W4′") if v0 else ('W1','W2','W3','W4'))
     d,b=arg[0],int(arg[1]);n=int(arg[2]) if len(arg)>2 else 10;rows=[];state=C.Counter();cap={};opened=[];tried=set()
     for s in range(b,b+n):
@@ -80,5 +88,5 @@ def main():
     for c in('清','マラータ同盟','フランス'): print(c,'種ごと（1850 年まで・仕掛け）',[sum(q==s and r['invader']==c and int(r['year'])<=1850 for q,r in rows) for s in range(b,b+n)])
     stop=[x for x in opened if x not in tried]   # 記録だけ（W6）：門が開いた標的が在るのに仕掛けが無い国四半期＝全ての候補を損得が断った（損得の条件の無い木では 0）
     print('式が断った国四半期（門が開いた標的が在り、仕掛けが無い）',len(stop),'/',len(opened),[(c,v,[sum(q==s and k==c for q,k,_ in stop) for s in range(b,b+n)]) for c,v in C.Counter(k for _,k,_ in stop).most_common()])
-    print('読めない門',UNREAD or '無し');print('破れた門',BROKEN or '無し');return 1 if BROKEN else 0
+    print('読めない門',UNREAD or '無し');print('破れた門',BROKEN or '無し');return 1 if BROKEN else 2 if UNREAD else 0
 if __name__=='__main__': sys.exit(main())
