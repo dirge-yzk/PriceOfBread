@@ -1,0 +1,25 @@
+(2328) c364sm 事前登録（恒等・本体は注だけ・画面と試験と読み手）。枝 c364sm（feef3f14c から）。key＝sm（SimCore は InstrumentsEquipDen.cs の注 2 行だけ＝コードの行は動かさない）。
+
+[1] 恒等・予言 0。SimCore は注だけ（InstrumentsEquipDen.cs）・Runner・Display は 0 行。App は GameViewModel.Production.cs の理由の欄の字だけ（画面の字。世界の走りは読まない）。
+    試験の数の増減の予言：Tests.Ui +2（BuildGateFromEngineTests に 2 本）・Tests ±0（項 1 は既存の試験の中の断定の直し）。合計 +2。
+    画面は未確認（起動も撮影もしない）。州の行の字は盤面から直に読む試験で確かめる。
+
+[2] 消す物と残す物
+  項 1 TransportInstrumentTests.cs 経路の行の国名：説明文 ①の古い 1 文を (2325) の断定に合わせる。before・after・beforeMoveYear を州ごとの辞書へ（州ごとに 0 より大きい）。
+    突然変異＝片方の州の行を読み飛ばす→赤。ある州で本当に 0 なら、閾値を替えず止めて報告する。
+  項 2 InstrumentsEquipDen.cs の注（consumedGotQty・equipFillOldShare・readinessOldShare は〈寄与（必要の量まで）〉・(2323) から後は m2321 までと直に比べない）。EquipFillPeaceNeedTests.cs T4 の注も同じ字。見出しの字・計算は触らない。
+  項 3 paper_vc.py・sc_first.py の頭に〈m2326 から後の生では使えない〉の印と訳・標準エラーへ 1 行。
+  項 4 measurements/m2322_20261227_paper_nb.txt の表の下に〈2 段の上げは 1 段〉の注 1 行。根拠＝m2322_20261227_prereg_nb.txt の追記 1 ①（段の法の前段階が必要＝Government.LawPrereq）。表の数は変えない。
+  項 5 scripts/instruments/m2326 の gdp20.py・post.py・ext.py・low10.py：基線を keep_2326/base_ins・keep_2326/a11 へ。腕の 2 つの引数を必須にし、無いか基線と同じ道なら終了 2。low10 の出力先は引数 3（既定 D:/PoB_work/m2326_work）・ext の読み先も引数 3。
+  項 6 GameViewModel.Production.cs：州の行の理由の欄 counterNote の 3 分岐を CounterNoteOf（州・財・目標・棟数）の 1 つの関数へ。目標＞棟数で着工でき工事が無い月は〈着工待ち〉。BuildBlockNote（旧・空を返す）は消す。
+    読み手の grep：BuildBlockNote は App の Production.cs と Tests.Ui/BuildGateFromEngineTests.cs だけ（SimCore・Runner・Display・scripts・measurements・POB_COEF・SaveGame に 0 行）。
+  他の線との重なり：持ち主のファイルだけ。bs の持ち主（RevoltIgnitionTests.cs・GovernanceSnapshot・EconomyStep.cs・Simulation.cs・f2_s）には触れない。
+
+[3] 足す試験（BuildGateFromEngineTests.cs）：①旧の〈着工できて工事が無い月は空〉の断定を〈着工待ち〉へ書き換え（〈建設中〉と出さない主張は残す）。
+    ②理由の欄の字は目標と棟数と着工の可否から 1 つの関数で決まる＝着工待ち・建設中・国庫不足・技術不足・産地なし・目標＝今（空）・目標＜今（払い下げの字）。
+    ③画面の州の行 ProdRegionRow.CounterNote を盤面から直に読む（GameViewModel を作り、BuildProdDetail を本体の集計 ProductionStats の入力で呼ぶ＝Avalonia の描画の基盤は要らない。画面は起動しない）。
+    突然変異：CounterNoteOf の 1 つ目の分岐（目標＞棟数）を空へ戻す→赤／着工待ちを目標＝今の月にも出す→赤。
+
+[4] 合流の腕 Z に渡す宣言：--tests-delta 2。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
