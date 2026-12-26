@@ -73,6 +73,26 @@ public class EmptyPopReceiptsTests
         Check(r, [Profit(farm) + Wages(farm), Wages(mill), Profit(mill), 0], lost, "空の商人");
     }
 
+    /// <summary>着いた荷（商人の物）が売れた代金：商人が空なら、作った量と混ざって売れた分も、作り手が消えて在庫だけが売れた分も、傷んだ後の分も、人の居る層へ人数の比で届く。流通の取り分は 0 に置く＝残りは荷の代金だけ。</summary>
+    [Theory]
+    [InlineData(0.0, false)]
+    [InlineData(1e-13, false)]
+    [InlineData(0.0, true)]
+    [InlineData(1e-13, true)]
+    public void 商人が空なら荷の代金は人の居る層へ人数の比で届く(double size, bool noMaker)
+    {
+        var (w, r, farm, mill) = Toy(MerchantClass);
+        r.MerchantPopIndex = 3; w.Coef.MerchantMargin = 0;
+        Kill(r.Pops[3], size);
+        var m = r.Markets[mill.GoodId]; double old = m.Stock, cargo = 50 + old;
+        m.ReceiveCargo(cargo); if (noMaker) r.Producers.Remove(mill);
+        Month(w, r);
+        double sold = m.LastSold * m.Price, made = m.LastProduced, lost = noMaker ? sold : sold * (cargo / (cargo + old) * m.PrevStock / (m.PrevStock + made));   // 商人の物÷(傷んだ後の在庫＋作った量)。作り手が居なければ全額
+        Assert.True(lost > 1, $"前提：荷が売れていない {lost}");
+        if (!noMaker) Near(sold - lost, mill.LastRevenue, "作り手の売上");
+        Check(r, [Profit(farm) + Wages(farm), noMaker ? 0 : Wages(mill), noMaker ? 0 : Profit(mill), 0], lost, "空の商人の荷");
+    }
+
     [Theory]
     [InlineData(0.0)]
     [InlineData(1e-13)]

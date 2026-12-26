@@ -587,7 +587,7 @@ public sealed class Market
     public double LastImport;
     public double LastExport;
     public double PrevImport;
-    /// <summary>在庫 <see cref="Stock"/> のうち商人の物（着いた荷）の割合。残りは作り手の物。今の量からは導けない（同じ在庫でも来歴で違う）ので持つ。
+    /// <summary>〔例外 新しい状態変数を作らない A158・名簿 E007〕在庫 <see cref="Stock"/> のうち商人の物（着いた荷）の割合。残りは作り手の物。今の量からは導けない（同じ在庫でも来歴で違う）ので持つ。
     /// 在庫はよく混ざっていると見る＝減る時（傷み・売れ・州の外・国と船の買い・造幣）は割合が変わらないので書かない。書くのは増える 2 か所だけ：荷が着く <see cref="ReceiveCargo"/> と、月の作った量が混ざる <see cref="MixOutput"/>。
     /// どちらも 0〜1 の数の重みつきの平均＝在庫を超えない。開幕は 0（全て作り手の物）で、助走の荷が混ざって決まる。</summary>
     public Share MerchantShare;
