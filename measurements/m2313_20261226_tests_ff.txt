@@ -12,3 +12,38 @@
 政治の刻みの写し（PoliticsStepFusionTests）は動かない＝予言どおり。
 この線は計算の処理を足していない（SimCore の差は番号の字のほか枝 fx/foodfirst と同じ）。
 読み手 read_ff.py の試し（基線の頭 1,499 行に作った列を付けた 9 通り）：何も無い・丸めだけ（9e-10）は通る／2e-9・取られた量 1e-9・数でない値・代金 0・代金 0 で不足 1・頼んだ額 0・行なしは全て破れ。
+
+# 後半：フルスイート（木 f592c52f2・SKIPINS=1・split_suite.sh・1 回）
+合計 5,229（Tests 4,725＋Tests.Ui 504）＝--list-tests 5,229・予言どおり。合格 5,224・失敗 0・スキップ 5（基線と同じ数）。FullLength 6/6 合格。savetest OK・leakhunt 完走。
+回した木の後の SimCore と試験の差：0 行。
+読み手の試し（11 通り）：何も無い・丸めだけは通る／足りない額 2e-9・取られた量・数でない値・代金 0・代金 0 で不足・頼んだ額 0・取った額 0・払った額 0・行なしの 9 通りは破れ。
+# (1426) split suite 木=/d/PoB_work/wt_c361ff HEAD=f592c52f2 2026-12-26 20:50:06
+list-tests Tests(Category!=FullLength)=4725 分け: H1=36 H2=97 I1=324 I2=429 T1=363 T2=373 R=3103 分けの和=4725 自動の拾い=104 Tests.Ui=504 和=5229 FullLength=6
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 24 m 49 s - PriceOfBread.Tests.dll (net10.0) 壁 1507 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    96、スキップ:     1、合計:    97、期間: 22 m 4 s - PriceOfBread.Tests.dll (net10.0) 壁 1342 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   324、スキップ:     0、合計:   324、期間: 24 m 29 s - PriceOfBread.Tests.dll (net10.0) 壁 1486 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   429、スキップ:     0、合計:   429、期間: 25 m 11 s - PriceOfBread.Tests.dll (net10.0) 壁 1529 秒
+Tests T1 rc=0 成功!   -失敗:     0、合格:   363、スキップ:     0、合計:   363、期間: 26 m 23 s - PriceOfBread.Tests.dll (net10.0) 壁 1603 秒
+Tests T2 rc=0 成功!   -失敗:     0、合格:   373、スキップ:     0、合計:   373、期間: 26 m 12 s - PriceOfBread.Tests.dll (net10.0) 壁 1589 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  3099、スキップ:     4、合計:  3103、期間: 22 m 23 s - PriceOfBread.Tests.dll (net10.0) 壁 1365 秒
+Tests(分けた H1 H2 I1 I2 T1 T2 R・同時 7) 壁 1610 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 2089 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   504、スキップ:     0、合計:   504、期間: 6 m 16 s - PriceOfBread.Tests.Ui.dll (net10.0) 壁 390 秒
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 9 m 39 s - PriceOfBread.Tests.dll (net10.0) 壁 587 秒
+savetest・leakhunt 壁 737 秒
+savetest: savetest OK：12四半期後も全56カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 97・合格 96・失敗 0・スキップ 1
+trx tests_I1.trx：合計 324・合格 324・失敗 0・スキップ 0
+trx tests_I2.trx：合計 429・合格 429・失敗 0・スキップ 0
+trx tests_T1.trx：合計 363・合格 363・失敗 0・スキップ 0
+trx tests_T2.trx：合計 373・合格 373・失敗 0・スキップ 0
+trx tests_R.trx：合計 3103・合格 3099・失敗 0・スキップ 4
+trx ui.trx：合計 504・合格 504・失敗 0・スキップ 0
+和：合計 5229・合格 5224・失敗 0・スキップ 5
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い;PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない
+--list-tests の数 5229・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+SUITEDONE 2026-12-26 21:29:49
