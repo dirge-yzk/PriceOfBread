@@ -5,11 +5,11 @@ namespace PriceOfBread.SimCore;
 // 線 fx/investsignal で列を作り替えた（旧の列＝工業化度の目標との差と、工業化度の飽和とハードルの式の写し）。
 // 列：gains・losses・est・value＝民間の取り分の儲けの和・損の和・まだ無い工場の見込み（自国の通貨の月の額）・スロットの値打ち（自国の通貨）／holdMonth・wearMonth＝国債の利回りと傷みの月の率／
 //   credit＝儲けのうち受け取れると見る割合・facRate＝工場の手取りの率（1 年）・policyTerm＝政策金利の分・ret＝外国の資本が比べる率（facRate＋policyTerm）／
-//   allGains・allLosses・allNet・allEst・allValue＝国の分も合わせた工場の全部・pull＝AI の信号（0〜1）・inviteFrac＝今の技師の招聘の率・stance と uMod〜uMil＝同じ盤面で AI の方針の選び（UtilityAgent.ChooseStance・読むだけ）が返す方針と 5 つの点。
+//   allGains・allLosses・allNet・allEst・allValue＝国の分も合わせた工場の全部・pull＝AI の信号（0〜1）・inviteFrac＝今の技師の招聘の率・stance と uMod〜uMil＝同じ盤面で AI の方針の選び（UtilityAgent.ChooseStance・読むだけ）が返す方針と 5 つの点・doctrine＝その点に掛かる倍を決める教義（点のうち信号の分を割り出すのに要る）。
 public static partial class Instruments
 {
     internal const string HdroomHeaderText = "quarter\tyear\tnation\tgains\tlosses\test\tvalue\tholdMonth\twearMonth\tcredit\tfacRate\tpolicyTerm\tret"
-        + "\tallGains\tallLosses\tallNet\tallEst\tallValue\tpull\tinviteFrac\tstance\tuMod\tuInd\tuWel\tuFis\tuMil";
+        + "\tallGains\tallLosses\tallNet\tallEst\tallValue\tpull\tinviteFrac\tstance\tdoctrine\tuMod\tuInd\tuWel\tuFis\tuMil";
 
     [System.ThreadStatic] static System.Text.StringBuilder? _hdroomBuf;
     [System.ThreadStatic] static object? _hdroomKey;
@@ -32,7 +32,7 @@ public static partial class Instruments
         foreach (double v in (System.ReadOnlySpan<double>)[fac.Gains, fac.Losses, fac.Est, fac.Worth, fac.Hold, fac.Wear, credit, facRate, draw, ret, all.Gains, all.Losses, all.NetGain, all.Est, all.Worth, all.Pull, w.EngineerInviteFrac])
             _hdroomBuf.Append('\t').Append(HdroomR(v));
         var stance = UtilityAgent.ChooseStance(w, out var u);
-        _hdroomBuf.Append('\t').Append(stance.ToString());
+        _hdroomBuf.Append('\t').Append(stance.ToString()).Append('\t').Append(UtilityAgent.DoctrineFrom(w).ToString());
         foreach (double v in (System.ReadOnlySpan<double>)[u.UMod, u.UInd, u.UWel, u.UFis, u.UMil]) _hdroomBuf.Append('\t').Append(HdroomR(v));
         _hdroomBuf.Append('\n');
     }

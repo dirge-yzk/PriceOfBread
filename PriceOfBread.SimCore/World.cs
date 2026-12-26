@@ -1568,9 +1568,9 @@ public sealed class World
     internal readonly record struct FactoryReturn(double Gains, double Losses, double NetGain, double Est, double Worth, double Hold, double Wear)
     {
         /// <summary>AI が読む信号＝工場の稼ぎ÷(工場の稼ぎ＋工場を持つ費用)。稼ぎ＝儲けの項＋見込み・持つ費用＝値打ち×(国債の利回り＋傷み)。
-        /// 稼ぎが持つ費用と同じなら 1/2＝工場は傷みを埋めるだけで、増えも減りもしない（民間の建設の望み D＝δ÷(h＋δ)×稼ぎ を使うと D÷(D＋δ×値打ち) と同じ値）。割合なので 0 と 1 の間に収まる（切らない）。工場も見込みも無い国は 0。</summary>
+        /// 稼ぎが持つ費用と同じなら 1/2＝工場が全部民間でお金が足りている時、建設の望みがちょうど傷みを埋める額になる境（民間の建設の望み D＝δ÷(h＋δ)×稼ぎ を使うと D÷(D＋δ×値打ち) と同じ値）。国の工場が在る国と、投資家のお金が望みに足りない州では、1/2 でも工場は減る。割合なので 0 と 1 の間に収まる（切らない）。工場も見込みも無い国は 0。</summary>
         internal double Pull { get { double e = NetGain + Est, p = e / (e + Worth * (Hold + Wear)); return p > 0 ? p : 0.0; } }   // 否定形の番＝0÷0 と NaN は 0
-        /// <summary>稼ぎが持つ費用を超える＝工場が増える側（Pull ＞ 1/2 と同じ）。</summary>
+        /// <summary>稼ぎが持つ費用を超える＝儲けの側から見て工場を増やす値打ちが在る（Pull ＞ 1/2 と同じ。実際に増えるかは投資家のお金と国の工場の割合にもよる）。</summary>
         internal bool Grows => NetGain + Est > Worth * (Hold + Wear);
         /// <summary>外国の資本が比べる率＝工場に置いたお金の 1 年の手取りの率＝12×[(<paramref name="credit"/>×(儲け＋見込み)−損)÷値打ち−傷み]。credit＝儲けのうち実際に受け取れると見る割合（信用）。損と傷みは信用に依らず全部かぶる。負にもなる。工場も見込みも無い国は 0（置く所が無い）。</summary>
         internal double RatePerYear(double credit) => Worth > 0 ? Calendar.PerMonthToPerYear((credit * (Gains + Est) - Losses) / Worth - Wear) : 0.0;

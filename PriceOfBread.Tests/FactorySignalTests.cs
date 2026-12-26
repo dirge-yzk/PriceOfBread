@@ -50,7 +50,7 @@ public class FactorySignalTests
         Is(0.129, pri.RatePerYear(1.0), "信用が満額", 1e-9);
     }
 
-    /// <summary>1/2 が境：稼ぎが持つ費用（値打ち×0.005）とちょうど同じなら 1/2＝工場は増えも減りもしない。民間の建設の望み D÷(D＋δ×値打ち) と同じ値。</summary>
+    /// <summary>1/2 が境：稼ぎが持つ費用（値打ち×0.005）とちょうど同じなら 1/2＝望みがちょうど傷みを埋める（工場が全部民間でお金が足りる時は、増えも減りもしない）。民間の建設の望み D÷(D＋δ×値打ち) と同じ値。</summary>
     [Theory]
     [InlineData(0.05, 0.5, false)]
     [InlineData(0.06, 0.06 / 0.11, true)]
@@ -99,22 +99,45 @@ public class FactorySignalTests
         Assert.Equal(0.0, new World.FactoryReturn(1, 0, 1, 0, double.NaN, 0.002, 0.003).RatePerYear(1));
     }
 
-    /// <summary>工場の無い国でも 0 に固まらない：儲かる見込みの 1 工場（スロット 0）が在れば、その見込みと 1 スロットの値打ちで信号が立つ。投入が届かなければ 0。</summary>
+    /// <summary>建ちかけ（スロット 0.4）なら、見込みも、その値打ちも、足りない 0.6 の分だけ（在る 0.4 と合わせて 1 スロットの値打ち）。
+    /// 工場の無い国でも 0 に固まらない：儲かる見込みの 1 工場（スロット 0）が在れば、その見込みと 1 スロットの値打ちで信号が立つ。投入が届かなければ 0。</summary>
     [Theory]
-    [InlineData(1.0)]
-    [InlineData(0.5)]
-    [InlineData(0.0)]
-    public void 工場の無い国は最良の見込み1つで信号が立つ(double fill)
+    [InlineData(1.0, 0.0)]
+    [InlineData(0.5, 0.0)]
+    [InlineData(0.0, 0.0)]
+    [InlineData(1.0, 0.4)]
+    public void 工場の無い国は最良の見込み1つで信号が立つ(double fill, double slots)
     {
-        var (w, r, p) = Board(new F(0, 0, 0)); w.Coef.LaborFatiguePenalty = 0; w.Coef.LaborFatigueExp = 1; w.WorkHoursValue = 14; r.ProductivityBonus = 1;
+        var (w, r, p) = Board(new F(slots, 0, 0)); w.Coef.LaborFatiguePenalty = 0; w.Coef.LaborFatigueExp = 1; w.WorkHoursValue = 14; r.ProductivityBonus = 1;
         var f = r.Producers.Single(x => FactoryEquipment.Eligible(x) && !x.Bankrupt); f.LastRevenue = f.LastCost = 0; f.EffFill = 0; f.LastInputFill = fill;
         foreach (var i in f.Inputs) if (i.GoodId != Catalog.BuildingId && i.GoodId != Catalog.MachineryId) r.Markets[i.GoodId].Price = 1;
         double mc = f.MarginalCost * w.CostPriceLevel + f.Inputs.Sum(i => r.Markets[i.GoodId].Price * i.QtyPerOutput), labor = f.Inputs.Single(i => i.GoodId == Catalog.LaborId).QtyPerOutput;
         if (f.GoodId != Catalog.BuildingId && f.GoodId != Catalog.MachineryId) r.Markets[f.GoodId].Price = mc * 1.2;   // 採算 0.4（原価×(1＋0.5) で満額）
-        double e = (r.Markets[f.GoodId].Price - mc) * (7.0 / labor) * 0.4 * fill; Assert.True(mc > 0);
+        double e = (r.Markets[f.GoodId].Price - mc) * (7.0 / labor) * 0.4 * fill * (1 - slots); Assert.True(mc > 0);
         var g = w.FactoryReturns(true);
         Is(1, fill > 0 ? g.Est / e : 1 + g.Est, "見込み÷手の数", 1e-9); Is(fill > 0 ? 1 : 0, g.Worth / p, "値打ち＝見込みの 1 スロット", 1e-9);
         Is(fill > 0 ? e / (e + p * 0.005) : 0, g.Pull, "信号", 1e-9); Is(fill > 0 ? 12 * (0.7 * e / p - 0.003) : 0, g.RatePerYear(0.7), "外国の率（見込みも信用で割り引く）", 1e-9);
+    }
+
+    /// <summary>スロットを置く前の州は、頭数から数えたスロットで値打ちを数える（この州の Scale は取り分で、スロットの数ではない）。</summary>
+    [Fact]
+    public void スロットを置く前の州は頭数から数えたスロットの値打ちで信号を出す()
+    {
+        var (w, r, p) = Board(new F(0.3, 0, 0.05)); r.SlotsPlaced = false;
+        var f = r.Producers.Single(x => FactoryEquipment.Eligible(x) && !x.Bankrupt); f.HeadsLastMonth = 2; f.Productivity = 7.0 / f.Inputs.Single(i => i.GoodId == Catalog.LaborId).QtyPerOutput;
+        var g = w.FactoryReturns(true); Is(2, g.Worth / p, "値打ち＝2 スロット", 1e-9); Is(0.05 / 0.06, g.Pull, "0.05÷(0.05＋2×0.005)", 1e-9); Is(12 * (0.05 / 2 - 0.003), g.RatePerYear(1), "外国の率", 1e-9);
+    }
+
+    /// <summary>民間が建てられない州（投資家が居ない・資本の門が閉じている）の工場は、どれだけ儲かっても信号に入らない。</summary>
+    [Fact]
+    public void 投資家の居ない州の工場は信号に入らない()
+    {
+        var (w, r, p) = Board(A, B); double pull = w.FactoryPull(), rate = w.FactoryReturns(true).RatePerYear(0.8); int keep = r.InvestorPopIndex;
+        var o = w.Regions.First(x => x != r && x.CapitalEnabled && x.InvestorPopIndex >= 0); var rich = o.Producers.First(x => FactoryEquipment.Eligible(x) && Discovery.Gate(o, x) > 0);
+        rich.Bankrupt = false; rich.Scale = 2; rich.BuiltScale = 0; rich.LastRevenue = 9 * p; rich.LastCost = 0; o.SlotsPlaced = true;
+        Assert.True(w.FactoryReturns(true).RatePerYear(0.8) > rate + 0.1, "前提：投資家の居る州なら効く"); int inv = o.InvestorPopIndex;
+        o.InvestorPopIndex = -1; Is(pull, w.FactoryPull(), "投資家が居ない：AI の信号"); Is(rate, w.FactoryReturns(true).RatePerYear(0.8), "投資家が居ない：外国の率");
+        o.InvestorPopIndex = inv; o.CapitalEnabled = false; Is(pull, w.FactoryPull(), "資本の門が閉じている：AI の信号"); Is(rate, w.FactoryReturns(true).RatePerYear(0.8), "資本の門が閉じている：外国の率"); Assert.Equal(keep, r.InvestorPopIndex);
     }
 
     /// <summary>信号は工業化度・識字・国の銀行の熱・建設材の在庫を直には読まない（工業化度は廃止した値、識字は作った量を通って儲けに出る＝直に読むと二重）。国債の利回りは AI の信号だけを下げる。</summary>
@@ -190,9 +213,10 @@ public class FactorySignalTests
     [Fact]
     public void 国際金融の段は民間の工場の手取りの率を使う()
     {
-        var (sim, a, _) = Twins(); double p = a.FactoryReturns(true).Worth / 20;
+        var (sim, a, _) = Twins(); double p = a.FactoryReturns(true).Worth / 20; a.InterestRate = 0.4;
         CapitalMarket.Step(sim.Nations, a.Coef); double credit = 0.5 + 0.5 * a.CreditRating; Assert.True(a.CreditRating > 0 && a.CreditRating < 1, $"前提：信用 {a.CreditRating}");
         Assert.True(p > 0); Is(12 * ((credit * 0.375 - 0.1) / 20 - 0.003), a.Explain!.Get("CapitalReturn")[0].Delta, "工場の手取りの率", 1e-9);
+        Is(0.4 * a.CreditRating, a.Explain!.Get("CapitalReturn")[1].Delta, "政策金利の分＝政策金利×信用（信用の低い国の高い金利は、その分だけ割り引く）", 1e-12);
     }
 
     /// <summary>信号を何度読んでも世界は 1 バイトも動かない（読むだけ・新しい状態が無い）。数えた回数は計算量の台帳へ載る。</summary>
@@ -223,6 +247,7 @@ public class FactorySignalTests
                 var c = l.Split('\t'); Assert.Equal(h.Length, c.Length); double D(string k) => double.Parse(c[Array.IndexOf(h, k)], CultureInfo.InvariantCulture); static double Tol(double x) => 1e-9 * Math.Max(1, Math.Abs(x));
                 double rate = D("value") > 0 ? 12 * ((D("credit") * (D("gains") + D("est")) - D("losses")) / D("value") - D("wearMonth")) : 0, e = D("allNet") + D("allEst"), pull = e > 0 ? e / (e + D("allValue") * (D("holdMonth") + D("wearMonth"))) : 0;
                 Is(rate, D("facRate"), "外国の率 " + l, Tol(rate)); Is(D("facRate") + D("policyTerm"), D("ret"), "合計 " + l, Tol(rate)); Is(pull, D("pull"), "AI の信号 " + l, 1e-9);
+                Is(1.2 * D("pull") * (c[Array.IndexOf(h, "doctrine")] == nameof(Doctrine.Industrialist) ? 1.6 : 1.0), D("uInd"), "工業の点＝1.2×信号×教義の倍 " + l, 1e-9);
                 Assert.True(D("allValue") >= D("value") - Tol(D("value")) && D("pull") >= 0 && D("pull") < 1, l); rows++; pulls.Add(c[Array.IndexOf(h, "pull")]);
             }
             Assert.True(rows >= 3 * Quarters, $"行が {rows}"); Assert.True(pulls.Count > 3, "信号がどの国も同じ＝空振り");

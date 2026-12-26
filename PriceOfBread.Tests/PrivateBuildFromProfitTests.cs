@@ -189,8 +189,9 @@ public class PrivateBuildFromProfitTests
     /// <summary>見込みの 1 工場だけが残る州の 1 か月：全ての工場をスロット 0・投入の届き 0 にし、工場 1 つだけに届き <paramref name="fill"/> と、採算がちょうど <paramref name="pf"/> になる値段（原価×(1＋0.5×採算)）を置く。
     /// 返り＝計器の望みと見込み・手の数〈0.003÷(0.007＋0.003)×(値段−原価)×7÷1 個の労働×採算×届き×水の効き〉。
     /// <paramref name="hydro"/>＝水力発電の工場で見る：州の水はスロット 2 つ分・水車がもう 2 つ分を引く＝水の効き 1/2。
+    /// <paramref name="hours"/>＝1 日の労働時間（生産性の倍＝hours÷14）・<paramref name="civilWar"/>＝内戦中（能力 0.8 倍）。
     /// <paramref name="unplacedSlots"/>≧0＝スロットを置く前の州：頭数の立った工場が 1 つも無いので月の頭では置かれず、その工場の頭数（この月の能力の段が書く）が unplacedSlots 個分になる生産性を置く。取り分（Scale）は 0.3＝スロットの数ではない。</summary>
-    private static (double[] V, double Hand) EstMonth(double pf, double fill, bool hydro = false, double unplacedSlots = -1)
+    private static (double[] V, double Hand) EstMonth(double pf, double fill, bool hydro = false, double unplacedSlots = -1, double hours = 14, bool civilWar = false)
     {
         static bool Hy(Producer p) => p.GoodId == Catalog.ElectricityId && p.RecipeName == "水力発電";
         static bool Mill(Producer p) => p.GoodId == Catalog.LaborId && p.RecipeName == "水車";
@@ -210,11 +211,11 @@ public class PrivateBuildFromProfitTests
         if (before) { f.Scale = 0.3; f.Productivity = unplacedSlots * 7.0 / (labor * r.Pops[f.LaborPopIndex].Size); }
         double mc = f.MarginalCost * w.CostPriceLevel + f.Inputs.Sum(i => r.Markets[i.GoodId].Price * i.QtyPerOutput), price = mc * (1 + 0.5 * pf); Assert.True(mc > 0); r.Markets[f.GoodId].Price = price;
         r.Pops[r.InvestorPopIndex].SetSavings(1e9);
-        w.Coef.LaborFatiguePenalty = 0; w.Coef.LaborFatigueExp = 1; w.WorkHoursValue = 14; Assert.Equal(1.0, w.TechProductivity(r), 12);   // Run へ渡す生産性 1 と、Run の外の口が読む生産性をそろえる
+        w.Coef.LaborFatiguePenalty = 0; w.Coef.LaborFatigueExp = 1; w.WorkHoursValue = hours; r.CivilWarActive = civilWar; double tech = w.TechProductivity(r); Assert.Equal(hours / 14, tech, 12); Assert.Equal(0.2, w.Coef.CivilWarEconomyDisruption);
         double outside = before ? double.NaN : FactoryEquipment.Earnings(r, w, true, null, null, null, null).Est;
-        EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w); Assert.Equal(!before, r.SlotsPlaced);
+        EconomyStep.Run(r, w.Coef, tech, w.Bank, w); Assert.Equal(!before, r.SlotsPlaced);   // 本体（Simulation）と同じく、国の生産性の倍を渡す
         if (!before) Is(1, 0.3 * outside / Col(w, "estWant")[0], "AI と外国の資本が Run の外で立てる見込み÷建てる側の見込み");   // 置く前の州の頭数は Run の中で書く＝比べない
-        return (Col(w, "want", "estWant"), 0.3 * (price - mc) * (7.0 / labor) * pf * fill * (hydro ? 0.5 : 1.0));
+        return (Col(w, "want", "estWant"), 0.3 * (price - mc) * (7.0 / labor) * pf * fill * (hydro ? 0.5 : 1.0) * (hours / 14) * (civilWar ? 0.8 : 1.0));
     }
 
     /// <summary>本体の見込みは〈値段−原価〉×1 スロットの能力×採算×前の月の投入の届き。採算が 1 に届かない値段（0.4・0.7）で、採算を落とした配線を見分ける。</summary>
@@ -224,6 +225,16 @@ public class PrivateBuildFromProfitTests
     public void 本体の見込みは採算と投入の届きを掛けた手の数(double pf, double fill) => Gauged(() =>
     {
         var (v, hand) = EstMonth(pf, fill); Assert.True(hand > 0); Is(1, v[1] / hand, "見込み÷手の数"); Is(v[0], v[1], "儲けが無いので望み＝見込み"); return 0;
+    });
+
+    /// <summary>労働時間と内戦の混乱は、建てる側の見込みと、AI と外国の資本が Run の外で立てる見込みの両方に同じだけ掛かる（2 つの一致は EstMonth の中で見る）。</summary>
+    [Theory]
+    [InlineData(7.0, false)]
+    [InlineData(14.0, true)]
+    [InlineData(7.0, true)]
+    public void 本体の見込みと外の口の見込みは労働時間と内戦の混乱を同じだけ掛ける(double hours, bool civilWar) => Gauged(() =>
+    {
+        var (v, hand) = EstMonth(0.7, 0.5, hours: hours, civilWar: civilWar); Assert.True(hand > 0); Is(1, v[1] / hand, "見込み÷手の数"); return 0;
     });
 
     /// <summary>水力発電の見込みは、州の水を水車と分け合った後の効きで立つ（水の無い分のスロットを建てない）。</summary>
