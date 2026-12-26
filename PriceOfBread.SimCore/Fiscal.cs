@@ -435,8 +435,10 @@ public static class Fiscal
     {
         double heads = 0;
         foreach (var r in w.Regions) foreach (var p in r.Pops) if (OnWelfare(p)) heads += p.Size;
-        return BenefitClaim(w, c, c.WelfareCostRatePerMonth, level, heads);
+        return WelfareClaimOf(w, c, level, heads);
     }
+
+    private static double WelfareClaimOf(World w, Coefficients c, double level, double heads) => BenefitClaim(w, c, c.WelfareCostRatePerMonth, level, heads);
 
     /// <summary>社会保障の受け手の層か。配り先と請求の人数が同じ 1 本を読む。</summary>
     private static bool OnWelfare(Pop p) => !p.Closed && !p.IsModernElite;
@@ -447,15 +449,17 @@ public static class Fiscal
         if (law != SocialSecurityLaw.Pension) return 0;
         double heads = 0;
         foreach (var r in w.Regions) foreach (var p in r.Pops) heads += p.Size * PensionerShare(p);
-        return BenefitClaim(w, c, c.PensionCostRatePerMonth, 1.0, heads);
+        return PensionClaimOf(w, c, heads);
     }
+
+    private static double PensionClaimOf(World w, Coefficients c, double heads) => BenefitClaim(w, c, c.PensionCostRatePerMonth, 1.0, heads);
 
     /// <summary>層のうち年金の受け手（60 歳以上）の割合。配り先と請求の人数が同じ 1 本を読む。</summary>
     internal static double PensionerShare(Pop p) => p.AgeShare(60, double.PositiveInfinity);
 
-    /// <summary>今の法のまま住民が増えた時に、国が配る社会保障と年金の月の額の増え（名目）。<paramref name="seniors"/>＝年金の届く 60 歳以上の人数。月の歩の請求と同じ <see cref="BenefitClaim"/> を増えた人数で読む。</summary>
+    /// <summary>今の法のまま住民が増えた時に、国が配る社会保障と年金の月の額の増え（名目）。<paramref name="seniors"/>＝年金の届く 60 歳以上の人数。月の歩の請求と同じ式を増えた人数で読む。</summary>
     internal static double BenefitOfNewResidents(World w, Coefficients c, double heads, double seniors)
-        => BenefitClaim(w, c, c.WelfareCostRatePerMonth, w.SocialSecurity, heads) + (w.SocialSecurityLaw == SocialSecurityLaw.Pension ? BenefitClaim(w, c, c.PensionCostRatePerMonth, 1.0, seniors) : 0);
+        => WelfareClaimOf(w, c, w.SocialSecurity, heads) + (w.SocialSecurityLaw == SocialSecurityLaw.Pension ? PensionClaimOf(w, c, seniors) : 0);
 
     private static double BenefitClaim(World w, Coefficients c, double perHead, double level, double heads)
         => Math.Min(perHead * w.CostPriceLevel * level * heads, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);

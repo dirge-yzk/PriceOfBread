@@ -17,7 +17,7 @@ M=[('対照（変異なし）',None,None,None),
 ('V9 計器の 5 年後の専売を取らない','Instruments/InstrumentsWar.cs','x.Sum[k, 2] -= r.StateSpent[(int)TreasuryCat.StateMonopoly];',''),
 ('V10 計器の土地の数を数えない','Instruments/InstrumentsWar.cs','x.AddedLands++;',''),
 ('V11 計器のほかの払いを取らない','Instruments/InstrumentsWar.cs','default: x.Sum[k, 5] += r.StateSpent[i]; break;','default: break;'),
-('V12 計器の工事の材料と国営工場の損益を分けない','Instruments/InstrumentsWar.cs','case TreasuryCat.FactoryBuild: x.Sum[k, 6] += r.StateSpent[i]; break; case TreasuryCat.StateFactory: x.Sum[k, 7] += r.StateSpent[i]; break; ','')]
+('V12 計器の兵の給与と工事の材料と国営工場の損益を分けない','Instruments/InstrumentsWar.cs','case TreasuryCat.Army: x.Sum[k, 9] += r.StateSpent[i]; break; case TreasuryCat.FactoryBuild: x.Sum[k, 6] += r.StateSpent[i]; break; case TreasuryCat.StateFactory: x.Sum[k, 7] += r.StateSpent[i]; break; ','')]
 if len(sys.argv)>2: M=[M[0]]+[m for m in M if m[0].split()[0] in sys.argv[2:]]
 for n,f,o,w in M:
     if f:
