@@ -556,8 +556,10 @@ public static class Fiscal
         return claims > default(MoneyPerMonth) && paid > own ? (paid - own) / claims : 0;
     }
 
-    /// <summary>前の月までの累計のうち、この月に残る分。払えない月は全部残る（兌換の遅れで 1 をわずかに割る月も）。払えた月は、国内の持ち主の分が消え、取り立ての金で払った外国の持ち主の分だけが残る。</summary>
-    internal static double ArrearsCarried(double arrears, double payRate, double foreignDebtFrac) => payRate < 1 ? arrears : arrears * foreignDebtFrac;
+    /// <summary>前の月までの累計のうち、この月に残る分。払えない月は全部残る（兌換の遅れで 1 をわずかに割る月も）。払えた月は、国内の持ち主の分が消え、取り立ての金で払った外国の持ち主の分だけが残る。
+    /// 切り下げは請求をちょうど埋めるので、払えた率は割り算の丸めで 1 を 1e-15 ほど割る事がある＝払えた月と読む（RateRounding）。</summary>
+    internal static double ArrearsCarried(double arrears, double payRate, double foreignDebtFrac) => payRate < 1 - RateRounding ? arrears : arrears * foreignDebtFrac;
+    private const double RateRounding = 1e-12;
 
     /// <summary>不履行の導火線の述語＝払えない月か、取り立ての金で外国へ利子を払った月（squeezedForeign＞0）で、国債があり、利払いが上限の外で、助走でない。本体と計器 arrears_s が読む。</summary>
     internal static bool Owes(World w, double payRate, double squeezedForeign, bool underLimit)
