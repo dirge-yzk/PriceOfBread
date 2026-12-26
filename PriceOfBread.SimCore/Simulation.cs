@@ -2296,13 +2296,13 @@ public sealed class Simulation
             double want = qty * price;
             double impPart = want * m.MerchantShare.Value;   // 在庫のうち商人の物の割合
             double paid = InternationalMarket.PaySales((null, null), r, metal, want - impPart, World, minted: true);
-            double toMer = 0; if (impPart > 0)
-                paid += toMer = World.Transfer((null, null), (World, r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count ? [r.Pops[r.MerchantPopIndex]] : r.Pops, null), impPart, TreasuryCat.OtherIn, income: true, outside: World.Outside.Mint);
+            double toMakers = paid; if (impPart > 0)
+                paid += World.Transfer((null, null), (World, r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count ? [r.Pops[r.MerchantPopIndex]] : r.Pops, null), impPart, TreasuryCat.OtherIn, income: true, outside: World.Outside.Mint);
             if (!(paid > 1e-12)) continue;
             if (paid < want) qty *= paid / want;   // 受け手のいない分は引き取らない（量を減らす）
             double value = paid;
             if (atMarket) gapLeft -= value;   // 予算を消費（国の準備ギャップは州をまたいで1本）
-            m.Stock -= qty; m.LastSold += qty; if (insOn) { Instruments.MrOutflow(World, r, metal, qty, 2); if (toMer > 0) Instruments.MrPaid(World, r, metal, toMer, true); }        // 造幣局への引き取り＝GoodsBalance不変（Stock−／LastSold＋で対称）
+            m.Stock -= qty; m.LastSold += qty; if (insOn) { Instruments.MrOutflow(World, r, metal, qty, 2); Instruments.MrPaid(World, r, metal, paid - toMakers, true); }        // 造幣局への引き取り＝GoodsBalance不変（Stock−／LastSold＋で対称）
             if (insOn) { Instruments.SilverMintCapture(r, metal, qty); Instruments.MintregBought(r, metal, qty); Instruments.MintcapBought(World, r, metal, qty); }   // SilverMintCapture〔履歴 Simulation.cs#330〕
             // 実測＝造幣は世界の銀産出の12.8〜17.7%を毎月吸っているのに、銀/金の相対価格は151年で2〜3%しか動かない。〔履歴 Simulation.cs#331〕
             m.LastDemand += qty;   // qty〔履歴 Simulation.cs#332〕
