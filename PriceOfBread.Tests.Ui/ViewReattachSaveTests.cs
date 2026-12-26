@@ -253,6 +253,27 @@ public class ViewReattachSaveTests : IDisposable
         }
     }
 
+    [Fact]
+    public void AlertRowBrush_IsImmutable_AndSavesTwiceFromAnotherThread()
+    {
+        // (2309) 報せの行の筆（色の字から作る）も変わらない筆＝作ったスレッドと別のスレッドが 2 回保存しても読める・色は元の値のまま。不正な色の字は中立グレー
+        var colorCode = typeof(GameViewModel).GetMethod("ColorCode", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var rows = new[] { (Row: new AlertRow(null, "a", "#4A6A8C"), Want: 0xFF4A6A8Cu), (Row: new AlertRow(null, "b", "不正"), Want: 0xFF808080u) };
+        foreach (var (row, _) in rows) Assert.IsAssignableFrom<Avalonia.Media.Immutable.ImmutableSolidColorBrush>(row.Color);
+        var got = new List<string>();
+        var th = new System.Threading.Thread(() =>
+        {
+            foreach (var (row, want) in rows)
+                for (int k = 0; k < 2; k++)
+                {
+                    try { uint v = (uint)colorCode.Invoke(null, [row.Color])!; if (v != want) got.Add($"{row.Text} 色 {v:X8}"); }
+                    catch (TargetInvocationException e) { got.Add($"{row.Text} {k + 1} 回目 {e.InnerException?.Message}"); }
+                }
+        });
+        th.Start(); th.Join();
+        Assert.True(got.Count == 0, string.Join(" / ", got));
+    }
+
     // ---- (2285) 保存の成否の Assert ----
     [Fact]
     public void SaveAndLoad_書けない保存先なら保存の失敗で赤になる()
