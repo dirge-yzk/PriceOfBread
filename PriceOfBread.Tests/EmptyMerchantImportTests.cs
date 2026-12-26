@@ -6,7 +6,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>商人が 0 人の州の輸入（設計 root1226_emptymerch.md の線 1・〈AI の推奨・確認待ち〉）：荷の代金は州の人の居る層が人数の比で、自分の〈貯蓄−借り〉まで手形で払い、残った借りは相続する人が継ぐ。
+/// <summary>商人が 0 人の州の輸入（(2318)・設計 root1226_emptymerch.md の線 1・〈AI の推奨・確認待ち〉）：荷の代金は州の人の居る層が人数の比で、自分の〈貯蓄−借り〉まで手形で払い、残った借りは相続する人が継ぐ。
 /// 盤＝ジェノヴァとトスカーナ・動く財は 1 つ・売り手の州 1 つと買い手の州 1 つ。金の単位は〈商人が 1 人居る州の最初の荷の代金＝10〉。期待は手の数で、エンジンの関数から作らない。
 /// 清算は Market.Step・売り上げの渡しは EmptyPopEstate.PassIncome と Pop.SettleMonth・相続は EmptyPopEstate.Step を通す。</summary>
 [Collection("Instruments")]
@@ -248,6 +248,9 @@ public class EmptyMerchantImportTests
             Assert.Equal((1, 1, 0, 0), Count(500, (Peasant, 30, 90, 0)));
             Assert.Equal((1, 1, 1, 0), Count(20, (Peasant, 30, 1, 9)));          // 1 を返して 8 が残る・枠 0
             Assert.Equal((1, 0, 0, 0), Count(4, (Peasant, 20, 6, 15), (Artisan, 10, 30, 5)));   // 残り 9 ＜ 貯蓄 25 の半分 12.5
+            Assert.Equal((1, 0, 1, 0), Count(4, (Peasant, 20, 6, 15), (Artisan, 10, 30, 14)));   // 残り 9 は貯蓄 16 の半分 8 を超える（全部は超えない）
+            Assert.Equal((1, 0, 0, 0), Count(80, (Peasant, 30, 90, 0)));   // 枠 90 の 89%＝使い切りでない
+            Assert.Equal((1, 1, 0, 0), Count(89.5, (Peasant, 30, 90, 0)));   // 枠の 99.4%＝使い切り
             Assert.Equal((0, 0, 0, 1), Count(20, (Merchant, 1, 1, 9)));
             Assert.Equal((0, 0, 0, 0), Count(20));
         }
