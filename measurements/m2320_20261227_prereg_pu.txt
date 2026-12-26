@@ -1,0 +1,32 @@
+事前登録 (2320) c362pu（波362・恒等・一掃の名簿 433 と注と試験の小物 3 つ）  key=pu（恒等・SimCore と試験を変えるのでフルスイートあり）
+基線 m2316（木 1b320fc31）・出発 origin/main a1755b6f5・枝 c362pu・worktree D:/PoB_work/wt_c362pu・作業フォルダ D:/PoB_work/c362pu_work
+
+[1] 恒等・予言 0
+  - シミュの結果（挙動）は変えない。NationBrief.Terms は自己対戦（Simulation・MultiNationSim・SelfPlay）から呼ばれない（読み手＝画面 App/ViewModels/NationSelectViewModel.cs:36・:44 と試験だけ）＝世界は不変。動きうるのは国選びの画面の難しさの札と重みの数だけ。
+  - 項目 1 の形：load ＝ Clamp01((州＋植民地＋3×c.Industrialization)÷25) → (州＋植民地)÷25。工業化度の項と上の切り（Clamp01）を外す。NationConfig.Industrialization の欄は Simulation.cs の開幕が読むので残す。
+  - 札の予言（手の計算・記録の担当の表と突き合わせる）：おすすめ 7 国の load 前→後＝米 0.224→0.200・蘭 0.344→0.320・普 0.236→0.200・日 0.320→0.320・英 1.000→1.280（州 5＋植民地 27＝32）・露 1.000→1.120（24＋4＝28）・清 1.000→1.040（26）。
+    ease（＝0.35×資源＋0.25×引き留め＋0.15×安全−0.25×load）の並びは前後とも 米 0.374→0.380・日 0.322→0.322・普 0.312→0.321・蘭 0.197→0.203・英 0.168→0.098・露 0.012→-0.018・清 -0.018→-0.028。並びは変わらない＝札（簡単 米・日／普通 普・蘭・英・露／挑戦的 清）は動かない〈予言・実測は記録の表で突き合わせる〉。
+  - 紙の台本で数える旧新の食い違い：世界の走りに食い違い 0。Terms の他の 4 項（資源・引き留め・安全）と ease の足す順は変えない。
+
+[2] 消す物と残す物
+  消す（全域 grep＝SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・measurements の台本・POB_COEF・SaveGame を見た）：
+   - NationBrief.cs:90 の c.Industrialization の読み 1 行（名簿 433）と Clamp01。読み手の grep：NationBrief.Terms の読み手は App/ViewModels/NationSelectViewModel.cs（Ease・Difficulties 経由）・NationBriefTests.cs・Tests.Ui の NationBriefCacheTests（Opening のみ）・RetiredNameRosterTests.cs:166 の許可の行（NationBrief.cs の Industrialization 1 行＝0 になるので許可の行を消す・消す名を読む行）。scripts・measurements の台本に Load の列を読む行は 0。
+   - 注（項目 2）：Invariants.cs StockOwners の要約の〈世界の走りで守るのは〈作った量の混ぜ〉の側だけ〉。呼ぶ順を現物で確かめた（Simulation.MonthSettle の MintGold〔1916 行〕→SellDemonetizedReserves／SellReserve→m.ReceiveCargo が、月の締めの検査 CheckInvariants〔1951 行〕より前＝検査は準備の売りの荷の混ぜも見る）。注の字だけを直す。
+   - 試験（項目 3・4）は断定を足すだけ（消さない）。
+  残す：NationConfig.Industrialization（Simulation.cs の開幕が読む）・難しさの重み 0.35／0.25／0.15／0.25・TreasuryMonths の対数の切り（入れない物）。
+  他の線との重なり：なし（持ち主のファイル＝NationBrief.cs・Invariants.cs・NationBriefTests.cs・TransportInstrumentTests.cs・RevoltIgnitionTests.cs）。RetiredNameRosterTests.cs は消す名の許可の行 1 つだけ。
+  行のずれ（計器の表の鍵）：NationBrief.cs と Invariants.cs に [CallerLineNumber] の口の呼びは無い（行が動かない形で 1 行の置き換え・注は同じ行数）。
+
+[3] 足す試験と突然変異
+  足す試験：
+   T1 NationBriefTests：国選びの重荷は州と植民地の数に比例し工業化度を読まない。同じ国の複製（ShallowClone）で Industrialization だけを 0 と 2.0 に変えても load が同じ・州を 1 つ足すと load が 1÷25 だけ増える（英 32・露 28・清 26 のように州と植民地の和が 25 を超える国でも）・load ＝ (州＋植民地)÷25 を手で。
+   T3 TransportInstrumentTests（既存の試験へ断定を足す）：移した州の移した年と翌年の行は国名が英か仏のどちらか・移した年の翌年に仏の行が在る（移した州ごと）。期待は手で書く。
+   T4 RevoltIgnitionTests（既存の試験へ断定を足す）：対照の盤の 1 歩の大きさ＝0.025（10 年＝40 四半期で 1→0 の設計）×引き留め（正統性 0.02÷(1＋人口×SecessionHoldPerPop)）÷（1＋距離減衰×km÷1 万）を手の計算で出して比べる（エンジンの関数を呼ばない・km は試験の中の大円の式）。
+  突然変異（赤になるべき）：M1 load へ工業化度の項を戻す→T1 赤。M2 load へ Clamp01 を戻す→T1 赤（英・露・清）。M3 成約の行の国名を持ち主の替わりの前の名で固定する→T3 赤。M4 支配度の歩を 2 倍にする（Politics.CheckSecession の Close の引数×2）→T4 赤。
+  番人：RetiredNameRosterTests の許可の表（Industrialization の NationBrief.cs 行を消す＝残っていれば 0 件との食い違いで赤）。件数の予言：NationBrief.cs の Industrialization の語は 0。
+
+[4] 合流の腕 Z に渡す宣言
+  --tests-delta 1（T1 の 1 本。T3・T4 は既存の試験への断定の追加＝本数は変わらない。実測で食い違えば報告の通りに直す）
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
+計算量：変わらない（自己対戦は Terms を呼ばない）。

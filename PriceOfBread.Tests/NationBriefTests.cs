@@ -77,4 +77,27 @@ public class NationBriefTests
     [InlineData("清", "挑戦的")]
     public void 難易度の現時点の割り当て(string name, string difficulty)
         => Assert.Equal(difficulty, NationBrief.Difficulties(WorldData.Nations(), new Coefficients())[name]);
+
+    /// <summary>★(2320) 名簿 433：国選びの重荷は州と植民地の数に比例し、廃止した工業化度の欄を読まず、上の切りも持たない。
+    /// 同じ国の複製で工業化度の欄だけを 0 と 2.0 に変えても重荷は同じ・州を 1 つ足すと 1÷25 だけ増える（州と植民地の和が 25 を超える英 32・露 28・清 26 でも切れない）。
+    /// 期待は手で書く＝(州の数＋植民地の数)÷25。⚠突然変異＝工業化度の項（3×欄）を戻す→欄を変えた比べと手の値で赤／上の切り（Clamp01）を戻す→英・露・清で赤。</summary>
+    [Fact]
+    public void 国選びの重荷は州と植民地の数に比例し工業化度を読まず切らない()
+    {
+        var all = WorldData.Nations(); var coef = new Coefficients();
+        foreach (var (name, provincesPlusColonies) in new[] { ("アメリカ", 5), ("日本", 8), ("ロシア", 28), ("清", 26), ("イギリス", 32) })
+        {
+            var c = WorldData.ByName(name);
+            Assert.Equal(provincesPlusColonies, c.Provinces.Length + c.InitialColonies.Length);   // 前提＝手の数と world.json が合う
+            double load = NationBrief.Terms(c, all, coef).Load;
+            Assert.Equal(provincesPlusColonies / 25.0, load, 12);
+            foreach (double ind in new[] { 0.0, 2.0 })
+            {
+                var d = c.ShallowClone(); d.Industrialization = ind;
+                Assert.Equal(load, NationBrief.Terms(d, all, coef).Load, 12);   // 欄だけを変えても同じ
+            }
+            var more = c.ShallowClone(); more.Provinces = [.. c.Provinces, c.Provinces[0]];
+            Assert.Equal(load + 1.0 / 25.0, NationBrief.Terms(more, all, coef).Load, 12);   // 州を 1 つ足すと 1÷25 だけ増える
+        }
+    }
 }
