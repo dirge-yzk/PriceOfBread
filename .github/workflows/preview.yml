@@ -1,0 +1,288 @@
+# 25 回目：民間の建設の望みを工場の儲けから決める線（fx/invest＝inv）を、比べる相手（fx/invest_base＝基線 m2286＋商人の在庫の線＋計器 pbuild_s）と種 1〜10・全長で比べる。線と予言は arms25_read.py（走りの前に固定）。このファイルは arms25/mkyml.py が書く。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: base_a, sha: 8c07ee765bac76aee91ae35b76cd48f2748e575b, s0: 1}
+          - {name: base_b, sha: 8c07ee765bac76aee91ae35b76cd48f2748e575b, s0: 6}
+          - {name: inv_a, sha: 361e70ee73b81491088d760a07fad2a822e6a7da, s0: 1}
+          - {name: inv_b, sha: 361e70ee73b81491088d760a07fad2a822e6a7da, s0: 6}
+          - {name: arti_a, sha: 5a07af09d5f17c240a504949908efcd8765abd2a, s0: 1}
+          - {name: arti_b, sha: 5a07af09d5f17c240a504949908efcd8765abd2a, s0: 6}
+          - {name: otsu_a, sha: 824f97b37d26038cd4e864abcc4b7f00d1266573, s0: 1}
+          - {name: otsu_b, sha: 824f97b37d26038cd4e864abcc4b7f00d1266573, s0: 6}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: 5 seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          S0: ${{ matrix.s0 }}
+          Q: 668
+        run: |
+          mkdir -p res ins
+          cat > post.py <<'EOF1'
+          # 25 回目の腕：1 種ごとの大きい生の表を、種ごとの小さい表へ畳む（Linux の中で走る）。引数：生の置き場 出力の頭 [種,種…] [--nopb]
+          # --nopb＝pbuild_s と cearn_s が無い古い生（keep_2281 の種 11〜20）を畳む時だけ。その列は 0 になる＝揺れの幅の計算にだけ使う。
+          # 出す表（どれも先頭の列が seed）：
+          #  （年の札は四半期 3 から始まる＝1784 年は四半期 3〜6。下の〈断面〉は四半期 % 4 == 3＝その年の札が付いた最初の四半期。元の予言の数と比べる側の両方が同じ数え方）
+          #  world 年×世界：その年の札の最初の四半期の断面の和（全ての国）。売れた労働 plainSold・使える労働 plainCap・売れた労働×実質の値段 plainReal・工場の能力と作りたい量と産出（参照の値段）・能力の分の労働・スロットの和と国の分・人口・工場労働者の人数・
+          #        職人が 0 人の国に居る工場労働者 wkNoArt・職人の 1 人の稼ぎが工場労働者の 1.5 倍を超える国の工場労働者 wkArtRich・実質の産出 realGdp（4 つの四半期の平均）・資本家と貴族と全体の貯金（金建て・元の予言の数と同じ数え方）・
+          #        pbuild_s の州×月の数と人口（年の和・全ての国）・職人が 0 人の州の人口 popArtEmpty と全ての州の人口 popMerch・商人が荷を払う州×清算の数 clears と返し残した数 blocked（年の和）
+          #  nat   年×主な 9 国（自国の通貨）：名目 GDP（年額）・民間の建設の払い paid と望み want・見込み est・予算・計画・儲け・損（pbuild_s の年の和）・損が勝つ州の儲け・資本家と貴族と全体の貯金（同じ断面）・人口・実質の産出・食の届き
+          #  size  年（10 年ごとと 1913・1949 年）×主な 9 国と〈ほか〉×階級：人数・稼ぎ（自国の通貨・〈ほか〉は 0）・貯金
+          #  cls   年×階級（世界）：四半期ごとの人数の和 sizeK と、生まれ・平常の死・飢えの死・入り・出とその口（clsflow_s・本番の行だけ）。年率＝400×列÷sizeK
+          #  good  年×主な 9 国×建造物と住居：作った量・注文・足りない分・注文×値段。1784〜1799 年は四半期の末の月の値の和・自国の通貨（pxgoods_s。設定がビルドの前に表を 1800 年まで延ばし、建造物を足す）、1800 年からは 10 年ごと・金建て（nationgood_s）＝腕どうしは同じ年で比べる
+          #  over  民間の建設の払いが名目 GDP の 2 割を超えた国×年（全ての国）：割合と人口
+          #  evt   年×出来事の数：兌換停止（貨幣の法が金か銀のまま止まった）・政体の変わり
+          #  close 人口の帳：行の数・残差÷人口の最大・1e-6 を超えた行・残差が数でない行／州の数と、終わりの人口が頂点の 1/10 を割った州の数／nonfinite＝読む列に在った、数でない値・無限大・1e30 以上・空の字の件数（表ごとの内訳は標準の出力へ。その四半期に生まれた国の class_s は、月が 0 なので稼ぎと払いが両方とも nan で書かれる＝数えずに 0）
+          import sys, os, math, re, glob, collections
+          from multiprocessing import Pool
+          N9 = ['イギリス', 'フランス', 'プロイセン', 'オーストリア', 'ロシア', '日本', 'アメリカ', '清', 'オスマン']; NS = set(N9)
+          YS = {1784, 1790, *range(1800, 1950, 10), 1913, 1949}; YG = {*range(1784, 1801), *range(1810, 1950, 10)}
+          FLOW = ('sizeK', 'birthsK', 'deathsK', 'deathsFamineK', 'moveInK', 'moveOutK', 'promoOutK', 'jobSearchOutK', 'fallOutK', 'midFallOutK', 'riseOutK')
+          PM = ('regionMonths', 'budgetBoundMonths', 'noWantMonths', 'noWantBudgetMonths', 'netLossMonths', 'netLossGainMonths', 'popK', 'popKEst50', 'popKNoWant', 'popKNoWantBudget', 'popKNoWantBudgetGain', 'nFactoryMonths', 'nGainMonths', 'nLossMonths')
+          PV = ('paid', 'want', 'estWant', 'budget', 'planned', 'gains', 'losses', 'gainsWhereNetLoss')
+          FA = (('capacity', 'capacityRefValuePerMonth'), ('desired', 'desiredRefValuePerMonth'), ('output', 'outputRefValuePerMonth'), ('needAtCap', 'plainLaborNeedAtCapacityUnitsPerMonth'), ('stateSlots', 'builtScaleSum'), ('slots', 'operatingScaleSum'))
+          WC = ('plainSold', 'plainCap', 'plainReal') + tuple(a for a, _ in FA) + ('popAllK', 'workerK', 'wkNoArt', 'wkArtRich', 'realGdp', 'capSavGold', 'nobSavGold', 'allSavGold') + PM + ('popArtEmpty', 'popMerch', 'clears', 'blocked')
+          NC = ('gdp',) + PV + ('capSav', 'nobSav', 'allSav', 'popYearK', 'realGdp', 'foodMetPop')
+          HEAD = {'world': ('year',) + WC, 'nat': ('year', 'nation') + NC, 'size': ('year', 'nation', 'class', 'sizeK', 'earned', 'savings'), 'cls': ('year', 'class') + FLOW, 'good': ('year', 'nation', 'good', 'produced', 'demand', 'shortage', 'demandValue'),
+                  'over': ('year', 'nation', 'ratio', 'popK'), 'evt': ('year', 'kind', 'n'), 'close': ('rows', 'maxRel', 'over', 'unread', 'regions', 'hollow', 'nonfinite')}
+          KEY = {'world': 1, 'nat': 2, 'size': 3, 'cls': 2, 'good': 3, 'over': 2, 'evt': 2, 'close': 0}
+          NF = collections.Counter(); CUR = ['']   # 表ごとの、数でない値の件数・今読んでいる表
+          def fl(x):   # 数でない値は 0 にして、件数を残す（読みの台本が止める）
+              try: v = float(x)
+              except ValueError: v = math.nan
+              if v == v and abs(v) < 1e30: return v
+              NF[CUR[0]] += 1; return 0.0
+          def rows(D, t, s, need):
+              """名で選んだ列だけを返す（列が無ければ止まる＝表の形が変わった事に気づく）"""
+              with open(f'{D}/{t}_s{s}.tsv', encoding='utf-8-sig') as f:
+                  h = f.readline().rstrip('\r\n').split('\t'); I = [h.index(c) for c in need]; m = max(I) + 1; CUR[0] = t
+                  for l in f:
+                      v = l.rstrip('\r\n').split('\t', m); yield [v[i] for i in I]
+          def one(a):
+              NF.clear(); D, s, NOPB = a; T = {k: collections.defaultdict(lambda n=len(h) - KEY[k]: [0.0] * n) for k, h in HEAD.items()}; nm = lambda n: n if n in NS else 'ほか'
+              W = {c: i for i, c in enumerate(WC)}; N = {c: i for i, c in enumerate(NC)}; wo = lambda y: T['world'][y,]
+              fx = {}; ngdp = collections.defaultdict(float); npop = collections.defaultdict(float); pol = {}; first = None
+              for q, y, n, u, p, r, g, e, f, pc in rows(D, 'nation', s, ('quarter', 'year', 'nation', 'nationUid', 'populationK', 'realGdpPerYear', 'nominalGdpPerYear', 'fxRate', 'foodMetShare', 'polityCode')):
+                  y = int(y); p, r, g, e = fl(p), fl(r), fl(g), fl(e); fx[q, n] = e; ngdp[y, n] += g / 4; npop[y, n] += p / 4; wo(y)[W['realGdp']] += r / 4
+                  if n in NS: t = T['nat'][y, n]; t[N['gdp']] += g / 4; t[N['popYearK']] += p / 4; t[N['realGdp']] += r / 4; t[N['foodMetPop']] += fl(f) * p / 4 if p > 0 else 0
+                  if int(q) % 4 == 3: wo(y)[W['popAllK']] += p
+                  if pol.get(u, pc) != pc: T['evt'][y, '政体の変わり'][0] += 1
+                  pol[u] = pc
+              for q, y, c, d, rp in rows(D, 'labor', s, ('quarter', 'year', 'plainCapPerMonth', 'plainSoldPerMonth', 'plainRealPriceIndex')):
+                  if int(q) % 4 != 3: continue
+                  t = wo(int(y)); d = fl(d); t[W['plainSold']] += d; t[W['plainCap']] += fl(c)
+                  if d > 0: t[W['plainReal']] += d * fl(rp)
+              for q, y, *v in rows(D, 'factory', s, ('quarter', 'year') + tuple(b for _, b in FA)):
+                  if int(q) % 4 == 3:
+                      t = wo(int(y))
+                      for (c, _), x in zip(FA, v): t[W[c]] += fl(x)
+              A = collections.defaultdict(lambda: [0.0] * 4)   # 国×年の断面：職人と工場労働者の人数と稼ぎ
+              for tm, y, n, c, k, sv, er, pd in rows(D, 'class', s, ('time', 'year', 'nation', 'className', 'sizeK', 'savingsStock', 'earnedPerMonth', 'paidPerMonth')):
+                  if tm[0] != 'q' or int(tm[1:]) % 4 != 3: continue
+                  y = int(y); k, sv, er = fl(k), fl(sv), 0.0 if er == pd == 'nan' else fl(er); e = fx.get((tm[1:], n), 0.0); t = wo(y); t[W['allSavGold']] += sv * e
+                  if c == '資本家': t[W['capSavGold']] += sv * e
+                  if c == '貴族': t[W['nobSavGold']] += sv * e
+                  if c in ('工場労働者', '職人'): i = 0 if c == '職人' else 2; A[y, n][i] += k; A[y, n][i + 1] += er
+                  if n in NS:
+                      t = T['nat'][y, n]; t[N['allSav']] += sv
+                      if c == '資本家': t[N['capSav']] += sv
+                      if c == '貴族': t[N['nobSav']] += sv
+                  if y in YS: t = T['size'][y, nm(n), c]; t[0] += k; t[1] += er if n in NS else 0; t[2] += sv if n in NS else 0
+              for (y, n), (ak, ae, wk, we) in A.items():
+                  t = wo(y); t[W['workerK']] += wk
+                  if not ak > 1e-6: t[W['wkNoArt']] += wk
+                  elif wk > 0 and ae / ak > 1.5 * we / wk: t[W['wkArtRich']] += wk
+              if not NOPB:
+                  pay = collections.defaultdict(float)
+                  for y, n, *v in rows(D, 'pbuild', s, ('year', 'nation') + PM + PV):
+                      y = int(y); v = [fl(x) for x in v]; t = wo(y)
+                      for c, x in zip(PM, v): t[W[c]] += x
+                      pay[y, n] += v[len(PM)]
+                      if n in NS:
+                          t = T['nat'][y, n]
+                          for c, x in zip(PV, v[len(PM):]): t[N[c]] += x
+                  for (y, n), p in pay.items():
+                      g = ngdp.get((y, n), 0.0)
+                      if g > 0 and p / g > .2: T['over'][y, n] = [p / g, npop[y, n]]
+                  for y, k, b in rows(D, 'cearn', s, ('year', 'importPayerKind', 'billBlockedClearings')):
+                      if k == '1': t = wo(int(y)); t[W['clears']] += 3; t[W['blocked']] += fl(b)
+              for q, y, p, em in rows(D, 'merch', s, ('quarter', 'year', 'popK', 'artisanEmpty')):
+                  if int(q) % 4 == 3: t = wo(int(y)); p = fl(p); t[W['popMerch']] += p; t[W['popArtEmpty']] += p if fl(em) > 0 else 0
+              for ph, q, y, c, *v in rows(D, 'clsflow', s, ('phase', 'quarter', 'year', 'className') + FLOW):
+                  if ph == '1' or q == '-1': continue
+                  t = T['cls'][int(y), c]
+                  for i, x in enumerate(v): t[i] += fl(x)
+              for tm, y, n, g, pr, p, d, sh in rows(D, 'pxgoods', s, ('time', 'year', 'nation', 'goodName', 'priceMean', 'lastProducedQty', 'lastDemandQty', 'lastShortageQty')):
+                  if g in ('建造物', '住居') and n in NS and tm[0] == 'q' and int(y) in YG and int(y) < 1800:
+                      t = T['good'][int(y), n, g]; d = fl(d); t[0] += fl(p); t[1] += d; t[2] += fl(sh)
+                      if d > 0: t[3] += d * fl(pr)
+              for y, n, g, p, d, sh, pg in rows(D, 'nationgood', s, ('year', 'nation', 'good', 'producedQty', 'demandQty', 'shortageQty', 'priceMeanGold')):
+                  if g in ('建造物', '住居') and n in NS and int(y) >= 1800 and int(y) in YG:
+                      t = T['good'][int(y), n, g]; d = fl(d); t[0] += fl(p); t[1] += d; t[2] += fl(sh)
+                      if d > 0: t[3] += d * fl(pg)
+              gp = {}
+              for y, n, l, o in rows(D, 'mintcap', s, ('year', 'nation', 'law', 'onGold')):
+                  if gp.get(n) == '1' and o == '0' and l != '0': T['evt'][int(y), '兌換停止'][0] += 1
+                  gp[n] = o
+              t = T['close'][()]; R = {}
+              for r, ts, b, k, z in rows(D, 'popclose', s, ('region', 'quarter', 'prevPopulationK', 'populationK', 'residualClosedK')):
+                  t[0] += 1; nb = b in ('nan', ''); b = 0.0 if nb else fl(b); NF['popclose'] += z in ('nan', '') and not nb; k = fl(k); m = R.get(r, (0, 0, 0)); R[r] = (max(m[0], k), int(ts), k if int(ts) != m[1] else m[2] + k)
+                  if z in ('nan', '', 'inf', '-inf'): t[3 if z in ('nan', '') else 2] += 1
+                  elif b > 0: x = abs(fl(z)) / b; t[1] = max(t[1], x); t[2] += x > 1e-6
+              t[4] = len(R); t[5] = sum(m > 0 and k < m / 10 for m, _, k in R.values()); t[6] = sum(NF.values()); O = {}
+              for k in HEAD: O[k] = ['\t'.join([str(s), *map(str, a_), *('%.7g' % x for x in v)]) for a_, v in sorted(T[k].items())]
+              return s, O, dict(NF)
+          if __name__ == '__main__':
+              AR = [x for x in sys.argv[1:] if not x.startswith('--')]; D, OUT = AR[0], AR[1]; NOPB = '--nopb' in sys.argv
+              S = sorted(int(re.search(r'_s(\d+)\.tsv$', p).group(1)) for p in glob.glob(D + '/clsflow_s*.tsv'))
+              if len(AR) > 2: S = [int(x) for x in AR[2].split(',')]
+              F = {k: open(f'{OUT}_{k}.tsv', 'w', encoding='utf-8', newline='\n') for k in HEAD}
+              for k, f in F.items(): f.write('\t'.join(('seed',) + HEAD[k]) + '\n')
+              with Pool(int(os.environ.get('POST_POOL', '3'))) as p:
+                  for s, O, nf in p.imap(one, [(D, s, NOPB) for s in S]):
+                      for k, f in F.items(): f.write(''.join(l + '\n' for l in O[k])); f.flush()
+                      print('種', s, {k: len(v) for k, v in O.items()}, '数でない値', {k: v for k, v in nf.items() if v} or 0, flush=True)
+          EOF1
+          cat > post_col.py <<'EOF2'
+          # 州の格ごとの職人の表（植民地の職人の飢え死にが、世界の率に薄まって見えないのを防ぐ）。arms25/post.py の後に、同じ生の置き場で走らせる（Linux の中）。引数：生の置き場 出力の頭
+          # 表 <頭>_col.tsv：種×年×格＝artYearsK 職人の人年（千）・famineK 飢え死に（千・artfam_s の月の和）・inK 工場労働者からの入り・outK 中流の出（千・merch_s）・under1PopK 職人が 1 人未満の州の人口（四半期 % 4 == 3 の断面・千）・popK 同じ断面の人口
+          import sys,re,glob,collections as C
+          D,OUT=sys.argv[1:3]; H=('artYearsK','famineK','inK','outK','under1PopK','popK')
+          def rows(t,s,need):
+              with open(f'{D}/{t}_s{s}.tsv',encoding='utf-8-sig') as f:
+                  h=f.readline().rstrip('\r\n').split('\t'); I=[h.index(c) for c in need]
+                  for l in f: v=l.rstrip('\r\n').split('\t'); yield [v[i] for i in I]
+          def fl(x): v=float(x); assert v==v and abs(v)<1e30,x; return v
+          with open(OUT+'_col.tsv','w',encoding='utf-8',newline='\n') as o:
+              o.write('\t'.join(('seed','year','tier')+H)+'\n')
+              for s in sorted(int(re.search(r'_s(\d+)\.tsv$',p).group(1)) for p in glob.glob(D+'/merch_s*.tsv')):
+                  T=C.defaultdict(lambda:[0.]*6); g=lambda t:'植民地格' if t=='Colonial' else '本国格'
+                  for y,t,k,d in rows('artfam',s,('year','tier','artisanK','famineDeaths')): v=T[int(y),g(t)]; v[0]+=fl(k)/12; v[1]+=fl(d)
+                  for q,y,t,p,k,i,x in rows('merch',s,('quarter','year','tier','popK','artisanK','artisanPettyIn','artisanFallOut')):
+                      v=T[int(y),g(t)]; v[2]+=0. if i=='nan' else fl(i); v[3]+=0. if x=='nan' else fl(x)   # 社会移動の無い四半期は nan
+                      if int(q)%4==3: v[5]+=fl(p); v[4]+=fl(p) if not fl(k)>=.001 else 0
+                  for (y,t),v in sorted(T.items()): o.write('\t'.join([str(s),str(y),t,*('%.7g'%x for x in v)])+'\n')
+          EOF2
+          cat > post_sig.py <<'EOF3'
+          # 腕〈乙〉のために足した畳み（post.py の後に同じ生の置き場で走る・Linux の中）。引数：生の置き場 出力の頭
+          # 表 <頭>_cap.tsv（どの腕でも）：種×年×主な 9 国＝四半期の外国の資本の残高と対外資産・名目 GDP（年額）の年の平均（自国の通貨＝読む側は割合だけを使う）
+          # 表 <頭>_sig.tsv（どの腕でも。基と甲は patch_sig.py が列を足した計器）：種×年×主な 9 国と〈全部〉＝AI の信号・外国の率（工場の分・政策金利の分・合計）・招聘の率・方針の 5 つの点の年の平均と、方針 5 つの国×四半期の数。
+          #   x_<方針>＝同じ盤面で〈目盛りの 4.0〉だけを替えたら選ばれる方針の数（乙＝工業と近代化の点の信号の分を 4 倍に戻す・ほかの腕＝1/4 にする）。世界は変えずに、点の目盛りだけの効きを読む物。式は ChooseStance の写し＝倍を替えない計算が計器の方針と全ての行で一致する事をここで確かめる
+          import sys,os,re,glob,math,collections as C
+          D,OUT=sys.argv[1:3];N9={'イギリス','フランス','プロイセン','オーストリア','ロシア','日本','アメリカ','清','オスマン'}
+          ST=('Modernize','Industrialize','Welfare','Fiscal','Militarize');UT=('uMod','uInd','uWel','uFis','uMil');SG=('pull','facRate','policyTerm','ret','inviteFrac')+UT;BIAS={'Industrialist':1.2,'Modernizer':1.5}
+          def rows(t,s,need):
+              with open(f'{D}/{t}_s{s}.tsv',encoding='utf-8-sig') as f:
+                  h=f.readline().rstrip('\r\n').split('\t');I=[h.index(c) for c in need]
+                  for l in f: v=l.rstrip('\r\n').split('\t');yield [v[i] for i in I]
+          def fl(x):
+              v=float(x);assert math.isfinite(v),x;return v
+          S=sorted(int(re.search(r'_s(\d+)\.tsv$',p).group(1)) for p in glob.glob(D+'/clsflow_s*.tsv'));assert S,'生が無い'
+          def out(name,head,T):
+              with open(f'{OUT}_{name}.tsv','w',encoding='utf-8',newline='\n') as o:
+                  o.write('\t'.join(head)+'\n')
+                  for k,v in sorted(T.items()): o.write('\t'.join([*map(str,k),*('%.7g'%x for x in v)])+'\n')
+          T=C.defaultdict(lambda:[0.]*4)
+          for s in S:
+              for y,n,a,b,g in rows('nation',s,('year','nation','foreignCapitalIn','capitalAbroad','nominalGdpPerYear')):
+                  if n in N9: v=T[s,int(y),n];v[0]+=1;v[1]+=fl(a);v[2]+=fl(b);v[3]+=fl(g)
+          out('cap',('seed','year','nation','quarters','foreignIn','abroad','gdp'),{k:[v[0],*(x/v[0] for x in v[1:])] for k,v in T.items()});print('cap',len(T))
+          with open(f'{D}/hdroom_s{S[0]}.tsv',encoding='utf-8-sig') as f: new='allGains' in f.readline()
+          F=4. if new else .25;ROOM=1. if new else 4.   # 点が読む余地＝信号×ROOM
+          def pick(u): return u.index(max(u))   # 同じ点なら先の方＝ChooseStance と同じ（近代化・工業・福祉・財政・軍備の順に、上回る時だけ替わる）
+          T=C.defaultdict(lambda:[0.]*(1+len(SG)+2*len(ST)))
+          for s in S:
+              for r in rows('hdroom',s,('quarter','year','nation','stance','doctrine')+SG):
+                  if int(r[0])<1: continue   # 四半期 0 には助走の行が混じる
+                  x=[fl(v) for v in r[5:]];u=x[5:];i=ST.index(r[3]);assert pick(u)==i,(r[:5],u);j=pick([u[0]+(F-1)*.5*ROOM*x[0]*BIAS.get(r[4],1.),u[1]*F,*u[2:]])
+                  for n in ((r[2],'全部') if r[2] in N9 else ('全部',)):
+                      v=T[s,int(r[1]),n];v[0]+=1;v[1+len(SG)+i]+=1;v[1+len(SG)+len(ST)+j]+=1
+                      for k,z in enumerate(x): v[1+k]+=z
+          out('sig',('seed','year','nation','rows')+SG+ST+tuple('x_'+k for k in ST),{k:[v[0],*(x/v[0] for x in v[1:1+len(SG)]),*v[1+len(SG):]] for k,v in T.items()});print('sig',len(T),'乙の計器' if new else '旧の計器')
+          EOF3
+          cat > patch_sig.py <<'EOF4'
+          # 計器 hdroom_s だけの書き換え（基・甲・職人の門だけの腕＝旧の列の枝に当てる。乙は枝の計器がこの列を持つので何もしない）：AI の信号・外国の率・招聘の率・方針・教義・5 つの点を足す。読むだけの関数（UtilityAgent.ChooseStance）を呼ぶ＝世界は変わらない・行の数も変えない。
+          # pull＝旧の信号（設備の収益の持ち分）・facRate＝旧の率のうち政策金利の分を除いた物。1 か所ずつ当たらなければ止める。引数：木の根
+          import sys
+          p = sys.argv[1] + '/PriceOfBread.SimCore/Instruments/InstrumentsHdroom.cs'; b = open(p, 'rb').read().decode('utf-8')
+          if 'allGains' in b: print('乙の計器＝書き換えない'); sys.exit(0)
+          for x, y in ((r'\theadroomUsedAbs\tret";', r'\theadroomUsedAbs\tret\tpull\tfacRate\tinviteFrac\tstance\tdoctrine\tuMod\tuInd\tuWel\tuFis\tuMil";'),
+                       (r"Append(HdroomR(ret)).Append('\n');", r"Append(HdroomR(ret)); { var st = UtilityAgent.ChooseStance(w, out var u); foreach (double v in (System.ReadOnlySpan<double>)[h.ShareW, ret - policyTerm, w.EngineerInviteFrac]) _hdroomBuf.Append('\t').Append(HdroomR(v)); _hdroomBuf.Append('\t').Append(st.ToString()).Append('\t').Append(UtilityAgent.DoctrineFrom(w).ToString()); foreach (double v in (System.ReadOnlySpan<double>)[u.UMod, u.UInd, u.UWel, u.UFis, u.UMil]) _hdroomBuf.Append('\t').Append(HdroomR(v)); _hdroomBuf.Append('\n'); }")):
+              assert b.count(x) == 1, (x, b.count(x)); b = b.replace(x, y)
+          open(p, 'wb').write(b.encode('utf-8')); print('計器 hdroom_s へ方針と招聘の率の列を足した')
+          EOF4
+          # 計器と報告の文だけの書き換え（どの腕も同じ・世界は変わらない・行の数も変えない）：値段の表へ建造物を足す・値段の表を 1800 年まで延ばす・異常の中身を帯の報告の頭に書く。1 か所ずつ当たらなければ止める
+          python3 - <<'PATCH' || { echo "計器の書き換えが当たらない" > res/${NAME}_error.txt; exit 0; }
+          p = 'PriceOfBread.SimCore/Instruments/Instruments.cs'; b = open(p, 'rb').read().decode('utf-8')
+          for x, y in (('PxGoodsGameMax = 48;', 'PxGoodsGameMax = 72;'), ('static bool PxGoodPicked(int g) => Catalog', 'static bool PxGoodPicked(int g) => g == Catalog.BuildingId || Catalog')):
+              assert b.count(x) == 1; b = b.replace(x, y)
+          open(p, 'wb').write(b.encode('utf-8'))
+          p = 'PriceOfBread.SimCore/SelfPlay.cs'; b = open(p, 'rb').read().decode('utf-8'); x = 'int totalAnom = results.Sum(r => r.Anomalies.Count);'
+          assert b.count(x) == 1; b = b.replace(x, x + ' foreach (var ra in results) foreach (var xa in ra.Anomalies) System.Console.WriteLine($"異常の行 seed{ra.Seed} {xa}");')
+          open(p, 'wb').write(b.encode('utf-8'))
+          PATCH
+          python3 patch_sig.py . > patch_sig.txt 2>&1 || { { echo "計器 hdroom_s の書き換えが当たらない"; tail -5 patch_sig.txt; } > res/${NAME}_error.txt; exit 0; }
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          t0=$(date +%s); rc=0
+          export POB_COST_OUT=$PWD/res/${NAME}_cost.txt POB_INSTRUMENTS=$PWD/ins POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=nation_s,labor_s,factory_s,class_s,pbuild_s,cearn_s,merch_s,clsflow_s,pxgoods_s,nationgood_s,mintcap_s,popclose_s,artfam_s
+          export POB_INSTRUMENTS_TABLES="$POB_INSTRUMENTS_TABLES,hdroom_s"
+          (cd PriceOfBread.Runner && dotnet run -c Release --no-build -- selfplay-batch 5 - 3 $S0 $Q) > res/${NAME}_b.txt 2> err.txt || rc=$?
+          { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD) files=$(ls ins | wc -l)"; tail -5 err.txt; } > res/${NAME}_info.txt
+          python3 post.py ins res/${NAME} > post.txt 2>&1 || { echo "畳む台本が止まった"; tail -8 post.txt; } > res/${NAME}_error.txt
+          python3 post_sig.py ins res/${NAME} > post_sig.txt 2>&1 || { echo "信号の表を畳む台本が止まった"; tail -8 post_sig.txt; } > res/${NAME}_sigerror.txt
+          python3 post_col.py ins res/${NAME} > post_col.txt 2>&1 || { echo "州の格の表を畳む台本が止まった"; tail -8 post_col.txt; } >> res/${NAME}_error.txt
+          cat post.txt >> res/${NAME}_info.txt; du -sh ins >> res/${NAME}_info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
