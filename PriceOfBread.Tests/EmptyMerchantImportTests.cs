@@ -159,6 +159,22 @@ public class EmptyMerchantImportTests
         b.Put(b.Buyer, (Merchant, 0, 0, 7)); EmptyPopEstate.Step(b.BuyerWorld); Is(7, b.D(Merchant), "誰も居ない州");
     }
 
+    /// <summary>全ての層の借りが貯蓄を超えて荷が 0 になった州が、稼ぎで借りを返した分だけ荷を取り戻す（錠にならない）。</summary>
+    [Fact]
+    public void L_全ての層の借りが貯蓄を超えた州も_稼いで返せば荷が戻る()
+    {
+        var b = new Board(); b.Put(b.Buyer, (Peasant, 30, 3, 15), (Artisan, 10, 1, 5));
+        void After(double load, double pS, double pD, double aS, double aD, string when)
+        {
+            Is(load, b.Clear(20), when + "：荷", 1e-4); Is(pS, b.S(Peasant), when + "：農民の貯蓄", 1e-4); Is(pD, b.D(Peasant), when + "：農民の借り", 1e-4);
+            Is(aS, b.S(Artisan), when + "：職人の貯蓄", 1e-4); Is(aD, b.D(Artisan), when + "：職人の借り", 1e-4); Is(b.Debts / b.Unit, b.Loans / b.Unit, when + "：家計の与信＝借りの和");
+        }
+        After(0, 0, 12, 0, 4, "1 か月目（貯蓄の全部を返しても借りが残る）");
+        b.Sell(8); After(0, 0, 6, 0, 2, "2 か月目（稼ぎ 6 と 2 では返し切れない）");
+        b.Sell(16); After(8, 6, 6, 2, 2, "3 か月目（返した後の余り 6 と 2 の分だけ戻る）");
+        b.Sell(28); After(20, 21, 15, 7, 5, "4 か月目（余り 28 の内＝欲しい荷 20 の全部）");
+    }
+
     [Fact]
     public void F_商人が千分の1人の州と0人の州へ入る荷は同じ()
     {

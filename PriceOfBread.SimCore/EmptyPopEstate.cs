@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
 
 /// <summary>人の居ない層（人数 1e-12 以下）に立った物を、同じ州の人の居る層へ人数の比で渡す 1 か所（(2288) c356ep・形は〈AI の推奨・確認待ち〉）。
 /// 月の決済の直前＝その月の稼ぎと地代（<see cref="PassIncome"/>）・州の月の後の払い＝受け手の選び（<see cref="AddReceiver"/>）・人口の段の頭＝貯蓄と国債と借り（<see cref="Step"/>）。州に人が居なければ動かさない。
-/// 商人の居ない州の荷を誰が買うか（<see cref="CargoPayers"/>・<see cref="SplitCargo"/>）もここ＝代金を払う人と、荷の売り上げを受ける人（<see cref="PassIncome"/>）が同じ。</summary>
+/// 商人の居ない州の荷を誰が買うか（<see cref="CargoPayers"/>・<see cref="SplitCargo"/>）もここ＝代金を払う人の集まりと、荷の売り上げを受ける人（<see cref="PassIncome"/>）の集まりは同じ。割りは違う（払い＝層の〈貯蓄−借り〉まで・受け＝人数の比）＝貯えの在る層が多く払った分は、その層だけには戻らない。</summary>
 internal static class EmptyPopEstate
 {
     internal static bool Lives(Pop p) => p.Size > 1e-12;
@@ -23,7 +23,7 @@ internal static class EmptyPopEstate
     /// 1 人あたりの〈貯蓄−借り〉の小さい層から決める＝残りの層の比だけで決まる。</summary>
     internal static double[] SplitCargo(List<Pop> who, double due)
     {
-        int n = who.Count; var pay = new double[n]; var order = new int[n]; var rest = new double[n];
+        int n = who.Count; if (n == 1) return [due]; var pay = new double[n]; var order = new int[n]; var rest = new double[n];
         for (int i = 0; i < n; i++) order[i] = i;
         Array.Sort(order, (a, b) => { int k = (who[a].CargoRoom / who[a].Size).CompareTo(who[b].CargoRoom / who[b].Size); return k != 0 ? k : a - b; });
         double size = 0; for (int i = n - 1; i >= 0; i--) { size += who[order[i]].Size; rest[i] = size; }
