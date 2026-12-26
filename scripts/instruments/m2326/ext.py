@@ -1,8 +1,15 @@
-# (2326) 合流（波363）：基M＝keep_2321/base_ins・基S11＝keep_2316/a11・腕＝keep_2326（引数で差し替え）。
+# (2328) 基M＝keep_2326/base_ins・基S11＝keep_2326/a11（今の基線）。腕の 2 つの引数は必須で、基線と同じ道なら終了 2。
 import statistics as st,math,collections
 W='D:/PoB_work/'
-_a=__import__('sys').argv[1:]; M=_a[0] if _a else W+'keep_2326/base_ins'; S11=_a[1] if len(_a)>1 else W+'keep_2326/a11'
-A=[('基M',W+'keep_2321/base_ins',range(1,11)),('腕M',M,range(1,11)),('基S11',W+'keep_2316/a11',range(11,21)),('腕S11',S11,range(11,21))]   # 引数 1＝M の生・2＝S11 の生
+def _need(a,base):   # (2328) 腕の 2 つの引数（M の生・S11 の生）は必須。無いか基線と同じ道なら終了 2（自分どうしの比べにしない）
+    import sys
+    n=[x.replace('\\','/').replace('D:/PoB_work/','').rstrip('/') for x in a[:2]]
+    if len(n)<2 or any(x==b for x,b in zip(n,base)):
+        print('使い方：<腕の M の生> <腕の S11 の生>（基線 keep_2326/base_ins・keep_2326/a11 と違う道を 2 つとも）',file=sys.stderr); sys.exit(2)
+    return n
+M,S11=[W+x for x in _need(__import__('sys').argv[1:],('keep_2326/base_ins','keep_2326/a11'))]
+WORK=(__import__('sys').argv[3] if len(__import__('sys').argv)>3 else W+'m2326_work').rstrip('/')+'/'   # (2328) low10.py の出力先（引数 3・既定 D:/PoB_work/m2326_work）
+A=[('基M',W+'keep_2326/base_ins',range(1,11)),('腕M',M,range(1,11)),('基S11',W+'keep_2326/a11',range(11,21)),('腕S11',S11,range(11,21))]   # 引数 1＝M の生・2＝S11 の生
 R={}
 for nm,d,S in A:
     ext=[];wars=[];who=collections.Counter()
@@ -14,7 +21,7 @@ for nm,d,S in A:
                 c=l.split('\t',max(iq,iu,inn,iy)+1);q=int(c[iq]);seen[c[iu]]=(q,c[inn],int(c[iy]));lastq=max(lastq,q)
         g=[v for v in seen.values() if v[0]<lastq]; ext.append(len(g)); who.update(v[1] for v in g)
         with open(f'{d}/wars_s{s}.tsv',encoding='utf-8-sig') as f: wars.append(sum(1 for _ in f)-1)
-    try: low=collections.Counter(l.split('\t')[0] for l in open(W+f'm2326_work/low10_{nm.replace("基","基準").replace("S","S")}.txt',encoding='utf-8'))
+    try: low=collections.Counter(l.split('\t')[0] for l in open(WORK+f'low10_{nm.replace("基","基準").replace("S","S")}.txt',encoding='utf-8'))
     except Exception as e: low={}
     R[nm]=(ext,wars,[low.get(str(s),0) for s in S]); print(nm,'消えた国',ext,st.mean(ext),'戦争の行',st.mean(wars),'労働者1/10',R[nm][2],who.most_common(14))
 for i,k in enumerate(('消えた国','戦争','労働者1/10')):
