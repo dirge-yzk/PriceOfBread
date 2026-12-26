@@ -1,7 +1,8 @@
+# (2306) 採った木で S11 は回していない＝腕S11 の既定も m2301 の a11（基S11 と同じ数が出るのが正しい）。
 # (2306) 記録の数：国債の不履行・払える率・助走の後の盤・清と残り 8 国
 import csv,collections,statistics as st
 W='D:/PoB_work/'
-_a=__import__('sys').argv[1:]; M=_a[0] if _a else W+'keep_2306/base_ins'; S11=_a[1] if len(_a)>1 else W+'keep_2306/a11'
+_a=__import__('sys').argv[1:]; M=_a[0] if _a else W+'keep_2306/base_ins'; S11=_a[1] if len(_a)>1 else W+'keep_2301/a11'
 A=[('基M',W+'keep_2301/base_ins',range(1,11)),('腕M',M,range(1,11)),('基S11',W+'keep_2301/a11',range(11,21)),('腕S11',S11,range(11,21))]   # (2306) M と S11。基S11 は基線 m2301 の a11（M と同じ木）。引数 1＝M の生・2＝S11 の生
 N8='イギリス フランス オーストリア プロイセン ロシア オスマン 日本 アメリカ'.split()
 F=lambda x: float(x) if x not in('','nan','NaN') else float('nan')

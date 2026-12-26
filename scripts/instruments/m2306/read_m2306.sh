@@ -1,3 +1,4 @@
+# (2306) 採った後に既定を基線 m2306 へ直した（NGB＝ng2306_20261226:m2306M・M の基準の生は D:/PoB_work/keep_2306/base_ins・木 657691115）。採った木で S11 は回していない＝種 11〜20 の基準の生は D:/PoB_work/keep_2301/a11・RMD は種の起点 11 の時だけ measurements/m2301_20261226（readS11）。
 # (2306) 合流（波359）の読み手（m2301/read_m2301.sh の写し・M も S11 も m2301 の既定で回す＝RMD は渡さない）。段の並びは変えない。線の門は m2302/emptyland.py（el）と c355il/read_il.py・read_il_world.py（il）を手で回す。
 # (2301) 採った後に既定を基線 m2301 へ直した（NGB＝ng2301_20261226:m2301M・RMD＝measurements/m2301_20261226〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2301/base_ins・S11 の基準の生は D:/PoB_work/keep_2301/a11・S11 の表の名簿は measurements/m2301_20261226/s11_tables.txt＝127）。どちらも同じ木 4f072ff95＝次の回は RMD を渡さなくてよい。財の番号は 122 個に詰まった＝財は名で合わせる。
 # (2301) 合流（波358・検診の回）の読み手（m2296/read_m2296.sh の写し・M は m2296 の既定・S11 は基準の生 D:/PoB_work/keep_2281/a11 と RMD measurements/m2281_20261225）。段の並びは変えない。線の門は m2297/read_dep.py と m2298/read_openmind.py を手で回す。
@@ -231,8 +232,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2301_20261226:m2301M}
-RMD=${RMD:-measurements/m2301_20261226}   # (2301) M と S11 は同じ木 4f072ff95
+NGB=${NGB:-ng2306_20261226:m2306M}
+RMD=${RMD:-$([ "$SB" = 11 ] && echo measurements/m2301_20261226 || echo measurements/m2306_20261226)}   # (2306) S11 は採った木で回していない＝種 11〜20 は m2301 の readS11
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi

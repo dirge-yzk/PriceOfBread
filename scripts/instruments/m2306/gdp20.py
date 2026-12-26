@@ -1,3 +1,4 @@
+# (2306) この回は走らせていない（keep_2306/a11 が無い）。次に S11 を回した回で道を直して使う。
 # (2306) 9 か国の実質の産出・人口・州の数：基線 20 種（keep_2301 の base_ins の種 1〜10 と a11 の種 11〜20＝同じ木）対 腕 20 種（keep_2306）。期間の平均・両側 5% の幅。腕の後に選んだ読み＝記録だけ。
 import statistics as st,math,collections
 from concurrent.futures import ProcessPoolExecutor

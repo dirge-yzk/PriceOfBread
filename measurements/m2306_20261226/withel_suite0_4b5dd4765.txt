@@ -1,0 +1,39 @@
+(2306) 全試験（木 4b5dd4765＝4 本を合わせた木＋計算量の件数の表 2 行の取り直し・SKIPINS=1・腕の前に単独）。赤 0・スキップ 5。後のコミットは台本と記録だけ＝SimCore・Tests・Tests.Ui の差 0 行。
+先に回した 3 クラス（74 本）：計算量の表の 2 行が赤（中身の無い作り手 176,364→157,509・覇権の判定 16,030,016→21,268,012）＝★(749) で取り直した。線 1 本ずつの木ではどちらも許しの内＝2 本を合わせた軌道の分。徴兵の値と政治の刻みの写しは動かない。
+件数の下限を持つ試験（TradeT1Tests ほか）は合わせた木でも緑＝下限より上。数は試験が印字しない（il の木で測った数：成約のある行 5,917・門の評価 9,658・退きの成約 1,828・越境の退き 1,066／着手前 5,569・10,043・1,730・1,005・下限 1,000・1,000・100・100）。
+# (1426) split suite 木=/d/PoB_work/wt_m2306 HEAD=4b5dd4765 2026-12-26 12:10:05
+list-tests Tests(Category!=FullLength)=4706 分け: H1=36 H2=97 I1=324 I2=429 T1=368 T2=358 R=3094 分けの和=4706 自動の拾い=103 Tests.Ui=498 和=5204 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 8 m 11 s - PriceOfBread.Tests.dll (net10.0) 壁 496 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    96、スキップ:     1、合計:    97、期間: 5 m 43 s - PriceOfBread.Tests.dll (net10.0) 壁 347 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   324、スキップ:     0、合計:   324、期間: 8 m 46 s - PriceOfBread.Tests.dll (net10.0) 壁 531 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   429、スキップ:     0、合計:   429、期間: 9 m 20 s - PriceOfBread.Tests.dll (net10.0) 壁 566 秒
+Tests T1 rc=0 成功!   -失敗:     0、合格:   368、スキップ:     0、合計:   368、期間: 11 m 13 s - PriceOfBread.Tests.dll (net10.0) 壁 677 秒
+Tests T2 rc=0 成功!   -失敗:     0、合格:   358、スキップ:     0、合計:   358、期間: 12 m 10 s - PriceOfBread.Tests.dll (net10.0) 壁 734 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  3090、スキップ:     4、合計:  3094、期間: 11 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 686 秒
+Tests(分けた H1 H2 I1 I2 T1 T2 R・同時 7) 壁 735 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 955 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   498、スキップ:     0、合計:   498、期間: 5 m 15 s - PriceOfBread.Tests.Ui.dll (net10.0) 壁 327 秒
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 6 m 43 s - PriceOfBread.Tests.dll (net10.0) 壁 410 秒
+savetest・leakhunt 壁 606 秒
+savetest: savetest OK：12四半期後も全58カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし）
+ 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0
+ 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
+ 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 97・合格 96・失敗 0・スキップ 1
+trx tests_I1.trx：合計 324・合格 324・失敗 0・スキップ 0
+trx tests_I2.trx：合計 429・合格 429・失敗 0・スキップ 0
+trx tests_T1.trx：合計 368・合格 368・失敗 0・スキップ 0
+trx tests_T2.trx：合計 358・合格 358・失敗 0・スキップ 0
+trx tests_R.trx：合計 3094・合格 3090・失敗 0・スキップ 4
+trx ui.trx：合計 498・合格 498・失敗 0・スキップ 0
+和：合計 5204・合格 5199・失敗 0・スキップ 5
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い;PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない
+--list-tests の数 5204・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=0
+SUITEDONE 2026-12-26 12:27:28

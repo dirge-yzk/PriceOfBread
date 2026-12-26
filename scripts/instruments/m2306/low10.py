@@ -1,3 +1,4 @@
+# (2306) 採った木で S11 は回していない＝腕S11 の既定も m2301 の a11（基S11 と同じ数が出るのが正しい）。
 # 本土の州で、人口が千人以上のまま工場労働者がピークの 1/10 未満になった州：最初の四半期・前の 8 四半期の持ち主・人口・その後 40 四半期の戻り
 import sys,collections
 from concurrent.futures import ProcessPoolExecutor
@@ -23,7 +24,7 @@ def one(a):
             prev=[f'{x[5]:.1f}' for x in L[max(0,i-3):i+1]]; o.append((s,r,y,n,L[max(0,i-1)][2],f'人口{p:.0f}/峰{pp:.0f}',f'労働者 峰{pk:.1f}→'+'→'.join(prev),f'低い四半期 {low}/{len(L)-i}',f'末 {L[-1][5]:.1f}'))
     return o
 if __name__=='__main__':
-    for nm,d,ss in (('基準M','keep_2301/base_ins',range(1,11)),('腕M',sys.argv[1].replace('D:/PoB_work/','') if len(sys.argv)>1 else 'keep_2306/base_ins',range(1,11)),('基準S11','keep_2301/a11',range(11,21)),('腕S11',sys.argv[2].replace('D:/PoB_work/','') if len(sys.argv)>2 else 'keep_2306/a11',range(11,21))):
+    for nm,d,ss in (('基準M','keep_2301/base_ins',range(1,11)),('腕M',sys.argv[1].replace('D:/PoB_work/','') if len(sys.argv)>1 else 'keep_2306/base_ins',range(1,11)),('基準S11','keep_2301/a11',range(11,21)),('腕S11',sys.argv[2].replace('D:/PoB_work/','') if len(sys.argv)>2 else 'keep_2301/a11',range(11,21))):
         with ProcessPoolExecutor(4) as ex: R=[x for o in ex.map(one,[('D:/PoB_work/'+d,s) for s in ss]) for x in o]
         c=collections.Counter(x[1] for x in R); print('##',nm,len(R),c.most_common(14)); e=collections.Counter(min(4,(x[2]-1783)//35) for x in R); print('時期(35年刻み)',sorted(e.items()),'持ち主が替わった四半期',sum(x[3]!=x[4] for x in R),'後も低いまま(9割)',sum(int(x[7].split()[1].split('/')[0])>.9*int(x[7].split('/')[1]) for x in R))
         open(f'D:/PoB_work/m2306_work/low10_{nm}.txt','w',encoding='utf-8').write('\n'.join('\t'.join(map(str,x)) for x in R)+'\n')
