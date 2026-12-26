@@ -163,7 +163,7 @@ public static partial class Instruments
         if (!a.Open || r.MerchantPop is not { } m) return;
         var c = w.Coef; var v = a.V; double pop = 0; foreach (var p in r.Pops) pop += p.Size;
         double floor = c.FamineDeathFillFloor;
-        double Deep(Pop p, double k) { double f = p.FoodFill; return f < floor ? System.Math.Pow((floor - f) / floor, c.FamineExcessMortalityExponent) * k : 0; }
+        double Deep(Pop p, double k) { double f = p.FoodFill; return f < floor ? DetMath.Pow((floor - f) / floor, c.FamineExcessMortalityExponent) * k : 0; }
         v[0] += 1; v[1] += m.Size; v[2] += pop;
         if (a.Cleared && a.Food > 0)
         {

@@ -862,6 +862,8 @@ public class RevoltIgnitionTests
         var (simP, fP, payerP) = 武装する運動(enabled: 1, tune: Tune);
         var (simQ, _, payerQ) = 武装する運動(enabled: 0, tune: Tune);
         var rP = simP.World.Region;
+        // 線 fx/merchset（盤面だけ・主張と許しは同じ）：家計の買う財の棚を旗 1 と旗 0 の両方で満たす。棚が足りないと、武器を作る分だけ衣料や家具の産出が減り、その配給が 0.02 ポイント下がって、参加者のほかの買い物が減る（種 42：武器 52.98・ほかの買い物 −0.42）＝支払いの差が武器代だけでなくなる。
+        foreach (var rr in new[] { rP, simQ.World.Region }) foreach (var g in rr.Goods) if (g.BaseNeed > 0 && Array.IndexOf(simP.World.Coef.MilitaryGoods, g.Id) < 0) rr.Markets[g.Id].Stock = 1e6;
         var priceP = rP.Markets.Select(m => m.Price).ToArray();
         EconomyStep.Run(rP, simP.World.Coef, 1.0, null, simP.World);
         EconomyStep.Run(simQ.World.Region, simQ.World.Coef, 1.0, null, simQ.World);
