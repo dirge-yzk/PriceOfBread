@@ -76,10 +76,10 @@ public class WelfareSeamTests
         Assert.True(seen > 0, "前提が崩れた：兵の居る州が無い");
     }
 
-    /// <summary>翌月の食を残して借りを返した層は、食の値段が 1 つの州では給付を受けない（国庫が商人の借りを肩代わりしない）。残さずに返すと、同じ層の請求が食の代金まるごとになる＝残す決まりと給付は同じ食を 1 度だけ数える。
+    /// <summary>翌月の食を残して借りを返した層は、食の値段が 1 つの時だけ、給付を受けない（国庫が商人の借りを肩代わりしない）。値段が 2 つ以上の州では、残す食は州の平均の単価・給付は貧しい順の単価なので、残した層にも差の分の給付が出る＝この番人は見ない。残さずに返すと、同じ層の請求が食の代金まるごとになる＝残す決まりと給付は同じ食を 1 度だけ数える。
     /// ⚠突然変異：Pop.BillBack が翌月の食を残さない→赤。</summary>
     [Fact]
-    public void 食を残して借りを返した層は給付を受けない()
+    public void 食の値段が1つなら食を残して借りを返した層は給付を受けない()
     {
         var w = Board(); int seen = 0;
         foreach (var r in w.Regions)
@@ -95,6 +95,31 @@ public class WelfareSeamTests
             m.SetSavings(1e9 * m.Size); m.Debt = default; seen++;
         }
         Assert.True(seen > 0, "前提が崩れた：商人の居る州が無い");
+    }
+
+    /// <summary>給付を断つ試験の道具（ReliefCut）は、給付のほかを動かさない：請求の立たない盤（全ての層の手持ちが厚い）では、道具で進めた 1 か月と普通の 1 か月が、保存される欄の全てで 1 ビットも違わない。手持ちの無い盤では、普通の月は請求が立ち、道具の月は 0。
+    /// ⚠突然変異：道具が月初に行政の足り具合（Region.AdminFill）を 0 に置く→赤。</summary>
+    [Fact]
+    public void 給付を断つ道具は給付のほかを動かさない()
+    {
+        static Simulation Start(double perHead)   // 手持ちを国庫へ集め、1 人あたり perHead を発行の台帳を通して配る（お金の保存の番人を通る置き方）
+        {
+            var s = new Simulation(NationConfig.France().ToScenario(17), new NullAgent()); s.Run(1);
+            var w = s.World; w.SocialSecurityLaw = SocialSecurityLaw.PoorLaw; w.SocialSecurity = 0;
+            foreach (var r in w.Regions) { r.Rule = [1.0, 0.0, 0.0, 0.0]; r.AdminFill = 1.0; }
+            var pops = w.AllPops().ToList(); double held = pops.Sum(p => Math.Max(0, p.Savings.Value));
+            World.Transfer((w, pops), (w, null, null), held, TreasuryCat.OtherOut, fromHeld: held);
+            if (perHead > 0) World.Transfer((null, null), (w, pops, pops.Select(p => p.Size).ToList()), perHead * pops.Sum(p => p.Size), TreasuryCat.Devalue, outside: World.Outside.Fiat);
+            return s;
+        }
+        static Simulation Plain(Simulation s) { for (int d = 0; d < Calendar.DaysPerMonth; d++) s.StepDay(); return s; }
+        static Simulation Cut(Simulation s) { ReliefCut.Month(s); return s; }
+        var a = Plain(Start(1000)); var b = Cut(Start(1000));
+        Assert.Equal(0.0, a.World.LastWelfareCostPerMonth.Value);
+        var diff = SaveGame.StateDiffOf(a, b, 8); Assert.True(diff.Compared > 1000, $"前提が崩れた：比べた欄が {diff.Compared}");
+        Assert.True(diff.Values == 0, $"違う欄 {diff.Values}：{string.Join("・", diff.Samples)}");
+        Assert.True(Plain(Start(0)).World.LastWelfareCostPerMonth.Value > 0, "前提が崩れた：手持ちの無い盤で請求が立たない");
+        var e = Cut(Start(0)); Assert.True(Fiscal.Relief(e.World, e.World.Coef, SocialSecurityLaw.PoorLaw).SeenPops > 0, "道具の後に口が閉じたまま");
     }
 
     /// <summary>給付は使用人の暮らしの読み（職探しに出る割合）へ入らない＝給付が在るから飢えた職に留まる、という 2 つ目の道は無い。⚠突然変異：PayRelief の Transfer を稼ぎに数える→赤。</summary>

@@ -1204,7 +1204,7 @@ public class PolicyPoliticsTests
         {
             grid++;
             // (2277) 給付を断った盤（主張と門は同じ・税→生活苦→不満度）：救貧法の段から、国庫が食を買えない層の足りない分を払う（旧の盤は 0 円）＝税で減った手持ちの一部を埋め戻す 2 つ目の道が入るので、税だけを対照に置く。
-            //   余裕は元から薄い〈測・門は平均÷標準誤差が 2 を超える事〉：線を載せる前 4.06E-3÷1.87E-3＝2.18・給付の在る盤 3.63E-3÷1.89E-3＝1.92（赤）・断った盤 3.26E-3÷1.55E-3＝2.10。差は散らばりの内で、給付が鎖を薄めたとは言い切れない。鎖の番人は環ごとの試験（TaxChainMechanismTests・助走は給付の在る盤で、予算の環の 1 か月だけ給付を断つ）が持つ。
+            //   余裕は元から薄い〈測・門は平均÷標準誤差が 2 を超える事〉：線を載せる前 4.06E-3÷1.87E-3＝2.18・給付の在る盤 3.63E-3÷1.89E-3＝1.92（赤）・給付だけを断った盤 4.061E-3÷1.867E-3＝2.18（載せる前と同じ数＝線の残りの部分はこの盤を動かさない）。給付の在る盤との差は散らばりの内で、給付が鎖を薄めたとは言い切れない。鎖の番人は環ごとの試験（TaxChainMechanismTests・助走は給付の在る盤で、予算の環の 1 か月だけ給付を断つ）が持つ。
             var (sl, wl) = TaxRingBoard(tweak, warmup, cutRelief: true); var (sh, wh) = TaxRingBoard(tweak, warmup, cutRelief: true);
             var pl = wl.Regions.Select(r => r.Pops.ToArray()).ToArray(); var ph = wh.Regions.Select(r => r.Pops.ToArray()).ToArray();
             bool Mass(Pop p) => Politics.IsMassPop(p) && !p.IsSoldier && p.Size > 1;

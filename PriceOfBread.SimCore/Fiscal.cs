@@ -423,11 +423,14 @@ public static class Fiscal
         return u1 + o;
     }
 
+    /// <summary>試験だけが立てる口：真の間は <see cref="Relief"/> が空の計画を返す（給付の無い対照の盤。行政の届きなど、ほかの読み手の値は動かさない）。ゲームの道は書かない。</summary>
+    [System.ThreadStatic] internal static bool ReliefOffForTest;
+
     /// <summary>(2277) 月初の給付の計画。救貧法の段から払う（食の代金−手持ち）。助走の間・財政が閉じた国は空。届き（直に治める割合×行政の足り具合）が 0 の州は飛ばす。兵士は給与で養う＝除く。</summary>
     internal static ReliefPlan Relief(World w, Coefficients c, SocialSecurityLaw law)
     {
         var plan = new ReliefPlan();
-        if (!w.FiscalEnabled || w.WarmupFrozen) return plan;
+        if (!w.FiscalEnabled || w.WarmupFrozen || ReliefOffForTest) return plan;
         double[][]? tax = null;
         double[] bill = new double[0];
         for (int ri = 0; ri < w.Regions.Count; ri++)
