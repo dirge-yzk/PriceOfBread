@@ -603,6 +603,9 @@ public partial class GameViewModel
         return (false, BuildReasonText(regionIndex >= 0 && regionIndex < w.Regions.Count ? World.FindFactory(w.Regions[regionIndex], goodId) : null, why));
     }
 
+    /// <summary>目標が現在より多い行の「なぜ進まないか」＝着工できない理由だけ（工事中は〈建設中 あと…〉が理由に入る）。着工できて工事が無い月は空＝〈建設中〉と出さない。</summary>
+    public static string BuildBlockNote(string? buildReason) => buildReason ?? "";
+
     /// <summary>本体の理由の文から画面の文を選ぶ表（条件の式は持たない）。建設中は残りの年数を足す。表に無い理由は本体の文のまま出す。</summary>
     internal static string BuildReasonText(Producer? pr, string why)
     {
@@ -743,8 +746,7 @@ public partial class GameViewModel
             // （気候ゲート＝米/綿花/植民地財は非適地で生産者ごと除去済み・非賦存州は Productivity×0.4＝市場が採算で判断）。
             // 着工の可否と理由は本体の 1 本（World.CanBuildFactory＝BuildFactory と同じ条件）から読む＝画面に条件の式を持たない（(2310) c360pu・名簿 362）。
             //   旧は画面が国庫と満額の初日の労務費を比べていた（1 回の建設の比 ρ を掛けず・開始前も見ず）。建材の値段は着工を止めない＝工事が遅くなるだけ。
-            var (canBuild, buildWhy) = _player.CanBuildFactory(ri, gi);
-            string? buildReason = canBuild ? null : BuildReasonText(pr, buildWhy);   // 建設中の残りの年数だけ画面が足す（本体の理由は年数を持たない）
+            var (_, buildReason) = BuildGateOf(_player, ri, gi);   // 可否と理由は画面の 1 つの口から（本体の CanBuildFactory を画面の行が直に呼ばない）
             var sale = pr is not null && pr.BuiltScale > 1e-9 ? _player.CanSellFactory(ri, gi) : (Ok: false, Price: 0.0, Reason: "");
             // ★国営工場カウンター（作者裁定2026-08-10）＝目標（意志）と現在（実測）。1カウント＝1棟＝Coefficients.FactoryBuildScale。
             //   棟数はエンジンの換算（World.StateUnitsOf＝席を置いていない州も分ける）をそのまま読む＝UI に第二の式を置かない。
@@ -759,7 +761,7 @@ public partial class GameViewModel
             //   目標＞現在は着工のゲート（建設中／技術／国庫）、目標＜現在は払い下げのゲート（CanSellFactory の理由）。
             // 目標と現在が食い違う月だけ、その行の下に理由を常に見せる（ホバーは廃止・作者の指示 2026-11-11。建設費・材料の内訳は画面から外した＝作者確認）。
             string counterNote = pr is null ? ""
-                : target > stateUnits ? (buildReason ?? "建設中")
+                : target > stateUnits ? BuildBlockNote(buildReason)
                 : target < stateUnits ? (sale.Ok ? $"払い下げ 1棟 {Fmt.Money(sale.Price)}" : sale.Reason.Length > 0 ? sale.Reason : "払い下げ不可")
                 : "";
             // ★行の命令は**州の実体**を捕まえる（2026-08-09）＝旧実装は生成時の添字 rIdx を閉じ込めていた。

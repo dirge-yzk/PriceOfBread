@@ -1,0 +1,37 @@
+事前登録 (2315) c361pu（波361・恒等・一掃の名簿 362 の残りと 472・名簿に行の無い死んだ欄）  key=pu（恒等・SimCore と試験を変えるのでフルスイートあり）
+基線 m2311（木 d7cbb4132）・出発 origin/main 8588e338f・枝 c361pu・worktree D:/PoB_work/wt_c361pu
+
+[1] 恒等・予言 0
+  - シミュの結果（挙動）は変えない。消す欄 2 つは書き手がシミュの流れを読まない診断（SecessionHold は読み手が試験 1 本・FactionMutations は書き手 0）。変わるのは画面の行の文（国庫不足の額・〈建設中〉の出る月）と画面なしの道具の印字 1 行だけ。
+  - 紙の台本で数える旧新の食い違い：Politics.CheckSecession の局所変数 worst・worstMargin・worstEffHold・margin は書き込みだけで、支配度・引き留め hold・計器の呼び（SecObserve）は読まない＝食い違い 0。足す順・割り算の形は変えない（hold /= sharedDivDom はそのまま）。
+  - 画面の食い違い：(a) 国庫不足の理由の字＝旧〈国庫不足(初日の労務費N)〉→新〈国庫不足〉（額を持たない）。(b) 目標＞現在で着工できる（理由が無い）月＝旧〈建設中〉→新は空（工事中の月は理由に〈建設中 あと…年〉が入る）。画面は起動しない＝未確認。
+
+[2] 消す物と残す物
+  消す（全域 grep＝SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・measurements の台本・POB_COEF・SaveGame を見た）：
+   - World.SecessionHold（World.cs:603・診断）。書き手＝Politics.cs:890 の 1 行。読み手＝試験 RevoltIgnitionTests.cs:1027 の 1 行だけ（対照の盤から測る形へ置き換える）。measurements の m1367 の表は過去の記録で読み手ではない。NationBrief.SecessionHold(c, coef)（NationBrief.cs:58・88）は別物の関数＝残す。Coefficients の SecessionHoldPerPop も残す。
+     その結果使わなくなる局所：Politics.CheckSecession の worst・worstMargin・worstEffHold・margin（worst は他で読まれない＝全部書き込みだけ）。
+   - World.FactionMutations（World.cs:611）。書き手 0（grep：SimCore・App・Tests に代入なし）。読み手＝Runner/Program.cs:517 の印字の後ろ半分だけ（scripts と measurements の台本に〈変異（F3a〉を読む行は 0 件）。印字は〈組織運動の内乱（F3b）：N回〉だけにする。
+   - World.CanBuildFactory の理由の文の額（〈国庫不足(初日の労務費N)〉→〈国庫不足〉）。読み手：PlayHarness.cs:654・702・704（理由の文をそのまま出す）・PlayHarnessTests.cs:488（本体の文との一致）・OpeningFiscalAlignTests.cs:190〜196（国庫不足を含む）・BuildAffordPriceLevelTests.cs:95・BuildGateFromEngineTests（国庫不足を含む）＝全て〈国庫不足〉を含む形で読む＝直さなくてよい（額を読む行は 0）。
+   - 画面の行（GameViewModel.Production.cs:746・747）の CanBuildFactory の直の呼びと BuildReasonText の呼び → BuildGateOf(_player, ri, gi) の 1 行。
+   - 762 行の ?? "建設中"（着工できて工事が無い月にも〈建設中〉と出た）。
+  足す：GameViewModel.BuildBlockNote（目標＞現在の行の理由の文＝理由か空）・廃止の名簿の行 DeletedPu2315（\bFactionMutations\b|\bSecessionHold\b(?!\s*\()＝NationBrief の関数は丸括弧が付くので当たらない）。
+  残す：BuildGateOf・BuildReasonText（建設中の残りの年数の表示）・NationBrief.SecessionHold の関数。
+  持ち物：World.cs（欄 2 つ・理由の文 1 行）・Politics.cs（CheckSecession の局所）・Runner/Program.cs（印字 1 行）・GameViewModel.Production.cs（名簿 362 の持ち物）・試験（RevoltIgnitionTests・BuildGateFromEngineTests・RetiredNameRosterTests）。
+  他の線との重なり：なし（s3 は BilateralMarket.cs・InternationalMarket.cs など・ff は食の代金の線・sm は別の小直し）。World.cs と Politics.cs は他の線も触りうるが行は離れる。
+  行のずれ（計器の表の鍵）：[CallerLineNumber] の口（World.Transfer・Pop.Blend・Diplomacy.SetDependency/RemoveDependency・InternationalMarket.PaySales/Procure・CapitalMarket.TakeGold/GiveGold）の呼びは World.cs の 1491・1916 に有る。World.cs の欄の行は消さず 1 行の注に替えて行を動かさない（1691 行の注と同じ作法）。Politics.cs は上の口の呼びが 0 件＝行が動いても鍵は動かない。Runner と App に口の呼びは無い。
+  入れない：名簿 480・488・483・370・534・536（EconomyStep.cs・Simulation.cs）・473・477・317・360・437・433・501・524・537・361（画面が今は書いていない＝記録の担当が〈消えた〉へ直す候補）。画面の起動と撮影はしない。
+
+[3] 足す試験と突然変異
+  足す試験（Tests.Ui の BuildGateFromEngineTests に 2 本）：
+   T4 着工できて工事が無い月は BuildBlockNote が空・工事中（ConstructionLeft>0）は〈建設中〉で始まる・国庫 0 は〈国庫不足〉ちょうど（額を持たない）。
+   T5 画面（PriceOfBread.App）の中で CanBuildFactory( を呼ぶ非コメント行は GameViewModel.Production.cs の 1 か所だけ（ソースの走査）。着手前の木では 2 か所＝赤。
+  置き換える試験：RevoltIgnitionTests.幽霊の国の根…の引き留め h を、標的の州の闘争度を 0 にした対照の盤（圧 0）の支配度の動き÷速さから出す（Assert と許し 1e-9 は変えない）。
+  突然変異（赤になるべき）：M1 比を外した写しへ戻す（BuildGateOf が満額の初日の労務費と国庫を比べる）→既存 T1 赤。M2 可否を常に真→T1・T2・T3 赤。M3 建設中の枝を落とす（BuildReasonText の ConstructionLeft の行）→T3・T4 赤。M4 画面の行を旧の直の呼びへ戻す→T5 赤。M5 BuildBlockNote を ?? "建設中" へ戻す→T4 赤。
+  番人：廃止の名簿の試験が 2 欄の再発を見張る（件数の予言：SimCore・Runner・App・Display に 0 件）。
+  試験の数：足す 2（Tests.Ui）＋名簿は既存の列挙に行を足すだけ（理論の数が増えるなら結果の後に取り直して報告）。
+
+[4] 合流の腕 Z に渡す宣言
+  --tests-delta 2（実測で食い違えば報告の通りに直す）。古いセーブに残る 2 つの欄は、セーブの読みが〈保存側にしか無い名は読み捨て〉（SaveVersionTests.保存側にしか無いフィールド名は読み捨てられ現行側の欠落は既定値で埋まる）で読める＝その試験で見る。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
+計算量：変わらない。

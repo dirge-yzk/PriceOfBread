@@ -86,4 +86,36 @@ public class BuildGateFromEngineTests
         Assert.Equal("建設中 あと0.5年", g.Reason);
         Assert.False(w.CanBuildFactory(ri, p.GoodId).Ok);
     }
+
+    [Fact]
+    public void 着工できて工事が無い月は建設中と出さず工事中の月だけ建設中と出る()
+    {
+        var (w, ri, _, p, pay, _) = Board();
+        w.SetTreasuryRaw(1e9 * pay);
+        Assert.Equal("", GameViewModel.BuildBlockNote(GameViewModel.BuildGateOf(w, ri, p.GoodId).Reason));   // 着工できる・工事は無い＝空（旧は〈建設中〉）
+        p.ConstructionLeft = 90;
+        Assert.StartsWith("建設中", GameViewModel.BuildBlockNote(GameViewModel.BuildGateOf(w, ri, p.GoodId).Reason));
+        p.ConstructionLeft = 0;
+        w.SetTreasuryRaw(0);
+        Assert.Equal("国庫不足", GameViewModel.BuildBlockNote(GameViewModel.BuildGateOf(w, ri, p.GoodId).Reason));   // 本体の理由に額を持たない
+    }
+
+    private static string AppDir([System.Runtime.CompilerServices.CallerFilePath] string self = "") => Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(self))!, "PriceOfBread.App");
+
+    private static string StripComment(string line) { int i = line.IndexOf("//", StringComparison.Ordinal); return i >= 0 ? line[..i] : line; }
+
+    [Fact]
+    public void 画面の中で着工の可否の本体の述語を呼ぶ行は_BuildGateOfの中の1か所だけ()
+    {
+        string dir = AppDir();
+        Assert.True(Directory.Exists(dir), "前提：App のソースの場所が見つからない " + dir);
+        var hits = new List<string>();
+        foreach (var f in Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories))
+        {
+            if (f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar) || f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)) continue;
+            var lines = File.ReadAllLines(f);
+            for (int i = 0; i < lines.Length; i++) if (StripComment(lines[i]).Contains("CanBuildFactory(", StringComparison.Ordinal)) hits.Add($"{Path.GetFileName(f)}:{i + 1}");
+        }
+        Assert.True(hits.Count == 1 && hits[0].StartsWith("GameViewModel.Production.cs:"), "画面が本体の着工の可否を直に呼ぶ行は BuildGateOf の 1 か所だけ：" + string.Join(", ", hits));
+    }
 }

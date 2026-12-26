@@ -600,7 +600,7 @@ public sealed class World
     public double Legitimacy { get; internal set; } = 1.0;
     public ExplainLedger? Explain;   // 説明台帳（#63）。null＝説明モードオフ（既定・ゼロコスト）。装着すると Politics 等が各数値の内訳を横に記帳する（本計算はビット恒等・ExplainLedger 参照）。
     // 読み手を残すと『ゲート緑≠機構が働いた』の温床になる。〔履歴 World.cs#101〕
-    public double SecessionHold { get; internal set; }                // 診断：中央の保持力（正統性/人口＋軍事項）
+    // (2315) 診断 SecessionHold（中央の保持力）は消した＝書き手は Politics の 1 行・読み手は試験 1 本（対照の盤で測る形へ）。行を動かさない＝この後の [CallerLineNumber] の鍵を保つ
     public double LastImmigration { get; internal set; }              // 四半期の流れ＝越境の移民流入（人口千人・MultiNationSim が四半期の頭で 0 に戻し、読み手は PolicyPreferences.cs と画面の見出し。〔履歴 World.cs#102〕
     public double LastEmigration { get; internal set; }               // 四半期の流れ＝越境の移民流出（人口千人・読み手は画面の見出し）
     // (1449) 今四半期の越境の計画の流入（千人/四半期・受け入れの上限で縮める前・大衆だけ＝技師の招聘を含まない）。書き手＝MultiNationSim.MigrateBetweenNations（毎四半期）。
@@ -608,7 +608,7 @@ public sealed class World
     public double LastImmigrationDemand { get; internal set; }
     public List<FactionState> Factions { get; } = [];        // F3a：持続する国内勢力（クラスタの永続化）。ParliamentEnabled世界のみFactions.Stepが更新
     public FactionState? RevoltingFaction { get; internal set; }   // F3b：進行中の内乱の主体（経済決着の要求源・SecedingRegionと同じ参照作法）
-    public int FactionMutations { get; internal set; }             // 診断カウンタ（leanバッチでも数える＝GoldSuspensions同型）
+    // (2315) 診断 FactionMutations（書き手 0）は消した。行を動かさない＝この後の [CallerLineNumber] の鍵を保つ
     public int FactionRevolts { get; internal set; }               // 診断カウンタ：F3b内乱の発火数
     public CrownForm Crown { get; internal set; }       // P2登録簿：君主制の形（初期政体から・遷移でApplyRegimeが更新・廃位でNone）
     public SeizureForm Seizure { get; internal set; }   // P2登録簿：奪取の形（独裁・無政府＝誰が簒奪したか）。同上
@@ -1376,7 +1376,7 @@ public sealed class World
         if (!(Discovery.Gate(r0, p0) > 0)) return (false, "発見の門が閉じている");   // Discovery〔履歴 World.cs#231〕
         if (WarmupFrozen) return (false, "開始前");
         double pay0 = FactoryPayPerDay(goodId, Coef, out _) * BuildRatio(p0, Coef, r0.SlotsPlaced);   // (1953) 1 回の建設の比 ρ＝k÷u
-        if (Treasury.Value < pay0) return (false, $"国庫不足(初日の労務費{pay0:F0})");
+        if (Treasury.Value < pay0) return (false, "国庫不足");
         return (true, "");
     }
 

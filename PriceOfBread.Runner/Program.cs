@@ -514,7 +514,7 @@ if (args.Length > 0 && args[0] == "chronicle")
     int grantNations = m.Nations.Count(n => n.World.ReformGrantCount > 0), grantTotal = m.Nations.Sum(n => n.World.ReformGrantCount);
     Console.WriteLine($"内戦を経験：{civilWars}カ国／分離戦：{secs}カ国／国家デフォルト：{m.Nations.Count(n => n.World.HadSovereignDefault)}カ国／下賜（欽定憲法）：{grantNations}カ国・計{grantTotal}回");
     // 02断線走査2026-07-28：F3の当初目的（清1850年代に太平天国様のクラスタが出るか）をバッチ集計に出す＝Diplomacy.Logの目視から解放
-    Console.WriteLine($"組織運動の内乱（F3b）：{m.Nations.Sum(n => n.World.FactionRevolts)}回／変異（F3a・千年王国の旗）：{m.Nations.Sum(n => n.World.FactionMutations)}回");
+    Console.WriteLine($"組織運動の内乱（F3b）：{m.Nations.Sum(n => n.World.FactionRevolts)}回");
     // ★計器2026-09-08（F3b蜂起doc §5 段1）：件数（国数でなく**事象の数**）・国の出入り・同時に立っている反乱国の最大数・建国時の州数。
     Console.WriteLine($"内戦の勃発（戦争経路）：{civilWarCount}件／分離独立戦争：{secWarCount}件／同時に立っている反乱国の最大数：{maxRebelNations}");
     Console.WriteLine($"国の出入り：建国{birthCount}回・消滅{deathCount}回（初期{N}→終局{m.Nations.Count}）／建国時の州数：" +
