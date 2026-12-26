@@ -42,7 +42,7 @@ public static class EconomyStep
         public int[] SortSlot = [];    // ★(spt2) 財の Id→今の顔ぶれの位置＋1（NearSort.TryReorder の作業配列・全て 0 のまま返る）
         public Good[] SortBuf = [];    // ★(spt2) 並べ直しの作業配列
         // (2061) c303lb 線 B（台帳 A110）：その月だけの作業の配列（州や国の欄に足さない・セーブに載らない・RentScratch が月ごとに 0 へ戻すか、使う前に全要素を書く）。
-        //   Made＝財ごとのその月に作った量・Cleared＝その月にもう清算した財・FillP＝作り手ごとの作った比・ActOut＝作り手ごとの作った量・ActSum＝財ごとの作った量の和（売上の分けの分母）。
+        //   Made＝財ごとのその月に作った量・Cleared＝その月にもう清算した財・FillP＝作り手ごとの作った比・ActOut＝作り手ごとの作った量・ActSum＝財ごとの作った量の和（売上の分けの分母）。ActOut と ActSum は、誰も作らなかった財だけ、売上の分けの直前に作り手の規模へ置く（Made は作った量のまま）。
         public double[] Made = [], ActSum = [], FillP = [], ActOut = [];
         public bool[] Cleared = [];
         //   清算の順（BuildClearOrder）：財ごとの作り手の索引（Start・Idx・IdxFill）・輪の財（Cyc）と輪の財の作り手で労働力を買う物（CycProd）・たどりの作業（MarkA・MarkB・InReg・VState・Queue）。
@@ -144,10 +144,10 @@ public static class EconomyStep
     }
 
     /// <summary>(2133) c322sd 2 の 90 売上の分けの比＝その月に作った量÷作った量の和（分母 ActSum は豊作の余り F を含む）。和が 0 より大でなければ 0（数でない値も 0 の側）＝その財の売上は商人へ（<see cref="SalesToMerchant"/>）。
-    /// 輸出の代金の分け PaySales（InternationalMarket の totalOut）と同じ判定。作り手の行・余り F の行・組合の州の平均（UnionBargaining.Prepare）が読む 1 本（旧 (2104) SurplusShare と、和が 1e-9 以下なら 1÷作り手の数の枝を畳んだ）。</summary>
+    /// 誰も作らなかった月は、作った量の代わりに作り手の規模 Scale を同じ配列へ置いて読む（Run の売上の分けの直前。輸出の代金の分け PaySales は規模を読まない＝その月は商人へ）。作り手の行・余り F の行・組合の州の平均（UnionBargaining.Prepare）が読む 1 本（旧 (2104) SurplusShare と、和が 1e-9 以下なら 1÷作り手の数の枝を畳んだ）。</summary>
     internal static double SalesShare(double made, double sum) => !(sum > 0) ? 0.0 : made / sum;
 
-    /// <summary>(2133) c322sd その財の売上を商人（居なければ州の層へ人口の比）へ回すか＝作り手が居ない、またはその月に作った量の和が 0 より大でない（誰も作らなかった月の売上＝州の在庫が売れた代金）。</summary>
+    /// <summary>(2133) c322sd その財の売上の全額を商人（居なければ州の層へ人口の比）へ回すか＝作り手が居ない、または分けの重みの和が 0 より大でない（作った量も作り手の規模も 0＝在庫の代金を受け取る作り手が居ない）。</summary>
     internal static bool SalesToMerchant(int makers, double sum) => makers == 0 || !(sum > 0);
 
     /// <summary>
@@ -2060,7 +2060,14 @@ public static class EconomyStep
         if (Instruments.On && world is not null) { Instruments.ZdFill(world, region); Instruments.ProdGuardClose(world, region); Instruments.MadeOutClose(world, region); }   // (2036) c296pg prodguard_s・(2007) c289dz zdfill_s（計器だけ・世界は変えない）
 
         // 国内の売り上げの分け：在庫のうち商人の物（着いた荷）の割合を先に渡し、残りを下で作り手と豊作の余りが作った量の比で受け取る＝和は売り上げ。〔履歴 EconomyStep.cs#323〕〔履歴 EconomyStep.cs#324〕
-        // 誰も作らなかった財の売り上げは全額（割り 1＝作り手の売れ残りの代金も、受け取る作り手が決まらないので商人へ）。〔履歴 EconomyStep.cs#352〕（商人の居ない州は、割りの分を州の人へ人口の比で）
+        // 誰も作らなかった財も商人の割りは同じ。残り＝作り手の売れ残りの代金は、作った量の比が決まらないので作り手の規模の比で分ける（眠った作り手は規模 0）。
+        // 作り手が居ない財だけは全額（割り 1）。〔履歴 EconomyStep.cs#352〕（商人の居ない州は、割りの分を州の人へ人口の比で）
+        for (int pi = 0; pi < np; pi++)
+        {
+            var s = region.Producers[pi];
+            if (!(revenue[s.GoodId] > 0) || scratch.Made[s.GoodId] > 0) continue;
+            scratch.ActOut[pi] = s.Scale; scratch.ActSum[s.GoodId] += s.Scale;
+        }
         for (int gi = 0; gi < ng; gi++)
         {
             var m = region.Markets[gi];
@@ -2069,7 +2076,7 @@ public static class EconomyStep
             double cut = revenue[gi] * (SalesToMerchant(producerCount[gi], scratch.ActSum[gi]) ? 1.0 : m.MerchantShare.Value);
             if (!(cut > 0)) continue;
             revenue[gi] -= cut;
-            if (region.MerchantPopIndex >= 0) { region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(cut); }
+            if (region.MerchantPopIndex >= 0) { region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(cut); if (insOn) Instruments.CearnStockSale(region, cut); }
             else if (totalPop > Eps) foreach (var p in region.Pops) p.EarnedPerMonth += new MoneyPerMonth(cut * (p.Size / totalPop));
         }
 
@@ -2089,7 +2096,7 @@ public static class EconomyStep
             if (sleep[pi] == 1) continue;   // continue〔履歴 EconomyStep.cs#328〕
             var s = region.Producers[pi];
             int gi = s.GoodId;
-            double share = SalesShare(scratch.ActOut[pi], scratch.ActSum[gi]);   // (2061) c303lb 売上の分け＝その月に作った量の比（旧＝計画の比）・(2133) c322sd 和が 0 より大でない月は 0（売上は上で全額が商人へ渡っている）
+            double share = SalesShare(scratch.ActOut[pi], scratch.ActSum[gi]);   // (2061) c303lb 売上の分け＝その月に作った量の比（旧＝計画の比）・(2133) c322sd 和が 0 より大でない月は 0（売上は上で全額が商人へ渡っている）・誰も作らなかった月は規模の比（上で置く）
             double producerRevenue = revenue[gi] * share;
             // 赤字（負の付加価値）は所有者＝資本が負う。〔履歴 EconomyStep.cs#329〕
             double stateFrac = World.StateProfitShare(s);

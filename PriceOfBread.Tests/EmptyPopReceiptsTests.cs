@@ -73,6 +73,31 @@ public class EmptyPopReceiptsTests
         Check(r, [Profit(farm) + Wages(farm), Wages(mill), Profit(mill), 0], lost, "空の商人");
     }
 
+    /// <summary>誰も作らなかった月の売れ残り：商人は自分の割合だけを受け、残りは作り手が規模の比で受ける。作った量が 0 へ近づいた月の商人の受け取りは、ちょうど 0 の月へ近づく（崖が無い）。規模の和が 0 の時だけ商人が全額を受ける。</summary>
+    [Fact]
+    public void 誰も作らなかった月の売れ残りの代金は作り手が規模の比で受ける()
+    {
+        (double Sold, double Made, double Merchant, double A, double B) Run1(double scaleA, double scaleB, double output)
+        {
+            var (w, r, _, a) = Toy(MerchantClass);
+            r.MerchantPopIndex = 3; w.Coef.MerchantMargin = 0;
+            var b = new Producer { GoodId = a.GoodId, Productivity = a.Productivity, LaborWeight = a.LaborWeight, RentShare = a.RentShare, OwnerPopIndex = a.OwnerPopIndex, LaborPopIndex = a.LaborPopIndex, Inputs = a.Inputs };
+            r.Producers.Add(b); a.Scale = scaleA; b.Scale = scaleB;
+            foreach (var p in new[] { a, b }) { p.Output = output; p.LastInputFill = output; }   // 前の月に何も届かなかった＝今月の計画も 0（output が正なら、その分だけ作る）
+            var m = r.Markets[a.GoodId]; m.ReceiveCargo(m.Stock * 0.25 / 0.75);   // 在庫の 4 分の 1 が商人の物
+            Month(w, r);
+            return (m.LastSold * m.Price, m.LastProduced, E(r.Pops[3]), a.LastRevenue, b.LastRevenue);
+        }
+        var o = Run1(1, 3, 0);
+        Assert.Equal(0.0, o.Made); Assert.True(o.Sold > 1, $"前提：売れていない {o.Sold}");
+        Near(o.Sold * 0.25, o.Merchant, "商人"); Near(o.Sold * 0.75 * 0.25, o.A, "作り手 1"); Near(o.Sold * 0.75 * 0.75, o.B, "作り手 2");
+        var d = Run1(1, 3, 1e-9);
+        Assert.True(d.Made > 0, "前提：少しは作っている");
+        Assert.True(Math.Abs(d.Merchant - o.Merchant) < 1e-6 * o.Sold, $"崖：{d.Merchant:R}（作った量 0 の月 {o.Merchant:R}）"); Near(d.Sold, d.Merchant + d.A + d.B, "売り上げの和");
+        var z = Run1(0, 0, 0);
+        Near(z.Sold, z.Merchant, "作り手の居ない財"); Assert.Equal(0.0, z.A + z.B);
+    }
+
     /// <summary>着いた荷（商人の物）が売れた代金：商人が空なら、作った量と混ざって売れた分も、作り手が消えて在庫だけが売れた分も、傷んだ後の分も、人の居る層へ人数の比で届く。流通の取り分は 0 に置く＝残りは荷の代金だけ。</summary>
     [Theory]
     [InlineData(0.0, false)]

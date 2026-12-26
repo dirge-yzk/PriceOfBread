@@ -40,7 +40,7 @@ public class MerchantReceiptTests
             Assert.Equal(mine, m.MerchantShare.Value * m.Stock, 9);
             double before = m.Stock; EconomyStep.Run(r, c);
             if (before > 0) mine *= m.PrevStock / before;   // 傷みは持ち主を選ばない
-            double made = m.LastProduced, pool = m.PrevStock + made, rev = m.LastSold * m.Price, h = pool > 0 ? mine / pool : 0, want = made > 0 ? rev * h : rev;
+            double made = m.LastProduced, pool = m.PrevStock + made, rev = m.LastSold * m.Price, h = pool > 0 ? mine / pool : 0, want = r.Producers.Count > 0 ? rev * h : rev;   // 作らなかった月も作り手の物は作り手へ・作り手が消えた月だけ全額
             mine = h * m.Stock;
             Assert.Equal(want, mer.EarnedPerMonth.Value, 9); if (r.Producers.Count > 0) Assert.Equal(rev - want, r.Producers[0].LastRevenue, 9);
             Assert.Equal(mine, m.MerchantShare.Value * m.Stock, 9);

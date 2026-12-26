@@ -66,7 +66,7 @@ public class MadeOutputClearingTests
         return (r, g, r.Producers.Count, cnt);
     }
 
-    /// <summary>(2133) c322sd 門 E：比の関数（和が正なら作った量÷和・0 と数でない値は 0）と、商人へ回す判定（作り手が居ない、または和が 0 より大でない）。</summary>
+    /// <summary>(2133) c322sd 門 E：比の関数（和が正なら作った量÷和・0 と数でない値は 0）と、全額を商人へ回す判定（作り手が居ない、または分けの重みの和が 0 より大でない）。</summary>
     [Fact]
     public void E_比の関数_和が正で比_0と数でない値で0_商人の判定()
     {
@@ -101,7 +101,7 @@ public class MadeOutputClearingTests
             return (m, s, c, mx);
         }
         void Rel(double want, double got, string what) => Assert.True(Math.Abs(got - want) <= 1e-12 * Rev, $"{what}：{got:R}（{want:R}）");
-        // 盤 1：和 0・作り手 cnt 人が全員 0 → 商人が全額
+        // 盤 1：重みの和 0（作った量も規模も 0）→ 商人が全額
         var a1 = Split(new double[np], 0.0);
         Rel(0.0, a1.toMakers, "盤 1 作り手"); Rel(0.0, a1.toSurplus, "盤 1 余り"); Rel(Rev, a1.toMerchant, "盤 1 商人");
         // 盤 2：和 5e-7・塵の 1 人 → その 1 人が全額（崖が無い）
@@ -140,15 +140,15 @@ public class MadeOutputClearingTests
         Assert.Equal(1, Count(ub, "EconomyStep.SalesShare(madeOut[pi], madeSum[gi])"));
     }
 
-    /// <summary>(2133) c322sd 門 H：世界の月を回し、作った量 MadeOutput が 0 より大でない作り手の売上の帳 LastRevenue は 0（国内の分けは作った量の比・誰も作らなかった月の売上は商人へ）。
+    /// <summary>(2133) c322sd 門 H：世界の月を回し、その財をほかの作り手が作った月に、作った量 MadeOutput が 0 より大でない作り手の売上の帳 LastRevenue は 0（国内の分けは作った量の比）。誰も作らなかった月は、売れ残りの代金を作り手の規模の比で受け取る＝規模 0 なら 0。
     /// 旧の形（和が 1e-9 以下なら 1÷作り手の数）では、誰も作らなかった財の作り手が売上を受けて赤。眠りの作り手はエンジンが 0 を書き、輸出の代金 PaySales は作った量が正の作り手にだけ払う。</summary>
     [Fact]
-    public void H_世界の月_作った量が0より大でない作り手は売上を受けない()
+    public void H_世界の月_ほかの作り手が作った月に作らなかった作り手は売上を受けない()
     {
         var sim = Make(NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria());
         foreach (var n in sim.Nations) n.World.Coef.CivilWarLandslideRatio = 0;
         sim.DiplomacyFrozen = true;
-        int zeroMade = 0, paid = 0, bad = 0;
+        int zeroMade = 0, paid = 0, bad = 0, idlePaid = 0;
         double worst = 0; string? first = null;
         sim.StartWarmup();
         for (int q = 0; q < 3; q++)
@@ -158,6 +158,7 @@ public class MadeOutputClearingTests
             {
                 if (p.MadeOutput > 0) { if (p.LastRevenue > 0) paid++; continue; }
                 zeroMade++;
+                if (!(r.Markets[p.GoodId].LastProduced > 0) && p.Scale > 0) { if (p.LastRevenue > 0) idlePaid++; continue; }   // 誰も作らなかった財の売れ残りの代金
                 if (p.LastRevenue != 0)
                 {
                     bad++; worst = Math.Max(worst, Math.Abs(p.LastRevenue));
@@ -167,6 +168,7 @@ public class MadeOutputClearingTests
         }
         Assert.True(zeroMade >= 50, $"対照：作った量が 0 より大でない作り手の件数＝{zeroMade}");
         Assert.True(paid >= 50, $"対照：作った量が正で売上を受けた作り手の件数＝{paid}");
+        Assert.True(idlePaid > 0, "対照：誰も作らなかった月に売れ残りの代金を受けた作り手が居ない");
         Assert.True(bad == 0, $"作った量が 0 より大でないのに売上を受けた作り手 {bad}/{zeroMade}・最大 {worst:E3}・例 {first}");
     }
 
