@@ -87,7 +87,7 @@ public static class NationBrief
         double resource = PoliticalQuantities.Clamp01(DetMath.Log10(Math.Max(1.0, TreasuryMonths(c, coef))) / 4.0);
         double hold = SecessionHold(c, coef);
         double safety = 1.0 / (1.0 + NeighborMilitary(c, all, soldiers) / Math.Max(1e-9, soldiers.GetValueOrDefault(c.Name)));
-        double load = PoliticalQuantities.Clamp01((c.Provinces.Length + c.InitialColonies.Length + 3.0 * c.Industrialization) / 25.0);
+        double load = (c.Provinces.Length + c.InitialColonies.Length) / 25.0;   // (2320) 名簿 433：廃止した工業化度の欄の読みと上の切りを外した＝州と植民地の数に比例
         double ease = 0.35 * resource + 0.25 * hold + 0.15 * safety - 0.25 * load;
         return (ease, resource, hold, safety, load);
     }
