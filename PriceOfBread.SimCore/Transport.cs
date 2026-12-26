@@ -94,14 +94,12 @@ public static class Transport
         double totalWant = c.ShipFuelRate * (w.ShipCapacity - Colonial.OccupiedShipCapacity(w)) * w.ShipSteamShare.Value;
         if (!(totalWant > 1e-9)) return;
         int regCount = 0;
-        foreach (var r in w.Regions) if ((r.MerchantPopIndex >= 0 || r.InvestorPopIndex >= 0)) regCount++;
+        foreach (var r in w.Regions) if (EmptyPopEstate.FleetBuyer(r) is not null) regCount++;
         if (regCount == 0) return;
         double per = totalWant / regCount;
         foreach (var r in w.Regions)
         {
-            int buyerIdx = r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex;
-            if (buyerIdx < 0 || Catalog.CoalId >= r.Markets.Length) continue;
-            var buyer = r.Pops[buyerIdx];
+            if (EmptyPopEstate.FleetBuyer(r) is not { } buyer || Catalog.CoalId >= r.Markets.Length) continue;
             var (fuelG, want) = Colonial.ChooseFuelGood(r, c, per);
             InternationalMarket.Procure(w, r, fuelG, want, buyer);
         }
@@ -109,11 +107,11 @@ public static class Transport
 
     /// <summary>(1716) c212ts 海運の容量の不動点（純関数・状態を書かない）＝月の歩（Step）の規則で容量が変わらない値。開幕の解き（(1906) で旗を焼き込み＝Simulation.SolveOpeningTransport・0＝Simulation.SolveOpeningStockCredit）が読む。
     /// (1885) c261sr Step の順＝減耗 cap'＝(1−d)×cap → 船の買い〈沈んだ分 cap−cap'＋建てる速さ r×(T−cap)〉（ShipWantPerRegion・買い切れる時）→ cap＋r×(T−cap)。これが cap に等しい値＝目標 T（r と d の値に依らない）。
-    /// 投資家の居る州が無い国は Step が船を買わない（BuyToward の regCount 0）＝減耗だけ＝0。r＝0（投資家あり）か d＝0（投資家なし）は全ての値が不動点＝今の値を返す。</summary>
+    /// 買い手（人の居る商人か投資家）の居る州が無い国は Step が船を買わない（BuyToward の regCount 0）＝減耗だけ＝0。r＝0（買い手あり）か d＝0（買い手なし）は全ての値が不動点＝今の値を返す。</summary>
     internal static double ShipFixedPoint(World w, Coefficients c)
     {
         bool inv = false;
-        foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) { inv = true; break; }
+        foreach (var r in w.Regions) if (EmptyPopEstate.FleetBuyer(r) is not null) { inv = true; break; }
         if (inv) return c.TransportBuildRate > 0 ? Target(w, c) : w.ShipCapacity;
         return c.TransportDecay > 0 ? 0.0 : w.ShipCapacity;
     }
@@ -121,16 +119,16 @@ public static class Transport
     /// <summary>(1725) c215te 減耗の後の海運の容量（純関数）。月の歩（Step）と開幕の解き（Simulation.SolveOpeningTransport）が同じこの 1 本を読む。</summary>
     internal static double ShipAfterDecay(double cap, Coefficients c) => System.Math.Max(0, cap * (1 - c.TransportDecay));
 
-    /// <summary>(1725) c215te 船の買いの州ごとの量（1 単位の数・純関数）。(1885) c261sr ＝〈この月に沈んだ分（減耗の前の容量 capBefore−減耗の後の容量）＋(目標−capBefore)×建てる速さ〉÷1 単位の容量÷投資家の居る州の数。
+    /// <summary>(1725) c215te 船の買いの州ごとの量（1 単位の数・純関数）。(1885) c261sr ＝〈この月に沈んだ分（減耗の前の容量 capBefore−減耗の後の容量）＋(目標−capBefore)×建てる速さ〉÷1 単位の容量÷買い手の居る州の数。
     /// 買い切れる時の月の後の容量＝capBefore＋r×(目標−capBefore)＝不動点が目標ちょうど（旧〈(目標−減耗の後の容量)×r〉は 0.898×目標に止まった）。容量が目標の r÷(r−d) 倍以上なら 0（船を売らない）。
-    /// 1 単位の数が 0 以下か投資家の居る州が無ければ 0（(2100) c313ds 塵の桁の崖 1e-9 を消した）。月の歩（BuyToward）と開幕の解き（解いた容量の保ちの買い）が同じこの 1 本を読む。</summary>
+    /// 1 単位の数が 0 以下か買い手の居る州が無ければ 0（(2100) c313ds 塵の桁の崖 1e-9 を消した）。月の歩（BuyToward）と開幕の解き（解いた容量の保ちの買い）が同じこの 1 本を読む。</summary>
     internal static double ShipWantPerRegion(World w, Coefficients c, double target, double capBefore)
     {
         double sunk = capBefore - ShipAfterDecay(capBefore, c);
         double gapUnits = (sunk + (target - capBefore) * c.TransportBuildRate) / c.TransportCapPerUnit;
         if (gapUnits <= 0) return 0;
         int regCount = 0;
-        foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) regCount++;
+        foreach (var r in w.Regions) if (EmptyPopEstate.FleetBuyer(r) is not null) regCount++;
         return regCount == 0 ? 0 : gapUnits / regCount;
     }
 
@@ -142,9 +140,8 @@ public static class Transport
         if (!(perGood > 0) && !double.IsNaN(perGood)) return (0, 0);   // (1725) 0 を返すのは旧の 2 つの return（差 0 以下・投資家の居る州 0）だけ＝NaN は旧と同じく先へ通す（毒を隠さない）
         foreach (var r in w.Regions)
         {
-            if (r.InvestorPopIndex < 0) continue;
-            int buyerIdx = r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex;
-            var investor = r.Pops[buyerIdx]; w.Cost[CostLedger.TransportBuyScans] += goods.Length;   // (1485) 計算量の台帳（診断）：買いに進んだ州で見た財の数（計算に触れない）
+            if (EmptyPopEstate.FleetBuyer(r) is not { } investor) continue;
+            w.Cost[CostLedger.TransportBuyScans] += goods.Length;   // (1485) 計算量の台帳（診断）：買いに進んだ州で見た財の数（計算に触れない）
             var (pick, steamMult) = ShipPick(r, c, goods);   // (1725) 開幕の解き（選ばれた市場の在庫の置き）と同じ純関数
             foreach (int gi in goods)
             {

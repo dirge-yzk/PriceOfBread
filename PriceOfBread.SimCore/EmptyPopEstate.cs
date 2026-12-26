@@ -11,6 +11,11 @@ internal static class EmptyPopEstate
 
     private static double Living(Region r) { double live = 0; foreach (var p in r.Pops) if (Lives(p)) live += p.Size; return live; }
 
+    /// <summary>船・船の燃料・国庫の準備の金属の、州の買い手：人の居る商人。居なければ人の居る投資家。どちらも居なければ null＝その州は割り当ての数に入れない（住民は船を買わない）。</summary>
+    internal static Pop? FleetBuyer(Region r)
+        => r.MerchantPop is { } m && Lives(m) ? m
+         : r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count && Lives(r.Pops[r.InvestorPopIndex]) ? r.Pops[r.InvestorPopIndex] : null;
+
     /// <summary>荷の代金を手形で払う人：人の居る商人。居なければ州の人の居る層の全部（並びは州の層の順）。誰も居なければ空＝荷は引けない。</summary>
     internal static List<Pop> CargoPayers(Region r)
     {

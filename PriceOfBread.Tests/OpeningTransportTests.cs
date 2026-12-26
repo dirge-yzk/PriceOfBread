@@ -33,7 +33,7 @@ public class OpeningTransportTests
     /// <summary>試験が自分で書く不動点：(1885) c261sr 減耗 (1−d) で沈んだ分を埋め〈目標−月の初めの容量〉×r を買い切る規則で容量が動かない値＝目標。買い手（投資家の居る州）が無ければ 0。</summary>
     internal static double FixedOf(World w)
     {
-        if (!w.Regions.Any(r => r.InvestorPopIndex >= 0)) return 0.0;
+        if (!w.Regions.Any(HasBuyer)) return 0.0;
         return TargetOf(w);
     }
 
@@ -156,17 +156,20 @@ public class OpeningTransportTests
         Assert.True(stocked >= 30, $"対照：帆船の在庫が動いた国 {stocked} が少なすぎる");
     }
 
-    /// <summary>式の端：買い手（投資家の居る州）の無い国は月の歩が船を買わない＝不動点は 0。解いて 0・続く 1 か月も 0。(1725) c215te ㉜ の改めで新しい口を呼ぶ形に書き換えた（旧＝os の呼び）。</summary>
+    /// <summary>船の買い手（線 2・試験の側の定義）：人の居る商人、居なければ人の居る投資家。どちらも居ない州は割り当ての数に入らない。</summary>
+    private static bool HasBuyer(Region r) => new[] { r.MerchantPopIndex, r.InvestorPopIndex }.Any(i => i >= 0 && r.Pops[i].Size > 1e-12);
+
+    /// <summary>式の端：買い手（人の居る商人か投資家の居る州）の無い国は月の歩が船を買わない＝不動点は 0。解いて 0・続く 1 か月も 0。(1725) c215te ㉜ の改めで新しい口を呼ぶ形に書き換えた（旧＝os の呼び）。</summary>
     [Fact]
     public void T6_買い手の無い国は0に解ける()
     {
         var all = WorldData.Nations();
         var sim = Warm(new[] { all.First(x => x.Name == "フランス") });
         var w = sim.Nations[0].World;
-        Assert.True(w.Regions.Any(r => r.InvestorPopIndex >= 0), "対照：盤面の前は投資家の居る州がある");
+        Assert.True(w.Regions.Any(HasBuyer), "対照：盤面の前は買い手の居る州がある");
         Assert.True(TargetOf(w) > 0, "対照：目標が正");
         Assert.True(w.ShipCapacity > 0, "対照：解く前の容量が正（助走で育った）");
-        foreach (var r in w.Regions) r.InvestorPopIndex = -1;
+        foreach (var r in w.Regions) { r.Pops[r.MerchantPopIndex].Size = 0; r.Pops[r.InvestorPopIndex].Size = 0; }
         var stock0 = w.Regions.Select(r => BitConverter.DoubleToInt64Bits(r.Markets[Catalog.SailingShipId].Stock)).ToArray();
         sim.Nations[0].SolveOpeningTransport();
         Assert.Equal(0.0, w.ShipCapacity);
@@ -191,13 +194,13 @@ public class OpeningTransportTests
     internal static double KeepWantOf(World w)
     {
         var c = w.Coef;
-        int inv = w.Regions.Count(r => r.InvestorPopIndex >= 0);
+        int inv = w.Regions.Count(HasBuyer);
         if (inv == 0) return 0.0;
         double fp = FixedOf(w);
         return (fp - (1.0 - c.TransportDecay) * fp + (TargetOf(w) - fp) * c.TransportBuildRate) / c.TransportCapPerUnit / inv;
     }
 
-    private static double SailStockInv(World w) => w.Regions.Where(r => r.InvestorPopIndex >= 0).Sum(r => r.Markets[Catalog.SailingShipId].Stock);
+    private static double SailStockInv(World w) => w.Regions.Where(HasBuyer).Sum(r => r.Markets[Catalog.SailingShipId].Stock);
 
     [Fact]
     public void TE1_助走の終わりの容量は不動点の式と同じ()
@@ -236,7 +239,7 @@ public class OpeningTransportTests
             double keep = KeepWantOf(w);
             foreach (var r in w.Regions)
             {
-                if (r.InvestorPopIndex < 0) continue;
+                if (!HasBuyer(r)) continue;
                 regions++;
                 Assert.True(Discovery.GoodGate(r, c.ShipTier2GoodId) == 0, $"対照：{r.Name} で汽船の門が開いている（帆船を選ぶ前提）");
                 Assert.True(Near(r.Markets[Catalog.SailingShipId].Stock, c.TargetStockBuffer * keep, 1e-9), $"{w.Region.Name}/{r.Name}: 帆船の在庫 {r.Markets[Catalog.SailingShipId].Stock} ≠ 保ちの買い {keep}");
@@ -253,7 +256,7 @@ public class OpeningTransportTests
             Assert.True(Near(w.ShipCapacity, cap0, 1e-9), $"{w.Region.Name}: 1 か月で {cap0}→{w.ShipCapacity}（相対 {(w.ShipCapacity - cap0) / cap0}）");
         }
         Assert.True(nations >= 50, $"対照：国 {nations} が少なすぎる");
-        Assert.True(regions >= 100, $"対照：投資家の居る州 {regions} が少なすぎる");
+        Assert.True(regions >= 100, $"対照：買い手の居る州 {regions} が少なすぎる");
     }
 
     /// <summary>解きは在庫と前在庫を同じだけ動かす（市場ごとの〈在庫−前在庫〉が変わらない）・お金は動かない。</summary>
@@ -299,7 +302,7 @@ public class OpeningTransportTests
             Assert.True(want > 0 && keep > 0, $"{w.Region.Name}: 対照：不動点 {want}・保ちの買い {keep}");
             Assert.True(Near(w.ShipCapacity, want, 1e-12), $"{w.Region.Name}: 容量 {w.ShipCapacity} ≠ 不動点 {want}");
             foreach (var r in w.Regions)
-                if (r.InvestorPopIndex >= 0)
+                if (HasBuyer(r))
                     Assert.True(Near(r.Markets[Catalog.SailingShipId].Stock, w.Coef.TargetStockBuffer * keep, 1e-9), $"{w.Region.Name}/{r.Name}: 帆船の在庫 ≠ 保ちの買い");
         }
     }

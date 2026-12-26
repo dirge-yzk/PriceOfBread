@@ -31,7 +31,7 @@ public class ShipReplaceTests
         }
         Assert.Equal(R, w.Coef.TransportBuildRate);
         Assert.Equal(D, w.Coef.TransportDecay);
-        Assert.True(w.Regions.Count(r => r.InvestorPopIndex >= 0) >= 2, "前提：投資家の居る州が 2 つ以上");
+        Assert.True(w.Regions.Count(HasBuyer) >= 2, "前提：買い手の居る州が 2 つ以上");
         return n;
     }
 
@@ -99,12 +99,15 @@ public class ShipReplaceTests
         Assert.True(Near(w2.ShipCapacity, cap2 * (1.0 - D), 1e-12), $"1.2 倍の容量の 1 か月の後 {w2.ShipCapacity}");
     }
 
+    /// <summary>船の買い手（線 2・試験の側の定義）：人の居る商人、居なければ人の居る投資家。どちらも居ない州は割り当ての数に入らない。</summary>
+    private static bool HasBuyer(Region r) => new[] { r.MerchantPopIndex, r.InvestorPopIndex }.Any(i => i >= 0 && r.Pops[i].Size > 1e-12);
+
     [Fact]
-    public void C2_投資家の居る州が無い国は買わない()
+    public void C2_買い手の居る州が無い国は買わない()
     {
         var w = Nation().World; var c = w.Coef;
         double t = TargetOf(w);
-        foreach (var r in w.Regions) r.InvestorPopIndex = -1;
+        foreach (var r in w.Regions) { r.Pops[r.MerchantPopIndex].Size = 0; r.Pops[r.InvestorPopIndex].Size = 0; }
         Assert.Equal(0.0, Transport.ShipFixedPoint(w, c));
         Assert.Equal(0.0, Transport.ShipWantPerRegion(w, c, t, 0.5 * t));
         w.ShipCapacity = 0.5 * t;
@@ -114,6 +117,35 @@ public class ShipReplaceTests
         Assert.True(Near(w.ShipCapacity, 0.5 * t * (1.0 - D), 1e-12), $"容量 {w.ShipCapacity}");
     }
 
+    /// <summary>線 2：商人が 0 人の州は投資家が自分の貯蓄で買い、投資家も居ない州の割り当てはほかの州へ回る＝国の買いの和は変わらない（前は空の商人が選ばれ、割り当てが消えた）。</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void E_商人の居ない州は投資家が買い_どちらも居ない州の割り当ては消えない(bool noInvestor)
+    {
+        double Bought(bool empty)
+        {
+            var w = Nation().World; w.ShipCapacity = 0.5 * TargetOf(w); var r = w.Regions[0];
+            if (empty) { r.Pops[r.MerchantPopIndex].Size = 0; r.Pops[r.MerchantPopIndex].SetSavings(0); if (noInvestor) r.Pops[r.InvestorPopIndex].Size = 0; }
+            double s0 = SailStock(w), own = r.Markets[Catalog.SailingShipId].Stock;
+            Transport.Step(w, w.Coef);
+            if (empty) Assert.Equal(noInvestor, r.Markets[Catalog.SailingShipId].Stock == own);
+            return s0 - SailStock(w);
+        }
+        double all = Bought(false); Assert.True(all > 0, "対照：買いが無い"); Assert.True(Near(Bought(true), all, 1e-9), "国の買いの和");
+    }
+
+    /// <summary>線 2：国庫の準備の金属は、商人が 0 人なら投資家が買う。どちらも居なければ売れない。</summary>
+    [Fact]
+    public void F_準備の金属は商人が居なければ投資家が買う()
+    {
+        var n = Nation(); var r = n.World.Regions.First(x => x.GoodOf(Catalog.SilverId) is not null); var m = r.Markets[Catalog.SilverId];
+        double Sell() => (double)typeof(Simulation).GetMethod("SellReserve", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(n, [r, Catalog.SilverId, 5.0, 1.0])!;
+        var inv = r.Pops[r.InvestorPopIndex]; r.Pops[r.MerchantPopIndex].Size = 0; r.Pops[r.MerchantPopIndex].SetSavings(0); inv.SetSavings(100); double q = m.Stock;
+        Assert.Equal(5.0, Sell(), 9); Assert.Equal(95.0, inv.Savings.Value, 9); Assert.Equal(q + 5, m.Stock, 6);
+        inv.Size = 0; Assert.Equal(0.0, Sell());
+    }
+
     [Fact]
     public void D_開幕の解きの保ちの買いは次の月の買いと同じ()
     {
@@ -121,7 +153,7 @@ public class ShipReplaceTests
         n1.SolveOpeningTransport();
         double t = TargetOf(w1);
         Assert.True(Near(w1.ShipCapacity, t, 1e-12), $"開幕の解きの容量 {w1.ShipCapacity}・試験の目標 {t}");
-        double keepSum = w1.Regions.Where(r => r.InvestorPopIndex >= 0).Sum(r => r.Markets[Catalog.SailingShipId].Stock) / c1.TargetStockBuffer;
+        double keepSum = w1.Regions.Where(HasBuyer).Sum(r => r.Markets[Catalog.SailingShipId].Stock) / c1.TargetStockBuffer;
 
         var w2 = Nation().World; var c2 = w2.Coef;
         w2.ShipCapacity = Transport.ShipFixedPoint(w2, c2);

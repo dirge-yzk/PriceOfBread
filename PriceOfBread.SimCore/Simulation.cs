@@ -2335,10 +2335,8 @@ public sealed class Simulation
         var m = r.Markets[gid];
         if (double.IsNaN(price)) price = m.Price;
         if (!(price > 1e-12)) return 0;   // 否定形＝NaN・0 の値段では売らない
-        int b = r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count ? r.MerchantPopIndex
-              : r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count ? r.InvestorPopIndex : -1;
-        if (b < 0) return 0;
-        double sold = World.Transfer((World, [r.Pops[b]]), (null, null, null), qty * price, outside: World.Outside.Mint) / price;   // 払えた額の分だけ（Transfer は貯蓄まで）
+        if (EmptyPopEstate.FleetBuyer(r) is not { } buyer) return 0;
+        double sold = World.Transfer((World, [buyer]), (null, null, null), qty * price, outside: World.Outside.Mint) / price;   // 払えた額の分だけ（Transfer は貯蓄まで）
         if (!(sold > 1e-12)) return 0;
         m.ReceiveCargo(sold);
         return sold;
@@ -2554,7 +2552,7 @@ public sealed class Simulation
         double perGood = Transport.ShipWantPerRegion(World, c, Transport.Target(World, c), cap);   // (1885) c261sr 月の歩と同じく減耗の前の容量を渡す
         foreach (var r in World.Regions)
         {
-            if (r.InvestorPopIndex < 0) continue;
+            if (EmptyPopEstate.FleetBuyer(r) is null) continue;
             var (pick, steamMult) = Transport.ShipPick(r, c, c.ShipGoodIds);
             if (pick < 0) continue;
             var m = r.Markets[pick];
