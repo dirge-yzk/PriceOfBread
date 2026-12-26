@@ -38,21 +38,38 @@ public class RecruitWageLaborPriceTests
         return (a, h);
     }
 
-    /// <summary>(2199) 試験の手の和：州の兵でない募集の 2 階級の POP が買わずに食べた分の値の和÷頭数（正の値だけ）。</summary>
-    internal static double HandFoodSum(Region r, Coefficients c)
-    {
-        double f = 0;
-        foreach (var p in r.Pops) if (Recruit(p, c) && p.SubsistenceValuePerMonth.Value > 0) f += p.SubsistenceValuePerMonth.Value;
-        return f;
-    }
-    internal static double HandFood(Region r, Coefficients c) { double h = HandPool(r, c).Heads; return h > 1e-9 ? HandFoodSum(r, c) / h : 0; }
+    internal const double Need = 1.10;   // 1 人の 1 か月の主食の必要＝goods.json の主食 5 財の和（0.55＋0.20＋0.25＋0.06＋0.04）
 
-    /// <summary>試験の手の単価（規定の給与＝働き盛り 1 人あたり・keep＝頭数あたり）＋(2199) 食の分（頭数あたり）。</summary>
+    /// <summary>試験の手の安い食の単価：食の財を買い値（値段×（1＋商人の取り分））の安い順に、必要×人口−先月の自給の量 まで、在庫（今月の傷みを引いた後）＋先月の産出から詰めた平均。</summary>
+    internal static double HandFoodUnit(Region r, Coefficients c)
+    {
+        double bp(Good g) => System.Math.Max(r.Markets[g.Id].Price, 1e-9) * (r.MerchantPopIndex >= 0 ? 1.0 + c.MerchantMargin : 1.0);
+        var foods = r.Goods.Where(g => g.Nutrition > 0 && g.BaseNeed > 0).OrderBy(bp).ToArray();
+        double want = Need * r.Pops.Sum(p => p.Size) - r.LastSubsistenceOutput, rest = want, cost = 0;
+        foreach (var g in foods)
+        {
+            double q = System.Math.Min(rest, System.Math.Max(0, r.Markets[g.Id].Stock * (1.0 - g.WearRatePerMonth) + r.Markets[g.Id].LastProduced));
+            if (q > 0) { cost += q * bp(g); rest -= q; }
+        }
+        return want - rest > 0 ? cost / (want - rest) : bp(foods[0]);
+    }
+
+    /// <summary>兵 1 人の食の費用（1 人の必要×州の安い食の単価）。</summary>
+    internal static double HandFood(Region r, Coefficients c) => Need * HandFoodUnit(r, c);
+
+    /// <summary>試験の手の単価（規定の給与＝働き盛り 1 人あたり・keep＝頭数あたり）＝食の費用＋賃金が（自分の畑で足りない分の）食を買った後に残す分。</summary>
     internal static double HandUnit(Region r, Coefficients c, bool keep)
     {
         var (a, h) = HandPool(r, c);
-        double d = keep ? h : a;
-        return (d > 1e-9 ? HandBill(r, c) / d : 0) + HandFood(r, c);
+        double d = keep ? h : a, wage = d > 1e-9 ? HandBill(r, c) / d : 0, food = HandFood(r, c), own = h > 1e-9 ? r.LastSubsistenceOutput / h * HandFoodUnit(r, c) : 0;
+        return food + System.Math.Max(0, wage - (food - own));
+    }
+
+    /// <summary>食の盤面を置く：全ての食の財の在庫を余らせ、1 人の食の費用がちょうど perHead になる値段にし、募集の 2 階級の食の selfShare を自分の畑の分にする（1＝賃金で食を買わない＝給与は賃金＋食の費用）。</summary>
+    internal static void PlaceFood(Region r, Coefficients c, double perHead, double selfShare = 1.0)
+    {
+        foreach (var g in r.Goods) if (g.Nutrition > 0) { r.Markets[g.Id].Price = perHead / Need / (r.MerchantPopIndex >= 0 ? 1.0 + c.MerchantMargin : 1.0); r.Markets[g.Id].Stock = 1e9; }
+        r.LastSubsistenceOutput = selfShare * Need * HandPool(r, c).Heads;
     }
 
     static double RecruitEarned(Region r, Coefficients c)
@@ -79,7 +96,7 @@ public class RecruitWageLaborPriceTests
     [Fact]
     public void G2_州の労働の値段が2倍なら兵の給与の単価の代金の分が2倍()
     {
-        var w = France().World; var c = w.Coef; var r = w.Region;
+        var w = France().World; var c = w.Coef; var r = w.Region; PlaceFood(r, c, 0.3);
         double u0 = Military.RecruitWage(r, c), k0 = Military.RecruitWage(r, c, keep: true);
         Assert.True(u0 > 0 && k0 > 0, $"前提が崩れた：単価 {u0}・手当 {k0}");
         r.Markets[Catalog.LaborId].Price *= 2.0;

@@ -12,6 +12,9 @@ public class SelfValueCheapFoodTests
     static readonly double[] Need = [0.55, 0.20, 0.25, 0.06, 0.04];   // goods.json の主食 5 財の基礎の必要量
     static readonly double[] Price = [1.5, 1.6, 0.4, 0.7, 0.8];       // 野菜が最も安く、次がじゃがいも
 
+    static double PriceOf(int good) => Price[Array.IndexOf(St, good)];
+    static double NeedOf(int good) => Need[Array.IndexOf(St, good)];
+
     /// <summary>1 か月だけ消費を回す。setup は値段と在庫を置いた後に盤面を変える。</summary>
     static (World W, Region R, Pop Farmer) Month(Action<Region>? setup = null)
     {
@@ -35,15 +38,15 @@ public class SelfValueCheapFoodTests
     public void パンだけ値段を50倍にしても_自給の値と兵の食の分は動かない()
     {
         var a = Month();
-        var b = Month(r => { r.Markets[Catalog.BreadId].Price = 50 * Price[0]; r.Markets[Catalog.BreadId].Stock = 0; });
-        var c = Month(r => { r.Markets[Catalog.BreadId].Price = 50 * Price[0]; });
-        double Food((World W, Region R, Pop F) x) { Military.RecruitWages(x.R, x.W.Coef, out double regular, out _, out double cash); return regular - cash; }
+        var b = Month(r => { r.Markets[Catalog.BreadId].Price = 50 * PriceOf(Catalog.BreadId); r.Markets[Catalog.BreadId].Stock = 0; });
+        var c = Month(r => { r.Markets[Catalog.BreadId].Price = 50 * PriceOf(Catalog.BreadId); });
+        double Food((World W, Region R, Pop F) x) { Military.SoldierFood(x.R, x.W.Coef, 1.0, out double food, out _); return food; }
         double va = a.Farmer.SubsistenceValuePerMonth.Value;
         Assert.True(va > 0 && Food(a) > 0, "前提：自給のある農民と兵の食の分が立つ");
         Assert.Equal(a.R.LastSubsistenceOutput, b.R.LastSubsistenceOutput);   // 前提：食べた量は同じ
         foreach (var (x, name) in new[] { (b, "在庫 0"), (c, "在庫あり") })
         {
-            Assert.True(x.R.Markets[Catalog.BreadId].Price == 50 * Price[0], "前提：月の中で値段が動かない");
+            Assert.True(x.R.Markets[Catalog.BreadId].Price == 50 * PriceOf(Catalog.BreadId), "前提：月の中で値段が動かない");
             Rel(va, x.Farmer.SubsistenceValuePerMonth.Value, 1e-12, $"自給の値（パン 50 倍・{name}）");
             Rel(Food(a), Food(x), 1e-9, $"兵の食の分（パン 50 倍・{name}）");
         }
@@ -53,7 +56,7 @@ public class SelfValueCheapFoodTests
     public void 在庫が足りる州の単価は最も安い食の買い値()
     {
         var (w, r, f) = Month();
-        Rel(r.LastSubsistenceOutput * Bp(w, r, Price[2]), f.SubsistenceValuePerMonth.Value, 1e-12, "自給の値");
+        Rel(r.LastSubsistenceOutput * Bp(w, r, PriceOf(Catalog.VegetableId)), f.SubsistenceValuePerMonth.Value, 1e-12, "自給の値");
     }
 
     [Fact]
@@ -70,7 +73,7 @@ public class SelfValueCheapFoodTests
         });
         Assert.True(half > 0, "前提：市場の必要がある");
         Assert.Equal(1.0, f.SubsistenceShare);
-        Rel(r.LastSubsistenceOutput * 0.5 * (Bp(w, r, Price[2]) + Bp(w, r, Price[3])), f.SubsistenceValuePerMonth.Value, 1e-9, "自給の値");
+        Rel(r.LastSubsistenceOutput * 0.5 * (Bp(w, r, PriceOf(Catalog.VegetableId)) + Bp(w, r, PriceOf(Catalog.PotatoId))), f.SubsistenceValuePerMonth.Value, 1e-9, "自給の値");
     }
 
     static bool IsFarmer(Region r, Pop p)
@@ -85,7 +88,7 @@ public class SelfValueCheapFoodTests
         // 農民だけの州の平年＝全員が自分の畑で足りる＝詰める必要が 0（詰めた費用も 0）でも、自給の値は 0 にならない
         var (w, r, f) = Month(r0 => { foreach (var p in r0.Pops) if (!IsFarmer(r0, p)) p.Size = 0; });
         Assert.Equal(1.0, f.SubsistenceShare);
-        Rel(r.LastSubsistenceOutput * Bp(w, r, Price[2]), f.SubsistenceValuePerMonth.Value, 1e-9, "自給の値");
+        Rel(r.LastSubsistenceOutput * Bp(w, r, PriceOf(Catalog.VegetableId)), f.SubsistenceValuePerMonth.Value, 1e-9, "自給の値");
     }
 
     /// <summary>同じ州・同じ月に、食の混ざりの頭（何を買うかを決める懐＝月の流れ＋自給の量×安い食の単価）と自給の値は同じ単価を読む。
@@ -107,12 +110,12 @@ public class SelfValueCheapFoodTests
             for (int i = 0; i < St.Length; i++) r0.Markets[St[i]].TargetStock = 0;   // 買い占めの倍は 1
         });
         flow = 0.5 * need + 3.0 * need * f.GenerationalMix(0.0, 1.0, 1);
-        double unit = 0.8 * Bp(w, r, Price[2]) + 0.2 * Bp(w, r, Price[3]);
+        double unit = 0.8 * Bp(w, r, PriceOf(Catalog.VegetableId)) + 0.2 * Bp(w, r, PriceOf(Catalog.PotatoId));
         Assert.Equal(0.5, f.FoodNeed > 0 ? r.LastSubsistenceOutput / f.FoodNeed : 0, 6);   // 前提：半分を自給
         Rel(r.LastSubsistenceOutput * unit, f.SubsistenceValuePerMonth.Value, 1e-9, "自給の値");
         double veg = r.Markets[Catalog.VegetableId].LastSold, pot = r.Markets[Catalog.PotatoId].LastSold, bread = r.Markets[Catalog.BreadId].LastSold;
         Assert.True(veg > 0 && pot > 0 && bread > 0 && veg < 0.8 * market, $"前提：3 財とも売れ、野菜は売り切れない（{veg:R}・{pot:R}・{bread:R}・{0.8 * market:R}）");
-        double P = (Bp(w, r, Price[0]) - Bp(w, r, Price[2])) / Math.Log(veg / Need[2] / (bread / Need[0]));
+        double P = (Bp(w, r, PriceOf(Catalog.BreadId)) - Bp(w, r, PriceOf(Catalog.VegetableId))) / Math.Log(veg / NeedOf(Catalog.VegetableId) / (bread / NeedOf(Catalog.BreadId)));
         double head = (P * need - flow) / (need - market);
         Rel(unit, head, 1e-9, "食の混ざりの頭の単価");
     }

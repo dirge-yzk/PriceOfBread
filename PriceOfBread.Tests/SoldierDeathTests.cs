@@ -170,13 +170,19 @@ public class SoldierDeathTests
 
     // ---- 志願の席の所得（働き手 1 人あたりで数えた分にだけ、送り手の働き盛りの割合を掛ける）----
 
-    /// <summary>1 四半期の後のフランスの首都。募集の 2 階級に 1 人あたりの自給の値 own を置く。</summary>
+    /// <summary>1 四半期の後のフランスの首都。募集の 2 階級の食は全部自分の畑の分で、1 人あたりの値 own（兵の食の費用も同じ own）。</summary>
     static (World W, Region R, Coefficients C, Pop S, Pop F) SeatBoard(double own)
     {
         var sim = new Simulation(NationConfig.France().ToScenario(17), new NullAgent()); sim.Run(1);
         var w = sim.World; var c = w.Coef;
-        foreach (var r in w.Regions) foreach (var p in r.Pops) if (InPool(p, c)) p.SubsistenceValuePerMonth = new MoneyPerMonth(own * p.Size);
+        foreach (var r in w.Regions) PlaceOwn(r, c, own);
         return (w, w.Region, c, Soldier(w.Region), Farmer(w, w.Region));
+    }
+
+    static void PlaceOwn(Region r, Coefficients c, double own)
+    {
+        foreach (var p in r.Pops) if (InPool(p, c)) p.SubsistenceValuePerMonth = new MoneyPerMonth(own * p.Size);
+        RecruitWageLaborPriceTests.PlaceFood(r, c, own, own > 0 ? 1.0 : 0.0);
     }
 
     static bool InPool(Pop p, Coefficients c) => !p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB);
@@ -277,7 +283,7 @@ public class SoldierDeathTests
         var (w, _, c, _, _) = SeatBoard(3.0); Law(w, ConscriptionLaw.Volunteer);
         var rs = new List<Region>(); foreach (var r in w.Regions) if (r.SoldierPopIndex >= 0 && Soldier(r).Size > 1e-6 && RecruitWageLaborPriceTests.HandBill(r, c) > 0) rs.Add(r);
         Assert.True(rs.Count >= 2, "前提：兵の居る州が 2 つ以上");
-        foreach (var p in rs[1].Pops) if (InPool(p, c)) p.SubsistenceValuePerMonth = new MoneyPerMonth(60.0 * p.Size);   // 2 つ目の州は食の分が大きい＝働き手の分の比が違う
+        PlaceOwn(rs[1], c, 60.0);   // 2 つ目の州は食の分が大きい＝働き手の分の比が違う
         PayFull(w, c, Soldier(rs[0]), Soldier(rs[0]).Size, false, w.MilitaryTrainingFill * c.MilitaryCadrePayRatio);
         double Read(int i) => Meritocracy.SeatIncome(w, rs[i], Soldier(rs[i]), Farmer(w, rs[i]), c);
         var plain = new[] { Read(0), Read(1) };

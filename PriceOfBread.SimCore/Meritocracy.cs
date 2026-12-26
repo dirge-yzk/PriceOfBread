@@ -357,7 +357,7 @@ public static class Meritocracy
     /// <summary>兵の席の所得＝兵 1 人の受け取り×（1−働き手の分の比×（1−送り手の働き盛り÷頭数））。
     /// 受け取り＝兵が居れば先月の手取り÷人数、居なければ州の満額（<see cref="SeatUnit"/>）×国の兵が実際に受け取る比（<see cref="SeatPayRate"/>）。
     /// 割合を掛けるのは働き手 1 人あたりで数えた分（志願の代金の分と幹部の給与）だけ。食の分と徴兵の手当は初めから 1 人あたりの値なので掛けない。
-    /// 満額が 0 の州は受け取りの全部に掛ける。幹部の給与 0・満額の支払い・送り手の割合が募集元と同じなら、席の所得は志願でも徴兵でも募集元の 1 人あたりの暮らしに等しい。</summary>
+    /// 満額が 0 の州は受け取りの全部に掛ける。賃金で食を買い切れる州で、幹部の給与 0・満額の支払い・送り手の割合が募集元と同じなら、席の所得は志願でも徴兵でも募集元の 1 人あたりの暮らしに等しい。</summary>
     internal static double SeatIncome(World w, Region r, Pop t, Pop src, Coefficients c)
     {
         double pay, workShare;
@@ -405,7 +405,7 @@ public static class Meritocracy
             if (!s.IsSoldier || !(s.Size > Eps)) continue;
             num += Math.Max(0, s.EarnedPerMonth.Value);
             double regular, kept, cash; int at = Military.PoolMemoWidth * ri;
-            if (poolMemo is not null && poolHave is not null && poolHave[ri]) Military.RecruitWagesOf(poolMemo[at], poolMemo[at + 1], poolMemo[at + 2], poolMemo[at + 3], out regular, out kept, out cash);
+            if (poolMemo is not null && poolHave is not null && poolHave[ri]) Military.RecruitWagesOf(poolMemo[at], poolMemo[at + 1], poolMemo[at + 2], poolMemo[at + 3], poolMemo[at + 4], out regular, out kept, out cash);
             else Military.RecruitWages(r, c, out regular, out kept, out cash);
             den += s.Size * SeatUnit(w, c, regular, kept, cash);
         }

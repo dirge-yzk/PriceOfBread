@@ -33,21 +33,20 @@ public class ConscriptTargetByEnvelopeTests
         return s;
     }
 
-    /// <summary>試験が自分で組む 1 人の費用（徴募の母数の賃金の和〔(1826) c246rw 人力の労働の売れた量×州の値段〕÷大きさの和＋装備の参照の値段×CostPriceLevel）。</summary>
+    /// <summary>試験が自分で組む 1 人の費用（州の兵 1 人の給与の、兵役の母数の重みの平均＋装備の参照の値段×CostPriceLevel）。</summary>
     private static double PerSoldier(World w, Coefficients c)
     {
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
-        double earn = 0, size = 0, heads = 0, food = 0;
+        double nat = 0, pay = 0;
         foreach (var r in w.Regions)
         {
-            if (!(Military.RegionManpower(r, c) > 0)) continue;
-            earn += RecruitWageLaborPriceTests.HandBill(r, c);   // (1826) c246rw 新しい規則の手の和（人力の労働の売れた量×州の値段）
-            var pool = RecruitWageLaborPriceTests.HandPool(r, c); size += keep ? pool.Heads : pool.Adults; heads += pool.Heads; food += RecruitWageLaborPriceTests.HandFoodSum(r, c);   // (2199) 食の分
+            double m = Military.RegionManpower(r, c); if (!(m > 0)) continue;
+            nat += m; pay += m * RecruitWageLaborPriceTests.HandUnit(r, c, keep);
         }
         double equip = 0;
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
             if (c.MilitaryGoods[b] < Catalog.RefPrices.Length) equip += c.MilitaryUpkeepScale * c.MilitaryRates[b] * Catalog.RefPrices[c.MilitaryGoods[b]];
-        return (size > 1e-9 ? earn / size : 0) + (heads > 1e-9 ? food / heads : 0) + equip * w.CostPriceLevel;
+        return (nat > 1e-9 ? pay / nat : 0) + equip * w.CostPriceLevel;
     }
 
     /// <summary>州ごとの母数と器（envelope÷1 人の費用を母数の比で按分）。</summary>

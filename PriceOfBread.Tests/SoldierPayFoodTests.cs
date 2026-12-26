@@ -3,32 +3,26 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(2199) c338sp 兵の基本の給与の単価＝募集の 2 階級の〈代金の分〉（売れた労働の代金÷働き盛り・徴兵は÷頭数）＋〈食の分〉（買わずに食べた分の値の和÷頭数）。
+/// <summary>兵の基本の給与の単価＝〈食の分〉（1 人の主食の必要×居る州の今の安い食の単価）＋〈賃金が食を買った後に残す分〉（売れた労働の代金÷働き盛り・徴兵は÷頭数、から、自分の畑で足りない分の食の費用を引いた残り）。
 /// 幹部の給与は代金の分だけ（同じ食を 2 回払わない）。請求・定員・空席の所得・計器の 4 か所が同じ単価で揃う。
-/// 事前登録 measurements/m2199_20261222_prereg_sp.txt [3] の T1〜T9 と追記 2 の T10。期待は試験の手の式（エンジンの単価の関数を呼ばない）。自給の値（SubsistenceValuePerMonth）は試験が手で置く。
-/// 着手前の木（3df69aa19 の SimCore）でも同じファイルがビルドでき、全部赤（突然変異の表 measurements/m2199_20261222_mutants.txt の μold）。</summary>
+/// 事前登録 measurements/m2199_20261222_prereg_sp.txt [3] の T1〜T9 と追記 2 の T10。期待は試験の手の式（エンジンの単価の関数を呼ばない）。食の値段・在庫・自給の量は試験が手で置く。</summary>
 public class SoldierPayFoodTests
 {
     static Simulation France() { var sim = new Simulation(NationConfig.France().ToScenario(17), new NullAgent()); sim.Run(1); return sim; }
 
     static bool Recruit(Pop p, Coefficients c) => !p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB);
 
-    /// <summary>州ごとに違う食の値を置く：i 番目の州の農民＝0.4＋0.9×i、都市労働者＝その 0.25 倍（1 人あたり）。</summary>
+    /// <summary>州ごとに違う食の値段を置く：i 番目の州の 1 人の食の費用＝0.1＋0.9×i・募集の 2 階級は食の 4 割を自分の畑で賄う。0 番目の州は賃金で食を買い切れ、後の州は買い切れない。</summary>
     static void PlaceFood(World w, Coefficients c, double scale = 1.0)
     {
-        for (int i = 0; i < w.Regions.Count; i++)
-            foreach (var p in w.Regions[i].Pops)
-                if (Recruit(p, c)) p.SubsistenceValuePerMonth = new MoneyPerMonth(scale * (0.4 + 0.9 * i) * (p.ClassId == c.SoldierRecruitClassA ? 1.0 : 0.25) * p.Size);
+        for (int i = 0; i < w.Regions.Count; i++) RecruitWageLaborPriceTests.PlaceFood(w.Regions[i], c, scale * (0.1 + 0.9 * i), 0.4);
     }
 
-    static double Food(Region r, Coefficients c) { double f = 0; foreach (var p in r.Pops) if (Recruit(p, c)) f += p.SubsistenceValuePerMonth.Value; return f; }
-
-    /// <summary>手の単価：代金の分（働き盛り 1 人）・基本の給与（志願＝働き盛り割り、徴兵＝頭数割り、どちらも＋食の値÷頭数）。</summary>
+    /// <summary>手の単価：代金の分（働き盛り 1 人）・基本の給与。</summary>
     static (double Cash, double Base) Hand(Region r, Coefficients c, bool keep)
     {
-        double bill = RecruitWageLaborPriceTests.HandBill(r, c); var (a, h) = RecruitWageLaborPriceTests.HandPool(r, c);
-        double cash = a > 0 ? bill / a : 0;
-        return (cash, h > 0 ? (keep ? bill / h : cash) + Food(r, c) / h : 0);
+        double a = RecruitWageLaborPriceTests.HandPool(r, c).Adults;
+        return (a > 0 ? RecruitWageLaborPriceTests.HandBill(r, c) / a : 0, RecruitWageLaborPriceTests.HandUnit(r, c, keep));
     }
 
     static double Equip(World w, Coefficients c)
@@ -45,7 +39,7 @@ public class SoldierPayFoodTests
 
     sealed record Settled(double Claim, double Base, double Cash, double Full, double Train, double Rate, double[] Got, double[] BaseUnit, double[] CashUnit, double Gear);
 
-    /// <summary>月の決算 1 回：30 日目の日次の後に食の値を置き（scale 倍）、手の満額を数えてから締める。envelope＝(基本の満額, 代金の分の満額) から器を決める式（null＝器は十分に大きい）・cadre＝幹部の割合。</summary>
+    /// <summary>月の決算 1 回：30 日目の日次の後に食の値段を置き（scale 倍）、手の満額を数えてから締める。envelope＝(基本の満額, 代金の分の満額) から器を決める式（null＝器は十分に大きい）・cadre＝幹部の割合。</summary>
     static Settled Settle(ConscriptionLaw law, double scale, double cadre, System.Func<double, double, double>? envelope = null, bool equip = false)
     {
         var sim = France(); var w = sim.World; var c = w.Coef; bool keep = law >= ConscriptionLaw.Selective;
@@ -78,64 +72,61 @@ public class SoldierPayFoodTests
     }
 
     [Fact]
-    public void T1_自給の値を2倍にすると単価の増えは足した値を頭数で割った分()
+    public void T1_食の値段が2倍なら賃金で食を買い切れない州の給与は2倍で_買い切れる州は自分の畑の分だけ増える()
     {
         var w = France().World; var c = w.Coef; var r = w.Region;
-        PlaceFood(w, c, 2.0);
-        double f = Food(r, c); var (_, h) = RecruitWageLaborPriceTests.HandPool(r, c);
-        double u0 = Military.RecruitWage(r, c), k0 = Military.RecruitWage(r, c, keep: true);
-        Assert.True(f > 0 && u0 > 0 && k0 > 0, $"前提が崩れた：食の値 {f}・単価 {u0}・手当 {k0}");
-        PlaceFood(w, c, 4.0);
-        Near(f / h, Military.RecruitWage(r, c) - u0, 1e-12, "志願の単価の増え");
-        Near(f / h, Military.RecruitWage(r, c, keep: true) - k0, 1e-12, "徴兵の手当の増え");
+        foreach (bool keep in new[] { false, true })
+        {
+            var (a, h) = RecruitWageLaborPriceTests.HandPool(r, c); double wage = RecruitWageLaborPriceTests.HandBill(r, c) / (keep ? h : a);
+            Assert.True(wage > 0, "前提：賃金が正");
+            RecruitWageLaborPriceTests.PlaceFood(r, c, 0.2 * wage, 0.4); double lo = Military.RecruitWage(r, c, keep);
+            RecruitWageLaborPriceTests.PlaceFood(r, c, 0.4 * wage, 0.4); double lo2 = Military.RecruitWage(r, c, keep);
+            Near(wage + 0.4 * 0.2 * wage, lo, 1e-12, "買い切れる州の給与＝賃金＋自分の畑の分"); Near(0.4 * 0.2 * wage, lo2 - lo, 1e-11, "その増え");
+            RecruitWageLaborPriceTests.PlaceFood(r, c, 3 * wage, 0.4); double hi = Military.RecruitWage(r, c, keep);
+            RecruitWageLaborPriceTests.PlaceFood(r, c, 6 * wage, 0.4); double hi2 = Military.RecruitWage(r, c, keep);
+            Near(3 * wage, hi, 1e-12, "買い切れない州の給与＝1 人の食の費用の全部"); Near(6 * wage, hi2, 1e-12, "値段 2 倍");
+        }
     }
 
     [Fact]
-    public void T2_子を足して頭数と自給の値が2倍なら食の分は同じ()
+    public void T2_子を足して頭数と自給の量が2倍なら食の分は同じ()
     {
         var w = France().World; var c = w.Coef; var r = w.Region;
-        (double U, double K) FoodPart()
-        {
-            double u = Military.RecruitWage(r, c), k = Military.RecruitWage(r, c, keep: true);
-            var keepV = new System.Collections.Generic.Dictionary<Pop, MoneyPerMonth>();
-            foreach (var p in r.Pops) if (Recruit(p, c)) { keepV[p] = p.SubsistenceValuePerMonth; p.SubsistenceValuePerMonth = new MoneyPerMonth(0); }
-            var d = (u - Military.RecruitWage(r, c), k - Military.RecruitWage(r, c, keep: true));
-            foreach (var kv in keepV) kv.Key.SubsistenceValuePerMonth = kv.Value;
-            return d;
-        }
-        PlaceFood(w, c, 3.0);
-        var a = FoodPart(); double expect = Food(r, c) / RecruitWageLaborPriceTests.HandPool(r, c).Heads;
+        RecruitWageLaborPriceTests.PlaceFood(r, c, 0.3, 0.4);
+        (double, double) Read() { Military.SoldierFood(r, c, RecruitWageLaborPriceTests.HandPool(r, c).Heads, out double food, out double bought); return (food, bought); }
+        var a = Read();
         foreach (var p in r.Pops)
             if (Recruit(p, c) && p.Size > 0)
             {
                 var ages = (double[])p.Ages.Clone();
                 for (int k = 0; k < ages.Length; k++) ages[k] *= 0.5;
                 ages[0] += 0.25; ages[1] += 0.25;   // 0〜9 歳の男女
-                p.Ages = ages; p.Size *= 2; p.SubsistenceValuePerMonth = new MoneyPerMonth(2 * p.SubsistenceValuePerMonth.Value);
+                p.Ages = ages; p.Size *= 2;
             }
-        var b = FoodPart();
-        Near(expect, a.U, 1e-12, "志願の食の分"); Near(expect, a.K, 1e-12, "徴兵の食の分");
-        Near(expect, b.U, 1e-12, "子を足した後の志願の食の分"); Near(expect, b.K, 1e-12, "子を足した後の徴兵の食の分");
+        r.LastSubsistenceOutput *= 2;
+        var b = Read();
+        Near(0.3, a.Item1, 1e-12, "食の費用"); Near(0.18, a.Item2, 1e-12, "賃金で買う分");
+        Near(0.3, b.Item1, 1e-12, "子を足した後の食の費用"); Near(0.18, b.Item2, 1e-12, "子を足した後の賃金で買う分");
     }
 
     [Fact]
-    public void T3_幹部の給与は自給の値で動かず基本の給与だけが食の分だけ増える()
+    public void T3_幹部の給与は食の値段で動かず基本の給与だけが食の分だけ増える()
     {
         foreach (var law in new[] { ConscriptionLaw.Volunteer, ConscriptionLaw.Selective })
         {
             var z0 = Settle(law, 0.0, 0.0); var z1 = Settle(law, 0.0, 1.0);
             var f0 = Settle(law, 2.0, 0.0); var f1 = Settle(law, 2.0, 1.0);
             Assert.Equal(1.0, z1.Train); Assert.Equal(1.0, f1.Train);
-            Near(z1.Cash, z1.Claim - z0.Claim, 1e-9, $"{law}：自給 0 の幹部の給与");
-            Near(f1.Cash, f1.Claim - f0.Claim, 1e-9, $"{law}：自給のある盤の幹部の給与");
-            Near(z1.Claim - z0.Claim, f1.Claim - f0.Claim, 1e-9, $"{law}：幹部の給与が自給の値で動いた");
+            Near(z1.Cash, z1.Claim - z0.Claim, 1e-9, $"{law}：食の値段 0 の幹部の給与");
+            Near(f1.Cash, f1.Claim - f0.Claim, 1e-9, $"{law}：食の値段のある盤の幹部の給与");
+            Near(z1.Claim - z0.Claim, f1.Claim - f0.Claim, 1e-9, $"{law}：幹部の給与が食の値段で動いた");
             Assert.True(f0.Base > z0.Base * 1.01, $"前提が崩れた：食の分が見えない（{z0.Base} → {f0.Base}）");
             Near(f0.Base - z0.Base, f0.Claim - z0.Claim, 1e-9, $"{law}：基本の給与の増え");
         }
     }
 
     [Fact]
-    public void T4a_州ごとに食の値が違う国で請求の和と受け取りが手の式と一致する()
+    public void T4a_州ごとに食の値段が違う国で請求の和と受け取りが手の式と一致する()
     {
         foreach (var law in new[] { ConscriptionLaw.Volunteer, ConscriptionLaw.Selective })
         {
@@ -155,26 +146,21 @@ public class SoldierPayFoodTests
     }
 
     [Fact]
-    public void T4b_定員から逆算した1人の給与は手で組んだ国の和と一致する()
+    public void T4b_定員から逆算した1人の給与は州へ配った兵の請求の和と一致する()
     {
         void Check(World w, bool single)
         {
             var c = w.Coef; c.MaxSoldierFraction = new Share(1e9);   // 人口の側を外す
             PlaceFood(w, c, 2.0);
-            double bill = 0, wa = 0, heads = 0, food = 0;
-            foreach (var r in w.Regions)
-            {
-                if (!(Military.RegionManpower(r, c) > 0)) continue;
-                var (a, h) = RecruitWageLaborPriceTests.HandPool(r, c); bill += RecruitWageLaborPriceTests.HandBill(r, c); wa += a; heads += h; food += Food(r, c);
-            }
-            double env = Military.EnvelopeOf(w, c);
-            Assert.True(env > 0 && food > 0 && bill > 0 && heads > wa, $"前提が崩れた：器 {env}・食 {food}・代金 {bill}");
+            Assert.True(Military.EnvelopeOf(w, c) > 0, "前提が崩れた：器が 0");
             foreach (var law in new[] { ConscriptionLaw.Volunteer, ConscriptionLaw.Selective })
             {
                 Law(w, law);
                 bool keep = law >= ConscriptionLaw.Selective;
-                double unit = Military.EnvelopeOf(w, c) / Military.EstablishmentOf(w, c, out _) - Equip(w, c);
-                Near(bill / (keep ? heads : wa) + food / heads, unit, 1e-9, $"{law}：定員の 1 人の給与");
+                double seats = Military.EstablishmentOf(w, c, out double natMan), unit = Military.EnvelopeOf(w, c) / seats - Equip(w, c), nat = 0, claim = 0;
+                foreach (var r in w.Regions) if (Military.RegionManpower(r, c) is > 0 and var m) { nat += m; claim += seats * m / natMan * Hand(r, c, keep).Base; }
+                Near(nat, natMan, 1e-12, $"{law}：兵役の母数の和");
+                Near(claim / seats, unit, 1e-9, $"{law}：定員を州へ配った時の請求の和÷定員＝定員の式の 1 人の給与");
                 if (single) Near(Military.RecruitWage(w.Region, c, keep), unit, 1e-9, $"{law}：州が 1 つの国の請求の単価");
             }
         }
@@ -187,51 +173,40 @@ public class SoldierPayFoodTests
     }
 
     [Fact]
-    public void T5_自給の値が0の州は代金の分だけの単価とビットで同じ()
+    public void T5_自給の量が0か負か数でない州は賃金と食の費用の大きい方()
     {
         var w = France().World; var c = w.Coef; var r = w.Region;
-        double bill = 0;   // エンジンと同じ結合の順で組んだ代金（ビットの比べのため）
-        foreach (var s in r.Producers)
-        {
-            if ((s.GoodId != Catalog.LaborId && s.GoodId != Catalog.FarmLaborId) || s.Bankrupt || s.RecipeName != "" || s.Inputs.Count > 0) continue;
-            if (s.LaborPopIndex < 0 || s.LaborPopIndex >= r.Pops.Count || !Recruit(r.Pops[s.LaborPopIndex], c)) continue;
-            var m = r.Markets[s.GoodId]; double q = m.LastProduced > 1e-12 ? s.Output * (m.LastSold / m.LastProduced) : 0;
-            if (q > 0 && m.Price > 0) bill += q * m.Price;
-        }
-        var (a, h) = RecruitWageLaborPriceTests.HandPool(r, c);
+        double bill = RecruitWageLaborPriceTests.HandBill(r, c); var (a, h) = RecruitWageLaborPriceTests.HandPool(r, c);
         foreach (double v in new[] { 0.0, -3.0, double.NaN })
-        {
-            foreach (var p in r.Pops) if (Recruit(p, c)) p.SubsistenceValuePerMonth = new MoneyPerMonth(v);
-            Assert.Equal(System.BitConverter.DoubleToInt64Bits(bill / a), System.BitConverter.DoubleToInt64Bits(Military.RecruitWage(r, c)));
-            Assert.Equal(System.BitConverter.DoubleToInt64Bits(bill / h), System.BitConverter.DoubleToInt64Bits(Military.RecruitWage(r, c, keep: true)));
-        }
-        PlaceFood(w, c, 1.0);   // 対照：同じ盤で値を置くと動く
-        Assert.True(Military.RecruitWage(r, c) > bill / a + 0.1 && Military.RecruitWage(r, c, keep: true) > bill / h + 0.1, "対照：自給の値を置いても単価が動かない");
+            foreach (double food in new[] { 0.3 * bill / h, 4 * bill / a })
+            {
+                RecruitWageLaborPriceTests.PlaceFood(r, c, food); r.LastSubsistenceOutput = v;
+                Near(System.Math.Max(food, bill / a), Military.RecruitWage(r, c), 1e-12, $"自給の量 {v}・食の費用 {food}：志願");
+                Near(System.Math.Max(food, bill / h), Military.RecruitWage(r, c, keep: true), 1e-12, $"自給の量 {v}・食の費用 {food}：徴兵");
+            }
     }
 
     [Fact]
-    public void T6_募集の2階級でない層の自給の値は単価にも定員にも入らない()
+    public void T6_層に記した自給の値は単価にも定員にも入らず_食の値段だけが動かす()
     {
         var w = France().World; var c = w.Coef; var r = w.Region;
         c.MaxSoldierFraction = new Share(1e9);
         PlaceFood(w, c, 1.0);
         (double, double, double) Read() => (Military.RecruitWage(r, c), Military.RecruitWage(r, c, keep: true), Military.EstablishmentOf(w, c, out _));
-        var before = Read(); int soldiers = 0, others = 0;
-        foreach (var x in w.Regions) foreach (var p in x.Pops)
-            if (!Recruit(p, c)) { if (p.IsSoldier) soldiers++; else others++; p.SubsistenceValuePerMonth = new MoneyPerMonth(50.0 * (p.Size + 1)); }
-        Assert.True(soldiers > 0 && others > 0, "前提が崩れた：兵とほかの層");
+        var before = Read();
+        foreach (var x in w.Regions) foreach (var p in x.Pops) p.SubsistenceValuePerMonth = new MoneyPerMonth(50.0 * (p.Size + 1));   // 先月の値段で記した値
         Assert.Equal(before, Read());
-        PlaceFood(w, c, 2.0);   // 対照：募集の層に置くと動く
+        PlaceFood(w, c, 2.0);   // 対照：食の値段を上げると動く
         var after = Read();
-        Assert.True(after.Item1 > before.Item1 && after.Item2 > before.Item2 && after.Item3 < before.Item3, $"対照：募集の層の自給の値で動かない（{before} → {after}）");
+        Assert.True(after.Item1 > before.Item1 && after.Item2 > before.Item2 && after.Item3 < before.Item3, $"対照：食の値段で動かない（{before} → {after}）");
     }
 
     [Fact]
-    public void T7_食の値が違う州で空席の所得は兵が1人入った後の受け取りと一致する()
+    public void T7_食の値段が違う州で空席の所得は兵が1人入った後の受け取りと一致する()
     {
         var w = France().World; var c = w.Coef; var cap = w.Region;
         PlaceFood(w, c, 1.5); c.MilitaryCadrePayRatio = 0.7;
-        foreach (var p in cap.Pops) if (Recruit(p, c)) p.SubsistenceValuePerMonth = new MoneyPerMonth(4.2 * p.Size);   // 首都はほかの州と違う食の値
+        RecruitWageLaborPriceTests.PlaceFood(cap, c, 4.2, 0.4);   // 首都はほかの州と違う食の値段
         Pop seat = cap.Pops[cap.SoldierPopIndex], farm = null!;
         foreach (var p in cap.Pops) if (!p.IsSoldier && p.ClassId == c.SoldierRecruitClassA && p.Size > 1) { farm = p; break; }
         seat.Size = 0; seat.EarnedPerMonth = new MoneyPerMonth(0);
@@ -258,13 +233,9 @@ public class SoldierPayFoodTests
         foreach (var law in new[] { ConscriptionLaw.Volunteer, ConscriptionLaw.Selective })
         {
             Law(w, law); bool keep = law >= ConscriptionLaw.Selective;
-            double bill = 0, size = 0, heads = 0, food = 0;
-            foreach (var r in w.Regions)
-            {
-                if (!(Military.RegionManpower(r, c) > 0)) continue;
-                var (a, h) = RecruitWageLaborPriceTests.HandPool(r, c); bill += RecruitWageLaborPriceTests.HandBill(r, c); size += keep ? h : a; heads += h; food += Food(r, c);
-            }
-            double per = bill / size + food / heads + Equip(w, c);
+            double nat = 0, pay = 0;
+            foreach (var r in w.Regions) if (Military.RegionManpower(r, c) is > 0 and var m) { nat += m; pay += m * Hand(r, c, keep).Base; }
+            double per = pay / nat + Equip(w, c);
             var head = Instruments.ConscriptTgtHeaderText.Split('\t'); string? row = Instruments.ConscriptTgtRow(w, 0);
             Assert.NotNull(row);
             double Col(string n) => double.Parse(row!.Split('\t')[System.Array.IndexOf(head, n)], System.Globalization.CultureInfo.InvariantCulture);
