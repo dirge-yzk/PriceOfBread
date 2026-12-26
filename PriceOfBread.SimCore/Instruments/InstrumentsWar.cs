@@ -146,7 +146,6 @@ public static partial class Instruments
     {
         if (t.Nation is not null || self.Nation is not { Diplomacy: { } d } w) return LandBlank;
         double farmK = 0, farmTax = 0, farmPay = 0, allPay = 0, take = 0, allK = 0, adminPay = 0;
-        var shipCosts = new List<double>();
         foreach (var r in w.Regions)
         {
             foreach (var p in r.Pops)
@@ -158,24 +157,21 @@ public static partial class Instruments
                     farmTax += Fiscal.AssessPop(w, c, p, c.TaxConsentWeight > 0 ? InterestGroups.SuffrageInclusion(w, r, p) : null, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
                 }
             }
-            take += -r.StateSpent[(int)TreasuryCat.StateMonopoly];
-            if (r.InvestorPopIndex >= 0 && Transport.ShipPick(r, c, c.ShipGoodIds) is { Pick: >= 0 } sp)
-                shipCosts.Add(r.Markets[sp.Pick].Price / c.TransportCapPerUnit / (sp.Pick == c.ShipTier2GoodId ? sp.SteamMult : 1.0));
+            double got = 1 - c.StateMonopolyLeakMax * (1 - r.AdminFill); take += got > 0 ? -r.StateSpent[(int)TreasuryCat.StateMonopoly] / got : 0;
         }
-        double potential = 0; foreach (var r in w.Regions) if (r.LastTradePotential > 0) potential += r.LastTradePotential;
         double steam = w.ShipSteamShare.Value, mult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId), relief = mult > 1 ? 1 - steam * (1 - 1 / mult) : 1;
-        double shipCost = 0; foreach (double x in shipCosts) shipCost += x / shipCosts.Count;
+        double hulls = w.ShipCapacity / (1 + w.ColonialShipBurden) * c.TransportDecay / c.TransportCapPerUnit, shipBill = hulls * w.CostPriceLevel * ((1 - steam) * Catalog.RefPrices[Catalog.SailingShipId] + steam * Catalog.RefPrices[Catalog.SteamshipId] / c.ShipTier2CapMult);
         double taxM = 0, monM = 0, admM = 0, burden = 0;
         foreach (var col in t.ColonyList)
         {
             wait.Names.Add(col.Name);
             var (lat, lon) = Places.Coord(col.Name); bool known = lat != 0 || lon != 0;
             taxM += farmK > 0 ? col.PopSize * farmTax / farmK * RuleDeliveryOf(Places.RuleOf(col.Name) ?? [0, 1, 0, 0], 0, c.PrivilegeTaxDiscount.Value) : 0;
-            monM += farmK > 0 && allPay > 0 ? col.PopSize * (take * farmPay / allPay) / farmK : 0;
+            monM += farmK > 0 && allPay > 0 ? col.PopSize * (take * farmPay / allPay) / farmK * (1 - c.StateMonopolyLeakMax) : 0;
             admM += allK > 0 ? col.PopSize * c.AdminNeedPerPop * (adminPay / allK) * (known ? 1 + c.DistanceWarDecay * Geo.DistanceKm(w.Latitude, w.Longitude, lat, lon) / 10_000.0 : 1) : 0;
             burden += known ? col.PopSize / d.ColonyUnitPop * c.ColonyShipOccupyPerDist * Geo.SeaDistanceKm(w.Latitude, w.Longitude, lat, lon, d.ChokeOpenFor(Diplomacy.SuezId, self), d.ChokeOpenFor(Diplomacy.PanamaId, self)) / 10_000.0 * relief : 0;
         }
-        return "\t" + F(taxM) + "\t" + F(monM) + "\t" + F(admM) + "\t" + F(burden * potential * c.TransportDecay * shipCost) + "\t" + F(burden);
+        return "\t" + F(taxM) + "\t" + F(monM) + "\t" + F(admM) + "\t" + F(burden * shipBill) + "\t" + F(burden);
     }
     /// <summary>(2193) World.Invade の頭（門を通った後・屈服か開戦の前）：余り・投射・抵抗・緊張・脅威を除いた緊張と、(2302) 国の無い土地の損得の見込みを計器の側で組んで持つ。</summary>
     internal static void InvadeGateBefore(Diplomacy d, Coefficients c, Power self, Power t)

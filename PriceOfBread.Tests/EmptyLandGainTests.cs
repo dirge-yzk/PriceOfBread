@@ -8,8 +8,8 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(2302) c359el AI の国は、国の無い土地を、増える税と専売が行政と補給の船の費用を上回る時だけ取る。事前登録 measurements/m2302_20261226_prereg_el.txt の試験 ①〜⑩。
-/// 盤面は試験の中で置く：自国は 1 州・農民 800（千人）と労働者 200・所得税 0.1・農民の稼ぎは千人あたり 1・払いは農民 400 と労働者 200・専売の取り 120・行政の値段 2・帆船の値段 10・州の潜在量 3,000。
-/// 手の数：税 0.1／千人・専売 120÷600×0.5＝0.1／千人・行政 0.04×2＝0.08／千人・船 3,000×0.02×10÷30＝20／負担 1。土地の届きは 0.7×(0.1＋0.5)＝0.42（統治の区分のある土地）。距離だけは Geo の物差しで読む。</summary>
+/// 盤面は試験の中で置く：自国は 1 州・農民 800（千人）と労働者 200・所得税 0.1・農民の稼ぎは千人あたり 1・払いは農民 400 と労働者 200・行政の充足 0.5（専売の届き 1−0.6×0.5＝0.7）・専売の取り 210（満額 300）・行政の値段 2・船の容量 4,500 と負担 0.5（塞がっていない船腹 3,000）・帆船の参照の値段×物価水準＝10（市場の値段は 25＝読まれない事を見る）。
+/// 手の数：税 0.1／千人・専売 300÷600×0.5×充足 0 の届き 0.4＝0.1／千人・行政 0.04×2＝0.08／千人・船 3,000×0.02×10÷30＝20／負担 1。土地の届きは 0.7×(0.1＋0.5)＝0.42（統治の区分のある土地）。距離だけは Geo の物差しで読む。</summary>
 [Collection("Instruments")]   // ⑩ が計器の静的な状態を使う
 public class EmptyLandGainTests
 {
@@ -47,11 +47,11 @@ public class EmptyLandGainTests
         }
         c.TaxConsentWeight = 0; c.PrivilegeTaxDiscount = new Share(0.3); c.DistanceWarDecay = 1.0;
         w.TaxRate = new Share(0.1); w.ProgressiveTax = 0; w.PollTax = 0; w.LandTax = 0;
-        Array.Clear(r.StateSpent); r.StateSpent[(int)TreasuryCat.StateMonopoly] = -120;
-        r.LastTradePotential = 3000; w.ShipSteamShare = new Share(0.0); w.FiscalFundingRatio = new Share(1.0);
+        Array.Clear(r.StateSpent); r.StateSpent[(int)TreasuryCat.StateMonopoly] = -210; r.AdminFill = 0.5; c.StateMonopolyLeakMax = 0.6;
+        r.LastTradePotential = 777; w.ShipCapacity = 4500; w.ColonialShipBurden = 0.5; w.CostPriceLevel = 10.0 / Catalog.RefPrices[Catalog.SailingShipId]; w.ShipSteamShare = new Share(0.0); w.FiscalFundingRatio = new Share(1.0);
         r.Markets[Catalog.AdminId].Price = 2.0;
         foreach (var g in Catalog.Goods) if (g.Nutrition > 0 && !g.NonTradeable) { r.Markets[g.Id].Stock = 1e6; r.Markets[g.Id].Price = 1e-3; }
-        r.Markets[Catalog.QuinineId].Stock = 1e6; r.Markets[Catalog.SailingShipId].Stock = 1e6; r.Markets[Catalog.SailingShipId].Price = 10.0; r.Markets[Catalog.SteamshipId].Stock = 0;
+        r.Markets[Catalog.QuinineId].Stock = 1e6; r.Markets[Catalog.SailingShipId].Stock = 1e6; r.Markets[Catalog.SailingShipId].Price = 25.0; r.Markets[Catalog.SteamshipId].Stock = 0;
         Assert.Equal(0.0, Discovery.GoodGate(r, Catalog.SteamshipId));   // 前提：汽船は未発見＝帆船だけ
         me._fleetDriven = false; me.NavalShare = new Share(0.5); me.Military = 1e9; me.LandSurplus = 1e12; me.IsPlayer = false;
         Move(w, at);
@@ -87,19 +87,47 @@ public class EmptyLandGainTests
     }
 
     [Fact]
-    public void 船の値段を上げると候補から外れ戻すと戻る()
+    public void 船の費用を上げると候補から外れ戻すと戻る()
     {
         var (sim, w, _) = Board("マノクワリ");
         var t = Empty(sim.Diplomacy, "マレー", 0.5, Land("マレー", 550));   // 統治の区分の無い土地＝届き 0.7
-        var ship = w.Region.Markets[Catalog.SailingShipId];
+        double level = w.CostPriceLevel;
         Near(550 * 0.1 * 0.7, Gain(w, t).Tax);
         double net0 = Gain(w, t).Net, ship0 = Gain(w, t).Ship;
         Assert.True(net0 > 0 && ship0 > 0, $"前提が崩れた：損得 {net0}・船 {ship0}");
-        ship.Price = 10.0 * (1 + 1.1 * net0 / ship0);   // 損得のちょうど 1.1 倍だけ船の費用を増やす
+        double up = 1 + 1.1 * net0 / ship0;   // 損得のちょうど 1.1 倍だけ船の費用を増やす
+        w.CostPriceLevel = level * up;
         Near(-0.1 * net0, Gain(w, t).Net, 1e-6);
         AiStep(w); Assert.False(Owns(w, "マレー"), "船が高いのに取った");
-        ship.Price = 10.0;
-        AiStep(w); Assert.True(Owns(w, "マレー"), "値段を戻しても取らない");
+        w.CostPriceLevel = level; w.ShipCapacity = 4500 * up;   // 船腹が同じだけ大きくても同じ
+        Near(-0.1 * net0, Gain(w, t).Net, 1e-6);
+        AiStep(w); Assert.False(Owns(w, "マレー"), "船腹が大きいのに取った");
+        w.ShipCapacity = 4500;
+        AiStep(w); Assert.True(Owns(w, "マレー"), "戻しても取らない");
+    }
+
+    [Fact]
+    public void 市場の船の値段と潜在量が一時に十分の一でも損の土地は取らない()
+    {
+        var (sim, w, _) = Board("マノクワリ");
+        var t = Empty(sim.Diplomacy, "マレー", 0.5, Land("マレー", 550));
+        var g = Gain(w, t); w.ShipCapacity *= 1 + 1.1 * g.Net / g.Ship;   // 船の費用だけで損になる盤
+        double loss = Gain(w, t).Net; Near(-0.1 * g.Net, loss, 1e-6);
+        w.Region.Markets[Catalog.SailingShipId].Price /= 10; w.Region.LastTradePotential /= 10;
+        Assert.Equal(loss, Gain(w, t).Net);
+        AiStep(w); Assert.False(Owns(w, "マレー"), "安い月の当たりで取った");
+    }
+
+    [Theory]
+    [InlineData(0.0, 0.4)]
+    [InlineData(0.5, 0.7)]
+    [InlineData(1.0, 1.0)]
+    public void 専売の見込みは本国の届きに依らず土地の充足0の届きで読む(double fill, double reach)
+    {
+        var (sim, w, _) = Board("アクモラ");
+        var t = Empty(sim.Diplomacy, "カザフ草原", 0.5, Land("アクモラ", 800));
+        w.Region.AdminFill = fill; w.Region.StateSpent[(int)TreasuryCat.StateMonopoly] = -300 * reach;   // 満額 300 は同じ・届いた分だけが違う
+        Near(800 * 0.25 * 0.4, Gain(w, t).Monopoly);
     }
 
     [Fact]
@@ -146,6 +174,7 @@ public class EmptyLandGainTests
         (string Name, double PopK)[] lands = [("ドンゴラ", 100), ("センナール", 500), ("ファショダ", 300)];
         var t = Empty(sim.Diplomacy, "スーダン", 0.5, [.. lands.Select(l => Land(l.Name, l.PopK))]);
         var rates = Diplomacy.LandRatesOf(w, c); double plan = Diplomacy.LandGainOf(w, t, c, rates).Ship / rates.ShipPerBurden;
+        Near(3000 * 0.02 * w.CostPriceLevel * (0.5 * Catalog.RefPrices[Catalog.SailingShipId] / 30 + 0.5 * Catalog.RefPrices[Catalog.SteamshipId] / (30 * c.ShipTier2CapMult)), rates.ShipPerBurden);   // 船の代金は今の船腹の帆船と汽船の割合
         Colonial.Step(w, c); double before = w.ColonialShipBurden;
         Assert.True(w.Invade(t)); Assert.Equal(3, w.Regions.Count(r => r.Tier == RegionTier.Colonial));
         Colonial.Step(w, c); double added = w.ColonialShipBurden - before;
@@ -197,7 +226,7 @@ public class EmptyLandGainTests
     }
 
     [Fact]
-    public void 農民と払いと船の買い手が居なくても見込みは有限で農民が戻れば取る()
+    public void 農民と払いと船が無くても見込みは有限で農民が戻れば取る()
     {
         var (sim, w, _) = Board("アクモラ"); var r = w.Region;
         var t = Empty(sim.Diplomacy, "カザフ草原", 0.5, Land("アクモラ", 800));
@@ -209,9 +238,9 @@ public class EmptyLandGainTests
         foreach (var p in r.Pops) p.PaidPerMonth = default;   // 払いが 0
         farmer.Size = 800;
         Assert.Equal(0.0, Gain(w, t).Monopoly);
-        int inv = r.InvestorPopIndex; r.InvestorPopIndex = -1;   // 船の買い手が居ない
+        w.ShipCapacity = 0;   // 船の無い国
         Assert.Equal(0.0, Gain(w, t).Ship);
-        r.InvestorPopIndex = inv; farmer.PaidPerMonth = new MoneyPerMonth(400); r.Pops.First(p => p.ClassId == PopClass.Worker).PaidPerMonth = new MoneyPerMonth(200);
+        w.ShipCapacity = 4500; farmer.PaidPerMonth = new MoneyPerMonth(400); r.Pops.First(p => p.ClassId == PopClass.Worker).PaidPerMonth = new MoneyPerMonth(200);
         AiStep(w); Assert.True(Owns(w, "アクモラ"));
     }
 

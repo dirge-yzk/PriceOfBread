@@ -5,14 +5,20 @@ D,C,O,I='Diplomacy.cs','Colonial.cs','World.cs','Instruments/InstrumentsWar.cs'
 M=[('対照',[]),
 ('V0 損得の条件を外す',[(D,'if (!state && !(LandGainOf(','if (!state && false && !(LandGainOf(')]),
 ('V1 船の項を外す',[(D,'burden * Colonial.SteamRelief(w, c) * rates.ShipPerBurden)','0 * burden * rates.ShipPerBurden)')]),
-('V2 専売を外す',[(D,'monopoly += col.PopSize * rates.MonopolyPerK;','monopoly += 0;')]),
+('V2 専売を外す',[(D,'monopoly += col.PopSize * rates.MonopolyPerK * EconomyStep.BuyerWedge(land, c, 0, true).stateMonop;','monopoly += 0;')]),
 ('V3 距離を 0 にする',[(C,'c.ColonyShipOccupyPerDist * (km /','c.ColonyShipOccupyPerDist * (0 * km /'),(D,'rates.AdminPerK * Fiscal.AdminDistanceMul(w, land)','rates.AdminPerK')]),
 ('V4 上限の条件を元へ戻す',[(O,'target.Nation is not null && Diplomacy.DependentCount','Diplomacy.DependentCount')]),
 ('V5 ＋1 を戻す',[(D,'(state ? 1 : 0)','1')]),
 ('V6 先頭の土地だけを数える',[(D,'foreach (var col in target.ColonyList)\r\n        {\r\n            var land','foreach (var col in target.ColonyList.GetRange(0, 1))\r\n        {\r\n            var land')]),
 ('V7 影の門の条件を元へ戻す',[(I,'if (t.Nation is not null && d.DependentCount','if (d.DependentCount')]),
 ('V8 見込みにだけ蒸気の割り引きを掛けない',[(D,'burden * Colonial.SteamRelief(w, c) *','burden *')]),
-('V9 実の負担の受け口を外す',[(C,'if (ins) Instruments.ColonyBurden(w, cr.Name, burden * relief);','')])]
+('V9 実の負担の受け口を外す',[(C,'if (ins) Instruments.ColonyBurden(w, cr.Name, burden * relief);','')]),
+('V10 専売を本国の届きで割り戻さない',[(D,'(int)TreasuryCat.StateMonopoly] / reach;','(int)TreasuryCat.StateMonopoly];')]),
+('V11 専売に土地の充足 0 の届きを掛けない',[(D,'rates.MonopolyPerK * EconomyStep.BuyerWedge(land, c, 0, true).stateMonop;','rates.MonopolyPerK;')]),
+('V12 船の値段を市場の値段へ戻す',[(D,'refPerCap * w.CostPriceLevel);','w.Region.Markets[Catalog.SailingShipId].Price / c.TransportCapPerUnit);')]),
+('V13 船腹を月の潜在量へ戻す',[(D,'w.ShipCapacity / (1.0 + w.ColonialShipBurden) * c.TransportDecay','Transport.RailTarget(w) * c.TransportDecay')]),
+('V14 船腹を今の負担で割らない',[(D,'w.ShipCapacity / (1.0 + w.ColonialShipBurden) * c.TransportDecay','w.ShipCapacity * c.TransportDecay')]),
+('V15 帆船と汽船の割合を見ない',[(D,'double steam = w.ShipSteamShare.Value, refPerCap = 0;','double steam = 0, refPerCap = 0;')])]
 rd=lambda f:open(S+f,'rb').read()
 org={f:rd(f) for f in(D,C,O,I)}
 out=open(sys.argv[1],'w',encoding='utf-8',newline='\n')
