@@ -1958,20 +1958,23 @@ public sealed class Simulation
     /// 扶養力＝規定値×(1＋医療−都市化)×労働時間。
     /// 戦死で減った人口もこのステップで扶養力へ回復。規模按分で全 pop に適用、符号付き台帳で保存則追跡。頑健（暴走/崩壊しない）。
     /// </summary>
-    // ①Phase3：出産可能女性プール（成人のうち非老年×女性比率）。〔履歴 Simulation.cs#267〕
+    // 層の中だけで数えた産む力（15〜49 歳の少ない方の性の割合×2）。計器 pop_s の poolK と開幕の年齢の試験が読む＝出生の配りには使わない（出生は CoupleAdults）。〔履歴 Simulation.cs#267〕
     internal static double FertilePool(Pop p, Coefficients c) => FertilePoolOf(p.Ages, c);
     private static double FertilePoolOf(double[] ages, Coefficients c)
     {
         double f = Pop.AgeShareOf(ages, 15, 50, 1), m = Pop.AgeShareOf(ages, 15, 50, 0);
         return f + (2.0 * Math.Min(f, m) - f);   // 少数側の性が2人でカップル1組＝律速（男女どちらが不足しても出生↓）。⚠式の形は旧のまま（f+(2min−f) は 2min と最終ビットが違いうる）
     }
-    // 出生の重みは Size×出産可能÷開始時の値。〔履歴 Simulation.cs#268〕
-    private static double BirthWeight(Pop p, Coefficients c)
+    /// <summary>州の夫婦になれる大人＝兵士でない 15〜49 歳の男と女の人数。夫婦の数は 2×少ない方（夫婦は州の中で、階級をまたいで出来る）。〔履歴 Simulation.cs#268〕〔履歴 Simulation.cs#269〕</summary>
+    private static (double Men, double Women) CoupleAdults(Region r)
     {
-        double fertile = FertilePool(p, c);
-        double init = p.InitialFertileShare.Value > 0 ? p.InitialFertileShare.Value : Math.Max(c.FertileShareFloor.Value, fertile);   // フロアを現実的下限へ引き上げ可能に（1e-6 だと捕捉時 fertile≈0 の pop の重みが桁違いに膨張＝出生集中バグ）
-        // popごとの t=0 凍結分母 init は、初期構成が偏った pop でも捕捉時に重み=Size を保証するが、構成が育つと分子だけが伸びる穴が残る＝古い設計の一覧 H25（9-2 と一緒に直す）。〔履歴 Simulation.cs#269〕
-        return p.Size * fertile / init;
+        double men = 0, women = 0;
+        foreach (var p in r.Pops)
+        {
+            if (p.IsSoldier) continue;   // 兵は家族を持たない
+            men += p.Size * Pop.AgeShareOf(p.Ages, 15, 50, 0); women += p.Size * Pop.AgeShareOf(p.Ages, 15, 50, 1);
+        }
+        return (men, women);
     }
     /// <summary>
     /// 平常の死はこれ×規模の比で POP へ配る＝年寄りの多い POP ほど多く死に、若い POP ほど少なく死ぬ（年齢別の死）。〔履歴 Simulation.cs#270〕
@@ -2092,30 +2095,21 @@ public sealed class Simulation
         double net = c.PopGrowthRatePerMonth.Value * pop * (1.0 - pop / capacity);   // ロジスティック：均衡＝扶養力へ収束（出生−死亡の純）。fertility の死亡側寄与は無い（出生側だけが fertility を持つ）
         World.DiagFertility = fertility; World.DiagLandRoom = landRoom;   // DiagFertility〔履歴 Simulation.cs#292〕
         var mortW = Pop.MortalityWeights(c.CrudeBirthRatePerYear.Value);   // ★年齢の層（段4e 後半）：平常の死の年齢の重み（標準のピラミッドが1783年の出生で動かない重み）
-        double massPop = 0, massBirthWeight = 0, massBirthKey = 0, massDeathWeight = 0;
+        double massPop = 0, couples = 0, massDeathWeight = 0;
         var regions = World.Regions;
-        var regKey = new double[regions.Count];   // regKey〔履歴 Simulation.cs#293〕
-        var regBW = new double[regions.Count];    //   州ごとの旧の鍵の和＝州の中の階級への配り方（凍結の分母のまま＝9-2）
-        for (int ri = 0; ri < regions.Count; ri++)
-        foreach (var p in regions[ri].Pops)   // 平常の死は全ての階級（貴族・聖職・兵士も）・出生の鍵は兵士以外
+        var adults = new (double Men, double Women)[regions.Count];   // 州ごとの夫婦になれる男と女（加齢の前の月初の構成）。州の夫婦の数＝2×少ない方〔履歴 Simulation.cs#293〕
+        for (int ri = 0; ri < regions.Count; ri++) { adults[ri] = CoupleAdults(regions[ri]); couples += 2 * Math.Min(adults[ri].Men, adults[ri].Women); }
+        foreach (var r in regions)
+        foreach (var p in r.Pops)   // 平常の死は全ての階級（貴族・聖職・兵士も）
         {
             massPop += p.Size;
             massDeathWeight += p.Size * AgeMortalityIndex(p, mortW);   // AgeMortalityIndex〔履歴 Simulation.cs#294〕
-            if (p.IsSoldier) continue;   // 兵は男だけ＝産まない
-            if (p.InitialFertileShare.Value < 0)
-                p.InitialFertileShare = new Share(Math.Max(c.FertileShareFloor.Value, FertilePool(p, c)));   // t=0 の出産可能女性プールを各popの相対基準として捕捉（BirthWeight と同一式＝人5 のカップル律速も t=0 正規化に反映）
-
-            double bwp = BirthWeight(p, c);
-            massBirthWeight += bwp;   // ①Phase3：国の出生の総数の物差し
-            regBW[ri] += bwp;
-            double key = p.Size * FertilePool(p, c);
-            regKey[ri] += key; massBirthKey += key;
         }
         if (massPop < 1e-9) return;
         bool ageDeath = massDeathWeight > 1e-12;   // 年齢の重みが全て0（係数で死亡率が負に振り切れた場合）なら規模で配る＝台帳の Σ死＝総死は保つ
         // 出生は配分鍵（粗出生）、平常の死は国の平常の死亡率×規模。〔履歴 Simulation.cs#295〕
-        double totalBirths = (Calendar.PerYearToPerMonth(c.CrudeBirthRatePerYear) * fertility * massBirthWeight).Value;
-        bool noMothers = !(massBirthKey > 1e-12);   // 産む人が居ない（全 POP の出産可能のプール≈0）＝出生0（否定形＝NaN も0）
+        double totalBirths = (Calendar.PerYearToPerMonth(c.CrudeBirthRatePerYear) * fertility * (couples / Pop.StdShare(15, 50))).Value;   // 夫婦の数を、標準の年齢の人口の人数へ直して率を掛ける
+        bool noMothers = !(couples > 1e-12);   // 夫婦が 1 組も居ない＝出生0（否定形＝NaN も0）
         if (noMothers) totalBirths = 0;
         bool recovering = net >= totalBirths; if (Instruments.On) Instruments.DemoMonth(World, recovering, noMothers);   // recovering〔履歴 Simulation.cs#296〕
         double totalDeaths = recovering ? 0 : totalBirths - net;
@@ -2126,7 +2120,7 @@ public sealed class Simulation
         // 相続税の段なしの国では、遺産を渡す兵だけを一覧に入れる。〔履歴 Simulation.cs#298〕
         EmptyPopEstate.Step(World); bool estateTaxed = Government.InheritanceRate(World.Inheritance) > 0;   // Step〔履歴 Simulation.cs#299〕
         List<Estate.Dead>? estate = null;   // 死んだ層の一覧＝走査の後に Estate.Settle が税と遺産を 1 回で済ませる（台帳 A179）
-        bool birthsSuppressed = recovering && noMothers;   // 人口保存：回復期に産む人が居ない（add0=0）と実出生0なのに台帳が+=netでズレる＝netを差し引く（正常時false・出産可能プール≈0の退化popでのみ発火）
+        bool birthsSuppressed = recovering && noMothers;   // 人口保存：回復期に夫婦が居ない（add0=0）と実出生0なのに台帳が+=netでズレる＝netを差し引く（正常時false・夫婦≈0の退化した国でのみ発火）
         Span<double> disasterW = stackalloc double[2 * Pop.Layout.Bands];
         Pop.DisasterWeights(disasterW, c.DisasterAgeMortalityExcess);   // 飢えの超過死亡の年齢の重み（災害死と同じ）
         for (int ri = 0; ri < regions.Count; ri++)
@@ -2134,19 +2128,19 @@ public sealed class Simulation
             var r = regions[ri];
             if (Instruments.On) Instruments.PopCloseRegion(r);   // Instruments〔履歴 Simulation.cs#300〕
             // regShare〔履歴 Simulation.cs#301〕
-            double regShare = noMothers ? 0 : regKey[ri] / massBirthKey;
-            double regBWr = regBW[ri];
+            var (men, women) = adults[ri]; double regCouples = 2 * Math.Min(men, women);
+            double regShare = noMothers ? 0 : regCouples / couples;
             foreach (var p in r.Pops)
             {
-                double bk = !p.IsSoldier && regBWr > 1e-300 ? regShare * BirthWeight(p, c) / regBWr : 0;   // 兵は産まない（死と加齢はほかの層と同じ口・台帳 A177） IsSoldier〔履歴 Simulation.cs#303〕
-                // 出生の取り分＝州の取り分×州の中の旧の鍵の比（加齢の「前」に捕捉＝事前パスと同一構成＝Σ取り分＝1＝Σbirths=net の保存を厳密化）
+                double bk = !p.IsSoldier && regCouples > 0 ? regShare * (0.5 * (p.Size * Pop.AgeShareOf(p.Ages, 15, 50, 0) / men) + 0.5 * (p.Size * Pop.AgeShareOf(p.Ages, 15, 50, 1) / women)) : 0;   // 子は父の階級と母の階級へ半分ずつ（台帳 A152・A171）。兵は産まない（死と加齢はほかの層と同じ口・台帳 A177） IsSoldier〔履歴 Simulation.cs#303〕
+                // 出生の取り分＝州の取り分×州の父と母のうちのこの層の割合（加齢の「前」に読む＝事前パスと同じ構成＝Σ取り分＝1＝Σbirths=net の保存を厳密化）
                 double size0 = p.Size;           // 月初の規模＝出生・平常の死・飢えの上乗せが掛かる同じ規模
                 double dw = ageDeath ? size0 * AgeMortalityIndex(p, mortW) : size0;   // 平常の死の配分鍵（事前パスと同じ月初の構成）
                 // 出生は**粗出生**として0〜9 の層に加わる（純増だけを子供にすると成熟社会で子供が払底＝構成崩壊）。〔履歴 Simulation.cs#304〕
                 double births, deaths;
                 if (recovering)
                 {
-                    double add0 = net * bk;   // 回復期：純増を出生の取り分で按分。産む人が居なければ0（massBirthWeight≈0 の 0/0=NaN の防止）
+                    double add0 = net * bk;   // 回復期：純増を出生の取り分で按分。夫婦が居なければ0（0/0=NaN の防止）
                     births = add0; deaths = 0;
                 }
                 else
