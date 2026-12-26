@@ -12,9 +12,9 @@ public static partial class Instruments
     /// gateK gateW＝商人への入りが開いている四半期の商人と、×入りに掛かる元手の効き・gateHeldW gateShopW＝借り D から返し残した分を除いた時の効きと、D を店に残る商人の荷の値打ち（今の値段・借りまで）に替えた時の効き・
     /// netF＝清算まで済んだその月の手取り（赤字の月は負）・uncoverF＝返した後に残る借りのうち、手元の貯蓄と店の荷の値打ちで覆えない分・bondF＝持つ国債（ここまで月ごと・食の代金が正の月）・
     /// ここから四半期ごと（社会移動の最後・破産の直前の盤。enterK enterSavF だけは同じ社会移動の中の入り）：quarters liveQ lowQ＝州×四半期の数・うち商人が居る数・うち商人が 1 人に満たない数（0 人も）・merchQ foodQ＝商人の人数・うち食の代金が正の州の商人（下の 5 列の分母）・
-    /// debtQF savQF shopQF holeQF lossQF＝借り・貯蓄・店に在る商人の荷の値打ち・覆えない額・破産で消えた借り・bankruptK halfQ＝破産して工場労働者へ移った商人と、1 四半期に商人の半分を超えた州×四半期・enterK enterSavF＝工場労働者から入った人数と、持ち込んだ貯蓄。</summary>
-    internal const string MbillHeaderText = "year\tnation\tregion\ttier\tmonths\tmerchK\tpopK\tfoodMonthsK\tsavF\tbackF\tleftF\tcargoF\totherF\tleftMonths\tleftK\tover6K\tnoCargoK\tableK\tbillCutK\tpriceK\tstarve\tbillStarve\tpriceStarve\tworkerK\tworkerStarve\tpriceGold\tpayableK\tpayableFullK\tshortFullK\tgateK\tgateW\tgateHeldW\tgateShopW\tnetF\tuncoverF\tbondF\tquarters\tliveQ\tlowQ\tmerchQ\tfoodQ\tdebtQF\tsavQF\tshopQF\tholeQF\tlossQF\tbankruptK\thalfQ\tenterK\tenterSavF";
-    internal const int MbillCols = 46;
+    /// debtQF savQF shopQF holeQF lossQF＝借り・貯蓄・店に在る商人の荷の値打ち・覆えない額・破産で消えた借り・bankruptK halfQ＝破産して工場労働者へ移った商人と、1 四半期に商人の半分を超えた州×四半期・enterK enterSavF＝工場労働者から入った人数と、持ち込んだ貯蓄・allQ＝商人の全員が破産した州×四半期（借りが 0 になり、次の荷の枠が上限なしになる）。</summary>
+    internal const string MbillHeaderText = "year\tnation\tregion\ttier\tmonths\tmerchK\tpopK\tfoodMonthsK\tsavF\tbackF\tleftF\tcargoF\totherF\tleftMonths\tleftK\tover6K\tnoCargoK\tableK\tbillCutK\tpriceK\tstarve\tbillStarve\tpriceStarve\tworkerK\tworkerStarve\tpriceGold\tpayableK\tpayableFullK\tshortFullK\tgateK\tgateW\tgateHeldW\tgateShopW\tnetF\tuncoverF\tbondF\tquarters\tliveQ\tlowQ\tmerchQ\tfoodQ\tdebtQF\tsavQF\tshopQF\tholeQF\tlossQF\tbankruptK\thalfQ\tenterK\tenterSavF\tallQ";
+    internal const int MbillCols = 47;
 
     sealed class MbillAcc
     {
@@ -115,7 +115,7 @@ public static partial class Instruments
             if (n.Investor > 0) { n.V[7] = System.Math.Max(n.V[7], n.Loss / n.Investor); if (was <= .01 * n.Investor && n.Loss > .01 * n.Investor) n.V[8] += 1; }
         }
         if (!MbillAccs.TryGetValue(r, out var a) || !a.Open) return;
-        a.V[42] += gone; if (gone > .5 * had) a.V[43] += 1; if (a.QFood > 0) a.V[41] += loss / a.QFood;
+        a.V[42] += gone; if (gone > .5 * had) a.V[43] += 1; if (gone >= had) a.V[46] += 1; if (a.QFood > 0) a.V[41] += loss / a.QFood;
     }
 
     /// <summary>社会移動で工場労働者から商人へ入った人数と、持ち込んだ貯蓄（移す前後の商人の差）。</summary>

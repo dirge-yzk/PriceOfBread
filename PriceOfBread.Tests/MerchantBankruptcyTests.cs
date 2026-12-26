@@ -194,9 +194,10 @@ public class MerchantBankruptcyTests
             Meritocracy.Step(b.W, b.W.Coef); string[] head = Instruments.MbillHeaderText.Split('\t')[4..], nat = Instruments.MbillNationHeaderText.Split('\t')[2..];
             void Col(Region r, string name, double want) { double got = Instruments.MbillGet(r)![Array.IndexOf(head, name)]; Is(1, want == 0 ? 1 + got : got / want, $"{r.Name} の {name}（手の数 {want}）"); }
             Col(b.A, "quarters", 1); Col(b.A, "liveQ", 1); Col(b.A, "lowQ", 0); Col(b.A, "merchQ", 100); Col(b.A, "debtQF", 60 / fa); Col(b.A, "savQF", 10 / fa); Col(b.A, "shopQF", 20 / fa); Col(b.A, "holeQF", 30 / fa); Col(b.A, "lossQF", 30 / fa); Col(b.A, "bankruptK", 50); Col(b.A, "halfQ", 0);
-            Col(b.B, "holeQF", 70 / fb); Col(b.B, "lossQF", 70 / fb); Col(b.B, "bankruptK", 70); Col(b.B, "halfQ", 1); Col(b.B, "enterK", 0);
+            Col(b.B, "holeQF", 70 / fb); Col(b.B, "lossQF", 70 / fb); Col(b.B, "bankruptK", 70); Col(b.B, "halfQ", 1); Col(b.B, "allQ", 0); Col(b.B, "enterK", 0);
             var v = Instruments.MbillNationGet(b.W)!; void Nat(string name, double want) => Is(want, v[Array.IndexOf(nat, name)], $"国の {name}");
             Assert.Equal(nat.Length, v.Length); Nat("quarters", 1); Nat("investorSavQ", 1000); Nat("merchDebtQ", 160); Nat("holeQ", 100); Nat("lossQ", 100); Nat("lossShareMax", 0.1); Nat("over1Q", 1); Nat("hhLoansQ", 160);
+            b = new Board(); b.Put(b.A, 60, 0, 0); Board.Capital(b.A).SetSavings(1000); Instruments.MbillHead(b.W, b.A); Meritocracy.Step(b.W, b.W.Coef); Col(b.A, "allQ", 1); Col(b.A, "halfQ", 1); Col(b.A, "bankruptK", 100);
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
