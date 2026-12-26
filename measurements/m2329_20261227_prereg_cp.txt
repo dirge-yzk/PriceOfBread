@@ -1,0 +1,22 @@
+(2329) c364cp 破産による議会の召集の増分を本体の 1 つの関数から画面も読む（恒等・key cp）
+〔順の注：事前登録は実装コミットの後に書いた（最初のコミットの決まりから外れた・結果の世界は何も見ていない）〕
+
+[1] 恒等・予言 0
+  形：CrownParliament.SummonDelta(w, c, out interestShare)（internal・読むだけ）を足し、Step は 統制力＝統制力＋SummonDelta（率>0 の分岐は残す）。
+  値の組み方は今と同じ順（率×s×Max(0, 握り−統制力)・s＝Clamp01(歳入比÷MaxInterestShareOfRevenue)）＝ビット同一。画面（GameViewModel.Politics.cs の BuildPowerStruggle ①）は式の写しを消してこの関数を呼ぶ。
+  新しい状態・係数・旗なし。計器 crownpc_s の値も同じはず（InstrumentsCrown.cs の CrownApply は別の純関数・触れない）。
+
+[2] 消す物と残す物
+  消す：GameViewModel.Politics.cs の ① の式の写し（rev・interestShare・s の計算と Math.Max(0, DebtGrip−統制力) の組み）。同じ所の注の ③ に 1 句。
+  読み手の grep（SummonParliamentRate）：SimCore（CrownParliament.cs・Coefficients.p09・InstrumentsCrown.cs）・App（Politics.cs ①②）・Tests（CeilingStage0Tests・CrownPcInstrumentTests・SummonByInterestShareTests）・Tests.Ui（ScreenPoliticsMilitaryTests）。Runner・Display・scripts・SaveGame・POB_COEF の名は変えない（係数の名は残す）。
+  残す（理由）：InstrumentsCrown.CrownApply の写し・巻き返し・議会の圧力・王権の圧力・軍の圧力の画面の写し＝この起票の外（残る写しとして報告）。名簿の挙動の行 365・395〜398 ほかは王権と議会の作り直し（ver2.0 の後）の物＝触らない。
+  他の線との重なり：CrownParliament.cs・GameViewModel.Politics.cs は持ち物。bs・sm とファイルの重なりは無い見込み。
+  書き換える試験：ConscriptFracOfTests.cs:61（Assert.Contains("PowerShares.DebtGrip(w)", src) は画面から字が消えて赤になる→ "CrownParliament.SummonDelta(" を含み "MaxInterestShareOfRevenue" を含まない、へ。守っていた性質〈本体の比例の式を読む〉は残る・★(743) の同じ値の式への置き換えの範囲）。
+
+[3] 足す試験・突然変異・件数の予言
+  SummonByInterestShareTests：SummonDelta の手の数（4 盤の Theory）＋歳入 0・握りが低い・率 0 の Fact（＋5 本）。ScreenPoliticsMilitaryTests：S7（盤 2 つの Theory・＋2 本）。合計 Tests＋5・Tests.Ui＋2・計＋7（全試験 5289→5296・FullLength 6 は同じ）。
+  突然変異：s を 1 に固定・押す先を 1.0・Max(0,·) を外す・画面だけ率を 2 倍で写す・期待を手の数 0.205 へ→全て赤（線ごとの台本）。
+
+[4] 合流の腕 Z に渡す宣言：--tests-delta 7（全試験 5289→5296）
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。画面は未確認（起動していない）。
