@@ -124,7 +124,8 @@ public class ForeignInterestArrearsTests
         finally { Instruments.Configure(null, null); try { Directory.Delete(dir, true); } catch { } }
     }
 
-    /// <summary>累計の持ち越し：払えない月は全部残る・取り立てで払えた月は外国の持ち主の分だけ残る・自前で払えた月は 0。本体と計器が同じ跡を描く。</summary>
+    /// <summary>累計の持ち越し：払えない月は全部残る・取り立てで払えた月は外国の持ち主の分だけ残る・自前で払えた月は 0。本体と計器が同じ跡を描く。
+    /// 切り下げで請求をちょうど埋めた月の払えた率は、割り算の丸めで 1 を 5.6e-16 割る＝払えた月（丸めだけの差で累計の全部が残ると、毎月の小さい量が積み上がる）。</summary>
     [Fact]
     public void 払えた月に残る累計は外国の持ち主の分だけ()
     {
@@ -134,7 +135,7 @@ public class ForeignInterestArrearsTests
         {
             var w = France(out _, foreignShare: 0.25);
             w.Coef.MaxInterestShareOfRevenue = new Share(0.0);
-            foreach (var (rate, squeezed, want) in new[] { (0.6, 0.0, 0.4), (0.8, 0.4, 0.7), (1.0, 0.4, 0.7 * 0.25 + 0.1), (1.0, 0.0, 0.0) })
+            foreach (var (rate, squeezed, want) in new[] { (0.6, 0.0, 0.4), (0.8, 0.4, 0.7), (1.0, 0.4, 0.7 * 0.25 + 0.1), (1.0 - 5.6e-16, 0.4, (0.7 * 0.25 + 0.1) * 0.25 + 0.1), (1.0, 0.0, 0.0) })
             {
                 w.GovAvgCouponPerYear = default; w.FiscalFundingRatio = new Share(rate);   // 利払いを 0 に置く＝外国の割合が月の中で動かない
                 Fiscal.Step(w, w.Coef, rate < 1 ? -Ample : 0, 0, 0, squeezedInterest: squeezed);
