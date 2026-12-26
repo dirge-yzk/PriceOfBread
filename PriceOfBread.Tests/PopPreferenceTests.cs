@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1090) 線 c104cp：段 B1（POP の好みの影の計器 poppref_s・純関数 PopPreference）の番人。事前登録 measurements/m1090_20261113_prereg_cp.txt。
-/// 期待値は紙の式から作る。Q1 π の紙の値（ブロックの 0／1 でない連続値）／Q2 PolicyPreferences の BurdenScale・土地税の閾値の写しの一致（Pref を呼んで逆算）／Q3 空間の投票／Q4 表が出て議席の和が 1／Q5 切れている時は仕事の件数が増えない。
+/// 期待値は紙の式から作る。Q1 π の紙の値（ブロックの 0／1 でない連続値）／Q2 PolicyPreferences の BurdenScale・土地税の閾値の写しの一致（Pref を呼んで逆算）。Q3 以降（空間の投票・表と議席の和・切れている時の件数）は (2300) で試験が消えた＝今は Q1 と Q2 だけ。
 /// 突然変異（使い捨ての木）：M4 π をブロックの 0／1 に戻す→Q1 が赤。
 /// </summary>
 [Collection("Instruments")]
