@@ -137,7 +137,6 @@ public partial class GameViewModel
             _prevDepression = SelfPlayMatch.InDepression(false, _player.GdpPcDrawdown.Value);   // ★E2：1人あたり（割譲で総額が落ちただけの国を恐慌と呼ばない）
             _prevHeatHot = _player.FinancialHeat > FinancialHeatHot;
             _prevFamine = _player.HarvestFactor < FamineHarvest;
-            if (_player.Diplomacy is { } dipCw0) _prevCivilWarKeys ??= CivilWarKeysOf(dipCw0);   // (2304) 0 の 355：続いている内戦も、最初の回で基準に置く（次の回で新しい内戦と読まない）
             QueueNews("ev_start", PlayerNationName, 0, 0, true);
             DetectDiplomacyPopups();   // 比べる前回値が無い最初の四半期でも、待ちの窓は出す（公示は次の四半期に選挙が済んで消える）
             return;
@@ -147,8 +146,7 @@ public partial class GameViewModel
         //   タグ付き戦争の出現＝開戦ニュース・消滅＝決着の年表。ペアIdキー＝国数の変動（建国/消滅）に強い（Id基準の作法）。
         if (_player.Diplomacy is { } dipCw)
         {
-            // (2304) 0 の 355：前回値が無い最初の回（ロード・陣営の乗り換えの後）は、今ある内戦を基準に置くだけ＝続いている内戦の始まりの行を出さない
-            bool civilBaseline = _prevCivilWarKeys is null;
+            // (2309) 基準は InitAfterSimReady が構築の時点の盤で置く（続いている内戦の始まりの行は出ず、最初の回に始まった内戦は出る）
             var prevKeys = _prevCivilWarKeys ?? new System.Collections.Generic.HashSet<long>();
             var curKeys = new System.Collections.Generic.HashSet<long>();
             foreach (var war in dipCw.Wars)
@@ -157,7 +155,7 @@ public partial class GameViewModel
                     var reb = war.A == cwp ? war.B : war.A;
                     long k = ((long)cwp.Id << 32) | (uint)reb.Id;
                     curKeys.Add(k);
-                    if (!civilBaseline && !prevKeys.Contains(k))
+                    if (!prevKeys.Contains(k))
                     {
                         bool mineCw = cwp.Nation == _player;
                         CountNews("内戦の始まり", false);   // 年表へは流さない（外交ログの内戦の始まりと同じ出来事が 2 行になるため）＝年代記は残す

@@ -793,6 +793,51 @@ public class ViewReattachSaveTests : IDisposable
     }
 
     [Fact]
+    public void CivilWarStart_WarBeginningInTheFirstQuarter_GivesOneLine_AfterBuildAndAfterSwitch()
+    {
+        // (2309) 基準は構築の時点の盤。構築より前から続く内戦は 0 本・構築の後から最初の回までに始まった内戦は 1 本・次の回で増えない（付け直しの後も同じ）
+        var (b, vm, w, me, fr, third) = PlayerBoard();
+        GameViewModel? nw = null, sw = null;
+        try
+        {
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = third, CivilWarParent = me });   // 構築の前から続く内戦
+            vm.Shutdown();
+            nw = new GameViewModel(b.Sim, 0);
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = fr, CivilWarParent = me });       // 構築の後・最初の DetectEvents の前に始まった内戦
+            DetectEvents(nw); DetectEvents(nw);                                               // 最初の回（転機の基準だけ置いて戻る）と次の回
+            Assert.Equal(1, CivilWarStartLines(nw, fr.Name));
+            Assert.Equal(0, CivilWarStartLines(nw, third.Name));
+            DetectEvents(nw);
+            Assert.Equal(1, CivilWarStartLines(nw, fr.Name));
+            Assert.Equal(0, CivilWarStartLines(nw, third.Name));
+            // 別の国へ付け直した後（引き継ぎが基準を渡さない）も同じ
+            b.Sim.Diplomacy.Wars.RemoveAll(x => x.B == fr);
+            sw = new GameViewModel(b.Sim, 1, null, null, nw);
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = fr, CivilWarParent = me });
+            DetectEvents(sw); DetectEvents(sw);
+            Assert.Equal(1, CivilWarStartLines(sw, fr.Name) - CivilWarStartLines(nw, fr.Name));   // 引き継いだ年代記の 1 本の上に新しい 1 本
+            Assert.Equal(0, CivilWarStartLines(sw, third.Name));
+        }
+        finally { vm.Shutdown(); nw?.Shutdown(); sw?.Shutdown(); }
+    }
+
+    [Fact]
+    public void CivilWarStart_SameNationReattach_KeepsTheCarriedBase()
+    {
+        // 同じ国の付け直し：引き継いだ前回値は上書きしない＝付け直しの四半期に始まった内戦は 1 本出る
+        var (b, vm, w, me, fr, third) = PlayerBoard();
+        GameViewModel? nw = null;
+        try
+        {
+            DetectEvents(vm);                                                                  // 基準（内戦なし）
+            b.Sim.Diplomacy.Wars.Add(new War { A = me, B = third, CivilWarParent = me });
+            nw = new GameViewModel(b.Sim, 0, null, null, vm);                                  // 同じ国＝引き継ぎが前回値を渡し、構築子が検出を回す
+            Assert.Equal(1, CivilWarStartLines(nw, third.Name));
+        }
+        finally { vm.Shutdown(); nw?.Shutdown(); }
+    }
+
+    [Fact]
     public void Reattach_CarriesEveryTurningPointBase()
     {
         // 前回値の欄（_prev*・_pf*・法の門）は全て引き継ぎの 1 本に書く＝欄を足して書き忘れると赤
