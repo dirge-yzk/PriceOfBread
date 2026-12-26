@@ -137,6 +137,7 @@ public partial class GameViewModel
             _prevDepression = SelfPlayMatch.InDepression(false, _player.GdpPcDrawdown.Value);   // ★E2：1人あたり（割譲で総額が落ちただけの国を恐慌と呼ばない）
             _prevHeatHot = _player.FinancialHeat > FinancialHeatHot;
             _prevFamine = _player.HarvestFactor < FamineHarvest;
+            if (_player.Diplomacy is { } dipCw0) _prevCivilWarKeys ??= CivilWarKeysOf(dipCw0);   // (2304) 0 の 355：続いている内戦も、最初の回で基準に置く（次の回で新しい内戦と読まない）
             QueueNews("ev_start", PlayerNationName, 0, 0, true);
             DetectDiplomacyPopups();   // 比べる前回値が無い最初の四半期でも、待ちの窓は出す（公示は次の四半期に選挙が済んで消える）
             return;
@@ -146,7 +147,9 @@ public partial class GameViewModel
         //   タグ付き戦争の出現＝開戦ニュース・消滅＝決着の年表。ペアIdキー＝国数の変動（建国/消滅）に強い（Id基準の作法）。
         if (_player.Diplomacy is { } dipCw)
         {
-            _prevCivilWarKeys ??= new System.Collections.Generic.HashSet<long>();
+            // (2304) 0 の 355：前回値が無い最初の回（ロード・陣営の乗り換えの後）は、今ある内戦を基準に置くだけ＝続いている内戦の始まりの行を出さない
+            bool civilBaseline = _prevCivilWarKeys is null;
+            var prevKeys = _prevCivilWarKeys ?? new System.Collections.Generic.HashSet<long>();
             var curKeys = new System.Collections.Generic.HashSet<long>();
             foreach (var war in dipCw.Wars)
                 if (war.CivilWarParent is { } cwp)
@@ -154,14 +157,14 @@ public partial class GameViewModel
                     var reb = war.A == cwp ? war.B : war.A;
                     long k = ((long)cwp.Id << 32) | (uint)reb.Id;
                     curKeys.Add(k);
-                    if (!_prevCivilWarKeys.Contains(k))
+                    if (!civilBaseline && !prevKeys.Contains(k))
                     {
                         bool mineCw = cwp.Nation == _player;
                         CountNews("内戦の始まり", false);   // 年表へは流さない（外交ログの内戦の始まりと同じ出来事が 2 行になるため）＝年代記は残す
                         Annal(Page.DiplomacyWar, war.CivilWarSecession ? $"{reb.Name}が{cwp.Name}から独立を宣言した" : $"{cwp.Name}で内戦が起き、{reb.Name}が立った");   // B61：分離独立と政体の内戦で書き分ける（政体の内戦に〈独立〉の字を使わない）
                     }
                 }
-            foreach (var k in _prevCivilWarKeys)
+            foreach (var k in prevKeys)
                 if (!curKeys.Contains(k))
                 {
                     string pname = powers.FirstOrDefault(p => p.Id == (int)(k >> 32))?.Name ?? "";
@@ -270,6 +273,14 @@ public partial class GameViewModel
 
     /// <summary>年表の種類ごとの件数（残した・消した）。撮影が 1800 年まで回した後の件数を読む。</summary>
     internal readonly Dictionary<string, (int Kept, int Dropped)> NewsKindTally = new();
+    private static System.Collections.Generic.HashSet<long> CivilWarKeysOf(Diplomacy dip)
+    {
+        var keys = new System.Collections.Generic.HashSet<long>();
+        foreach (var war in dip.Wars)
+            if (war.CivilWarParent is { } cwp) { var reb = war.A == cwp ? war.B : war.A; keys.Add(((long)cwp.Id << 32) | (uint)reb.Id); }   // 本文の内戦の検出と同じ鍵
+        return keys;
+    }
+
     private void CountNews(string kind, bool kept)
     {
         NewsKindTally.TryGetValue(kind, out var t);
