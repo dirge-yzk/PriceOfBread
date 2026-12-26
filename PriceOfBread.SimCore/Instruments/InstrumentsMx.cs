@@ -70,6 +70,8 @@ public static partial class Instruments
         v[32] += double.IsNaN(a.M1 + a.M2 + a.W1 + a.W2) ? Ex(m3, w3) : Ex((a.M1 + a.M2 + m3) / 3, (a.W1 + a.W2 + w3) / 3); v[34] += double.IsNaN(a.M2 + a.W2) ? Ex(m3, w3) : Ex(a.M2, a.W2); v[35] += double.IsNaN(a.M2 + a.W2) ? Ex(m3, w3) : Ex((a.M2 + m3) / 2, (a.W2 + w3) / 2); v[31] += Ex(m3, w3);
     }
     internal static void MxRoute(Region r, int route, double moved) { if (MxOn && MxAccs.TryGetValue(r, out var a)) { if (route == 0) a.V[29] += moved; else if (route == 3) a.V[30] += moved; } }
+    /// <summary>試合の終わり（<see cref="Close"/>）：書き口を閉じる。</summary>
+    static void MxClose(Sink sk) { if (MxOuts.TryGetValue(sk, out var o)) { o.W?.Dispose(); o.W = null; } }
     static void MxFold(Sink sk, ulong seed, World w)
     {
         if (!MxOn) return; var o = MxOuts.GetValue(sk, _ => new MxOut());

@@ -1843,7 +1843,7 @@ public static partial class Instruments
         LandsaleClose(sim);   // LandsaleClose〔履歴 Instruments.cs#354〕
         LandshareClose(sim);   // LandshareClose〔履歴 Instruments.cs#355〕
         if (Tg.Silverst) SilverstClose(sim, sk.Seed);
-        DivhostClose(sim); PortchClose(sim); HdroomClose(sim); ImcapClose(sim);    // DivhostClose〔履歴 Instruments.cs#358〕
+        DivhostClose(sim); PortchClose(sim); HdroomClose(sim); ImcapClose(sim); MrClose(sk); MxClose(sk);    // DivhostClose〔履歴 Instruments.cs#358〕
         InvfinClose(sim);    // (1472)
         PricecostClose(sim);    // (1483)
         PeShut(sim);            // (2254)
