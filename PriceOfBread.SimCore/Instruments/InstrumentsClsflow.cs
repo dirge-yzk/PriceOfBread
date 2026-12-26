@@ -5,6 +5,7 @@ namespace PriceOfBread.SimCore;
 // 移りの量は計器が自分で取る（移す前後の POP の Size の差）。出生と死だけは DemoPop の引数（pop_s と同じ出所）。助走中は数えない。
 // (1502) 末尾の 4 列：飢えの死（DemoFamine の引数）・徴募の入りと出（Military.DrawFromPool）・兵の配り直し（Military.MoveToVacantSeats）。定義は measurements/m1502_20261201_prereg_cg.txt [2]。
 // (1506) 末尾の 2 列：州の中の農村と都市の移り（PopDecision.Run の Move）の入りと出。定義は measurements/m1506_20261201_prereg_cu.txt [2]。
+// 商人の破産（Meritocracy.EndUncoveredBills・商人→工場労働者）は moveInK と moveOutK に入り、道の列は持たない（人数は mbill_s の bankruptK）。
 // 数えない物：戦の死・内戦の駐屯の残留・州の割譲・技師と研究者の越境（sizeK の四半期の差から列を引いた残りがそれに当たる）。兵の POP の出生は 0（平常の死と飢えの死はほかの層と同じ口で入る）。
 public static partial class Instruments
 {

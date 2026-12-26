@@ -7,7 +7,7 @@ public static class Meritocracy
     public static void Step(World w, Coefficients c)
     {
         bool ins = Instruments.On;
-        if (ins) Instruments.MbillQuarter(w);
+        if (ins) { Instruments.MbillQuarter(w); Instruments.ClsBegin(w); }
         EndUncoveredBills(w, ins);
         Span<int> targets = stackalloc int[5];
         Span<double> xs = stackalloc double[6];   // (2189) 州の処理の頭の x（targets の順・[tn]＝職人）。昇格・小商い・中流の出が同じ値を読む。商人は x でなく merchFlow
@@ -20,7 +20,6 @@ public static class Meritocracy
         double volunteers = 0;
         _seatRegion = null; double seatPayRate = SeatPayRate(w, c, poolMemo, poolHave);   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
         if (ins) Instruments.SoldierVacBegin(w);
-        if (ins) Instruments.ClsBegin(w);
         foreach (var r in w.Regions)
         {
             double openPop = 0, openAsset = 0;   // (1662) 閉じた上流（貴族・聖職者）を除く頭数と資産＝転落の物差しの母集合
@@ -257,8 +256,10 @@ public static class Meritocracy
         {
             var lost = bare * borne; double had = m.Size, gone = had * (lost / m.Debt);
             m.Debt -= lost;
-            Pop.Blend(m, r.Pops[r.MeritFromIndex], gone, money: false);
-            if (ins) Instruments.MbillBankrupt(w, r, had, had - m.Size, lost);
+            var worker = r.Pops[r.MeritFromIndex];
+            if (ins) Instruments.ClsMoveBegin(m, worker);
+            Pop.Blend(m, worker, gone, money: false);
+            if (ins) { Instruments.ClsMoveEnd(m, worker); Instruments.MbillBankrupt(w, r, had, had - m.Size, lost); }
         }
     }
 
