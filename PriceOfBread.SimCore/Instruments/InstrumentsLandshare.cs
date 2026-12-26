@@ -42,7 +42,7 @@ public static partial class Instruments
     /// <summary>
     /// 〔履歴 InstrumentsLandshare.cs#4〕
     /// </summary>
-    static readonly int[] LsMineralIds = [Catalog.IronOreId, Catalog.CoalId, Catalog.CopperOreId, Catalog.LeadOreId, Catalog.GoldOreId, Catalog.SulfurId, Catalog.LimestoneId, Catalog.SilicaSandId, Catalog.ClayId, Catalog.CrudeOilId, Catalog.TinOreId, Catalog.SaltpeterId, Catalog.SilverId];   // ★GoodIdGuardTests＝数値の財 id を書かない（定数の名で同じ 13 財・(1873) c258dg クロムを消した）
+    static readonly int[] LsMineralIds = [Catalog.IronOreId, Catalog.CoalId, Catalog.CopperOreId, Catalog.LeadOreId, Catalog.GoldOreId, Catalog.SulfurId, Catalog.LimestoneId, Catalog.SilicaSandId, Catalog.ClayId, Catalog.CrudeOilId, Catalog.SaltpeterId, Catalog.SilverId];   // ★GoodIdGuardTests＝数値の財 id を書かない（定数の名で同じ 12 財）
     internal static bool LsMineral(int id) => System.Array.IndexOf(LsMineralIds, id) >= 0;
 
     /// <summary>
@@ -69,7 +69,7 @@ public static partial class Instruments
     static int LsAbsenteeOwner(World w, Region r)
     {
         var cap = w.Region;
-        return ReferenceEquals(cap, r) || cap.InvestorPopIndex < 0 || cap.InvestorPopIndex >= cap.Pops.Count ? -1 : cap.InvestorPopIndex;
+        return ReferenceEquals(cap, r) || cap.InvestorPopIndex < 0 || cap.InvestorPopIndex >= cap.Pops.Count || !(cap.Pops[cap.InvestorPopIndex].Size > 1e-12) ? -1 : cap.InvestorPopIndex;
     }
 
     /// <summary>試験だけが登録する data の側の値（国の World ごと・登録が無ければ world.json の同じ名の国）。</summary>

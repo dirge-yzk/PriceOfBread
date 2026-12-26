@@ -431,4 +431,19 @@ public class CearnInstrumentTests
         }
         finally { try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
+
+    /// <summary>(2294) 人頭税の請求（pollClaimPerMonth）は〈率 × 物価水準 × 段 × 人数〉。物価水準が 1 の盤では率だけの式と見分けがつかないので、物価水準を 2 に置き、手で数えた額（率×2×段×人数）と比べる（突然変異：式から CostPriceLevel を落とすと赤）。</summary>
+    [Fact]
+    public void 人頭税の請求は率と物価水準と段と人数の積()
+    {
+        var sim = Two(2294UL);
+        var w = sim.Nations[0].World; var c = w.Coef;
+        w.PollTax = 0.5; w.CostPriceLevel = 2.0;
+        var r = w.Regions[0];
+        double want = 0;
+        foreach (var p in r.Pops) if (p.IsCommoner && !p.IsCriminal) want += c.PollTaxRate * 2.0 * 0.5 * p.Size;
+        Assert.True(want > 0 && c.PollTaxRate > 0, "対照：請求の期待が 0 では見分けがつかない");
+        var snap = Instruments.CearnSnapshot(w, r, 1, 1);
+        Assert.Equal(want, snap.PollClaimPerMonth, 9);
+    }
 }

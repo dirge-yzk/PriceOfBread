@@ -241,29 +241,12 @@ public partial class GameViewModel
         foreach (string tidied in Fmt.TidyDiploLog(dlog, _diploLogSeen))
         {
             string body = tidied;
-            bool warLine = body.Contains("開戦") || body.Contains("宣戦");
             var (newsKind, newsScope) = NewsKinds.Classify(body);   // 年表へ流す種類の表（NewsKinds）＝消す物は作らない（数だけ数える）
-            if (!NewsKinds.Passes(newsScope, body.Contains(Me.Name, StringComparison.Ordinal))) { CountNews(newsKind, false); continue; }
+            if (!NewsKinds.Passes(newsScope, MentionsName(body, Me.Name))) { CountNews(newsKind, false); continue; }
             CountNews(newsKind, true);
             Page page = body.Contains("座礁") ? Page.Production : body.Contains("職人が没落") ? Page.Population : Page.DiplomacyWar;   // 行の頭＝その報せを見るページのアイコン（外交の記録は外交と戦争・2026-11-23 作者）   // 座礁/職人の没落（通知・2026-09-05）
-            // 発生地＝本文で最初に名前が出る国。**自国が当事者（本文に自国名）なら距離ラグなしで即時**＝宣戦布告される・属国化される等の重大事を見逃さない。
-            bool mentionsMe = body.Contains(Me.Name, StringComparison.Ordinal);
-            Power? src = null; int best = int.MaxValue;
-            foreach (var p in _sim.Diplomacy.Powers)
-            {
-                int ix = body.IndexOf(p.Name, StringComparison.Ordinal);
-                if (ix < 0 && p.BaseName != p.Name) ix = body.IndexOf(p.BaseName, StringComparison.Ordinal);   // 変名直前に書かれたログ行は旧名のまま＝旧名でも解決
-                if (ix >= 0 && ix < best) { best = ix; src = p; }
-            }
-            double sLat = _player.Latitude, sLon = _player.Longitude; bool isMine = mentionsMe;   // 自国が当事者＝本文に自国名がある時だけ（国名の出ない行〔勢力の合流など〕を自国の出来事にしない・V14）
-            if (src is not null && src != Me && !mentionsMe)
-            {
-                isMine = false;
-                if (src.Nation is { } sw) { sLat = sw.Latitude; sLon = sw.Longitude; }
-                else if (src.ColonyList.Count > 0) { sLat = src.ColonyList[0].Latitude; sLon = src.ColonyList[0].Longitude; }
-            }
-            var lineBrush = warLine && mentionsMe ? NewsRed : NewsBlue;   // 自国が絡む開戦＝赤で強調
-            QueueNewsText(page, body, lineBrush, sLat, sLon, isMine);   // 日付は配達時に付与（届いた日＋遅延か月）
+            var (isMine, _, sLat, sLon) = NewsOrigin(body);
+            QueueNewsText(page, body, OwnWarNews(body, isMine) ? NewsRed : NewsBlue, sLat, sLon, isMine);   // 日付は配達時に付与（届いた日＋遅延か月）
         }
         _diploLogSeen = dlog.Count;
 

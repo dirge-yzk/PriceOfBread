@@ -1,0 +1,70 @@
+[m0] 何も変えない対照  rc=0  赤 0
+    . テストの合計数: 50
+[m1] 負け手が吸う分を先に溶かさない  rc=1  赤 4
+    赤 PriceOfBread.Tests.UnificationPeaceAnnexTests.T12_国が消える予約が鎖になっても積んだ順で帰結が変わらない(topAnnex: False, bottomAnnex: False)
+    赤 PriceOfBread.Tests.UnificationPeaceAnnexTests.T12_国が消える予約が鎖になっても積んだ順で帰結が変わらない(topAnnex: True, bottomAnnex: True)
+    赤 PriceOfBread.Tests.UnificationPeaceAnnexTests.T13_併合の予約が輪になっても止まり1国だけ残る(ring: ["プロイセン", "ハノーファー", "ザクセン"])
+    赤 PriceOfBread.Tests.WarAftermathTests.首都が鎖を通って戻る途中では親の首都の印を外さない(bottomFirst: False)
+    . テストの合計数: 34
+    . 失敗: 4
+[m9] 併合で消える親の再併合も先に溶かす（前半の形＝反乱国の州が第三国へ渡る）  rc=1  赤 3
+    赤 PriceOfBread.Tests.UnificationPeaceAnnexTests.T12_国が消える予約が鎖になっても積んだ順で帰結が変わらない(topAnnex: True, bottomAnnex: False)
+    赤 PriceOfBread.Tests.WarAftermathTests.分断で独立した国は親が消えても植民地の格を置き直されない
+    赤 PriceOfBread.Tests.WarAftermathTests.親が国ごと消えれば反乱国の州は完全な領土になる(reserved: True)
+    . テストの合計数: 34
+    . 失敗: 3
+[m2] 輪の守りを外す（予約は頭で外す）  rc=1  赤 3
+    赤 PriceOfBread.Tests.UnificationPeaceAnnexTests.T13_併合の予約が輪になっても止まり1国だけ残る(ring: ["プロイセン", "ハノーファー", "ザクセン"])
+    赤 PriceOfBread.Tests.UnificationPeaceAnnexTests.T13_併合の予約が輪になっても止まり1国だけ残る(ring: ["プロイセン", "ハノーファー"])
+    赤 PriceOfBread.Tests.WarAftermathTests.首都が鎖を通って戻る途中では親の首都の印を外さない(bottomFirst: False)
+    . テストの合計数: 34
+    . 失敗: 3
+[m2x] 輪の守りだけを外す  rc=1  赤 0
+    . Stack overflow.
+    . テストの合計数: 不明
+    . アクティブなテストの実行が中止されました。理由: テストのホスト プロセスがクラッシュしました : Stack overflow.
+    . テスト実行が中止されました。
+[m3] ReleaseSecedingSeat を呼ばない  rc=1  赤 1
+    赤 PriceOfBread.Tests.WarAftermathTests.首都が第三国へ渡れば親の首都の印が外れる(reserved: True)
+    . テストの合計数: 34
+    . 失敗: 1
+[m4] ConfirmIndependence を呼ばない  rc=1  赤 3
+    赤 PriceOfBread.Tests.UnificationPeaceAnnexTests.T12_国が消える予約が鎖になっても積んだ順で帰結が変わらない(topAnnex: True, bottomAnnex: False)
+    赤 PriceOfBread.Tests.WarAftermathTests.親が国ごと消えれば反乱国の州は完全な領土になる(reserved: True)
+    赤 PriceOfBread.Tests.WarAftermathTests.親を併合した反乱国は残り独立の確定は内戦の決着の時だけ(peaceful: False)
+    . テストの合計数: 34
+    . 失敗: 3
+[m5] 平和的な復帰でも独立を確定する  rc=1  赤 2
+    赤 PriceOfBread.Tests.WarAftermathTests.分断で独立した国は親が消えても植民地の格を置き直されない
+    赤 PriceOfBread.Tests.WarAftermathTests.親を併合した反乱国は残り独立の確定は内戦の決着の時だけ(peaceful: True)
+    . テストの合計数: 34
+    . 失敗: 2
+[m6] 予約を頭で外す（輪の守りは残す）  rc=1  赤 1
+    赤 PriceOfBread.Tests.WarAftermathTests.首都が鎖を通って戻る途中では親の首都の印を外さない(bottomFirst: False)
+    . テストの合計数: 34
+    . 失敗: 1
+[m7] 等分の割る数を数えながらの数へ戻す  rc=1  赤 1
+    赤 PriceOfBread.Tests.CpeaceColumnsTests.押しの和が0の時も取り分の和は1
+    . テストの合計数: 3
+    . 失敗: 1
+[m8] 金建ての換算を外す  rc=1  赤 2
+    赤 PriceOfBread.Tests.MatchTallyTests.損失の床は金建て_物価の高い国が居ても他の国を床の下に落とさない
+    赤 PriceOfBread.Tests.MatchTallyTests.損失の床は金建て_通貨の値が落ちた残骸の国は名目の産出が大きくても床の下
+    . テストの合計数: 13
+    . 失敗: 2
+[z0] 着手前のソース（SimCore・Display・App）  rc=1  赤 7
+    赤 PriceOfBread.Tests.CpeaceColumnsTests.押しの和が0の時も取り分の和は1
+    赤 PriceOfBread.Tests.MatchTallyTests.損失の床は金建て_物価の高い国が居ても他の国を床の下に落とさない
+    赤 PriceOfBread.Tests.MatchTallyTests.損失の床は金建て_通貨の値が落ちた残骸の国は名目の産出が大きくても床の下
+    赤 PriceOfBread.Tests.UnificationPeaceAnnexTests.T12_国が消える予約が鎖になっても積んだ順で帰結が変わらない(topAnnex: False, bottomAnnex: False)
+    赤 PriceOfBread.Tests.UnificationPeaceAnnexTests.T12_国が消える予約が鎖になっても積んだ順で帰結が変わらない(topAnnex: True, bottomAnnex: True)
+    赤 PriceOfBread.Tests.UnificationPeaceAnnexTests.T13_併合の予約が輪になっても止まり1国だけ残る(ring: ["プロイセン", "ハノーファー", "ザクセン"])
+    赤 PriceOfBread.Tests.WarAftermathTests.首都が鎖を通って戻る途中では親の首都の印を外さない(bottomFirst: False)
+    . テストの合計数: 50
+    . 失敗: 7
+[z0 画面] rc=1  赤 3
+    赤 PriceOfBread.Tests.FiscalPopDiscoveryTablesTests.階級の表_規模の和は全階級の人口_4区分の和は1_群は層ごとに連続し_州の表は稼働中の州と同数
+    赤 PriceOfBread.Tests.ViewReattachSaveTests.H2_OtherNation_Reattach_PendingNewsDoesNotMatchTheNameInsideAnotherName
+    赤 PriceOfBread.Tests.ViewReattachSaveTests.H2_OtherNation_Reattach_PendingNewsUsesTheNewNationsBasis
+    . テストの合計数: 51
+    . 失敗: 3

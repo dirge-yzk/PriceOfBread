@@ -69,7 +69,6 @@ public static class MinimumWageFloor
     internal sealed class HomeLabor
     {
         internal Region[] Regions = [];
-        internal int[] Lp = [];
         internal double[] Cap = [];
         internal double[] Heads = [];   // (1766) c227mw 床の分子（LaborSupply の頭数の控え）
         internal double[] Price = [];
@@ -81,7 +80,7 @@ public static class MinimumWageFloor
     {
         var h = new HomeLabor();
         int n = w.Regions.Count;
-        h.Regions = new Region[n]; h.Lp = new int[n]; h.Cap = new double[n]; h.Heads = new double[n]; h.Price = new double[n];
+        h.Regions = new Region[n]; h.Cap = new double[n]; h.Heads = new double[n]; h.Price = new double[n];
         double unW = 0, den = 0;
         foreach (var r in w.Regions)
         {
@@ -94,7 +93,7 @@ public static class MinimumWageFloor
             double price = r.Markets[Catalog.LaborId].Price;
             if (!(price > 0)) continue;
             var pop = r.Pops[lp];
-            h.Regions[h.N] = r; h.Lp[h.N] = lp; h.Cap[h.N] = cap; h.Heads[h.N] = heads; h.Price[h.N] = price; h.N++;
+            h.Regions[h.N] = r; h.Cap[h.N] = cap; h.Heads[h.N] = heads; h.Price[h.N] = price; h.N++;
             unW += pop.Size * pop.UnemploymentRate.Value; den += pop.Size;
         }
         if (den > Eps) h.Unemployment = unW / den;

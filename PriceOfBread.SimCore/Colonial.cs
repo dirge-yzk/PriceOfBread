@@ -53,7 +53,7 @@ public static class Colonial
     {
         var cap = w.Region;
         if (ReferenceEquals(cap, r) || cap.InvestorPopIndex < 0 || cap.InvestorPopIndex >= cap.Pops.Count) return null;
-        return cap.Pops[cap.InvestorPopIndex];
+        return cap.Pops[cap.InvestorPopIndex] is { } inv && EmptyPopEstate.Lives(inv) ? inv : null;   // (2288) 首都の投資家に人が居なければ不在地主は居ない
     }
 
     internal static void RemitAbsenteeRent(World w, Region r, double[] net)
@@ -63,15 +63,17 @@ public static class Colonial
         for (int k = 0; k < r.Pops.Count && k < net.Length; k++)
         {
             double a = net[k]; net[k] = 0;
-            if (owner is null || !(Math.Abs(a) > 0)) continue;
-            var local = r.Pops[k];
+            if (owner is null) continue;
+            var local = r.Pops[k]; bool gone = !EmptyPopEstate.Lives(local);
+            if (gone) { owner.LandRentPerMonth += local.LandRentPerMonth; local.LandRentPerMonth = default; }   // (2288) 空の口座に残る地代の記録は不在地主の産地の分だけ（PassIncome）＝正味が赤字の月も持ち主へ
+            if (!(Math.Abs(a) > 0)) continue;
             var (payer, payee) = a > 0 ? (local, owner) : (owner, local);
             double moved = World.Transfer((w, [payer]), (w, [payee], [1.0]), Math.Abs(a), income: true);
             payer.EarnedPerMonth -= new MoneyPerMonth(moved); if (ins) Instruments.AbsRentMoved(w, r, a > 0 ? moved : -moved);   // (2010) 実際に移った額
-            if (a > 0)
+            if (a > 0 && !gone)
             {
-                double land = Math.Min(moved, Math.Max(0, local.LandRentPerMonth.Value));
-                local.LandRentPerMonth -= new MoneyPerMonth(land); owner.LandRentPerMonth += new MoneyPerMonth(land);
+                var land = new MoneyPerMonth(moved); if (land > local.LandRentPerMonth) land = local.LandRentPerMonth > default(MoneyPerMonth) ? local.LandRentPerMonth : default;
+                local.LandRentPerMonth -= land; owner.LandRentPerMonth += land;
             }
         }
     }

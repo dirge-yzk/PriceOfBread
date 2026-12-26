@@ -12,7 +12,6 @@ public sealed partial class Coefficients
     public int SecondPowerCount = 5;               // 準列強の定員（列強の次のN）
     public int MiddlePowerCount = 7;               // 中堅の定員（準列強の次のN。残りの実国家と抽象勢力は弱小）
     public const int GreatPowerCountForFidelity = 7;   // 物差しは較正で動かさないため GreatPowerCount とは別の定数に固定する（人口軸が Q524 断面固定なのと同じ思想）
-    public double BattleLogEnabled = 1.0;          // 1で毎月の戦闘結果を年表へ書く
     public double BattleDecisiveMargin = 0.06;     // 今月の戦勝点の動き÷崩壊点 がこれ以上なら「圧勝」
     public double BattleClearMargin = 0.02;        // 同上・これ以上なら「快勝」（未満は「辛勝」）
     public double ActionTensionStep = 25.0;        // 「挑発する/緊張を緩和する」1回の緊張増減量（合計。TensionActionRampMonthsかけて徐々に反映）

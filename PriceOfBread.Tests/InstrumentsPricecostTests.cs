@@ -98,10 +98,10 @@ public class InstrumentsPricecostTests
     public void T04_計器の単位費用はエンジンの供給の目標の単位費用と一致()
     {
         var c = new Coefficients { MineralCostFollowsGrade = 1.0 };
-        var p = new Producer { GoodId = Catalog.CoalId, IsRgo = true, BuysLabor = true, Capacity = 10, LastInputFill = 1, Output = 5, MarginalCost = 0.4,
+        var p = new Producer { GoodId = Catalog.CoalId, IsRgo = true, BuysLabor = true, Productivity = 2, Capacity = 10, LastInputFill = 1, Output = 5, MarginalCost = 0.4,
             Inputs = [new Input(Catalog.LaborId, 0.5), new Input(Catalog.IronId, 0.1)] };
         Assert.True(Catalog.IsMineral(p.GoodId), "盤面の前提：鉱物の財");
-        var r = Reg("a", p); r.EnsureMineralDeposits(); { int k0 = Region.MineralSlot(p.GoodId); r.MineralDepositInitial![k0] = 1.0; r.MineralDeposit![k0] = c.DepositGradeKnee.Value * (0.8 - c.DepositGradeFloor) / (1.0 - c.DepositGradeFloor); }   // 品位 0.8 を膝と床から逆に解いた残り÷初めの量（(1781)）   // (1778) 鉱物ごとの鉱脈
+        var r = Reg("a", p); r.MineralMined = new double[Region.MineralSlotCount]; r.MineralMined[Region.MineralSlot(p.GoodId)] = Region.DepositInitial(p) * (1.0 - c.DepositGradeKnee.Value * (0.8 - c.DepositGradeFloor) / (1.0 - c.DepositGradeFloor));   // 品位 0.8 を膝と床から逆に解いた掘った累計
         r.Markets[Catalog.LaborId].Price = 0.9; r.Markets[Catalog.IronId].Price = 2.5; r.Markets[Catalog.CoalId].Price = 3.0;
         var w = Wd(c, r); w.CostPriceLevel = 1.6;
         EconomyStep.SupplyTargetAt(p, r, c, w, 1.0, out _, out double mcEngine, out _);

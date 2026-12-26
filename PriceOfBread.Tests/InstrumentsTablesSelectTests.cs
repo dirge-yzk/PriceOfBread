@@ -5,15 +5,15 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1061) 線 c101sel：計器の〈出す表を選ぶ口〉（POB_INSTRUMENTS_TABLES・Instruments.SelectTables）の番人。事前登録 measurements/m1061_20261112_prereg_sel.txt。
-/// S1＝未設定・空は全表。S2＝選んだ表は全表の run とバイト一致・選ばない表のファイルは 0 本（Open を通らない 3 表を除く）。
+/// S1＝未設定・空は全表。S2＝選んだ表は全表の run とバイト一致・選ばない表のファイルは 0 本（選びに依らず出る表は無い＝Bypass は空）。
 /// S3＝計算の切り（prodcap・sellr・subst・cpop・cearn）が他の表を変えない。S4＝対照：全表の run では切られる表が正の行数で出る（何もしない実装で緑にしない）。
 /// </summary>
 [Collection("Instruments")]
 public class InstrumentsTablesSelectTests
 {
     private const ulong Seed = 1789UL;
-    // Open を通らず File.WriteAllText で書く表（選びの外・prereg [2]）
-    private static readonly string[] Bypass = ["inheritintent_s", "inheritpar_s"];
+    // Open を通らず File.WriteAllText で書く表（選びの外・prereg [2]）。(2290) inheritintent_s・inheritpar_s も表ごとに選びで閉じたので空。
+    private static readonly string[] Bypass = [];
     private static readonly string[] Cut = ["prodcap_s", "sellr_s", "subst_s", "cpop_s", "cearn_s"];
 
     private static string Run(string? sel, int quarters = 12)
@@ -81,6 +81,9 @@ public class InstrumentsTablesSelectTests
             }
             // S3：計算の切りが入っても選んだ表を含む世界の動きは変わらない（nation_s は全国・全四半期の人口・GDP を持つ）＝上のバイト一致が根拠。切られる表が 1 本も出ていないことも確かめる。
             foreach (var t in Cut) Assert.DoesNotContain(t, ts);
+            // (2290) S5：選ばない走りでは州の移りの 2 つの表のファイルも 0 本（Bypass が空でも S2 の extra が空である事の見出し）
+            Assert.DoesNotContain("inheritintent_s", ts);
+            Assert.DoesNotContain("inheritpar_s", ts);
         }
         finally { try { System.IO.Directory.Delete(full, true); } catch { } try { System.IO.Directory.Delete(sel, true); } catch { } }
     }

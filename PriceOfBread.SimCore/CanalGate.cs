@@ -17,5 +17,4 @@ public static class CanalGate
     }
     internal static int RequiresRowOf(string id) => _requiresRow.TryGetValue(id, out var r) ? r : -1;
     internal static bool RequirementMet(World w, string id) { int r = RequiresRowOf(id); return r < 0 || Discovery.Known(w.Discovered, r); }
-    internal static string RequiresNameOf(string id) { int r = RequiresRowOf(id); return r < 0 ? "なし" : Catalog.Discoveries[r].Name; }
 }

@@ -7,7 +7,7 @@ public static partial class Instruments
     internal const string MineCapHeaderText = "year\tnation\tgood\tclass\tproducers\toutputSum\tbuiltScaleSum\tbuiltOver15N\tbuiltOver15Output\tdepInitMissingOutShare\tdepFracOutW\tdepBin0\tdepBin1\tdepBin2\tdepBin3\tdepBin4\t"
         + "gradeOutW\tgradeBin0\tgradeBin1\tgradeBin2\tgradeBin3\ttarget15Share\ttarget30Share\tnationalMinesShare";
 
-    /// <summary>鉱物の RGO 1 個体の読み（番人用）。DepFrac は鉱脈の初期が未捕捉なら NaN。</summary>
+    /// <summary>鉱物の RGO 1 個体の読み（番人用）。DepFrac は鉱脈の初めの量が 0（尽きない財・産地でない州）なら NaN＝表の depInitMissingOutShare に入る。</summary>
     internal readonly record struct McProd(int Good, string Class, double Output, double BuiltScale, double DepFrac, double Grade, double Target, bool NationalMines, double Price, double Mc);
 
     /// <summary>国 1 つの鉱物の RGO を全て読む。目標＝1＋(p−mc)/mc（p＝その州の清算の値段・mc＝RoRead の mc）・mc が Eps 以下なら margin＝0。</summary>
@@ -23,9 +23,9 @@ public static partial class Instruments
                 var x = RoRead(w, r, p);
                 double price = r.Markets[g].Price;
                 double margin = x.Mc > 1e-9 ? (price - x.Mc) / x.Mc : 0.0;
-                int mk = Region.MineralSlot(g); double dep = r.MineralDepositInitial is { } mi && mi[mk] > 0 ? r.MineralDeposit![mk] / mi[mk] : double.NaN;   // (1778) その鉱物の鉱脈
+                double ini = Region.DepositInitial(p); double dep = ini > 1e-9 ? System.Math.Max(0, 1.0 - (r.MineralMined is { } mm ? mm[Region.MineralSlot(g)] : 0) / ini) : double.NaN;   // その鉱物の鉱脈の残りの割合
                 bool nat = r.NationalizedMask != 0 && Nationalization.SectorOf(g) == NationalizedSector.Mines && (r.NationalizedMask & (1 << (int)NationalizedSector.Mines)) != 0;
-                rows.Add(new McProd(g, x.Class, p.Output, p.BuiltScale, dep, r.MineralGrade(g, w.Coef), 1.0 + margin, nat, price, x.Mc));
+                rows.Add(new McProd(g, x.Class, p.Output, p.BuiltScale, dep, r.MineralGrade(p, w.Coef), 1.0 + margin, nat, price, x.Mc));
             }
         }
         return rows;

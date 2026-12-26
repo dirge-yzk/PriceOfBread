@@ -4,9 +4,7 @@ namespace PriceOfBread.SimCore;
 
 public sealed partial class InternationalMarket
 {
-    internal static long TimeListsTicks, TimeClearTicks;
-    internal static long CntIdleSkips, CntScopeRows, CntScopeFallbacks, CntScopeWalk;
-    internal static long CntRowSkipNeed, CntRowSkipRef, CntRowSkipDead, CntRowSkipBudget, CntCutLp, CntWedgeSkips;
+    internal static long CntIdleSkips;
     [System.NonSerialized] private long[]? _cost;
     internal long[] Cost => _cost ??= new long[CostLedger.Count];
     internal long[]? CostOrNull => _cost;
@@ -804,13 +802,11 @@ public sealed partial class InternationalMarket
         long nA1 = 0, a1Tot = A1Index(tr, tc, gc, sc);   // (1144) T1 A-1
         nA1 += a1Tot;
         var a1St = sc.A1St; var a1Pr = sc.A1Pr;
-        var swSec = MultiNationSim.TimeOn ? System.Diagnostics.Stopwatch.StartNew() : null;
         for (int gIdx = 0; gIdx < gc; gIdx++)
         {
             int g = gOrder[gIdx];
             var gd = goodById[g];
             bool stapleG = gd is not null && (gd.Tier == GoodTier.Staple || gd.GrainChain);
-            if (swSec is not null) { TimeClearTicks += swSec.ElapsedTicks; swSec.Restart(); }
             _volume[g] = 0;
             if (gd is null || gd.NonTradeable) continue;
 
@@ -863,7 +859,6 @@ public sealed partial class InternationalMarket
             }
             if (buyers.Count == 0) continue;
             buyers.Sort((x, y) => x.Price != y.Price ? y.Price.CompareTo(x.Price) : nameRank[x.Node].CompareTo(nameRank[y.Node]));   // (1575) S07-053 同上
-            if (swSec is not null) { TimeListsTicks += swSec.ElapsedTicks; swSec.Restart(); }
             var costC = Cost; costC[CostLedger.ClearingRows] += buyers.Count;
             long nEvalLB = 0;
             bool lbAuditOn = LbAudit is not null;
@@ -887,7 +882,7 @@ public sealed partial class InternationalMarket
                 bool restrict = false; int dealtN = 0;
                 if (thin && m.ClearPartners is { } pmem)
                 {
-                    restrict = true; rowStamp++; if (MultiNationSim.TimeOn) CntScopeRows++;
+                    restrict = true; rowStamp++;
                     foreach (var pr in pmem) if (pr.ClearSellerStamp == gStamp) member[pr.ClearSellerPos] = rowStamp;
                 }
                 bool scopeFell = false, tbOn = false;
@@ -922,10 +917,10 @@ public sealed partial class InternationalMarket
                     rowSkip = !(ub > 0);
                 }
                 if (tbOn) { double t1Bm = 1 + c.TransportMargin, t1Lb = t1Bm + Math.Min(wedge, 0.0); Instruments.T1Row(this, nations[ni].World, tr[t].r, g, m, lp, RefGold(gd, tr[t].r, exRate[ni]), headS < sellers.Count ? sellers[headS].Price : double.NaN, Math.Min(1.0, t1Lb), exRate[ni], true, rowSkip, a1Ph0); }   // (1144) t1buy_s：W2(a) の母集合と門の照合（読むだけ）
-                if (rowSkip) { if (MultiNationSim.TimeOn) CntRowSkipNeed++; if (ts is not null) { ts.Outcome(Instruments.TsOutNoNeed); ts.SkipNeed(m, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], headS, c.PriceElasticity); } continue; }
-                if (!(RefGold(gd, tr[t].r, exRate[ni]) > 1e-9)) { if (MultiNationSim.TimeOn) CntRowSkipRef++; if (ts is not null) ts.Outcome(Instruments.TsOutNoNeed); continue; }
-                if (!(m.LastDemand > 0) && !(m.LastProduced + m.LastImport < 0)) { if (MultiNationSim.TimeOn) CntRowSkipDead++; if (ts is not null) ts.Outcome(Instruments.TsOutNoNeed); continue; }
-                if (!(budget[t] > 0)) { if (MultiNationSim.TimeOn) CntRowSkipBudget++; if (ts is not null) ts.Outcome(Instruments.TsOutBudget0); continue; }
+                if (rowSkip) { if (ts is not null) { ts.Outcome(Instruments.TsOutNoNeed); ts.SkipNeed(m, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], headS, c.PriceElasticity); } continue; }
+                if (!(RefGold(gd, tr[t].r, exRate[ni]) > 1e-9)) { if (ts is not null) ts.Outcome(Instruments.TsOutNoNeed); continue; }
+                if (!(m.LastDemand > 0) && !(m.LastProduced + m.LastImport < 0)) { if (ts is not null) ts.Outcome(Instruments.TsOutNoNeed); continue; }
+                if (!(budget[t] > 0)) { if (ts is not null) ts.Outcome(Instruments.TsOutBudget0); continue; }
                 if (thin && !(capLeft[t] / Math.Max(1e-9, Wg) > 1e-12)) { m.ClearFailLp = lp; continue; }
                 if (candS.Length < sellers.Count) { int cn0 = Math.Max(64, sellers.Count * 2); candS = sc.CandS = new int[cn0]; candD = sc.CandD = new double[cn0]; candK = sc.CandK = new double[cn0]; candF = sc.CandF = new double[cn0]; pendS = sc.PendS = new int[cn0]; pendLB = sc.PendLB = new double[cn0]; }
                 int rowBase = t * tc; bool hostileRow = natAnyHostile[ni];
@@ -1029,11 +1024,11 @@ public sealed partial class InternationalMarket
                             double selP = sel.Price;
                             double lbv = selP * lbMul;
                             if (lbv >= bestDelA) break;
-                            if (lbv >= lp) { if (MultiNationSim.TimeOn) CntCutLp++; break; }
-                            if (restrict && member[s2] != rowStamp) { if (MultiNationSim.TimeOn) CntScopeWalk++; prevS = s2; s2 = nextS![s2]; continue; }
+                            if (lbv >= lp) { break; }
+                            if (restrict && member[s2] != rowStamp) { prevS = s2; s2 = nextS![s2]; continue; }
                             int sNat = trL[sn].nation;
                             double wS2 = sNat == ni ? 0.0 : wedge;
-                            if (selP * (baseMul + wS2) >= lp) { if (MultiNationSim.TimeOn) CntWedgeSkips++; prevS = s2; s2 = nextS![s2]; continue; }
+                            if (selP * (baseMul + wS2) >= lp) { prevS = s2; s2 = nextS![s2]; continue; }
                             double lbAud = double.NaN;
                             if (lbOn && selP >= 0)
                             {   nEvalLB++;
@@ -1080,7 +1075,7 @@ public sealed partial class InternationalMarket
                     if (insOnC) Instruments.PcLanded(nations[ni].World, g, guard, scopeFell, bestA, bestDelA, lp, restrict, (bestA < 0 || !(lp > bestDelA)) && restrict && capLeft[t] > 1e-12 && budget[t] > 1e-12);   // (1483) 最良の着値の記録（読むだけ）
                     if (bestA < 0 || !(lp > bestDelA))
                     {
-                        if (restrict && capLeft[t] > 1e-12 && budget[t] > 1e-12) { restrict = false; scopeFell = true; candN = 0; pendN = 0; resS = headS; resPrev = -1; if (MultiNationSim.TimeOn) CntScopeFallbacks++; continue; }
+                        if (restrict && capLeft[t] > 1e-12 && budget[t] > 1e-12) { restrict = false; scopeFell = true; candN = 0; pendN = 0; resS = headS; resPrev = -1; continue; }
                         tsWhy = dealtRow ? Instruments.TsExit.Dealt : yRemoved ? Instruments.TsExit.YZero : Instruments.TsExit.PriceHigh;
                         break;
                     }
@@ -1215,7 +1210,6 @@ public sealed partial class InternationalMarket
                 rev[t] = 0; revX[t] = 0;
             }
         }
-        if (swSec is not null) TimeClearTicks += swSec.ElapsedTicks;
 
         for (int t = 0; t < tc; t++)
         {

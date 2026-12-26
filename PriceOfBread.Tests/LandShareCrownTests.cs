@@ -233,7 +233,7 @@ public class LandShareCrownTests
         }
     }
 
-    /// <summary>T-M1（Mu-M1）：計器の鉱物の表（14 個の id）は Catalog.IsMineral の真の集合と同じ（全ての財で比べる）。</summary>
+    /// <summary>T-M1（Mu-M1）：計器の鉱物の表（12 個の id）は Catalog.IsMineral の真の集合と同じ（全ての財で比べる）。</summary>
     [Fact]
     public void T_M1_計器の鉱物の表はIsMineralと同じ()
     {
@@ -243,7 +243,7 @@ public class LandShareCrownTests
             Assert.Equal(Catalog.IsMineral(id), Instruments.LsMineral(id));
             if (Catalog.IsMineral(id)) n++;
         }
-        Assert.Equal(13, n);   // (1873) c258dg 14→13＝クロムを消した
+        Assert.Equal(12, n);   // fx/tin 錫鉱を消して 13→12・(1873) c258dg 14→13＝クロムを消した
     }
 
     private static (Region R, Producer S)? FindRgo(World w, bool endow, bool mineral, bool noble)
