@@ -1,5 +1,5 @@
 # (2308) 線 c360sh（州が 1 つの国でも支配の 4 区分を動かす）の読み。枝 arms14/share1 の読み手 arms14_share1_read.py の写しに、門 W1・W2（母集合 K）と終了の値を足した物。
-# python -I -X utf8 read_sh.py <基線の表> <腕の表> [種の頭=1] [種の数=10] [報告の本文 または 数だけ]
+# python -I -X utf8 read_sh.py <基線の表> <腕の表> [種の頭=1] [種の数=10] [報告の本文 または 数だけ]（どちらも無ければ〈線 A 未読〉で赤）
 # 要る表：rule_s・reform_s。空洞化は scripts/instruments/hol/an_h2.py で別に読む。門と予言の字は measurements/m2308_20261226_prereg_sh.txt（ここでは動かさない）。
 # 終了の値：1＝門 W1・W2 か止める線 A・D の破れ。線 B は合わせた木では記録だけ（止める線としては線だけの木で first_quarter.py が読む）。F・G は確かめ待ち。
 import sys,re,statistics as st,collections as C,math
@@ -94,6 +94,7 @@ if X and X!='数だけ':
     okm=bool(m) and m[1]=='0' and int(m[2])==N   # 異常の行は無料の Linux の報告にだけ在る（設定が足す）。種類の行が足りなければ、種類の分からない異常も線 A に数える
     mark(okm and (wn==0 or (wn>0 and len(kd)>=wn and not own)),f'線 A 破綻 0・保存則と非有限の異常 0（異常総数 {wn}・種類の行 {len(kd)}・うち保存則と非有限 {len(own)}）','A')
     if wn>0 and len(kd)>=wn and not own: print('    異常は線 A の外の種類だけ＝中身を読む')
+if not X: mark(False,'線 A 未読：報告の本文（5 つ目の引数）が無い＝破綻と異常を見ていない','A')
 print(f'  ・ 線 B（合わせた木では記録だけ）最初の四半期に 2 州以上の国の支配の割合が違う州 {len(q0bad)}/{q0n} {q0bad[:3]}')
 mark(badsum==0,f'線 D 4 区分の和が 1 でない行 {badsum}','D')
 f=lambda v:f'{med(v):.3f}〔{min(v):.3f}..{max(v):.3f}〕' if v else '—'
