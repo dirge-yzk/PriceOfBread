@@ -5,6 +5,8 @@
 #   門 2〈狙いの量〉商人 0 の州の清算のうち枠を使い切った割り ≦ 8%。門 3〈狙いの量〉返した後の借りが州の貯蓄の半分を超える割り ≦ 10%。
 #   門 5〈狙いの量〉商人 0 の州×四半期のうち輸入の払いが 0 の割り ≦ 10%。
 #   門 4〈世界の数〉empty0_m2316.txt の州（基線の種 1〜10 の半分以上で開幕に商人 0）の 1850 年の札の人口の和が、基線の組の平均の 0.90 倍以上（組どうし・種を対にしない）。
+# 記録の行（採否に使わない）：商人 0 の州の飢え（充足 0.6 未満）を層の借りで分けた割り（借り 0／貯蓄の半分まで／半分超・四半期の末の値・M だけ）と、商人が入った州で住民に前の借りが残る清算（cearn_s の billWithHeirDebtClearings・heirDebtAfterSettleSum）。
+# 引数が tables <名簿> だけの時は、S11 の表の名簿に門の要る表が在るかだけを見る（欠けたら終了 2）。
 # 開幕の商人 0 の州は merch_s（M にも S11 にも在る）の四半期 0 の merchantEmpty。cpop_s は M だけ＝S11 では飢えの割りの行が欠ける。
 # 年は表の札（札 1784 は通しの四半期 3＝1783 年第 4 四半期から）。
 import sys, os, math, collections, statistics as st
@@ -14,6 +16,7 @@ PER = (('1783', 1783, 1783), ('1784〜99', 1784, 1799), ('1800〜15', 1800, 1815
 YP = {y: k for k, lo, hi in PER for y in range(lo, hi + 1)}
 NEW = ('noMerchantClearings', 'noMerchantFrameSpentClearings', 'noMerchantDebtOverHalfClearings')
 SHIPN = ('イギリス', 'スペイン', 'ネーデルラント', 'フランス', 'ポルトガル')
+TABS = ('cearn', 'merch', 'region', 'clsflow', 'nation', 'trnation', 'popclose')
 def rows(p, need, opt=()):
     with open(p, encoding='utf-8-sig') as f:
         h = f.readline().rstrip('\r\n').split('\t'); ix = [h.index(c) for c in need] + [h.index(c) if c in h else -1 for c in opt]; m = max(ix) + 1
@@ -26,7 +29,7 @@ def one(a):
         except (TypeError, ValueError): v = math.nan
         if math.isfinite(v): return v
         bad[t] += 1; return 0.0
-    for t in ('merch', 'region', 'clsflow', 'nation', 'trnation', 'popclose'):
+    for t in TABS[1:]:
         if not ex(t): return dict(O), dict(G), [f'{t}_s が無い'], set()
     G['cearn'] = float(ex('cearn')); E = set(); K = {}
     for q, y, r, p, e in rows(f'{d}/merch_s{s}.tsv', ('quarter', 'year', 'region', 'popK', 'merchantEmpty')):
@@ -37,13 +40,16 @@ def one(a):
         if em: K[q, r] = 1
         if em and q == '0': E.add(r)
     if ex('cearn'):
-        for q, y, r, p, kd, paid, md, left, *nw in rows(f'{d}/cearn_s{s}.tsv', ('quarter', 'year', 'region', 'popK', 'importPayerKind', 'importPaidPerQuarter', 'merchantDebt', 'emptyDebtAfterEstate'), NEW):
+        for q, y, r, p, kd, paid, md, left, sv, bb, hc, hs, *nw in rows(f'{d}/cearn_s{s}.tsv', ('quarter', 'year', 'region', 'popK', 'importPayerKind', 'importPaidPerQuarter', 'merchantDebt', 'emptyDebtAfterEstate', 'savings', 'billBlockedClearings', 'billWithHeirDebtClearings', 'heirDebtAfterSettleSum'), NEW):
             k = YP.get(int(y)); p = num(p, 'cearn')
             if k is None or not p > 1e-9: continue
             G['left'] += num(left, 'cearn')
             if nw[0] is not None:
                 G['has'] = 1.0
                 for c, x in zip(('clr ', 'spent ', 'debt '), nw): G[c + k] += num(x, 'cearn')
+            if kd == '1':   # 人の居る商人の州：清算の頭で返した後に住民の借りが残る（商人の返し残しは billBlocked で除く）
+                G['mclr ' + k] += 3; hc = num(hc, 'rec'); G['heir ' + k] += hc
+                if hc > 0 and num(bb, 'rec') == 0: G['heirD ' + k] += num(hs, 'rec') / hc; G['heirS ' + k] += num(sv, 'rec'); G['heirHeavy ' + k] += num(hs, 'rec') / hc > .5 * num(sv, 'rec')
             if kd != '2': continue
             G['rq ' + k] += 1; z = not num(paid, 'cearn') > 0; G['zero ' + k] += z; G['lock ' + k] += z and num(md, 'cearn') > 1e-9
     P = collections.defaultdict(float)
@@ -52,7 +58,7 @@ def one(a):
     for (g, y), v in P.items(): O[f'人口（千人） {g} {y}'] = v
     if ex('cpop'):
         N = collections.defaultdict(float)
-        for q, y, r, c, p, f in rows(f'{d}/cpop_s{s}.tsv', ('quarter', 'year', 'region', 'classId', 'popK', 'foodFill')):
+        for q, y, r, c, p, f, sv, db in rows(f'{d}/cpop_s{s}.tsv', ('quarter', 'year', 'region', 'classId', 'popK', 'foodFill', 'savings', 'debt')):
             k = YP.get(int(y))
             if k is None: continue
             p = num(p, 'cpop')
@@ -60,8 +66,12 @@ def one(a):
             h = p * (num(f, 'cpop') < .6)
             for g, on in (('植民地格', 1), ('固定の州', r in R), ('植民地格の工場労働者', c == '2'), ('商人 0 の州の兵士', c == '5' and (q, r) in K)):
                 if on: N[g, k, 0] += h; N[g, k, 1] += p
+            if (q, r) in K:
+                sv, db = num(sv, 'cpop'), num(db, 'cpop'); w = '借り 0' if not db > 1e-9 else '借り 貯蓄の半分まで' if db <= .5 * sv else '借り 半分超'
+                for g in ('商人 0 の州の全ての層', *(['商人 0 の州の工場労働者'] if c == '2' else [])): N[g + '・' + w, k, 0] += h; N[g + '・' + w, k, 1] += p; N[g, k, 2] += p
         for g, k, j in list(N):
-            if j: O[f'飢えの割り（充足 0.6 未満） {g} {k}'] = N[g, k, 0] / N[g, k, 1]
+            if j == 1 and '・借り' in g: O[f'人数の割り {g} {k}'] = N[g, k, 1] / N[g.split('・')[0], k, 2]
+            if j == 1: O[f'飢えの割り（充足 0.6 未満） {g} {k}'] = N[g, k, 0] / N[g, k, 1]
     for ph, q, y, na, c, z, f in rows(f'{d}/clsflow_s{s}.tsv', ('phase', 'quarter', 'year', 'nation', 'className', 'sizeK', 'deathsFamineK')):
         k = YP.get(int(y))
         if ph == '1' or q == '-1' or k is None: continue
@@ -78,6 +88,9 @@ def one(a):
         G['closeN'] += 1; p0 = num(p0, 'popclose 前の人口') if p0 not in ('nan', '') else 0.0
         if p0 > 0: x = abs(num(x, 'popclose')) / p0; G['maxRel'] = max(G['maxRel'], x); G['over'] += x > 1e-6
     for k in PN: O['商人 0 の州の割り ' + k] = G['emptyq ' + k] / G['allq ' + k] if G['allq ' + k] else math.nan
+    for k in PN:
+        if G['mclr ' + k]: O['商人の居る州の清算のうち住民に借りが残る割り ' + k] = G['heir ' + k] / G['mclr ' + k]
+        if G['heirS ' + k] > 0: O['その州×四半期の住民の借り÷貯蓄（和の比） ' + k] = G['heirD ' + k] / G['heirS ' + k]; O['その州×四半期のうち借りが貯蓄の半分超の数 ' + k] = G['heirHeavy ' + k]
     O['開幕に商人 0 の州の数'] = float(len(E))
     if G['last'] != LAST: why.append(f'最後の四半期が {G["last"]:.0f}')
     if not G['closeN'] > 1e5 or not G['maxRel'] > 0: why.append(f'人口の帳 {G["closeN"]:.0f} 行・残差の最大 {G["maxRel"]:.2g}')
@@ -87,6 +100,9 @@ def one(a):
     return dict(O), dict(G), why, E
 def gsum(X, k, ps=EARLY): return sum(x[1].get(f'{k} {p}', 0.0) for x in X for p in ps)
 if __name__ == '__main__':
+    if sys.argv[1] == 'tables':
+        lack = [t + '_s' for t in TABS if t + '_s' not in open(sys.argv[2], encoding='utf-8-sig').read().replace('\n', ',').replace('\r', '').split(',')]
+        print('名簿に無い表：' + '・'.join(lack) + '＝走りを起こさない' if lack else '門の要る表は全て名簿に在る'); sys.exit(2 if lack else 0)
     A, B, s0, s1 = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); gate = sys.argv[5:] == ['gate']; S = list(range(s0, s1 + 1))
     R = {l.split('\t')[0] for l in open(os.path.join(H, 'empty0_m2316.txt'), encoding='utf-8') if l.strip() and l[0] != '#'}
     with ProcessPoolExecutor(5) as px: a, b = (list(px.map(one, [(d, s, R) for s in S])) for d in (A, B))
