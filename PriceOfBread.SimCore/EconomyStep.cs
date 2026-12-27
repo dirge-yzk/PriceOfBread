@@ -2840,7 +2840,7 @@ public static class EconomyStep
     }
 
     /// <summary>組で同時に買う財＝食でない日用の財。日用の格の食（加工肉・干物・缶詰）は食の塊に入る。</summary>
-    private static bool IsDailyShare(Good? g) => g is not null && g.Tier == GoodTier.Daily && !(g.Nutrition > 0);
+    internal static bool IsDailyShare(Good? g) => g is not null && g.Tier == GoodTier.Daily && !(g.Nutrition > 0);
 
     /// <summary>層 <paramref name="p"/> の財の必要の量（月）＝月の頭の表の 1 人あたりの必要×その財を要る人の数。買う所と取り置きが同じこの 1 本を読む。</summary>
     private static double HouseholdNeed(Pop p, int gi, Scratch sc, Coefficients coef) => sc.NeedUnit[gi] * NeedHeads(p, HeadKind(gi, coef));
