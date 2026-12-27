@@ -56,10 +56,12 @@ public static class EconomyStep
         public int[] InStart = [], InGood = [];
         public double[] InEq = [];
         public bool[] InNotSvc = [];
-        //   家計の順の取り置き（ReserveFor）：家計の順の位置（PosC）・買い値と値段の因子の写し（ResBp・ResPf）・層ごとの食の 1 回目の届かなかった量（FoodUnmet）と取り置き（Res）・まだ清算していない財の一覧（UGood）。
+        //   家計の順の取り置き（ReserveFor）：家計の順の位置（PosC）・層ごとの食の 1 回目の届かなかった量（FoodUnmet）と取り置き（Res）・まだ清算していない財の一覧（UGood）。
         public int[] PosC = [];
-        public double[] ResBp = [], ResPf = [], FoodUnmet = [], Res = [];
+        public double[] FoodUnmet = [], Res = [];
         public Good[] UGood = [];
+        //   家計の買い物の表（HouseholdTable が月の買い物の前に 1 回だけ書く・買う所と取り置きが同じ値を読む）：財ごとの買い値 BuyBp と値段の因子 BuyPf。
+        public double[] BuyBp = [], BuyPf = [];
         //   労働力の 2 段（名のある例外 1）：1 段目の比 R1・輪の財の作り手へ 1 段目で売った量 S1・輪の注文 CycOrd・R1On＝その月に 1 段目を置いた。
         public double R1, S1, CycOrd; public bool R1On;
         // PopNorm〔履歴 EconomyStep.cs#7〕
@@ -1363,6 +1365,7 @@ public static class EconomyStep
         // 消費順＝第1キー tier（エンゲル：生存→日用→贅沢は価格に依らず維持）／第2キー 同tier内の**安い順**。
         // ＝予算が尽きる貧者は最安（野菜→パン…）から埋まり、買い切れず野菜だけになる。富裕は全部買えて多様。価格は毎期変わるので毎期ソート。
         int ngoods = region.Goods.Count;
+        HouseholdTable(region, coef, scratch, isService, ng);
         if (scratch.ConsumeOrder.Length < ngoods) scratch.ConsumeOrder = new Good[ngoods];
         var consumeOrder = scratch.ConsumeOrder;
         for (int ci = 0; ci < ngoods; ci++) consumeOrder[ci] = region.Goods[ci];
@@ -1441,8 +1444,8 @@ public static class EconomyStep
             if (insOn) Instruments.ProdGuardR1(world!, region, scratch.R1, !(den > 1e-12));   // (2102) c314lb 番人 prodguard_s の 2 段目の比−r1（計器だけ）
         }
         int npopR = region.Pops.Count;
-        if (scratch.PosC.Length < ng) { scratch.PosC = new int[ng]; scratch.ResBp = new double[ng]; scratch.ResPf = new double[ng]; }
-        for (int i = 0; i < ngoods; i++) { int id = consumeOrder[i].Id; scratch.PosC[id] = i; scratch.ResBp[id] = double.NaN; scratch.ResPf[id] = double.NaN; }   // 買い値と値段の因子の写し（同じ月の中は財で決まる）は使う時に 1 回だけ求める
+        if (scratch.PosC.Length < ng) scratch.PosC = new int[ng];
+        for (int i = 0; i < ngoods; i++) scratch.PosC[consumeOrder[i].Id] = i;
         if (scratch.FoodUnmet.Length < npopR) { scratch.FoodUnmet = new double[npopR]; scratch.Res = new double[npopR]; } else System.Array.Clear(scratch.FoodUnmet);
         bool p2Done = f2N == 0;   // 食の 2 回目をもう清算したか（取り置きが食の 2 回目の分を見込むかを決める）
         long lagN = 0;   // まだ清算していない投入を前の月の配り率で読んだ作り手（番人 lagProdMonths・計器だけ）
@@ -1451,7 +1454,6 @@ public static class EconomyStep
             bool p2 = coi >= f2S && coi < f2S + f2N; var good = p2 ? scratch.F2Order[coi - f2S] : clearOrder[coi < f2S + f2N ? coi : coi - f2N];   // (1714) p2＝2 回目（(2061) 清算の順で最後の食の財の後に籠の財を買い値の安い順に訪れる）・旗 0 は f2N＝0＝clearOrder[coi]
             int gi = good.Id;
             var m = region.Markets[gi];
-            double usePrice = Math.Max(m.Price, Eps);
             bool staple = good.Tier == GoodTier.Staple;
             bool food = good.Nutrition > 0;   // (1935) c273ff 食の財（栄養が正の 8 財）＝欲しい量は頭の食の混ざり・届いた量は FoodMet へ
             double effBaseNeed = good.BaseNeed;   // 〔履歴 EconomyStep.cs#203〕〔履歴 EconomyStep.cs#234〕〔履歴 EconomyStep.cs#235〕阿片の依存の在庫と更新・困窮の門は (1849) で消した（台帳 A079）＝阿片は普通の奢侈品の式
@@ -1488,10 +1490,10 @@ public static class EconomyStep
             {
                 // BuyerWedge〔履歴 EconomyStep.cs#208〕
                 (stateMonop, distM, monRent, insure) = BuyerWedge(region, coef, gi, isService[gi]);
-                buyerPrice = usePrice * (1 + stateMonop + distM + monRent) * (1 - insure);
+                buyerPrice = scratch.BuyBp[gi];
                 // 自己価格弾力（基準からの乖離→需要）と交差弾力（主食内の相対価格による再配分）を**指数空間で一度に合成し単一クランプ**する（audit #8）。〔履歴 EconomyStep.cs#209〕
                 // 買えるかは予算制約が決める＝買えなければ FoodMet<FoodNeed で飢える。〔履歴 EconomyStep.cs#210〕
-                priceFactor = food ? 1.0 : NonFoodPriceFactor(good, buyerPrice, residualGood, coef);   // (1935) 食の財は値段の冪と削りを読まない（量は頭の食の混ざりで決める）
+                priceFactor = scratch.BuyPf[gi];   // (1935) 食の財は値段の冪と削りを読まない（量は頭の食の混ざりで決める）
             }
             if (!needless && !p2) consumedGoods++;
             if (insEnt is not null && !needless && !p2) insEnt.GoodBegin(staple ? 0 : good.Tier == GoodTier.Daily ? 1 : good.Tier == GoodTier.Luxury ? 2 : 3);   // 〔履歴 EconomyStep.cs#212〕
@@ -2777,6 +2779,21 @@ public static class EconomyStep
         return true;
     }
 
+    /// <summary>家計の買い物の表を、月の買い物の前に 1 回だけ書く。買い値＝値段×（1＋専売＋商人の取り分＋独占の上乗せ）×（1−保険）・値段の因子＝NonFoodPriceFactor（食の財は 1＝量は頭の食の混ざりで決まる）。</summary>
+    private static void HouseholdTable(Region region, Coefficients coef, Scratch sc, bool[] isService, int ng)
+    {
+        if (sc.BuyBp.Length < ng) { sc.BuyBp = new double[ng]; sc.BuyPf = new double[ng]; }
+        foreach (var g in region.Goods)
+        {
+            int id = g.Id;
+            if (!(g.BaseNeed > 0) && !(g.Nutrition > 0) && id != Catalog.HousingId && id != Catalog.EducationId && id != Catalog.NewspaperId) continue;   // 家計が買わない財の行は読まれない
+            var (sm, dm, mr, ins) = BuyerWedge(region, coef, id, isService[id]);
+            double bp = Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr) * (1 - ins);
+            sc.BuyBp[id] = bp;
+            sc.BuyPf[id] = g.Nutrition > 0 ? 1.0 : NonFoodPriceFactor(g, bp, LuxuryResidual.IsResidualGood(g, isService[id]), coef);
+        }
+    }
+
     /// <summary>食でない財の欲しい量の、値段の因子＝(参照÷買い値)^弾力。買う所と取り置きが同じこの 1 本を読む。
     /// 高い財は下の留め無しで下がる（(1939) 旧 0.4 は係数ごと消した）。安い側の留めは、値段→0 で欲しい量が発散する錠（11-11 問い 2）。
     /// 教育は 1 まで：必要の量は学齢の子が全員通う授業の量＝安くてもそれを超えて買う授業は無い。因子は〈通わせる子の割合〉＝0〜1 の値域で、選んだ天井ではない＝値域の守り〔例外 ⑧ A133〕（一掃の名簿 311〔値段の帯〕の線が 2.5 と 1.4 を消す時も、この 1 は残す）。
@@ -2795,14 +2812,7 @@ public static class EconomyStep
         if (h == Catalog.EducationId) need = coef.EduPerChild * p.AgeShareSpan(AgeSpan.School5To15) * p.Size;
         if (Catalog.HousingId < demandGate.Length && h == Catalog.HousingId) return 0;   // 住居は都市の門と層で決まる（見込みに入れない）
         if (!(need > 0)) return 0;
-        double bp = sc.ResBp[h];
-        if (double.IsNaN(bp)) { var (sm, dm, mr, ins) = BuyerWedge(region, coef, h, isService[h]); bp = Math.Max(region.Markets[h].Price, Eps) * (1 + sm + dm + mr) * (1 - ins); sc.ResBp[h] = bp; }
-        double pf = sc.ResPf[h];
-        if (double.IsNaN(pf))
-        {   // 値段の因子は財と買い値だけで決まる＝同じ月の中で 1 回だけ求める（DetMath.Pow は純関数）
-            pf = NonFoodPriceFactor(g, bp, LuxuryResidual.IsResidualGood(g, isService[h]), coef);
-            sc.ResPf[h] = pf;
-        }
+        double bp = sc.BuyBp[h], pf = sc.BuyPf[h];
         if (LuxuryResidual.IsResidualGood(g, isService[h])) pf *= luxLam[ip];   // (2242) 買う所と同じ λ
         return need * pf * bp;
     }
