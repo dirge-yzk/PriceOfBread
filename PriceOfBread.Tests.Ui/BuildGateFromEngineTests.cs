@@ -140,10 +140,13 @@ public class BuildGateFromEngineTests
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
         var w = sim.Nations[0].World;
         // 試験の組は InvariantGlobalization（csproj）＝ja-JP の並べ替えが作れない。州の行の字には並びは関係しないので、並べ替えの器だけ Ordinal に差し替える（App の本番は触らない）。
-        typeof(GameViewModel).GetField("_jaNameComparer", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.SetValue(null, StringComparer.OrdinalIgnoreCase);
-        var vm = new GameViewModel(sim, 0);
+        var cmpField = typeof(GameViewModel).GetField("_jaNameComparer", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        var cmpBefore = cmpField.GetValue(null);   // 静的な欄は他の試験と共有＝終わりに元の値へ戻す
+        cmpField.SetValue(null, StringComparer.OrdinalIgnoreCase);
+        GameViewModel vm = null!;
         try
         {
+            vm = new GameViewModel(sim, 0);
             int ri = -1; Producer? p = null;
             for (int i = 0; i < w.Regions.Count && p is null; i++)
             {
@@ -175,7 +178,7 @@ public class BuildGateFromEngineTests
             p.ConstructionLeft = 0; p.StateTarget = u;
             Assert.Equal("", Note());
         }
-        finally { vm.Shutdown(); }
+        finally { if (vm is not null) vm.Shutdown(); cmpField.SetValue(null, cmpBefore); }
     }
 
     private static string AppDir([System.Runtime.CompilerServices.CallerFilePath] string self = "") => Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(self))!, "PriceOfBread.App");

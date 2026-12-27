@@ -209,7 +209,7 @@ public class TransportInstrumentTests
             var seenKeys = new Dictionary<(string, string, string), HashSet<(string, string)>>();
             var rowKeys = new HashSet<(string, string, string, string, string)>();
             int cross = 0, dom = 0;
-            var before = new Dictionary<string, int>(); var after = new Dictionary<string, int>(); var beforeMoveYear = new Dictionary<string, int>();   // (2328) 移した州ごとの行数（2 つの州の和だと片方が 0 でも緑になる）
+            var before = new Dictionary<string, int>(); var after = new Dictionary<string, int>(); var beforeMoveYear = new Dictionary<string, int>();   // (2328) 移した州ごとの行数。移す前（before）だけは 2 州の和で見る（ダブリンは最初の年に移すので前の行が 0）。移した年と移した後は州ごとに見る（和だと片方が 0 でも緑になる）
             void Bump(Dictionary<string, int> d, string key) => d[key] = d.GetValueOrDefault(key) + 1;
             var frAfterMove = new HashSet<string>();   // (2320) 移した年の翌年に仏の名の行が在った州
             foreach (var r in rr)
