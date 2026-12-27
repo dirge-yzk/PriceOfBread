@@ -198,6 +198,28 @@ public class DailyGoodsShareTests
         Near(5, Got(r, Furn), "家具"); Near(5, Got(r, Pottery), "陶磁器");
     }
 
+    /// <summary>衣料が野菜の投入で、食より先に清算される月も、食の代金と翌月の食の代金を除いた 10 を日用で分ける。</summary>
+    [Fact]
+    public void 食より先に清算される日用の財も食の代金を取り置く()
+    {
+        var r = Board([G(Veg, 0.25), G(Cloth, 0.1), G(Furn, 0.1)], P(PopClass.Noble, 100, 60));
+        MakeFirst(r, Cloth, Veg);
+        EconomyStep.Run(r, new Coefficients());
+        Near(5, Got(r, Cloth), "衣料", 1e-7); Near(25, Got(r, Veg), "野菜", 1e-7); Near(5, Got(r, Furn), "家具", 1e-7);
+    }
+
+    /// <summary>満ちる財の境は、お金が減る側にも増える側にも動く：割高な 2 財の片方が届かない月、残ったお金で前は満ちなかった財が満ちる。必要 10 ずつ・手持ち 26。
+    /// 陶磁器（値段 2・欲しい額 13.195）は荷が無い。初めは s＝(26−7.579)÷20＝0.921 ＜ 1 で衣料も満ちない。陶磁器の後は 18.421 ＞ 10 で衣料が満ちる。</summary>
+    [Fact]
+    public void 届かなかったお金で次の財が満ちる()
+    {
+        var r = Board([G(Cloth, 0.1), G(Furn, 0.1), G(Pottery, 0.1)], P(PopClass.Noble, 100, 26));
+        r.Markets[Pottery].Price = 2; r.Markets[Pottery].Stock = 0; r.Markets[Furn].Price = 0.5;
+        EconomyStep.Run(r, new Coefficients());
+        double furn = 10 * Math.Pow(0.5, -0.6);
+        Near((26 - furn * 0.5) / 20 * 10 / 2, r.Markets[Pottery].LastDemand, "陶磁器の注文"); Near(10, Got(r, Cloth), "衣料"); Near(furn, Got(r, Furn), "家具");
+    }
+
     // ---------------- 食の格と、食でない日用の財
 
     /// <summary>加工肉は日用の格の食＝食の塊で先に買い、日用の財の組に入らない。食の必要 25（野菜と加工肉で分ける・どちらも値段 1）＋翌月の食の代金 25 を除いた 10 が日用のお金。</summary>
