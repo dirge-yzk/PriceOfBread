@@ -223,7 +223,7 @@ public class NextFoodKeepTests
         {
             double Over(double hand, double shelf = 1e9) { var b = TwoFoods(who, hand * f, cheap, shelf, 1.0, shelf, others: 1e6); foreach (var p in b.R.Pops) if (p != b.P) p.EarnedPerMonth = new MoneyPerMonth(1e9); b.Run(); return Instruments.F2Of(b.W)!.OverBud / b.P.Size; }
             Near(1, Over(1.5), 1); Near(0, Over(50), 1);
-            Near(1, Over(1.5, 0), 1); Near(0, Over(50, 0), 1);
+            Near(1, Over(2.5), 1); Near(1, Over(2.5, 0), 1); Near(0, Over(50, 0), 1);   // 手元 2.5F：残した後の 1.5F なら超え、残さなければ超えない
         }
         finally { Instruments.On = saved; }
     }
