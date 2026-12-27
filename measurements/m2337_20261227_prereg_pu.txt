@@ -1,0 +1,16 @@
+(2337) c366pu 一掃の名簿の束（名簿 5・14 の残り）：自己対戦の成績と検証の表から、廃止した工業化度と満足度の列を外す。出発 518c0d126。
+
+[1] 恒等・予言 0（成績表・全ての表は動かない見込み）。どれもシミュの状態へ書き戻さない。異常の総数は基線で 0。
+    検査の合格の数（HarnessPass）は 1 減る＝読み手は Runner の 1 試合の印字だけ（成績表は不合格の数と内訳だけ）。違いが出たらその項を外す。
+[2] 消す物：NationStanding.Industrialization・.Satisfaction（SelfPlay.cs:1219・:1335）／異常の行〈工業化度が異常〉（SelfPlay.cs:1369〜1370）／
+    NationMetrics.Industrialization・SimMetrics.IndustrializationSpread・検査〈工業化の差別化〉（Validation.cs）／
+    Runner/Program.cs の順位の写しの ind・順位表の工業化・戦績の工業と満足・各国の指標の工業化の列／試験の位置引数（HistoricalReferenceTests・MatchTallyTests）／
+    MultiNationTests の IndustrializationSpread の Assert（★(743) 消す欄を名指す前提の削除・充足の平均 0.12 の崩壊の線は残す）。
+    残す物：NationMetrics.MeanSatisfaction（充足の比・MultiNationTests:196・InstrumentsSatNeeds:66・PlayHarness:415 が読む）・NationalScore.MeanSatisfaction・
+    Region.Industrialization・World.MeanIndustrialization・App の読み手・計器の列・係数・開幕の NationConfig.Industrialization。
+    他の線との重なり：RetiredNameRosterTests.cs（wf と同じファイル＝自分の行だけ）。SimCore の挙動の持ち主のファイルには触れない。
+[3] 試験：TechLevelRemovalTests の型の番人へ NationStanding の Industrialization・Satisfaction・NationMetrics の Industrialization・SimMetrics.IndustrializationSpread を足す。
+    突然変異 M1 NationMetrics に Industrialization を戻す→型の番人と名簿の番人が赤／M2 異常の行を戻す→名簿の番人が赤／M3 NationStanding に Satisfaction を戻す→型の番人が赤。
+    名簿の許可表の予言：Industrialization SelfPlay.cs 3→0・Validation.cs 2→0・Runner Program.cs 4→0／Satisfaction SelfPlay.cs 2→1・Runner Program.cs 1→0。
+[4] 腕 Z の宣言：なし（検査の合格数の 1 減は成績表に出ない）。
+[5] 腕 Z が〈判定: 恒等〉なら採る。
