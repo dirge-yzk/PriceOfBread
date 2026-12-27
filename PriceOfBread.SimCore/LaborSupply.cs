@@ -38,4 +38,19 @@ public static class LaborSupply
 
     /// <summary>技師の基準（高度労働力だけを売る層）。</summary>
     internal static double EngineerLaborBase(Coefficients c) => AdultWork(EngineerAges, c, c.FemalePartBase, 1.0);
+
+    /// <summary>1 週の出来が一番多い時間。法の無い工場はこの時間まで働く（これより長くは疲れで出来が減る）。</summary>
+    internal const double PeakWeekHours = 63.0;
+    private const double WorkDaysPerWeek = 6.0;
+
+    /// <summary>週 <paramref name="hours"/> 時間働いた 1 人の出来（疲れの無い時間に直した数）＝h÷(1＋(h÷63)の 8 乗÷7)。</summary>
+    internal static double WeekOutput(double hours)
+    {
+        double x = hours / PeakWeekHours, x2 = x * x, x4 = x2 * x2;
+        return hours / (1.0 + x4 * x4 / 7.0);
+    }
+
+    /// <summary>労働時間の法が全員に届いた時の、工場の働き手の出来の倍（法が無い時を 1）。無制限と 12 時間は 1＝縛らない。</summary>
+    internal static double LawHoursOutput(WorkHours law)
+        => WeekOutput(System.Math.Min(PeakWeekHours, law.Hours() * WorkDaysPerWeek)) / WeekOutput(PeakWeekHours);
 }

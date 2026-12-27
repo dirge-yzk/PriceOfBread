@@ -95,18 +95,19 @@ public class SbBargainTests
     [Fact]
     public void 組合の産出の乗数も罷業の乗数も無い()   // U6（(1849) 罷業の乗数を消した＝台帳 A079）
     {
-        var sim = Warm(); var w = sim.World; var r = w.Region;
-        w.LaborUnion = LaborUnionLaw.Illegal;
-        double ill = w.TechProductivity(r);
-        w.LaborUnion = LaborUnionLaw.Tolerated;
-        double tolOn = w.TechProductivity(r);
-        Assert.Equal(ill, tolOn, 12);                                           // 組合の産出の乗数は無い（(1664) で消した）
-        w.LaborUnion = LaborUnionLaw.Controlled;
-        Assert.Equal(ill, w.TechProductivity(r), 12);
-        // 罷業の乗数も無い（闘争度が高くても組合を認めた国の能力の倍は同じ）
-        foreach (var p in r.Pops) p.Militancy = 0.8;
-        w.LaborUnion = LaborUnionLaw.Tolerated;
-        Assert.Equal(ill, w.TechProductivity(r), 12);
+        double[] Caps(LaborUnionLaw law, double? militancy = null)
+        {
+            var sim = Warm(); var w = sim.World; var r = w.Region;
+            w.LaborUnion = law;
+            if (militancy is { } m) foreach (var p in r.Pops) p.Militancy = m;
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            return r.Producers.Where(p => p.GoodId == Catalog.LaborId || p.BuysLabor && !p.IsRgo).Select(p => p.Capacity).ToArray();
+        }
+        var ill = Caps(LaborUnionLaw.Illegal);
+        Assert.True(ill.Count(x => x > 0) >= 3, "前提：能力の立つ行が少ない");
+        Assert.Equal(ill, Caps(LaborUnionLaw.Tolerated));                       // 組合の産出の乗数は無い（(1664) で消した）
+        Assert.Equal(ill, Caps(LaborUnionLaw.Controlled));
+        Assert.Equal(ill, Caps(LaborUnionLaw.Tolerated, 0.8));                  // 罷業の乗数も無い（闘争度が高くても組合を認めた国の能力は同じ）
     }
 
     [Fact]

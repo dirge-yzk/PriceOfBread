@@ -15,12 +15,11 @@ public class ModernizeReturnAndScoreTests
     private static MultiNationSim Four()
         => new([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
 
-    /// <summary>生産性の乗数を 1.0 に（労働時間の疲労なし・労働組合なし）、州の資本をそろえる。</summary>
+    /// <summary>労働組合なし、州の資本をそろえる。</summary>
     private static World Neutral(MultiNationSim sim, int idx, double industrialization)
     {
         var w = sim.Nations[idx].World;
         var c = w.Coef;
-        c.LaborFatigueExp = 1.0; c.LaborFatiguePenalty = 0;
         w.LaborUnion = LaborUnionLaw.Illegal;
         foreach (var r in w.Regions) { r.Industrialization = industrialization; r.OldVintageCapital = 0; r.StrandedVintage = 0; }
         return w;

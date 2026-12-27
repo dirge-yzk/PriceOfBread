@@ -9,7 +9,7 @@ public static partial class Instruments
         + "plainFloor0OverSubsIndex\tplainFloor0OverLivIndex\tplainFloor0OverSuffIndex\tplainFloor1OverSubsIndex\tplainFloor1OverLivIndex\tplainFloor1OverSuffIndex\tenactedBindShare"
         + "\tenactedNearFloorShare\tenactedBelowFloorShare\tplainRealPriceMinIndex\tplainTinyPriceRegionShare\tfarmRealPriceMinIndex\tfarmTinyPriceRegionShare"
         + "\tstepBelowShare\tfloorEndOverStepIndex\tpriceEndOverStepIndex\tbelowNoStepShare\tbelowPriceMovedShare\tbelowFloorMovedShare"
-        + "	plainWorkerCapPerMonth	plainDemandOverWorkerCap";   // (1771) 右端の 2 列＝働き手の能力（Σ人数×生産性×働き手の割合×(1−民兵)＝(1774) 民兵を引いた後）と、その州の需要÷それ
+        + "	plainWorkerCapPerMonth	plainDemandOverWorkerCap";   // (1771) 右端の 2 列＝働き手の能力（Σ人数×生産性×働き手の割合×(1−民兵)＝(1774) 民兵を引いた後）と、その州の需要÷それ。働き手の割合は、エンジンの能力が割る労働の基準（LaborSupply.HandLaborBase＝0.3908573）で割る前の量＝plainCapPerMonth と同じ物差しではなく、この比は plainDemandPerMonth÷plainCapPerMonth の 1÷0.3908573＝約 2.558 倍に出る（1 を超えても人手が足りないとは読まない）
 
     /// <summary>
     /// シミュの状態ではない（ConditionalWeakTable の先例・セーブに載らない）。〔履歴 InstrumentsLw.cs#2〕
@@ -141,7 +141,7 @@ public static partial class Instruments
             if (real < 1e-3) a.TinyCap += cap;
         }
         a.Cap += cap; a.Demand += m.LastDemand; a.Sold += m.LastSold; a.Bill += m.LastSold * price;
-        if (lp < r.Pops.Count && LwkWorkerCap(r.Pops[lp], prod) is double wc && !double.IsNaN(wc)) { a.WorkerCap += wc; a.DemW += m.LastDemand; }
+        if (lp < r.Pops.Count && LwkWorkerCap(r.Pops[lp], prod, goodId) is double wc && !double.IsNaN(wc)) { a.WorkerCap += wc; a.DemW += m.LastDemand; }
         if (lp < r.Pops.Count) { double sz = r.Pops[lp].Size; a.UnW += sz * r.Pops[lp].UnemploymentRate.Value; a.UnDen += sz; }
     }
 }

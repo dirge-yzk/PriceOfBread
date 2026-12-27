@@ -724,7 +724,8 @@ public static class EconomyStep
     }
 
     /// <param name="taxClaims">先月の税の請求の満額（POP の並び・Fiscal.ClaimsByRegion）。null は 0。</param>
-    public static void Run(Region region, Coefficients coef, double productivityMultiplier = 1.0, Bank? bank = null, World? world = null, double[]? taxClaims = null)
+    /// <param name="lawHoursOutput">労働時間の法が全員に届いた時の、工場の労働力の出来の倍（<see cref="LaborSupply.LawHoursOutput"/>）。1.0＝何もしない。掛かるのは工場の労働力の財を作る行だけ（台帳 A145）。</param>
+    public static void Run(Region region, Coefficients coef, double lawHoursOutput = 1.0, Bank? bank = null, World? world = null, double[]? taxClaims = null)
     {
         Prefetch(region);   // ★(spr) R1 先読み（読むだけ・値を書かない＝恒等。Prefetch の注）
         // SubstMonthHead〔履歴 EconomyStep.cs#75〕・SubsistenceHead〔履歴 EconomyStep.cs#76〕：(2104) c315ss 自給の頭は土地の逓減の後へ移した（計器の段 2 の焼きの頭は列ごと消した）
@@ -900,6 +901,7 @@ public static class EconomyStep
         // (1144→1159) A-1 の写しを書く（読み手は清算と計器だけ）＝この環は全ての生産者の写しを書くか 0 へ戻す（清算は並べた生産者だけ 0 へ戻す）
         int headsLp = -1; double headsShare = 1.0;   // (1758) c225pw 頭数の配りの POP ごとの写し（州の中だけ）
         double handBase = LaborSupply.HandLaborBase(coef), engineerBase = LaborSupply.EngineerLaborBase(coef);   // (2210) c340lb 労働の基準（世界の定数）
+        double lawHoursMul = 1.0 - Politics.RegionStateReach(region) * (1.0 - lawHoursOutput);   // 労働時間の法が届いた割合だけ、工場の働き手の時間が縮む
         double hydroEta = region.HydroEta();   // (1789) c235el 水の効き η＝H÷(H＋E＋D_w)（前の月の実際の産出で・州ごとに 1 回・下の水車と水力発電の能力に掛ける）
         for (int pi = 0; pi < np; pi++)
         {
@@ -929,10 +931,10 @@ public static class EconomyStep
             // 下の産出スナップが「未発明か」を**この同じ値**で判定する＝能力の式と判定式が食い違わない。〔履歴 EconomyStep.cs#121〕
             double gate = gateOf[pi];   // 発見の門＝Run の頭で計算した Discovery.Gate(region, s) の値（レシピの行を国が発見したか・表に無いレシピ＝地理差は1・鉱床の後期の産地だけ傾斜・退場のレシピは後継の発見で0）
             bool factoryMade = !fieldLike && !baumol && !isLabor;   // 投入を持つ工場＝倍率は FactoryBoost の 1 本（AI と外国の資本の見込み OneSeatNow も同じ式を読む）
-            double boost = factoryMade ? FactoryBoost(s, region, coef, productivityMultiplier, gate)
+            double boost = factoryMade ? FactoryBoost(s, region, coef, gate)
                 : baumol ? (s.GoodId == Catalog.DomesticServiceId ? coef.DomesticServiceProductivity : 1.0) * gate   // 構築時でなく毎月読む＝POB_COEF（シムを作った後の書き換え）が届く〔履歴 EconomyStep.cs#122〕
                 : isLabor ? gate   // 04材化(c)：労働力の並存レシピ（畜力/蒸気/電動）の発見の門。人力・畜力・水車＝表に無い＝×1.0
-                : productivityMultiplier * region.ProductivityBonus * (1.0 + coef.EffBoost * s.EffFill)
+                : region.ProductivityBonus * (1.0 + coef.EffBoost * s.EffFill)
                   * gate;        // RGO は効率化材(EffFill)で増産（工場は Eff=0）。(1750) c223se 工場の蒸気と電化の倍は消した＝動力の効きは労働力の並存レシピ（蒸気機関・電動）だけ（作者 11-11・11-30）
             // 飢饉・食料充足・扶養力の丁寧な機構に 戦争が一切影響しなかった欠落を閉じる（戦争→飢饉→闘争度→政変の連鎖）。〔履歴 EconomyStep.cs#123〕
             if (s.IsRgo && region.LastWarIntensity > 1e-12)
@@ -958,10 +960,11 @@ public static class EconomyStep
                 double work = lwW ? WeightedWork(lpop, region, coef, part, (lwRole[lp] & 1) != 0 ? mPow : 0.0)
                     : LaborSupply.AdultWork(lpop.Ages, coef, part, 1.0) + lpop.AgeShareSpan(AgeSpan.Child10To15) * coef.ChildWorkFactor * lpop.ChildLaborRate.Value;
                 double laborBase = lwW ? handBase : engineerBase;
-                if (insOn) Instruments.LwkWork(region, lp, part, work, laborBase);   // Instruments〔履歴 EconomyStep.cs#128〕
+                if (insOn) Instruments.LwkWork(region, lp, part, work, laborBase, s.GoodId == Catalog.LaborId ? lawHoursMul : 1.0, world);   // Instruments〔履歴 EconomyStep.cs#128〕
                 // ⚠**新しい経路を作らない**＝既存の労働供給（この work）に乗せるだけ＝産出減・賃金上昇・食料不足は既存の市場が創発させる。〔履歴 EconomyStep.cs#129〕
                 if (lpop.MilitiaShare.Value > 0) work *= System.Math.Max(0.0, 1.0 - lpop.MilitiaShare.Value);
                 boost *= work / laborBase;
+                if (s.GoodId == Catalog.LaborId) boost *= lawHoursMul;   // 工場の労働力だけ（農業労働力・技師は法の外）。建設と開業の見込みには掛けない＝代価は労働の値段と供給で出る
             }
             // 土地作物RGO（採取/農業のうち鉱物・労働・役務を除く＝穀物/畜産/木/綿花等）に土地の収穫逓減を適用。鉱物は鉱床(mineralMul)が別に律速。
             bool landUsing = fieldLike && !Catalog.IsMineral(s.GoodId) && !isLabor && !baumol;
@@ -2512,9 +2515,9 @@ public static class EconomyStep
     }
 
     /// <summary>工場（投入を持ち、農地と鉱山・役務・人の労働でない作り手）の能力に掛かるその月の倍率＝州の生産性×効率化の材×発見の門×内戦の混乱×規模の経済。Run と、Run の外で見込みを立てる <see cref="OneSeatNow"/> が同じ 1 本を読む。</summary>
-    internal static double FactoryBoost(Producer s, Region region, Coefficients coef, double productivityMultiplier, double gate)
+    internal static double FactoryBoost(Producer s, Region region, Coefficients coef, double gate)
     {
-        double boost = productivityMultiplier * region.ProductivityBonus * (1.0 + coef.EffBoost * s.EffFill) * gate;
+        double boost = region.ProductivityBonus * (1.0 + coef.EffBoost * s.EffFill) * gate;
         if (coef.CivilWarEconomyDisruption > 0 && region.CivilWarActive) boost *= 1.0 - coef.CivilWarEconomyDisruption;
         if (coef.ScaleEconomyGain > 0)
         {
@@ -2531,7 +2534,7 @@ public static class EconomyStep
     {
         var c = w.Coef;
         mc = MineralSelfCost(s, r, c, w) + InputCostPerUnit(s, r, r, c);
-        double boost = FactoryBoost(s, r, c, w.TechProductivity(r), gate);
+        double boost = FactoryBoost(s, r, c, gate);
         return OneSeatOutput(s, Region.IsHydroRecipe(s) ? boost * r.HydroEta() : boost, ProfitFactor(s, r.Markets[s.GoodId].Price, mc, c));
     }
 
@@ -2544,7 +2547,7 @@ public static class EconomyStep
         {
             if (s.LaborPopIndex != r.ArtisanPopIndex || s.OwnerPopIndex != r.ArtisanPopIndex || s.Bankrupt) continue;
             double gate = Discovery.Gate(r, s), price = r.Markets[s.GoodId].Price, cost = InputCostPerUnit(s, r, r, c);
-            double e = s.Productivity * FactoryBoost(s, r, c, w.TechProductivity(r), gate) * ProfitFactor(s, price, MineralSelfCost(s, r, c, w) + cost, c) * s.LastInputFill * (price - cost);
+            double e = s.Productivity * FactoryBoost(s, r, c, gate) * ProfitFactor(s, price, MineralSelfCost(s, r, c, w) + cost, c) * s.LastInputFill * (price - cost);
             if (e > best) best = e;   // NaN は足さない側
         }
         return best;

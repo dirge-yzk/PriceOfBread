@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 /// <summary>(1849) 線 c252al 削除の束 α の門（単体の機構の試験・盤面は試験の中で置く）。事前登録 measurements/m1849_20261213_prereg_al.txt。
 /// 台帳 A079（作者 2026-12-12 の答え）：阿片の専用の仕組み・罷業による減産・窃盗の流れを消す。阿片は普通の奢侈品の財として残す。
 /// G1＝阿片の需要が他の奢侈品と同じ式（稼ぎの残りの割り当ての道に入る・困窮の門が無い。(2242) で所得の弾力から替わった）。G2＝犯罪の段は貯蓄を動かさない（秩序と犯罪率は書く）。
-/// G3＝組合を認めた国で闘争度が高くても能力の倍は労働時間の項だけ。G4＝消した名が型に残っていない。
+/// G3＝組合を認めた国で闘争度が高くても工場と工場の労働力の能力は変わらない。G4＝消した名が型に残っていない。
 /// 期待値は手の算術か別の量から作る（エンジンの関数を呼んで期待値を作らない）。</summary>
 public class BundleAlphaRemovalTests
 {
@@ -101,22 +101,21 @@ public class BundleAlphaRemovalTests
     // ---- G3 罷業の乗数は無い ----------------------------------------------------------------------------------------------
 
     [Fact]
-    public void G3_組合を認めた国で闘争度が高くても能力の倍は労働時間の項だけ()
+    public void G3_組合を認めた国で闘争度が高くても工場と工場の労働力の能力は変わらない()
     {
-        var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World; var r = w.Region;
-        var c = w.Coef;
-        c.LaborFatigueExp = 1.0; c.LaborFatiguePenalty = 0.03;
-        w.WorkHoursValue = 14.0;   // 手の算術：(14÷14)^1×(1−0.03×(14−12))＝0.94
-        int n = 0;
-        foreach (var p in r.Pops) { p.Militancy = 0.9; n++; }
-        Assert.True(n >= 3, "前提：州の POP が少ない");
-        foreach (var law in new[] { LaborUnionLaw.Illegal, LaborUnionLaw.Controlled, LaborUnionLaw.Tolerated })
+        long[] Caps(LaborUnionLaw law, double militancy)
         {
+            var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World; var r = w.Region;
+            foreach (var p in r.Pops) p.Militancy = militancy;
             w.LaborUnion = law;
-            Assert.Equal(0.94, w.TechProductivity(r), 12);
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            var got = r.Producers.Where(p => p.GoodId == Catalog.LaborId || FactoryEquipment.Eligible(p)).ToList();
+            Assert.True(got.Count(p => p.Capacity > 0) >= 5, "前提：能力の立つ行が少ない");
+            return got.Select(p => BitConverter.DoubleToInt64Bits(p.Capacity)).ToArray();
         }
-        w.WorkHoursValue = 12.0;   // 対照：労働時間の項は効く（12÷14）
-        Assert.Equal(12.0 / 14.0, w.TechProductivity(r), 12);
+        var calm = Caps(LaborUnionLaw.Illegal, 0.0);
+        foreach (var law in new[] { LaborUnionLaw.Illegal, LaborUnionLaw.Controlled, LaborUnionLaw.Tolerated })
+            Assert.Equal(calm, Caps(law, 0.9));
     }
 
     // ---- G4 消した名が型に残っていない -----------------------------------------------------------------------------------

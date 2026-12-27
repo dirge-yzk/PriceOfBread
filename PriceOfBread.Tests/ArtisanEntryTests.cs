@@ -129,7 +129,7 @@ public class ArtisanEntryTests
         foreach (var s in r.Producers.Where(s => s.LaborPopIndex == r.ArtisanPopIndex))   // 値段を全部置いてから数える（品どうしが投入になっても同じ）
         {
             double inputs = s.Inputs.Sum(i => r.Markets[i.GoodId].Price * i.QtyPerOutput);
-            best = Math.Max(best, s.Productivity * EconomyStep.FactoryBoost(s, r, c, w.TechProductivity(r), Discovery.Gate(r, s)) * (r.Markets[s.GoodId].Price - inputs));
+            best = Math.Max(best, s.Productivity * EconomyStep.FactoryBoost(s, r, c, Discovery.Gate(r, s)) * (r.Markets[s.GoodId].Price - inputs));
         }
         Assert.True(r.Producers.Count(s => s.LaborPopIndex == r.ArtisanPopIndex) == 4 && (best > 0) == opens, $"盤：最良の見込み {best}");
         worker.LastEarnedPerMonth = new MoneyPerMonth(opens ? best * 100 / 3 : 200);   // 工場労働者 1 人の稼ぎ＝見込みの 3 分の 1 → x＝1÷(1/3×1.5)＝2
