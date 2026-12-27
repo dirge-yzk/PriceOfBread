@@ -1185,8 +1185,8 @@ public class PolicyPoliticsTests
     //   兵士の死の直しの線（台帳 A177）で赤になり、結果を見た後に書き直した（事前登録ではない・形と門は〈AI の推奨・確認待ち〉）。旧の形は助走 3 つの全階級の差の和で、余裕が物価の軌道の揺れの約 1.1 倍しか無く、鎖が生きていても赤になった。
     //   主張の範囲は、大衆の全体から〈手元に余りの無い大衆の層〉へ狭めた。余りのある層は貯蓄が厚く、20 四半期では税が暮らしへ届かない。
     //   縛られた層は今の盤では使用人だけで、大衆の約 7%。ほかの階級の税の有無はこの門では見えない（使用人の外の人頭税を全て外しても緑）。
-    //   門は盤ごとの差の平均が、盤どうしの散らばりから出した標準誤差の 2 倍を超える事。盤 1 つごとの最小は記録だけ（1 点の余裕は揺れの約 2〜3.5 倍しか無く、世界を動かす別の線で鎖が生きていても赤になる）。
-    //   平均が正である事だけでは足りない：人頭税を 0.01 にした偽薬でも、助走の組の約 6 割で平均は正になる。
+    //   門は判定した盤の差の平均が、盤どうしの散らばりから出した標準誤差の 2 倍を超える事。盤 1 つごとの最小は記録だけ（1 点の余裕は揺れの約 2〜3.5 倍しか無く、世界を動かす別の線で鎖が生きていても赤になる）。
+    //   平均が正である事だけでは足りない：人頭税を 0.01 にした偽薬でも、助走の組の約 6 割で平均は正になる（種 1 本を助走だけずらして読んだ前の形での数）。
     [Fact]
     public void 実税が重い世界ほど生活が苦しく不満度が高い()   // (f) 世界の盤（(2151) で 3 つの環へ分けた残り・門は大衆の貯蓄の差と不満度の差の差・充足は記録）
         => TaxChainCheck(record: _out.WriteLine);
@@ -1195,18 +1195,18 @@ public class PolicyPoliticsTests
     public PolicyPoliticsTests(Xunit.Abstractions.ITestOutputHelper output) { _out = output; }
 
 
-    /// <summary>C3 の鎖の世界の盤：天候と疫病の種が 1 本ずつ違う 33 本の盤（助走は 20〜120 四半期の 10 刻みを 3 巡）で、同じ軌道の 2 つの世界に重い人頭税と 0 を置き、
-    /// 〔線 fx/nextfood・結果を見た後の書き換え〕前の形は 1 つの種の軌道を助走だけずらして 11 回読んでいた。隣り合う助走は似るので（10 四半期離れても相関 0.4 台）標準誤差が小さく出て、格子の始まりをずらすだけで赤と緑が替わった（この線の前の土台でも 10 通りのうち 4 通りが 2 倍に届かない）。
-    /// 種ごとに別の軌道を読めば標本は互いに独立。本数 33 は、1 本の散らばりが平均の約 1.5 倍（前の形の読み）なら平均が標準誤差の約 3.8 倍になる数として、走らせる前に決めた。門・指標・閾値は変えていない〈AI の推奨・確認待ち〉。
+    /// <summary>C3 の鎖の世界の盤：種が 1 本ずつ違う 33 本の盤（種 1789＋k・助走は 20〜120 四半期の 10 刻みを 3 巡）で、同じ軌道の 2 つの世界に重い人頭税と 0 を置き、
+    /// 〔(2345)・AI の推奨・確認待ち〕前の形は種 1789 の軌道 1 本を助走だけずらして 11 回読み、比が門の 2 の近くに居て、世界を動かす線が来るたびに赤と緑が替わった。本数・種・助走は走らせる前に決めた。門・指標・前提の行は前の形のまま。
     /// 手元が予算を縛っている大衆の層（税を入れる前に決める）と、同じ州の縛られていない大衆の層とで、税を入れた後 20 四半期の不満度の動きの差を比べる。州の品不足と物価の揺れは両方の層に掛かるので、引き算でおおむね消える。</summary>
     internal static void TaxChainCheck(System.Action<Coefficients>? tweak = null, System.Action<string>? record = null)
     {
         int grid = 0; var gaps = new System.Collections.Generic.List<double>(); double dSav = 0; string steps = "";
-        for (int k0 = 0; k0 < 33; k0++)
+        for (int board = 0; board < 33; board++)
         {
-            // (2343) 給付の在る元の盤（給付は断たない）。余裕は元から薄かった〈測・種 1 本を 11 回読む前の形・基線 m2339 の木〉：平均 4.263E-3÷標準誤差 1.872E-3＝2.28。
-            //   〔枝 fx/nextfood2〕(2343) の盤のまま、種を 1 本ずつ替えた 33 本へ合わせた。鎖の番人は環ごとの試験（TaxChainMechanismTests・助走は給付の在る盤で、予算の環の 1 か月だけ給付を断つ）も持つ。
-            grid++; int warmup = 20 + 10 * (k0 % 11); ulong seed = 1789 + (ulong)k0;
+            grid++; int warmup = 20 + 10 * (board % 11); ulong seed = 1789 + (ulong)board;
+            // (2343) 給付の在る盤（給付は断たない）。平均÷標準誤差〈測・基線 m2344 の木〉：33 本の盤 3.390E-3÷9.77E-4＝3.47（読めた盤 24 本）・前の 11 本の盤 3.974E-3÷1.850E-3＝2.15。
+            //   24 本は互いに独立ではない：散らばりの約 8 割は種でなく助走の違い（助走 50 と 60 の差が大きい）で、助走ごとに 3 つの種を均した 8 点で数えると 2.06。比の上がりの大半は本数の分。
+            //   鎖の番人は環ごとの試験（TaxChainMechanismTests・助走は給付の在る盤で、予算の環の 1 か月だけ給付を断つ）も持つ。
             var (sl, wl) = TaxRingBoard(tweak, warmup, seed); var (sh, wh) = TaxRingBoard(tweak, warmup, seed);
             var pl = wl.Regions.Select(r => r.Pops.ToArray()).ToArray(); var ph = wh.Regions.Select(r => r.Pops.ToArray()).ToArray();
             bool Mass(Pop p) => Politics.IsMassPop(p) && !p.IsSoldier && p.Size > 1;
@@ -1256,16 +1256,6 @@ public class PolicyPoliticsTests
     //   盤を助走 8 四半期から 100 へ替えた理由（事前登録 [1]）：助走 8 の大衆の層には予算が縛った層（NoSpare）が 1 つも居らず環 2 の集合が空になる。助走 100 では労働者と最貧の層が縛られる。
     //   突然変異の台本は scripts/instruments/c327tc/（ソースの写しの使い捨ての木で回す）。
     internal const int TaxRingWarmup = 100;
-
-    /// <summary>予算が縛った層＝買い物の後の手元が、翌月の食の代金（食の外の物を買う前に残す分）を超えない。〔線 fx/nextfood〕で、残す分の無い時の物差し（買い物の後の手元 0）を置き換えた。
-    /// 代金＝主食の必要（農家は自分の畑で食べた分を引く）×その月の州の安い食の単価（自給の値÷食べた量）。</summary>
-    private static bool NoSpare(World w, Pop p)
-    {
-        var r = w.Regions.First(x => x.Pops.Contains(p)); var farmer = r.Pops[EconomyStep.SubsistencePop(r)];
-        Assert.True(r.LastSubsistenceOutput > 0, "前提：州の農家が自分の畑で食べている（安い食の単価を読む）");
-        double unit = farmer.SubsistenceValuePerMonth.Value / r.LastSubsistenceOutput, need = p.FoodNeed - (ReferenceEquals(p, farmer) ? r.LastSubsistenceOutput : 0);
-        return p.RemainingBudget <= need * unit * (1 + 1e-9) + 1e-9;
-    }
     internal static (Simulation Sim, World W) TaxRingBoard(System.Action<Coefficients>? tweak, int warmup = TaxRingWarmup, ulong seed = 1789)
     {
         var sim = new Simulation(NationConfig.France().ToScenario(seed), new NullAgent());
@@ -1275,6 +1265,16 @@ public class PolicyPoliticsTests
         w.GovDebt = new MoneyStock(0); w.ForeignDebt = new MoneyStock(0); foreach (var rg in w.Regions) foreach (var pp in rg.Pops) pp.BondHoldings = new MoneyStock(0);
         sim.Run(warmup);
         return (sim, w);
+    }
+
+    /// <summary>予算が縛った層＝買い物の後の手元が、翌月の食の代金（食の外の物を買う前に残す分）を超えない。〔線 fx/nextfood〕で、残す分の無い時の物差し（買い物の後の手元 0）を置き換えた。
+    /// 代金＝主食の必要（農家は自分の畑で食べた分を引く）×その月の州の安い食の単価（自給の値÷食べた量）。</summary>
+    private static bool NoSpare(World w, Pop p)
+    {
+        var r = w.Regions.First(x => x.Pops.Contains(p)); var farmer = r.Pops[EconomyStep.SubsistencePop(r)];
+        Assert.True(r.LastSubsistenceOutput > 0, "前提：州の農家が自分の畑で食べている（安い食の単価を読む）");
+        double unit = farmer.SubsistenceValuePerMonth.Value / r.LastSubsistenceOutput, need = p.FoodNeed - (ReferenceEquals(p, farmer) ? r.LastSubsistenceOutput : 0);
+        return p.RemainingBudget <= need * unit * (1 + 1e-9) + 1e-9;
     }
 
     // 環 1 の請求：Fiscal.Step の中で各層が払う請求（税＋領主の取り分＋十分の一税）を、Fiscal の部品（AssessPop・TaxScan・TitheClaim）から層ごとに数える。払いの移しそのものは数えない（それは貯蓄の動きで読む）。
