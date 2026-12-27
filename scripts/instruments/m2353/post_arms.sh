@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # (2353) 合流（波369）の腕の後の読みを 1 回で回す：bash scripts/instruments/m2353/post_arms.sh nf|M|S11|rec <木の sha 40 桁> <M の生> <M の成績表> <S11 の生> <S11 の成績表> <出力の置き場>
 #   nf＝線 c369nf の門（畳む→read_nf→read_extra→nf_extra）・M と S11＝read_m2353.sh・rec＝記録の読み（gdp20・gdp8・post・low10→ext・州の数・内戦・移民）。基線は m2349（keep_2349）。
+#   nf の段と nf_extra.py は、保留の枝 origin/c369nf の scripts/instruments/c369nf/ が要る（main には無い）。基線は m2349 のままなので、次の回の写しの元は m2349/ の読み手。
 export PYTHONUTF8=1
 K=$1; SHA=$2; MI=$3; MC=$4; SI=$5; SC=$6; O=$7; R="$(cd "$(dirname "$0")/../../.." && pwd -W)"; S=$R/scripts/instruments; B=D:/PoB_work/keep_2349; PY="python -I -X utf8"; cd "$R"; mkdir -p "$O"
 case $K in
