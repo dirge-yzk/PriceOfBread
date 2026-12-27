@@ -751,12 +751,9 @@ public sealed class Simulation
         // 旧インテリPOPを専門職に分解（利益団体「インテリ」＝教師・官僚・医者・技師の政治的まとまり。実体は職業別POP）。
         double intel = cfg.Professional * cfg.IntelligentsiaFrac * share;
         // ⚠**総量保存**：教師/官僚/医者の取り分から按分で切り出す（新しい人は湧かない＝思想⑥）。〔履歴 Simulation.cs#67〕
-        double resFrac = System.Math.Clamp(coef.ResearcherFrac.Value, 0, 0.9);
-        double keep = 1.0 - resFrac;
-        var teacher    = MkPop(7, "教師", true, intel * 0.40 * keep, lit[6], 800, modern: true);   // 公教育・義務教育の教育を算出
-        var bureaucrat = MkPop(8, "官僚", true, intel * 0.35 * keep, lit[6], 800, modern: true);   // 行政を算出
-        var doctor     = MkPop(9, "医者", true, intel * 0.25 * keep, lit[6], 800, modern: true);   // 医療を算出（人口扶養力）
-        var researcher = MkPop(13, "研究者", true, intel * resFrac, lit[6], 800, modern: true);   // 技師・上位POPの母体
+        var teacher    = MkPop(7, "教師", true, intel * 0.40, lit[6], 800, modern: true);   // 公教育・義務教育の教育を算出
+        var bureaucrat = MkPop(8, "官僚", true, intel * 0.35, lit[6], 800, modern: true);   // 行政を算出
+        var doctor     = MkPop(9, "医者", true, intel * 0.25, lit[6], 800, modern: true);   // 医療を算出（人口扶養力）
         var merchant   = MkPop(10, "商人", true, cfg.Merchant * share, lit[7], 1500, modern: true); // 流通マージン＋貿易の仲立ち。商船を買い海運を支える
         var artisan    = MkPop(11, "職人", true, cfg.Artisan * share, lit[8], 400);   // 手工業の自営（大衆ブロック＝ラッダイトの母体）
         // #12 家事使用人：富裕層(貴族＋資本家)の世帯規模に比例して雇われる（家事奉仕を算出）。低識字・低富。
@@ -764,7 +761,7 @@ public sealed class Simulation
         // 使用人と資本家は、貴族・農民・工場労働者と同じ家族ごとの層＝標準の年齢（男女半々）のまま置く（台帳 A145）。職業の女の割合を置くのは下の層だけ
         // SetAdultFemaleShare〔履歴 Simulation.cs#69〕
         clergy.SetAdultFemaleShare(0.10); engineer.SetAdultFemaleShare(LaborSupply.EngineerAdultFemaleShare);
-        teacher.SetAdultFemaleShare(0.25); bureaucrat.SetAdultFemaleShare(0.03); doctor.SetAdultFemaleShare(0.05); researcher.SetAdultFemaleShare(0.02);   // 研究者＝技師と同じ（19世紀の大学は男性のみ）
+        teacher.SetAdultFemaleShare(0.25); bureaucrat.SetAdultFemaleShare(0.03); doctor.SetAdultFemaleShare(0.05);
         merchant.SetAdultFemaleShare(0.25); artisan.SetAdultFemaleShare(0.30);
 
         // 兵士の頭数は初期兵と人頭均衡の差が国ごとに大きい。〔履歴 Simulation.cs#70〕
@@ -780,8 +777,6 @@ public sealed class Simulation
         }
 
         var pops = new List<Pop> { nobility, peasant, worker, bourgeois, engineer, soldier, clergy, teacher, bureaucrat, doctor, merchant, artisan, servant };
-        // 研究者POPは resFrac>0 の時だけ足す。〔履歴 Simulation.cs#73〕
-        if (resFrac > 0) pops.Add(researcher);
         AddServiceProducers(producers, pops, workerIdx: 2, peasantIdx: 1, teacherIdx: 7, bureaucratIdx: 8, doctorIdx: 9);
         // #12 家事奉仕の生産者：家事使用人(index12)が算出し富裕層が雇う（兵力と同型＝pop自身が役務を売り収入を得る）。
         producers.Add(new Producer { GoodId = Catalog.DomesticServiceId, Productivity = 1.0, Output = servant.Size * 0.5, MarginalCost = 0.3, LaborPopIndex = 12, OwnerPopIndex = 12, RentShare = default });
@@ -808,7 +803,7 @@ public sealed class Simulation
             // 〔履歴 Simulation.cs#81〕（象徴的主食の欄は廃止）
             InvestorPopIndex = 3, MeritFromIndex = 2, MeritToIndex = 4,
             ClergyPopIndex = 6, TeacherPopIndex = 7, BureaucratPopIndex = 8, DoctorPopIndex = 9, SoldierPopIndex = 5, MerchantPopIndex = 10, ArtisanPopIndex = 11, ServantPopIndex = 12,
-            CriminalPopIndex = AddCriminalPop(pops, coef, worker.Literacy), ResearcherPopIndex = resFrac > 0 ? 13 : -1,   // ★段②：研究者は休眠時 -1＝Meritocracy の昇格先に数えない（POP自体も並んでいない）
+            CriminalPopIndex = AddCriminalPop(pops, coef, worker.Literacy),
             Goods = goods,
             Pops = pops,
             Producers = producers,
@@ -2450,7 +2445,7 @@ public sealed class Simulation
     }
 
     /// <summary>
-    /// CriminalClassEnabled=0（既定）では pops に 1 件も足さず -1 を返す＝Pops.Count も既存の添字も不変＝**厳密恒等**（研究者と同じ作法）。〔履歴 Simulation.cs#342〕
+    /// CriminalClassEnabled=0（既定）では pops に 1 件も足さず -1 を返す＝Pops.Count も既存の添字も不変＝**厳密恒等**。〔履歴 Simulation.cs#342〕
     /// </summary>
     private static int AddCriminalPop(List<Pop> pops, Coefficients coef, double literacy)
     {

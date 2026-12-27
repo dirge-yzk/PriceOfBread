@@ -41,7 +41,6 @@ public static class Meritocracy
             if (r.TeacherPopIndex >= 0) targets[tn++] = r.TeacherPopIndex;
             if (r.BureaucratPopIndex >= 0) targets[tn++] = r.BureaucratPopIndex;
             if (r.DoctorPopIndex >= 0) targets[tn++] = r.DoctorPopIndex;
-            if (r.ResearcherPopIndex >= 0) targets[tn++] = r.ResearcherPopIndex;
 
             double fromIncome = from.Size > Eps ? Math.Max(0, SettledEarned(from)) / from.Size : 0;
             // (2189) x は人を動かす前に 1 度だけ数える：Pop.Blend は EarnedPerMonth を運ばない＝動かした後に数えると入った人で薄まり、入れた人を同じ四半期に出してしまう
@@ -208,7 +207,7 @@ public static class Meritocracy
                 }
             }
 
-            // (2189) 中流の出（台帳 A101）：出＝率×(1−x)×人数（x＜1 の時だけ）。範囲は技師・教師・官僚・医者・研究者・職人。商人は merchFlow の負の側＝同じ道で出る
+            // (2189) 中流の出（台帳 A101）：出＝率×(1−x)×人数（x＜1 の時だけ）。範囲は技師・教師・官僚・医者・職人。商人は merchFlow の負の側＝同じ道で出る
             for (int i = 0; i < tn + 2; i++)
             {
                 int idx = i < tn ? targets[i] : i == tn ? r.MerchantPopIndex : r.ArtisanPopIndex;

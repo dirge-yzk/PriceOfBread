@@ -681,7 +681,6 @@ public sealed class Region
     public int BureaucratPopIndex = -1;
     public int DoctorPopIndex = -1;
     public int CriminalPopIndex = -1;
-    public int ResearcherPopIndex = -1;
     public int SoldierPopIndex = -1;
     public int MerchantPopIndex = -1;
     internal Pop? MerchantPop => MerchantPopIndex >= 0 && MerchantPopIndex < Pops.Count ? Pops[MerchantPopIndex] : null;

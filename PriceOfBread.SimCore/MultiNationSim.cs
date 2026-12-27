@@ -716,7 +716,7 @@ public sealed class MultiNationSim
             {
                 StepAssimilation(); ProbeDiff("同化");                       // 民族の同化（移民の希釈への歯止め）
                 MigrateBetweenNations(); ProbeDiff("国家間移民");   // 国家間移民：貧しい国の大衆が豊かな国へ抜ける（欧州→新大陸）
-                RecruitSpecialists(); ProbeDiff("技師の招聘");                // 後進国が国庫で先進国から技師・研究者を買う（大衆とは逆向き・ゼロサム）
+                RecruitSpecialists(); ProbeDiff("技師の招聘");                // 後進国が国庫で先進国から技師を買う（大衆とは逆向き・ゼロサム）
             }
             ClearRecruitReservations();   // (1976) 招聘の予約の 0 戻しは助走の門の外（助走の四半期に予約を溜めない）
             StepDiscoveries(evaluate: !_calendarFrozen);   // ★段2A：発見（伝わりの接触＝この四半期の取引と技師の移動→国ごとに点数を求めて100に届いた行を解禁）。助走は記帳を捨てるだけ
@@ -1561,7 +1561,7 @@ public sealed class MultiNationSim
     }
 
     private static readonly int[] MigrantClasses = [PopClass.Peasant, PopClass.Worker];   // 農民・労働者
-    private static readonly int[] SpecialistClasses = [PopClass.Engineer, PopClass.Researcher];   // 技師・研究者（インテリ＝希少資源）
+    private static readonly int[] SpecialistClasses = [PopClass.Engineer];   // 技師（インテリ＝希少資源）
 
     // ここを混ぜてはならない：   ★大衆は【自発的に】動く＝機会の高い方へ流れる（欧州→新大陸）。〔履歴 MultiNationSim.cs#158〕
     private void RecruitSpecialists()
@@ -1659,7 +1659,7 @@ public sealed class MultiNationSim
         {
             var sp = srcR.PopOf(cls);
             var dp = dstR.PopOf(cls);
-            if (sp is null || dp is null || !(sp.Size > 1e-9)) continue;   // ⚠受け皿が無ければ呼べない（研究者を持たない世界）
+            if (sp is null || dp is null || !(sp.Size > 1e-9)) continue;   // ⚠受け皿が無ければ呼べない（技師を持たない世界）
             double flow = System.Math.Min(heads * (sp.Size / pool), sp.Size);
             if (!(flow > 1e-9)) continue;
             arrived.Add(dp); arrivedFlow.Add(flow);
