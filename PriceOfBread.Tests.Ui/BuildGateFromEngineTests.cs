@@ -178,7 +178,7 @@ public class BuildGateFromEngineTests
             p.ConstructionLeft = 0; p.StateTarget = u;
             Assert.Equal("", Note());
         }
-        finally { if (vm is not null) vm.Shutdown(); cmpField.SetValue(null, cmpBefore); }
+        finally { cmpField.SetValue(null, cmpBefore); if (vm is not null) vm.Shutdown(); }   // (2338) 共有の静的な欄を先に戻す＝Shutdown が投げても、ほかの試験と共有する欄が戻る
     }
 
     private static string AppDir([System.Runtime.CompilerServices.CallerFilePath] string self = "") => Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(self))!, "PriceOfBread.App");
