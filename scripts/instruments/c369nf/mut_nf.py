@@ -16,7 +16,7 @@ M = [('m0 対照（字を変えない）', '無し', []),
 ('m4 翌月の代金を 2 か月分にする', 'S1・S2・S3・S4・S6・S8・S9', [(E, NEXT, 'next = 2.0 * scratch.F2M[k] * scratch.F2CheapUnit;')]),
 ('m5 着手前の式（m1＋m2）', 'S1・S2・S3・S4・S6・S8・S9', [(E, KEEP, 'scratch.FoodKeep[k] = 0 * next;'), (E, BF, 'double bf = b;')]),
 ('m6 計器の手元を b に戻す', 'S10', [(F2, IBF, 'bf = b;')]),
-('m7 留めた代金を FoodKeep から引く', 'S8', [(E, HOLD, HOLD + ' scratch.FoodKeep[pIdx] = Math.Max(0, scratch.FoodKeep[pIdx] - hold);')]),
+('m7 留めた代金を FoodKeep から引く', 'S8', [(E, HOLD, HOLD + ' scratch.FoodKeep[fdI] = Math.Max(0, scratch.FoodKeep[fdI] - hold);')]),
 ]
 out = open(OUT, 'w', encoding='utf-8', newline='\n'); det = []
 def w(s): out.write(s + '\n'); out.flush(); print(s, flush=True)
