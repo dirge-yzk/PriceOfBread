@@ -1937,8 +1937,10 @@ public sealed class World
         var r = Regions[regionIndex];
         var p = FindFactory(r, goodId)!;
         Transfer((this, [r.Pops[r.InvestorPopIndex]]), (this, null, null), price, TreasuryCat.StateFactory);   // 買えることは CanSellFactory が確かめた）〔履歴 World.cs#290〕
+        double soldFrom = StateProfitShare(p);
         p.BuiltScale = Math.Max(0, p.BuiltScale - SellSeats(p, Coef, r.SlotsPlaced));   // (1953) 売る席だけ民営化（残る席は国営のまま）
         if (p.BuiltScale <= 1e-9) { p.BuiltScale = 0; p.SubsidyRate = default; }   // 売り切った時だけ補助金も外れる（旧挙動と同値）
+        LandSale.SoldStateShare(r, p, soldFrom);   // 産地は地代の受け手も買い手（投資家）へ移す
         p.StateTarget = Math.Min(p.StateTarget, StateUnitsOf(p, r));
         return true;
     }
@@ -2053,7 +2055,7 @@ public sealed class World
     /// <summary>国営工場カウンターの設定（0..<see cref="Coefficients.StateTargetMax"/>）。
     /// ★これは「意志」であって「実現」ではない＝目標を上げただけで無から工場は湧かない
     ///   （着工は国庫の初日の工賃と発見の門、速さは建材の採算 <see cref="ConstructionAfford"/> と国の支払い率が決める）。
-    /// 設定した瞬間に1歩だけ試す＝押した手応えが同じ日に返る。以後の再挑戦は <see cref="StepStateTargets"/> が月次で行う。
+    /// 設定した瞬間に1歩だけ試す＝押した手応えが同じ日に返る。以後の再挑戦は月次＝建てる側は <see cref="StepStateTargets"/>・払い下げは <see cref="StepStateSales"/>。
     /// ★AIも同じこの動詞を呼ぶ（UtilityAgent）＝プレイヤー専用の経路もAI専用の経路も作らない。</summary>
     public bool SetStateTarget(int regionIndex, int goodId, int target)
     {
@@ -2082,7 +2084,15 @@ public sealed class World
         return false;
     }
 
-    /// <summary>カウンターの月次駆動＋国有化法の接収。プレイヤーもAIも同じここを通る（Simulation.MonthSettle が呼ぶ）。</summary>
+    /// <summary>払い下げの月次駆動（目標＜持分の工場を 1 歩ずつ売る）。月の州の環の前に呼ぶ＝先月の売上に輸出の代金と輸送財の代金が載った後の損益で、買い手がつくかと値段を決める（環は LastRevenue を国内の売上だけで書き直す）。</summary>
+    public void StepStateSales()
+    {
+        for (int ri = 0; ri < Regions.Count; ri++)
+            foreach (var p in Regions[ri].Producers)
+                if (StateStep(p, Regions[ri]) < 0) StepStateTarget(ri, p);
+    }
+
+    /// <summary>カウンターの建てる側の月次駆動＋国有化法の接収（売る側は <see cref="StepStateSales"/>）。プレイヤーもAIも同じここを通る（Simulation.MonthSettle が呼ぶ）。</summary>
     public void StepStateTargets()
     {
         bool seize = Coef.NationalizationSeizureRate > 0;
@@ -2100,7 +2110,7 @@ public sealed class World
             foreach (var p in r.Producers)
             {
                 if (anyNat && p.RecipeName != Simulation.HouseholdRecipeName && Nationalization.IsNationalized(p.GoodId, r.NationalizedMask)) Seize(r, p, suppress, capitalPower);
-                if (StateStep(p, r) != 0) StepStateTarget(ri, p);
+                if (StateStep(p, r) > 0) StepStateTarget(ri, p);
                 // EconomyStep では既に1円も効いていない（subEff=0）＝挙動は不変で、残るのは**記録の嘘**だけ   （押していない補助金が払い下げの瞬間に復活する）。〔履歴 World.cs#298〕
                 if (p.SubsidyRate.Value > 0 && StateProfitShare(p) >= 1.0) p.SubsidyRate = default;
             }

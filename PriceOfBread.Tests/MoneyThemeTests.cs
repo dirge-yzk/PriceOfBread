@@ -20,7 +20,6 @@ public class MoneyThemeTests
         // 190.3 →（1/8）23.7 →（満額）5.6 の構造的崩壊（seed60/61でも4.6＝軌道ノイズでない）。1/16 は単体で緑だが同クラス同時実行で22.4＝赤。
         // 診断＝利息が**残高ストック**に課され支払いが**借り手の現金ストック**から取られる（与信を投資に回した借り手ではクランプが常時binding）。
         // 機構の作り直し（課税ベースを当期利潤へ／不足分を債務へ繰延）を経て #17 較正で点火する。B3（除数 /30→/360 の是正）は恒等なので既に入っている。
-        Assert.Equal(0.5, c.LolrReserveBoost);      // リアリティ群採用2026-07-18＝最後の貸し手(バジョット)
         Assert.Equal(0.5, c.BondLossConfWeight);    // 第(iii)段有効化（国債暴落→銀行信頼＝ドゥームループ）
         Assert.Equal(0.25, c.GoldCoverMin.Value);         // 第(iv)段有効化2026-07-10（キュー1）：実測レンジ（健全帯中央0.52/p1 0.43・危機の谷≦0.21）→0.25＝下回り≈0.1%＝稀な兌換停止クライシス
         Assert.Equal(0.2, c.FiatIssueFrac.Value);         // リアリティ群採用2026-07-18＝不換シニョリッジ
@@ -33,7 +32,6 @@ public class MoneyThemeTests
     {
         var sim = new Simulation(NationConfig.France().ToScenario(13), new NullAgent());
         var c = sim.World.Coef;
-        c.LolrReserveBoost = 0.5;                            // LOLR準備拡張
         c.BondLossConfWeight = 0.3;                          // 国債二次流通の評価損
         c.GoldCoverMin = new(0.5);                               // 兌換準備カバー率ゲート
         c.FiatIssueFrac = new Share(0.5);                               // 不換シニョリッジ（BaseMoney増＝Invariants整合を試す）

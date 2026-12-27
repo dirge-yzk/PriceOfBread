@@ -47,8 +47,8 @@ public static class Nationalization
     public static NationalizedSector SectorOf(int goodId) => goodId switch
     {
         Catalog.LocomotiveId => NationalizedSector.Railways,
-        Catalog.IronOreId or Catalog.CoalId or Catalog.CopperOreId or Catalog.LeadOreId or Catalog.GoldOreId or Catalog.SulfurId or Catalog.LimestoneId or Catalog.SilicaSandId or Catalog.ClayId or Catalog.SilverId => NationalizedSector.Mines,
-        Catalog.ArtilleryId or Catalog.RifleId or Catalog.AmmunitionId or Catalog.WarshipId or Catalog.TankId or Catalog.DreadnoughtId or Catalog.MilitaryAircraftId or Catalog.ChemicalWeaponId => NationalizedSector.Military,
+        Catalog.IronOreId or Catalog.CoalId or Catalog.CopperOreId or Catalog.LeadOreId or Catalog.GoldOreId or Catalog.SulfurId or Catalog.LimestoneId or Catalog.SilicaSandId or Catalog.ClayId or Catalog.SilverId or Catalog.SaltpeterId => NationalizedSector.Mines,
+        Catalog.ArtilleryId or Catalog.RifleId or Catalog.AmmunitionId or Catalog.WarshipId or Catalog.TankId or Catalog.DreadnoughtId or Catalog.MilitaryAircraftId or Catalog.ChemicalWeaponId or Catalog.MachineGunId or Catalog.IroncladId => NationalizedSector.Military,
         Catalog.NewspaperId or Catalog.RadioId => NationalizedSector.All,
         Catalog.CrudeOilId => NationalizedSector.Oil,
         Catalog.ElectricityId => NationalizedSector.Electricity,
@@ -101,6 +101,8 @@ public sealed class NationPolicy
     public bool NationalizeOil = false;
     public bool NationalizeElectricity = false;
     public bool NationalizeAll = false;
+    /// <summary>国有化の法の目標が 1 つでも在るか（施行の前の物を含む）。</summary>
+    internal bool WantsAnyNationalization() => NationalizeRailways || NationalizeMines || NationalizeMilitary || NationalizeOil || NationalizeElectricity || NationalizeAll;
 
     public double IncomeTaxTarget;
     public double PollTaxTarget;

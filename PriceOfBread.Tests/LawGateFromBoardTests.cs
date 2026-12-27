@@ -130,6 +130,46 @@ public class LawGateFromBoardTests
     }
 
     [Fact]
+    public void 与党が社会主義でなくなると国有化の目標が1つずつ戻る()
+    {
+        var w = Four().Nations[0].World; var p = w.Policy;
+        w.PoliticalLockEnabled = false; w.Polity = Polity.ConstitutionalMonarchy;
+        w.NationalizeRailways = p.NationalizeRailways = w.NationalizeElectricity = p.NationalizeElectricity = true;
+        Assert.True(PolicyPreferences.NetSupport(w, PolicyAxis.Nationalization, false) > 0, "前提が崩れた：国有化を戻す側の支持が負");
+        w.GoverningParty = (int)Parliament.Party.Socialist;
+        UtilityAgent.DecideModernLaws(w, p);
+        Assert.True(p.NationalizeRailways && p.NationalizeElectricity);   // 社会主義の与党の間は残る
+        w.GoverningParty = (int)Parliament.Party.Conservative;
+        UtilityAgent.DecideModernLaws(w, p); UtilityAgent.GateAllLawTargets(w, p);
+        Assert.False(p.NationalizeElectricity); Assert.True(p.NationalizeRailways);
+        w.NationalizeElectricity = false;
+        UtilityAgent.DecideModernLaws(w, p); UtilityAgent.GateAllLawTargets(w, p);
+        Assert.False(p.NationalizeRailways);
+        w.NationalizeRailways = false; w.NationalizeAll = p.NationalizeAll = true;   // 独裁が倒れた後に残った全産業の国有化も戻せる
+        UtilityAgent.DecideModernLaws(w, p); UtilityAgent.GateAllLawTargets(w, p);
+        Assert.False(p.NationalizeAll);
+        Assert.False(Government.LawPrereq(w, PolicyAxis.NationalizationAll, 1, w.Coef).Ok);   // 新しく敷くのは今どおりプロレタリア独裁だけ
+    }
+
+    [Fact]
+    public void 施行の前の国有化の目標も与党が替わると1つずつ消える()
+    {
+        foreach (var n in Four().Nations)
+        {
+            var w = n.World; var p = w.Policy;
+            w.PoliticalLockEnabled = true; w.Bureaucracy = p.Bureaucracy = BureaucracyLaw.MeritExam;   // 資格任用より前の国では、前提を欠く目標を GateLaw が既に消す
+            w.Polity = Polity.ConstitutionalMonarchy; w.GoverningParty = (int)Parliament.Party.Conservative;
+            Assert.Equal(0, w.NationalizedMask());
+            p.NationalizeRailways = p.NationalizeElectricity = true;   // 社会主義の与党の時に置き、施行の前に与党が替わった
+            Assert.True(PolicyPreferences.NetSupport(w, PolicyAxis.Nationalization, false) > 0, "前提が崩れた：国有化を戻す側の支持が負");
+            UtilityAgent.DecideModernLaws(w, p); UtilityAgent.GateAllLawTargets(w, p);
+            Assert.False(p.NationalizeElectricity); Assert.True(p.NationalizeRailways);
+            UtilityAgent.DecideModernLaws(w, p); UtilityAgent.GateAllLawTargets(w, p);
+            Assert.False(p.NationalizeRailways);
+        }
+    }
+
+    [Fact]
     public void 都市の割合は植民地格の州を数えない()
     {
         var w = Four().Nations[0].World;

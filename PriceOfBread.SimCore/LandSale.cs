@@ -95,6 +95,19 @@ internal static class LandSale
         return movedSum;
     }
 
+    /// <summary>国営の持分を州の投資家へ売った後の、産地の持ち主の枠の移し（<see cref="World.SellFactory"/>）。soldFrom＝売る前の国の取り分（<see cref="World.StateProfitShare"/>）・今の Producer は売った後の持分。
+    /// 今までの枠の受けは 1 円も変えず、国の取り分が減った分だけを投資家の枠へ足す。不在地主の産地は枠を読まない（首都の投資家が全て受ける）ので触らない。</summary>
+    internal static void SoldStateShare(Region r, Producer s, double soldFrom)
+    {
+        if (!s.IsRgo || Colonial.AbsenteeRgo(r, s)) return;
+        double soldTo = World.StateProfitShare(s);
+        if (!(soldTo < soldFrom)) return;
+        double keep = (1.0 - soldFrom) / (1.0 - soldTo);
+        var ls = s.LandShares ??= [1.0, 0.0, 0.0, 0.0];
+        for (int k = 0; k < ls.Length; k++) ls[k] *= keep;
+        ls[3] += 1.0 - keep;
+    }
+
     static int TargetSlot(Region r, Producer s, int j)
     {
         for (int k = 0; k < 4; k++) if (SlotPop(r, s, k) == j) return k;

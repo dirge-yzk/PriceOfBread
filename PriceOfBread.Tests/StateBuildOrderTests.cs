@@ -103,7 +103,7 @@ public class StateBuildOrderTests
 
         FactoryEquipment.WearSlots(rg, w.Coef.IndDepreciation, null);   // 月の傷み（EconomyStep の月の終わりと同じ口）
         Assert.True(Math.Abs(a.BuiltScale / u - (1 - w.Coef.IndDepreciation)) < 1e-12, "傷みの後の国営の席（棟）" + a.BuiltScale / u);
-        w.StepStateTargets();   // 月末（Simulation の月の決済）
+        w.StepStateSales(); w.StepStateTargets();   // 月末（Simulation の月の決済）
         Assert.True(a.ConstructionLeft > 0, "傷みの補修が着工しない＝盤面が世界の月の順を通っていない");
         double repairPay = a.ConstructionPayPerDay;
         var fs = Catalog.FactorySpec(a.GoodId);
@@ -123,7 +123,7 @@ public class StateBuildOrderTests
         Assert.True(Math.Abs(a.BuiltScale / u - 1.0) < 1e-9, "補修の後の席（棟）" + a.BuiltScale / u);
         Assert.Equal(2, a.StateTarget);
         w.SetTreasuryRaw(1e12);
-        w.StepStateTargets();   // 次の月末：上げた目標の満額の工事
+        w.StepStateSales(); w.StepStateTargets();   // 次の月末：上げた目標の満額の工事
         Assert.True(a.ConstructionLeft > 0, "補修の完成の後に +1 棟の工事が着工しない");
         Assert.True(Math.Abs(a.ConstructionPayPerDay / fullPay - 1.0) < 1e-9, "+1 棟の工事の比 " + a.ConstructionPayPerDay / fullPay);
         a.ConstructionLeft = 1e-12;
@@ -189,7 +189,7 @@ public class StateBuildOrderTests
             StateBuildSignalTests.ProfitAsPrice(w, r, p);   // (1966) 点数は儲けの信号＝値段の比を儲けへ写す
             FactoryEquipment.WearSlots(r, w.Coef.IndDepreciation, null);   // 月の傷み
         }
-        w.StepStateTargets();   // 月末：補修を着工
+        w.StepStateSales(); w.StepStateTargets();   // 月末：補修を着工
         Assert.True(a!.ConstructionLeft > 0 && b!.ConstructionLeft > 0, "前提：2 つとも補修の工事中");
         double ea = UtilityAgent.NewFacilityOutlayPerMonth(w, ra!, a, 2), eb = UtilityAgent.NewFacilityOutlayPerMonth(w, rb!, b, 2);
         Assert.True(ea > 0 && eb > 0 && Math.Min(ea, eb) > 0.6 * Math.Max(ea, eb), $"前提：上げた 1 棟の見込みが近い {ea} {eb}");
@@ -234,13 +234,13 @@ public class StateBuildOrderTests
             if (Math.Abs(x - Math.Round(x)) > 1e-6) frac++;
         }
         Assert.True(frac >= 1, "前提：置いた後の国営の持分に端数がある（対照の件数）" + frac);
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         for (int i = 0; i < open.Count; i++) Assert.Equal(built0[i], open[i].BuiltScale);   // 売りも起きない
         foreach (var x in r.Producers)   // 建設は FindFactory の個体に載る＝州の全ての作り手を見る
             Assert.True(x.ConstructionLeft <= 0, $"置きの合わせ直しの翌月に国営の建設が起きた（{Catalog.Goods[x.GoodId].Name}）");
         var q = open.First(p => p.BuiltScale > 0);
         q.StateTarget += 1;   // 対照：目標を上げれば同じ盤面で着工する
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(q.ConstructionLeft > 0, "対照：目標を上げても着工しない＝建てられない盤面");
         Assert.Equal(ri, w.Regions.IndexOf(r));
     }
@@ -255,11 +255,11 @@ public class StateBuildOrderTests
         Assert.True(built0 / u > 2.0 && built0 / u < 3.0, "前提：接収の後の持分は 2〜3 棟の端数 " + built0 / u);
         Assert.Equal(2, p.StateTarget);
         w.Coef.NationalizationSeizureRate = 0;   // 接収を止めて月の駆動だけを回す
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(p.ConstructionLeft <= 0, "接収の翌月に国営の建設が起きた");
         Assert.Equal(built0, p.BuiltScale);
         p.StateTarget = 4;   // 対照：目標を上げれば着工する
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(p.ConstructionLeft > 0, "対照：目標を上げても着工しない");
 
         // (1961) c280sz 1 棟に満たない接収（0.4 棟）：目標は切り捨ての 0＝接収の月も翌月も誰も決めていない国営の建設を起こさない。
@@ -276,12 +276,12 @@ public class StateBuildOrderTests
         Assert.False(why.Ok, "国有化法の対象の端数が売れる");
         Assert.Equal("国有化法の対象", why.Reason);
         w2.Coef.NationalizationSeizureRate = 0;
-        w2.StepStateTargets();
+        w2.StepStateSales(); w2.StepStateTargets();
         Assert.True(p2.ConstructionLeft <= 0, "1 棟に満たない接収の翌月に国営の建設が起きた");
         Assert.True(p2.BuiltScale >= b2, "1 棟に満たない接収の持分を売り戻した");
         Assert.Equal(0, p2.StateTarget);
         r2.NationalizedMask = 0;   // 対照：国有化法が外れた
-        w2.StepStateTargets();
+        w2.StepStateSales(); w2.StepStateTargets();
         Assert.Equal(0.0, p2.BuiltScale);   // 端数を目標 0 の売りで売り切る
     }
 
@@ -332,7 +332,7 @@ public class StateBuildOrderTests
                 foreach (var q in r.Producers) if (!ReferenceEquals(q, p)) { q.StateTarget = Math.Max(q.StateTarget, (int)Math.Floor(q.BuiltScale / FactoryEquipment.UnitSeats(q, w.Coef, true) + 1e-9)); }
                 r.NationalizedMask = -1;   // 全ての部門の印（この財の部門を含む）
                 Assert.True(Nationalization.IsNationalized(p.GoodId, r.NationalizedMask), "前提：国有化の印");
-                w.StepStateTargets();
+                w.StepStateSales(); w.StepStateTargets();
                 Assert.True(Math.Abs(p.BuiltScale - unitsTaken * u) < 1e-9 * u, "接収の量 " + p.BuiltScale / u);
                 return (w, r, w.Regions.IndexOf(r), p, u);
             }

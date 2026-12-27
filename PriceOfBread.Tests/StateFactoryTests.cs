@@ -115,7 +115,7 @@ public class StateFactoryTests
 
         // ① 抵抗を抑圧力より大きくする＝1棟も奪えない
         w.Coef.SeizureResistanceWeight = 1e6;
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.Equal(0.0, p.BuiltScale);
 
         // ② 抵抗を消す＝押し切れる（無補償＝国庫も資本家の貯蓄も動かない）
@@ -123,7 +123,7 @@ public class StateFactoryTests
         double treasury0 = w.Treasury.Value;
         double savings0 = r.Pops[r.InvestorPopIndex].Savings.Value;
         double mil0 = r.Pops[r.InvestorPopIndex].Militancy;
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(p.BuiltScale > 0, "抵抗ゼロでも接収が進まない＝接収が配線されていない");
         Assert.Equal(treasury0, w.Treasury.Value);                    // 補償を払わない＝金は動かない
         Assert.Equal(savings0, r.Pops[r.InvestorPopIndex].Savings.Value);
@@ -136,7 +136,7 @@ public class StateFactoryTests
         Assert.Equal(heldS, p.StateTarget);
         double bS = p.BuiltScale;
         w.Coef.NationalizationSeizureRate = 0;   // 接収を止めて翌月の駆動だけ
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(p.BuiltScale >= bS, "接収した持分を翌月に売り戻した");
         Assert.Equal(bS, p.BuiltScale); Assert.True(p.ConstructionLeft <= 0, "接収の翌月に端数を建て足した");
     }
@@ -161,7 +161,7 @@ public class StateFactoryTests
         Assert.True(w.Coef.NationalizationStateShare.Value * p.Scale > built0, "盤面の前提：奪える持分の隙間が無い（番人が空振りする）");
         Assert.True(Nationalization.IsNationalized(p.GoodId, r.NationalizedMask), "盤面の前提：石炭が国有化法の対象でない");
 
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.Equal(0, p.StateTarget);                          // Seize が走ると持分の数へ引き上げられる
         Assert.Equal(built0, p.BuiltScale);
     }
@@ -181,6 +181,67 @@ public class StateFactoryTests
         Assert.True(w.CanSellFactory(0, Catalog.SteelId).Ok);
 
         Assert.Equal(w.Coef.FactoryBuildScale, p.BuiltScale);   // 拒否は副作用を残さない
+    }
+
+    /// <summary>月の払い下げは、先月の売上に輸出の代金が載った後の損益を読む。盤面＝国内の売上だけでは赤字の国営の工場に、月の締めの前に輸出の代金を載せる（黒字）・目標 0。
+    /// 払い下げが月の経済の後に走る形は、国内の売上だけで書き直した赤字を読んで売れない。</summary>
+    [Fact]
+    public void 輸出の代金を足すと黒字の国営の工場は月の駆動で売り切れる()
+    {
+        var sim = Warm(2030);
+        var w = sim.World; var r = w.Regions[0];
+        for (int d = 0; d < Calendar.DaysPerMonth - 1; d++) sim.StepDay();
+        var p = Steel(r);
+        p.BuiltScale = 0.3 * FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced); p.Scale = Math.Max(p.Scale, p.BuiltScale); p.StateTarget = 0;
+        p.LastCost = 100; p.LastRevenue = 100 + 50; p.SmoothedMargin = 0.2;   // 輸出の代金が載った後
+        Assert.True(w.CanSellFactory(0, p.GoodId).Ok, "前提が崩れた：代金が載った盤で売れない");
+        r.Markets[p.GoodId].Price = 1e-6;                                      // 国内だけでは赤字
+        sim.StepDay();
+        Assert.True(p.LastRevenue - p.LastCost <= 0, $"前提が崩れた：国内の売上だけで黒字（{p.LastRevenue}−{p.LastCost}）");
+        Assert.Equal(0.0, p.BuiltScale);
+    }
+
+    /// <summary>国営の炭鉱の払い下げ：今までの持ち主の受けは変わらず、国の取り分が減った分の地代が全て投資家へ行く。欄なし・4 枠・王の枠つきの 3 通り。</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(new[] { 0.6, 0.1, 0.2, 0.1 })]
+    [InlineData(new[] { 0.5, 0.1, 0.1, 0.1, 0.2 })]
+    public void 国営の炭鉱を売ると増えた地代が投資家へ行く(double[]? shares)
+    {
+        var sim = Warm(2033);
+        var w = sim.World; var r = w.Regions[0];
+        var p = r.Producers.Find(x => x.GoodId == Catalog.CoalId)!;
+        Assert.NotEqual(r.InvestorPopIndex, p.OwnerPopIndex);
+        p.LandShares = shares is null ? null : (double[])shares.Clone();
+        double u = FactoryEquipment.UnitSeats(p, w.Coef, r.SlotsPlaced);
+        p.BuiltScale = u; p.Scale = 2 * u; p.StateTarget = 0;   // 国営 0.5
+        p.LastRevenue = 10_000; p.LastCost = 1_000; p.SmoothedMargin = 0.2;
+        r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+        double[] Take(double rent)   // 地代 rent の月の POP ごとの受け（国の取り分を引いた後）
+        {
+            var got = new double[r.Pops.Count]; var to = new List<Pop>(); var wt = new List<double>();
+            EconomyStep.AddRentRecipients(to, wt, w, r, p, rent * (1.0 - World.StateProfitShare(p)));
+            for (int i = 0; i < to.Count; i++) got[r.Pops.IndexOf(to[i])] += wt[i];
+            return got;
+        }
+        double state0 = World.StateProfitShare(p); var before = Take(1000);
+        Assert.True(w.SellFactory(0, Catalog.CoalId));
+        Assert.Equal(0.0, p.BuiltScale);
+        double state1 = World.StateProfitShare(p); var after = Take(1000);
+        Assert.True(Math.Abs(state0 - state1 - 0.5) < 1e-9, $"国の取り分の減りが売った席の割合 0.5 と違う（{state0}→{state1}）");
+        for (int i = 0; i < before.Length; i++)
+            Assert.Equal(before[i] + (i == r.InvestorPopIndex ? 1000 * (state0 - state1) : 0), after[i], 9);
+        Assert.Equal(1.0, p.LandShares!.Sum(), 12);
+    }
+
+    [Fact]
+    public void 国有化の部門の表は鉱物と発見の表の兵器を全て含む()
+    {
+        for (int g = 0; g < Catalog.Goods.Length; g++)
+            if (Catalog.IsMineral(g)) Assert.Equal(g == Catalog.CrudeOilId ? NationalizedSector.Oil : NationalizedSector.Mines, Nationalization.SectorOf(g));
+        var weapons = Catalog.Discoveries.Where(d => d.Field == DiscoveryField.Weapon).Select(d => d.Good).Distinct().ToList();
+        Assert.True(weapons.Count >= 6);
+        Assert.All(weapons, g => Assert.Equal(NationalizedSector.Military, Nationalization.SectorOf(g)));
     }
 
     [Fact]
@@ -243,7 +304,7 @@ public class StateFactoryTests
         Assert.Equal(1.0, p.SubsidyRate.Value);
         p.BuiltScale = p.Scale;                          // 建設が完成して国営100%になった
         p.StateTarget = World.StateUnits(p, w.Coef);     // カウンターは現在値＝払い下げも着工も走らせない
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.Equal(0.0, p.SubsidyRate.Value);                // 効かない値を記録に残さない（払い下げた瞬間に復活しない）
     }
 
@@ -391,7 +452,7 @@ public class StateFactoryTests
         w.SetFactoryTarget(Catalog.SteelId, 0);                // 0 を置いても確保しない＝厳密恒等
         Assert.Empty(w.GoodFactoryTarget);
         全州の意志は0(w, 32);
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         全州の意志は0(w, 32);
     }
 
@@ -414,7 +475,7 @@ public class StateFactoryTests
             if (sc > best) { best = sc; expect = ri; }
         }
         Assert.True(expect >= 0, "鋼を作れる州が1つも無い＝ハーネスが空回りしている");
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         var pe = World.FindFactory(w.Regions[expect], Catalog.SteelId)!;
         Assert.True(pe.StateTarget > World.StateUnits(pe, w.Coef), $"{w.Regions[expect].Name}に意志が立っていない");
         for (int ri = 0; ri < w.Regions.Count; ri++)   // 1財1か月1歩＝他州は動かない
@@ -430,7 +491,7 @@ public class StateFactoryTests
         全州の意志は0(w, 32);
         var (st, pv) = w.NationFactoryUnits(Catalog.SteelId);
         w.SetFactoryTarget(Catalog.SteelId, st + pv);   // 現在＝目標
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         全州の意志は0(w, 32);
     }
 
@@ -443,7 +504,7 @@ public class StateFactoryTests
         p.BuiltScale = FactoryEquipment.UnitSeats(p, w.Coef, w.Regions[0].SlotsPlaced) * 2;          // 国営2棟が既に建っている（(1602) 1 棟＝その州の 1 棟の席・㉜）
         p.StateTarget = World.StateUnits(p, w.Coef);
         w.SetFactoryTarget(Catalog.SteelId, 1);                            // 全国目標を現在より下へ
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.Equal(2, World.StateUnits(p, w.Coef));         // 取り壊さない（払い下げは州別カウンターだけの動詞）
         Assert.Equal(2, p.StateTarget);
     }
@@ -458,7 +519,7 @@ public class StateFactoryTests
         p0.StateTarget = World.StateUnits(p0, w.Coef) + 1;    // 前に立てた意志が未実現
         var (st, pv) = w.NationFactoryUnits(Catalog.SteelId);
         w.SetFactoryTarget(Catalog.SteelId, st + pv + 5);
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         for (int ri = 1; ri < w.Regions.Count; ri++)          // 意志は溜めない＝他州へ広がらない
             if (World.FindFactory(w.Regions[ri], Catalog.SteelId) is { } q)
                 Assert.Equal(0, q.StateTarget);
@@ -646,7 +707,7 @@ public class StateFactoryTests
         Assert.Equal(0, t.StateTarget);                       // 着工できない意志を残さない（残ると未達の意志が州を止め続ける）
         Assert.True(t.ConstructionLeft <= 0, "門が閉じた個体に工事が立った");
         w.SetFactoryTarget(p.GoodId, 5);                      // 全国目標の展開も閉じた州には意志を置かない（最初の州の代用も）
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.Equal(0, t.StateTarget);
         Assert.True(t.ConstructionLeft <= 0);
     }

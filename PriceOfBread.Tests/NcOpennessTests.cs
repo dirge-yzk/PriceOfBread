@@ -41,15 +41,15 @@ public class NcOpennessTests
     }
 
     [Fact]
-    public void 段4_逆流は既定で起きない_床が同化を止めるだけ()
+    public void 段4_識字が高くても同化は遅くなるだけで逆流しない()
     {
         var (sim, pop) = AssimWorld(literacy: 1.0, core: 0.4);   // 識字1.0＝抵抗が最大の帯
         double before = pop.CoreEthnicShare.Value;
         sim.StepAssimilation();
         var c = sim.Coef;
         double assim = c.EthnicAssimilation + (sim.Nations[0].World.EducationLaw is EducationLaw.Public or EducationLaw.Compulsory ? c.AssimilationEducationBonus : 0);
-        double resist = Math.Max(0.0, 1.0 - c.AssimilationLiteracyResist * 1.0);
+        double resist = 1.0 - c.AssimilationLiteracyResist * 1.0;
         Assert.Equal(before + assim * resist * (1.0 - before), pop.CoreEthnicShare.Value, 12);
-        Assert.True(pop.CoreEthnicShare.Value > before, "既定（床あり）では識字がいくら高くても同化は止まるだけで逆流しない");
+        Assert.True(pop.CoreEthnicShare.Value > before, "識字がいくら高くても同化は遅くなるだけで逆流しない");
     }
 }
