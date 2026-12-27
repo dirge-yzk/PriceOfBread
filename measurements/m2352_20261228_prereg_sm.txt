@@ -1,0 +1,28 @@
+(2352) c369sm 小物の束の事前登録（key=sm）。枝 c369sm・出発 b651dbfbd。AI の推奨・確認待ち。
+
+[1] 恒等・予言 0。腕 Z で結果は変わらない（測った種で一致を見る）。計器の表の列は変えない。
+
+[2] 消す物と残す物
+ 項1 GovernanceSnapshot（0 の 410 ④）
+  消す：PriceOfBread.SimCore/GovernanceSnapshot.cs（Capture・RestoreTo）。読み手の grep（全 .cs・scripts・measurements・docs）：
+   SimCore＝自分のファイルのみ／Runner・App・Display＝0／Tests＝ImposeAndCrownSourceTests.cs:124・LawstepInstrumentTests.cs:116-120・LegitimacyWriterSitesTests.cs:27（表の 1 行）・WriterRatchetTests.cs:142（注）／POB_COEF・SaveGame＝0。
+   注の字：InstrumentsLawstep.cs 頭の注（5 政体の戻し）と :107・:114 の要約、InstrumentsCrown.cs の CrownSrcUnknown の注。符号の番号は詰めない（符号 6 は計器が切れていた間に作った World に今も使う）。
+   docs/機能の台帳.md の GovernanceSnapshot の行へ消した印。docs/history は動かさない。
+  残す：NationPolicy.Clone・CopyFrom（World.cs・PlayHarness.cs が使う）・LawstepSideBegin/End（試験が直に呼ぶ）。
+  他の線との重なり：RetiredNameRosterTests.cs は dp の持ち物＝名簿へ〈消す名の行〉を 1 行だけ並びの末尾へ足す（合流は両方を残す）。
+ 項2 議会統制力の経路の写し（0 の 417 ⑤）
+  足す：CrownParliament.cs に状態を変えない internal 関数（巻き返し・議会の圧力・王権の圧力・軍の圧力）と、支持を 1 度だけ計る小さな組。Step と GameViewModel.Politics.cs が同じ関数を読む。
+  Step の算術（足す順・掛ける形・Clamp01/Max の収め所）は今のまま。王権の圧力は統制力×(1−率×差×正統性) のまま。
+  替えない：InstrumentsCrown.CrownApply の写し（計器の列は設計の式から作る決まり。同じ関数を呼ぶと食い違いを見つけられない）。0 の 417 ⑤ を閉じる。
+  他の線との重なり：CrownParliament.cs・GameViewModel.Politics.cs・ScreenPoliticsMilitaryTests.cs は他の線が持たない（nf は EconomyStep.cs、dp は World・Politics・SelfPlay 等）。
+
+[3] 足す試験・突然変異・件数の予言
+ 足す：ScreenPoliticsMilitaryTests.cs に S8（巻き返し）・S9（議会の圧力）・S10（王権の圧力の門の開閉）・S11（軍の圧力）＝各 門が開いた盤と閉じた盤を手の数で置き、画面の行の値が手の数と合い、Step を 1 歩回した動きとも合う。CrownParliamentTests.cs に本体の関数の単体（門の開閉・手の数）。
+ 試験の数の予言：Tests.Ui +4 前後（Theory の行は別数え）・Tests は GovernanceSnapshot 試験の書き換えで本数不変（L3 は盤を替える・王冠の書き手の試験は復元 2 行を外す）。
+ 書き手の数の予言（予言どおりの時だけ直す）：LegitimacyWriterSitesTests の Expected 5→4 行。WriterRatchetTests の FiscalFundingRatio 2→1・Loans 4→3・HouseholdLoans 4→3（復元の 1 行ずつ）。ほかに復元が書く量の表があれば各 −1（試験の赤で確認し〈数の写し〉と名乗る）。
+ 突然変異：M1 本体の関数の門を 1 つ外す→本体と画面の試験が赤／M2 王権の圧力の正統性の項を落とす→赤／M3 画面の行の符号を逆→赤／M4 GovernanceSnapshot の空のクラスを戻す→名簿の番人が赤（dp の名簿へ足した行）。
+ ※ M4 は RetiredNameRosterTests へ足した行が要る。
+
+[4] 合流の腕 Z に渡す宣言：なし（--tests-delta は試験の増減の実数を報告に書く）。結果・計器の列は変えない。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
