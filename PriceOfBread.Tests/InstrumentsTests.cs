@@ -1907,7 +1907,7 @@ public class InstrumentsTests
             double limit;
             try
             {
-                var sim = Make(seed: 1794UL, noLandData: true);   // 線 fx/invest（(2327)）㊴ 種の選び直し 1793→1794：前提〈英の比が限界 0.60 の両側を動く〉は軌道に依る（民間の建設が工場の儲けから決まる木で、種 1793 は 59 か月とも上。1793 から 1 ずつ上げて最初の種）。Assert と閾値は変えない。前の注：(1668) c199rp ㊴ 種の選び直し 1790→1793：州の物価の乗数を消した木では種 1790〜1792 の英の比が限界 0.60 の上だけ（measurements/m1668_20261206/seed_probe.txt）。(1610) c185s2 ㊴ 種の選び直し 1789→1790（表の名の印 s1789 はそのまま）：前提〈英の利払い÷歳入が限界の両側を動く〉は軌道に依る＝S2a のデータの木の種 1789 は下へ抜けない・種 1790 は基線の木とデータの木の両方で緑（measurements/m1610_20261204/seed_probe.txt）。★(914) 英の限界の縁の反転の対照は土地の持ち分のデータ無しの盤面で組んである
+                var sim = Make(seed: 1795UL, noLandData: true);   // 枝 fx/nextfood3（食の外の物を買う前に翌月の食の代金を残す線）㊴ 種の選び直し 1794→1795：前提〈英の比が限界 0.60 の両側を動く〉は軌道に依る（m2349 と合わせた木の測：種 1794 は 59 か月とも上＝0.62〜0.93・列の照らしは全部合っていて、赤は最後の対照の行だけ。1794 から 1 ずつ上げて最初の種＝1795 は 0.58〜0.92・下は 1 か月だけ＝前提は細い。種 1796 は 0.27〜0.92）。Assert と閾値と限界 0.60 は変えない。前の注：線 fx/invest（(2327)）㊴ 種の選び直し 1793→1794：前提〈英の比が限界 0.60 の両側を動く〉は軌道に依る（民間の建設が工場の儲けから決まる木で、種 1793 は 59 か月とも上。1793 から 1 ずつ上げて最初の種）。Assert と閾値は変えない。前の注：(1668) c199rp ㊴ 種の選び直し 1790→1793：州の物価の乗数を消した木では種 1790〜1792 の英の比が限界 0.60 の上だけ（measurements/m1668_20261206/seed_probe.txt）。(1610) c185s2 ㊴ 種の選び直し 1789→1790（表の名の印 s1789 はそのまま）：前提〈英の利払い÷歳入が限界の両側を動く〉は軌道に依る＝S2a のデータの木の種 1789 は下へ抜けない・種 1790 は基線の木とデータの木の両方で緑（measurements/m1610_20261204/seed_probe.txt）。★(914) 英の限界の縁の反転の対照は土地の持ち分のデータ無しの盤面で組んである
                 Assert.Equal("イギリス", Instruments.NameOf(sim.Nations[2].World));   // (976) B9 名指しの添字が英を指す前提
                 sim.Nations[2].World.Coef.MaxInterestShareOfRevenue = new Share(LimitUnderTest);   // 英の限界を 0.60 に動かす（国ごと別インスタンス）＝英の利払い÷歳入はこの盤面で 0.35〜1.0 を動く＝限界の両側の月と反転が実際に現れる（0.67 よりは下＝仏の線 ≦ 限界 の不変条件を保つ）
                 limit = sim.Nations[2].World.Coef.MaxInterestShareOfRevenue.Value;
@@ -1959,12 +1959,13 @@ public class InstrumentsTests
                 }
                 if (isUk)
                 {
-                    // 反転：fiscal_s の月の並び（隣り合う月の印の違い）から数え直す。列は最初の月から数えるので、行の無い最初の月と四半期の境の分だけ列の合計が多くなりうる
+                    // 反転：fiscal_s の月の並び（隣り合う月の印の違い）から数え直す。列は最初の月から四半期の境もまたいで数え、fiscal_s に行が無いのは最初の 1 か月だけ＝列の合計は並びと同じか、最初の月から次の月への 1 回だけ多い（少なくなる事は無い。前は差の絶対値 2 まで許し、反転が 2 回だけの種 1795 では列が 0 のままでも緑だった）
                     var flags = rowsN.Select(x => Col(fh, x, "interestAtLimitFlag")).ToList();
                     ukRatios = rowsN.Select(x => Col(fh, x, "interestToRevenueShareAtGate")).ToList();
                     int cross = 0; for (int i = 1; i < flags.Count; i++) if (!double.IsNaN(flags[i]) && !double.IsNaN(flags[i - 1]) && flags[i] != flags[i - 1]) cross++;
                     double colCross = nr.Where(r => r[Array.IndexOf(nh, "nation")] == g.Key).Sum(r => Col(nh, r, "interestLimitCrossingsCount"));
-                    Assert.True(Math.Abs(colCross - cross) <= 2, $"反転の合計 {colCross} が月の並びから数えた {cross} に合わない");
+                    Assert.True(flags.All(f => !double.IsNaN(f)), "前提：英の限界の印の無い月が在る＝並びから反転を数えられない");
+                    Assert.True(cross <= colCross && colCross <= cross + 1, $"反転の合計 {colCross} が月の並びから数えた {cross}（最初の月の分だけ +1 まで）に合わない");
                     crossingsTotal = cross;
                 }
             }

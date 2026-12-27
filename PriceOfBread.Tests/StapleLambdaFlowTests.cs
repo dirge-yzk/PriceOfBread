@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1838) c249hl 主食の好む食の割合 λ を月の流れの比で決める機構の試験として入り、(1935) c273ff 食の線 F〈食の混ざり〉で新しい規則の試験へ書き換えた（㉜ の改め）。
 /// 事前登録 measurements/m1838_20261213_prereg_hl.txt（元）・measurements/m1935_20261216_prereg_ff.txt（書き換え）。
-/// 守る性質（旧の番人から残す物）：混ぜ方を決める予算は月の流れ L＝min(b, 前の月の稼ぎ＋b×その POP の 1 か月の世代の入れ替わりの率)（b＝月の頭の蓄え）・
+/// 守る性質（旧の番人から残す物）：混ぜ方を決める予算は月の流れ L＝min(b, 前の月の稼ぎ＋b×その POP の 1 か月の世代の入れ替わりの率)（b＝月の頭の蓄え−翌月の食の代金）・
 /// 流れが手元の蓄えを超えれば手元の蓄えで縛る・稼ぎ 0 でも大きい蓄えは入れ替わりの率で均した分だけ効く・食の財の値が全て同じなら予算で混ざりが動かない。借りの入口 F2Short は b のまま（G3）。
 /// 新しい規則：1 単位あたりの予算 P＝L÷M（自給 0・M＝主食 5 財の必要の和 1.10×人数）・割合 s_j＝e_j×exp(−(p_j−最安)÷P)÷Σ（籠＝栄養が正の食の財）・1 回目の欲しい量＝M×s_j。
 /// 盤面は英国の開幕の首都の州（単一の州）に食の財の値・十分な在庫・POP の蓄えと前の月の稼ぎと年齢の分布（入れ替わりの率 r＝1÷61）を置いた 1 か月（EconomyStep.Run）。
@@ -62,7 +62,8 @@ public class StapleLambdaFlowTests
             for (int i = 0; i < r.Pops.Count; i++)
             {
                 var p = r.Pops[i];
-                if (Judged(r, i)) { p.SetSavings(bHead * p.Size); p.EarnedPerMonth = new MoneyPerMonth(eHead * p.Size); }
+                if (Judged(r, i)) { p.SetSavings((bHead + CMin) * p.Size);   // 〔線 fx/nextfood〕蓄え b は、翌月の食の代金（安い食の費用 CMin＝野菜 0.5 を十分な在庫で詰める）を残した残り
+                    p.EarnedPerMonth = new MoneyPerMonth(eHead * p.Size); }
                 else p.SetSavings(1e12);
             }
             Ages(r);
