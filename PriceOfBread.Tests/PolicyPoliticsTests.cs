@@ -1185,8 +1185,8 @@ public class PolicyPoliticsTests
     //   兵士の死の直しの線（台帳 A177）で赤になり、結果を見た後に書き直した（事前登録ではない・形と門は〈AI の推奨・確認待ち〉）。旧の形は助走 3 つの全階級の差の和で、余裕が物価の軌道の揺れの約 1.1 倍しか無く、鎖が生きていても赤になった。
     //   主張の範囲は、大衆の全体から〈手元に余りの無い大衆の層〉へ狭めた。余りのある層は貯蓄が厚く、20 四半期では税が暮らしへ届かない。
     //   縛られた層は今の盤では使用人だけで、大衆の約 7%。ほかの階級の税の有無はこの門では見えない（使用人の外の人頭税を全て外しても緑）。
-    //   門は判定した助走の差の平均が、助走どうしの散らばりから出した標準誤差の 2 倍を超える事。助走 1 点ごとの最小は記録だけ（1 点の余裕は揺れの約 2〜3.5 倍しか無く、世界を動かす別の線で鎖が生きていても赤になる）。
-    //   平均が正である事だけでは足りない：人頭税を 0.01 にした偽薬でも、助走の組の約 6 割で平均は正になる。
+    //   門は判定した盤の差の平均が、盤どうしの散らばりから出した標準誤差の 2 倍を超える事。盤 1 つごとの最小は記録だけ（1 点の余裕は揺れの約 2〜3.5 倍しか無く、世界を動かす別の線で鎖が生きていても赤になる）。
+    //   平均が正である事だけでは足りない：人頭税を 0.01 にした偽薬でも、助走の組の約 6 割で平均は正になる（種 1 本を助走だけずらして読んだ前の形での数）。
     [Fact]
     public void 実税が重い世界ほど生活が苦しく不満度が高い()   // (f) 世界の盤（(2151) で 3 つの環へ分けた残り・門は大衆の貯蓄の差と不満度の差の差・充足は記録）
         => TaxChainCheck(record: _out.WriteLine);
@@ -1195,22 +1195,24 @@ public class PolicyPoliticsTests
     public PolicyPoliticsTests(Xunit.Abstractions.ITestOutputHelper output) { _out = output; }
 
 
-    /// <summary>C3 の鎖の世界の盤：助走 20〜120 四半期の 10 刻み（(2151) の記録の窓 scripts/instruments/c327tc/C327Window.cs と同じ格子）で、同じ軌道の 2 つの世界に重い人頭税と 0 を置き、
+    /// <summary>C3 の鎖の世界の盤：種が 1 本ずつ違う 33 本の盤（種 1789＋k・助走は 20〜120 四半期の 10 刻みを 3 巡）で、同じ軌道の 2 つの世界に重い人頭税と 0 を置き、
+    /// 〔(2345)・AI の推奨・確認待ち〕前の形は種 1789 の軌道 1 本を助走だけずらして 11 回読み、比が門の 2 の近くに居て、世界を動かす線が来るたびに赤と緑が替わった。本数・種・助走は走らせる前に決めた。門・指標・前提の行は前の形のまま。
     /// 手元が予算を縛っている大衆の層（税を入れる前に決める）と、同じ州の縛られていない大衆の層とで、税を入れた後 20 四半期の不満度の動きの差を比べる。州の品不足と物価の揺れは両方の層に掛かるので、引き算でおおむね消える。</summary>
     internal static void TaxChainCheck(System.Action<Coefficients>? tweak = null, System.Action<string>? record = null)
     {
         int grid = 0; var gaps = new System.Collections.Generic.List<double>(); double dSav = 0; string steps = "";
-        for (int warmup = 20; warmup <= 120; warmup += 10)
+        for (int board = 0; board < 33; board++)
         {
-            grid++;
-            // (2343) 給付の在る元の盤へ戻した（(2277) の給付を断つ盤は外した）。余裕は元から薄い〈測・門は平均÷標準誤差が 2 を超える事〉：今の木（基線 m2339）の実測 平均 4.263E-3÷標準誤差 1.872E-3＝2.28（前の判定の値と同じ・給付を断った盤は前の判定で 2.39）。
-            //   余裕が薄いままなので、世界を動かす別の線で赤になりうる。鎖の番人は環ごとの試験（TaxChainMechanismTests・助走は給付の在る盤で、予算の環の 1 か月だけ給付を断つ）も持つ。
-            var (sl, wl) = TaxRingBoard(tweak, warmup); var (sh, wh) = TaxRingBoard(tweak, warmup);
+            grid++; int warmup = 20 + 10 * (board % 11); ulong seed = 1789 + (ulong)board;
+            // (2343) 給付の在る盤（給付は断たない）。平均÷標準誤差〈測・基線 m2344 の木〉：33 本の盤 3.390E-3÷9.77E-4＝3.47（読めた盤 24 本）・前の 11 本の盤 3.974E-3÷1.850E-3＝2.15。
+            //   24 本は互いに独立ではない：散らばりの約 8 割は種でなく助走の違い（助走 50 と 60 の差が大きい）で、助走ごとに 3 つの種を均した 8 点で数えると 2.06。比の上がりの大半は本数の分。
+            //   鎖の番人は環ごとの試験（TaxChainMechanismTests・助走は給付の在る盤で、予算の環の 1 か月だけ給付を断つ）も持つ。
+            var (sl, wl) = TaxRingBoard(tweak, warmup, seed); var (sh, wh) = TaxRingBoard(tweak, warmup, seed);
             var pl = wl.Regions.Select(r => r.Pops.ToArray()).ToArray(); var ph = wh.Regions.Select(r => r.Pops.ToArray()).ToArray();
             bool Mass(Pop p) => Politics.IsMassPop(p) && !p.IsSoldier && p.Size > 1;
             var bound = ph.Select(r => r.Select(p => Mass(p) && p.RemainingBudget <= 1e-9).ToArray()).ToArray();   // 環 2 と同じ物差し・税を入れる前の状態だけで決める
             var free = ph.Select(r => r.Select(p => Mass(p) && !(p.RemainingBudget <= 1e-9)).ToArray()).ToArray();
-            if (!bound.Any(r => r.Any(x => x))) { steps += $" [助走{warmup}: 縛られた層なし]"; continue; }
+            if (!bound.Any(r => r.Any(x => x))) { steps += $" [種{seed}・助走{warmup}: 縛られた層なし]"; continue; }
             wl.PollTax = 0; wl.Policy.PollTaxTarget = 0; wh.PollTax = 0.6; wh.Policy.PollTaxTarget = 0.6;
             double paidL = wl.TreasuryLedger[(int)TreasuryCat.Tax], paidH = wh.TreasuryLedger[(int)TreasuryCat.Tax], savL = 0, savH = 0;
             int R = ph.Length; var size = new double[R, 2, 2]; var disc = new double[R, 2, 2]; var fill = new double[R, 2, 2];   // 州×（縛られていない・縛られた）×（軽・重）
@@ -1229,7 +1231,7 @@ public class PolicyPoliticsTests
                 }
             }
             double paid = (wh.TreasuryLedger[(int)TreasuryCat.Tax] - paidH - (wl.TreasuryLedger[(int)TreasuryCat.Tax] - paidL)) / 60.0;
-            Assert.True(paid > 1.0, $"前提が崩れた：人頭税が実際に取れていない（国庫の税の台帳の月平均の差 {paid:F1}・助走 {warmup}）");
+            Assert.True(paid > 1.0, $"前提が崩れた：人頭税が実際に取れていない（国庫の税の台帳の月平均の差 {paid:F1}・種 {seed}・助走 {warmup}）");
             double num = 0, numFill = 0, den = 0;
             for (int r = 0; r < R; r++)
             {
@@ -1237,16 +1239,16 @@ public class PolicyPoliticsTests
                 double Move(double[,,] v, int g) => v[r, g, 1] / size[r, g, 1] - v[r, g, 0] / size[r, g, 0];
                 num += size[r, 1, 0] * (Move(disc, 1) - Move(disc, 0)); numFill += size[r, 1, 0] * (Move(fill, 1) - Move(fill, 0)); den += size[r, 1, 0];
             }
-            Assert.True(den > 0, $"前提が崩れた：縛られた層と縛られていない層が両方いる州が無い（助走 {warmup}）");
+            Assert.True(den > 0, $"前提が崩れた：縛られた層と縛られていない層が両方いる州が無い（種 {seed}・助走 {warmup}）");
             gaps.Add(num / den); dSav += (savH - savL) / System.Math.Max(1e-9, savL);
-            steps += $" [助走{warmup}: 不満度の差の差 {num / den:E2} 充足 {numFill / den:F4} 払い {paid:F0}]";
+            steps += $" [種{seed}・助走{warmup}: 不満度の差の差 {num / den:E2} 充足 {numFill / den:F4} 払い {paid:F0}]";
         }
-        Assert.True(gaps.Count * 2 > grid, $"前提が崩れた：手元が予算を縛っている大衆の層がいる助走が、格子の半分以下（{gaps.Count}／{grid}）＝平均の散らばりを読めない{steps}");
+        Assert.True(gaps.Count * 2 > grid, $"前提が崩れた：手元が予算を縛っている大衆の層がいる盤が、全体の半分以下（{gaps.Count}／{grid}）＝平均の散らばりを読めない{steps}");
         double mean = gaps.Average(), se = System.Math.Sqrt(gaps.Sum(g => (g - mean) * (g - mean)) / (gaps.Count - 1) / gaps.Count);
-        record?.Invoke($"貯蓄の相対の差の和 {dSav:F4}・不満度の差の差の平均 {mean:E3}（標準誤差 {se:E3}・最小 {gaps.Min():E3}・助走 {gaps.Count} つ）{steps}");
+        record?.Invoke($"貯蓄の相対の差の和 {dSav:F4}・不満度の差の差の平均 {mean:E3}（標準誤差 {se:E3}・最小 {gaps.Min():E3}・盤 {gaps.Count} つ）{steps}");
         Assert.True(dSav < 0, $"重税なのに大衆の貯蓄が減らない（{dSav:F4}）＝C3の鎖（実税→可処分所得）が切れている{steps}");
         // 1e-9＝丸めの粒の上（参照点を即座に追わせる壊しの差は 1e-19 の桁で、符号と散らばりだけでは緑が残りうる）
-        Assert.True(mean > System.Math.Max(1e-9, 2 * se), $"重税なのに、手元に余りの無い大衆の層の不満度が、同じ州の余りのある層より上がらない（助走の平均 {mean:E3}・標準誤差 {se:E3}）＝C3の鎖（生活苦→不満度）が切れている{steps}");
+        Assert.True(mean > System.Math.Max(1e-9, 2 * se), $"重税なのに、手元に余りの無い大衆の層の不満度が、同じ州の余りのある層より上がらない（盤の平均 {mean:E3}・標準誤差 {se:E3}）＝C3の鎖（生活苦→不満度）が切れている{steps}");
     }
 
     // ★(2151) c327tc 恒等（試験だけ・SimCore の差 0 行）：税の鎖の番人を 3 つの環の門（貯蓄の差・予算が縛った層の充足・不満度）と世界の盤（上の TaxChainCheck）へ分けた。
@@ -1254,9 +1256,9 @@ public class PolicyPoliticsTests
     //   盤を助走 8 四半期から 100 へ替えた理由（事前登録 [1]）：助走 8 の大衆の層には予算が縛った層（RemainingBudget≈0）が 1 つも居らず環 2 の集合が空になる。助走 100 では労働者と最貧の層が縛られる。
     //   突然変異の台本は scripts/instruments/c327tc/（ソースの写しの使い捨ての木で回す）。
     internal const int TaxRingWarmup = 100;
-    internal static (Simulation Sim, World W) TaxRingBoard(System.Action<Coefficients>? tweak, int warmup = TaxRingWarmup)
+    internal static (Simulation Sim, World W) TaxRingBoard(System.Action<Coefficients>? tweak, int warmup = TaxRingWarmup, ulong seed = 1789)
     {
-        var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
+        var sim = new Simulation(NationConfig.France().ToScenario(seed), new NullAgent());
         var w = sim.World;
         tweak?.Invoke(w.Coef);   // 突然変異の台本（scripts/instruments/c136tc・c327tc）だけが渡す・試験の本体は渡さない
         w.Coef.AusterityStartDebt = new RatioToGdpYear(99);
