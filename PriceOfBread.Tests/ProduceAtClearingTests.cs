@@ -429,7 +429,7 @@ public class ProduceAtClearingTests
             scT.GetField("Res")!.SetValue(sc, new[] { double.NaN });
             scT.GetField("F2HoldBp")!.SetValue(sc, hold);
             var r = new Region { Discovered = Enumerable.Repeat(true, 4096).ToArray(), Id = 0, Name = "盤R", Goods = [Gd(Catalog.RefrigeratorId)], Pops = [Worker()], Markets = Markets() };
-            var args = new object?[] { r, new Coefficients(), Catalog.RefrigeratorId, Array.Empty<Good>(), f2Food, 1, p2Done, sc, new double[4096], new bool[4096], null, 0L };
+            var args = new object?[] { r, Catalog.RefrigeratorId, Array.Empty<Good>(), f2Food, 1, p2Done, sc, new Coefficients(), new bool[4096], null, 0L };
             bool on = (bool)mi.Invoke(null, args)!;
             return (on, ((double[])scT.GetField("Res")!.GetValue(sc)!)[0]);
         }
