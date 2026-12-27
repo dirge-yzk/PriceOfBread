@@ -76,8 +76,6 @@ public sealed partial class Coefficients
     // --- 商人（流通・貿易の仲立ち）---
     public double MerchantMargin = 0.04;         // 小売・問屋の取り分（消費者の購入に上乗せ→商人の収入）
     public Share MerchantTradeMargin = new(0.05);    // 国際交易の仲介料率＝取扱高（輸入額＋輸出額）に掛かる手数料
-    // === テーマJ（関税戦争・公害）===
-    public double TariffRetaliation = 0.5;       // 相手の関税への応えの強さ（AI の決め）：相手の関税の平均と自国の目標の差に比例して目標を寄せる（Diplomacy.TariffResponse）
 
     // --- 税制の拡張 ---
     public double PollTaxRate = 0.15;            // 人頭税スライダー1.0時の1人あたり月額（物価1の時の額・自己費用の物価水準を掛けて課す。労働者の月収2〜3に対し約5〜7%＝重い）

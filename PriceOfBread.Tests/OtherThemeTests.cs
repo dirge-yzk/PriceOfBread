@@ -18,7 +18,6 @@ public class OtherThemeTests
     public void テーマJC_既定係数が方針どおり()   // 休眠復旧2026-07-08：第(i)段=報復関税・第(iii)段=疫病/公害3件を有効化（トリアージ文書の提案値）
     {
         var c = new Coefficients();
-        Assert.Equal(0.5, c.TariffRetaliation);          // A-4有効化（貿易戦争の応酬）
         Assert.Equal(0.5, c.EpidemicVulnConcentration);  // 第(iii)段有効化（疫病死は子供・老人・飢えた層へ集中・総量保存）
     }
 
@@ -36,16 +35,5 @@ public class OtherThemeTests
         Assert.True(after < before, "疫病で人口が減っていない");
         // PopulationDelta は死者ぶん減り、TotalPopulation との恒等が保たれる（死者＝before−after＝ΔPopulationDelta）
         Assert.True(Math.Abs((before - after) - (deltaBefore - sim.World.PopulationDelta)) < 1e-6 * before, "疫病の人口台帳(PopulationDelta)が総死亡と整合しない");
-    }
-
-    [Fact]
-    public void 関税報復_有効化で応えが動くが保存則が保たれる()
-    {
-        var sim = new MultiNationSim(FourNations(), seed: 1789);
-        sim.Coef.TariffRetaliation = 0.5;
-        var ex = Record.Exception(() => sim.Run(200));
-        Assert.Null(ex);   // §11.6 保存・境界が全国・全ティック保持
-        bool wired = sim.Nations.Any(n => Math.Abs(sim.Diplomacy.TariffResponse(n.World.SelfPower!, n.World, sim.Coef)) > 1e-9);
-        Assert.True(wired, "TariffRetaliation>0でも相手の関税への応えが 0＝配線不全");
     }
 }

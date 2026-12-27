@@ -1135,7 +1135,7 @@ public sealed class UtilityAgent : INationAgent
         }
 
 
-        AiTax.Decide(w, p);
+        if (!w.WarmupFrozen) AiTax.Decide(w, p);   // 助走の間は MultiNationSim が全ての国に掛ける
         Parliament.TargetCrisisDemands(w);
         GateAllLawTargets(w, p);
     }

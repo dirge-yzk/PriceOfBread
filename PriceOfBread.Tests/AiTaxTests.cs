@@ -3,11 +3,11 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>税の選び方の線（fx/taxchoice）のコミット③：AI の税の選び（設計 root1227_taxchoice.md §3 ③・試験③-1〜14。関税の応え〔③-10〕は TariffTargetFromBoardTests・〈AI の推奨・確認待ち〉）。
+/// <summary>税の選び方の線（fx/taxchoice）のコミット③：AI の税の選び（設計 root1227_taxchoice.md §3 ③・試験③-1〜14。③-10〔関税の応え〕は反証の直しで応えごと消した＝代わりは T16・T17・〈AI の推奨・確認待ち〉）。
 /// 盤は仏と英を 1 年進めてから、支出を首都の陸の欄 1 つに置き（国債・利払い・貢納・工事は 0）、税・国庫を試験が置く。四半期を重ねる試験は、決めと法の施行だけを回し、国庫は試験が帳簿で足し引きする＝払いと買い物は動かない。
-/// ⚠突然変異は 14 本とも赤（2026-12-27）：足す線を外す線に揃える→②③赤／後で下げる額を足さない→②④⑤赤／目標を施行中の段へ置き直す→⑥赤／〈目標〉の歳入で止めない→⑤赤／線を国庫で均さない→①⑥赤／
-/// 大衆の負担か食の項を順に入れない→①⑧赤／門で断られる段を飛ばさない→①②⑧赤／払えなかった分を割り戻さない→⑦赤／応えを上げる側だけ→⑩赤／片方向の錠の例外を外す→⑪赤／利払いの分母を歳入だけに戻す→⑫赤／助走の間も税を動かす→⑬赤。</summary>
-public class AiTaxTests
+/// ⚠突然変異は全て赤（2026-12-27・28）：足す線を外す線に揃える→②③赤／後で下げる額を足さない→②④⑤赤／目標を施行中の段へ置き直す→⑥赤／〈目標〉の歳入で止めない→⑤赤／線を国庫で均さない→①⑥赤／
+/// 大衆の負担か食の項を順に入れない→①⑧赤／門で断られる段を飛ばさない→①②⑧赤／払えなかった分を割り戻さない→⑦赤／片方向の錠の例外を外す→⑪赤／利払いの分母を歳入だけに戻す→⑫赤／助走の間も税を動かす→⑬赤／関税の下げか上げの候補を外す・関税の門の額を 500 倍→T16 赤／相続税の見込みを上げは巨大で下げは 0・相続税の歯止めを外す→T18 赤。直す前の木で T13・T14・T15・T16・T17・T18 の赤を見た。</summary>
+public class AiTaxTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private static World Board()
     {
@@ -49,7 +49,11 @@ public class AiTaxTests
     private static int Quarter(World w, double spend)
     {
         Spend(w, spend); var before = On(w);
-        AiTax.Decide(w, w.Policy); Refill(w); Government.Step(w, w.Coef); Refill(w);
+        AiTax.Decide(w, w.Policy);
+        int[] want = Stages(w), law = [Government.TaxStage(PolicyAxis.IncomeTax, w.TaxRate.Value), Government.TaxStage(PolicyAxis.ProgressiveTax, w.ProgressiveTax), Government.TaxStage(PolicyAxis.PollTax, w.PollTax), Government.TaxStage(PolicyAxis.LandTax, w.LandTax)];
+        for (int i = 0; i < 4; i++) Assert.True(Math.Abs(want[i] - law[i]) <= 1, $"税 {i} の目標 {want[i]} が施行中の段 {law[i]} から 2 段離れた（四半期の門の整形が書き戻す＝動いていないのに動いた事になる）");
+        UtilityAgent.GateAllLawTargets(w, w.Policy);   // 決めの後の門の整形（目標のもう 1 つの書き手）も本体と同じ順で通す
+        Refill(w); Government.Step(w, w.Coef); Refill(w);
         w.LastTariffRevenuePerClearing = w.Tariff * w.LastImportValue / w.FxRate;
         w.SetTreasuryRaw(w.Treasury.Value + 3 * (Income(w) - spend));
         return before.Zip(On(w), (a, b) => a == b ? 0 : 1).Sum();
@@ -90,7 +94,7 @@ public class AiTaxTests
 
     /// <summary>払いは平時に全ての財の入りの <paramref name="peace"/> 倍・総動員の間はその <paramref name="war"/> 倍。
     /// 0.3×2.5＝0.75 は専売だけで足りる＝どの税の法も上がらない（後で下げる額を足さないと、上げるのが無料の税が専売より先に上がって赤）。0.6×2 は人頭税のほかの税で足りる。0.6×2.5 は足りずに人頭税も 1 段上がるが、戦争を重ねても 1 段のまま。
-    /// ⚠所得税がもう最上段の盤では、同じ戦争を重ねるたびに人頭税が 1 段ずつ積もる（手の確かめ・2026-12-27）＝ここでは守れない。止める線 13 で見る。</summary>
+    /// ⚠所得税がもう最上段の盤では、同じ戦争を重ねるたびに人頭税が 1 段ずつ積もる（手の確かめ・2026-12-27）＝ここでは守れない。払いが平時 0.6 倍・戦時 3.5 倍なら、所得税が 0〜2 段でも積もる（反証）。止める線 13 で見る。</summary>
     [Theory]
     [InlineData(0.3, 2.5, 0, false)]
     [InlineData(0.6, 2.0, 0, true)]
@@ -218,6 +222,75 @@ public class AiTaxTests
         static World Board0() { var w = Board(); SetTaxes(w, 0, 0, 1, 0); return w; }
     }
 
+    /// <summary>地租 3 段・人頭税 2 段・国庫は払いの 500 か月分。地租の下げは 1 段ずつしか施行されない＝その間に空の下げを数えると、〈ほかに外す物が無い時だけ〉の人頭税の番が来ない（直す前は 25〜30 四半期遅れた）。</summary>
+    [Fact]
+    public void T15_重い税が2本ある山の盤でも人頭税の番が来る()
+    {
+        var w = Board(); SetTaxes(w, 0, 0, 2, 3);
+        double spend = 0.1 * Income(w); w.SetTreasuryRaw(500 * spend);
+        int first = -1;
+        for (int q = 0; q < 12 && first < 0; q++) { Quarter(w, spend); if (Stages(w)[2] < 2) first = q; }
+        Assert.InRange(first, 0, 8);
+    }
+
+    /// <summary>輸入の在る盤（関税の元を試験が置く）。</summary>
+    private static World Importing(double tariff, double importPerMonth)
+    {
+        var w = Board(); w.LastImportValue = importPerMonth * w.FxRate;
+        w.Tariff = w.Policy.TariffTarget = tariff; w.LastTariffRevenuePerClearing = tariff * importPerMonth;
+        return w;
+    }
+
+    [Fact]
+    public void T16_関税も余れば1刻み下がり_足りなければ反発の小さい順に選ばれる()
+    {
+        double all = AllGoods(Board());
+        // 余る：山が在り、ほかに外す物が無い
+        var w = Importing(0.3, all); Spend(w, 0.01 * all); w.SetTreasuryRaw(500 * all);
+        AiTax.Decide(w, w.Policy); Assert.Equal(0.25, w.Policy.TariffTarget, 9);
+        // 余る：門の額が戻りより大きい税が 2 本なら、税収あたりの損の小さい方（輸入が大きい関税）だけが下がる
+        w = Importing(0.3, 100 * all); SetTaxes(w, 0, 0, 1, 0); Spend(w, 0.01 * all); w.SetTreasuryRaw(1e5 * all);
+        Assert.True(Government.StepInfo(w, PolicyAxis.Tariff, false, 0).Total > 0, "前提が崩れた：関税を下げる門の額が 0");
+        AiTax.Decide(w, w.Policy); Assert.Equal((0.25, 1), (Math.Round(w.Policy.TariffTarget, 9), Stages(w)[2]));
+        // 足りない：全ての財を既に選んでいる。輸入が大きければ税収あたりの門の額が小さい＝関税だけが上がり、輸入が小さければほかの税が先
+        World Short(double import)
+        {
+            var v = Importing(0, import * all); foreach (int g in AiTax.Goods) v.SetStateMonopolyOn(g, true);
+            Spend(v, 1.001 * AllGoods(v)); AiTax.Decide(v, v.Policy); return v;
+        }
+        var big = Short(20); Assert.Equal(Government.SliderStep, big.Policy.TariffTarget, 9); Assert.Equal([0, 0, 0, 0], Stages(big));
+        var small = Short(1e-3); Assert.Equal(0.0, small.Policy.TariffTarget, 9); Assert.True(Stages(small).Sum() > 0);
+    }
+
+    [Fact]
+    public void T17_相手の関税が変わっても自国の関税の決めは変わらない()
+    {
+        double Run(double other)
+        {
+            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789, agentFactory: _ => new NullAgent());
+            sim.Run(4); var w = sim.Nations[0].World;
+            foreach (var n in sim.Nations) { n.World.Tariff = n.World.Policy.TariffTarget = 0.2; n.World.TradeValueSmoothed = 1; }
+            sim.Nations[1].World.Tariff = sim.Nations[1].World.Policy.TariffTarget = other;
+            AiTax.Decide(w, w.Policy); return w.Policy.TariffTarget;
+        }
+        Assert.Equal(Run(0.0), Run(0.9), 12);
+    }
+
+    [Fact]
+    public void T18_施行中の相続税は足りなければ1段上がり余れば1段下がり_動いた税収は率の比で数える()
+    {
+        World Estate(InheritanceLaw law, double dutyPerMonth) { var w = Board(); w.Inheritance = w.Policy.Inheritance = law; w.LastEstateDutyPerMonth = dutyPerMonth; return w; }
+        double all = AllGoods(Board());
+        // Low 2%→Mid 6%：税収は 3 倍＝増える分は今の実収の 2 倍
+        World Short(double lack) { var w = Estate(InheritanceLaw.Low, all); foreach (int g in AiTax.Goods) w.SetStateMonopolyOn(g, true); Spend(w, AllGoods(w) + all + lack * all); AiTax.Decide(w, w.Policy); return w; }
+        var one = Short(1.99); Assert.Equal((InheritanceLaw.Mid, 0, 0.0), (one.Policy.Inheritance, Stages(one).Sum(), one.Policy.TariffTarget));
+        var more = Short(2.01); Assert.Equal(InheritanceLaw.Mid, more.Policy.Inheritance); Assert.True(Stages(more).Sum() + (more.Policy.TariffTarget > 0 ? 1 : 0) > 0, "相続税だけでは足りないのに、ほかの税が動かない");
+        // 余る：1 段だけ・施行が追い付くまで目標は 2 段離れない
+        var rich = Estate(InheritanceLaw.Mid, 0.1 * all); Spend(rich, 0.01 * all); rich.SetTreasuryRaw(500 * all);
+        AiTax.Decide(rich, rich.Policy); Assert.Equal(InheritanceLaw.Low, rich.Policy.Inheritance);
+        AiTax.Decide(rich, rich.Policy); Assert.Equal(InheritanceLaw.Low, rich.Policy.Inheritance);
+    }
+
     [Fact]
     public void T12_国庫が5か月分在る国債の国は税を半分にしても借入の門が閉じない()
     {
@@ -252,19 +325,37 @@ public class AiTaxTests
             if (!(w.LastRevenuePerMonth.Value >= 0.9 * spend)) low.Add($"{w.SelfPower!.Name} {w.LastRevenuePerMonth.Value / spend:F2}");
         }
         Assert.True(taxed > 0, $"開幕の段の無い国 {others} のどれにも専売が無い");
+        // プレイヤーの国（助走も明けも担当の無い国）も、同じ解きで同じ高さの歳入と国庫から始まる
+        var picked = sim.Nations.Where(n => n.World.OpeningStateMonopolyTier == 0 && On(n.World).Any(x => x)).Select(n => n.World.SelfPower!.Name).ToHashSet();
+        var played = new MultiNationSim(WorldData.Nations(), 1789, c => picked.Contains(c.Name) ? new NullAgent() : new UtilityAgent()); played.StartWarmup();
+        var ratio = new List<double>(); int same = 0; string seen = "";
+        foreach (string name in picked)
+        {
+            var pw = played.Nations.Single(n => n.World.SelfPower!.Name == name).World; var aw = sim.Nations.Single(n => n.World.SelfPower!.Name == name).World;
+            if (On(pw).Any(x => x)) same++;
+            ratio.Add(pw.LastRevenuePerMonth.Value / aw.LastRevenuePerMonth.Value); seen += $"{name} 財 {On(aw).Count(x => x)}→{On(pw).Count(x => x)} 歳入 {ratio[^1]:F2} 国庫 {pw.Treasury.Value / aw.Treasury.Value:F2}／";
+        }
+        ratio.Sort();
+        Assert.True(same >= picked.Count / 2 && same > 0, $"プレイヤーの国だけ専売の無い開幕：{seen}");   // 助走の間の AI のほかの決め（支出）の分だけ、選ぶ財の数はずれる
+        Assert.True(ratio[ratio.Count / 2] is > 0.8 and < 1.25, $"プレイヤーの国の開幕の歳入が AI の国と違う：{seen}");
+        output.WriteLine(seen);
         Assert.True(low.Count <= sim.Nations.Count / 10, $"開幕の歳入が払いの 0.9 倍に届かない国 {low.Count}：{string.Join("・", low)}");
     }
 
     [Fact]
     public void T14_専売を動かすAIの行は1か所_プレイヤーの目標は書き替えない()
     {
-        int calls = 0;
+        // SimCore の全てのファイル：専売を書くのは定義（World）・開幕の置き（MultiNationSim）・AI の税の選び（AiTax）だけ。税の選びを呼ぶのは、助走の解き（全ての国）と AI の決めだけ
+        var writes = new SortedDictionary<string, int>(StringComparer.Ordinal); var decides = new SortedDictionary<string, int>(StringComparer.Ordinal);
         foreach (var (f, rel) in GoodIdGuardTests.CsFiles())
         {
-            if (rel is not ("PriceOfBread.SimCore/SelfPlay.cs" or "PriceOfBread.SimCore/AiTax.cs")) continue;
-            calls += System.Text.RegularExpressions.Regex.Matches(GoodIdGuardTests.StripCode(System.IO.File.ReadAllText(f)), @"SetStateMonopoly(On|Tier)\s*\(").Count;
+            if (!GoodIdGuardTests.IsEngineRel(rel) || !rel.Contains(".SimCore/")) continue;
+            string code = GoodIdGuardTests.StripCode(System.IO.File.ReadAllText(f)), name = rel["PriceOfBread.SimCore/".Length..];
+            int n = System.Text.RegularExpressions.Regex.Matches(code, @"\bSetStateMonopoly(On|Tier)\s*\(").Count, d = System.Text.RegularExpressions.Regex.Matches(code, @"\bAiTax\.Decide\s*\(").Count;
+            if (n > 0) writes[name] = n; if (d > 0) decides[name] = d;
         }
-        Assert.Equal(1, calls);
+        Assert.Equal("AiTax.cs=1 MultiNationSim.cs=1 World.cs=3", string.Join(' ', writes.Select(x => $"{x.Key}={x.Value}")));
+        Assert.Equal("MultiNationSim.cs=1 SelfPlay.cs=1", string.Join(' ', decides.Select(x => $"{x.Key}={x.Value}")));
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789, agentFactory: c => c.Name == NationConfig.France().Name ? new NullAgent() : new UtilityAgent());
         var w = sim.Nations[0].World; w.SelfPower!.IsPlayer = true; var p = w.Policy;
         p.PollTaxTarget = 0.123; p.LandTaxTarget = 0.234; p.IncomeTaxTarget = 0.111; p.TariffTarget = 0.077; w.SetTreasuryRaw(0);

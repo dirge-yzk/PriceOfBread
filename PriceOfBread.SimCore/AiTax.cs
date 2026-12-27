@@ -111,13 +111,12 @@ internal static class AiTax
         return x;
     }
 
-    /// <summary>1 回の決め。<paramref name="p"/>＝その国の目標（AI の国だけが呼ぶ）。</summary>
+    /// <summary>1 回の決め。<paramref name="p"/>＝その国の目標。助走の間は開幕の盤の解きとして全ての国に（<see cref="MultiNationSim.WarmupEconomy"/>）、明けてからは AI の国だけが決めの中で呼ぶ。</summary>
     internal static void Decide(World w, NationPolicy p)
     {
         if (!w.FiscalEnabled) return;
         var c = w.Coef;
         bool warm = w.WarmupFrozen;   // 助走の間は法が動かない＝動かすのは専売の財だけ
-        if (!warm && w.SelfPower is { } self && w.Diplomacy is { } dip) p.TariffTarget += dip.TariffResponse(self, w, c);   // 相手の関税への応え（選びはこの目標から始める）
         var (net, gross) = SpendingPerMonth(w);
         var (add, drop) = Lines(w, net, gross);
 
@@ -190,7 +189,7 @@ internal static class AiTax
                 void Law(int id, double y, double yNow, double fill, double gate) { if (y > 0) options.Add(new(id, y, yNow, (-live.Loss(-fill, 0) - gate) / y, fill / y)); }
                 for (int i = 0; i < Laws.Length; i++)
                 {
-                    if (stage[i] <= 0) continue;
+                    if (stage[i] <= 0 || stage[i] < cur[i]) continue;   // 施行中の段より 2 段下は置かない（門の整形が 1 段下へ書き戻す＝外していないのに外した事になる）
                     var q = Government.StepInfo(w, Laws[i], false, stage[i] - 1, ref shared);
                     if (!q.Ok) continue;
                     double to = Government.TaxValue(Laws[i], stage[i] - 1), fill = 0; Array.Clear(by1);
@@ -232,7 +231,7 @@ internal static class AiTax
         double rate = Government.InheritanceRate(w.Inheritance);
         if (!(rate > 0) || !(w.LastEstateDutyPerMonth > 0)) return 0;
         int from = (int)p.Inheritance, to = from + (up ? 1 : -1);
-        if (to < 0 || to > (int)InheritanceLaw.All || up && from > (int)w.Inheritance) return 0;
+        if (to < 0 || to > (int)InheritanceLaw.All || (up ? from > (int)w.Inheritance : from < (int)w.Inheritance)) return 0;   // 施行中の段から 2 段離さない
         return w.LastEstateDutyPerMonth / rate * Math.Abs(Government.InheritanceRate((InheritanceLaw)to) - Government.InheritanceRate((InheritanceLaw)from));
     }
 }

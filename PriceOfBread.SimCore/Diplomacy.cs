@@ -1582,27 +1582,6 @@ public sealed class Diplomacy
         }
     }
 
-    // 四半期の頭の輪（決めと法の施行を国ごとに続けて回す）の間だけ立てる、どの国も動く前の関税の表（Powers の並び）。
-    //   生の法の値を読むと、先に回った国だけ動いた後の値になる＝国の並び順に依る。輪の外は null（セーブに載せない）。
-    [System.NonSerialized] private double[]? _tariffsAtHead;
-    internal void BeginTariffView() => _tariffsAtHead = Powers.Select(p => p.Nation?.Tariff ?? 0).ToArray();
-    internal void EndTariffView() => _tariffsAtHead = null;
-
-    /// <summary>相手の関税への応え（関税の目標へ足す量・AI の税の選び AiTax.Decide が読む）＝強さ×（相手の平均−自国の目標）。相手が上げれば上げ、戻れば戻る。
-    /// 平均の重み＝相手の貿易取扱高（平滑）。抽象標的は通商の相手にならない。</summary>
-    internal double TariffResponse(Power self, World w, Coefficients c)
-    {
-        double wSum = 0, partnerTariff = 0;
-        for (int i = 0; i < Powers.Count; i++)
-        {
-            var q = Powers[i];
-            if (q == self || q.Nation is not { } qw) continue;
-            double tw = qw.TradeValueSmoothed, qt = _tariffsAtHead is { } head && i < head.Length ? head[i] : qw.Tariff;
-            wSum += tw; partnerTariff += tw * qt;
-        }
-        return wSum > 1e-9 ? c.TariffRetaliation * (partnerTariff / wSum - w.Policy.TariffTarget) : 0;
-    }
-
     // プレイヤーは釦で置いた予定（PendingInvade）の相手だけへ、AI と同じ歩で 1 回（予定は使い切り）。〔履歴 Diplomacy.cs#180〕
     // 候補と標的が立った四半期に必ず使う。標的ごとの可否はプレイヤー（World.CanUnificationWar）と同じ Formations.UnificationWarBlock＝同盟国へは宣戦しない。
     internal void TryUnificationWars(Coefficients c)   // internal＝単体の機構の試験が呼ぶ
