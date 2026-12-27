@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
 // year＝積んだ月の年（折りの時には盤の年が進んでいる＝1 を引く・popyear_s などの年末の表と同じ札）。
 // お金の列は、その州がその国に居た月（months）の月ごとの額の和（自国の通貨）＝months で割ると月の額。州が国を移ると、移る前の月の分は捨てる（通貨が違う）。
 //   bill＝食の代金 C・held＝手持ち S・shortfall＝max(0,C−S)（届きを掛ける前・階級の中の層ごとに足す）。
-//   claimPoor＋claimUnemployment＋claimPension＝請求の和（届きを掛けた後）：手持ちで足りない分／失業保険の段が足す分／年金の段が足す分。paid＝支払い率を掛けて払った額。
+//   claimPoor＋claimUnemployment＋claimPension＝請求の和（届きを掛けた後）：手持ちで足りない分／失業保険の段が足す分／年金の段が足す分。paid＝請求×支払い率で組んだ額（実の払いは fiscal_s の台帳 ledgerWelfarePerMonth・ledgerPensionPerMonth で読む＝薬代を含む）。
 //   reachSum＝届き（直に治める割合×行政の足り具合）の月の和。兵士の層は受け手でない＝行を出さない。
 public static partial class Instruments
 {

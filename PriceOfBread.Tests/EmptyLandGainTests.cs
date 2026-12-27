@@ -48,7 +48,7 @@ public class EmptyLandGainTests
         }
         c.TaxConsentWeight = 0; c.PrivilegeTaxDiscount = new Share(0.3); c.DistanceWarDecay = 1.0;
         w.TaxRate = new Share(0.1); w.ProgressiveTax = 0; w.PollTax = 0; w.LandTax = 0;
-        w.SocialSecurity = 0; w.SocialSecurityLaw = SocialSecurityLaw.PoorLaw; w.FiscalCapacityPerMonth = new MoneyPerMonth(1e9);   // 社会保障の法は無し
+        w.SocialSecurity = 0; w.SocialSecurityLaw = SocialSecurityLaw.PoorLaw; w.FiscalCapacityPerMonth = new MoneyPerMonth(1e9);   // 救貧法の段。給付は月の歩の頭だけで払う＝この盤は月を進めないので 0・見込みの式も読まない
         Array.Clear(r.StateSpent); r.StateSpent[(int)TreasuryCat.StateMonopoly] = -9999; r.AdminFill = 0.5;
         r.LastTradePotential = 777; w.ShipCapacity = 45000; w.ColonialShipBurden = 0.5; w.CostPriceLevel = 10.0 / Catalog.RefPrices[Catalog.SailingShipId]; w.ShipSteamShare = new Share(0.0); w.FiscalFundingRatio = new Share(1.0);
         r.Markets[Catalog.AdminId].Price = 77;
@@ -135,7 +135,7 @@ public class EmptyLandGainTests
     [Fact]
     public void 取った月に社会保障の請求は増えず見込みも動かず得の土地を取る()
     {
-        // 請求は予算表の行で読む（給付の式の名に依らない）。本国の労働者は手持ち 0・裁量の余剰は 60＝1,000 千人の頭数だけで枠に届く
+        // 請求は予算表の行で読む（給付の式の名に依らない）。本国の労働者は手持ち 0＝食の代金がそのまま足りない分になる。取った州は役人が居ない（行政の充足 0）＝届き 0 で請求が立たない
         var (sim, w, _) = Board("アクモラ"); w.ShipCapacity = 0; w.FiscalCapacityPerMonth = new MoneyPerMonth(60);
         var t = Empty(sim.Diplomacy, "カザフ草原", 0.5, Land("アクモラ", 800));
         var g = Gain(w, t);
