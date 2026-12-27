@@ -1,0 +1,77 @@
+# (2331) c365el 前半の試験の記録（全試験は後半）
+木 1ace8470d：EmptyLandGainTests 21・InvadeInstrumentTests・InvadeSparesAllyTests・RandomOnlyClimateEpidemicTests・WeaponNeedRatioTests・WriterRatchetTests・NationalConsciousnessRemovedTests（徴兵の値の写し）・PoliticsStepFusionTests（政治の刻みの写し）＝114 本・赤 0（枝の字の件数のままで緑）。
+取り直しの後の木 a8d11b07e：WriterRatchetTests 68 本・赤 0。
+件数の写しの取り直し 12 行（前＝main の字・後＝合わせた木の 1 種 40 四半期の実測。枝が替えた行と同じ 12 行で、ほかの 32 行は main の字のまま許し +2%・−10% の内）。徴兵の値と政治の刻みの写しは取り直し 0 行。
+単価で秒へ直した和（名前を持つ 44 行・1 種 40 四半期）：main の字 19.198 秒→実測 19.017 秒（−0.9%）。main の字には許しの内で古い値の行も混じる＝見当だけ。増えた行の大きい物は 日次の写像の回 +0.038・着値の充填 +0.037・着値の下界 +0.014 秒、減った行は 消費 −0.050・生産 −0.047・買い手行 −0.047 秒。
+44 行（動きの大きい順・main の字・枝の字・実測）：
+44 44 44
+DiploHegemonScans main 23063320 枝 19889592 実測 19721492 -14.49% 枝比 -0.85% ★枝が替えた 外交：覇権の判定の国×国
+ConstructionSeen main 5976 枝 5297 実測 5305 -11.23% 枝比 +0.15% ★枝が替えた 建設：見た生産者（旬）
+ClaimProducers main 1995 枝 1770 実測 1772 -11.18% 枝比 +0.11% ★枝が替えた 請求：見た生産者（月）
+TransportBuyScans main 88998 枝 88998 実測 81626 -8.28% 枝比 -8.28%  輸送：船と線路の買いの巡回（州×財×月・買い手の POP が居て買いに進んだ州で見た財の数・(1485)）
+DiscoveryNations main 2637 枝 2637 実測 2440 -7.47% 枝比 -7.47%  発見：国×四半期（点数の判定）
+DiscoveryPriceNations main 2637 枝 2637 実測 2440 -7.47% 枝比 -7.47%  発見：国×四半期（点数の判定）
+ConsumePopGoods main 28595736 枝 28595736 実測 26829049 -6.18% 枝比 -6.18%  消費：POP×財（月）
+ThreatReachPairs main 318001 枝 318001 実測 299348 -5.87% 枝比 -5.87%  外交：脅威の届き方（脅威を持つ国×国）
+ClearingRows main 4939704 枝 4939704 実測 4695460 -4.94% 枝比 -4.94%  清算：見た買い手行
+AiBureaucracyScans main 3830 枝 3830 実測 3660 -4.44% 枝比 -4.44%  AI の官僚制度の走査：国×四半期（欲しい法の表の走査と前提・門の照会）
+CreditSpans main 34146 枝 34146 実測 32940 -3.53% 枝比 -3.53%  信用：国×旬
+SharedNationQuarters main 3794 枝 3794 実測 3660 -3.53% 枝比 -3.53%  共有層：国×四半期（国力・移民・国際金融ほか）
+DeadProdZeroPop main 119733 枝 123420 実測 123360 +3.03% 枝比 -0.05% ★枝が替えた 中身の無い物：能力0・産出0の生産者×月（担い手の人口 0・計器 (1072)）
+LaborPowerScans main 9723312 枝 9723312 実測 9439740 -2.92% 枝比 -2.92%  労働の重み：州の動力の割合 m の生産者の走査（旗 LaborWeightsByPower が正の州×月・州の生産者の数・(1045)）
+GdpScans main 9822099 枝 9822099 実測 9542488 -2.85% 枝比 -2.85%  GDP：州×生産者の和（取り直した分）
+PriceGoods main 5114813 枝 5114813 実測 4976783 -2.70% 枝比 -2.70%  価格：財の歩（州×財×旬）
+ZeroPopMonth main 83656 枝 85958 実測 85898 +2.68% 枝比 -0.07% ★枝が替えた 中身の無い物：人数 0.0 の POP×月（月の頭・計器 (1072)）
+ZeroPopEmptyMonth main 83656 枝 85958 実測 85898 +2.68% 枝比 -0.07% ★枝が替えた 中身の無い物：人数 0.0 の POP×月（月の頭・計器 (1072)）
+ConsumeSkipZeroPop main 3017332 枝 3099824 実測 3097348 +2.65% 枝比 -0.08% ★枝が替えた 消費：人口 0 の POP×財（独立）（州×月に POP を自分で 1 周して人数 0.0 を数え、見た財の数を掛けた・(1072)）
+ConsumeZeroPopIndep main 3017332 枝 3099824 実測 3097348 +2.65% 枝比 -0.08% ★枝が替えた 消費：人口 0 の POP×財（独立）（州×月に POP を自分で 1 周して人数 0.0 を数え、見た財の数を掛けた・(1072)）
+NonSeatPoolAdds main 466908 枝 477681 実測 479202 +2.63% 枝比 +0.32% ★枝が替えた 器の外の作り手の集め：組に足した作り手（州の集め BuildSignalCells と公の口 NonSeatPoolOf の周で SleepState と v〔MineralSelfCost・InputCostPerUnit・ProfitFactor〕を 1 回ずつ求めた数・(1986)）
+ClearingSkipsLB main 26736374 枝 27782212 実測 27434103 +2.61% 枝比 -1.25% ★枝が替えた 清算：着値の下界を評価した売り手（飛ばした＋通した・距離と危険料を引かず下界の比較だけ・(1029)(1036)）
+ClearingFills main 20110567 枝 20848127 実測 20540526 +2.14% 枝比 -1.48% ★枝が替えた 清算：着値の充填
+NonSeatPoolScans main 1691219 枝 1727115 実測 1726960 +2.11% 枝比 -0.01% ★枝が替えた 器の外の作り手の集め：周で見た作り手（BuildSignalCells の州の周と公の口 NonSeatPoolOf の周で見た州の作り手の数＝公の口は 1 回の呼びにつき州の作り手の数・(1986)）
+ProducerMonths main 7124196 枝 7124196 実測 7013932 -1.55% 枝比 -1.55%  生産：生産者×月
+HouseholdReserveItems main 801191 枝 801191 実測 791076 -1.26% 枝比 -1.26%  線 B：家計の取り置き（層×まだ清算していない財＋家計の順の前の財の走査・(2061)）
+PriceDailyRuns main 21004223 枝 21004223 実測 21260328 +1.22% 枝比 +1.22%  価格：日次の写像の回
+LaborTwoStageScans main 9328860 枝 9328860 実測 9439740 +1.19% 枝比 +1.19%  線 B：労働力の 2 段の比 r1（州×月×作り手・(2061)）
+ClearCycleScans main 37315440 枝 37315440 実測 37706517 +1.05% 枝比 +1.05%  線 B：輪の集合（州×月×作り手〔索引の 1 周＋不動点の周〕・(2061)）
+ProduceAtClearingScans main 7084236 枝 7084236 実測 7013932 -0.99% 枝比 -0.99%  線 B：財ごとの作り（訪れた作り手・(2061)）
+FoodMixPopGoods main 4243519 枝 4243519 実測 4203703 -0.94% 枝比 -0.94%  食の混ざり：POP×籠の財（月）（市場の必要のある POP×籠の財の数・(1935)）
+ClearOrderGoods main 6819120 枝 6819120 実測 6763680 -0.81% 枝比 -0.81%  線 B：清算の順（州×月×家計の順の財・(2061)）
+DeadProdRgo main 25357 枝 25357 実測 25162 -0.77% 枝比 -0.77%  中身の無い物：能力0・産出0の生産者×月（産地）
+DeadProdBankrupt main 23506 枝 23506 実測 23670 +0.70% 枝比 +0.70%  中身の無い物：能力0・産出0の生産者×月（倒産）
+ParticipationPops main 306122 枝 306122 実測 307750 +0.53% 枝比 +0.53%  不満度を読む：POP×国×四半期（参加の述語〔旗 ParticipationDiscontent が正のとき〕と思想の更新の入力〔常に〕）
+DeadMarketMonth main 1459189 枝 1459189 実測 1465063 +0.40% 枝比 +0.40%  中身の無い物：州×財で需要・産出・在庫が全て 0（州×月・計器 (1072)）
+DeadProdService main 104825 枝 104825 実測 104523 -0.29% 枝比 -0.29%  中身の無い物：能力0・産出0の生産者×月（役務）
+DeadProdOther main 38682 枝 38682 実測 38726 +0.11% 枝比 +0.11%  中身の無い物：能力0・産出0の生産者×月（その他）
+MigrationPairs main 4369684 枝 4369684 実測 4364860 -0.11% 枝比 -0.11%  移民：州×州の組（国内・越境）
+MonthlyPops main 720915 枝 720915 実測 720720 -0.03% 枝比 -0.03%  月次：POP×月（決算の残り）
+QuarterStartPops main 240305 枝 240305 実測 240240 -0.03% 枝比 -0.03%  四半期首：POP×国（AI・議会・政府）
+QuarterEndPops main 240305 枝 240305 実測 240240 -0.03% 枝比 -0.03%  四半期首：POP×国（AI・議会・政府）
+DiploPowerMonths main 9840 枝 9840 実測 9840 +0.00% 枝比 +0.00%  外交：国×月
+LuxuryAllotPops main 720720 枝 720720 実測 720720 +0.00% 枝比 +0.00%  贅沢の割り当て：POP×月（税の請求と、必需の払い・贅沢の費用の財の周）
+
+# 後半：全試験 1 回（木 42f992329・反証への答えを入れた後・SKIPINS=1 split_suite.sh・7 本に分けて同時）
+結果：5,487＋FullLength 6・赤 0・スキップ 6（前からの物）・savetest OK（相対の差 0）・leakhunt 保存則違反なし。--list-tests の 5,487 と一致。予言 [B8]（4,973＋514＝5,487）のとおり。
+前半で回していなかった Dq1612FastPathTests・WarEntryLandSurplusTests・画面・走査の番人も緑（予言 [B5] のとおり）。書き換えは無い。
+この木から頭までの SimCore と試験の差は 0 行（後のコミットは measurements だけ）。
+list-tests Tests(Category!=FullLength)=4973 分け: H1=36 H2=97 I1=325 I2=428 T1=493 T2=373 R=3221 分けの和=4973 自動の拾い=112 Tests.Ui=514 和=5487 FullLength=6
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 12 m 49 s - PriceOfBread.Tests.dll (net10.0) 壁 780 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    96、スキップ:     1、合計:    97、期間: 10 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 619 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   325、スキップ:     0、合計:   325、期間: 13 m 1 s - PriceOfBread.Tests.dll (net10.0) 壁 793 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   428、スキップ:     0、合計:   428、期間: 14 m 28 s - PriceOfBread.Tests.dll (net10.0) 壁 880 秒
+Tests T1 rc=0 成功!   -失敗:     0、合格:   493、スキップ:     0、合計:   493、期間: 15 m 54 s - PriceOfBread.Tests.dll (net10.0) 壁 967 秒
+Tests T2 rc=0 成功!   -失敗:     0、合格:   373、スキップ:     0、合計:   373、期間: 17 m 35 s - PriceOfBread.Tests.dll (net10.0) 壁 1067 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  3216、スキップ:     5、合計:  3221、期間: 14 m 59 s - PriceOfBread.Tests.dll (net10.0) 壁 913 秒
+Tests(分けた H1 H2 I1 I2 T1 T2 R・同時 7) 壁 1069 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 1321 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   514、スキップ:     0、合計:   514、期間: 7 m 6 s - PriceOfBread.Tests.Ui.dll (net10.0) 壁 434 秒
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 8 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 539 秒
+savetest・leakhunt 壁 643 秒
+savetest: savetest OK：12四半期後も全60カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし）
+和：合計 5487・合格 5481・失敗 0・スキップ 6
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.MobilityTests.十分の一税が3割と0の双子は聖職者が国教の側より順に少なく開幕も割るが人は残る;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い;PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない
+--list-tests の数 5487・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+SUITEDONE 2026-12-27 12:27:03

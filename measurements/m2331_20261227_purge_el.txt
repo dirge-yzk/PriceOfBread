@@ -1,0 +1,89 @@
+# (2331) c365el 一掃の名簿の点検（purge_touch.py <木> origin/main HEAD・木 a8d11b07e）。当たり 87 行・消した行 0。ほとんどは Diplomacy.cs・Fiscal.cs の行の番号だけの当たりで、この線が字を変えたのは AI の標的選び・損得の見込み・船の負担の関数・計器の列だけ。
+番号	名	型	判定
+4	Industrialization	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_investsignal.md・root1221_slotrecipe.md）
+10	WarExhaustion	挙動	消さない：挙動なのでこの線の外（乗せる先＝台帳 B014（戦争の作り直し・ver2.0 の後）・root1221_ceilings.md）
+24	Cooldown	挙動	消さない：挙動なのでこの線の外（乗せる先＝台帳 A062）
+28	Scale100	挙動	消さない：挙動なのでこの線の外（乗せる先＝台帳 A062・root1221_ceilings.md）
+38	dead:Privileges 政体の名の免税	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_taxtiming.md・政治の作り直し（王権））
+46	CurrencyReformWait（今の名 CurrencyReformCooldownMonth	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_taxtiming.md）
+48	CostPriceLevel	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_agrilabor.md）。★ この線は読み手を 1 つ足した＝補給の船の代金の物価水準（Diplomacy.LandRatesOf と、計器の写し LandShipBill）。市場の船の値段は月ごとに跳ぶので代わりにならない（試験 G3・変異 V7）。この値を消す線は、ここも投入財の値段の指数へ替える
+50	ExpectedInflationPerYear	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+55	Convertibility	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_taxtiming.md）
+62	Pension・SocialSecurity	挙動	消さない：挙動なのでこの線の外。当たりは試験の盤（社会保障の法を置く・SimCore では触れていない）
+65	FiscalCapacityPerMonth	挙動	消さない：挙動なのでこの線の外。当たりは試験の盤（裁量の余剰を置く・SimCore では触れていない）
+72	LostRegionsCumulative	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+79	CumulativeDevaluation	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+84	Legitimacy・ParliamentControl・MandateSpent・_tension	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRet	挙動	消さない：挙動なのでこの線の外（乗せる先＝HeadsLastMonth：root1221_reads.md・root1221_window.md／StateTarget：root12）
+90	AntiHegemonExtraAlliances	挙動	消さない：挙動なのでこの線の外（乗せる先＝台帳 A133（同盟の数の上限 MaxAlliances））
+91	AntiHegemonJoinFactor	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+109	ColonizeAnnexMilitancy	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+111	ColonyCaptureMax	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_ceilings.md・台帳 A133（裁定の台帳.md:323））
+112	ColonyShipOccupyPerDist	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）。式の場所だけ Colonial.Step の中の AccumUpkeep から Colonial.ShipBurdenOf へ移した（値 0.12 は同じ）。★ 判断の読み手を 1 つ足した＝AI が国の無い土地を取るかの損得（Diplomacy.LandGainOf・計器の写し InvadeLandCols）。船の費用はこの値に正比例する＝取る・取らないの線がこの手置きの倍率で動く。合流は名簿の 112 の読み手の欄へ足す＝名簿の〈今の場所〉と〈関数〉を合流が直す
+113	ConcedeTensionTarget	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+114	ConcertReparationRestraint	挙動	消さない：挙動なのでこの線の外（乗せる先＝台帳 A133（裁定の台帳.md:323））
+115	ConcertRestraintMax	挙動	消さない：挙動なのでこの線の外（乗せる先＝台帳 A133（裁定の台帳.md:323））
+116	ConquestColonyMilitancy	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+123	CurrencyReformBurnCap	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_taxtiming.md:243・台帳 A133）
+124	CurrencyReformBurnShare	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_taxtiming.md:243）
+155	FisherDeflationFloor	挙動	消さない：挙動なのでこの線の外（乗せる先＝台帳 A133（裁定の台帳.md:323））
+166	HighTensionBand	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（作者 12-14・ver2.0 の後）・台帳 A133）
+183	InvadeSeaControlMin	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し）。CanInvade の中は変えていない。当たりは呼び出しの字
+191	MaxAlliances	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（作者 12-14・ver2.0 の後）・台帳 A133）
+192	MaxDependents	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し・台帳 A133）。属国の上限には触れていない＝World.CanInvade と計器の写しの行は main と同じ字。当たりは注と呼び出しの字
+209	PostWarTension	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（作者 12-14・ver2.0 の後））
+218	RevanchismTension	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（作者 12-14・ver2.0 の後））
+238	TensionDecay	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_ceilings.md（名の当たり 2・行は未確かめ））
+252	WarChainMaxDepth	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+263	WelfareRevenueShare	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_ceilings.md:111）
+267	ThreatGdpWeight・ThreatColonyWeight・ThreatMilitaryW	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿に名が無い）
+268	War.Score（戦勝点）	挙動	消さない：挙動なのでこの線の外（乗せる先＝war_1209/review.md 案甲（戦争の作り直し・ver2.0 の後））
+269	押しの累計	挙動	消さない：挙動なのでこの線の外（乗せる先＝war_1209/review.md 案甲）
+271	DefaultCooldownMonths	挙動	消さない：挙動なのでこの線の外（乗せる先＝D:/PoB_work/spare_1205/fiscal_1211/design.md）
+272	BondRateMaxPerYear・ForeignBondYieldRatioCap	挙動	消さない：挙動なのでこの線の外（乗せる先＝市場と財政の天井と床（A133）・fiscal_1211）
+273	BorrowFractionOfGdp	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_ceilings.md:112・fiscal_1211）
+274	利払いの門（利払いが歳入の 0.67 に届くと借入を閉じる閾値）	挙動	消さない：挙動なのでこの線の外（乗せる先＝fiscal_1211/design.md）
+279	ColonialUnrestHomeWeight・ColoniesForFullColonial	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_ceilings.md §3-9（:189）・A093）
+290	扶養力の医療の項の SocialSecurity×FiscalFundingRatio	挙動	消さない：挙動なのでこの線の外。当たりは試験の盤の SocialSecurity の字
+291	VassalDefectionMilitancy（属国の離反の闘争度の門）	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（A093））
+292	仲介者の稼ぎを財政の記帳×取り分で作る（IntermediaryKeepShare・LastRule	挙動	消さない：挙動なのでこの線の外（乗せる先＝支配度の作り直し（A093））
+296	AllyJoinFoodMin・AllyJoinFundingMin・AllyJoinLegitim	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（A093）・名簿 10・11）
+306	GreatPowerCount・SecondPowerCount・MiddlePowerCount	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の入口（A062）・A093）
+308	WarCasualtyCapPerMonth	挙動	消さない：挙動なのでこの線の外（乗せる先＝root1221_ceilings.md:138・A093）
+310	ImposedRegimeLegitimacy	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（A093））
+313	_grudge・_pendingRevanch	挙動	消さない：挙動なのでこの線の外（乗せる先＝支配の持分（A063）・戦争の作り直し（A093））
+314	_warClock・WarTriggerMonths	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の入口（A062））
+319	緊張戦争の最後通牒の分かれ	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の入口（A062））
+320	参戦の受諾の段	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の入口（A062）・A093）
+321	Colony.PlayerInterest	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（A093））
+323	DefeatShock・VictoryShock・DefeatShockDecayPerQuarte	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（A093）・root1221_ceilings.md:236・:287）
+331	CultureGroup・EthnicTensionPerMonth・EthnicAffinityR	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の入口（A062）・戦争の作り直し（A093））
+332	ReligionFamily・FamilyCoord・ReligionHeresyBonus	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（A093））
+333	GovCostVassalThreshold	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（A093））
+336	発見の 0/1	挙動	消さない：挙動なのでこの線の外（発見の連続化）。蒸気の割り引きの Discovery.GoodGate の読みは元からの物で、関数 SteamRelief へ移しただけ
+351	植民地の地代を州の格で首都の資本家（不在地主）へ	挙動	消さない：挙動なのでこの線の外（乗せる先＝支配度の作り直し（A093））
+353	参政権の植民地の算入が州の格を読む	挙動	消さない：挙動なのでこの線の外（乗せる先＝法の作り直し（A093））。★ この線は読み手を 1 つ足した＝取った後の州の納税の同意（Diplomacy.LandRatesOf が InterestGroups.SuffrageInclusion を植民地格の州で呼ぶ・計器の写しは法の字を直に読む）。この行を直す線は計器の写しも一緒に替える
+355	RuleDelivery・RuleReach	恒等	消さない：持ち主を表で名指すだけの行（コードは動かさない）。この線は RuleDelivery を呼ぶだけ
+373	貢納と賠償を実質 GDP で測る	挙動	消さない：挙動なのでこの線の外（乗せる先＝挙動の候補（§1-9））
+403	緊張の上 TensionMax 200	挙動	消さない：挙動なのでこの線の外（乗せる先＝外交の作り直し（ver2.0 の後））
+404	脅威の物差しの国の平均の床 1・0.5・0.1	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（ver2.0 の後）・名簿 267 の隣）
+408	講和の戦勝点を ClampOr で −1〜1 に切る	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（ver2.0 の後）・名簿 323 と同じ線）
+409	将校の戦死の上 OfficerCasualtyPopCap（貴族の 5%）・OfficerCasua	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（ver2.0 の後））
+443	国債の返済は床の分 BondRepayFracPerMonth（年 1%）だけで、豊かさの線の上の余	挙動	消さない：挙動なのでこの線の外（乗せる先＝国庫の積みの線・A133）
+448	国の序列の並べ直しを RankUpdateIntervalQuarters 4 四半期に 1 回（点	挙動	消さない：挙動なのでこの線の外（乗せる先＝外交の作り直し（ver2.0 の後））
+458	緊張の内訳（_tensionWhy）	挙動	消さない：挙動なのでこの線の外（乗せる先＝後：戦争の作り直し）
+460	植民地の不満（Colony.Militancy）	挙動	消さない：挙動なのでこの線の外（乗せる先＝後：支配の持ち分（正統性の設計は 109・116 と書く＝重ならないか確かめる））
+492	成約ごとに掛かる対外の率と 400 回の打ち切り（IsolationExportWeight・Heg	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿 164・165・184・354 と同じ線。交戦の側を先に）
+497	首都の州が自分で掘った原油が必要の 25% を超えた時だけ軍の燃料を買う（OilViableProd	挙動	消さない：挙動なのでこの線の外（乗せる先＝陸の荷を船の容量で縛る行の後〈AI の推奨・確認待ち〉）。★ この線は読み手を 1 つ足した＝補給の汽船の燃料の財の選び（Diplomacy.LandRatesOf が Colonial.ChooseFuelGood を呼ぶ・計器の写し LandShipBill）。国庫が実際に買う財に合わせるため
+502	国家破産の崖（InsolvencyMonths が 1 か月分で国債を全額消す）	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿 271・274・481 と一緒（fiscal_1211/design.md 2-3））
+503	金銀の本位を機構が止めて戻す（GoldSuspendMinFundingRatio 0.7・Gold	挙動	消さない：挙動なのでこの線の外（乗せる先＝通貨制度の束（ver2.0 の後））
+504	切り下げの記憶が 2% を超える間は本位へ戻れない（CapitalFlightDistrustThr	挙動	消さない：挙動なのでこの線の外（乗せる先＝前の行と同じ線・名簿 342（同じ係数）・46）
+505	資本の移動を縛る法を国際資本の段が読まない（CapitalControlLaw・CapitalCon	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿 100・101・127・202・343 と同じ束）
+506	銀本位の国の外債の利子を下だけ 1 で切る	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿 390 と同じ線）
+525	統一の宣戦と併合の資格が国名と文化の札で決まる	挙動	消さない：挙動なのでこの線の外（乗せる先＝台帳 B043（名乗りの条件の線）・宣戦の側は名簿 23 と A093）
+526	緊張の上げ下げの見張りが AI だけにある	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の入口の線（root1222_warentry3.md・枝 c332we の続き））
+528	参戦の要請を機構がプレイヤーに聞かずに断る	挙動	消さない：挙動なのでこの線の外（乗せる先＝名簿 320 と同じ線（待ちの 2 件目が落ちる件と一緒））
+529	調停・屈服・属国化の受け手の答えを式が決める	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（A093・ver2.0 の後））
+531	開戦から 12 か月は調停を出せない InterventionWarMinMonths	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（A093・ver2.0 の後））
+532	議会の握り 0.5 以上の国は属国化を必ず断る TreatyRatificationControlT	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（A093・ver2.0 の後））
+533	制海の割合 0.65 に届かないと上陸も海の向こうの割譲も 0（SeaInvasionControl	挙動	消さない：挙動なのでこの線の外（乗せる先＝戦争の作り直し（A093・ver2.0 の後）・名簿 183 と並べて見る）
