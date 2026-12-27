@@ -528,18 +528,6 @@ public sealed partial class InternationalMarket
             landGraft[t0] = nd >= 0 ? Geo.DistanceKm(tr[t0].ownLat, tr[t0].ownLon, PathGraph.Nodes[nd].Lat, PathGraph.Nodes[nd].Lon) : 0;
         }
         //
-        if (TradeReachDiag.On)
-        {
-            TradeReachDiag.Begin(nn);
-            for (int t = 0; t < tc; t++)
-            {
-                var e = tr[t]; TradeReachDiag.RegTotal++; TradeReachDiag.ActiveByNation[e.nation]++;
-                if (e.linked) { TradeReachDiag.RegLinked++; TradeReachDiag.LinkedByNation[e.nation]++; }
-                else if (e.r.LastPortFrozen) TradeReachDiag.RegFrozen++;
-                else if (!e.r.IsPort && e.r.NearestPortName.Length == 0 && e.r.TransitPortName.Length == 0) TradeReachDiag.RegNoPortLink++;
-                else TradeReachDiag.RegNoCoord++;
-            }
-        }
 
         var ks = _kmScratch ??= new KmScratch();
         {
@@ -1154,7 +1142,6 @@ public sealed partial class InternationalMarket
                     }
                     double vA = qA * sA;
                     double frG = vA * frA;
-                    if (TradeReachDiag.On) { TradeReachDiag.Deal(siA, ni, vA, bestKmA); TradeReachDiag.DealRef(siA, ni, qA * gd.RefPrice); }
                     left[bestA] -= qA;
                     msA.Stock -= qA; msA.LastExport += qA;
                     m.ReceiveCargo(qA);
@@ -1312,8 +1299,8 @@ public sealed partial class InternationalMarket
     [System.ThreadStatic] private static int[]? _dropChg, _dropGeo;   // b4 の変わった行の番号（呼ぶ糸の物）
     [System.ThreadStatic] private static List<(int user, int owner, Region r)>[]? _usesN;   // a の国ごとの通過の行（呼ぶ糸の物・国の順につなぐ）
 
-    /// <summary>(1643) 並べてよいか：日次の並列と同じ条件（POB_PAR≠0・!ConservationProbe・!TradeReachDiag.On）に加え、口が 1 か 2。</summary>
-    private static bool PrepParallel() => PrepMode is 1 or 2 && MultiNationSim.ParallelDays && !Simulation.ConservationProbe && !TradeReachDiag.On;
+    /// <summary>(1643) 並べてよいか：日次の並列と同じ条件（POB_PAR≠0・!ConservationProbe）に加え、口が 1 か 2。</summary>
+    private static bool PrepParallel() => PrepMode is 1 or 2 && MultiNationSim.ParallelDays && !Simulation.ConservationProbe;
 
     /// <summary>(1643) 国ごとの仕事を配る。並列なら重い国（州の数の多い順・同じなら番号の順）から 1 国ずつ空いた糸へ（口 2 は逆の順）。
     /// 各国の仕事は自分の国の欄・自分の州の行だけを書く＝配る順は結果に入らない。逐次の口は番号の順（口 3 は逆の順）。</summary>
