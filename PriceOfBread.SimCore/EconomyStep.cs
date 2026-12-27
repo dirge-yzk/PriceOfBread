@@ -60,8 +60,11 @@ public static class EconomyStep
         public int[] PosC = [];
         public double[] FoodUnmet = [], Res = [];
         public Good[] UGood = [];
-        //   家計の買い物の表（HouseholdTable が月の買い物の前に 1 回だけ書く・買う所と取り置きが同じ値を読む）：家計が買う財か BuyOn・財ごとの 1 人あたりの必要 NeedUnit・買い値 BuyBp・値段の因子 BuyPf。
-        public bool[] BuyOn = []; public double[] NeedUnit = [], BuyBp = [], BuyPf = [];
+        //   家計の買い物の表（HouseholdTable が月の買い物の前に 1 回だけ書く・買う所と取り置きが同じ値を読む）：家計が買う財か BuyOn・財ごとの 1 人あたりの必要 NeedUnit・買い値 BuyBp・値段の因子 BuyPf・割高さ BuyKey（食でない日用の財だけ＝買い値÷参照の値段×値段の因子）。
+        public bool[] BuyOn = []; public double[] NeedUnit = [], BuyBp = [], BuyPf = [], BuyKey = [];
+        //   日用の財の分け方（DailyBoard が月に 1 回・DailyShares が日用の財を買うたびに書く）：家計が買う食でない日用の財 DayGood（割高な順・DayN 個）・層×財の代金 DayCost と分け前の重み DayWt・
+        //   層ごとの s DayS・まだ清算していない財だけを詰めた作業欄（DayC・DayW・DayK・DayCum）。
+        public Good[] DayGood = []; public int DayN; public double[] DayCost = [], DayWt = [], DayS = [], DayC = [], DayW = [], DayK = [], DayCum = [];
         //   労働力の 2 段（名のある例外 1）：1 段目の比 R1・輪の財の作り手へ 1 段目で売った量 S1・輪の注文 CycOrd・R1On＝その月に 1 段目を置いた。
         public double R1, S1, CycOrd; public bool R1On;
         // PopNorm〔履歴 EconomyStep.cs#7〕
@@ -1362,8 +1365,8 @@ public static class EconomyStep
 
         insEnt?.Start();   // Start〔履歴 EconomyStep.cs#193〕
         // === ③ 各財の取引（消費＝予算制約・優先度順 §9-B、＋工場投入需要＋投資需要）===
-        // 消費順＝第1キー tier（エンゲル：生存→日用→贅沢は価格に依らず維持）／第2キー 同tier内の**安い順**。
-        // ＝予算が尽きる貧者は最安（野菜→パン…）から埋まり、買い切れず野菜だけになる。富裕は全部買えて多様。価格は毎期変わるので毎期ソート。
+        // 消費順＝第1キー tier（エンゲル：生存→日用→贅沢は価格に依らず維持）／第2キー＝食・贅沢・役務は 1 個の値段の**安い順**。
+        // 食でない日用の財は組で同時に買う（DailyShares＝払う額をふつうの値段の比で分ける）＝並びは清算の順だけを決める：割高な財が先（荷の無い財ほど割高＝届かなかったお金が残りの日用の財へ回る）。
         int ngoods = region.Goods.Count;
         HouseholdTable(region, coef, scratch, demandGate, isService, urbanPop, totalPop, ng);
         if (scratch.ConsumeOrder.Length < ngoods) scratch.ConsumeOrder = new Good[ngoods];
@@ -1376,6 +1379,7 @@ public static class EconomyStep
             int t = ((int)a.Tier).CompareTo((int)b.Tier);
             if (t != 0) return t;
             // List.Sort は introsort＝**不安定**で、   タイブレークを入れないと同 Tier・同価格の並びが region.Goods の並び順（＝配列長依存）に落ちる。〔履歴 EconomyStep.cs#194〕
+            if (IsDailyShare(a)) { int k = scratch.BuyKey[b.Id].CompareTo(scratch.BuyKey[a.Id]); return k != 0 ? k : a.Id.CompareTo(b.Id); }
             int pcmp = region.Markets[a.Id].Price.CompareTo(region.Markets[b.Id].Price);
             return pcmp != 0 ? pcmp : a.Id.CompareTo(b.Id);
         };
@@ -1443,6 +1447,7 @@ public static class EconomyStep
             scratch.CycOrd = cycOrd; scratch.S1 = scratch.R1 * cycOrd; scratch.R1On = true;
             if (insOn) Instruments.ProdGuardR1(world!, region, scratch.R1, !(den > 1e-12));   // (2102) c314lb 番人 prodguard_s の 2 段目の比−r1（計器だけ）
         }
+        DailyBoard(region, consumeOrder, ngoods, scratch, coef, isService, luxLambda, ref cntRes);
         int npopR = region.Pops.Count;
         if (scratch.PosC.Length < ng) scratch.PosC = new int[ng];
         for (int i = 0; i < ngoods; i++) scratch.PosC[consumeOrder[i].Id] = i;
@@ -1477,6 +1482,8 @@ public static class EconomyStep
             if (insEnt is not null && !needless && !p2) insEnt.GoodBegin(staple ? 0 : good.Tier == GoodTier.Daily ? 1 : good.Tier == GoodTier.Luxury ? 2 : 3);   // 〔履歴 EconomyStep.cs#212〕
             int pIdx = -1;   // POP の添字（所得の因子と λ を引く）
             bool resOn = !needless && !p2 && ReserveFor(region, gi, consumeOrder, f2Food, f2N, p2Done, scratch, coef, isService, luxLambda, ref cntRes);   // (2061) c303lb 家計の順の取り置き（名のある例外 2）
+            bool daily = !needless && IsDailyShare(good);
+            if (daily) DailyShares(region, resOn, scratch, ref cntRes);
             if (!needless && !p2)
             foreach (var p in region.Pops)
             {
@@ -1493,10 +1500,14 @@ public static class EconomyStep
                     // 〔履歴 EconomyStep.cs#223〕
                     // (1935) 主食の買い占め（PanicBuyWeight〔履歴 EconomyStep.cs#224〕）は頭（StapleTwoTierHead）で主食の格の財だけに掛けた（肉 3 財には掛けない）。
                     // 〔履歴 EconomyStep.cs#225〕（主食が買えないときの借りの入口は消した）
-                    double own = resOn ? p.RemainingBudget - scratch.Res[pIdx] : p.RemainingBudget;   // (2061) 家計の順で前にあってまだ清算していない財の取り置きを除く
-                    double affordable = (food ? own : own - scratch.FoodKeep[pIdx]) / buyerPrice;   // 税込みの実効価格で買える量〔線 fx/nextfood〕食の外の物は、翌月の食の代金を残した余りで買う（今月の食には使ってよい）
-                    if (!(affordable > 0)) affordable = 0;   // affordable〔履歴 EconomyStep.cs#226〕
-                    demand = Math.Min(desired, affordable);
+                    if (daily) demand = scratch.BuyKey[gi] <= scratch.DayS[pIdx] ? desired : Math.Min(desired, scratch.DayS[pIdx] * p.GoodNeed * good.RefPrice / buyerPrice);   // 食でない日用の財＝満ちる財は欲しい量・満ちない財は払う額が s×必要×参照の値段
+                    else
+                    {
+                        double own = resOn ? p.RemainingBudget - scratch.Res[pIdx] : p.RemainingBudget;   // (2061) 家計の順で前にあってまだ清算していない財の取り置きを除く
+                        double affordable = (food ? own : own - scratch.FoodKeep[pIdx]) / buyerPrice;   // 税込みの実効価格で買える量〔線 fx/nextfood〕食の外の物は、翌月の食の代金を残した余りで買う（今月の食には使ってよい）
+                        if (!(affordable > 0)) affordable = 0;   // affordable〔履歴 EconomyStep.cs#226〕
+                        demand = Math.Min(desired, affordable);
+                    }
                     if (insOn && Tg.Pe) Instruments.PeRow(world!, region, coef, good, pIdx, demand, desired, buyerPrice, food, residualGood);   // (2254) priceelas_s
                     if (insOn) { insRows++; if (demand < desired - 1e-12) insBound++; insDesired += desired * buyerPrice; insDemand += demand * buyerPrice; }
                     if (insEnt is not null) insEnt.Want(pIdx, desired);   // priceFactor〔履歴 EconomyStep.cs#227〕
@@ -2717,9 +2728,10 @@ public static class EconomyStep
         return lam;
     }
 
-    /// <summary>(2061) 家計の順の取り置き（名のある例外 2）。家計は家計の順（consumeOrder：食→日用→贅沢・格の中は安い順）で予算を使う。清算の順でそれより早く来た財を買う時は、
+    /// <summary>(2061) 家計の順の取り置き（名のある例外 2）。家計は家計の順（consumeOrder：食→日用→贅沢）で予算を使う。清算の順でそれより早く来た財を買う時は、
     /// 家計の順で前にあって、まだ清算していない財（食の 2 回目を含む）の分の予算を、届く比 1 の見込みで取り置く（層ごとの額を sc.Res へ）。取り置くなら真。
     /// 見込み：食の 1 回目＝頭が決めた欲しい量×買い値・食の 2 回目＝1 回目に届かなかった量（残りの必要まで）×留めの単価・食でない財＝買う所と同じ欲しい量（HouseholdWant）×買い値。
+    /// 食でない日用の財を買う時は食の分だけを取り置く（日用の財どうしは DailyShares が同時に分ける）。
     /// 食の 2 回目の見込みが負（買い占めで残りの必要が負）なら取り置かない（非負の量の留め＝負の取り置きは置かない）。</summary>
     private static bool ReserveFor(Region region, int gi, Good[] consumeOrder, int f2Food, int f2N, bool p2Done, Scratch sc, Coefficients coef, bool[] isService, double[] luxLam, ref long cnt)
     {
@@ -2727,9 +2739,11 @@ public static class EconomyStep
         bool p2Pend = !p2Done && f2N > 0 && pc >= f2Food;
         if (sc.UGood.Length < consumeOrder.Length) sc.UGood = new Good[consumeOrder.Length];
         var ugood = sc.UGood; int nh = 0;
+        bool foodOnly = IsDailyShare(consumeOrder.Length > pc ? consumeOrder[pc] : null);
         for (int i = 0; i < pc; i++)
         {
             var h = consumeOrder[i];
+            if (foodOnly && !(h.Nutrition > 0)) break;   // 食は並びの先頭の塊
             if (sc.Cleared[h.Id]) continue;
             if (!sc.BuyOn[h.Id]) continue;
             ugood[nh++] = h;
@@ -2757,7 +2771,7 @@ public static class EconomyStep
     /// 値段の因子＝NonFoodPriceFactor（食の財は 1＝量は頭の食の混ざりで決まる）。</summary>
     private static void HouseholdTable(Region region, Coefficients coef, Scratch sc, double[] demandGate, bool[] isService, double urbanPop, double totalPop, int ng)
     {
-        if (sc.BuyOn.Length < ng) { sc.BuyOn = new bool[ng]; sc.NeedUnit = new double[ng]; sc.BuyBp = new double[ng]; sc.BuyPf = new double[ng]; }
+        if (sc.BuyOn.Length < ng) { sc.BuyOn = new bool[ng]; sc.NeedUnit = new double[ng]; sc.BuyBp = new double[ng]; sc.BuyPf = new double[ng]; sc.BuyKey = new double[ng]; }
         foreach (var g in region.Goods)
         {
             int id = g.Id;
@@ -2777,7 +2791,7 @@ public static class EconomyStep
             unit *= demandGate[id];
             // 都市住宅：住居の必要量は**都市popのみ**（HouseholdNeed）・都市化度ゲートの先でだけ立てる（AgrarianToUrban低都市率で0）。〔履歴 EconomyStep.cs#206〕
             if (id == Catalog.HousingId && coef.HousingNeedPerUrban > 0) unit = PopDecision.HousingGateOpen(coef, urbanPop, totalPop) ? coef.HousingNeedPerUrban : 0.0;
-            sc.NeedUnit[id] = unit;
+            sc.NeedUnit[id] = unit; sc.BuyKey[id] = 0;   // 買わない日用の財は並びの後ろ
             // 新聞は識字・教育は子供から必要を作る・役務は必要 0 でも充足の欄を書く＝家計の周を回す
             bool on = sc.BuyOn[id] = unit != 0.0 || id == Catalog.EducationId || id == Catalog.NewspaperId || (isService[id] && g.BaseNeed > 0);
             if (!on) continue;   // 必要の無い財は楔も値段の冪も求めない（買い値は読まれない）
@@ -2785,7 +2799,63 @@ public static class EconomyStep
             double bp = Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr) * (1 - ins);
             sc.BuyBp[id] = bp;
             sc.BuyPf[id] = g.Nutrition > 0 ? 1.0 : NonFoodPriceFactor(g, bp, LuxuryResidual.IsResidualGood(g, isService[id]), coef);
+            if (IsDailyShare(g) && g.RefPrice > 0) sc.BuyKey[id] = bp / g.RefPrice * sc.BuyPf[id];
         }
+    }
+
+    /// <summary>組で同時に買う財＝食でない日用の財。日用の格の食（加工肉・干物・缶詰）は食の塊に入る。</summary>
+    private static bool IsDailyShare(Good? g) => g is not null && g.Tier == GoodTier.Daily && !(g.Nutrition > 0);
+
+    /// <summary>食でない日用の財の、層×財の代金（欲しい量×買い値）と分け前の重み（必要×参照の値段）を月に 1 回書く（必要と買い値は月の買い物の間に動かない）。</summary>
+    private static void DailyBoard(Region region, Good[] consumeOrder, int ngoods, Scratch sc, Coefficients coef, bool[] isService, double[] luxLam, ref long cnt)
+    {
+        if (sc.DayGood.Length < ngoods) { sc.DayGood = new Good[ngoods]; sc.DayC = new double[ngoods]; sc.DayW = new double[ngoods]; sc.DayK = new double[ngoods]; sc.DayCum = new double[ngoods]; }
+        int m = 0, npop = region.Pops.Count;
+        for (int i = 0; i < ngoods; i++) { var g = consumeOrder[i]; if (IsDailyShare(g) && sc.BuyOn[g.Id]) sc.DayGood[m++] = g; }
+        sc.DayN = m;
+        if (sc.DayS.Length < npop) sc.DayS = new double[npop];
+        if (sc.DayCost.Length < npop * m) { sc.DayCost = new double[npop * m]; sc.DayWt = new double[npop * m]; }
+        for (int ip = 0; ip < npop; ip++)
+            for (int k = 0; k < m; k++)
+            {
+                var g = sc.DayGood[k]; double need = HouseholdNeed(region.Pops[ip], g.Id, sc.NeedUnit[g.Id], coef);
+                sc.DayCost[ip * m + k] = HouseholdWant(need, ip, g, isService[g.Id], luxLam, sc) * sc.BuyBp[g.Id];
+                sc.DayWt[ip * m + k] = need * g.RefPrice;
+            }
+        cnt += (long)npop * m;
+    }
+
+    /// <summary>層ごとに、まだ清算していない日用の財（今から買う財を含む）の組で s を解く。使えるお金＝残りの予算−食の取り置き（sc.Res）−翌月の食の代金。届かなかった財のお金は残りの予算に残る＝次の財を買う時に同じ比で回る。</summary>
+    private static void DailyShares(Region region, bool resOn, Scratch sc, ref long cnt)
+    {
+        int m = sc.DayN, n = 0, npop = region.Pops.Count;
+        for (int k = 0; k < m; k++) if (!sc.Cleared[sc.DayGood[k].Id]) sc.DayK[n++] = sc.BuyKey[sc.DayGood[k].Id];
+        for (int ip = 0; ip < npop; ip++)
+        {
+            int j = 0;
+            for (int k = 0; k < m; k++) if (!sc.Cleared[sc.DayGood[k].Id]) { sc.DayC[j] = sc.DayCost[ip * m + k]; sc.DayW[j++] = sc.DayWt[ip * m + k]; }
+            double left = region.Pops[ip].RemainingBudget - (resOn ? sc.Res[ip] : 0) - sc.FoodKeep[ip];
+            sc.DayS[ip] = DailyFill(sc.DayC.AsSpan(0, n), sc.DayW.AsSpan(0, n), sc.DayK.AsSpan(0, n), sc.DayCum, left);
+        }
+        cnt += (long)npop * n;
+    }
+
+    /// <summary>払う額をふつうの値段の比で分ける時の s（財 i に払う額＝min(欲しい額 cost, s×重み weight)・和が budget）。財は割高な順（key＝cost÷weight の大きい順）に並べて渡す。
+    /// 割安な財から順に欲しい額を引き、最初に満ちない財で止める（満ちた財は抜け、残りの財で分ける）。全部買えるなら ∞＝欲しい量そのまま・お金が無ければ 0。cum は作業欄（重みの足し上げ）。</summary>
+    internal static double DailyFill(ReadOnlySpan<double> cost, ReadOnlySpan<double> weight, ReadOnlySpan<double> key, Span<double> cum, double budget)
+    {
+        double total = 0, w = 0;
+        for (int k = 0; k < cost.Length; k++) { total += cost[k]; w += weight[k]; cum[k] = w; }
+        if (total <= budget) return double.PositiveInfinity;
+        if (!(budget > 0)) return 0;   // 否定形＝NaN も 0
+        double rem = budget, filled = 0;
+        for (int k = cost.Length - 1; k >= 0; k--)
+        {
+            double s = rem / cum[k];
+            if (key[k] > s) return Math.Max(s, filled);   // s は財が抜けるほど上がる＝満ちた財の key を下回るのは丸めだけ
+            rem -= cost[k]; filled = key[k];
+        }
+        return double.PositiveInfinity;
     }
 
     /// <summary>層 <paramref name="p"/> の財の必要の量（月）。買う所と取り置きが同じこの 1 本を読む。<paramref name="unit"/>＝月の頭の表の 1 人あたりの必要。</summary>
