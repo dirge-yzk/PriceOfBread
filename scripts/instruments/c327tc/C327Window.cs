@@ -1,6 +1,6 @@
 // (2151) c327tc 記録（門にしない）：助走を 20〜120（10 刻み・11 窓）にずらした世界の盤の充足の差を、行政費が既定の盤と 0 の盤で並べる（揺れと還流を分ける数・rs の回し直しの物差しの材料）。
 //   使い方：2 つの木（基線 origin/main の上と、rs を合わせた木）へこの 1 本を写して回す（C136_OUT で出力の置き場・C327_TAG で木の名前）。1 度に 1 本の短い走り。
-//   盤は PolicyPoliticsTests.TaxChainCheck の Run と同じ（仏 1789・NullAgent・国債 0・緊縮の床 99・重税 0.6／軽税 0・税を入れた後の 20 四半期の平均）。行政費 0＝w.AdminSpending と w.Policy.AdminSpendingTarget を 0 に置く（歳入に比例する行政の請求 Fiscal の adminClaim の道を止める）。
+//   盤は (2151) の時の PolicyPoliticsTests.TaxChainCheck の Run と同じ（種 1789 の 1 本。今の TaxChainCheck は (2345) から種の違う 33 本の盤で、この窓は種 1 本のまま＝仏 1789・NullAgent・国債 0・緊縮の床 99・重税 0.6／軽税 0・税を入れた後の 20 四半期の平均）。行政費 0＝w.AdminSpending と w.Policy.AdminSpendingTarget を 0 に置く（歳入に比例する行政の請求 Fiscal の adminClaim の道を止める）。
 using PriceOfBread.SimCore;
 using Xunit;
 namespace PriceOfBread.Tests;
