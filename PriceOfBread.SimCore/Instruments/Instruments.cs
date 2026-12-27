@@ -1270,7 +1270,11 @@ public static partial class Instruments
     {
         List<(Region Reg, ConAcc Acc)>? departed = null;
         if (ConsDeparted.TryGetValue(w, out var dl)) { departed = new(dl); ConsDeparted.Remove(w); }   // ConsDeparted〔履歴 Instruments.cs#203〕
-        if (q > ConsMaxQuarter) return;
+        if (q > ConsMaxQuarter && !LineYear(w.Year))   // 書かない四半期も積みを空にする＝次に書く年へ、間の四半期の分が混じらない
+        {
+            foreach (var r in w.Regions) if (ConAccs.TryGetValue(r, out var idle)) { idle.Judged = 0; idle.Desired = idle.Budget = idle.Planned = idle.PlannedUnits = idle.BuiltUnits = idle.Paid = 0; ClearTerms(idle); }
+            return;
+        }
         sk.Cons ??= Open("cons", seed);
         if (!sk.ConsHeader) { sk.Cons.WriteLine("quarter\tyear\tnation\tregion\ttier\tactiveFlag\tpopulationK\tinvestorSizeK\tinvestorSavingsStock\tcapitalistSavingsStock\tinvestorEarnedPerMonth\tindustrializationIndex\tproductiveIndustrializationIndex\tfactoryScale\tjudgedMonthsCount\tmonthsCount\tdesiredMoneyPerMonth\tbudgetMoneyPerMonth\tplannedMoneyPerMonth\tplannedUnitsPerMonth\tbuiltUnitsPerMonth\tpaidPerMonth	termMonthsCount	desiringMonthsCount	privateGainsMean	privateLossesMean	keepShareMean	newWantMean	wantMean	desiredUnitsMean	unitMoneyMean"); sk.ConsHeader = true; }
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
