@@ -75,7 +75,7 @@ public class NextFoodKeepTests
         Near(f, b.FoodPaid(b.P), f); Near(0.5 * f, b.OtherPaid(b.P), f);
     }
 
-    /// <summary>食の前に受け取る給与は翌月も食の前に来る＝その分は残さない。給与 1.2F・貯蓄 0 なら 0.2F を食の外に使える。給与 0.6F・貯蓄 1.6F なら残すのは 0.4F だけ＝0.8F を使える。</summary>
+    /// <summary>食の前に受け取る給与は食の代金に当たる＝その分は残さない。給与 1.2F・貯蓄 0 なら 0.2F を食の外に使える。給与 0.6F・貯蓄 1.6F なら残すのは 0.4F だけ＝0.8F を使える。</summary>
     [Theory, InlineData(0.0, 1.2, 0.2), InlineData(1.6, 0.6, 0.8), InlineData(2.5, 0.0, 0.5)]
     public void 兵は食の前に受け取る給与の分を残さない(double save, double pay, double other)
     {
@@ -145,7 +145,7 @@ public class NextFoodKeepTests
         Assert.True(Math.Abs(hi.Other - lo.Other) <= 4 * eps * f, $"食の外 {lo.Other / f:R} → {hi.Other / f:R}");
     }
 
-    /// <summary>荷の借りの在る商人：清算の頭で翌月の食の代金だけを残して返す→その代金で食べる→月の稼ぎから、次の清算がまた 1 か月分だけを残す。借りが在っても残すのは 1 か月分（2 か月分でない）。</summary>
+    /// <summary>荷の借りの在る商人：清算の頭で翌月の食の代金だけを残して返す→その代金で食べる→稼ぎが入った次の清算がまた 1 か月分だけを残し、その月も食だけを買う。2 か月とも月の経済を通す。借りが在っても残すのは 1 か月分（2 か月分でない）。</summary>
     [Fact]
     public void 借りの在る商人でも残すのは1か月分()
     {
@@ -153,12 +153,15 @@ public class NextFoodKeepTests
         var b = New(who, 2.5 * f); b.P.Debt = new MoneyStock(1000 * f); b.Run();
         Near(f, b.FoodPaid(b.P), f); Near(0.5 * f, b.OtherPaid(b.P), f);
         var c = New(who, 3 * f); c.P.Debt = new MoneyStock(1000 * f);
-        double left(Board x) { double nf = EconomyStep.NextFoodOf(x.R, x.W).Of(x.R, x.I); Bank.Lend(x.W, x.P, -x.P.BillBack(nf)); Near(nf, x.P.Savings.Value, nf); return nf; }
-        double f0 = left(c); double s0 = c.P.Savings.Value; c.P.EarnedPerMonth = new MoneyPerMonth(1e6);
-        c.Run();
-        Near(1, c.P.FoodMet / c.P.FoodNeed, 1, 1e-6); Near(0, c.OtherPaid(c.P), f0, 1e-6);   // 返した後の手元は 1 か月分＝食だけ
-        Assert.True(s0 > 0);
-        c.P.SetSavings(4 * f0); left(c);   // 月の稼ぎが入った後の清算も 1 か月分だけを残す
+        for (int month = 0; month < 2; month++)
+        {
+            if (month > 0) { c.P.SetSavings(4 * f); foreach (var id in Foods) c.R.Markets[id].Price = Px; }   // 稼ぎが入った後の手元（代金の 4 倍）・食の値は同じ
+            c.Price = c.R.Markets.Select(m => m.Price).ToArray();
+            Bank.Lend(c.W, c.P, -c.P.BillBack(EconomyStep.NextFoodOf(c.R, c.W).Of(c.R, c.I)));
+            Near(f, c.P.Savings.Value, f, 1e-6);   // 清算が残した手元＝手の式の代金の 1 か月分
+            c.P.EarnedPerMonth = new MoneyPerMonth(1e6); c.P.PaidPerMonth = default; c.Run();
+            Near(1, c.P.FoodMet / c.P.FoodNeed, 1, 1e-6); Near(0, c.OtherPaid(c.P), f, 1e-6);   // 食だけを買う
+        }
     }
 
     /// <summary>食より先に清算される日用の財（作り手の投入になる石鹸）にも効く：石鹸を投入に持つパンの作り手を 1 つ足す＝石鹸の清算が食より先に来て、取り置きの道を通る。</summary>
@@ -209,7 +212,7 @@ public class NextFoodKeepTests
     }
 
     /// <summary>計器 f2_s の〈籠の費用が手元を超える人口〉（OverBud）も、翌月の代金を残した手元で数える：野菜 0.25・パン 1.0 とも十分＝代金の単価 0.25。
-    /// 手元 1.5F の層の籠の費用は F を超え（パンを混ぜる）、残した後の手元 F に届かない＝数える。手元が大きい層は数えない。</summary>
+    /// 手元 1.5F の層の籠の費用は F を超え（パンを混ぜる）、残した後の手元 F に届かない＝数える。手元が大きい層は数えない。棚が空の月も、籠の最も安い値で数えた代金を残す＝同じ答え。</summary>
     [Fact]
     public void 計器は翌月の代金を残した手元で籠を数える()
     {
@@ -218,8 +221,9 @@ public class NextFoodKeepTests
         Instruments.On = true;
         try
         {
-            double Over(double hand) { var b = TwoFoods(who, hand * f, cheap, 1e9, 1.0, 1e9, others: 1e6); foreach (var p in b.R.Pops) if (p != b.P) p.EarnedPerMonth = new MoneyPerMonth(1e9); b.Run(); return Instruments.F2Of(b.W)!.OverBud / b.P.Size; }
+            double Over(double hand, double shelf = 1e9) { var b = TwoFoods(who, hand * f, cheap, shelf, 1.0, shelf, others: 1e6); foreach (var p in b.R.Pops) if (p != b.P) p.EarnedPerMonth = new MoneyPerMonth(1e9); b.Run(); return Instruments.F2Of(b.W)!.OverBud / b.P.Size; }
             Near(1, Over(1.5), 1); Near(0, Over(50), 1);
+            Near(1, Over(1.5, 0), 1); Near(0, Over(50, 0), 1);
         }
         finally { Instruments.On = saved; }
     }

@@ -144,8 +144,8 @@ public static partial class Instruments
             if (open) { a.CMinOld += cMin; a.CMinStock += need * unit; }
             a.AboveMinStock.Add(open && b >= need * unit);
             double earned = p.LastEarnedPerMonth.Value; if (!(earned > 0)) earned = 0;
-            // 〔線 fx/nextfood〕籠を選ぶ手元 bf＝翌月の食の代金（今月の代金−食の前に受け取った給与）を残した残り。安い食の代金までは必ず使える
-            double bill = need * unit, early = Calendar.OneMonthOf(p.EarnedPerMonth).Value, bf = System.Math.Max(System.Math.Min(b, bill), b - System.Math.Max(0, bill - early));
+            // 〔線 fx/nextfood〕籠を選ぶ手元 bf＝翌月の食の代金（今月の代金−食の前に受け取った給与）を残した残り。安い食の代金までは必ず使える。棚が空の月は籠の最も安い値で数える（エンジンの F2CheapUnit と同じ）
+            double bill = need * (unit > 0 ? unit : double.IsPositiveInfinity(fMin) ? 0 : fMin), early = Calendar.OneMonthOf(p.EarnedPerMonth).Value, bf = System.Math.Max(System.Math.Min(b, bill), b - System.Math.Max(0, bill - early));
             double flow = earned + bf * p.GenerationalMix(0.0, 1.0, 1); flow = !(flow > 0) ? 0 : flow < bf ? flow : bf;
             double sub = nAll - need, pu = nAll > 0 ? (flow + sub * unit) / nAll : 0;
             int c = (uint)p.ClassId < 16u ? p.ClassId : 15;

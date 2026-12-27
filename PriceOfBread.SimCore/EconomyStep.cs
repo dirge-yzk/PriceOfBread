@@ -1329,7 +1329,7 @@ public static class EconomyStep
         for (int k = 0; k < region.Pops.Count; k++)
         {
             var o = region.Pops[k]; double bill = scratch.F2M[k] * foodUnit, next = scratch.F2M[k] * scratch.F2CheapUnit;
-            scratch.FoodKeep[k] = next - Math.Min(next, Calendar.OneMonthOf(o.EarnedPerMonth).Value);   // 〔線 fx/nextfood〕翌月の食の代金＝今月と同じ額（棚が空の月は籠の最も安い買い値で数える）。買い物の前に受け取る給与（ここまでに今月の稼ぎへ入った分）は翌月も食の前に来る＝残さなくてよい
+            scratch.FoodKeep[k] = next - Math.Min(next, Calendar.OneMonthOf(o.EarnedPerMonth).Value);   // 〔線 fx/nextfood〕翌月の食の代金＝今月と同じ額（棚が空の月は籠の最も安い買い値で数える）。今月の稼ぎは月の終わりに入り翌月の食に使えるので、残す分は稼ぎが落ちた月のための 1 か月分の貯え。買い物の前に受け取る給与（ここまでに今月の稼ぎへ入った分）は食の代金に当たる＝その分だけ残さない（兵は給与が払えない月の貯えが薄い）
             if (!(trickleOwner[k] > 0)) continue;
             double fill = Math.Min(1.0, Math.Max(0, o.RemainingBudget - bill) / trickleOwner[k]);   // (2313) 食の代金を残した後の予算から取る（食べてから商売へ回す）
             o.RemainingBudget -= trickleOwner[k] * fill;
