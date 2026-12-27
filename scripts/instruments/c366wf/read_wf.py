@@ -1,7 +1,7 @@
 # (2336) c366wf 社会保障の額を足りない分から決める線の読み手。線と数は設計 root1225_welfareneed.md §5-2 のまま（走りの前に固定・動かさない）。
 #   python -I -X utf8 read_wf.py base  <基線の ext.json>                      基線の側の値と、同じ木の種の対で鳴る率（種の対を引き直す・4,000 回）
 #   python -I -X utf8 read_wf.py judge <基線の ext.json> <この線の ext.json>  止める線。終わりの符号 0＝鳴らない・1＝採らない・2＝決められない
-#   python -I -X utf8 read_wf.py rec   <基線の M の生> <基線の S11 の生> <この線の M の生> <この線の S11 の生>   記録（払った額・借り・飢えの死・受け手）
+#   python -I -X utf8 read_wf.py rec   <基線の M の生> <基線の S11 の生> <この線の M の生> <この線の S11 の生>   記録（払った額・借り・国庫の溜まり・飢えの死・受け手）
 #   python -I -X utf8 read_wf.py land  <この線の生> <初めの種> <終わりの種>    国の無い土地の 5 年後の損の割りに、給付の払いを足した数（記録・c365el の申し送り）
 #   ext.json は同じフォルダの ext.py が作る（種 1〜10＝M・種 11〜20＝S11 を 1 つのファイルへ）。
 # 止める線：同じ線が両方の組（種 1〜10 と 11〜20）で鳴ったら採らない。ア（狙いの量 W1）だけは 20 対をまとめて 1 回。片方だけなら記録。
@@ -84,6 +84,8 @@ def judge(a, b):
     if not any(k.startswith('現金|') and v > 0 for s in S20 for k, v in B[s].items()): print('★★決められない：この線の現金の社会保障が全部 0'); return 2
     hits, aa, _ = lines(A, B); both = {k: v for k, v in hits.items() if len(set(v)) == 2}; print('\n== まとめ（両方の組で鳴れば採らない・ア は 20 対をまとめて）')
     if aa: print('★★採らない ア＝狙いの量 W1 が 0.94 倍を超える')
+    w1, mate = (math.exp(med([math.log(fn(B, s) / fn(A, s)) if fn(A, s) > 0 and fn(B, s) > 0 else (0 if fn(A, s) == fn(B, s) else (9 if fn(B, s) > fn(A, s) else -9)) for s in S20])) for fn in (fr('不足|50-29', '必要|50-29'), on('ウ 飢えの死')))
+    print(f'相方（追記 2・終わりの符号は変えない）：W1 {w1:.3f} 倍は、効きが無い時の幅 0.854〜1.173 の' + ('内＝揺れと見分けられない' if .854 <= w1 <= 1.173 else '外') + f'。飢えの死（全ての国・1850〜1929 年・20 対の中央）{mate:.3f} 倍は、幅 0.924〜1.081 の' + ('下＝減った' if mate < .924 else '上＝増えた' if mate > 1.081 else '内＝読めない'))
     for k in both: print('★★採らない', k)
     for k, v in hits.items():
         if k not in both: print('記録', k, 'は種' + v[0], 'だけで鳴った＝止めない')
@@ -115,11 +117,18 @@ per = lambda y: next((a for a, b in PER if a <= y <= b), None)
 def f(x):
     try: v = float(x); return v if v == v else 0.0
     except ValueError: return 0.0
+HY = (1900, 1929, 1949)   # 国庫の溜まりを読む年（反証の指摘 12-27・記録だけ）
 def rec1(a):
     d, s, new = a; O = C.defaultdict(float); R = C.defaultdict(list)
     with open(f'{d}/fiscal_s{s}.tsv', encoding='utf-8') as h:
-        r = csv.reader(h, delimiter='\t'); I = {k: i for i, k in enumerate(next(r))}; ix = [I[c] for c in ('monthIndex', 'year', 'claimWelfarePerMonth', 'claimPensionPerMonth', 'payRateShare', 'ledgerWelfarePerMonth', 'ledgerPensionPerMonth', 'claimLastMonthWelfareSubsidyPerMonth', 'ledgerBorrowPerMonth', 'revenueBasePerMonth')]
+        r = csv.reader(h, delimiter='\t'); I = {k: i for i, k in enumerate(next(r))}; ix = [I[c] for c in ('monthIndex', 'year', 'claimWelfarePerMonth', 'claimPensionPerMonth', 'payRateShare', 'ledgerWelfarePerMonth', 'ledgerPensionPerMonth', 'claimLastMonthWelfareSubsidyPerMonth', 'ledgerBorrowPerMonth', 'revenueBasePerMonth', 'treasuryAtClaimStock')]
         for x in r: R[x[I['nation']]].append([f(x[i]) for i in ix])
+    H = {(n, int(x[1])): x[10] for n, v in R.items() for x in v if int(x[1]) in HY}   # 年の最後の月の国庫（請求を立てる時）
+    with open(f'{d}/nation_s{s}.tsv', encoding='utf-8') as h:
+        r = csv.reader(h, delimiter='\t'); I = {k: i for i, k in enumerate(next(r))}
+        for x in r:
+            k = (x[I['nation']], int(x[I['year']]))
+            if k in H and int(x[I['quarter']]) % 4 == 3 and (gdp := f(x[I['nominalGdpPerYear']])) > 0: O['国庫÷GDP', *k] = H[k] / gdp
     for n, v in R.items():
         for x, y in zip(v, v[1:]):
             p = per(int(x[1]))
@@ -147,6 +156,12 @@ def rec(dirs):
     print('== 借入÷歳入 %（和の比・基線→この線）')
     for p, e in PER:
         for g_, S in GP: print(f'  {p}〜{e} 種{g_}：' + '　'.join(f'{n} ' + '→'.join(q(z(m, S, '借り', n, p), z(m, S, '歳入', n, p)) for m in (0, 1)) for n in N9))
+    print('== 国庫÷年の名目 GDP %（年の最後の月・種の中央・基線→この線。記録だけ＝線ではない）')
+    for y in HY:
+        for g_, S in GP: print(f'  {y} 種{g_}：' + '　'.join(f'{n} ' + '→'.join(f'{100 * med([X[m][s].get(("国庫÷GDP", n, y), NAN) for s in S]):.0f}' for m in (0, 1)) for n in N9))
+    print('== 給付の請求×支払い率÷歳入 %（和の比・基線→この線・薬代は入らない）')
+    for p, e in PER:
+        for g_, S in GP: print(f'  {p}〜{e} 種{g_}：' + '　'.join(f'{n} ' + '→'.join(q(z(m, S, '請求', n, p), z(m, S, '歳入', n, p)) for m in (0, 1)) for n in N9))
     print('== 飢えの死（千人・種の和・基線→この線・増えた種の数）')
     for p, e in PER:
         for g_, S in GP: print(f'  {p}〜{e} 種{g_}：' + '　'.join(f'{n} {z(0, S, "飢えの死", n, p):.0f}→{z(1, S, "飢えの死", n, p):.0f}（{sum(X[1][s].get(("飢えの死", n, p), 0) > X[0][s].get(("飢えの死", n, p), 0) for s in S)}/10）' for n in ['全ての国', 'スペイン', *N9]))
