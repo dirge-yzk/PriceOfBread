@@ -604,6 +604,8 @@ public static class EconomyStep
 
     /// <summary>専売の上乗せのうち国庫に届く率＝率×(1−漏れ×(1−州の行政の足り具合))。徴収（<see cref="BuyerWedge"/>）と AI の見込み（<see cref="AiTax.Monopoly"/>）が同じ 1 本を呼ぶ。</summary>
     internal static double StateMonopolyNet(Region region, Coefficients coef, double margin) => margin * (1.0 - coef.StateMonopolyLeakMax * (1.0 - region.AdminFill));
+    /// <summary>買い手が払った専売の上乗せを国庫へ（StateSpent の負値＝国庫収入・Treasury−＝StateSpent で精算＝保存）。物と役務の消費が同じ 1 本を呼ぶ。CumStateMonopolyRevenue は予算表の専売の実績の元。</summary>
+    private static void TakeMonopoly(Region region, double amount) { region.StateSpent[(int)TreasuryCat.StateMonopoly] -= amount; region.CumStateMonopolyRevenue += amount; }
 
     /// <summary>(2288) 商人の居ない州で、最初に入る商人が受ける月の流通の取り分＝家計が買った量（<see cref="Market.PopBought"/>・役務の外）×値段×取り分の率。居ない間は州の人の居る層が受けている（<see cref="EmptyPopEstate"/>）＝空の層の稼ぎの欄からは読めない。
     /// 商人の行き来の式が額の大きさを読む＝工場の材料・国・造幣に売れた分（取り分は付かない）は数えない。荷の売り上げも数えない（同じ人が荷の代金も払う＝手取りに残るのは取り分）。</summary>
@@ -1603,11 +1605,11 @@ public static class EconomyStep
                         if (ServiceRank(p) != rank) continue;
                         double qty = p.GoodDemand * gr;
                         if (popBought is not null) popBought[p.ClassId] += qty;   // 純記帳（項目6）：役務も「自腹で買った分」だけ数える（義務教育の国庫肩代わりは下の別ブロック＝入れない）
-                        double pay = qty * m.Price;
+                        double sale = qty * m.Price, monopoly = sale * stateMonop, pay = sale + monopoly;   // 役務の上乗せは専売だけ
                         p.PaidPerMonth += new MoneyPerMonth(pay); if (insOn) Instruments.LuxNeed(region, p, pay);
-                        if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, pay);   // Instruments〔履歴 EconomyStep.cs#241〕
-                        p.RemainingBudget -= pay;
-                        revenue[gi] += pay;               // 受講料/診療費 → 教師・聖職者・医者の売上（保存）。
+                        if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, sale, monopoly);   // Instruments〔履歴 EconomyStep.cs#241〕
+                        p.RemainingBudget -= pay; TakeMonopoly(region, monopoly);   // 専売の上乗せは国庫へ
+                        revenue[gi] += sale;               // 受講料/診療費 → 教師・聖職者・医者の売上（保存）。
                         double fill = p.GoodNeed > Eps ? Math.Min(1.0, qty / p.GoodNeed) : 0;   // (2332) 必要の無い層（学齢の子の居ない兵士・人の居ない層）は 0＝買っていない役務で識字を上げない
                         if (gi == Catalog.EducationId) p.EducationFill = fill;
                         else if (gi == Catalog.HealthcareId) p.HealthFill = fill;
@@ -1686,8 +1688,7 @@ public static class EconomyStep
                     }
                     revenue[gi] += qty * m.Price;             // 消費者の支払い（税・マージン抜き）を売上へ（実支払いベース＝保存の要）
                     region.StateSpent[(int)TreasuryCat.Welfare] += subsidy;             // 国家の医療費負担（国庫→生産者＝保存。pop が払わない分を国庫が補填）
-                    region.StateSpent[(int)TreasuryCat.StateMonopoly] -= qty * m.Price * stateMonop;   // 専売は国庫へ（StateSpentの負値＝国庫収入。Treasury-=StateSpent で精算＝保存）
-                    region.CumStateMonopolyRevenue += qty * m.Price * stateMonop;   // 診断：専売益の累積（UI予算表示）
+                    TakeMonopoly(region, qty * m.Price * stateMonop);   // 専売は国庫へ
                     if (distM > 0) region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(qty * m.Price * distM);   // 流通マージン＝商人の収入（消費者→商人で保存）
                     if (monRent > 0)   // タスクC：独占レント＝茶(74)は資本家(東インド会社)へ・投資家の層の無い州は国庫へ（消費者→保有者で保存）
                     {
