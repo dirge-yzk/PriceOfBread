@@ -190,7 +190,7 @@ public static partial class Instruments
         return self + labor + input;
     }
 
-    /// <summary>止まる所の 在庫÷目標 の見込み f(u)＝(1−g)²（(1793) 在庫の差＝1−√(在庫÷目標) を g と置いて解いた形）・g＝(FlowAdjustSpeed÷PriceAdjustSpeed)×SupplySlope×u÷(2＋SupplySlope×u)。g≧1 は止まる所なし＝√(在庫÷目標)＝1−g が負で解が無い＝在庫が 0 へ＝0 を返す（√ の定義域・経済の下限ではない）。</summary>
+    /// <summary>止まる所の 在庫÷目標 の見込み f(u)＝(1−g)²（(1793) 在庫の差＝1−√(在庫÷目標) を g と置いて解いた形）・g＝(FlowAdjustSpeed÷PriceAdjustSpeed)×SupplySlope×u÷(2＋SupplySlope×u)。g≧1 は止まる所なし＝√(在庫÷目標)＝1−g が負で解が無い＝在庫が 0 へ＝0 を返す（√ の定義域・経済の下限ではない）。全ての作り手が〈原価を割ると止まる率〉で動くと置いた近似＝人の労働と工房の行が多い州と財では外れる（下の支点も同じ）。</summary>
     internal static double PcRestF(double u, Coefficients c)
     {
         double su = c.SupplySlope * u, g = c.FlowAdjustSpeed / c.PriceAdjustSpeed * su / (2 + su);
