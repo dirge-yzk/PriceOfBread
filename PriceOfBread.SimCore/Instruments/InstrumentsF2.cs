@@ -115,7 +115,7 @@ public static partial class Instruments
         foreach (var (px, av) in basket) { if (!(restNeed > 0)) break; if (!(av > 0)) continue; double q = System.Math.Min(av, restNeed); fillCost += q * px; restNeed -= q; }
         double filled = needSum - restNeed, unit = filled > 0 ? fillCost / filled : 0;
         // (1935) c273ff 食の混ざりの計器の式（エンジンの関数を呼ばない）：籠＝栄養が正で BaseNeed が正の財（値は m.Price）・
-        //   P＝(流れ min(b, 稼ぎ＋b×世代の入れ替わりの率)＋自給 (N−M)×在庫で詰めた単価 unit)÷N・割合 s＝e×exp(−(p−p_min)÷P)÷Σ・籠の費用＞b と b＜M×p_min の人口・今の籠の 1 単位の費用（主食 Σe p÷Σe）。
+        //   P＝(流れ min(b, 稼ぎ＋b×世代の入れ替わりの率)〔b は下の bf〕＋自給 (N−M)×在庫で詰めた単価 unit)÷N・割合 s＝e×exp(−(p−p_min)÷P)÷Σ・籠の費用＞bf と b＜M×p_min の人口・今の籠の 1 単位の費用（主食 Σe p÷Σe）。
         var fb = new System.Collections.Generic.List<(double E, double Px)>();
         double fMin = double.PositiveInfinity, stE = 0, stEP = 0;
         foreach (var g in r.Goods)
@@ -144,7 +144,9 @@ public static partial class Instruments
             if (open) { a.CMinOld += cMin; a.CMinStock += need * unit; }
             a.AboveMinStock.Add(open && b >= need * unit);
             double earned = p.LastEarnedPerMonth.Value; if (!(earned > 0)) earned = 0;
-            double flow = earned + b * p.GenerationalMix(0.0, 1.0, 1); flow = !(flow > 0) ? 0 : flow < b ? flow : b;
+            // 〔線 fx/nextfood〕籠を選ぶ手元 bf＝翌月の食の代金（今月の代金−食の前に受け取った給与）を残した残り。安い食の代金までは必ず使える
+            double bill = need * unit, early = Calendar.OneMonthOf(p.EarnedPerMonth).Value, bf = System.Math.Max(System.Math.Min(b, bill), b - System.Math.Max(0, bill - early));
+            double flow = earned + bf * p.GenerationalMix(0.0, 1.0, 1); flow = !(flow > 0) ? 0 : flow < bf ? flow : bf;
             double sub = nAll - need, pu = nAll > 0 ? (flow + sub * unit) / nAll : 0;
             int c = (uint)p.ClassId < 16u ? p.ClassId : 15;
             a.CName[c] ??= p.ClassName;
@@ -153,7 +155,7 @@ public static partial class Instruments
             {
                 double sw = 0, sp = 0;
                 foreach (var x in fb) { double wj = pu > 0 ? x.E * DetMath.Exp(-(x.Px - fMin) / pu) : (x.Px == fMin ? x.E : 0); sw += wj; sp += wj * x.Px; }
-                if (sw > 0 && need * sp / sw > b) a.OverBud += p.Size;
+                if (sw > 0 && need * sp / sw > bf) a.OverBud += p.Size;
                 if (b < need * fMin) a.BelowCheap += p.Size;
             }
         }
