@@ -1,0 +1,50 @@
+# 1 回目：本体 ab06b9652 と、その時の試験
+木 ab06b965296ba1efa18c77a35dc41ff1f5d31ea5・門の字＝試験の名の頭の字
+突然変異	予言の門	見た門	判定	赤の数	件数の行
+m0 対照（字を変えない）	無し	無し	対照は緑	0	テストの合計数: 11 成功: 11 テストの合計数: 1 成功: 1
+m1 弾薬と馬も戦時の倍率つきで見積もり、買う	G1・G2・G7・G8	G1・G2・G2b・G7	赤・★予言の門の一部が緑 G8	5	テストの合計数: 11 成功: 6 失敗: 5
+m2 武器庫の財の上乗せまで外す	G2・G2b	G2・G2b・G6・G7	赤・予言の門は全て赤（ほかも赤）	4	テストの合計数: 11 成功: 7 失敗: 4
+m3 画面の必要だけ戦時の倍率つきへ戻す	G5	G5	赤・予言どおり	1	テストの合計数: 1 失敗: 1
+m4 割りを 1 つにする（推奨の形 A）	G2・G4	G1・G2・G4・G8	赤・予言の門は全て赤（ほかも赤）	4	テストの合計数: 11 成功: 7 失敗: 4
+m5 作り手の売り上げだけ必要までで切る	G6	G6	赤・予言どおり	1	テストの合計数: 11 成功: 10 失敗: 1
+m6 計器の発注の写しだけ戻す	G8	G8	赤・予言どおり	1	テストの合計数: 11 成功: 10 失敗: 1
+m7 上乗せの予算から必要の費用を引かない	G2	G2・G4・G6	赤・予言の門は全て赤（ほかも赤）	3	テストの合計数: 11 成功: 8 失敗: 3
+m8 平時の割りを逆数で作る	G3	G3	赤・予言どおり	1	テストの合計数: 11 成功: 10 失敗: 1
+
+赤の文
+m1 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G2_予算が足りない戦時は浮いた分が銃と大砲へ行く [4 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 5 decimal places Expected: 2.1364399999999999 (rounded from 2.1364359999999998) Actual:   1.83954 (rounded from 1.8395360440115132) スタック トレース:
+m1 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G2b_予算が足りれば銃と大砲は戦時の倍率だけ買う(war: 3) [3 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual:   2.9999999989999999 (rounded from 2.9999999992320001) スタック トレース:
+m1 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G7_戦時の必要額の増しは銃と大砲の上乗せだけ [1 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 5 decimal places Expected: 7.2286799999999998 (rounded from 7.2286760000000001) Actual:   9.7850800000000007 (rounded from 9.7850759999999983) スタック トレース:
+m1 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G1_戦時でも弾薬と馬は必要ちょうどを買う(budget: 9) [3 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual:   1.8395360439999999 (rounded from 1.8395360440115136) スタック トレース:
+m1 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G1_戦時でも弾薬と馬は必要ちょうどを買う(budget: 1000000) [2 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual:   2.9999999989999999 (rounded from 2.9999999992320001) スタック トレース:
+m2 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G2_予算が足りない戦時は浮いた分が銃と大砲へ行く [4 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 5 decimal places Expected: 2.1364399999999999 (rounded from 2.1364359999999998) Actual:   1 (rounded from 0.99999999974399989) スタック トレース:
+m2 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G2b_予算が足りれば銃と大砲は戦時の倍率だけ買う(war: 3) [2 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual:   0.33333333300000001 (rounded from 0.33333333324799996) スタック トレース:
+m2 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G7_戦時の必要額の増しは銃と大砲の上乗せだけ [1 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 5 decimal places Expected: 7.2286799999999998 (rounded from 7.2286760000000001) Actual:   0 (rounded from 0) スタック トレース:
+m2 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G6_国庫の払いは予算ちょうどで_州の貯蓄へ全部届く [1 s] エラー メッセージ: 陸軍の払い 48.9253799874751・予算 90 スタック トレース: at PriceOfBread.Tests.WarConsumableOrderTests.G6_国庫の払いは予算ちょうどで_州の貯蓄へ全部届く() in D:\PoB_work\c368mh_mut\new\PriceOfBread.Tests\WarConsumableOrderTests.cs:line 137 at System.
+m3 失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5_戦時の弾薬と馬の必要は平時の量で_銃の割りはエンジンと同じ [18 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 6 decimal places Expected: 800 (rounded from 800) Actual:   2400 (rounded from 2400) スタック トレース:
+m4 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G2_予算が足りない戦時は浮いた分が銃と大砲へ行く [3 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 5 decimal places Expected: 2.1364399999999999 (rounded from 2.1364359999999998) Actual:   2.2275 (rounded from 2.227499654167314) スタック トレース:
+m4 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G4_必要に届かない予算では戦時も平時と同じだけ弾薬を買う [9 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 5 decimal places Expected: 0.61317999999999995 (rounded from 0.61317900000000003) Actual:   0.74250000000000005 (rounded from 0.74249988472243789) スタック トレース:
+m4 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数 [6 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 8 decimal places Expected: 0.31766082000000001 (rounded from 0.31766082020000003) Actual:   0.41842172999999999 (rounded from 0.41842173482608697) スタック トレース:
+m4 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G1_戦時でも弾薬と馬は必要ちょうどを買う(budget: 9) [3 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual:   0.74249988499999997 (rounded from 0.742499884722438) スタック トレース:
+m5 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G6_国庫の払いは予算ちょうどで_州の貯蓄へ全部届く [1 s] エラー メッセージ: 州の貯蓄の増え -32.11309007368982・国庫の払い 8.96152990685097・武器の払い 89.99999997695998 スタック トレース: at PriceOfBread.Tests.WarConsumableOrderTests.G6_国庫の払いは予算ちょうどで_州の貯蓄へ全部届く() in D:\PoB_work\c368mh_mut\new\PriceOfBread.Tests\W
+m6 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数 [4 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 5 decimal places Expected: 2.1364399999999999 (rounded from 2.1364359999999998) Actual:   1.83954 (rounded from 1.8395360439999999) スタック トレース:
+m7 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G2_予算が足りない戦時は浮いた分が銃と大砲へ行く [3 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 5 decimal places Expected: 2.1364399999999999 (rounded from 2.1364359999999998) Actual:   3 (rounded from 2.9999999992319997) スタック トレース:
+m7 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G4_必要に届かない予算では戦時も平時と同じだけ弾薬を買う [3 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 5 decimal places Expected: 0.61317999999999995 (rounded from 0.61317900000000003) Actual:   1.4432100000000001 (rounded from 1.4432061993036702) スタック トレース:
+m7 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G6_国庫の払いは予算ちょうどで_州の貯蓄へ全部届く [941 ms] エラー メッセージ: 陸軍の払い 121.21213996896964・予算 90 スタック トレース: at PriceOfBread.Tests.WarConsumableOrderTests.G6_国庫の払いは予算ちょうどで_州の貯蓄へ全部届く() in D:\PoB_work\c368mh_mut\new\PriceOfBread.Tests\WarConsumableOrderTests.cs:line 137 at Sy
+m8 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G3_平時の発注と払いは着手前の式とビットまで同じ(budget: 3) [1 s] エラー メッセージ: Assert.Equal() Failure: Values differ Expected: 4629137466983448576 Actual:   4629137466983448577 スタック トレース:
+
+# 2 回目：G8 へエンジンの武器庫との突き合わせを足した試験（m0・m1・m6 だけ。木の頭の字は本体のまま・試験の 1 本だけ次のコミットの物）
+木 ab06b965296ba1efa18c77a35dc41ff1f5d31ea5・門の字＝試験の名の頭の字
+突然変異	予言の門	見た門	判定	赤の数	件数の行
+m0 対照（字を変えない）	無し	無し	対照は緑	0	テストの合計数: 11 成功: 11 テストの合計数: 1 成功: 1
+m1 弾薬と馬も戦時の倍率つきで見積もり、買う	G1・G2・G7・G8	G1・G2・G2b・G7・G8	赤・予言の門は全て赤（ほかも赤）	6	テストの合計数: 11 成功: 5 失敗: 6
+m6 計器の発注の写しだけ戻す	G8	G8	赤・予言どおり	1	テストの合計数: 11 成功: 10 失敗: 1
+
+赤の文
+m1 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G2_予算が足りない戦時は浮いた分が銃と大砲へ行く [2 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 5 decimal places Expected: 2.1364399999999999 (rounded from 2.1364359999999998) Actual:   1.83954 (rounded from 1.8395360440115132) スタック トレース:
+m1 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G2b_予算が足りれば銃と大砲は戦時の倍率だけ買う(war: 3) [1 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual:   2.9999999989999999 (rounded from 2.9999999992320001) スタック トレース:
+m1 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数 [1 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 5 decimal places Expected: 1.83954 (rounded from 1.8395360440115132) Actual:   2.1364399999999999 (rounded from 2.1364354960000003) スタック トレース:
+m1 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G7_戦時の必要額の増しは銃と大砲の上乗せだけ [729 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 5 decimal places Expected: 7.2286799999999998 (rounded from 7.2286760000000001) Actual:   9.7850800000000007 (rounded from 9.7850759999999983) スタック トレース:
+m1 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G1_戦時でも弾薬と馬は必要ちょうどを買う(budget: 9) [1 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual:   1.8395360439999999 (rounded from 1.8395360440115136) スタック トレース:
+m1 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G1_戦時でも弾薬と馬は必要ちょうどを買う(budget: 1000000) [1 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 9 decimal places Expected: 1 (rounded from 1) Actual:   2.9999999989999999 (rounded from 2.9999999992320001) スタック トレース:
+m6 失敗 PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数 [1 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 5 decimal places Expected: 2.1364399999999999 (rounded from 2.1364359999999998) Actual:   1.83954 (rounded from 1.8395360439999999) スタック トレース:

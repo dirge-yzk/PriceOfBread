@@ -177,6 +177,9 @@ public class WarConsumableOrderTests
                 Assert.Equal(k / 3.0, D(name + "AffordShare"), 5);
                 Assert.Equal(3.0, D(name + "WantQty") / (S * rate), 9);
             }
+            // エンジンの側：武器庫は空から始めた＝中身がその月の納入（計器の写しがエンジンの発注と離れたら赤）
+            Assert.Equal(r.ArmsStock![Catalog.RifleId] / S, D("rifleGotQty") / S, 5);
+            Assert.Equal(r.ArmsStock[Catalog.ArtilleryId] / S, D("artilleryGotQty") / S, 5);
             Assert.Equal(D("engineEquipFillShare"), D("fillContribQtyTotal") / D("wantQtyTotal"), 8);
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
