@@ -24,7 +24,6 @@ public class LegitimacyWriterSitesTests
         ("Politics.cs", "w.Legitimacy = legFloor;"),
         ("World.cs", "Legitimacy = System.Math.Max(0, Legitimacy - (-net) * effect);"),
         ("Diplomacy.cs", "dw.Legitimacy = Math.Min(dw.Legitimacy, c.ImposedRegimeLegitimacy);"),
-        ("GovernanceSnapshot.cs", "w.Legitimacy = _legitimacy;"),
     ];
 
     // 名指しで外す行（書き手でない同名の定数）：App の系列名の定数

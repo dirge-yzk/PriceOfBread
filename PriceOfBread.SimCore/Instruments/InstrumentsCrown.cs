@@ -15,6 +15,7 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, CrownSink> CrownSinks = new();
 
     // ⚠限界：①符号は呼び口が付ける印＝口が増えても印が無ければ前の符号のまま。〔履歴 InstrumentsCrown.cs#2〕
+    // 符号 6＝不明＝計器が切れている間に作った World（(2352) で消した GovernanceSnapshot の復元の口はもう無い）。番号は詰めない（表の意味を変えない）。
     internal const int CrownSrcUnknown = 6;
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, System.Runtime.CompilerServices.StrongBox<int>> CrownSrcs = new();
     internal static void CrownSource(World w, int code)

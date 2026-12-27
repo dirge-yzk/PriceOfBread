@@ -118,11 +118,8 @@ public class ImposeAndCrownSourceTests
             CrownParliament.Step(fr, c);
             Assert.Equal(CrownForm.None, fr.Crown);
             Assert.Equal(4, Instruments.CrownSourceOf(fr));                                   // 廃位
-            // 符号 6 の口：助走の後の復元は書き手を不明（6）へ戻す（口を外すと直前の符号 3 が残る）
             Politics.SettleRevolt(fr, c, true, fr.Polity == Polity.Republic ? Polity.Despotic : Polity.Republic, null, System.Array.Empty<Pop>());
             Assert.Equal(3, Instruments.CrownSourceOf(fr));
-            GovernanceSnapshot.Capture(fr).RestoreTo(fr);
-            Assert.Equal(6, Instruments.CrownSourceOf(fr));
             Assert.Equal(Instruments.CrownSrcUnknown, Instruments.CrownSourceOf(offWorld));   // 計器が切れていた間に作った World は不明
             return 0;
         });
