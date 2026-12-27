@@ -278,19 +278,27 @@ public class DailyGoodsShareTests
 
     // ---------------- 食の格と、食でない日用の財
 
-    /// <summary>加工肉は日用の格の食＝食の塊で先に買い、日用の財の組に入らない。食の必要 25（野菜と加工肉で分ける・どちらも値段 1）＋翌月の食の代金 25 を除いた 10 が日用のお金。</summary>
+    /// <summary>加工肉は日用の格の食＝食の塊で先に買い、日用の財の組に入らない：日用の財を盤に足しても引いても、どの手持ちでも加工肉と野菜の量は同じ。
+    /// 食の必要 25（どちらも値段 1）＋翌月の食の代金 25 を除いた 10 が日用のお金。</summary>
     [Fact]
     public void 日用の格の食は日用の財と分け合わない()
     {
-        Region Month(double money)
+        Region Month(double money, bool daily)
         {
-            var r = Board([G(Veg, 0.25), G(Meat, 0.1), G(Cloth, 0.1), G(Furn, 0.1)], P(PopClass.Noble, 100, money));
+            var r = Board([G(Veg, 0.25), G(Meat, 0.1), .. daily ? new[] { G(Cloth, 0.3), G(Furn, 0.3) } : []], P(PopClass.Noble, 100, money));
+            r.Markets[Meat].Price = 2; r.Markets[Veg].Stock = 12;   // 野菜が足りない＝加工肉も買う
             EconomyStep.Run(r, new Coefficients()); return r;
         }
-        var rich = Month(1e6); var poor = Month(60);
-        Assert.True(Got(rich, Meat) > 1, "前提が崩れた：加工肉を買わない盤");
-        Near(Got(rich, Meat), Got(poor, Meat), "加工肉は金持ちと同じ量"); Near(25, Got(poor, Meat) + Got(poor, Veg), "食の量");
-        Near(5, Got(poor, Cloth), "衣料"); Near(5, Got(poor, Furn), "家具");
+        int meatMonths = 0;
+        foreach (double money in new[] { 3.0, 8, 14, 20, 26, 40, 60, 1e6 })
+        {
+            var with = Month(money, true); var without = Month(money, false);
+            Near(Got(without, Veg), Got(with, Veg), $"手持ち {money} の野菜"); Near(Got(without, Meat), Got(with, Meat), $"手持ち {money} の加工肉");
+            if (Got(with, Meat) > 0.5) meatMonths++;
+        }
+        Assert.True(meatMonths >= 4, $"前提が崩れた：加工肉を買った盤が {meatMonths}");
+        var poor = Board([G(Veg, 0.25), G(Meat, 0.1), G(Cloth, 0.1), G(Furn, 0.1)], P(PopClass.Noble, 100, 60)); EconomyStep.Run(poor, new Coefficients());
+        Near(25, Got(poor, Meat) + Got(poor, Veg), "食の量"); Near(5, Got(poor, Cloth), "衣料"); Near(5, Got(poor, Furn), "家具");
     }
 
     // ---------------- 買う所と取り置きが同じ必要を読む
