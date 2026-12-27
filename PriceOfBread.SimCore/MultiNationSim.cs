@@ -16,10 +16,6 @@ public sealed class MultiNationSim
     private readonly Coefficients _coef;
     private readonly ulong _seed;   // 建国スポーンの国別乱数種の派生元（MixSeed(_seed, 新しい国の _nextPowerId)＝国が消えても番号を使い回さない＝乱数の列が重ならない・純関数・決定論）。リフレクション直列化で自動保存
     internal Coefficients Coef => _coef;   // 共有外交/国際市場の係数（テストのON経路検証用にinternal公開・InternalsVisibleTo）
-    /// <summary>
-    /// 地図が**実際に使われた航路**を太さ付きで描くための半減距離km。〔履歴 MultiNationSim.cs#1〕
-    /// </summary>
-    public double TradeGravityHalfKm => _coef.RegionalDistanceHalf;   // TradeGravityHalfKm〔履歴 MultiNationSim.cs#2〕
     private int _quarter;
     private bool _calendarFrozen;   // 開始前の助走中＝共有層の四半期カウンタも止める（World.WarmupFrozen と対。WarmupEconomy だけが立てて必ず戻す）
     private int _nextPowerId;   // 建国の国の採番：Diplomacy.Powers.Count は RemovePower 後に既存Idと衝突する（再併合で欠番が生まれても番号を再利用しない・単調増加）
