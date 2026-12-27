@@ -55,10 +55,17 @@ public static partial class Instruments
             land[b] = System.Array.IndexOf(c.FleetGoodIds, gid) < 0 && gid >= 0 && gid < ng;
             rate[b] = land[b] ? c.MilitaryRates[b] * Discovery.GoodGate(cap, gid) : 0.0;
         }
-        // 支払能力（見積＝必要量×自州の値段の和・上限÷見積を 1 で切る）
-        double estCost = 0;
-        for (int b = 0; b < nb; b++) if (land[b]) estCost += scale * rate[b] * cap.Markets[c.MilitaryGoods[b]].Price;
-        double afford = estCost > eps ? System.Math.Min(1.0, cap.MilitaryBudgetCeiling / estCost) : 0.0;
+        // 支払能力（(2347) 平時の必要の費用を先に賄い、武器庫の財の戦時の上乗せは残りで買う＝式の写し）
+        double needCost = 0, warCost = 0;
+        for (int b = 0; b < nb; b++)
+        {
+            if (!land[b]) continue;
+            double p = cap.Markets[c.MilitaryGoods[b]].Price;
+            needCost += scalePeace * rate[b] * p;
+            if (b < c.MilitaryWearRatesPerMonth.Length && c.MilitaryWearRatesPerMonth[b] < 1.0) warCost += (scale - scalePeace) * rate[b] * p;
+        }
+        double needShare = needCost > eps ? System.Math.Min(1.0, cap.MilitaryBudgetCeiling / needCost) : 0.0;
+        double warShare = warCost > eps ? System.Math.Min(1.0, System.Math.Max(0.0, cap.MilitaryBudgetCeiling - needCost) / warCost) : 0.0;
 
         var row = new List<string> { "q" + I(q), F(w.Year), NameOf(w) };
         double wantTot = 0, fillTot = 0, otherWant = 0, otherFill = 0;
@@ -68,7 +75,7 @@ public static partial class Instruments
             int gid = c.MilitaryGoods[b];
             var mk = cap.Markets[gid];
             double want = scale * rate[b];
-            double wantPeace = scalePeace * rate[b];   // (2284) 必要×寄与は平時の行だけ＝戦時（MilitaryScale が平時と違う）の行の FillContribShare・fillContribQtyTotal・wantQtyTotal は平時の必要で数える（WantQty・OrderQty だけ戦時）。(2275) B5 充足の分母と寄与の和はエンジン（EconomyStep の EquipFill）と同じ平時の必要。発注・見積・WantQty は戦時の必要のまま
+            double wantPeace = scalePeace * rate[b];   // (2284) 必要×寄与は平時の行だけ＝戦時（MilitaryScale が平時と違う）の行の FillContribShare・fillContribQtyTotal・wantQtyTotal は平時の必要で数える（WantQty だけ戦時）。(2275) B5 充足の分母と寄与の和はエンジン（EconomyStep の EquipFill）と同じ平時の必要。(2347) OrderQty はエンジンの発注（消耗品は平時の必要まで）・AffordShare は発注÷(WantQty×値段の門)＝財ごとの数
             double wear = b < c.MilitaryWearRatesPerMonth.Length ? c.MilitaryWearRatesPerMonth[b] : 1.0;
             double target = scalePeace * rate[b] / System.Math.Max(1e-6, wear);
             bool durable = wear < 1.0;
@@ -81,7 +88,9 @@ public static partial class Instruments
                 double a = c.FactoryBuildAfford(System.Math.Max(mk.Price, eps), rp);
                 gate = a > 0 && a <= 1 ? 1.0 - 1.0 * (1.0 - a) : 1.0;
             }
-            double order = want * afford * gate, ration = mk.LastRation.Value, got = order * ration;
+            double plan = wantPeace * needShare + (durable ? (scale - scalePeace) * rate[b] * warShare : 0.0);
+            double afford = want > eps ? plan / want : needShare;
+            double order = plan * gate, ration = mk.LastRation.Value, got = order * ration;
             double contrib = durable ? wantPeace * (target > eps ? System.Math.Min(1.0, System.Math.Max(0.0, held / target)) : 1.0) : System.Math.Min(wantPeace, got);   // (2323) 消耗品もエンジンと同じく必要の量まで（GotQty は買えた量のまま）
             wantTot += wantPeace; fillTot += contrib;
             int ni = System.Array.FindIndex(ArmsNamed, n => n.Id == gid);

@@ -8,6 +8,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(2323) c363af 弾薬と馬（摩耗 1＝武器庫に残らない財）の寄与は、その財の必要の量まで＝余った消耗品が銃と大砲の不足を埋めない。
 /// 事前登録 measurements/m2323_20261227_prereg_af.txt [3]（G1〜G7・G7 は InstrumentsArmsTests の A4）。
+/// (2347) 国軍は消耗品を必要の量までしか買わない＝必要の 3 倍の納入は関数へ直に渡して見る。盤の側は〈必要ちょうどを買い、充足は手の式のまま〉。
 /// 期待は手の数：1783 年の基本段の必要の比＝小銃 1.0・弾薬 0.8・大砲 0.4・馬 0.1（和 2.3）と、市場の配り率・武器庫の中身・値段だけから作る（エンジンの充足の関数を呼ばない）。</summary>
 public class ConsumableFillByNeedTests
 {
@@ -46,8 +47,8 @@ public class ConsumableFillByNeedTests
         }
     }
 
-    /// <summary>買えた量＝発注（戦時の規模×比・予算と値段の門は 1）×市場の配り率。</summary>
-    internal static double Bought(Region r, double war, int g, double rate) => S * war * rate * r.Markets[g].LastRation.Value;
+    /// <summary>買えた量＝発注（武器庫の財は戦時の規模×比・(2347) 消耗品は平時の規模×比。予算と値段の門は 1）×市場の配り率。</summary>
+    internal static double Bought(Region r, double war, int g, double rate) => S * (g == Catalog.AmmunitionId || g == Catalog.HorseId ? 1.0 : war) * rate * r.Markets[g].LastRation.Value;
 
     /// <summary>手の式の充足＝(弾薬と馬の min(必要, 買えた量)＋銃と大砲の 必要×武器庫÷目標)÷必要の和。</summary>
     internal static double HandFill(Region r, double war)
@@ -61,13 +62,16 @@ public class ConsumableFillByNeedTests
     static double Multiple(Region r, double war, int g, double rate) => Bought(r, war, g, rate) / (S * rate);
 
     [Fact]
-    public void G1_弾薬と馬を必要の3倍買っても銃と大砲の不足は埋まらない()
+    public void G1_弾薬と馬が必要の3倍届いても銃と大砲の不足は埋まらない()
     {
         var w = Nation(); var r = w.Region;
+        // 関数：必要の 3 倍の納入を直に渡す＝寄与は必要まで
+        foreach (var (g, rate, _) in Land.Where(x => !x.Durable))
+            Assert.Equal(S * rate, EconomyStep.ArmsFillContribution(r, w.Coef, w.Coef.MilitaryGoods, Array.IndexOf(w.Coef.MilitaryGoods, g), S * rate, 3.0 * S * rate, rate, S, 1.0, new Dictionary<int, double>(), false));
         Arm(r, w.Coef, war: 3.0, supply: 1000.0, held: 0.0);
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-        Assert.Equal(3.0, Multiple(r, 3.0, Catalog.AmmunitionId, Ammo), 9);   // 前提：3 倍買えた
-        Assert.Equal(3.0, Multiple(r, 3.0, Catalog.HorseId, Horse), 9);
+        Assert.Equal(1.0, Multiple(r, 3.0, Catalog.AmmunitionId, Ammo), 9);   // 前提：必要ちょうどを買えた（配り率 1）
+        Assert.Equal(1.0, Multiple(r, 3.0, Catalog.HorseId, Horse), 9);
         double arms = Land.Where(x => x.Durable).Sum(x => x.Rate * r.ArmsStock![x.Id] / (S * x.Rate / 0.02)) / Sum;
         Assert.InRange(arms, 0.0, 0.02);   // 前提：銃と大砲はほぼ 0（その月の作り手の分だけ）
         Assert.Equal(0.9 / 2.3 + arms, r.MilitaryEquipFill, 9);   // 0.391
@@ -79,21 +83,21 @@ public class ConsumableFillByNeedTests
         var w = Nation(); var r = w.Region;
         Arm(r, w.Coef, war: 3.0, supply: 1000.0, held: 0.5);
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-        Assert.Equal(3.0, Multiple(r, 3.0, Catalog.AmmunitionId, Ammo), 9);
+        Assert.Equal(1.0, Multiple(r, 3.0, Catalog.AmmunitionId, Ammo), 9);
         Assert.InRange(r.MilitaryEquipFill, 0.67, 0.72);   // (0.9＋1.4×0.49)÷2.3＝0.690 と、その月の作り手の分
         Assert.Equal(HandFill(r, 3.0), r.MilitaryEquipFill, 9);
     }
 
     [Theory]
-    [InlineData(1.2)]   // 必要の 1 倍前後（戦時の発注の 3 割強）
-    [InlineData(2.4)]   // 2 倍前後
+    [InlineData(0.6)]   // 市場に必要の 6 割前後
+    [InlineData(2.4)]   // 市場に必要の 2 倍を超える在庫（(2347) から買うのは必要まで）
     public void G1c_戦時でも寄与は平時の必要で数える(double supply)
     {
         var w = Nation(); var r = w.Region;
         Arm(r, w.Coef, war: 3.0, supply: supply, held: 0.0);
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
         double m = Multiple(r, 3.0, Catalog.AmmunitionId, Ammo);
-        Assert.InRange(m, supply - 0.6, supply + 0.3);   // 前提：発注の 3 倍には届かない
+        Assert.InRange(m, Math.Min(1.0, supply) - 0.4, supply < 1.0 ? 0.999 : 1.0);   // 前提：0.6 の盤は必要に届かず、2.4 の盤は必要まで
         Assert.Equal(HandFill(r, 3.0), r.MilitaryEquipFill, 9);
     }
 
@@ -192,7 +196,7 @@ public class ConsumableFillByNeedTests
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
         double paid = r.StateSpent[(int)TreasuryCat.Army] - r.SoldierPayBudget;   // 月の頭で 0 から積む欄＝今月の払い。同じ欄に載る兵の給与を除く
         double hand = Land.Sum(x => Bought(r, 3.0, x.Id, x.Rate) * price[x.Id]);
-        Assert.Equal(3.0, Multiple(r, 3.0, Catalog.AmmunitionId, Ammo), 9);
+        Assert.Equal(1.0, Multiple(r, 3.0, Catalog.AmmunitionId, Ammo), 9);
         Assert.True(hand > 0 && Math.Abs(paid - hand) <= 1e-9 * hand, $"陸軍の払い {paid:R}・手の数 {hand:R}");
         // 作り手の売り上げの側：州の貯蓄の増え＝国庫が州へ払った和（専売の取り分は区分に負で載る＝州から国庫へ）
         double external = r.StateSpent.Sum(), ds = r.SumSavings().Value - s0;

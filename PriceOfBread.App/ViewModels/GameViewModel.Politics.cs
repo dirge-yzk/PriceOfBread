@@ -366,7 +366,7 @@ public partial class GameViewModel
     // ============ 理想の軍隊（2026-08-16 作者指示「理想の軍隊に必要な材（兵士POP含め）を戦争タブに羅列し、
     //   それぞれどの程度充足しているかを表示」）============
     // ★「必要量」と「実際」はエンジンの充足率の**分母と分子そのもの**を材ごとに開いたもの＝新しい物差しを作らない：
-    //   ・消耗の段（基本装備・空軍装備）＝EconomyStep の want（MilitaryScale×レート×**陸海の再配分**＝afford前の必要量）と
+    //   ・消耗の段（基本装備・空軍装備）＝EconomyStep の want（基本装備＝平時の規模 BaseArmsNeedQty・空軍＝MilitaryScale×レート＝afford前の必要量）と
     //     got（発注×配給率）。発注＝必要量×予算の充足×価格による買い控え。
     //     ★2026-09-03（キューA-14）：**是正済み**＝エンジン側 equipWant（EconomyStep）は陸海の乗数（(189) から LandMul＝艦は0・旧 navalMul/landMul）を掛けた
     //       材別加重の分母になっており、ここの材別行と同じ定義になっている。旧コメント（一律レート＝定義が違う）は現物と食い違っていた。
@@ -425,7 +425,7 @@ public partial class GameViewModel
             double MilMul(int g) => EconomyStep.LandMul(c, g);
             // ★①基本段の耐久品（2026-08-26）＝財ごとの摩耗率。1.0＝消耗品＝従来のフロー行（弾薬・馬）。
             // ⚠**未初期化の在庫は目標**とみなす＝エンジンの EconomyStep.ArmsHeld と同一の定義（表示とエンジンで在庫の意味を割らない）。
-            double BaseWear(int b) => b < c.MilitaryWearRatesPerMonth.Length ? c.MilitaryWearRatesPerMonth[b] : 1.0;
+            double BaseWear(int b) => EconomyStep.BaseArmsWear(c, b);
             bool BaseDurable(int b) => BaseWear(b) < 1.0;
             // ⚠目標には**陸海の再配分を必ず掛ける**＝エンジンの EconomyStep.BaseArmsTarget と同一（分子と分母を同じ規則に）。
             // ★(474) 目標在庫・在庫の読み・発注量・見積はエンジンの関数を呼ぶ（EconomyStep.BaseArmsTarget・ArmsOnHand・TierQty・TierCost＝写しを持たない）。
@@ -433,9 +433,11 @@ public partial class GameViewModel
             double BaseTarget(int b) => EconomyStep.BaseArmsTarget(r.MilitaryScalePeace, milRates[b], BaseWear(b), MilMul(c.MilitaryGoods[b]));
             double BaseHeld(int b) => EconomyStep.ArmsOnHand(r, c.MilitaryGoods[b], BaseTarget(b));
             // 予算の充足（EconomyStep）：残余カスケード（pro rata の器 MilitaryProcureProRata は 2026-09-26 に削除）。
-            double estCost = EconomyStep.TierCost(r, c, c.MilitaryGoods, milRates, false);   // 基本段の見積（陸海の乗数込み・エンジンの estCost と同じ1本）
-            double signalBudget = r.MilitaryBudgetCeiling;   // EconomyStep と同じ＝Budget ≤ Ceiling は Simulation の書き手の単調性で成立（旧 Math.Max(Ceiling, Budget) と同値・2026-09-11 M4）
-            double afford = estCost > Eps ? Math.Min(1.0, r.MilitaryAffordRaw) : 0.0;
+            // (2347) 基本段の割りはエンジンの PlanBaseArms の 1 本（予算＝今月の発注で使った比 MilitaryAffordRaw×見積もり）。必要と戦時の上乗せの量も同じ関数
+            var basePlan = EconomyStep.PlanBaseArms(r, c, milRates, r.MilitaryAffordRaw * EconomyStep.PlanBaseArms(r, c, milRates, 0).EstCost);
+            double BaseNeed(int b) => EconomyStep.BaseArmsNeedQty(r, milRates[b], MilMul(c.MilitaryGoods[b]));
+            double BaseWar(int b) => EconomyStep.BaseArmsWarQty(r, c, b, milRates[b], MilMul(c.MilitaryGoods[b]));
+            double OrderShare(double needQty, double warQty) => needQty + warQty > Eps ? basePlan.Order(needQty, warQty) / (needQty + warQty) : 0.0;
             // 耐久装備の目標在庫と発注（EconomyStep）
             double wear = Math.Max(1e-6, c.ArmsWearRatePerMonth.Value);
             double warWear = wear * (1.0 + c.ArmsWarWearScale * Math.Max(0, r.MilitaryWarMultLast - 1.0));
@@ -454,37 +456,37 @@ public partial class GameViewModel
                     double needS = BaseTarget(b);
                     if (!(needS > Eps) || Unavail(g)) continue;
                     double haveS = BaseHeld(b);
-                    double orderS = r.MilitaryScale * milRates[b];   // ★発注量は従来のフローのまま（在庫化しても発注は変えない）
+                    double orderS = basePlan.Order(BaseNeed(b), BaseWar(b));   // 発注はフロー（必要＋戦時の上乗せ）
                     double bWear = Math.Max(1e-6, BaseWear(b));
                     double bWarWear = bWear * (1.0 + c.ArmsWarWearScale * Math.Max(0, r.MilitaryWarMultLast - 1.0));
-                    string tipS = $"単価 {Fmt.Money(Price(g))}　今月の発注 {Fmt.MilQty(orderS * afford * MilMul(g) * PriceAfford(g))}"
-                                + $"\n月次の摩耗 {Math.Min(0.9, bWarWear):P1}　予算の充足 {Fmt.Share(afford)}　市場の配給 {Fmt.Share(Ration(g))}";
+                    string tipS = $"単価 {Fmt.Money(Price(g))}　今月の発注 {Fmt.MilQty(orderS * PriceAfford(g))}"
+                                + $"\n月次の摩耗 {Math.Min(0.9, bWarWear):P1}　予算の充足 {Fmt.Share(OrderShare(BaseNeed(b), BaseWar(b)))}　市場の配給 {Fmt.Share(Ration(g))}";
                     tier1.Add(NeedRow("基本" + g, Catalog.Goods[g].Name, needS, haveS, Math.Min(1.0, haveS / needS), tipS, Fmt.MilQty, "", needS * Price(g)));
                     continue;
                 }
                 // ★必要量に陸海の再配分を掛ける（作者報告2026-08-21「軍艦1083%」の是正）。実発注（EconomyStep）は
-                //   `MilitaryScale×rate×afford×MilMul×PriceAfford` なので、分母を一律レートのままにすると比が MilMul 倍
+                //   `規模×rate×予算の割り×MilMul×PriceAfford` なので、分母を一律レートのままにすると比が MilMul 倍
                 //   （実測 navalMul=10.83）に膨らんでいた。理想の海シェアが高い国は軍艦の必要量そのものが一律レートより多い。
                 //   実際（need×fill）は再配分込みのまま＝エンジンとビット一致。navalMul=0 の内陸国は行ごと消える
                 //   （解禁前の飛行機を「充足0%」と書かない Unavail と同じ規律）。
-                double need = r.MilitaryScale * milRates[b] * MilMul(g);
+                double need = BaseNeed(b);   // (2347) 消耗品の必要＝充足の分母と同じ平時の量
                 if (!(need > Eps) || Unavail(g)) continue;
-                tier1.Add(FlowRow("基本", g, need, afford * PriceAfford(g) * Ration(g), afford, Ration(g), PriceAfford(g), MilMul(g), Price(g)));
+                tier1.Add(FlowRow("基本", g, need, basePlan.NeedShare * PriceAfford(g) * Ration(g), basePlan.NeedShare, Ration(g), PriceAfford(g), MilMul(g), Price(g)));
             }
             // 輜重自動車の燃料（EconomyStep・★2026-08-29点火＝既定0.05。=0なら行なし）。原油の継続生産があるときだけ需要が立つ
             if (c.MotorFuelRate > 0 && Catalog.CrudeOilId < ng)
             {
-                double need = r.MilitaryScale * c.MotorFuelRate;
+                double need = r.MilitaryScale * c.MotorFuelRate, fuelShare = OrderShare(r.MilitaryScalePeace * c.MotorFuelRate, (r.MilitaryScale - r.MilitaryScalePeace) * c.MotorFuelRate);
                 if (need > Eps && r.Markets[Catalog.CrudeOilId].LastProduced > Colonial.OilViableProductionFrac * need && !Unavail(Catalog.CrudeOilId))
-                    tier1.Add(FlowRow("輜重燃料", Catalog.CrudeOilId, need, afford * PriceAfford(Catalog.CrudeOilId) * Ration(Catalog.CrudeOilId),
-                                      afford, Ration(Catalog.CrudeOilId), PriceAfford(Catalog.CrudeOilId), 1.0, Price(Catalog.CrudeOilId), "原油（輜重）"));
+                    tier1.Add(FlowRow("輜重燃料", Catalog.CrudeOilId, need, fuelShare * PriceAfford(Catalog.CrudeOilId) * Ration(Catalog.CrudeOilId),
+                                      fuelShare, Ration(Catalog.CrudeOilId), PriceAfford(Catalog.CrudeOilId), 1.0, Price(Catalog.CrudeOilId), "原油（輜重）"));
             }
             AddGroup(rows, "基本装備", tier1);
 
             // 段2＝上位装備（耐久＝目標在庫と保有）／段3＝最上位装備／段4＝空軍装備（消耗）
             if (EconomyStep.AllPresent(c.MilitaryQualityGoods, ng))
             {
-                double remaining = Math.Max(0, r.MilitaryBudget - estCost * afford);
+                double remaining = Math.Max(0, r.MilitaryBudget - basePlan.PaidCost);
                 double qCost = EconomyStep.TierCost(r, c, c.MilitaryQualityGoods, qRates, true);   // ★(474) 上位段の見積（エンジンの OrderTier と同じ1本）
                 double qAfford = qCost > Eps ? Math.Min(1.0, remaining / qCost) : 0.0;
                 AddGroup(rows, "上位装備", TierRows("上位", c.MilitaryQualityGoods, qRates, qAfford));
