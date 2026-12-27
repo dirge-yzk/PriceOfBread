@@ -173,27 +173,6 @@ public class GateCostTextTests
     }
 
     [Fact]
-    public void 緊縮の人頭税は2段から1段までは下がり_0段へは緊縮の下限で止まる()
-    {
-        var w = Board();
-        w.Coef.AusterityTaxHike = 0.5; w.AusterityIntensity = 0.3;
-        // 手の数：min(1, 0.3×0.5)＝0.15 ÷ 人頭税の上端 0.5＝0.3 → ×3 段＝0.9 → 切り上げて 1 段が下限
-        SetRate(w, PolicyAxis.PollTax, Government.TaxValue(PolicyAxis.PollTax, 2));
-        w.PoliticalCapitalMax = 1; w.MandateSpent = 0; w.MandateSpentNew = 0; w.Legitimacy = 1;
-        Assert.Equal(2, Government.TaxStage(PolicyAxis.PollTax, w.PollTax));
-        Assert.True(Government.LawPrereq(w, PolicyAxis.PollTax, 1, w.Coef).Ok);
-        var low = Government.LawPrereq(w, PolicyAxis.PollTax, 0, w.Coef);
-        Assert.False(low.Ok);
-        Assert.Equal("緊縮の下限", low.Reason);
-        Assert.NotEqual("緊縮の下限", Government.StepInfo(w, PolicyAxis.PollTax, false, 1).Reason);               // 2→1 は床で止まらない
-        var stop = Government.StepInfo(w, PolicyAxis.PollTax, false, 0);                                          // 2→0 を一度に置いた時の行き先
-        Assert.False(stop.Ok);
-        Assert.Equal("緊縮の下限", stop.Reason);
-        w.AusterityIntensity = 0;                                                                                  // 緊縮が 0 なら床は無い（0 段へ下がれる）
-        Assert.True(Government.LawPrereq(w, PolicyAxis.PollTax, 0, w.Coef).Ok);
-    }
-
-    [Fact]
     public void 総動員の軍事費は押す予算を掛けない_戦時の盤()
     {
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.Prussia(), NationConfig.France()], seed: 1789);

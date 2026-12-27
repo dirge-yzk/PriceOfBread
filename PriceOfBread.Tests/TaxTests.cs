@@ -192,36 +192,30 @@ public class TaxTests
         Assert.Equal(high.World.TaxRate, low.World.TaxRate);   // 率は1ミリも変わらない＝支配は率でなく額に効く（天井の不在）
     }
 
-    /// <summary>★所得税の**導入**は払えない請求が起こす（2026-09-30 (127)）＝所得税の無い国（率0）が段を上げられるのは国家の支払い率 r＜1 の時だけ・
-    /// いったん課した国（率＞0）は政治の門だけ・下げる側は常に通る（天井型の前提は登る側だけ）。法律タブ（GateInfo）と AI の目標の整形（GateAllLawTargets）が同じ1本を読む。
-    /// 旧＝前提なし＝AI の教義が開幕の最初の四半期から61カ国で所得税を置いた（仏 0.042・露 0.038＝史実の導入は英1799・普1811/20・墺1849・日1887）。
-    /// 突然変異：門を外す→①が赤／率＞0 の免除を外す→③が赤／r の条件を外す（常に閉じる）→②が赤。</summary>
+    /// <summary>★所得税の導入は政治の門だけ（線 fx/taxchoice の②・〈AI の推奨・確認待ち〉。旧の前提〈払えない請求〉は、国庫が足りている限り所得税を選べない錠だったので消した）。
+    /// 支払い率に依らず、段の順と賛成・政治資本だけが止める。法律タブ（GateInfo）と AI の目標の整形（GateAllLawTargets）が同じ1本を読む。
+    /// 突然変異：前提を戻す→①が赤／段の順の門を外す→②が赤。</summary>
     [Fact]
-    public void 所得税の導入は払えない請求の時だけ_導入の後は政治の門だけ()
+    public void 所得税の導入は政治の門だけ()
     {
         var sim = new Simulation(NationConfig.France().ToScenario(29), new NullAgent());
         sim.StepQuarter();
         var w = sim.World;
         Assert.Equal(0.0, w.TaxRate.Value);   // 前提＝1783年の所得税0（NationConfig・(109)）
-        // ① 払えない請求が無い（r＝1）＝導入の段は法律タブでも押せない（理由つき）・AI の目標は現状（段0）へ畳まれる
-        w.FiscalFundingRatio = new Share(1.0);
-        var (ok1, _, why1) = Government.GateInfo(w, PolicyAxis.IncomeTax, increasing: true, 1);
-        Assert.False(ok1, "払えない請求が無いのに所得税の導入の段が押せる");
-        Assert.Equal("払えない請求が前提", why1);
-        w.Policy.IncomeTaxTarget = Government.IncomeTaxTop;
-        UtilityAgent.GateAllLawTargets(w, w.Policy);
-        Assert.Equal(0.0, w.Policy.IncomeTaxTarget);
-        // ② 払えない請求がある（r＜1）＝同じ門が開く・AI の目標は次の1段
-        w.FiscalFundingRatio = new Share(0.9);
-        Assert.True(Government.LawPrereq(w, PolicyAxis.IncomeTax, 1, w.Coef).Ok, "払えない請求があるのに所得税を導入できない");
-        w.Policy.IncomeTaxTarget = Government.IncomeTaxTop;
-        UtilityAgent.GateAllLawTargets(w, w.Policy);
-        Assert.Equal(Government.TaxValue(PolicyAxis.IncomeTax, 1), w.Policy.IncomeTaxTarget);
-        // ③ いったん課した国（率＞0）は r＝1 でも上げられる（前提は導入だけ）・下げる側は常に通る
-        w.FiscalFundingRatio = new Share(1.0);
+        // ① 払えない請求の有る無しで門の答えが変わらない・AI の目標は次の1段
+        foreach (double pay in new[] { 1.0, 0.9 })
+        {
+            w.FiscalFundingRatio = new Share(pay);
+            Assert.True(Government.LawPrereq(w, PolicyAxis.IncomeTax, 1, w.Coef).Ok, $"支払い率 {pay} で所得税の導入が前提で止まる");
+            w.Policy.IncomeTaxTarget = Government.IncomeTaxTop;
+            UtilityAgent.GateAllLawTargets(w, w.Policy);
+            Assert.Equal(Government.TaxValue(PolicyAxis.IncomeTax, 1), w.Policy.IncomeTaxTarget);
+        }
+        // ② 段の順は残る（0 段から 2 段は選べない）・下げる側は常に通る
+        Assert.False(Government.LawPrereq(w, PolicyAxis.IncomeTax, 2, w.Coef).Ok);
         w.TaxRate = new Share(Government.TaxValue(PolicyAxis.IncomeTax, 1));
-        Assert.True(Government.LawPrereq(w, PolicyAxis.IncomeTax, 2, w.Coef).Ok, "導入の後も払えない請求を前提にしている");
-        Assert.True(Government.LawPrereq(w, PolicyAxis.IncomeTax, 0, w.Coef).Ok, "下げる側に前提が掛かっている（天井型は登る側だけ）");
+        Assert.True(Government.LawPrereq(w, PolicyAxis.IncomeTax, 2, w.Coef).Ok);
+        Assert.True(Government.LawPrereq(w, PolicyAxis.IncomeTax, 0, w.Coef).Ok, "下げる側に前提が掛かっている");
     }
     /// <summary>(288)(291) 英の行 landTaxStage（既定の杖）＝段の間の開始値を置ける。整数の段は旧（int 引数）と全ビット一致。
     /// 期待値は本体の式から作らない：①整数の段は旧の式を int のまま打ち直した（型が違う別の計算）②LandTax の段1・2 と半段は手書きの数。

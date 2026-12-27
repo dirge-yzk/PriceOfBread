@@ -200,9 +200,6 @@ public static class Government
         return stage / (double)MilitaryLawStages;
     }
 
-    private static int AusterityStage(World w, Coefficients c, PolicyAxis a)
-        => (int)Math.Ceiling(PoliticalQuantities.Clamp01(Math.Min(1.0, w.AusterityIntensity * c.AusterityTaxHike) / TaxLawTop(a)) * TaxLawStages);
-
     private static bool FiscalStagedAxis(PolicyAxis a) => RateLawByAxis.ContainsKey(a) || a == PolicyAxis.Coercion;
 
     private static double MandateMargin(World w, PolicyAxis a, int targetLevel)
@@ -321,14 +318,8 @@ public static class Government
             return (false, "前段階が必要");
         switch (a)
         {
-            case PolicyAxis.IncomeTax:
-                if (targetLevel >= 1 && targetLevel > CurrentStage(w, a) && !(w.TaxRate.Value > 0) && !(w.FiscalFundingRatio.Value < 1.0)) return (false, "払えない請求が前提");
-                break;
             case PolicyAxis.EducationSpending:
                 if (targetLevel >= 1 && w.EducationLaw < EducationLaw.Public && targetLevel > CurrentStage(w, a)) return (false, "教育法（公教育以上）が前提");
-                break;
-            case PolicyAxis.PollTax:
-                if (targetLevel < AusterityStage(w, c, a)) return (false, "緊縮の下限");
                 break;
             case PolicyAxis.Coercion:
                 if (targetLevel >= MilitaryLawStages && !WarStageOpen(w)) return (false, "総動員が前提");
