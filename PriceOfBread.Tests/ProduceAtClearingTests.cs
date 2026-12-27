@@ -273,13 +273,14 @@ public class ProduceAtClearingTests
     }
 
     /// <summary>T20：家計の順の取り置き（飢饉の盤・予算 60）。冷蔵庫（贅沢）は冷蔵の加工肉（食）の投入なので清算の順で先に来る。
-    /// 取り置きがあれば、飢饉の月に冷蔵庫の買いは平時の買いを超えず、平時の食の充足は 1（贅沢を食より先に払わない）。突然変異〈取り置きを外す〉で赤（盤 4 の数：組 5.29≦20.54・外す 23.30＞23.18）。</summary>
+    /// 取り置きがあれば、飢饉の月に冷蔵庫の買いは平時の買いを超えず、平時の食の充足は 1（贅沢を食より先に払わない）。突然変異〈取り置きを外す〉で赤（盤 4 の数：組 5.29≦20.54・外す 23.30＞23.18）。
+    /// 〔線 fx/nextfood〕翌月の食の代金を残す決まりが入り、この盤では〈取り置きを外す〉でも緑になった（残したお金で今月の食を買える＝贅沢が食を飢えさせる道が 2 重に塞がった）。取り置きだけを見分けるのは NextFoodKeepTests の石鹸の試験（外すと赤）。</summary>
     [Fact]
     public void T20_FamineReserveKeepsHouseholdOrder()
     {
         int V = Catalog.VegetableId, M = Catalog.MeatId, F = Catalog.RefrigeratorId, PM = Catalog.PreservedMeatId;
         var savF = typeof(Pop).GetField("_savings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
-        (double fridge, double food) FridgeBuy(bool famine, double budget = 60)
+        (double fridge, double food) FridgeBuy(bool famine, double budget = 60, double keep = 30)   // 〔線 fx/nextfood〕keep＝翌月の食の代金の分の貯え（下の盤：予算 30 で平時の食が足りる）。食の外の物はその余り 60 で買う
         {
             var mk = Markets(); mk[V].Price = 1.0; mk[M].Price = 1.0; mk[F].Price = 8.0; mk[PM].Price = 3.0; mk[L].Price = 1.0;
             var pl = new Producer { GoodId = L, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = 0, OwnerPopIndex = 0, RentShare = default, Output = 400 };
@@ -294,7 +295,7 @@ public class ProduceAtClearingTests
             {
                 if (t == 18 && famine) veg.Productivity *= 0.15;
                 if (t >= 18 && famine) r.Markets[V].Stock = 0;
-                savF.SetValue(r.Pops[0], new MoneyStock(budget)); savF.SetValue(r.Pops[2], new MoneyStock(budget * 0.5));
+                savF.SetValue(r.Pops[0], new MoneyStock(budget + keep)); savF.SetValue(r.Pops[2], new MoneyStock((budget + keep) * 0.5));
                 r.Pops[0].EarnedPerMonth = new MoneyPerMonth(60); r.Pops[2].EarnedPerMonth = new MoneyPerMonth(30);   // (2242) 先月の稼ぎ（贅沢の割り当ての元・予算とは別に毎月同じ）
                 EconomyStep.Run(r, c);
                 MarketFlow.StepDay(r, c, 30);
@@ -309,7 +310,7 @@ public class ProduceAtClearingTests
         // 家計の順：平時は食が足りる＝予算 60 でも食を先に満たす（盤 4〔4-飢〕：組 1.000・取り置きを外すと 0.875）
         Assert.True(peaceFood >= 0.99, $"平時の労働者の食の充足 {peaceFood:G6}（冷蔵庫が先に予算を使った）");
         // 予算を絞った盤（この木の測り：予算 30 で平時の食の充足 1・予算 20 で食の充足 0.71 かつ冷蔵庫 0／取り置きを外した木：予算 30 で 0.67・予算 20 で冷蔵庫 86）
-        var (f30, food30) = FridgeBuy(false, 30); var (f20, food20) = FridgeBuy(false, 20);
+        var (f30, food30) = FridgeBuy(false, 30, 0); var (f20, food20) = FridgeBuy(false, 20, 0);
         _out.WriteLine($"予算 30：冷蔵庫 {f30:G6}・食の充足 {food30:G6}／予算 20：冷蔵庫 {f20:G6}・食の充足 {food20:G6}");
         Assert.True(food30 >= 0.99, $"予算 30 の平時の食の充足 {food30:G6}（贅沢を食より先に払った）");
         Assert.True(food20 < 0.99, "前提が崩れた：予算 20 でも食が足りる盤");
