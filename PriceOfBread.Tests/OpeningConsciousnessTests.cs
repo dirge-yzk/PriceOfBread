@@ -19,7 +19,7 @@ public class OpeningConsciousnessTests
 
     private static double Median(double[] v) { Array.Sort(v); return v[v.Length / 2]; }
 
-    /// <summary>設計の式：識字×受けた教育の中身×都市の倍、に報道の届きを掛ける（便乗は 0）。受けた教育の中身は、本国の州なら開幕の教育の法の値。植民地を持つ国では、助走の間に駐屯の移りで兵が州をまたぎ、辞めた兵が移った先の民の層へ入る＝現地住民（教育の法なしの 0.1）の分が本国の層にもわずかに混ざるので、層の欄の値を読み、本国の民の層は法の値から 0.01 の内と確かめる（2 つの値の間にある事を確かめる）。</summary>
+    /// <summary>設計の式：識字×受けた教育の中身×都市の倍、に読める新聞の分を掛ける（便乗は 0・(2341) 読める分＝新聞の届き×(1−州の中央の支配×行政の充足×禁じる割合)。開幕は与党が初期値の保守・思想がまだ無い＝検閲の国は何も禁じない）。受けた教育の中身は、本国の州なら開幕の教育の法の値。植民地を持つ国では、助走の間に駐屯の移りで兵が州をまたぎ、辞めた兵が移った先の民の層へ入る＝現地住民（教育の法なしの 0.1）の分が本国の層にもわずかに混ざるので、層の欄の値を読み、本国の民の層は法の値から 0.01 の内と確かめる（2 つの値の間にある事を確かめる）。</summary>
     private static double Expected(World w, Region r, Pop p)
     {
         var c = w.Coef;
@@ -30,9 +30,9 @@ public class OpeningConsciousnessTests
             if (r.Tier != RegionTier.Colonial && !p.IsSoldier) Assert.True(school - p.SchoolingConvStock <= 0.01, $"{r.Name} 階級 {p.ClassId}：本国の層の中身 {p.SchoolingConvStock:R} が法の値 {school} から離れた");
             school = p.SchoolingConvStock;
         }
-        double free = w.Censorship == CensorshipLaw.FreePress ? 1.0 : w.Censorship == CensorshipLaw.Censorship ? 0.6 : 0.0;
-        double reach = c.NewsConsciousnessFloor + (1 - c.NewsConsciousnessFloor) * p.NewsFill;
-        double x = p.Literacy * school * (p.IsUrban ? c.UrbanConsciousnessBoost : 1.0) * (0.75 + 0.5 * free * reach);
+        Assert.Equal(4, r.Rule.Length); Assert.Equal(0, w.GoverningParty);   // 前提：州の支配は置いてある・議会はまだ開いていない
+        double banned = w.Censorship == CensorshipLaw.StatePressOnly ? 1.0 : 0.0;
+        double x = p.Literacy * school * (p.IsUrban ? c.UrbanConsciousnessBoost : 1.0) * (0.75 + 0.5 * p.NewsFill * (1 - r.Rule[0] * r.AdminFill * banned));
         return Math.Min(1.0, x);
     }
 
@@ -57,6 +57,30 @@ public class OpeningConsciousnessTests
             Assert.True(double.IsNaN(Ideologies.CultureSplitOf(w, w.Regions[0].Culture)), "文化の分断の表は使い終わったら消える");
         }
         Assert.True(positive > n / 2 && colonial > 50, $"対照：意識が正の層が半分より多い（{positive}/{n}）・植民地の層も見た（{colonial}）");
+    }
+
+    /// <summary>(2341) 上の盤（助走 2 四半期）では新聞がまだほとんど届かず、報道の項が見えない。本物の開幕（StartWarmup）で、読める新聞の分と州の取り締まりが開幕の意識に入っている事を見る。</summary>
+    [Fact]
+    public void 本物の開幕の意識は読める新聞の分だけ高く_国営のみの国では州の取り締まりの分だけ低い()
+    {
+        var sim = new MultiNationSim(WorldData.Nations(), 1789UL, _ => new UtilityAgent());
+        sim.StartWarmup();
+        int policed = 0, read = 0; var laws = new System.Collections.Generic.HashSet<CensorshipLaw>();
+        foreach (var w in sim.Nations.Select(x => x.World))
+        {
+            Assert.Equal(0, w.GoverningParty); laws.Add(w.Censorship);
+            foreach (var r in w.Regions) foreach (var p in r.Pops)
+            {
+                if (!(p.Size > 0)) continue;
+                Assert.Equal(4, r.Rule.Length);
+                double cut = w.Censorship == CensorshipLaw.StatePressOnly ? r.Rule[0] * r.AdminFill : 0;
+                double x = p.Literacy * p.SchoolingConvStock * (p.IsUrban ? 1.5 : 1.0);
+                Assert.Equal(Math.Min(1.0, x * (0.75 + 0.5 * p.NewsFill * (1 - cut))), p.Consciousness, 1e-12);
+                if (x * p.NewsFill > 1e-3) { read++; if (cut > 0.01) policed++; }
+            }
+        }
+        Assert.Equal(3, laws.Count);   // 対照：3 つの段の国が全て居る
+        Assert.True(policed > 50 && read > policed, $"対照：新聞を読む層 {read}・そのうち取り締まりで減る層 {policed}");
     }
 
     /// <summary>政治資本の上限＝重み×（正統性＋支持）から、設計の式で支持の分だけを取り出す。正統性は四半期 0 の押し切りで大きく動くので、上限そのものの差では思想の有無が読めない。</summary>

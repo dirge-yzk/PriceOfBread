@@ -149,7 +149,9 @@ public class FactoryIdeologyInstrumentTests
         {
             var (h, rows) = Table(System.IO.Path.Combine(dir, "ideology_s1789.tsv"));
             Assert.All(rows, r => Assert.Equal(h.Length, r.Length));
-            Assert.Equal(6 + 2 * Ideologies.Count, h.Length);
+            string[] press = ["consciousnessMeanShare", "consciousnessConsFamilyShare", "consciousnessLibFamilyShare", "consciousnessSocFamilyShare", "newsReadableShare", "newsFillLiterateMeanShare", "voteConsShare", "voteLibShare", "voteSocShare"];
+            Assert.Equal(6 + 2 * Ideologies.Count + 9, h.Length);   // (2341) 右端に 9 列（今までの列の並びは動かさない）
+            Assert.Equal(press, h[(6 + 2 * Ideologies.Count)..]);
             var names = Enum.GetNames<Ideology>();
             for (int k = 0; k < names.Length; k++)
             {
@@ -186,6 +188,10 @@ public class FactoryIdeologyInstrumentTests
                     wsum += p.Size * p.Consciousness;
                 Near(wsum, Col(h, r, "nationalWeightSumIndex"), 1e-8, nm + " 重みの和");
                 Near(tot, Col(h, r, "popK"), 1e-8, nm + " 人口");
+                Near(wsum / tot, Col(h, r, "consciousnessMeanShare"), 1e-8, nm + " 意識の平均");
+                double fill = Col(h, r, "newsFillLiterateMeanShare"), readable = Col(h, r, "newsReadableShare");
+                Assert.True(readable >= 0 && readable <= fill + 1e-12 && fill <= 1, $"{nm} 読める分 {readable}・新聞の届き {fill}");
+                Near(1.0, Col(h, r, "voteConsShare") + Col(h, r, "voteLibShare") + Col(h, r, "voteSocShare"), 1e-8, nm + " 得票率の和");
                 for (int k = 0; k < names.Length; k++)
                 {
                     Near(nat[k], Col(h, r, "ideoNational" + names[k] + "Share"), 1e-8, nm + " National " + names[k]);

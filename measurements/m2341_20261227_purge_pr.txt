@@ -1,0 +1,66 @@
+# (2341) c367pr・一掃の名簿 65 行（道具 purge_touch.py <木> origin/main HEAD）。消した行 1（201）。残りは触った関数の中の別の値か、行番号・名の当たり。乗せる先＝名簿の〈乗せる先〉の欄。
+4	Industrialization	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝root1221_investsignal.md・root1221_slotre
+14	Satisfaction	恒等	〈消さない理由〉名 UtilityAgent（試験の盤）が当たっただけ＝差分の行にこの値は無い。
+64	DynasticMandate	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝名簿の束の線（挙動・この線の外）
+72	LostRegionsCumulative	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝名簿の束の線（挙動・この線の外）
+79	CumulativeDevaluation	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝名簿の束の線（挙動・この線の外）
+80	FamineMemory	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝root1221_timing_audit.md B-4・C-4（記憶の薄れを人
+81	LivingRef・FoodRef	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝root1221_timing_audit.md B-5・E-5・root122
+84	Legitimacy・ParliamentControl・MandateSpent・_tension	挙動	〈消さない理由〉意識（在庫）は作者の設計で残す値（名簿の対応の欄）。ほかの欄は触っていない＝政治の作り直し。
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRet	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝HeadsLastMonth：root1221_reads.md・root122
+127	DebtDistressRatio	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝名簿の束の線（挙動・この線の外）
+149	FamineRepublicanism	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝名簿の束の線（挙動・この線の外）
+150	FamineSocialism	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝名簿の束の線（挙動・この線の外）
+199	ModernEliteSubCensusVoice	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝名簿の束の線（挙動・この線の外）
+201	NewsConsciousnessFloor	挙動	〈消した〉係数ごと消した（新聞が無くても法の段だけで意識を上げる床 0.3）。廃止の名簿 DeletedPr2341 で戻りを見張る。
+214	RecruitMaxFracOfSource	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝台帳 A133
+224	ScaleFloor	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝root1221_ceilings.md:124・A125
+225	ScaleMax	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝root1221_ceilings.md:123・A125
+226	ScoreInertiaRate	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝名簿の束の線（挙動・この線の外）
+227	SecessionCultureAdditive	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝名簿の束の線（挙動・この線の外）
+228	SecessionHoldPerPop	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝名簿の束の線（挙動・この線の外）
+248	UrbanConsciousnessBoost	挙動	〈消さない理由〉同じ関数の中の固定の倍率 1.5。挙動なのでこの線の外＝束〈政治の在庫の内側〉。
+272	BondRateMaxPerYear・ForeignBondYieldRatioCap	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝市場と財政の天井と床（A133）・fiscal_1211
+300	飢えの項の起点 0.07	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝闘争度の 2 項（A103）・root1221_timing_audit.md:
+301	蜂起と分離で参政権の外れを 2 回掛ける	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝法の作り直し（A093）・root1221_ceilings.md:162
+311	PriceFactorMax・DemandElasticityMaxDaily・DemandElas	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝root1221_priceband.md（表 7）・root1221_ceil
+312	正統性の床 legFloor	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝政治の作り直し・root1221_ceilings.md:165
+315	ConcedeToRevolt の法の目標の書き	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝法の作り直し（A093）
+317	RuleStateYears・RuleStateHead・RuleStateLastYear	恒等	〈消さない理由〉行がずれて当たっただけ（支配の 10 年前の欄）。恒等だがこの線の持つ関数の外＝⑨ 掃除の線。
+323	DefeatShock・VictoryShock・DefeatShockDecayPerQuarte	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝戦争の作り直し（A093）・root1221_ceilings.md:236・:
+328	支払い率の保持力への直の掛け	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝戦争の作り直し（A093）・名簿 281・参照表 170
+330	政治が国の食の充足を直に読む（天命と飢えの記憶）	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝政治の作り直し・root1221_ceilings.md:164
+355	RuleDelivery・RuleReach	恒等	〈消さない理由〉RuleReach を新しい関数 RegionStateReach が読む。行の中身は持ち主の名指しだけでコードを動かさない＝支配度の線。
+378	勝った蜂起の要求を機構が法の段と目標へ（ConcedeToFaction→ApplyDemand）	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝法の作り直し（A093）・315 と同じ線
+379	LoyalistDistanceFloor	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝闘争度・内戦
+380	政変の時点の参政権と報道の床（RaiseFoundingInstitutions）	挙動	〈消さない理由〉政変の時に報道と参政権を上げる床。法の作り直し（A093）の線＝指示でも入れない物。
+381	政変の土地改革の床	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝法の作り直し（A093）
+382	ReformMilitancyRelief（譲歩の闘争度 0.5 倍）	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝闘争度の線 2
+383	DebtGrip の Clamp01	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝root1221_ceilings.md:114・王権と議会
+392	国債の評価損の重み Clamp01(債務÷年の GDP)（BondLossConfWeight 0.	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝束〈市場と財政の天井と床〉
+396	議会の圧力で統制力に足して Clamp01（ParliamentPressureRate 0.04）	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝王権と議会・A103
+411	関税の好みの輸出の反対の項 Clamp01((輸出＋作り手向けの輸入)÷月の名目 GDP)（Tari	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝法の好み（政治の作り直し）
+413	挑戦の比 Clamp01(挑戦÷max(1, 強制))	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝王権と議会・A103
+414	軍の押しの重み Clamp01(兵の割合÷平時の上限) と和の Clamp01(重み＋解散＋0.5×	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝王権と議会・A103
+415	不満度＝Clamp01(WantWeight 0.8×Pos(差))	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝A103（闘争度の 2 項）
+416	便乗の勢い Clamp01((改革派＋急進派)÷強制×BandwagonSensitivity 0.	挙動	〈消さない理由〉同じ関数へ渡す便乗の勢い。式は触っていない・挙動＝王権と議会・A103。
+417	意識の目標 Clamp01((識字×転化×都市＋便乗)×報道)（最大 1.875）	挙動	〈消さない理由〉意識は割合＝値域の守り。形をなめらかな飽和（1−exp(−x)）へ替えるのは王権と議会・A103 の線（この線の外・挙動）。名簿の訳〈報道の法の差が消える〉はこの線で強まる：倍率が 0.75→0.94 へ上がり、識字 0.71 を超える町の層は目標 1 に届く。
+418	体制の実績の乗数 Math.Max(0.05, 1＋RegimeTrackRecordWeight 	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝王権と議会・A103
+419	財の競争力 ClampOr((値段−参照)÷参照, −1, 1)	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝参照価格の作り直し
+420	外国の支配の割合に足して Min(1)	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝法と支配度の作り直し（ver2.0 の後）
+421	保守の重み Clamp01(rich÷2) と富の超過の上 WealthExcessCap 3＝二重	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝政治の作り直し
+422	恐慌の強さ Clamp01(落ち込み÷FascismCrisisSlumpRef 0.20)	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝政治の作り直し
+423	左派の脅威 Clamp01(左派の割合÷FascismCrisisLeftRef 0.30)	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝政治の作り直し
+429	合流した勢力の結束 Clamp01(大＋FactionMergeCohesionGain 0.5×小	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝王権と議会・A103
+431	衛生 Clamp01(インフラ＋SoapSanitationWeight 0.3×石鹸)	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝上下水道の錠（sanit_1209/design.md）
+441	豊かさの線＝(緩衝＋FiscalBufferSoldierPayWeight 0.5×兵の給料)×O	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝国庫の積みの線（dbt・fsc・fsc2 の続き）
+443	国債の返済は床の分 BondRepayFracPerMonth（年 1%）だけで、豊かさの線の上の余	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝国庫の積みの線・A133
+446	記憶の薄れの固定の係数 FamineMemoryKeepPerQuarter 0.95・Regime	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝root1221_timing_audit.md B-4・C-4
+491	思想の割合・不満度の関数・中核の民族の割合・開幕の対立の種	残す	〈消さない理由〉名簿が〈残す〉の行。不満度の関数は触っていない。
+518	勢力の内乱の門（FactionCohesionFightThreshold 0.8・FactionS	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝支配度と戦争の作り直し（A093・ver2.0 の後）
+519	州の一揆の門 RegionalRevoltThreshold 0.5	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝名簿 315 と同じ線（ver2.0 の後）
+520	上からの改革の門 ReformFromAboveLegitThreshold 0.4	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝正統性の設計（root1221_legitimacy.md の後の段）
+521	暴動と譲歩の下駄 RiotMilitancyThreshold 0.5	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝法の作り直し（ver2.0 の後）・暴動の項は支配度の側
+522	正統性の削れの線 RepresentationThreshold 0.6・PartyDominanc	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝正統性の設計（root1221_legitimacy.md）
+523	落ち着かない州の数で国の保持力を割る（SecessionThreshold 1.43 の数え）	挙動	〈消さない理由〉行がずれたか名（Clamp01・Ideologies・Literacy ほか）が当たっただけ＝差分の行にこの値は無い。乗せる先＝支配度の作り直し（A093・ver2.0 の後）
+537	読み手 0 の欄と関数（TradeReachDiag・清算の数え 11 本・AttentionCol	恒等	〈消さない理由〉名 Ideologies が当たっただけ。同じ波の線 pu の持ち物。
