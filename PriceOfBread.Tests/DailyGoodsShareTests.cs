@@ -220,6 +220,24 @@ public class DailyGoodsShareTests
         Near(5, Got(r, Cloth), "衣料", 1e-7); Near(25, Got(r, Veg), "野菜", 1e-7); Near(5, Got(r, Furn), "家具", 1e-7);
     }
 
+    /// <summary>もう清算した財は、後で境が動いても組から二重に引かない。割安な衣料（必要 10・値段 1）が野菜の投入で食より先に清算され、その時の日用のお金（20 と 23 の間）では満ちる。その後、棚の野菜が足りずに値段 2 の加工肉を買い足し、日用のお金が見込みより減る
+    /// ＝s は衣料の割高さ 1 より下へ下がり、境は清算済みの衣料を越える。組に残るのは家具だけ＝残ったお金の全部が家具へ行く。期待は、衣料の無い盤で手持ちを衣料の代金 10 だけ減らした月の家具の量（衣料をもう一度引くと、家具の分け前は半分になる）。</summary>
+    [Fact]
+    public void 先に清算して満ちた財は後でお金が減っても組から二重に引かない()
+    {
+        Region Month(double money, bool cloth, double veg)
+        {
+            var r = Board([G(Veg, 0.25), G(Meat, 0.1), .. cloth ? new[] { G(Cloth, 0.1) } : [], G(Furn, 0.1)], P(PopClass.Noble, 100, money));
+            r.Markets[Meat].Price = 2; r.Markets[Furn].Price = 2; r.Markets[Veg].Stock = veg;
+            if (cloth) MakeFirst(r, Cloth, Veg);
+            EconomyStep.Run(r, new Coefficients()); return r;
+        }
+        var with = Month(76, true, 20); double veg = 20 + with.Markets[Veg].LastProduced;   // 衣料を投入にする作り手が野菜を少し作る＝比べる盤の棚へ同じ量を足す
+        double furn = Got(Month(66, false, veg), Furn), rich = Got(Month(66, false, 1e9), Furn);
+        Assert.True(rich * 2 > 10 && furn * 2 > 1 && furn * 2 < 10, $"前提が崩れた：家具の代金は、野菜が足りる月 {rich * 2:R}・足りない月 {furn * 2:R}（s＝代金÷10 が 1 を跨いで下がる）");
+        Near(10, Got(with, Cloth), "衣料は先に清算して満ちる", 1e-7); Near(furn, Got(with, Furn), "家具は残りの全部", 1e-7);
+    }
+
     /// <summary>満ちる財の境は、お金が余った側へも動く：いちばん割高な陶磁器（値段 2）が届かない月、前は満ちなかった石鹸と家具が満ち、その残りの全部が衣料へ回る。必要 10 ずつ・手持ち＝21＋家具の欲しい額 7.579。
     /// 初めの s＝手持ち÷40＝0.714 はどの財の割高さ（家具 0.758・石鹸 1・衣料 1.176）よりも小さい。陶磁器の後は 家具 7.579＋石鹸 10＋衣料 11。</summary>
     [Fact]
