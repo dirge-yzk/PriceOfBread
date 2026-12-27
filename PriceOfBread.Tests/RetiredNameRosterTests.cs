@@ -403,7 +403,7 @@ public class RetiredNameRosterTests
         Assert.NotEmpty(sc.GetMember("Budget", all)); Assert.NotEmpty(acc.GetMember("ImpBudget", all)); Assert.Contains("importBudgetStartPerQuarter", h);   // 対照
     }
     /// <summary>(2342) c367pu 名簿 537 の残り：開かない到達性の診断 TradeReachDiag の型と、読み手の無い TradeGravityHalfKm・係数 RegionalDistanceHalf が戻っていない。
-    /// 突然変異＝消した型・口・係数を本体へ戻す → 赤。対照＝並列の条件を持つ BilateralMarket と、今も在る係数 BudgetLimitEstSeconds を持つ MultiNationSim が見つかる。</summary>
+    /// 突然変異＝消した型・口・係数を本体へ戻す → 赤。対照＝並列の条件を持つ InternationalMarket と、今も在る口 Coef を持つ MultiNationSim が見つかる。</summary>
     [Fact]
     public void 到達性の診断と交易重力の半減距離の口が戻っていない()
     {
@@ -412,7 +412,7 @@ public class RetiredNameRosterTests
         Assert.Null(asm.GetType("PriceOfBread.SimCore.TradeReachDiag"));
         Assert.Empty(typeof(PriceOfBread.SimCore.MultiNationSim).GetMember("TradeGravityHalfKm", all));
         Assert.Empty(typeof(PriceOfBread.SimCore.Coefficients).GetMember("RegionalDistanceHalf", all));
-        Assert.NotNull(asm.GetType("PriceOfBread.SimCore.BilateralMarket"));   // 対照
-        Assert.NotEmpty(typeof(PriceOfBread.SimCore.MultiNationSim).GetMember("BudgetLimitEstSeconds", all));
+        Assert.NotNull(asm.GetType("PriceOfBread.SimCore.InternationalMarket"));   // 対照
+        Assert.NotEmpty(typeof(PriceOfBread.SimCore.MultiNationSim).GetMember("Coef", all));
     }
 }
