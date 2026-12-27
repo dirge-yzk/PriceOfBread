@@ -527,7 +527,6 @@ public sealed partial class InternationalMarket
             landNode[t0] = nd;
             landGraft[t0] = nd >= 0 ? Geo.DistanceKm(tr[t0].ownLat, tr[t0].ownLon, PathGraph.Nodes[nd].Lat, PathGraph.Nodes[nd].Lon) : 0;
         }
-        //
 
         var ks = _kmScratch ??= new KmScratch();
         {
