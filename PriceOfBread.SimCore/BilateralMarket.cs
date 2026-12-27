@@ -803,19 +803,19 @@ public sealed partial class InternationalMarket
             _volume[g] = 0;
             if (gd is null || gd.NonTradeable) continue;
 
-            double sum = 0; int cnt = 0;
+            double sum = 0, qty = 0; bool anyPrice = false;
             for (int t = 0; t < tc; t++)
             {
                 if (!tr[t].linked) continue;
                 var mk0 = tr[t].r.Markets[g];
                 double lp0 = mk0.Price * exRate[tr[t].nation];
                 mktOf[t] = mk0; lpOf[t] = lp0;
-                if (lp0 > 1e-9) { sum += lp0; cnt++; }
+                if (lp0 > 1e-9) { double w0 = mk0.LastDemand + mk0.LastProduced; sum += lp0 * w0; qty += w0; anyPrice = true; }
             }
-            if (cnt == 0) continue;
-            double avg = sum / cnt;
-            if (avg <= 1e-9) continue;
-            _price[g] = Math.Clamp(avg, gd.RefPrice * PriceBandFloorMul, gd.RefPrice * PriceBandCeilMul);
+            if (!anyPrice) continue;   // つながる州に正の値段が 1 つも無い財は清算しない（量は問わない）
+            // (2355) c370pw 世界の値段の平均＝金建ての州の値段を、その州の需要＋産出で重くする（台帳 A133＝参照の値段の 0.1〜10 倍の切りは消した）。
+            // どの州も需要と産出が 0 の財は前の値のまま（割り算の守りはこの 1 つだけ）
+            if (qty > 0) _price[g] = sum / qty;
 
             double weightAdd = WeightMarginAdd(g);
             double Wg = Catalog.TransportWeight(g);

@@ -5,11 +5,9 @@ public sealed partial class InternationalMarket
     private readonly double[] _price;
     private readonly double[] _volume;
 
+    /// <summary>財ごとの世界の値段（金建て）＝道のつながる州の値段を、その州の需要＋産出で重くした平均。清算は読まない（国営の着工の門・銀の値段の予備・画面が読む）。</summary>
     public IReadOnlyList<double> Price => _price;
     public IReadOnlyList<double> Volume => _volume;
-
-    private const double PriceBandFloorMul = 0.1;
-    private const double PriceBandCeilMul = 10.0;
 
     public InternationalMarket(int goodCount)
     {
