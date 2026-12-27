@@ -49,13 +49,13 @@ public class StateSeatGapTests
         double full = World.FactoryPayPerDay(p.GoodId, w.Coef, out _);
         FactoryEquipment.WearSlots(r, 0.003, null);
         Assert.True(Math.Abs(p.BuiltScale / u - 0.997) < 1e-9, "1 か月の国営の席（棟）" + p.BuiltScale / u);
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(p.ConstructionLeft > 0, "目標 1 の工場が傷んだ月に建て直しに入らない");
         Assert.True(Math.Abs(p.ConstructionPayPerDay / (full * 0.003) - 1.0) < 1e-6, "工賃の比 " + p.ConstructionPayPerDay / full);
         p.ConstructionLeft = 0; p.ConstructionPayPerDay = 0;   // 盤面：工事を取り消して傷みを続ける
         for (int m = 2; m <= 230; m++) FactoryEquipment.WearSlots(r, 0.003, null);
         Assert.True(Math.Abs(p.BuiltScale / u - 0.50106) < 1e-5, "230 か月の国営の席（棟）" + p.BuiltScale / u);
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(p.ConstructionLeft > 0, "230 か月目に建て直しに入らない");
         Assert.True(Math.Abs(p.ConstructionPayPerDay / full - (1.0 - p.BuiltScale / u)) < 1e-9, "工賃の比 " + p.ConstructionPayPerDay / full);
     }
@@ -67,12 +67,12 @@ public class StateSeatGapTests
     {
         var (w, r, _, p, u) = Pick();
         p.BuiltScale = 1.6 * u; p.Scale = 1.6 * u + 1.0; p.StateTarget = 2;
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Finish(w, p);
         Assert.Equal(2.0, p.BuiltScale / u, 9);
         Assert.Equal(2, p.StateTarget);
         Assert.Equal(2, w.StateUnitsOf(p, r));
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(p.ConstructionLeft <= 0, "目標の席に届いたのにまた建てた");
         Assert.Equal(2.0, p.BuiltScale / u, 9);   // 売りもしない
     }
@@ -83,7 +83,7 @@ public class StateSeatGapTests
     {
         var (w, r, _, p, u) = Pick();
         p.BuiltScale = 0.45 * u; p.Scale = 0.45 * u + 1.0; p.StateTarget = 1;
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Finish(w, p);
         Assert.Equal(1.0, p.BuiltScale / u, 9);
         Assert.Equal(1, p.StateTarget);
@@ -100,7 +100,7 @@ public class StateSeatGapTests
         p.LastRevenue = 100; p.LastCost = 10; p.SmoothedMargin = 0.1;
         var inv = r.Pops[r.InvestorPopIndex]; inv.SetSavings(1e12); inv.Militancy = 0;
         Assert.Equal(0, w.StateUnitsOf(p, r));
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.Equal(0.0, p.BuiltScale);
         Assert.Equal(0, p.StateTarget);
     }
@@ -114,12 +114,12 @@ public class StateSeatGapTests
         p.BuiltScale = 1.3 * u; p.Scale = 1.3 * u + 1.0; p.StateTarget = 1;
         Assert.Equal(1, w.StateUnitsOf(p, r));
         Assert.True(w.SetStateTarget(ri, p.GoodId, w.StateUnitsOf(p, r) + 1));
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Finish(w, p);
         Assert.Equal(2.0, p.BuiltScale / u, 9);
         Assert.Equal(2, p.StateTarget);
         Assert.Equal(2, w.StateUnitsOf(p, r));
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(p.ConstructionLeft <= 0, "目標 2 に届いたのにまた建てた");
     }
 
@@ -130,18 +130,18 @@ public class StateSeatGapTests
     {
         var (w, r, _, p, u) = Pick();
         p.BuiltScale = 0.49 * u; p.Scale = 0.49 * u + 1.0; p.StateTarget = 1;
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Finish(w, p);
         Assert.Equal(1.0, p.BuiltScale / u, 9);
         Assert.Equal(1, p.StateTarget);
         p.LastRevenue = 100; p.LastCost = 10; p.SmoothedMargin = 0.1;
         var inv = r.Pops[r.InvestorPopIndex]; inv.SetSavings(1e12); inv.Militancy = 0;
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(p.ConstructionLeft <= 0, "目標の席ちょうどなのに建てた");
         Assert.Equal(1.0, p.BuiltScale / u, 9);
         Assert.Equal(1, p.StateTarget);
         p.StateTarget = 0;
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.Equal(0.0, p.BuiltScale / u, 9);
         Assert.Equal(0, p.StateTarget);
     }

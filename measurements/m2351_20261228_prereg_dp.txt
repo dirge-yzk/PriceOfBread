@@ -1,0 +1,43 @@
+(2351) c369dp 事前登録（恒等の線〈通らない道〉・載せ直し・波369・基線 m2349＝origin/main b651dbfbd154bec2416100804fa5cdd85fc2c735）
+書いたモデル：Claude Sonnet 5.5。形・決めは全て〈AI の推奨・確認待ち〉。設計＝D:/PoB_work/spare_1205/root1224_fx_deadpaths.md（先頭の行〈席へ出してよい〉）。
+key＝dp。種類＝恒等（フルスイートは最後の木で 1 回・腕 Z は合流）。
+
+[1] 恒等・予言 0（測った種で一致する見込み）
+- 出発：出来た枝 fx/deadpaths（頭 4cec1cc29b1edb45121263ebf085974dd1e65a6b・10 コミット・分かれ目 73908562f）を origin/main の上の枝 c369dp へ merge する（元の枝は動かさない）。書き直さない。
+- 中身 9 件：B36・B89（最後の貸し手の拡張＋与信の側の金の縛りを消す）／B151（同化の逆流の枝を消す）／B153（支持が負の時の実績の掛け算の符号）／B157（産地の払い下げで地代の枠も移す）／B118（国有化の部門の表）／B177（国有化の目標を 1 つずつ戻す）／B22（バサイン州の宗教の札）／B37（払い下げを州の環の前へ）。
+- 予言（基線 m2349・種 1〜20 は D:/PoB_work/keep_2349 の base_ins と a11 で計画の担当が読んだ値）：
+  * stateFactorySoldCount は 20 種とも 0・国有化の法の段と目標は 20 種とも 0 → B37・B157・B118・B177 は 20 種で一度も通らない（働きの証拠は単体の試験だけ）。
+  * 与信 B36・B89：種 1〜10 は返せる額が全ての日で縛る（準備の側÷返せる額の最小は 6.4 倍）→ 一致の見込み。
+  * 例外（S11 の種 14）：ネーデルラントで 1791 年から 35 四半期、準備の側が返せる額より小さい日が在る（1791 年 852 対 33,664）。消す枝が効いていた可能性が残る〔推測〕。金本位は 1791 年に外れていたので金の縛りは主因でない〔推測〕。最後の貸し手が立ったか（過熱 0.9 超かつ支払い率 0.6 超）は生の列に無く未確認。→ S11 の種 14 の差を nf（翌月の食の代金）だけの効きと書かない。〈一度も効いていない〉と書かない。
+  * B153（支持が負の政体の実績）・B22（州が他国へ渡る種）は今の基線では数えていない。腕 Z でずれたら、その 1 件だけを外して挙動の線へ回す。
+  * ずれうる順〔推〕：B153（政変の門）＞B36（種 6 の 1 か月ほか）＞B22＞B37＞B177・B157・B118・B151（0 のはず）。
+- 外す物（入れない）：B212（軍事費の戦時の段・恒等でない）・B124（一揆への譲歩・恒等でない・A178 で ver2.0 の後）。
+
+[2] 消す物と残す物（grep は git grep origin/main の SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・measurements・POB_COEF・SaveGame・docs）
+消す（名前・場所）：
+  1. LolrHeatTrigger・LolrMinFunding・LolrReserveBoost（係数 3 本）＝Coefficients.p03_debt_money.cs・Credit.cs（TargetLoans）・InstrumentsOsolve.cs（crisis の判定）・CreditTests.cs・MoneyThemeTests.cs・OpeningSolveTests.cs・UnitTypeTests.cs が読む。POB_COEF の名・SaveGame の欄は無し（measurements は履歴の写しで読み手でない）。→ 名簿 DeletedLolr に足す。
+  2. EffMaxLoans（CreditTarget の欄・Credit.cs のみ）＝CreditTarget(ReserveCap, Repayable, MaxLoans, Target) へ。
+  3. 与信の側の金の縛りの枝（Credit.TargetLoans の GoldCoverCreditRestraint の if）と計器の列 osolve_s:goldCoverActiveFlag・osolve_s:crisisFlag（InstrumentsOsolve.cs・scripts/instruments/c210os/read_os.py が列数を読む）。
+  4. 説明の内訳「最後の貸し手の準備拡張」の 1 行・マニュアル.html の最後の貸し手の 1 行・概要の節・台帳 S22-H022 の行。
+  5. 同化の逆流の枝と床（MultiNationSim.cs の kernel と resist の Max）。
+  6. 試験：〈与信の実効の上限は…最後の貸し手は過熱だけで立つ〉を 1 本消す（消した機構だけを見ていた）・別の試験の〈危機〉の 1 項を消す（★(743) の旧経路だけの試験の削除）。
+残す：GoldCoverCreditRestraint（World の兌換の目標が読む＝Coefficients.p07・World.cs・ConvertibilityCoverageTests）・Credit.cs の準備と返せる額の小さい方・docs/history の節（履歴）。
+他の線との重なり（持ち主のファイル）：fx/deadpaths が触れるファイル（Credit・LandSale・Policy・Politics・MultiNationSim の同化・World の払い下げ・SelfPlay・Simulation・world.json・ReligionIcons）。nf（EconomyStep.cs）とは字が重ならない。World.cs は StepStateTargets の中が merge の衝突（下の [3]）。
+
+[3] 足す試験・突然変異・件数の予言
+- 字の衝突 2 件：World.cs StepStateTargets の中は 1 行目＝main の側（p.RecipeName != Simulation.HouseholdRecipeName の条件つき）・2 行目＝枝の側（StateStep(p, r) > 0）。RetiredNameRosterTests は両方の行を残す。
+- 字は合うが壊れる所：枝の Policy.cs の SectorOf は Catalog.TinOreId を足す＝錫鉱は台帳 A172 で消え、名簿の番人 DeletedFxTin が見張る。鉱山へ足すのは SaltpeterId だけ・軍需へ足すのは MachineGunId と IroncladId。試験の側の錫鉱も外す。
+- main で StepStateTargets を呼ぶ試験は、払い下げを見る物だけ StepStateSales も呼ぶ（払い下げを見ていない PrewarmSkyOrdersTests は触らない）。
+- 名簿の行の証拠の字〈基線 m2246 の 10 種〉を、上の予言の数え直し（基線 m2349 の 20 種）に直す。
+- 足す試験（設計 §4）：B157（枠なし・4 枠・王の枠つきの 3 通り）・B37・B118・B153・B177（2 本）＝Tests に 8 本・消す 1 本＝差し引き +7。Tests.Ui は同数。合わせた木で数え直して宣言する（予言：Tests 5081→5088・Tests.Ui 515・合計 5596→5603）。
+- 突然変異（直す前の形へ戻すと赤になる事）：B153・B157（3 通り）・B118（錫鉱を外した後も）・B177（2 本）・B37。最後の貸し手の名を戻すと名簿の番人 DeletedLolr が赤。B151・B22 は新しい試験なし（B22 の書き違いは既存の〈全ての宗教のアイコンが在る〉が赤にする・赤になる所は未確認）。
+- 試験の書き換え：★(743) の範囲だけ（旧経路だけの試験の削除・消す欄を名指す前提の Assert の削除・名簿の行の足し）。
+- 件数の写し：試験の数（CURRENT 等）は合流が取り直す。この線では数えた値を報告に書く。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  --removed-cols osolve_s:crisisFlag,osolve_s:goldCoverActiveFlag
+  金本位の国の nation_s:creditReserveCapMeanStock が動いたら --known-extra nation_s:creditReserveCapMeanStock を足す（設計 §0）。ほかの列が動いたら例外にしない。
+  コードの行がずれるので cearn_s・cpop_s・flow_s の〈ファイル:行〉の名は変わる（ident_check.py が既に扱う）。
+  S11 の種 14 は動きうる（[1] の例外）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る（〈AI の推奨・確認待ち〉）。種 1〜10 で宣言の外の表が違えば、その 1 件だけを外して挙動の線へ回す（B153 と B22 が先に疑う順）。お金と人口の保存・同じ種の再現・NaN のどれかが破れたら全部を止める。

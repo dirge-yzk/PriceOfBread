@@ -62,7 +62,7 @@ public class StateFractionalBuildTests
         var (w, r, _, p, u, n) = Pick();
         double f = 0.3 * n;
         p.BuiltScale = 2 * n - f; p.Scale = p.BuiltScale + 1.0; p.StateTarget = 2;
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(p.ConstructionLeft > 0, "不足 f の工場が着工しない");
         double rho = f / u;
         Assert.Equal(FullPay(p, w.Coef) * rho, p.ConstructionPayPerDay, 6);
@@ -72,7 +72,7 @@ public class StateFractionalBuildTests
         Finish(w, p);
         Assert.True(Math.Abs((p.BuiltScale - before) / f - 1.0) < 1e-9, $"完成の席 {p.BuiltScale - before} 期待 {f}");
         Assert.Equal(2, p.StateTarget);
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(p.ConstructionLeft <= 0, "目標の席に届いた後にまた建てた");
     }
 
@@ -155,7 +155,7 @@ public class StateFractionalBuildTests
         var (w, r, _, p, u, n) = Pick();
         p.BuiltScale = 0.9 * n; p.Scale = p.BuiltScale + 1.0; p.StateTarget = 1;
         Assert.Equal(1, w.StateUnitsOf(p, r));   // 棟の数え（四捨五入）は 1＝目標と同じでも、席の差で建てる
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(p.ConstructionLeft > 0, "端数 0.1 棟の工場が建て直しに入らない");
         Assert.Equal(FullPay(p, w.Coef) * (0.1 * n / u), p.ConstructionPayPerDay, 6);
         Finish(w, p);
@@ -180,13 +180,13 @@ public class StateFractionalBuildTests
         double whole = Calendar.PerMonthToPerYear(100.0) * w.Coef.SoeSaleYears * World.StateProfitShare(p);   // 持分を丸ごと売る時の値段（試験の式）
         Assert.True(Math.Abs(price / (whole * 1.0 / 2.3) - 1.0) < 1e-9, $"値段 {price} 期待 {whole * 1.0 / 2.3}");
         double money0 = w.Treasury.Value + inv.Savings.Value, scale0 = p.Scale;
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(Math.Abs(p.BuiltScale / n - 1.3) < 1e-9, "売った後の国営の席（棟）" + p.BuiltScale / n);
         Assert.Equal(scale0, p.Scale);
         Assert.True(Math.Abs(w.Treasury.Value + inv.Savings.Value - money0) <= 1e-6 * money0, "払い下げでお金が湧くか消えた");
         Assert.True(Math.Abs(inv.Savings.Value - (1e9 - price)) <= 1e-6, "資本家の払い " + (1e9 - inv.Savings.Value));
         double b1 = p.BuiltScale;
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.Equal(b1, p.BuiltScale);   // 1 棟に満たない持ち過ぎ（0.3N）は売らない
     }
 
@@ -213,10 +213,10 @@ public class StateFractionalBuildTests
         p.SiteRow = 0; p.SiteFound = false;   // 盤面：発見の門を閉じる
         Assert.True(!(Discovery.Gate(r, p) > 0), "前提：門が閉じている");
         double built0 = p.BuiltScale;
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.Equal(1, p.StateTarget);
         Assert.True(w.StateUnitsOf(p, r) >= p.StateTarget, "門が閉じた後も待ち（目標＞棟）が残る");
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.Equal(built0, p.BuiltScale);
         Assert.True(p.ConstructionLeft <= 0, "門が閉じたのに着工した");
     }
@@ -228,7 +228,7 @@ public class StateFractionalBuildTests
         var (w, _, _, p, u, _) = Pick();
         p.BuiltScale = 2 * u * (1 - 1e-12); p.Scale = p.BuiltScale + 1.0; p.StateTarget = 2;
         Assert.True(2 * u - p.BuiltScale > 0, "前提：不足がわずかに正");
-        w.StepStateTargets();
+        w.StepStateSales(); w.StepStateTargets();
         Assert.True(p.ConstructionLeft <= 0, "丸めの残りで着工した");
     }
 }

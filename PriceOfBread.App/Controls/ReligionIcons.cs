@@ -7,7 +7,7 @@ namespace PriceOfBread.App.Controls;
 public static class ReligionIcons
 {
     public static string? UriOf(string? religion)
-        => string.IsNullOrEmpty(religion) ? null : Pictures.Of("Religions", religion == "ヒンドゥー" ? "ヒンドゥー教" : religion);
+        => string.IsNullOrEmpty(religion) ? null : Pictures.Of("Religions", religion);
 
     public static IImage? Of(string? religion) => UriOf(religion) is { } uri ? Pictures.Load(uri) : null;
 }
