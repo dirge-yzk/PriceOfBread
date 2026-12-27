@@ -68,7 +68,7 @@ public class FoodFirstTests
         var b = New(1e9, 0, lone: lone); b.Run();
         double bill = b.Bill(b.Farmer), ord = b.Order();
         Assert.True(bill > 0 && ord > 0, $"前提：代金 {bill:R}・注文 {ord:R}");
-        foreach (var id in Foods) if (S<double[]>("F2Bp")[id] != 0) Assert.Equal(Px, S<double[]>("F2Bp")[id]);   // 買い値＝試験が置いた値
+        foreach (var id in Foods) if (S<int[]>("F2Pos")[id] > 0) Assert.Equal(Px, S<double[]>("F2Bp")[id]);   // 籠の財の買い値＝試験が置いた値（籠の外の財の買い値の欄は、同じスレッドで前に回った別の試験の値が残る＝見ない）
         double k = over * bill / ord;
         return (bill, ord * k, b.W.Coef.ReignitionDemandFrac.Value * k);
     }
