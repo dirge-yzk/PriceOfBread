@@ -49,3 +49,29 @@ QuarterStartPops main 240305 枝 240305 実測 240240 -0.03% 枝比 -0.03%  四�
 QuarterEndPops main 240305 枝 240305 実測 240240 -0.03% 枝比 -0.03%  四半期首：POP×国（AI・議会・政府）
 DiploPowerMonths main 9840 枝 9840 実測 9840 +0.00% 枝比 +0.00%  外交：国×月
 LuxuryAllotPops main 720720 枝 720720 実測 720720 +0.00% 枝比 +0.00%  贅沢の割り当て：POP×月（税の請求と、必需の払い・贅沢の費用の財の周）
+
+# 後半：全試験 1 回（木 42f992329・反証への答えを入れた後・SKIPINS=1 split_suite.sh・7 本に分けて同時）
+結果：5,487＋FullLength 6・赤 0・スキップ 6（前からの物）・savetest OK（相対の差 0）・leakhunt 保存則違反なし。--list-tests の 5,487 と一致。予言 [B8]（4,973＋514＝5,487）のとおり。
+前半で回していなかった Dq1612FastPathTests・WarEntryLandSurplusTests・画面・走査の番人も緑（予言 [B5] のとおり）。書き換えは無い。
+この木から頭までの SimCore と試験の差は 0 行（後のコミットは measurements だけ）。
+list-tests Tests(Category!=FullLength)=4973 分け: H1=36 H2=97 I1=325 I2=428 T1=493 T2=373 R=3221 分けの和=4973 自動の拾い=112 Tests.Ui=514 和=5487 FullLength=6
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 12 m 49 s - PriceOfBread.Tests.dll (net10.0) 壁 780 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    96、スキップ:     1、合計:    97、期間: 10 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 619 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   325、スキップ:     0、合計:   325、期間: 13 m 1 s - PriceOfBread.Tests.dll (net10.0) 壁 793 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   428、スキップ:     0、合計:   428、期間: 14 m 28 s - PriceOfBread.Tests.dll (net10.0) 壁 880 秒
+Tests T1 rc=0 成功!   -失敗:     0、合格:   493、スキップ:     0、合計:   493、期間: 15 m 54 s - PriceOfBread.Tests.dll (net10.0) 壁 967 秒
+Tests T2 rc=0 成功!   -失敗:     0、合格:   373、スキップ:     0、合計:   373、期間: 17 m 35 s - PriceOfBread.Tests.dll (net10.0) 壁 1067 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  3216、スキップ:     5、合計:  3221、期間: 14 m 59 s - PriceOfBread.Tests.dll (net10.0) 壁 913 秒
+Tests(分けた H1 H2 I1 I2 T1 T2 R・同時 7) 壁 1069 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 1321 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   514、スキップ:     0、合計:   514、期間: 7 m 6 s - PriceOfBread.Tests.Ui.dll (net10.0) 壁 434 秒
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 8 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 539 秒
+savetest・leakhunt 壁 643 秒
+savetest: savetest OK：12四半期後も全60カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし）
+和：合計 5487・合格 5481・失敗 0・スキップ 6
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.MobilityTests.十分の一税が3割と0の双子は聖職者が国教の側より順に少なく開幕も割るが人は残る;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い;PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない
+--list-tests の数 5487・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+SUITEDONE 2026-12-27 12:27:03
