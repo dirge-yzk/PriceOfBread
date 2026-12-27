@@ -1246,10 +1246,10 @@ public sealed class World
 
     /// <summary>建国した国が物価を親から継ぐ（移った州のお金は親の通貨の数のまま＝物価も親の続きでないと合わない）。趨勢は親の値でなく循環の位置
     /// （<paramref name="cyclePosition"/>＝州が離れる前の親の <see cref="MoneyCyclePosition"/>）を継ぐ＝子の M/Y が親と違っても物価は跳ばず、同じなら親の趨勢そのもの。
-    /// 位置が決まらない時は趨勢を置かない＝最初の締めが基準を取る（<see cref="UpdatePriceLevel"/>）。趨勢を置いた国はその枝を通らないので、貿易収支の起点もここで置く。</summary>
+    /// 位置が決まらない時は趨勢を置かない＝最初の締めが基準を取る（<see cref="UpdatePriceLevel"/>）。趨勢を置いた国はその枝を通らないので、貿易収支の起点もここで置く。(2332) 兌換の度合い・金本位の印・危機の停止の印・平価も親の続き（M/Y は度合いで広義と基礎を混ぜるので、計る前に写す）。カバーが足りない国は次の財政の歩の停止の門が止める。切り下げの記憶は継がない＝停止中の親から離れた国も、払えてカバーが足りれば次の財政の歩で印が戻る。</summary>
     internal void InheritPrices(World parent, double cyclePosition)
     {
-        PriceLevel = parent.PriceLevel; CostPriceLevel = parent.CostPriceLevel;
+        PriceLevel = parent.PriceLevel; CostPriceLevel = parent.CostPriceLevel; Convertibility = parent.Convertibility; OnGoldStandard = parent.OnGoldStandard; GoldStandardSuspendedInCrisis = parent.GoldStandardSuspendedInCrisis; GoldParity = parent.GoldParity;
         var (ratio, gdp) = MoneyPerOutput(BroadMoney, BaseMoney);
         if (!(cyclePosition > 0) || !(gdp > 1e-9) || !(ratio > 0)) return;
         _moTrend = ratio / cyclePosition; _prevTradeFlow = CumulativeTradeFlow;

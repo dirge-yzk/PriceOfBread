@@ -1605,7 +1605,7 @@ public static class EconomyStep
                         if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, pay);   // Instruments〔履歴 EconomyStep.cs#241〕
                         p.RemainingBudget -= pay;
                         revenue[gi] += pay;               // 受講料/診療費 → 教師・聖職者・医者の売上（保存）。
-                        double fill = p.GoodNeed > Eps ? Math.Min(1.0, qty / p.GoodNeed) : 1.0;
+                        double fill = p.GoodNeed > Eps ? Math.Min(1.0, qty / p.GoodNeed) : 0;   // (2332) 必要の無い層（学齢の子の居ない兵士・人の居ない層）は 0＝買っていない役務で識字を上げない
                         if (gi == Catalog.EducationId) p.EducationFill = fill;
                         else if (gi == Catalog.HealthcareId) p.HealthFill = fill;
                     }
