@@ -11,7 +11,7 @@ namespace PriceOfBread.Tests;
 public class ReliefInstrumentTests
 {
     /// <summary>2 国・助走の後に貯蓄を国庫へ移した（手持ち 0）・年金の段・12 か月（1 年ちょうど＝年の末の折りに合わせる）。</summary>
-    private static (double[] Digest, double Claim, double AskedTimesRate, MultiNationSim Sim, int Year) Run(string? tables, string dir)
+    private static (double[] Digest, double Claim, double AskedTimesRate, MultiNationSim Sim, int Year, double MinRate) Run(string? tables, string dir, bool drain = false)
     {
         if (tables is not null) { Instruments.Configure(dir, "*"); Instruments.SelectTables(tables); }
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
@@ -20,10 +20,11 @@ public class ReliefInstrumentTests
         {
             var w = n.World; w.SocialSecurityLaw = SocialSecurityLaw.Pension; w.SocialSecurity = 1.0; w.Policy.SocialSecurityTarget = 1.0;
             var pops = w.AllPops().ToList(); double tot = pops.Sum(p => Math.Max(0, p.Savings.Value));
-            World.Transfer((w, pops), (w, null, null), tot, TreasuryCat.OtherOut, fromHeld: tot);
+            if (drain) World.Transfer((w, pops), (null, null, null), tot, TreasuryCat.OtherOut, fromHeld: tot);   // (2343) 国庫へ移さず外へ出す＝国庫が請求を賄えず支払い率が 1 を割る盤
+            else World.Transfer((w, pops), (w, null, null), tot, TreasuryCat.OtherOut, fromHeld: tot);
             foreach (var p in pops) p.UnemploymentRate = new Share(0.3);
         }
-        double claim = 0, askedTimesRate = 0;
+        double claim = 0, askedTimesRate = 0, minRate = 1;
         int year = sim.Nations[0].World.Year;
         for (int m = 0; m < Calendar.MonthsPerYear; m++)
         {
@@ -31,10 +32,31 @@ public class ReliefInstrumentTests
             foreach (var n in sim.Nations)
             {
                 double c = n.World.LastWelfareCostPerMonth.Value + n.World.LastPensionCostPerMonth.Value;
-                claim += c; askedTimesRate += c * n.World.FiscalFundingRatio.Value;
+                claim += c; askedTimesRate += c * n.World.FiscalFundingRatio.Value; minRate = Math.Min(minRate, n.World.FiscalFundingRatio.Value);
             }
         }
-        return ([.. sim.Nations.SelectMany(n => n.World.AllPops()).Select(p => p.Savings.Value), .. sim.Nations.Select(n => n.World.Treasury.Value)], claim, askedTimesRate, sim, year);
+        return ([.. sim.Nations.SelectMany(n => n.World.AllPops()).Select(p => p.Savings.Value), .. sim.Nations.Select(n => n.World.Treasury.Value)], claim, askedTimesRate, sim, year, minRate);
+    }
+
+    /// <summary>(2343) 支払い率が 1 を割る盤：国庫が請求を賄えない月の askedTimesRate は、請求×支払い率で、請求そのものより小さい。支払い率を掛け忘れる突然変異が、支払い率 1 の盤では緑のまま残った（前の判定の注の〈赤〉は誤り）ので足した。</summary>
+    [Fact]
+    public void 支払い率が1を割る盤では請求の列は請求と支払い率の積で積まれる()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_relief_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var on = Run("relief_s", dir, drain: true);
+            double claim = 0, askedTimesRate = 0;
+            foreach (var n in on.Sim.Nations) foreach (var r in n.World.Regions)
+            {
+                Assert.NotNull(Instruments.ReliefRaw(r)); var (v, _) = Instruments.ReliefRaw(r)!.Value;
+                for (int i = 0; i < v.GetLength(0); i++) { claim += v[i, 4] + v[i, 5] + v[i, 6]; askedTimesRate += v[i, 7]; }
+            }
+            Assert.True(on.MinRate < 0.95 && on.Claim > 0, $"前提が崩れた：支払い率の最小 {on.MinRate}・請求 {on.Claim}");
+            Assert.True(Math.Abs(askedTimesRate - on.AskedTimesRate) <= 1e-9 * on.Claim, $"請求×支払い率の和 {askedTimesRate}・本体 {on.AskedTimesRate}");
+            Assert.True(on.AskedTimesRate < 0.99 * on.Claim && askedTimesRate < 0.99 * claim, $"支払い率を掛けていない：{askedTimesRate}・請求 {claim}");
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { } }
     }
 
     [Fact]
