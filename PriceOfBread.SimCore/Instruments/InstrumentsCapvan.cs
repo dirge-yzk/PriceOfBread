@@ -209,7 +209,7 @@ public static partial class Instruments
                 if (p.Bankrupt) { a[CvLockBankrupt] += 1; continue; }
                 a[CvLock] += 1;
                 a[g == Catalog.InfrastructureId ? CvLockSewer : CvLockGas] += 1;
-                if ((uint)p.OwnerPopIndex < (uint)r.Pops.Count && r.Pops[p.OwnerPopIndex].RemainingBudget <= 0) a[CvLockBudget] += 1;
+                if ((uint)p.OwnerPopIndex < (uint)r.Pops.Count && r.Pops[p.OwnerPopIndex].RemainingBudget <= 0) a[CvLockBudget] += 1;   // 〔線 fx/nextfood〕全ての層が翌月の食の代金を手元に残すので、0 以下は〈食の代金にも届かない〉。〈食の外に使える余りが無い〉を数えた前の基線の lockOwnerBudgetN とは並べない（発注を払えるかは lockOwnerBudgetGateN）
                 if ((uint)p.OwnerPopIndex < (uint)r.Pops.Count)
                 {   // (1757) 0 の 61：再点火の門の時点の持ち主の予算（(1920) 関数 CvGateBudget へ寄せた＝同じ式）
                     if (!(CvGateBudget(r, c, p.OwnerPopIndex) > 0)) a[CvLockBudgetGate] += 1;

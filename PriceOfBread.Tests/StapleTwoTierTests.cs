@@ -35,8 +35,9 @@ public class StapleTwoTierTests
         return (cPref, NeedSum * pMin, pMin);
     }
 
-    /// <summary>1 か月だけ消費を回す。stock＝在庫（0 の財は作り手も外す）・budgetPerHead＝判定する POP の 1 人あたりの貯蓄（他の POP は 1e12）。</summary>
-    static (World W, Region R, double[] B) Month(double[] stock, double budgetPerHead, Action<Coefficients>? coef = null, NationConfig? nation = null, INationAgent? agent = null, bool ins = false, Action<Region>? board = null, bool meat = false)
+    /// <summary>1 か月だけ消費を回す。keep＝〔線 fx/nextfood〕判定する POP の貯蓄に足す、1 人あたりの翌月の食の代金（食の外の物と高い食には使えない分・試験の手の数）＝足すと、籠を選ぶ手元が budgetPerHead になる。
+    /// stock＝在庫（0 の財は作り手も外す）・budgetPerHead＝判定する POP の 1 人あたりの貯蓄（他の POP は 1e12）。</summary>
+    static (World W, Region R, double[] B) Month(double[] stock, double budgetPerHead, Action<Coefficients>? coef = null, NationConfig? nation = null, INationAgent? agent = null, bool ins = false, Action<Region>? board = null, bool meat = false, double keep = 0)
     {
         bool saved = Instruments.On;
         Instruments.On = ins;
@@ -58,7 +59,7 @@ public class StapleTwoTierTests
             if (!meat) NoMeat(r);   // (1935) 既定は肉 3 財を籠に入れない盤面（U6 だけが肉を入れる）
             board?.Invoke(r);
             var b = new double[r.Pops.Count];
-            for (int i = 0; i < r.Pops.Count; i++) { b[i] = Judged(r, i) ? budgetPerHead * r.Pops[i].Size : 1e12; r.Pops[i].SetSavings(b[i]); r.Pops[i].EarnedPerMonth = new MoneyPerMonth(b[i]); }
+            for (int i = 0; i < r.Pops.Count; i++) { b[i] = Judged(r, i) ? budgetPerHead * r.Pops[i].Size : 1e12; r.Pops[i].SetSavings(Judged(r, i) ? (budgetPerHead + keep) * r.Pops[i].Size : b[i]); r.Pops[i].EarnedPerMonth = new MoneyPerMonth(b[i]); }
             // (1838) c249hl ㉜ の改め：λ は月の流れ B_λ＝min(B, 前の月の稼ぎ＋B×r)（EconomyStep.StapleLamBudget）で解く＝この盤面は前の月の稼ぎを B と同じに置く＝B_λ＝B。
             //   下の試験の λ と予算の式（B で解く）は新の規則の式のまま成り立つ。稼ぎの行を外すと B_λ＜B で λ が下がり T2・T7・T9・T13・T14 ほかが赤（フルスイートの 2 回目で確かめた）。
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
@@ -114,7 +115,7 @@ public class StapleTwoTierTests
     {
         var (cPref, cMin, _) = Costs([true, true, true, true, true]);
         double head = 0.5 * (cPref + cMin);
-        var (_, r, b) = Month(Plenty, head);
+        var (_, r, b) = Month(Plenty, head, keep: cMin);
         int n = 0;
         for (int i = 0; i < r.Pops.Count; i++)
         {
@@ -122,7 +123,7 @@ public class StapleTwoTierTests
             n++;
             var p = r.Pops[i];
             Rel(1.0, p.FoodFill, 1e-9, $"旗 1 の {p.ClassName} の FoodFill");
-            Assert.True(Math.Abs(p.RemainingBudget) <= 1e-9 * b[i], $"旗 1 の {p.ClassName} の残りの予算 {p.RemainingBudget} が 0 でない（B {b[i]}）");
+            Assert.True(Math.Abs(p.RemainingBudget - cMin * p.Size) <= 1e-9 * b[i], $"旗 1 の {p.ClassName} の残りの予算 {p.RemainingBudget} が翌月の食の代金 {cMin * p.Size} でない（B {b[i]}）");
         }
         Assert.True(n >= 3, $"判定した POP が少ない {n}");
     }
@@ -291,14 +292,14 @@ public class StapleTwoTierTests
         double head = 0.5 * (cPref + cMin);
         foreach (var (nat, agent) in new (NationConfig, INationAgent)[] { (NationConfig.France(), new NullAgent()), (NationConfig.Japan(), new UtilityAgent()) })
         {
-            var (w, r, b) = Month(Plenty, head, nation: nat, agent: agent);
+            var (w, r, b) = Month(Plenty, head, nation: nat, agent: agent, keep: cMin);
             int n = 0;
             for (int i = 0; i < r.Pops.Count; i++)
             {
                 if (!Judged(r, i)) continue;
                 n++;
                 Rel(1.0, r.Pops[i].FoodFill, 1e-9, $"{w.Region.Name} の {r.Pops[i].ClassName} の FoodFill");
-                Assert.True(Math.Abs(r.Pops[i].RemainingBudget) <= 1e-9 * b[i], $"{w.Region.Name} の {r.Pops[i].ClassName} の残りの予算 {r.Pops[i].RemainingBudget}");
+                Assert.True(Math.Abs(r.Pops[i].RemainingBudget - cMin * r.Pops[i].Size) <= 1e-9 * b[i], $"{w.Region.Name} の {r.Pops[i].ClassName} の残りの予算 {r.Pops[i].RemainingBudget}");
             }
             Assert.True(n >= 3, $"{w.Region.Name} の判定した POP が少ない {n}");
         }
@@ -325,8 +326,8 @@ public class StapleTwoTierTests
     }
 
     /// <summary>野菜（最も安い 0.5）の頭で見える在庫を vegQty に置き（置く量＝vegQty÷(1−傷み)）、野菜の作り手を外す。ほかの主食は Plenty（次に安いジャガイモ 0.6）。買い占めは 0。</summary>
-    static (World W, Region R, double[] B) VegMonth(double budgetPerHead, double vegQty, bool ins = false)
-        => Month(Plenty, budgetPerHead, c => c.PanicBuyWeight = 0, ins: ins,
+    static (World W, Region R, double[] B) VegMonth(double budgetPerHead, double vegQty, bool ins = false, double keep = 0)
+        => Month(Plenty, budgetPerHead, c => c.PanicBuyWeight = 0, ins: ins, keep: keep,
             board: rg => { rg.Producers.RemoveAll(s => s.GoodId == Catalog.VegetableId); rg.Markets[Catalog.VegetableId].Stock = vegQty / (1 - Wear(rg, Catalog.VegetableId)); });
 
     /// <summary>T9（(1935) c273ff ㉜ の改め・旧：λ は在庫で詰めた安い食の費用で解く）：1 回目の混ざりは買い値と P＝L÷M だけで決まり、最も安い財の在庫の細りで動かない。
@@ -340,7 +341,8 @@ public class StapleTwoTierTests
         Assert.True(c < head / NeedSum, $"盤面の前提が崩れた：籠の 1 単位の値段 {c} が手元の額÷M {head / NeedSum} 以上");
         foreach (double veg in new[] { 0.5 * mAll, 1e9 })
         {
-            var (_, ra, _) = VegMonth(head, veg);
+            double have = Math.Min(1, veg / mAll);   // 野菜 0.5 が必要の和の半分なら、残りはじゃがいも 0.6＝翌月の食の代金の単価 0.55（手の算術）
+            var (_, ra, _) = VegMonth(head, veg, keep: NeedSum * (have * 0.5 + (1 - have) * 0.6));
             var (_, rz, _) = VegMonth(0, veg);
             double expect = NeedSum * JudgedSize(ra) * sB;
             double got = ra.Markets[Catalog.BreadId].LastSold - rz.Markets[Catalog.BreadId].LastSold;
@@ -438,7 +440,9 @@ public class StapleTwoTierTests
         double vegQty = p1v + 0.6 * rj, head = 1.5 * NeedSum;
         var (sV, c) = Share5(2, head / NeedSum);
         Assert.True(rj > 0 && sV > 0.1 && sV < 0.6 && c < head / NeedSum, $"盤面が立たない（Rj {rj}・s_野菜 {sV}・籠の値 {c}）");
-        var (w1, r1, _) = VegMonth(head, vegQty, ins: true);
+        double have = vegQty / MarketNeedOf();   // 翌月の食の代金の単価＝野菜 0.5 が在る分と、残りのじゃがいも 0.6
+        Assert.True(have < 1, $"盤面が立たない（野菜÷州の必要 {have}）");
+        var (w1, r1, _) = VegMonth(head, vegQty, ins: true, keep: NeedSum * (have * 0.5 + (1 - have) * 0.6));
         double dem = Instruments.F2Of(w1)!.Dem1Good[2] - Instruments.F2Of(wc)!.Dem1Good[2];
         Rel(rj * sV, dem, 1e-9, $"判定した POP の野菜の 1 回目の欲しい量（s_野菜＝{sV:G6}）");
         int n = 0; double f1 = 0;
@@ -498,14 +502,14 @@ public class StapleTwoTierTests
         foreach (double frac in new[] { 0.1, 0.2 })
         {
             double k = frac * mAll;
-            (World, Region, double[]) Run(double budget) => Month([0, 0, 1, 1, 0], budget, c => c.PanicBuyWeight = 0, ins: true,
+            (World, Region, double[]) Run(double budget, double keep = 0) => Month([0, 0, 1, 1, 0], budget, c => c.PanicBuyWeight = 0, ins: true, keep: keep,
                 board: rg =>
                 {
                     rg.Producers.RemoveAll(s => s.GoodId == veg || s.GoodId == pot);
                     rg.Markets[veg].Stock = k / (1 - Wear(rg, veg));
                     rg.Markets[pot].Stock = k / (1 - Wear(rg, pot));
                 });
-            var (wa, ra, _) = Run(head);
+            var (wa, ra, _) = Run(head, NeedSum * 0.55);   // 翌月の食の代金の単価＝同じ量の野菜 0.5 とじゃがいも 0.6 の平均
             var (wz, _, _) = Run(0);
             double need = Instruments.F2Of(wa)!.MarketNeed;
             Assert.True(2 * k < 0.9 * need && JudgedSize(ra) > 0, $"盤面が立たない（2k {2 * k}・州の必要 {need}・判定の人数 {JudgedSize(ra)}）");

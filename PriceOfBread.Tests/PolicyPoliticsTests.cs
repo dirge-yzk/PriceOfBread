@@ -1210,8 +1210,8 @@ public class PolicyPoliticsTests
             var (sl, wl) = TaxRingBoard(tweak, warmup, seed); var (sh, wh) = TaxRingBoard(tweak, warmup, seed);
             var pl = wl.Regions.Select(r => r.Pops.ToArray()).ToArray(); var ph = wh.Regions.Select(r => r.Pops.ToArray()).ToArray();
             bool Mass(Pop p) => Politics.IsMassPop(p) && !p.IsSoldier && p.Size > 1;
-            var bound = ph.Select(r => r.Select(p => Mass(p) && p.RemainingBudget <= 1e-9).ToArray()).ToArray();   // 環 2 と同じ物差し・税を入れる前の状態だけで決める
-            var free = ph.Select(r => r.Select(p => Mass(p) && !(p.RemainingBudget <= 1e-9)).ToArray()).ToArray();
+            var bound = ph.Select(r => r.Select(p => Mass(p) && NoSpare(wh, p)).ToArray()).ToArray();   // 環 2 と同じ物差し・税を入れる前の状態だけで決める
+            var free = ph.Select(r => r.Select(p => Mass(p) && !NoSpare(wh, p)).ToArray()).ToArray();
             if (!bound.Any(r => r.Any(x => x))) { steps += $" [種{seed}・助走{warmup}: 縛られた層なし]"; continue; }
             wl.PollTax = 0; wl.Policy.PollTaxTarget = 0; wh.PollTax = 0.6; wh.Policy.PollTaxTarget = 0.6;
             double paidL = wl.TreasuryLedger[(int)TreasuryCat.Tax], paidH = wh.TreasuryLedger[(int)TreasuryCat.Tax], savL = 0, savH = 0;
@@ -1253,7 +1253,7 @@ public class PolicyPoliticsTests
 
     // ★(2151) c327tc 恒等（試験だけ・SimCore の差 0 行）：税の鎖の番人を 3 つの環の門（貯蓄の差・予算が縛った層の充足・不満度）と世界の盤（上の TaxChainCheck）へ分けた。
     //   盤は仏 1789・NullAgent・国債 0・緊縮の床 99（TaxChainCheck と同じ前処理）・助走 TaxRingWarmup 四半期で 2 つの世界（同じ軌道）。重税の側だけ人頭税 0.6・軽税の側は 0。
-    //   盤を助走 8 四半期から 100 へ替えた理由（事前登録 [1]）：助走 8 の大衆の層には予算が縛った層（RemainingBudget≈0）が 1 つも居らず環 2 の集合が空になる。助走 100 では労働者と最貧の層が縛られる。
+    //   盤を助走 8 四半期から 100 へ替えた理由（事前登録 [1]）：助走 8 の大衆の層には予算が縛った層（NoSpare）が 1 つも居らず環 2 の集合が空になる。助走 100 では労働者と最貧の層が縛られる。
     //   突然変異の台本は scripts/instruments/c327tc/（ソースの写しの使い捨ての木で回す）。
     internal const int TaxRingWarmup = 100;
     internal static (Simulation Sim, World W) TaxRingBoard(System.Action<Coefficients>? tweak, int warmup = TaxRingWarmup, ulong seed = 1789)
@@ -1265,6 +1265,16 @@ public class PolicyPoliticsTests
         w.GovDebt = new MoneyStock(0); w.ForeignDebt = new MoneyStock(0); foreach (var rg in w.Regions) foreach (var pp in rg.Pops) pp.BondHoldings = new MoneyStock(0);
         sim.Run(warmup);
         return (sim, w);
+    }
+
+    /// <summary>予算が縛った層＝買い物の後の手元が、翌月の食の代金（食の外の物を買う前に残す分）を超えない。〔線 fx/nextfood〕で、残す分の無い時の物差し（買い物の後の手元 0）を置き換えた。
+    /// 代金＝主食の必要（農家は自分の畑で食べた分を引く）×その月の州の安い食の単価（自給の値÷食べた量）。</summary>
+    private static bool NoSpare(World w, Pop p)
+    {
+        var r = w.Regions.First(x => x.Pops.Contains(p)); var farmer = r.Pops[EconomyStep.SubsistencePop(r)];
+        Assert.True(r.LastSubsistenceOutput > 0, "前提：州の農家が自分の畑で食べている（安い食の単価を読む）");
+        double unit = farmer.SubsistenceValuePerMonth.Value / r.LastSubsistenceOutput, need = p.FoodNeed - (ReferenceEquals(p, farmer) ? r.LastSubsistenceOutput : 0);
+        return p.RemainingBudget <= need * unit * (1 + 1e-9) + 1e-9;
     }
 
     // 環 1 の請求：Fiscal.Step の中で各層が払う請求（税＋領主の取り分＋十分の一税）を、Fiscal の部品（AssessPop・TaxScan・TitheClaim）から層ごとに数える。払いの移しそのものは数えない（それは貯蓄の動きで読む）。
@@ -1315,7 +1325,7 @@ public class PolicyPoliticsTests
         return (layers, drained, paidH, paidL, worst, ssFlags, titheH);
     }
 
-    /// <summary>環 2（可処分所得→充足）の走り：助走の終わりで予算が縛った大衆の層（RemainingBudget≈0）の集合 S を、税を入れる前の同じ軌道で決める（結果で選ばない・両方の世界に同じ集合）。
+    /// <summary>環 2（可処分所得→充足）の走り：助走の終わりで予算が縛った大衆の層（NoSpare）の集合 S を、税を入れる前の同じ軌道で決める（結果で選ばない・両方の世界に同じ集合）。
     /// 税を入れて 60 日（2 か月目の締め）で S の充足の量 NeedMet の和を読む。afterTax＝突然変異の台本だけが渡す（税を入れた直後に呼ぶ）。</summary>
     internal static (int S, double MetLight, double MetHeavy, int BoundHeavy) TaxBudgetRing(System.Action<Coefficients>? tweak = null, System.Action? afterTax = null)
     {
@@ -1327,13 +1337,13 @@ public class PolicyPoliticsTests
         {
             Assert.True(pl[i].RemainingBudget == ph[i].RemainingBudget && pl[i].Savings.Value == ph[i].Savings.Value, $"前提が崩れた：助走の終わりで 2 つの世界の予算が違う（層 {i}）");
             var p = ph[i];
-            if (Politics.IsMassPop(p) && !p.Closed && !p.IsSoldier && p.Size > 1 && p.RemainingBudget <= 1e-9) set.Add(i);
+            if (Politics.IsMassPop(p) && !p.Closed && !p.IsSoldier && p.Size > 1 && NoSpare(wh, p)) set.Add(i);
         }
         wh.PollTax = 0.6; wh.Policy.PollTaxTarget = 0.6; wl.PollTax = 0; wl.Policy.PollTaxTarget = 0;
         afterTax?.Invoke();
         for (int d = 0; d < 2 * Calendar.DaysPerQuarter / 3; d++) { sl.StepDay(); sh.StepDay(); }   // 60 日＝2 か月目の締めまで（税は 1 か月目の締めの終わりに取られ、予算の差は 2 か月目から）
         double metL = 0, metH = 0; int boundH = 0;   // 2 か月目の締めでも予算が縛っている集合の層（重税の側）＝縛りが働いている前提の行（結果を見た後に足した・下の注）
-        foreach (int i in set) { metL += pl[i].NeedMet; metH += ph[i].NeedMet; if (ph[i].RemainingBudget <= 1e-9) boundH++; }
+        foreach (int i in set) { metL += pl[i].NeedMet; metH += ph[i].NeedMet; if (NoSpare(wh, ph[i])) boundH++; }
         return (set.Count, metL, metH, boundH);
     }
 
@@ -1347,7 +1357,7 @@ public class PolicyPoliticsTests
         var pa = wa.AllPops().ToList(); var pb = wb.AllPops().ToList();
         Assert.Equal(pa.Count, pb.Count);
         var set = new List<int>();
-        for (int i = 0; i < pb.Count; i++) { var p = pb[i]; if (Politics.IsMassPop(p) && !p.Closed && !p.IsSoldier && p.Size > 1 && p.RemainingBudget <= 1e-9) set.Add(i); }
+        for (int i = 0; i < pb.Count; i++) { var p = pb[i]; if (Politics.IsMassPop(p) && !p.Closed && !p.IsSoldier && p.Size > 1 && NoSpare(wb, p)) set.Add(i); }
         afterBoard?.Invoke();
         double budgetA = 0;
         foreach (int i in set) budgetA += pa[i].Savings.Value;
@@ -1393,7 +1403,7 @@ public class PolicyPoliticsTests
          : !(r.WorstErr <= 1e-9) ? $"貯蓄の減りが min(請求, 貯蓄) と合わない（最大の相対の食い違い {r.WorstErr:E2}）＝徴税の移しが請求どおりに貯蓄を動かしていない"
          : null;
     // ★(2151) 環 2 の前提の行 BoundHeavy≥1 は結果を見た後に足した（34 (f)・名乗る）：予算の突然変異（月初の予算を手元の貯蓄から外す写し）は NeedMet の差を 13% から 0.018% へ落とすだけで、差の閾値（丸めの粒 1e-9）の門は緑のまま残った（使い捨ての木の記録 measurements/m2151_*）。
-    //   縛りが 2 か月目にも働いている（集合の層の RemainingBudget が締めで 0）ことを前提に置けば、予算を縛らない写しはこの行で赤になる。差の閾値は変えていない。
+    //   縛りが 2 か月目にも働いている（集合の層が締めで NoSpare）ことを前提に置けば、予算を縛らない写しはこの行で赤になる。差の閾値は変えていない。
     internal static string? Ring2Verdict((int S, double MetLight, double MetHeavy, int BoundHeavy) r)
         => r.S < 1 ? "前提が崩れた：助走の終わりに予算が縛った大衆の層が無い（盤を選び直す）"
          : r.BoundHeavy < 1 ? $"前提が崩れた：2 か月目の締めで集合の層の予算が縛っていない（集合 {r.S} 層・縛った層 {r.BoundHeavy}）＝予算が縛った層の充足の環を読めない"
