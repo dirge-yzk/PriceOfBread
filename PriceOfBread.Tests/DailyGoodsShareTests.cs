@@ -1,0 +1,297 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>食でない日用の財の買い方：手持ちが足りる月は欲しい量そのまま、足りない月は払う額を〈必要×参照の値段〉の比で分け、欲しい量に届いた財は抜ける。
+/// 届かなかった財のお金は、まだ清算していない日用の財へ同じ比で回る。盤は試験の中で置き（1 州・参照の値段 1・在庫は厚い）、期待は手の数で書く。
+/// 式を壊すと赤になる事の表は D:/PoB_work/goodsbuy_fix/mut.txt。</summary>
+public class DailyGoodsShareTests
+{
+    private const int Cloth = Catalog.ClothingId, Furn = Catalog.FurnitureId, Pottery = Catalog.PorcelainId, Soap = Catalog.SoapId, Med = Catalog.MedicineId, House = Catalog.HousingId,
+        News = Catalog.NewspaperId, Edu = Catalog.EducationId, Health = Catalog.HealthcareId, Watch = Catalog.WatchId, Veg = Catalog.VegetableId, Meat = Catalog.PreservedMeatId;
+
+    private static Good G(int id, double need, double elasticity = 0.6) => new()
+    {
+        Id = id, Name = Catalog.Goods[id].Name, Tier = Catalog.Goods[id].Tier, BaseNeed = need, RefPrice = 1.0, Elasticity = elasticity, WearRatePerMonth = 0,
+        NonTradeable = Catalog.Goods[id].NonTradeable, Nutrition = Catalog.Goods[id].Nutrition > 0 ? 1 : 0,
+    };
+
+    private static Pop P(int cls, double size, double savings, bool urban = false) => new() { ClassId = cls, ClassName = "層" + cls, IsUrban = urban, Size = size, Savings = new MoneyStock(savings) };
+
+    private static Region Board(Good[] goods, params Pop[] pops)
+    {
+        var mk = new Market[Catalog.Goods.Length];
+        for (int i = 0; i < mk.Length; i++) mk[i] = new Market { Price = 1.0, Stock = 1e9, TargetStock = 1 };
+        return new Region { Id = 0, Name = "盤", Discovered = Enumerable.Repeat(true, 4096).ToArray(), Goods = [.. goods], Pops = [.. pops], Producers = [], Markets = mk };
+    }
+
+    private static double Got(Region r, int good, int cls = PopClass.Noble) => r.Markets[good].PopBought is { } b && cls < b.Length ? b[cls] : 0;
+
+    private static void Near(double want, double got, string what, double tol = 1e-9) => Assert.True(Math.Abs(want - got) <= tol * Math.Max(1, Math.Abs(want)), $"{what}：手の数 {want:R}・実際 {got:R}");
+
+    /// <summary>1 人あたりの必要 0.1・100 人＝どの財も必要 10。貴族 1 層の手持ち <paramref name="money"/> で 1 か月買い、財ごとの量を返す。</summary>
+    private static double[] Buy(double money, params (int Good, double Price)[] goods)
+    {
+        var r = Board([.. goods.Select(g => G(g.Good, 0.1))], P(PopClass.Noble, 100, money));
+        foreach (var (g, price) in goods) r.Markets[g].Price = price;
+        EconomyStep.Run(r, new Coefficients());
+        return [.. goods.Select(g => Got(r, g.Good))];
+    }
+
+    // ---------------- 足りない月の分け方
+
+    [Theory]
+    [InlineData(1.0, 1.0, 5.0, 5.0)]
+    [InlineData(1.0, 1.01, 5.0, 4.9504950495)]     // 5÷1.01
+    [InlineData(1.01, 1.0, 4.9504950495, 5.0)]     // 値段の並びが入れ替わっても量は 1% しか動かない（1 個の安い順なら 0 と 10 が入れ替わる）
+    [InlineData(1.0, 1000.0, 5.0, 0.005)]          // 値が跳ねた財が取る額は、ふつうの分け前まで
+    [InlineData(1.0, 0.5, 5.0, 10.0)]              // 片方が半値：その財の量だけが 2 倍になり、もう片方は動かない
+    public void 手持ちが半分の月は払う額を同じ額ずつに分ける(double p1, double p2, double q1, double q2)
+    {
+        var q = Buy(10, (Cloth, p1), (Furn, p2));
+        Near(q1, q[0], "衣料"); Near(q2, q[1], "家具");
+    }
+
+    [Fact]
+    public void 割安な財が欲しい量に届いた後は残りがほかの財へ回る()
+    {
+        double full = 10 * Math.Pow(0.5, -0.6);          // 半値の家具の欲しい量 15.157・代金 7.579
+        var q = Buy(16, (Cloth, 1), (Furn, 0.5));        // 同じ額ずつなら 8＞7.579 ＝ 家具は満ちる
+        Near(full, q[1], "家具は欲しい量"); Near(16 - full * 0.5, q[0], "衣料は残りの全部");
+    }
+
+    [Fact]
+    public void 分け前は必要と参照の値段の掛け算の比()
+    {
+        var a = G(Cloth, 0.1); var b = G(Furn, 0.05); b.RefPrice = 6;   // 重み 10 と 5×6＝30
+        var r = Board([a, b], P(PopClass.Noble, 100, 20)); r.Markets[Furn].Price = 6;
+        EconomyStep.Run(r, new Coefficients());
+        Near(5, Got(r, Cloth), "衣料（20×10÷40）"); Near(15.0 / 6, Got(r, Furn), "家具（20×30÷40＝15 を値段 6 で）");
+    }
+
+    // ---------------- 足りる月
+
+    [Fact]
+    public void 手持ちが足りる月は欲しい量とビットまで同じ()
+    {
+        (int, double)[] goods = [(Cloth, 0.9), (Furn, 3.0), (Pottery, 1.0), (Soap, 0.01)];
+        double[] want = [.. goods.Select(g => 0.1 * 100 * Math.Min(DetMath.Pow(1.0 / g.Item2, 0.6), 2.5))];
+        double cost = 0; for (int i = 0; i < want.Length; i++) cost += want[i] * goods[i].Item2;
+        foreach (double money in new[] { cost * (1 + 1e-12), cost * 2, 1e6 })
+        {
+            var q = Buy(money, goods);
+            for (int i = 0; i < want.Length; i++) Assert.Equal(BitConverter.DoubleToInt64Bits(want[i]), BitConverter.DoubleToInt64Bits(q[i]));
+        }
+    }
+
+    [Fact]
+    public void 払いは手持ちを超えず_手持ちに連続で_増えればどの財も減らない()
+    {
+        (int, double)[] goods = [(Cloth, 0.7), (Furn, 3.0), (Pottery, 1.3), (Soap, 0.2)];
+        double[]? prev = null; int filled = 0, partial = 0;
+        for (int i = 0; i <= 600; i++)
+        {
+            double money = i * 0.1; var q = Buy(money, goods); double paid = 0;
+            for (int k = 0; k < q.Length; k++)
+            {
+                paid += q[k] * goods[k].Item2;
+                if (prev is null) continue;
+                double step = (q[k] - prev[k]) * goods[k].Item2;
+                Assert.True(step >= -1e-9, $"手持ち {money}：財 {k} が減った（{prev[k]:R}→{q[k]:R}）");
+                Assert.True(step <= 0.1 + 1e-9, $"手持ち {money}：財 {k} の払いが 0.1 の増えに対して {step:R} 跳んだ");
+            }
+            Assert.True(paid <= money + 1e-9, $"手持ち {money} に払い {paid:R}");
+            if (paid < money - 1e-6) filled++; else partial++;
+            prev = q;
+        }
+        Assert.True(filled > 20 && partial > 100, $"前提が崩れた：足りる点 {filled}・足りない点 {partial}");
+    }
+
+    // ---------------- 財の並び・層
+
+    [Fact]
+    public void 結果は財の並びに依らず_満ちる順は人数と必要の大きさに依らない()
+    {
+        (int, double)[] goods = [(Cloth, 0.7), (Furn, 3.0), (Pottery, 1.3), (Soap, 0.2)];   // 割高さ＝値段^0.4 の順：石鹸・衣料・陶磁器・家具
+        (int, double)[] back = [.. goods.Reverse()];
+        int[] fillOrder = [3, 0, 2, 1]; var seen = new HashSet<int>();
+        for (double money = 1; money < 60; money += 1.7)
+        {
+            var q = Buy(money, goods); var b = Buy(money, back);
+            for (int k = 0; k < 4; k++) Assert.Equal(BitConverter.DoubleToInt64Bits(q[k]), BitConverter.DoubleToInt64Bits(b[3 - k]));
+            foreach (double size in new[] { 100.0, 37.0 })
+            {
+                var r = Board([.. goods.Select(g => G(g.Item1, 0.1))], P(PopClass.Noble, 1000, 1e6), P(PopClass.Worker, size, money));
+                foreach (var (g, price) in goods) r.Markets[g].Price = price;
+                EconomyStep.Run(r, new Coefficients());
+                int n = 0;
+                for (int k = 0; k < 4; k++)
+                {
+                    var (g, price) = goods[fillOrder[k]]; bool full = Got(r, g, PopClass.Worker) >= 0.1 * size * Math.Min(Math.Pow(price, -0.6), 2.5) * (1 - 1e-9);
+                    if (full) { Assert.True(n == k, $"手持ち {money}・人数 {size}：{k} 番目の財が前の財より先に満ちた"); n++; }
+                }
+                seen.Add(n);
+            }
+        }
+        Assert.Equal([0, 1, 2, 3, 4], seen.Order());   // 0〜4 財が満ちた盤を全部通った
+    }
+
+    // ---------------- 届かない財のお金
+
+    /// <summary>必要 10 ずつの 3 財・手持ち 10・値段 1（同じ割高さ＝番号の小さい財から清算）。</summary>
+    [Fact]
+    public void 先に清算した財が届かなければお金は残りの財へ同じ比で回り_最後に清算した財なら手元に残る()
+    {
+        (double[] Q, double Left) Month(int missing)
+        {
+            var r = Board([G(Cloth, 0.1), G(Furn, 0.1), G(Pottery, 0.1)], P(PopClass.Noble, 100, 10));
+            if (missing >= 0) r.Markets[missing].Stock = 0;
+            EconomyStep.Run(r, new Coefficients());
+            return ([Got(r, Cloth), Got(r, Furn), Got(r, Pottery)], 10 - r.Pops[0].PaidPerMonth.Value);
+        }
+        var all = Month(-1); foreach (double q in all.Q) Near(10.0 / 3, q, "全部届く月"); Near(0, all.Left, "全部届く月の残り");
+        var first = Month(Cloth); Near(0, first.Q[0], "衣料"); Near(5, first.Q[1], "家具"); Near(5, first.Q[2], "陶磁器"); Near(0, first.Left, "先の財が届かない月の残り");
+        var last = Month(Pottery); Near(10.0 / 3, last.Q[0], "衣料"); Near(10.0 / 3, last.Q[1], "家具"); Near(0, last.Q[2], "陶磁器"); Near(10.0 / 3, last.Left, "最後の財が届かない月の残り");
+    }
+
+    /// <summary>荷の無い財は値が跳ねて割高＝番号が後ろでも先に清算する＝そのお金は残りの財へ回る。</summary>
+    [Fact]
+    public void 割高な財から清算する()
+    {
+        var r = Board([G(Cloth, 0.1), G(Furn, 0.1), G(Pottery, 0.1)], P(PopClass.Noble, 100, 10));
+        r.Markets[Pottery].Price = 40; r.Markets[Pottery].Stock = 0;
+        EconomyStep.Run(r, new Coefficients());
+        Near(5, Got(r, Cloth), "衣料"); Near(5, Got(r, Furn), "家具"); Near(10, r.Pops[0].PaidPerMonth.Value, "払い");
+    }
+
+    /// <summary>清算の順は、全部届く月の量を変えない（投入の決まりで割安な財を先に清算させる）。</summary>
+    [Fact]
+    public void 全部届く月は清算の順を替えても量は同じ()
+    {
+        double[] Month(bool swap)
+        {
+            var r = Board([G(Cloth, 0.1), G(Furn, 0.1), G(Pottery, 0.1)], P(PopClass.Noble, 100, 14));
+            r.Markets[Cloth].Price = 0.5; r.Markets[Furn].Price = 2;
+            if (swap) MakeFirst(r, Cloth, Furn);
+            EconomyStep.Run(r, new Coefficients());
+            return [Got(r, Cloth), Got(r, Furn), Got(r, Pottery)];
+        }
+        var a = Month(false); var b = Month(true);
+        for (int k = 0; k < 3; k++) Near(a[k], b[k], "財 " + k);
+        Near(14, a[0] * 0.5 + a[1] * 2 + a[2], "払い");
+    }
+
+    /// <summary>野菜（1 人 0.25・100 人＝25）と翌月の食の代金 25 を除いた 10 が日用のお金。野菜が半分しか届かなくても、届かなかった食の代金は日用へ流れない。</summary>
+    [Theory]
+    [InlineData(1e9, 25)]
+    [InlineData(12.5, 12.5)]
+    public void 食の留めた分は日用へ回らない(double vegStock, double vegGot)
+    {
+        var r = Board([G(Veg, 0.25), G(Cloth, 0.1), G(Furn, 0.1), G(Pottery, 0.1)], P(PopClass.Noble, 100, 60));
+        r.Markets[Veg].Stock = vegStock; r.Markets[Cloth].Stock = 0;
+        EconomyStep.Run(r, new Coefficients());
+        Near(vegGot, Got(r, Veg), "野菜"); Near(0, Got(r, Cloth), "衣料は荷が無い");
+        Near(5, Got(r, Furn), "家具"); Near(5, Got(r, Pottery), "陶磁器");
+    }
+
+    // ---------------- 食の格と、食でない日用の財
+
+    /// <summary>加工肉は日用の格の食＝食の塊で先に買い、日用の財の組に入らない。食の必要 25（野菜と加工肉で分ける・どちらも値段 1）＋翌月の食の代金 25 を除いた 10 が日用のお金。</summary>
+    [Fact]
+    public void 日用の格の食は日用の財と分け合わない()
+    {
+        Region Month(double money)
+        {
+            var r = Board([G(Veg, 0.25), G(Meat, 0.1), G(Cloth, 0.1), G(Furn, 0.1)], P(PopClass.Noble, 100, money));
+            EconomyStep.Run(r, new Coefficients()); return r;
+        }
+        var rich = Month(1e6); var poor = Month(60);
+        Assert.True(Got(rich, Meat) > 1, "前提が崩れた：加工肉を買わない盤");
+        Near(Got(rich, Meat), Got(poor, Meat), "加工肉は金持ちと同じ量"); Near(25, Got(poor, Meat) + Got(poor, Veg), "食の量");
+        Near(5, Got(poor, Cloth), "衣料"); Near(5, Got(poor, Furn), "家具");
+    }
+
+    // ---------------- 買う所と取り置きが同じ必要を読む
+
+    /// <summary>財 <paramref name="first"/> を <paramref name="user"/> の投入にする（ほんの少し）＝清算の順で先に来る。</summary>
+    private static void MakeFirst(Region r, int first, int user)
+    {
+        r.Pops = [.. r.Pops, P(PopClass.Peasant, 1e-6, 1e6)];
+        int k = r.Pops.Count - 1;
+        r.Producers = [new Producer { GoodId = user, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = k, OwnerPopIndex = k, RentShare = default, Output = 1, Scale = 1, Inputs = [new Input(first, 1e-9)] }];
+    }
+
+    /// <summary>後ろの格の財が投入の決まりで先に清算される月：前の財 good の代金をちょうど取り置く＝手持ち（good の代金＋2）で、先の財は 2 の分だけ、good は欲しい量だけ買える。</summary>
+    [Theory]
+    [InlineData("医薬品")]
+    [InlineData("住居")]
+    [InlineData("新聞")]
+    [InlineData("医療")]
+    [InlineData("授業")]
+    [InlineData("衣料")]
+    public void 取り置きは買う所の欲しい量とちょうど同じ(string name)
+    {
+        var c = new Coefficients(); int good = name switch { "医薬品" => Med, "住居" => House, "新聞" => News, "医療" => Health, "授業" => Edu, _ => Cloth };
+        int first = good == Health ? Edu : Health;   // 役務の並びは安い順＝先に来る財を高くする
+        var p = P(PopClass.Noble, 1000, 0, urban: true); p.Literacy = 0.4;
+        double perHead = good == House ? 0 : 0.1;
+        var r = Board([G(good, perHead), G(first, 0.1, 0.8)], p);
+        r.SocialSecurity = 0.5; r.InfraFill = 0; r.SoapFill = 0;
+        r.Markets[good].Price = 0.5; r.Markets[first].Price = 4;
+        double need = good == Med ? 100 * (1 + 0.5 * c.MedicalWelfareBoost)
+            : good == House ? 1000 * c.HousingNeedPerUrban
+            : good == News ? 100 * 0.4
+            : good == Health ? 100 * (1 + c.HealthCrowdingBoost)      // 全員が都市・衛生 0＝疫病圧 1
+            : good == Edu ? c.EduPerChild * p.AgeShareSpan(AgeSpan.School5To15) * 1000 : 100;
+        double want = need * (good == Edu ? 1.0 : good == Health ? Math.Min(c.PriceFactorMax, Math.Pow(2, 0.6)) : Math.Pow(2, 0.6));
+        p.SetSavings(want * 0.5 + 2);
+        MakeFirst(r, first, good);
+        EconomyStep.Run(r, c);
+        Near(0.5, Got(r, first), "先に清算した財（残した 2 を値段 4 で）", 1e-7); Near(want, Got(r, good), name, 1e-7);
+    }
+
+    /// <summary>石鹸が清算されて衛生が上がる月：医療の必要は取り置いた時も買う時も先月の衛生で決まる。授業（値段 4）→石鹸→医療の順に清算し、手持ち＝石鹸の代金＋医療の代金＋2。</summary>
+    [Fact]
+    public void 石鹸の充足が清算の途中で変わっても医療の必要は変わらない()
+    {
+        var c = new Coefficients(); var p = P(PopClass.Noble, 1000, 0, urban: true);
+        var r = Board([G(Soap, 0.1), G(Health, 0.1, 0.8), G(Edu, 0.1, 0.8)], p);
+        r.InfraFill = 0; r.SoapFill = 0; r.Markets[Edu].Price = 4;
+        double health = 100 * (1 + c.HealthCrowdingBoost); p.SetSavings(100 + health + 2);
+        MakeFirst(r, Edu, Soap);
+        EconomyStep.Run(r, c);
+        Near(1, r.SoapFill, "石鹸の充足（盤の前提：清算の途中で 0→1 に動いた）"); Assert.True(c.SoapSanitationWeight > 0);
+        Near(0.5, Got(r, Edu), "授業", 1e-7); Near(100, Got(r, Soap), "石鹸", 1e-7); Near(health, Got(r, Health), "医療", 1e-7);
+    }
+
+    // ---------------- お金
+
+    /// <summary>貧しい働き手・持ち主・届かない財の在る州を 36 か月回す：お金の和は動かず、財の帳も合う。</summary>
+    [Fact]
+    public void お金は湧かず消えない()
+    {
+        var pops = new[] { P(PopClass.Worker, 1000, 40, urban: true), P(PopClass.Capitalist, 20, 5000, urban: true), P(PopClass.Peasant, 300, 25) };
+        var r = Board([G(Cloth, 0.1), G(Furn, 0.1), G(Pottery, 0.1), G(Soap, 0.1), G(Watch, 0.05)], pops);
+        int[] made = [Cloth, Furn, Soap, Watch]; double[] price = [1.4, 0.6, 1.0, 5];
+        foreach (var g in r.Goods) r.Markets[g.Id].Stock = 0;
+        for (int i = 0; i < made.Length; i++) { r.Markets[made[i]].Stock = 20; r.Markets[made[i]].Price = price[i]; }
+        r.Markets[Pottery].Price = 30;   // 作り手の無い財＝荷が来ない
+        r.Producers = [.. made.Select((g, i) => new Producer { GoodId = g, Productivity = 0.05, MarginalCost = 0.1, LaborPopIndex = i % 3, OwnerPopIndex = i == 1 ? 1 : i % 3, RentShare = default, Output = 20, Scale = 1 })];
+        double Money() => r.Pops.Sum(p => p.Savings.Value);
+        double m0 = Money(); int shortMonths = 0; double traded = 0;
+        for (int t = 0; t < 36; t++)
+        {
+            EconomyStep.Run(r, new Coefficients());
+            Assert.True(Math.Abs(Money() - m0) <= 1e-9 * m0, $"{t} か月目：お金 {m0:R}→{Money():R}");
+            foreach (var p in r.Pops) Assert.True(p.Savings.Value >= -1e-9, $"{t} か月目：{p.ClassName} の手持ちが負 {p.Savings.Value:R}");
+            foreach (var g in r.Goods) { var m = r.Markets[g.Id]; Near(m.PrevStock + m.LastProduced - m.LastSold, m.Stock, g.Name + " の帳", 1e-9); traded += m.LastSold; }
+            if (r.Markets[Cloth].PopBought is { } b && b[PopClass.Worker] < 0.1 * r.Pops[0].Size * 0.5) shortMonths++;
+            MarketFlow.StepDay(r, new Coefficients(), 30);
+        }
+        Assert.True(shortMonths > 6 && traded > 100, $"前提が崩れた：足りない月 {shortMonths}・売れた量 {traded}");
+    }
+}
