@@ -1,0 +1,59 @@
+木 73eb6a5a199a3024f9ba5af8eefdfb3304c9e509・門の字＝試験の名の頭の字
+突然変異	予言の門	見た門	判定	赤の数	件数の行
+m0 対照（字を変えない）	無し	無し	対照は緑	0	テストの合計数: 11 成功: 11
+m1 重みを 1 に戻す	G1・G2・G4・G7	G1・G2・G4・G5・G7	赤・予言の門は全て赤（ほかも赤）	5	テストの合計数: 11 成功: 6 失敗: 5
+m2 切り（0.1〜10 倍）を戻す	G2・G3・G6	G2・G3・G5・G6	赤・予言の門は全て赤（ほかも赤）	5	テストの合計数: 11 成功: 6 失敗: 5
+m3 重みから産出を外す	G1	G1・G2・G4・G5・G6・G7	赤・予言の門は全て赤（ほかも赤）	6	テストの合計数: 11 成功: 5 失敗: 6
+m4 重みから需要を外す	G1	G1・G2・G4・G7	赤・予言の門は全て赤（ほかも赤）	4	テストの合計数: 11 成功: 7 失敗: 4
+m5 重みの和が 0 の時に 0 を書く	G4	G4	赤・予言どおり	1	テストの合計数: 11 成功: 10 失敗: 1
+m6 国の値段のまま足す	G7	G7	赤・予言どおり	1	テストの合計数: 11 成功: 10 失敗: 1
+m7 重みの和が 0 の財で清算を飛ばす	G5b	G5b	赤・予言どおり	1	テストの合計数: 11 成功: 10 失敗: 1
+m8 清算が世界の値段を読む	G5	G5	赤・予言どおり	1	テストの合計数: 11 成功: 10 失敗: 1
+m9 配る表へ参照の値段を書く	G6	G6	赤・予言どおり	1	テストの合計数: 11 成功: 10 失敗: 1
+m10 着手前の木の 2 ファイル	G1・G2・G3・G4・G6・G7・G8	G1・G2・G3・G4・G5・G6・G7・G8	赤・予言の門は全て赤（ほかも赤）	9	テストの合計数: 11 成功: 2 失敗: 9
+
+盤の指紋（m0＝新しい木・m10＝着手前の木。同じ盤の行を比べる）
+m0 G1の盤 指紋 905be5caab2a0465 成約 0
+m0 G3の盤 指紋 a34ba4a9634c5377 成約 0
+m0 取引の盤 指紋 5985380ad61a80fd 成約 225
+m0 動いた世界の盤（全ての財） 指紋 5751602c1cace849 成約 3481.005408944157
+m10 G1の盤 指紋 905be5caab2a0465 成約 0
+m10 G3の盤 指紋 a34ba4a9634c5377 成約 0
+m10 取引の盤 指紋 5985380ad61a80fd 成約 225
+m10 動いた世界の盤（全ての財） 指紋 5751602c1cace849 成約 3481.005408944157
+
+赤の文
+m1 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G2_量の無い州の値段が1万倍でも世界の値段は1パーセントも動かない [1 s] エラー メッセージ: 量 0.001 の州の値段で世界の値段が動いた 2→2501.75 スタック トレース: at PriceOfBread.Tests.WorldPriceByQuantityTests.G2_量の無い州の値段が1万倍でも世界の値段は1パーセントも動かない() in D:\PoB_work\c370pw_mut\PriceOfBread.Tests\WorldPriceByQuantityTests
+m1 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G4_どの州も量が0の財は前の値のまま [20 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 3.1000000000000001 (rounded from 3.1000000000000001) Actual:   2.333333333333 (rounded from 2.3333333333333335) スタック トレース:
+m1 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G7_国の値段は為替で金建てへ直して足す [18 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 1.25 (rounded from 1.25) Actual:   1.5 (rounded from 1.5) スタック トレース:
+m1 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G5_清算は世界の値段を読まない [191 ms] エラー メッセージ: 前提：世界の値段が動いていない 3.4402 3.6399999999999997 203.44 スタック トレース: at PriceOfBread.Tests.WorldPriceByQuantityTests.G5_清算は世界の値段を読まない() in D:\PoB_work\c370pw_mut\PriceOfBread.Tests\WorldPriceByQuantityTests.cs:line 117 at Sy
+m1 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G1_世界の値段は州の需要と産出で重くした平均 [22 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 3.1000000000000001 (rounded from 3.1000000000000001) Actual:   2.333333333333 (rounded from 2.3333333333333335) スタック トレース:
+m2 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G2_量の無い州の値段が1万倍でも世界の値段は1パーセントも動かない [1 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 6 decimal places Expected: 911.90909099999999 (rounded from 911.90909099999999) Actual:   10 (rounded from 10) スタック トレース:
+m2 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G3_全ての州の値段が参照から離れれば世界の値段も同じだけ離れる(k: 20) [47 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 1 (rounded from 1) Actual:   0.5 (rounded from 0.5) スタック トレース:
+m2 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G3_全ての州の値段が参照から離れれば世界の値段も同じだけ離れる(k: 0.050000000000000003) [15 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 1 (rounded from 1) Actual:   2 (rounded from 2) スタック トレース:
+m2 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G6_配った世界の値段は清算の書いた値と同じで参照の10倍を超えられる [701 ms] エラー メッセージ: 配った値が参照の 10 倍で止まった 10 スタック トレース: at PriceOfBread.Tests.WorldPriceByQuantityTests.G6_配った世界の値段は清算の書いた値と同じで参照の10倍を超えられる() in D:\PoB_work\c370pw_mut\PriceOfBread.Tests\WorldPriceByQuantityTests.cs:lin
+m2 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G5_清算は世界の値段を読まない [91 ms] エラー メッセージ: 前提：世界の値段が動いていない 0.1 0.6368122574868171 10 スタック トレース: at PriceOfBread.Tests.WorldPriceByQuantityTests.G5_清算は世界の値段を読まない() in D:\PoB_work\c370pw_mut\PriceOfBread.Tests\WorldPriceByQuantityTests.cs:line 117 at System.Ref
+m3 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G2_量の無い州の値段が1万倍でも世界の値段は1パーセントも動かない [3 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 9 decimal places Expected: 3.1009996900000001 (rounded from 3.1009996900000001) Actual:   3.4019993199999998 (rounded from 3.4019993196001357) スタック トレース:
+m3 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G4_どの州も量が0の財は前の値のまま [28 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 3.1000000000000001 (rounded from 3.1000000000000001) Actual:   3.3999999999999999 (rounded from 3.3999999999999999) スタック トレース:
+m3 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G7_国の値段は為替で金建てへ直して足す [18 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 1.25 (rounded from 1.25) Actual:   2 (rounded from 2) スタック トレース:
+m3 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G6_配った世界の値段は清算の書いた値と同じで参照の10倍を超えられる [895 ms] エラー メッセージ: 配った値が参照の 10 倍で止まった 1 スタック トレース: at PriceOfBread.Tests.WorldPriceByQuantityTests.G6_配った世界の値段は清算の書いた値と同じで参照の10倍を超えられる() in D:\PoB_work\c370pw_mut\PriceOfBread.Tests\WorldPriceByQuantityTests.cs:line
+m3 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G5_清算は世界の値段を読まない [94 ms] エラー メッセージ: 前提：世界の値段が動いていない 7.854901960784313 7.854901960784313 7.854901960784313 スタック トレース: at PriceOfBread.Tests.WorldPriceByQuantityTests.G5_清算は世界の値段を読まない() in D:\PoB_work\c370pw_mut\PriceOfBread.Tests\WorldPriceByQuantityTes
+m3 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G1_世界の値段は州の需要と産出で重くした平均 [48 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 3.1000000000000001 (rounded from 3.1000000000000001) Actual:   3.3999999999999999 (rounded from 3.3999999999999999) スタック トレース:
+m4 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G2_量の無い州の値段が1万倍でも世界の値段は1パーセントも動かない [2 s] エラー メッセージ: Assert.Equal() Failure: Values are not within 9 decimal places Expected: 3.1009996900000001 (rounded from 3.1009996900000001) Actual:   2.7999999999999998 (rounded from 2.8000000000000003) スタック トレース:
+m4 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G4_どの州も量が0の財は前の値のまま [43 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 3.1000000000000001 (rounded from 3.1000000000000001) Actual:   2.7999999999999998 (rounded from 2.8000000000000003) スタック トレース:
+m4 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G7_国の値段は為替で金建てへ直して足す [26 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 1.25 (rounded from 1.25) Actual:   1 (rounded from 1) スタック トレース:
+m4 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G1_世界の値段は州の需要と産出で重くした平均 [36 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 3.1000000000000001 (rounded from 3.1000000000000001) Actual:   2.7999999999999998 (rounded from 2.8000000000000003) スタック トレース:
+m5 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G4_どの州も量が0の財は前の値のまま [21 ms] エラー メッセージ: Assert.Equal() Failure: Values differ Expected: 2.7714000000000003 Actual:   0 スタック トレース:
+m6 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G7_国の値段は為替で金建てへ直して足す [22 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 1.25 (rounded from 1.25) Actual:   2 (rounded from 2) スタック トレース:
+m7 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G5b_重みの和が0でも清算は回る [37 ms] エラー メッセージ: Assert.Equal() Failure: Collections differ ↓ (pos 0) Expected: ["ロンドン", "グラスゴー", "ジャマイカ", "小アンティル", "マドラス", ···] Actual:   []
+m8 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G5_清算は世界の値段を読まない [77 ms] エラー メッセージ: Assert.Equal() Failure: Collections differ ↓ (pos 246) Expected: [···, 0, 4601724056051644368, 4696835213949403136, 0, 4642120500284227584, ···] Actual:   [···, 0, 4601724056051644368, 4696836020873859459, 0, 4638815
+m9 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G6_配った世界の値段は清算の書いた値と同じで参照の10倍を超えられる [610 ms] エラー メッセージ: Assert.Equal() Failure: Values differ Expected: 0.54000000000000015 Actual:   0.54000000000000004 スタック トレース:
+m10 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G2_量の無い州の値段が1万倍でも世界の値段は1パーセントも動かない [2 s] エラー メッセージ: 量 0.001 の州の値段で世界の値段が動いた 2→10 スタック トレース: at PriceOfBread.Tests.WorldPriceByQuantityTests.G2_量の無い州の値段が1万倍でも世界の値段は1パーセントも動かない() in D:\PoB_work\c370pw_mut\PriceOfBread.Tests\WorldPriceByQuantityTests.cs:l
+m10 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G4_どの州も量が0の財は前の値のまま [20 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 3.1000000000000001 (rounded from 3.1000000000000001) Actual:   2.333333333333 (rounded from 2.3333333333333335) スタック トレース:
+m10 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G7_国の値段は為替で金建てへ直して足す [10 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 1.25 (rounded from 1.25) Actual:   1.5 (rounded from 1.5) スタック トレース:
+m10 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G3_全ての州の値段が参照から離れれば世界の値段も同じだけ離れる(k: 20) [10 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 1 (rounded from 1) Actual:   0.5 (rounded from 0.5) スタック トレース:
+m10 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G3_全ての州の値段が参照から離れれば世界の値段も同じだけ離れる(k: 0.050000000000000003) [21 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 1 (rounded from 1) Actual:   2 (rounded from 2) スタック トレース:
+m10 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G6_配った世界の値段は清算の書いた値と同じで参照の10倍を超えられる [758 ms] エラー メッセージ: 配った値が参照の 10 倍で止まった 10 スタック トレース: at PriceOfBread.Tests.WorldPriceByQuantityTests.G6_配った世界の値段は清算の書いた値と同じで参照の10倍を超えられる() in D:\PoB_work\c370pw_mut\PriceOfBread.Tests\WorldPriceByQuantityTests.cs:lin
+m10 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G5_清算は世界の値段を読まない [56 ms] エラー メッセージ: 前提：世界の値段が動いていない 3.4402 3.6399999999999997 10 スタック トレース: at PriceOfBread.Tests.WorldPriceByQuantityTests.G5_清算は世界の値段を読まない() in D:\PoB_work\c370pw_mut\PriceOfBread.Tests\WorldPriceByQuantityTests.cs:line 117 at System.
+m10 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G8_世界の値段の切りの定数は無い [3 ms] エラー メッセージ: Assert.DoesNotContain() Failure: Filter matched in collection ↓ (pos 29) Collection: [···, Byte KmStDone, Byte KmStSea, Byte KmStLand, Double PriceBandFloorMul, Double PriceBandCeilMul] スタック トレース:
+m10 失敗 PriceOfBread.Tests.WorldPriceByQuantityTests.G1_世界の値段は州の需要と産出で重くした平均 [41 ms] エラー メッセージ: Assert.Equal() Failure: Values are not within 12 decimal places Expected: 3.1000000000000001 (rounded from 3.1000000000000001) Actual:   2.333333333333 (rounded from 2.3333333333333335) スタック トレース:
