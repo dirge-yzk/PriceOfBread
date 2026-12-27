@@ -6,7 +6,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(1737) 線 c219tl：技術水準の生産性の括弧（World.TechProductivity の (1＋min(TL,2)＋0.3×max(0,TL−2))）と旗 TechProductivityBracketOff・
+/// <summary>★(1737) 線 c219tl：技術水準の生産性の括弧（消した World.TechProductivity の (1＋min(TL,2)＋0.3×max(0,TL−2))）と旗 TechProductivityBracketOff・
 /// 逓減の定数 2 つ・投資の技術の梃子（IndTechLeverage）・計器 Hdroom の写しを消した線の番人＝機構と不変条件。事前登録 measurements/m1737_20261209_prereg_tl.txt §4。
 /// 台帳 A016・作者 2026-10-16「これらは既に経済側に機能しているので、それを集計してバフ/デバフを与えるのは全て二重計上」。
 /// 期待値は手計算の数のリテラルか、同じ盤面の 2 つのシミュの比べ（実装の関数から期待値を作らない）。</summary>
@@ -16,20 +16,23 @@ public class TechBracketRemovalTests
 
     private static Simulation Britain() => new(NationConfig.Britain().ToScenario(Seed), new NullAgent());
 
-    // ---- T3 陽性の対照：労働時間は残る・(1849) 罷業の乗数は消した（台帳 A079） -------------------------------------------------------------------------
+    // ---- T3 実の労働時間は工場の能力を動かさない（法は工場の労働力の財だけに掛かる＝LawHoursFactoryOnlyTests）・(1849) 罷業の乗数は消した（台帳 A079） ----
+    // この試験は EconomyStep.Run に 1.0 を直に渡す。Simulation の呼び所の配線は LawHoursFactoryOnlyTests の ④（本体を 1 か月）が見る。
     [Fact]
-    public void T3_労働時間は能力を下げ闘争度は能力を下げない_陽性の対照()
+    public void T3_実の労働時間も闘争度も工場の能力を動かさない()
     {
-        var w = Britain().World; var r = w.Region;
-        var c = w.Coef;
-        c.LaborFatigueExp = 1.0; c.LaborFatiguePenalty = 0.03;
-        w.LaborUnion = LaborUnionLaw.Illegal;
-        w.WorkHoursValue = 14.0; Assert.Equal(0.94, w.TechProductivity(r), 12);          // 1×(1−0.03×2)
-        w.WorkHoursValue = 12.0; Assert.Equal(12.0 / 14.0, w.TechProductivity(r), 12);   // (12÷14)^1×1
-        w.WorkHoursValue = 14.0;
-        foreach (var p in r.Pops) p.Militancy = 0.8;
-        w.LaborUnion = LaborUnionLaw.Tolerated;
-        Assert.Equal(0.94, w.TechProductivity(r), 12);                                   // 組合を認め闘争度 0.8 でも 0.94（罷業の乗数は無い）
+        double[] Caps(double hours, LaborUnionLaw union, double militancy)
+        {
+            var w = Britain().World; var r = w.Region;
+            w.WorkHoursValue = hours; w.LaborUnion = union;
+            foreach (var p in r.Pops) p.Militancy = militancy;
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            return r.Producers.Where(FactoryEquipment.Eligible).Select(p => p.Capacity).ToArray();
+        }
+        var a = Caps(14.0, LaborUnionLaw.Illegal, 0.0);
+        Assert.True(a.Count(x => x > 0) >= 5, "前提：能力の立つ工場が少ない");
+        Assert.Equal(a, Caps(8.0, LaborUnionLaw.Illegal, 0.0));
+        Assert.Equal(a, Caps(14.0, LaborUnionLaw.Tolerated, 0.8));
     }
 
     // T4（計器 hdroom_s の写しと本体の一致）は、写しの式ごと消えた。計器の行と式の一致は FactorySignalTests が見る。
@@ -49,8 +52,6 @@ public class TechBracketRemovalTests
             money.Check(w); pop.Check(w);
             foreach (var r in w.Regions)
             {
-                double m = w.TechProductivity(r);
-                if (!double.IsFinite(m) || m < 0) nonFinite++;
                 foreach (var p in r.Producers) { producers++; if (!double.IsFinite(p.Capacity) || p.Capacity < 0) nonFinite++; }
             }
         }

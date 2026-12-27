@@ -45,7 +45,7 @@ public class TradeT1Tests
                 foreach (var p in r.Producers) p.T1Base = p.T1OutPrev = p.T1Mc = 0;
                 var outPrev = new Dictionary<Producer, double>();
                 foreach (var p in r.Producers) outPrev[p] = p.Output;
-                EconomyStep.Run(r, w.Coef, w.TechProductivity(r), w.Bank, w);
+                EconomyStep.Run(r, w.Coef, LaborSupply.LawHoursOutput(w.WorkHours), w.Bank, w);
                 foreach (var p in r.Producers)
                 {
                     if (p.T1Base == 0 && p.T1OutPrev == 0 && p.T1Mc == 0) continue;   // 眠り・倒産＝供給①を通らない
@@ -80,7 +80,7 @@ public class TradeT1Tests
             var w = n.World;
             foreach (var r in w.Regions)
             {
-                EconomyStep.Run(r, w.Coef, w.TechProductivity(r), w.Bank, w);
+                EconomyStep.Run(r, w.Coef, LaborSupply.LawHoursOutput(w.WorkHours), w.Bank, w);
                 foreach (var p in r.Producers)
                 {
                     if (p.T1Base == 0 && p.T1OutPrev == 0 && p.T1Mc == 0) continue;
@@ -118,7 +118,7 @@ public class TradeT1Tests
             foreach (var r in w.Regions)
             {
                 foreach (var p in r.Producers) { p.T1OutPrev = Mark; p.T1Base = Mark; p.T1Mc = Mark; }
-                EconomyStep.Run(r, w.Coef, w.TechProductivity(r), w.Bank, w);
+                EconomyStep.Run(r, w.Coef, LaborSupply.LawHoursOutput(w.WorkHours), w.Bank, w);
                 foreach (var p in r.Producers)
                 {
                     all++;
