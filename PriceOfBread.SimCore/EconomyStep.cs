@@ -875,9 +875,9 @@ public static class EconomyStep
         double hydroEta = region.HydroEta();   // (1789) c235el 水の効き η＝H÷(H＋E＋D_w)（前の月の実際の産出で・州ごとに 1 回・下の水車と水力発電の能力に掛ける）
         for (int pi = 0; pi < np; pi++)
         {
-            if (sleep[pi] == 1) { var sz = region.Producers[pi]; sz.T1OutPrev = 0; sz.T1Base = 0; sz.T1Mc = 0; continue; }   // continue〔履歴 EconomyStep.cs#116〕・(1159) 眠りの写しは 0
+            if (sleep[pi] == 1) { var sz = region.Producers[pi]; sz.T1OutPrev = 0; sz.T1Base = 0; sz.T1Mc = 0; sz.T1Materials = 0; continue; }   // continue〔履歴 EconomyStep.cs#116〕・(1159) 眠りの写しは 0
             var s = region.Producers[pi];
-            if (s.Bankrupt) { s.Output = 0; s.HeadsLastMonth = 0; s.T1OutPrev = 0; s.T1Base = 0; s.T1Mc = 0; continue; }   // 倒産工場は操業停止（産出0。Scale0で労働も配分されない）。★(519→524) 頭数の控えも 0・(1159) 倒産の写しは 0
+            if (s.Bankrupt) { s.Output = 0; s.HeadsLastMonth = 0; s.T1OutPrev = 0; s.T1Base = 0; s.T1Mc = 0; s.T1Materials = 0; continue; }   // 倒産工場は操業停止（産出0。Scale0で労働も配分されない）。★(519→524) 頭数の控えも 0・(1159) 倒産の写しは 0
             int lp = s.LaborPopIndex;
             // 高度労働力の生産者＝階級全体が算出（fraction=1）。工場の能力は従来通り需要シェアで按分し（規模調整）、
             // 実際の雇用（賃金支払い）は役務の購入＝投入充足が律速する。
@@ -959,10 +959,10 @@ public static class EconomyStep
                 s.HeadsLastMonth *= s.Capacity / c0;
             }
             double t1Prev = s.Output;
-            s.Output = SupplyTargetAt(s, region, coef, world, gate, out double profitFactor, out double t1Mc, out double t1Base);   // ① 供給の目標と追従（掛ける順は旧のまま＝括り出し）
+            s.Output = SupplyTargetAt(s, region, coef, world, gate, out double profitFactor, out double t1Mc, out double t1Base, out double t1Materials);   // ① 供給の目標と追従（掛ける順は旧のまま＝括り出し）
             mcOf[pi] = t1Mc; if (slotsOn && FactoryEquipment.Eligible(s)) { s.HeadsLastMonth = FactoryEquipment.InjectedHeads(s); seatsAtPlan[pi] = s.Scale; }   // (1575) S08-047・(1602) ② 旗 1 の頭数＝注入された人数（席×稼働）＝窓の見込み（計画×前の月の比）・(2139) c323uh 組合が読む頭数は締めの後にその月の量で書き直す（席はこの時の数を控える）・窓から締めまでにこの頭数を読むエンジンの読み手は無い（読むのは計器 slotcmp_s と uh だけ）
             if (insOn) Instruments.Slotcmp(world!, region, s, boost, profitFactor, sleep, eqOn, slotsOn);   // (1607) slotcmp_s（読むだけ）
-            s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc;   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
+            s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc; s.T1Materials = t1Materials;   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
             s.DesiredOutput = s.Capacity * profitFactor;                  // 採算が合えば作りたい量（再点火トリクル用＝充足前）
             if (FactoryEquipment.Eligible(s)) oneSeat[pi] = OneSeatOutput(s, Region.IsHydroRecipe(s) ? boost * hydroEta : boost, profitFactor);
             seatZero[pi] = SeatZeroOrderBase(s, slotsOn, gate, Region.IsHydroRecipe(s) ? boost * hydroEta : boost, profitFactor);   // (1842) c250rs 席 0 の再開の注文の元（席 0 でなければ −1・DesiredOutput は変えない・水の効きは能力の行と同じく掛ける）
@@ -2420,15 +2420,16 @@ public static class EconomyStep
     /// (2102) c314lb 二重計上の例外〈作り手の見込み〉（台帳 A116・錠を残す）：この計画は前の月の届いた比 LastInputFill を含み、作る量（ProduceAtClearing の act）はさらにその月の届いた比を掛ける。理由：作り手は前の月の届き具合から今月の計画を立てる（見込みで仕入れを決める）。
     /// </summary>
     internal static double SupplyTargetAt(Producer s, Region region, Coefficients coef, World? world, double gate, out double profitFactor)
-        => SupplyTargetAt(s, region, coef, world, gate, out profitFactor, out _, out _);
+        => SupplyTargetAt(s, region, coef, world, gate, out profitFactor, out _, out _, out _);
 
-    /// <summary>(1144) 同じ式で、T1 A-1 の写しの 2 値も返す：<paramref name="mcOut"/>＝mc・<paramref name="baseOut"/>＝能力×投入充足×在庫の調整（未発明は −1）。式と掛ける順は上の 7 引数の版と同じ。</summary>
-    internal static double SupplyTargetAt(Producer s, Region region, Coefficients coef, World? world, double gate, out double profitFactor, out double mcOut, out double baseOut)
+    /// <summary>(1144) 同じ式で、T1 A-1 の写しの 2 値も返す：<paramref name="mcOut"/>＝mc・<paramref name="baseOut"/>＝能力×投入充足×在庫の調整（未発明は −1）。<paramref name="materialsOut"/>＝mc のうち素材代の分。式と掛ける順は上の 7 引数の版と同じ。</summary>
+    internal static double SupplyTargetAt(Producer s, Region region, Coefficients coef, World? world, double gate, out double profitFactor, out double mcOut, out double baseOut, out double materialsOut)
     {
-        double mc = MineralSelfCost(s, region, coef, world) + InputCostPerUnit(s, region, region, coef);   // mc〔履歴 EconomyStep.cs#132〕
+        materialsOut = InputCostPerUnit(s, region, region, coef);
+        double mc = MineralSelfCost(s, region, coef, world) + materialsOut;   // mc〔履歴 EconomyStep.cs#132〕
         mcOut = mc;
         double price = region.Markets[s.GoodId].Price;
-        profitFactor = ProfitFactor(s, price, mc, coef);   // profitFactor〔履歴 EconomyStep.cs#133〕
+        profitFactor = ProfitFactor(s, price, mc, materialsOut, coef);   // profitFactor〔履歴 EconomyStep.cs#133〕
         // target〔履歴 EconomyStep.cs#134〕
         double target = s.Capacity * s.LastInputFill * profitFactor;   // 実産出目標＝能力×投入充足×採算（従来と同一）
         // メッツラー在庫循環：望ましい在庫との不足/過剰を自己有界な正規化ギャップで測り産出目標に加減。
@@ -2478,9 +2479,10 @@ public static class EconomyStep
     internal static double OneSeatNow(Producer s, World w, Region r, double gate, out double mc)
     {
         var c = w.Coef;
-        mc = MineralSelfCost(s, r, c, w) + InputCostPerUnit(s, r, r, c);
+        double materials = InputCostPerUnit(s, r, r, c);
+        mc = MineralSelfCost(s, r, c, w) + materials;
         double boost = FactoryBoost(s, r, c, w.TechProductivity(r), gate);
-        return OneSeatOutput(s, Region.IsHydroRecipe(s) ? boost * r.HydroEta() : boost, ProfitFactor(s, r.Markets[s.GoodId].Price, mc, c));
+        return OneSeatOutput(s, Region.IsHydroRecipe(s) ? boost * r.HydroEta() : boost, ProfitFactor(s, r.Markets[s.GoodId].Price, mc, materials, c));
     }
 
     /// <summary>職人が国に 1 人もいない時、この州で 1 人が工房を開いて受ける月の稼ぎの見込み＝職人の作り手（衣料・家具・革製品・陶磁器）のうち最良の 1 つの［1 人の能力×採算×前の月の投入の届き×(値段−投入の費用)］。
@@ -2492,7 +2494,7 @@ public static class EconomyStep
         {
             if (s.LaborPopIndex != r.ArtisanPopIndex || s.OwnerPopIndex != r.ArtisanPopIndex || s.Bankrupt) continue;
             double gate = Discovery.Gate(r, s), price = r.Markets[s.GoodId].Price, cost = InputCostPerUnit(s, r, r, c);
-            double e = s.Productivity * FactoryBoost(s, r, c, w.TechProductivity(r), gate) * ProfitFactor(s, price, MineralSelfCost(s, r, c, w) + cost, c) * s.LastInputFill * (price - cost);
+            double e = s.Productivity * FactoryBoost(s, r, c, w.TechProductivity(r), gate) * ProfitFactor(s, price, MineralSelfCost(s, r, c, w) + cost, cost, c) * s.LastInputFill * (price - cost);
             if (e > best) best = e;   // NaN は足さない側
         }
         return best;
@@ -2522,15 +2524,18 @@ public static class EconomyStep
     }
 
     /// <summary>
-    /// ゲート＞0 のとき**人力の労働力・農業労働力**（IsHumanLaborSupply）だけ崖（隠れた最低賃金＝自己費用×物価水準）を外す。〔履歴 EconomyStep.cs#375〕
+    /// 採算の率＝能力のうち動かす割合。<paramref name="mc"/>＝自己費用＋素材代、<paramref name="materials"/>＝そのうち素材代。〔履歴 EconomyStep.cs#375〕
+    /// 自分の手を動かす行（人力の労働と、自分の素材を自分の手で品にする工房）は、手取り（値段−素材代）÷(自分の手間×(1＋SupplySlope)) の割合で働く＝安くても働く。1＝持っている手の全部。素材代を割る品は作らない。
+    /// ほかの行は、値段が原価を割ると止まる。農家の手仕事はこちらに残す：手間を農業の労働として買い、安くても働く率はその売り手の側に掛かっている。
     /// </summary>
-    internal static double ProfitFactor(Producer s, double price, double mc, Coefficients coef)
+    internal static double ProfitFactor(Producer s, double price, double mc, double materials, Coefficients coef)
     {
-        if (coef.LaborFloorOffGate > 0 && IsHumanLaborSupply(s))
+        if (IsOwnHandsCraft(s) || (coef.LaborFloorOffGate > 0 && IsHumanLaborSupply(s)))
         {
-            if (!(price > 0)) return 0.0;
-            double full = mc * (1.0 + coef.SupplySlope);   // 満額になる値段（旧と同じ位置）
-            return full > 0 ? Math.Min(1.0, price / full) : (full == 0 ? 1.0 : 0.0);
+            double take = price - materials;   // 人力の労働は素材が無い＝値段そのもの
+            if (!(take > 0)) return 0.0;
+            double full = (mc - materials) * (1.0 + coef.SupplySlope);   // 満額で働く手取り
+            return full > 0 ? Math.Min(1.0, take / full) : (full == 0 ? 1.0 : 0.0);
         }
         return price <= mc ? 0.0 : Math.Min(1.0, (price - mc) / (mc * coef.SupplySlope));
     }
@@ -2538,6 +2543,16 @@ public static class EconomyStep
     /// <summary>人力の労働の供給＝労働力・農業労働力の生産者のうち、レシピ名が空（人力）で投入を持たないもの。畜力・蒸気機関・電動・水車は投入費を持つ企業の採算＝対象外。技師（高度労働力）も対象外。</summary>
     internal static bool IsHumanLaborSupply(Producer s)
         => (s.GoodId == Catalog.LaborId || s.GoodId == Catalog.FarmLaborId) && s.RecipeName.Length == 0 && s.Inputs.Count == 0;
+
+    /// <summary>工房の行＝自分の素材を自分の手で品にする自営。行の形だけで決める：雇い人なし・持ち主と働き手が同じ層・素材あり・自己費用（自分の手間）あり・役務でも産地でもない・手間を市場で買わない（投入に労働の財が無い）。
+    /// 人力の労働の判定には足さない（徴兵・最低賃金・画面が同じ判定を読む）。</summary>
+    internal static bool IsOwnHandsCraft(Producer s)
+    {
+        if (s.BuysLabor || s.IsRgo || s.LaborPopIndex != s.OwnerPopIndex || s.Inputs.Count == 0 || !(s.MarginalCost > 0)) return false;
+        if ((uint)s.GoodId >= (uint)Catalog.Goods.Length || Catalog.Goods[s.GoodId].Tier == GoodTier.Service) return false;
+        foreach (var inp in s.Inputs) if (Catalog.IsLaborGood(inp.GoodId)) return false;
+        return true;
+    }
 
     /// <summary>(1766) c227mw 頭数の配り（LaborHeadsShare）が同じ POP の頭数を分ける作り手＝労働力（人力と畜力・水車・蒸気機関・電動）で倒産していない。
     /// 読み手＝LaborHeadsShare と Territory.JobRoom（旗 LaborRecipeHeadsShare 1 の産出の母集合）。</summary>
@@ -2925,7 +2940,7 @@ public static class EconomyStep
             if (!IsHeadsShareLabor(p) || p.LaborPopIndex != lp) continue;
             if (j < dormant.Length && dormant[j] == 1) continue;
             if (j < gateOf.Length && !(gateOf[j] > 0)) continue;
-            double pf = ProfitFactor(p, price, MineralSelfCost(p, region, coef, world) + InputCostPerUnit(p, region, region, coef), coef);
+            double materials = InputCostPerUnit(p, region, region, coef), pf = ProfitFactor(p, price, MineralSelfCost(p, region, coef, world) + materials, materials, coef);
             if (pf > 0) sum += Region.IsHydroRecipe(p) ? pf * p.LastInputFill * hydroEta : pf * p.LastInputFill;   // 追記 2（腕の前の反証役の中 1）：投入の充足で数える・(1789) 水車は η も
         }
         return sum > 1.0 ? 1.0 / sum : 1.0;

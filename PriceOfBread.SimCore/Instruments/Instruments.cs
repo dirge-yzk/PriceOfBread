@@ -2602,8 +2602,8 @@ public static partial class Instruments
                 if (lp < 0 || lp >= rg.Pops.Count || Catalog.IsLaborGood(p.GoodId) || p.GoodId < 0 || p.GoodId >= rg.Markets.Length) continue;
                 if (FactoryEquipment.SeatUnits(p, c, rg.SlotsPlaced) || p.Bankrupt || !(p.HeadsLastMonth > 0)) continue;
                 double price = rg.Markets[p.GoodId].Price;
-                double mc = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
-                double margin = EconomyStep.ProfitFactor(p, price, mc, c) * (price - mc);
+                double materials = EconomyStep.InputCostPerUnit(p, rg, rg, c), mc = EconomyStep.MineralSelfCost(p, rg, c, w) + materials;
+                double margin = EconomyStep.ProfitFactor(p, price, mc, materials, c) * (price - mc);
                 double vo = p.Capacity / p.HeadsLastMonth * margin, vn = p.Capacity * p.LastInputFill / p.HeadsLastMonth * margin;
                 if (!(double.IsFinite(vo) && vo > 0)) vo = 0.0;
                 if (!(double.IsFinite(vn) && vn > 0)) vn = 0.0;

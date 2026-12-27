@@ -42,7 +42,7 @@ public class TradeT1Tests
             var w = n.World;
             foreach (var r in w.Regions)
             {
-                foreach (var p in r.Producers) p.T1Base = p.T1OutPrev = p.T1Mc = 0;
+                foreach (var p in r.Producers) p.T1Base = p.T1OutPrev = p.T1Mc = p.T1Materials = 0;
                 var outPrev = new Dictionary<Producer, double>();
                 foreach (var p in r.Producers) outPrev[p] = p.Output;
                 EconomyStep.Run(r, w.Coef, w.TechProductivity(r), w.Bank, w);
@@ -56,7 +56,7 @@ public class TradeT1Tests
                     Assert.Equal(outPrev[p], p.T1OutPrev);
                     rows++;
                     if (p.T1Base < 0) uninv++;
-                    double pf = EconomyStep.ProfitFactor(p, price, p.T1Mc, w.Coef);
+                    double pf = EconomyStep.ProfitFactor(p, price, p.T1Mc, p.T1Materials, w.Coef);
                     if (pf > 0 && pf < 1) partial++;
                     if (!Near(p.Output, p.T1OutPrev, 1e-9)) moved++;
                 }
@@ -117,15 +117,15 @@ public class TradeT1Tests
             var w = n.World;
             foreach (var r in w.Regions)
             {
-                foreach (var p in r.Producers) { p.T1OutPrev = Mark; p.T1Base = Mark; p.T1Mc = Mark; }
+                foreach (var p in r.Producers) { p.T1OutPrev = Mark; p.T1Base = Mark; p.T1Mc = Mark; p.T1Materials = Mark; }
                 EconomyStep.Run(r, w.Coef, w.TechProductivity(r), w.Bank, w);
                 foreach (var p in r.Producers)
                 {
                     all++;
-                    bool mark = p.T1OutPrev == Mark && p.T1Base == Mark && p.T1Mc == Mark;
+                    bool mark = p.T1OutPrev == Mark && p.T1Base == Mark && p.T1Mc == Mark && p.T1Materials == Mark;
                     if (mark) { untouched++; continue; }
                     if (p.T1OutPrev == 0 && p.T1Base == 0 && p.T1Mc == 0) zeroed++; else written++;
-                    Assert.False(p.T1OutPrev == Mark || p.T1Base == Mark || p.T1Mc == Mark, $"写しの一部だけ書いた（{r.Name}）");
+                    Assert.False(p.T1OutPrev == Mark || p.T1Base == Mark || p.T1Mc == Mark || p.T1Materials == Mark, $"写しの一部だけ書いた（{r.Name}）");
                 }
             }
         }

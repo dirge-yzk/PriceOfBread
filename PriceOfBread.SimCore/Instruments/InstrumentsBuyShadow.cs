@@ -56,6 +56,18 @@ public static partial class Instruments
         return (own, grade, inputs);
     }
 
+    /// <summary>工房の行の形（計器が自分で書いた判定・エンジンの IsOwnHandsCraft を呼ばない）：働き手が持ち主・雇わない・産地でも役務でもない・自分の手間があり・投入は 1 つ以上で労働の財を含まない。</summary>
+    static bool BsOwnHands(Producer s)
+        => s.OwnerPopIndex == s.LaborPopIndex && !s.BuysLabor && !s.IsRgo && s.MarginalCost > 0 && s.Inputs.Count > 0
+           && Catalog.Goods[s.GoodId].Tier != GoodTier.Service && !s.Inputs.Exists(i => i.GoodId is Catalog.LaborId or Catalog.AdvLaborId or Catalog.FarmLaborId);
+
+    /// <summary>自分の手を動かす行の採算の率（計器の書き直し）：手取り÷(手間×(1＋SupplySlope))・手の数まで・手取りが正でなければ 0。</summary>
+    static double BsHandsRate(double take, double own, Coefficients c)
+    {
+        double full = own * (1.0 + c.SupplySlope);
+        return !(take > 0) ? 0.0 : full > 0 ? System.Math.Min(1.0, take / full) : (full == 0 ? 1.0 : 0.0);
+    }
+
     /// <summary>P̂＝供給①の産出を、価格・費用・能力・充足・在庫の生の欄から書き直した値。<paramref name="outputBefore"/>＝その月の Toward の前の産出。
     /// 値段・在庫は供給①の時点の値（清算の後の値を渡すと合わない）。ProfitFactor・InventoryAdjust・SupplyTargetAt は呼ばない。</summary>
     internal static double BsPHat(Producer s, Region r, Coefficients c, World? w, double gate, double outputBefore, double priceOv = double.NaN)
@@ -64,11 +76,7 @@ public static partial class Instruments
         double mc = self + grade + inputs;
         double price = double.IsNaN(priceOv) ? r.Markets[s.GoodId].Price : priceOv, pf;   // priceOv＝T0b が値段を差し替えて読む（既定 NaN＝今までの呼びと同じ値）
         bool humanLabor = (s.GoodId == Catalog.LaborId || s.GoodId == Catalog.FarmLaborId) && s.RecipeName.Length == 0 && s.Inputs.Count == 0;
-        if (c.LaborFloorOffGate > 0 && humanLabor)
-        {
-            double full = mc * (1.0 + c.SupplySlope);
-            pf = !(price > 0) ? 0.0 : full > 0 ? System.Math.Min(1.0, price / full) : (full == 0 ? 1.0 : 0.0);
-        }
+        if (BsOwnHands(s) || (c.LaborFloorOffGate > 0 && humanLabor)) pf = BsHandsRate(price - inputs, mc - inputs, c);
         else pf = price <= mc ? 0.0 : System.Math.Min(1.0, (price - mc) / (mc * c.SupplySlope));
         double target = s.Capacity * s.LastInputFill * pf;
         double adj = 1.0;
@@ -318,7 +326,7 @@ public static partial class Instruments
 }
 
 // ---- T1（(1144) c112t1）：t1buy_s＝A-1 の腕の上側の門 U1〈成約ごとの上界の越え〉と W2(a)〈旧の門で飛ばし、かつ UB_Bb≦0＜UB_A1 の行の越境の成約〉。事前登録 measurements/m1144_20261115_prereg_t1.txt。
-// 読むだけ・力学の値を書かない・乱数を引かない。P̂ は計器が事前登録の式から自分で書き直す（エンジンの A1PHat・ProfitFactor を呼ばない）。入力は供給①の写し（Producer の T1OutPrev・T1Base・T1Mc）。
+// 読むだけ・力学の値を書かない・乱数を引かない。P̂ は計器が事前登録の式から自分で書き直す（エンジンの A1PHat・ProfitFactor を呼ばない）。入力は供給①の写し（Producer の T1OutPrev・T1Base・T1Mc・T1Materials）。
 // 生産者の一覧は計器の TbProducers（州×財・計器が自分で選ぶ）。値段は買い手の国の為替で州の名目へ直す（u′÷為替）。エンジンの値（門の P̂・成約の Q）は照合（自己検査）にだけ使う。
 public static partial class Instruments
 {
@@ -421,11 +429,7 @@ public static partial class Instruments
             if (b < 0) continue;
             double pf;
             bool humanLabor = (p.GoodId == Catalog.LaborId || p.GoodId == Catalog.FarmLaborId) && p.RecipeName.Length == 0 && p.Inputs.Count == 0;
-            if (c.LaborFloorOffGate > 0 && humanLabor)
-            {
-                double full = mc * (1.0 + c.SupplySlope);
-                pf = !(pLoc > 0) ? 0.0 : full > 0 ? System.Math.Min(1.0, pLoc / full) : (full == 0 ? 1.0 : 0.0);
-            }
+            if (BsOwnHands(p) || (c.LaborFloorOffGate > 0 && humanLabor)) pf = BsHandsRate(pLoc - p.T1Materials, mc - p.T1Materials, c);
             else pf = pLoc <= mc ? 0.0 : System.Math.Min(1.0, (pLoc - mc) / (mc * c.SupplySlope));
             double target = b * pf;
             double o = o0 + c.SupplyAdjustSpeed * (target - o0);

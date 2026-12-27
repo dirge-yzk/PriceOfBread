@@ -162,7 +162,7 @@ public class ReignitionSeatZeroTests
         double l = FactoryEquipment.RawLabor(pc);
         double gate = Discovery.Gate(ra, pa);
         double mc = EconomyStep.MineralSelfCost(pa, ra, wa.Coef, wa) + EconomyStep.InputCostPerUnit(pa, ra, ra, wa.Coef);
-        double pf = EconomyStep.ProfitFactor(pa, ra.Markets[pa.GoodId].Price, mc, wa.Coef);
+        double pf = EconomyStep.ProfitFactor(pa, ra.Markets[pa.GoodId].Price, mc, EconomyStep.InputCostPerUnit(pa, ra, ra, wa.Coef), wa.Coef);
         var goods = pa.Inputs.Where(i => i.QtyPerOutput > 0).Select(i => i.GoodId).Distinct().ToArray();
         Step(wc, rc, oldRule: false);
         double boost = pc.Capacity * l / Simulation.SlotLaborPerHead / (1e-6 * (1.0 - wc.Coef.IndDepreciation));   // 席 1e-6 の対照の能力から取る倍率（月の頭に席は傷み（WearSlots）で 1−IndDepreciation 倍になってから能力の行へ入る）
