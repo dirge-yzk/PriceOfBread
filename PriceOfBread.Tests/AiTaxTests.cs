@@ -390,16 +390,18 @@ public class AiTaxTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData(0.05, 0.0, 1.0)]
-    [InlineData(0.05, 0.1, 0.7)]    // 食の届きが錨（0.8）の下＝食の項も効く
-    [InlineData(0.02, 0.3, 1.0)]    // 錨をまたぐ
-    public void T14b_暮らしの見込みは同じ落ちを入れた政治の歩みの差と一致する(double fillDrop, double foodDrop, double foodFill)
+    [InlineData(0.05, 0.0, 1.0, 0.5)]
+    [InlineData(0.05, 0.1, 0.7, 0.5)]    // 食の届きが錨（0.8）の下＝食の項も効く
+    [InlineData(0.02, 0.3, 1.0, 0.5)]    // 錨をまたぐ
+    [InlineData(0.05, 0.1, 0.7, 0.2)]    // 自然回復は 1 までの残りに比例する＝0.5 だけだと、残りと今の値を取り違えても合ってしまう
+    [InlineData(0.05, 0.1, 0.7, 0.8)]
+    public void T14b_暮らしの見込みは同じ落ちを入れた政治の歩みの差と一致する(double fillDrop, double foodDrop, double foodFill, double legitimacy)
     {
         (double Leg, double Loss) Run(double fill, double food)
         {
             var w = Board(); var c = w.Coef;
             c.DynMandateEmaRate = 1.0; c.LivingRefSpeed = 0; c.ConsciousnessSpeed = 0;   // 天命は 1 歩で目標へ・参照点と意識は動かさない＝1 歩の差がそのまま 1 四半期の見込み
-            w.FoodFill = foodFill; w.Legitimacy = 0.5; w.RecentRegimeChanges = 0; w.DefeatShock = 0;
+            w.FoodFill = foodFill; w.Legitimacy = legitimacy; w.RecentRegimeChanges = 0; w.DefeatShock = 0;
             foreach (var p in w.AllPops()) { p.NeedMet = 0.7 * p.NeedTotal; p.LivingRef = 0.72; if (p.NeedTotal <= 1e-9) { p.NeedTotal = 1; p.NeedMet = 0.7; } p.Consciousness = 0.4; p.Literacy = 0.3; }
             double loss = Life(w).PerQuarter(fillDrop, foodDrop);
             foreach (var p in w.AllPops()) if (Politics.IsMassPop(p)) p.NeedMet = (0.7 - fill) * p.NeedTotal;
