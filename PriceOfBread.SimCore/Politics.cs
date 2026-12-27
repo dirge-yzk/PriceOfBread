@@ -213,7 +213,7 @@ public static class Politics
         {   // 天命：Step の先頭の `!w.PoliticsEnabled` の早い return の後ろ＝政治が止まっている国では DynasticMandate は動かない
             if (w.DynasticMandate < 0) w.DynasticMandate = 0.5;
             double dmPrev = w.DynasticMandate;
-            double dynPerf = MandatePerformance(c, AvgMassLivingWant(w), w.FoodFill, out double dmLiving, out double dmFood);   // (1746) 大衆の符号つきの不満度（中立点＝参照点 R＝s・新しい閾値なし）＝暮らしが参照点より良ければ天命を足し、悪ければ削る
+            var (dmLiving, dmFood) = MandateParts(c, AvgMassLivingWant(w), w.FoodFill); double dynPerf = dmLiving + dmFood;   // (1746) 大衆の符号つきの不満度（中立点＝参照点 R＝s・新しい閾値なし）＝暮らしが参照点より良ければ天命を足し、悪ければ削る
             double dmTarget = PoliticalQuantities.Clamp01(0.5 + dynPerf);
             w.DynasticMandate = PoliticalQuantities.Toward(w.DynasticMandate, dmTarget, c.DynMandateEmaRate);
             if (w.Explain != null)
@@ -235,7 +235,7 @@ public static class Politics
         {
             w.Explain.Reset("Legitimacy");
             w.Explain.Add("Legitimacy", "前期からの正統性(履歴の累積)", w.Legitimacy);
-            w.Explain.Add("Legitimacy", "自然回復(安定期の信任回復)", c.LegitimacyRegenRate * Math.Max(0, 1 - w.Legitimacy) * dynRegenMul);
+            w.Explain.Add("Legitimacy", "自然回復(安定期の信任回復)", LegitimacyRegen(w, c, dynRegenMul));
             w.Explain.Add("Legitimacy", "制度ギャップ侵食(意識と参政権・報道の乖離)", -c.LegitimacyErosionRate * institutionalGap * dynErodeMul);
         }
         if (constErode != 0) w.Explain?.Add("Legitimacy", "議会の反王党派議席(立憲君主の形骸化)", -constErode);
@@ -287,18 +287,16 @@ public static class Politics
     internal static (double Hope, double ConscSum, double SizeSum) MeasureMobilization(World w, Coefficients c)
     {
         double unionMob = c.UnionMobilization * UnionLegality(w.LaborUnion);
-        double reformist = 0, radical = 0, conscSum = 0, sizeSum = 0;
+        double reformist = 0, radical = 0; var (conscSum, sizeSum) = ConsciousnessSum(w);   // 平均の意識の母数は兵士も入れる
         foreach (var p in w.AllPops())
         {
-            if (p.IsSoldier) { conscSum += p.Consciousness * p.Size; sizeSum += p.Size; continue; }
+            if (p.IsSoldier) continue;
             reformist += p.Size * p.Consciousness * (1 - p.Militancy);
             radical += p.Size * p.Consciousness * p.Militancy;
             if (unionMob > 0 && IsMassPop(p))
                 reformist += p.Size * p.Consciousness * unionMob;
             double whoActs = 1.0 - p.Consciousness;
             radical += p.Size * Math.Max(0, p.Militancy - c.RiotMilitancyThreshold) * c.DesperationChallengeWeight * whoActs;
-            conscSum += p.Consciousness * p.Size;
-            sizeSum += p.Size;
         }
         // (1743) 外圧の追い風の倍は消した（行の数を保つ注）
         double hope = 1.0 / Math.Max(1.0, w.RecentRegimeChanges);
@@ -1099,13 +1097,20 @@ public static class Politics
         return !(size > 1e-9) ? 0 : mil / size;
     }
 
-    /// <summary>天命の目標の材料＝大衆の暮らしの評価＋飢えの評価（目標は 0.5＋これを 0〜1 に収めた値）。本体（Step）と、AI の税の選びの見込み（<see cref="LegitimacyFlowAt"/>）が同じ 1 本を呼ぶ。</summary>
-    internal static double MandatePerformance(Coefficients c, double want, double foodFill, out double living, out double food)
+    /// <summary>天命の目標の材料 2 つ＝大衆の暮らしの評価と飢えの評価（目標は 0.5＋2 つの和を 0〜1 に収めた値）。本体（Step）と、AI の税の選びの見込み（<see cref="LegitimacyFlowAt"/>）が同じ 1 本を呼ぶ。</summary>
+    internal static (double Living, double Food) MandateParts(Coefficients c, double want, double foodFill)
+        => (-c.WantWeight * want, Math.Min(0, foodFill - c.DynMandateFoodAnchor));
+
+    /// <summary>人数×政治意識の和と人数の和（全ての層・兵士も入れる）＝国の平均の意識の元。動員の測り（<see cref="MeasureMobilization"/>）と、AI の税の選びの見込みが同じ 1 本を呼ぶ。</summary>
+    internal static (double ConscSum, double SizeSum) ConsciousnessSum(World w)
     {
-        food = Math.Min(0, foodFill - c.DynMandateFoodAnchor);
-        living = -c.WantWeight * want;
-        return living + food;
+        double sum = 0, size = 0;
+        foreach (var p in w.AllPops()) { sum += p.Consciousness * p.Size; size += p.Size; }
+        return (sum, size);
     }
+
+    /// <summary>正統性の自然回復（1 四半期）＝回復の速さ×1 までの残り×天命の倍率。理由の記録と、AI の税の選びの見込みが同じ 1 本を呼ぶ（歩みの行〔Step の leg〕と同じ式＝番人の指紋が見る行なので字のまま残す。ずれは試験 AiTaxTests.T14b が見る）。</summary>
+    internal static double LegitimacyRegen(World w, Coefficients c, double dynRegenMul) => c.LegitimacyRegenRate * Math.Max(0, 1 - w.Legitimacy) * dynRegenMul;
 
     /// <summary>天命→正統性の侵食と回復の倍率（字の読めない人の割合と、国の宗教の法・聖職者の数で弱まる）。名君＝侵食が鈍る／暗君＝加速。[PORT:P3]</summary>
     internal static (double Erode, double Regen) MandateMuls(World w, Coefficients c, double mandate, double uneduShare, bool clergyModeled, double clergySize)
@@ -1143,9 +1148,10 @@ public static class Politics
     /// <summary>天命が目標に着いた時の、1 四半期の正統性の動き（回復−侵食・法の代価は入れない）。大衆の不満度 <paramref name="want"/> と国の食の届き <paramref name="foodFill"/> を変えた時の差を、AI の税の選びが読む。</summary>
     internal static double LegitimacyFlowAt(World w, Coefficients c, double want, double foodFill, double uneduShare, bool clergyModeled, double clergySize, double avgConsc)
     {
-        double mandate = PoliticalQuantities.Clamp01(0.5 + MandatePerformance(c, want, foodFill, out _, out _));
+        var (living, food) = MandateParts(c, want, foodFill);
+        double mandate = PoliticalQuantities.Clamp01(0.5 + (living + food));
         var (erode, regen) = MandateMuls(w, c, mandate, uneduShare, clergyModeled, clergySize);
-        return c.LegitimacyRegenRate * Math.Max(0, 1 - w.Legitimacy) * regen - LegitimacyErosion(w, c, avgConsc, erode, out _, out _, out _);
+        return LegitimacyRegen(w, c, regen) - LegitimacyErosion(w, c, avgConsc, erode, out _, out _, out _);
     }
 
     /// <summary>(1746) 大衆の規模加重の平均 R−s（<see cref="LivingWant"/>）。不満度 D＝Clamp01(WantWeight×Pos(R−s)) の Pos と切りを外した符号つきの形の材料＝協力度と天命が読む（中立点は参照点）。</summary>
