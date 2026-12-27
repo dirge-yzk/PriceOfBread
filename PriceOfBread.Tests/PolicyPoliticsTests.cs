@@ -516,12 +516,11 @@ public class PolicyPoliticsTests
     }
 
     [Fact]
-    public void 専売はAIもプレイヤーも同じ口を通り教義が対象の広さを選ぶ()   // (c)(d)
+    public void 専売はAIもプレイヤーも同じ口を通る()   // (c)
     {
         var sim = new MultiNationSim(WorldData.Nations(), 1789, _ => new UtilityAgent());
         for (int q = 0; q < 12; q++) sim.StepQuarter();
         bool anyTaxed = false;
-        var tiers = new System.Collections.Generic.HashSet<int>();
         foreach (var n in sim.Nations)
         {
             var w = n.World;
@@ -535,18 +534,6 @@ public class PolicyPoliticsTests
             }
         }
         Assert.True(anyTaxed, "12四半期でどのAIも材を1つも選ばない＝この番人は何も測っていない");
-        // (d) 教義が広さを選ぶ＝同じ盤面（12四半期後の1国）にスタンスを1つずつ当て、教義の床の段が分かれることを見る。
-        //   ★(331) 盤面の直し：旧は〈12四半期後の全AIの段が2種類以上〉で読んでいた。合流の診断（実装ログ (331)・measurements/m331_20261014/diag_*.txt）では
-        //   旧の木でも12四半期後のスタンスは工業化と軍備だけ（どちらも床は段2）で、2種類目はネーデルラント1国が開幕の段3を国庫が安全水準を超えるまで保っていた残り＝教義の選択ではなかった。
-        //   流れG ①と需要の点火でネーデルラントの国庫が早く積もり q10 で段2へ狭まった＝全国が段2になって赤（逼迫の国は q1〜q12 で 0 国）。主張（教義が広さを選ぶ）は同じで、測り方を機構へ移した。
-        var wd = sim.Nations[0].World;
-        foreach (var s in new[] { UtilityAgent.Stance.Modernize, UtilityAgent.Stance.Industrialize, UtilityAgent.Stance.Welfare, UtilityAgent.Stance.Fiscal, UtilityAgent.Stance.Militarize })
-        {
-            wd.SetStateMonopolyTier(0); wd.FiscalFundingRatio = new Share(1.0); wd.SetTreasuryRaw(0.5 * UtilityAgent.FiscalBufferOf(wd));   // 逼迫なし・国庫は安全水準の下＝今の広さ（0）と教義の床の大きい方＝教義の床
-            UtilityAgent.Apply(wd, s);
-            tiers.Add(wd.StateMonopolyTier);
-        }
-        Assert.True(tiers.Count >= 2, $"全ての教義の対象の広さが同じ（段 {string.Join("/", tiers)}）＝教義が広さを選んでいない");
     }
 
     // ============================================================================================
@@ -557,7 +544,6 @@ public class PolicyPoliticsTests
     //       ＝作者が2026-09-20に潰したはずの「率のチート」が**材の入れ替え**の形で生き残っていた。
     //   F4＝そこから出る系＝1段の歩幅÷負担が段ごとに揃わない。位置を負担そのもので測れば恒等的に解ける。
     //   F2＝押し切りが政治資本を1ポンドも払わない唯一の軸だった。
-    //   F3＝潤沢の減税反射が「段を丸ごと1つ落とす」＝率への連続倍率（床0.25）の翻訳になっていない。
     // ============================================================================================
 
     [Fact]
@@ -662,139 +648,31 @@ public class PolicyPoliticsTests
         Assert.False(w.StateMonopolyMargins[Catalog.EducationId] > 1e-9, "主食まで広げた段で役務（教育）に専売が掛かっている＝役務が最後でない");
     }
 
-    /// <summary>★専売の広さの規律（2026-09-30 (127)）＝**今の広さから**動く（教義の広さは床）：払えない請求（r＜1）＝1段広げる・
-    /// 国庫が安全水準（FiscalBufferOf）を超えた＝1段狭める・その間＝保つ・助走は教義の広さのまま。
-    /// 旧＝「教義の段＋逼迫なら1」を毎四半期に教義から計算し直した＝広げた四半期の黒字で次の四半期に戻り、また払えない＝四半期ごとの往復（英 段2↔3）。
-    /// 突然変異：逼迫の応答を教義から（旧 stateMonopTier++）→②が赤／保つ枝を教義へ戻す→③が赤／狭める枝を外す→④が赤／助走の免除を外す→⑥が赤。</summary>
     [Fact]
-    public void 専売の広さは今の広さから動き四半期ごとに往復しない()
+    public void AIの税の決めは税の目標を門の外へ置かない()   // 2026-09-28 (85)
     {
-        var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
-        sim.Run(4);
-        var w = sim.World;
-        double buffer = UtilityAgent.FiscalBufferOf(w);
-        Assert.True(buffer > 1.0, "前提が崩れた：月次の義務が無い盤面＝安全水準が測れない");
-        void Step(UtilityAgent.Stance s, double r, double treasury) { w.FiscalFundingRatio = new Share(r); w.SetTreasuryRaw(treasury); UtilityAgent.Apply(w, s); }
-        // ① 教義の床：近代化＝段1（物品税の財）
-        w.SetStateMonopolyTier(0);
-        Step(UtilityAgent.Stance.Modernize, 1.0, 0.5 * buffer);
-        Assert.Equal(1, w.StateMonopolyTier);
-        // ② 払えない請求＝今の広さ（段2）から1段広げる（旧＝教義の段1＋1＝段2 に留まった）
-        w.SetStateMonopolyTier(2);
-        Step(UtilityAgent.Stance.Modernize, 0.9, 0.5 * buffer);
-        Assert.Equal(3, w.StateMonopolyTier);
-        // ③ 払えない請求が消えても国庫が安全水準の下＝保つ（旧＝教義の段1へ戻り、翌四半期にまた払えない）
-        Step(UtilityAgent.Stance.Modernize, 1.0, 0.5 * buffer);
-        Assert.Equal(3, w.StateMonopolyTier);
-        // ④ 国庫が安全水準を超えた＝1段ずつ狭める・教義の広さより下へは行かない
-        Step(UtilityAgent.Stance.Modernize, 1.0, 10 * buffer);
-        Assert.Equal(2, w.StateMonopolyTier);
-        Step(UtilityAgent.Stance.Modernize, 1.0, 10 * buffer);
-        Assert.Equal(1, w.StateMonopolyTier);
-        Step(UtilityAgent.Stance.Modernize, 1.0, 10 * buffer);
-        Assert.Equal(1, w.StateMonopolyTier);
-        // ⑤ 教義が広い（緊縮＝段3）＝床が上がる
-        Step(UtilityAgent.Stance.Fiscal, 1.0, 0.5 * buffer);
-        Assert.Equal(3, w.StateMonopolyTier);
-        // ⑥ 開始前の助走は今の広さを積まない＝払えない請求でも教義の広さのまま（助走は借りない＝r＜1 は助走の作りもの）
-        w.WarmupFrozen = true;
-        Step(UtilityAgent.Stance.Modernize, 0.9, 0.5 * buffer);
-        Assert.Equal(1, w.StateMonopolyTier);
-        w.WarmupFrozen = false;
-    }
-
-    [Fact]
-    public void 国庫が潤沢でも専売の対象は削られない()   // (d)＝F3
-    {
-        // 潤沢の減税反射（UtilityAgent.RelieveOpulence）の**射程**：率への連続倍率であって、専売の段（SetStateMonopolyTier）は動かさない。
-        // 旧＝この反射が `SetStateMonopolyTier(Tier-1)` で段を丸ごと落としていた。2026-11-22 (1282)：旗 OpulenceTaxRelief を焼き込んだため、
-        //   旗を切った腕との比べをやめ、反射を直に呼んだ前後の段と税の目標で見る（同じ世界・反射の呼びだけが差）。
+        // 税の選び（AiTax.Decide）は決めの中・門の整形（GateAllLawTargets）の前に走る。主張：AI の 1 四半期の決めの後、税の目標はどれも段の値で、もう一度門を通しても動かない（プレイヤーが法律タブで置ける物だけ）。
         var sim = new MultiNationSim(WorldData.Nations(), 1789, _ => new UtilityAgent());
         for (int q = 0; q < 12; q++) sim.StepQuarter();
-        static double Taxes(NationPolicy p) => p.IncomeTaxTarget + p.PollTaxTarget + p.LandTaxTarget + p.ProgressiveTaxTarget + p.TariffTarget;
-        int opulent = 0, relieved = 0;
-        foreach (var n in sim.Nations)
-        {
-            var w = n.World;
-            double line = UtilityAgent.OpulenceLineOf(w);
-            if (!(line > 1e-9)) continue;
-            w.SetTreasuryRaw(System.Math.Max(w.Treasury.Value, 8 * line));   // 国庫が緩衝の 8 倍＝反射が深く効く
-            opulent++;
-            int tier = w.StateMonopolyTier; double before = Taxes(w.Policy);
-            UtilityAgent.RelieveOpulence(w);
-            Assert.True(w.StateMonopolyTier == tier, $"{w.SelfPower?.Name}：減税反射が専売の段を動かした（段{tier}→{w.StateMonopolyTier}）");
-            if (Taxes(w.Policy) < before - 1e-9) relieved++;
-        }
-        Assert.True(opulent > 0, "国庫が潤沢な国が1つも無い＝減税反射の定義域の外で測っている（番人が空回り）");
-        Assert.True(relieved > 0, "潤沢なのに税の目標が1国も下がらない＝減税反射そのものが走っていない（番人が空回り）");
-    }
-
-    [Fact]
-    public void 潤沢の減税は税の5軸の目標へ床0_25までの同じ倍率を掛ける()   // 2026-11-22 (1282)＝旗の焼き込みの後の機構の試験
-    {
-        var sim = new MultiNationSim(WorldData.Nations(), 1789, _ => new UtilityAgent());
-        for (int q = 0; q < 12; q++) sim.StepQuarter();
-        int checkedAxes = 0;
-        foreach (var n in sim.Nations)
-        {
-            var w = n.World;
-            double line = UtilityAgent.OpulenceLineOf(w);
-            if (!(line > 1e-9)) continue;
-            w.SetTreasuryRaw(8 * line);   // 緩衝の 8 倍＝倍率は max(床 0.25, 1/8)＝0.25（手の式・床の値は別の出所のリテラル）
-            var p = w.Policy;
-            double[] before = [p.IncomeTaxTarget, p.PollTaxTarget, p.LandTaxTarget, p.ProgressiveTaxTarget, p.TariffTarget];
-            UtilityAgent.RelieveOpulence(w);
-            double[] after = [p.IncomeTaxTarget, p.PollTaxTarget, p.LandTaxTarget, p.ProgressiveTaxTarget, p.TariffTarget];
-            for (int k = 0; k < before.Length; k++)
-            {
-                Assert.Equal(before[k] * 0.25, after[k], 12);
-                if (before[k] != 0) checkedAxes++;
-            }
-        }
-        Assert.True(checkedAxes > 0, "目標が 0 でない軸が 1 つも無い＝倍率を確かめられていない（番人が空回り）");
-    }
-
-    [Fact]
-    public void 潤沢の減税もAIの税の目標を門の外へ置かない()   // 2026-09-28 (85)
-    {
-        // 旧＝UtilityAgent.RelieveOpulence が DecideQuarter で Apply の**後**＝段の整形（GateAllLawTargets の GateTax）の後に
-        //   税の目標へ連続の倍率を掛けた＝段の格子から外れた目標（英の人頭税 0.5→0.42）や、門が拒む段を AI だけが置けた
-        //   （プレイヤーは法律タブで同じ門を通る＝非対称・幽霊戦線）。新＝反射は Apply の中、門の前。
-        // 主張：AI の1四半期の判断の後、税の5軸の目標は門の不動点（もう一度門を通しても1ビットも動かない）。
-        //   2026-11-22 (1282)：旗 OpulenceTaxRelief の焼き込みで、反射を切った腕との比べは無い（反射の効きは直上の 2 本が見る）。
-        static World[] Arm(bool deep = true)
-        {
-            var sim = new MultiNationSim(WorldData.Nations(), 1789, _ => new UtilityAgent());
-            for (int q = 0; q < 12; q++) sim.StepQuarter();
-            var ws = new World[sim.Nations.Count];
-            for (int i = 0; i < ws.Length; i++)
-            {
-                var w = ws[i] = sim.Nations[i].World;
-                double line = UtilityAgent.OpulenceLineOf(w);
-                if (line > 1e-9) w.SetTreasuryRaw(deep ? System.Math.Max(w.Treasury.Value, 8 * line) : line);   // 深い腕＝国庫が緩衝の 8 倍（反射が深く効く・倍率0.25＝床）／対照の腕＝国庫が緩衝ちょうど（反射は何もしない）＝同じ盤面で反射の有無だけが差
-                new UtilityAgent().DecideQuarter(w);
-            }
-            return ws;
-        }
         static double[] Taxes(NationPolicy p) => [p.IncomeTaxTarget, p.ProgressiveTaxTarget, p.PollTaxTarget, p.LandTaxTarget, p.EducationSpendingTarget];
-        var on = Arm();
-        var off = Arm(deep: false);
-        int considered = 0, lowered = 0;
-        for (int i = 0; i < on.Length; i++)
+        int moved = 0;
+        foreach (var n in sim.Nations)
         {
-            var w = on[i];
-            if (UtilityAgent.OpulenceLineOf(w) > 1e-9) considered++;
-            var before = Taxes(w.Policy);
-            var offT = Taxes(off[i].Policy);
-            for (int k = 0; k < 4; k++) if (before[k] < offT[k] - 1e-9) { lowered++; break; }   // 軸 0〜3＝所得・累進・人頭・土地の税（教育費は反射の対象外）
-            UtilityAgent.GateAllLawTargets(w, w.Policy);
-            var after = Taxes(w.Policy);
-            for (int k = 0; k < before.Length; k++)
-                Assert.True(before[k] == after[k],
-                    $"{w.SelfPower?.Name}：税の軸{k}の目標 {before[k]:R} が門を通すと {after[k]:R} へ動く＝AI の反射が門の外の段を置いた");
+            var w = n.World;
+            foreach (double months in new[] { -20.0, 200.0 })   // 国庫が尽きた国と、溜まり過ぎた国
+            {
+                w.SetTreasuryRaw(months * AiTax.SpendingPerMonth(w).Gross);
+                var from = Taxes(w.Policy);
+                new UtilityAgent().DecideQuarter(w);
+                var before = Taxes(w.Policy);
+                for (int k = 0; k < 4; k++) if (before[k] != from[k]) moved++;
+                UtilityAgent.GateAllLawTargets(w, w.Policy);
+                var after = Taxes(w.Policy);
+                for (int k = 0; k < before.Length; k++)
+                    Assert.True(before[k] == after[k], $"{w.SelfPower?.Name}：税の軸{k}の目標 {before[k]:R} が門を通すと {after[k]:R} へ動く＝AI が門の外の段を置いた");
+            }
         }
-        Assert.True(considered > 0, "緩衝が正の国が1つも無い＝反射の定義域の外（番人が空回り）");
-        Assert.True(lowered > 0, "反射を深く効かせても税の目標が 1 国も下がらない＝減税反射が AI の判断の中で走っていない（番人が空回り）");
+        Assert.True(moved > 0, "税の目標が 1 本も動かない盤＝番人が空回り");
     }
 
     [Fact]

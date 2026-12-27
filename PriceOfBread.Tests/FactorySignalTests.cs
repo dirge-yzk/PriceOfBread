@@ -165,14 +165,13 @@ public class FactorySignalTests
     // ---- 読み手の配線 ----
 
     [Fact]
-    public void AIの近代化の率と方針の点は信号を読み_安売りの関税は工場が増える側だけ()
+    public void AIの近代化の率と方針の点は信号を読む()
     {
-        double Tariff(double profit)
+        foreach (double profit in new[] { 0.06, 0.04 })
         {
-            var w = Lone(new F(10, 0, profit)); w.SetTreasuryRaw(1e12); w.LastExportValue = 100; w.LastImportValue = 10;
-            UtilityAgent.Apply(w, UtilityAgent.Stance.Industrialize); Is(w.FactoryPull() * 0.15, w.EngineerInviteFrac, "方針が工業の時の率＝信号×0.15"); return w.Policy.TariffTarget;
+            var w = Lone(new F(10, 0, profit)); w.SetTreasuryRaw(1e12);
+            UtilityAgent.Apply(w, UtilityAgent.Stance.Industrialize); Is(w.FactoryPull() * 0.15, w.EngineerInviteFrac, "方針が工業の時の率＝信号×0.15");
         }
-        Assert.True(Tariff(0.06) < 0, "工場が増える側＝安売り"); Assert.True(Tariff(0.04) >= 0, "傷みを埋めきれない側＝しない");
         var a = Lone(A, B); a.SetTreasuryRaw(1e12); double fs = UtilityAgent.FiscalStressOf(a); Assert.Equal(0, fs);
         UtilityAgent.Apply(a, UtilityAgent.Stance.Modernize); Is(0.4 / 0.525 * 0.08, a.EngineerInviteFrac, "方針が近代化の時の率", 1e-9);
         Is(a.EngineerInviteFrac, UtilityAgent.AutoEngineerInviteFrac(a, fs), "決めない国の既定の率も同じ信号");

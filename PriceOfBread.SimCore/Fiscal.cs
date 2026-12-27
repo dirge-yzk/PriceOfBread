@@ -138,13 +138,8 @@ public static class Fiscal
         if (w.GovDebt.Value > 1e-9 && payRate >= 1 && spare > 0 && !w.WarmupFrozen)
         {
             double floorRepay = Math.Min(w.GovDebt.Value * c.BondRepayFracPerMonth.Value, spare);
-            double repay = Math.Min(w.GovDebt.Value, floorRepay);   // 返済は床（残高×BondRepayFracPerMonth・余剰で頭打ち）だけ。豊かさの線の上の余りでは返さない（余りは国庫に残り減税と歳出の読み手へ）
-            if (Instruments.On)   // 計器の fsx_s の excessWouldSum 専用（旧の規則なら余りで返した額＝計器の列として残す・計器の無い走りでは求めない）
-            {
-                double excess = w.Treasury.Value - UtilityAgent.OpulenceLineOf(w);
-                if (!(excess > 0)) excess = 0;
-                Instruments.FsxRepay(w, floorRepay, repay, excess);
-            }
+            double repay = Math.Min(w.GovDebt.Value, floorRepay);   // 返済は床（残高×BondRepayFracPerMonth・余剰で頭打ち）だけ。豊かさの線の上の余りでは返さない（余りは国庫に残り、AI の税の選びが読む）
+            if (Instruments.On) Instruments.FsxRepay(w, floorRepay, repay);
             double shareNow = PoliticalQuantities.Clamp01(w.ForeignDebt / w.GovDebt);
             double frForeign = repay * shareNow;
             MoneyStock domBefore = w.GovDebt - w.ForeignDebt;
@@ -167,7 +162,7 @@ public static class Fiscal
         double squeezedForeign = squeezedInterest * foreignDebtFrac;   // 取り立ての金で外国の持ち主へ払った利子÷月の請求（国内の持ち主への分は国の中に残る＝数えない）
         bool owes = Owes(w, payRate, squeezedForeign, underLimit);
         bool onePredicate = c.ArrearsOnePredicate > 0;
-        Instruments.ArrearsMonth(w, c, spare, unopenedRoom, squeezedForeign, foreignDebtFrac);   // 計器（読むだけ）：arrears_s
+        Instruments.ArrearsMonth(w, c, spare, unopenedRoom, squeezedForeign, foreignDebtFrac, underLimit);   // 計器（読むだけ）：arrears_s
         if (onePredicate) MetallicStandardGate(w, c, owes, broken);
         if (owes) w.InsolvencyMonths = ArrearsCarried(w.InsolvencyMonths, payRate, foreignDebtFrac) + (ArrearsOfMonth(w, c, payRate, spare, unopenedRoom) + squeezedForeign); else w.InsolvencyMonths = 0;
         if (w.InsolvencyMonths >= c.DefaultArrearsMonths)
@@ -278,8 +273,14 @@ public static class Fiscal
     internal static double BondRateUncapped(Coefficients c, RatioToGdpYear debt, double fisher, double distrust, double policyRate)
         => c.BondBaseRatePerYear.Value + c.BondRateDebtScale * debt.Value + fisher + distrust + c.PolicyRateBondWeight * policyRate;
 
-    private static bool InterestUnderLimit(World w, Coefficients c)
-        => w.LastInterestPerMonth < c.MaxInterestShareOfRevenue * w.LastRevenuePerMonth;
+    /// <summary>国庫の過不足を均す月数＝1 会計年。AI の税の 2 つの線（<see cref="AiTax.Lines"/>）と利払いの重さの分母が同じ 1 つを読む。</summary>
+    internal const double ReserveMonths = 12.0;
+
+    /// <summary>利払いの重さの分母＝先月の歳入＋国庫（負は 0）÷12。借入の門・議会の召集・計器が同じ 1 本を読む。国庫が足りて税を自分から下げた国の門が、歳入の細りだけで閉じない。</summary>
+    internal static MoneyPerMonth InterestBase(World w) => new(w.LastRevenuePerMonth.Value + Math.Max(0, w.Treasury.Value) / ReserveMonths);
+
+    internal static bool InterestUnderLimit(World w, Coefficients c)
+        => w.LastInterestPerMonth < c.MaxInterestShareOfRevenue * InterestBase(w);
 
     internal static bool BorrowGateOpen(World w, Coefficients c)
         => !(w.BorrowCooldownMonths > 0) && !w.WarmupFrozen && InterestUnderLimit(w, c);
@@ -548,7 +549,8 @@ public static class Fiscal
     internal static (double Income, double Progressive, double Poll, double Land) ForecastTax(World w, Coefficients c, double incomeRate, double progressiveRate, double pollRate, double landRate)
         => ForecastTax(w, c, TaxScan.Of(w, c), incomeRate, progressiveRate, pollRate, landRate);
 
-    private static (double Income, double Progressive, double Poll, double Land) ForecastTax(World w, Coefficients c, TaxScan scan, double incomeRate, double progressiveRate, double pollRate, double landRate)
+    /// <summary><paramref name="by"/>＝層ごとに出ていく額（税＋領主の取り分・手持ちで払える分）を書く先（<see cref="TaxScan.Pops"/> の並び・要らない呼び手は null）。</summary>
+    internal static (double Income, double Progressive, double Poll, double Land) ForecastTax(World w, Coefficients c, TaxScan scan, double incomeRate, double progressiveRate, double pollRate, double landRate, double[]? by = null)
     {
         var pops = scan.Pops;
         double titheRate = c.TitheRate.Value * Privileges.TitheDegree(w, c);
@@ -560,7 +562,7 @@ public static class Fiscal
             var p = pops[pi]; if (p.IsCriminal) continue;
             var pc = ClaimPop(w, c, p, scan.ScopeInc is null ? null : scan.ScopeInc[pi], incomeRate, progressiveRate, pollRate, landRate, scan.RuleMul[pi], scan.RuleCut[pi], scan.RuleLord[pi], clergy, titheRate);
             if (!(pc.Claims > 0)) continue;
-            var a = pc.A;
+            var a = pc.A; if (by is not null) by[pi] = (pc.Tax + pc.Cut) * pc.Rp;
             double f = scan.RuleMul[pi] * pc.Rp;
             paidInc += a.Income * f; paidProg += a.Progressive * f; paidPoll += a.Poll * f; paidLand += a.Land * f;
         }

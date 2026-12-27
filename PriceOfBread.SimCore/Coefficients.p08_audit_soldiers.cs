@@ -8,7 +8,6 @@ public sealed partial class Coefficients
     public int SoldierRecruitClassA = 1;                     // 徴募/復員プールその1＝農民
     public int SoldierRecruitClassB = 2;                     // 徴募/復員プールその2＝都市労働者
     public double SoldiersPerMilitary = 250.0 * Military.WorkingMenStdShare;              // 戦力ゲージ1.0 ＝ 兵士約69単位（×1000人）
-    public double FiscalBufferSoldierPayWeight = 0.5;  // 兵士給与を潤沢判定（OpulenceLineOf）にのみ算入（緊縮反射FiscalBufferOfは不変＝旧全面算入の緊縮暴発を回避）
     public Share MilitaryEnvelopeShare = new(0.7);
     public double PanicBuyWeight = 0.5;   // 主食の買占めの重み
     public Share SerfCashShareFloor = new(0.15);   // 農奴の現金取り分の下限

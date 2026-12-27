@@ -438,6 +438,11 @@ public static class Government
     public static StepQuote StepInfo(World w, PolicyAxis a, bool increasing, int destStage)
     {
         PolicyPreferences.Profile? shared = null;
+        return StepInfo(w, a, increasing, destStage, ref shared);
+    }
+
+    internal static StepQuote StepInfo(World w, PolicyAxis a, bool increasing, int destStage, ref PolicyPreferences.Profile? shared)
+    {
         if (!IsRateAxis(a))
         {
             var (ok, cost, reason) = GateInfo(w, a, increasing, destStage, ref shared);
@@ -458,7 +463,7 @@ public static class Government
         }
         else { from = RateLawByAxis[a].Get(w); to = TaxValue(a, destStage); }
         double total = g.Cost * Math.Min(1.0, Math.Abs(to - from));
-        double gate = total * MoveSpeed(w, w.Coef, a, increasing, shared ?? PolicyPreferences.Build(w), true, a == PolicyAxis.Coercion && WarStageOpen(w), out _);
+        double gate = total * MoveSpeed(w, w.Coef, a, increasing, shared ??= PolicyPreferences.Build(w), true, a == PolicyAxis.Coercion && WarStageOpen(w), out _);
         bool affordable = PoliticalCapitalAffords(w, gate);
         return new StepQuote(affordable, gate, total, affordable ? "" : StockReason(w, gate), true);
     }

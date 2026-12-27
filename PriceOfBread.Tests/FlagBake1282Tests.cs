@@ -31,12 +31,11 @@ public class FlagBake1282Tests
     }
 
     [Fact]
-    public void プロレタリア独裁のAIは最高段の専売と年金を目標にする()   // SovietTaxProfile＝旗なしの無条件の分岐
+    public void プロレタリア独裁のAIは年金を目標にする()   // 専売と累進税の枝は線 fx/taxchoice の③で消した＝税の選びは政体を読まない
     {
         var w = new Simulation(NationConfig.Britain().ToScenario(1789), new UtilityAgent()).World;
         w.Polity = Polity.ProletarianDictatorship;
         UtilityAgent.Apply(w, UtilityAgent.Stance.Modernize);   // スタンスの適用の本体（体制の別の枝は政体だけで決まる）
-        Assert.Equal(World.StateMonopolyMaxTier, w.StateMonopolyTier);   // 専売は最高段
         Assert.True(w.Policy.SocialSecurityTarget >= 1.0 - 1e-9, $"社会保障の目標 {w.Policy.SocialSecurityTarget} が 1 に届かない");
         Assert.Equal(SocialSecurityLaw.Pension, w.Policy.SocialSecurityLaw);
     }

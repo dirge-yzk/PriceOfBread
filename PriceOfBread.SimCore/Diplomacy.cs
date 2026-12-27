@@ -1588,22 +1588,19 @@ public sealed class Diplomacy
     internal void BeginTariffView() => _tariffsAtHead = Powers.Select(p => p.Nation?.Tariff ?? 0).ToArray();
     internal void EndTariffView() => _tariffsAtHead = null;
 
-    /// <summary>相手の関税への応え（関税の目標へ足す量・AI の決め UtilityAgent.DecideTariff が読む）＝強さ×（相手の平均が自国より高い分−自国が同盟の相手の平均より高い分）。
+    /// <summary>相手の関税への応え（関税の目標へ足す量・AI の税の選び AiTax.Decide が読む）＝強さ×（相手の平均−自国の目標）。相手が上げれば上げ、戻れば戻る。
     /// 平均の重み＝相手の貿易取扱高（平滑）。抽象標的は通商の相手にならない。</summary>
     internal double TariffResponse(Power self, World w, Coefficients c)
     {
-        double wSum = 0, partnerTariff = 0, friendlyTariff = 0, friendSum = 0;
+        double wSum = 0, partnerTariff = 0;
         for (int i = 0; i < Powers.Count; i++)
         {
             var q = Powers[i];
             if (q == self || q.Nation is not { } qw) continue;
             double tw = qw.TradeValueSmoothed, qt = _tariffsAtHead is { } head && i < head.Length ? head[i] : qw.Tariff;
             wSum += tw; partnerTariff += tw * qt;
-            if (HasAlliance(self, q)) { friendSum += tw; friendlyTariff += tw * qt; }
         }
-        double retaliate = wSum > 1e-9 ? Math.Max(0, partnerTariff / wSum - w.Tariff) : 0;
-        double reciprocal = friendSum > 1e-9 ? Math.Max(0, w.Tariff - friendlyTariff / friendSum) : 0;
-        return c.TariffRetaliation * (retaliate - reciprocal);
+        return wSum > 1e-9 ? c.TariffRetaliation * (partnerTariff / wSum - w.Policy.TariffTarget) : 0;
     }
 
     // プレイヤーは釦で置いた予定（PendingInvade）の相手だけへ、AI と同じ歩で 1 回（予定は使い切り）。〔履歴 Diplomacy.cs#180〕

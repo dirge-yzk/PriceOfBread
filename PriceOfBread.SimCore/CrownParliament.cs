@@ -6,12 +6,12 @@ public static class CrownParliament
     internal const double CrownRollbackLegitimacyMin = 0.7;
     internal const double CrownRollbackArmyAllegianceMin = 0.3;
 
-    /// <summary>破産による議会の召集の増分＝率×s×max(0, DebtGrip−統制力)（s＝利払い÷歳入÷MaxInterestShareOfRevenue を 0〜1 に収めた比）。読むだけ（状態を変えない）。画面も同じ関数を読む。率が 0 なら 0。</summary>
+    /// <summary>破産による議会の召集の増分＝率×s×max(0, DebtGrip−統制力)（s＝利払い÷（歳入＋国庫÷12〔Fiscal.InterestBase〕）÷MaxInterestShareOfRevenue を 0〜1 に収めた比）。読むだけ（状態を変えない）。画面も同じ関数を読む。率が 0 なら 0。</summary>
     internal static double SummonDelta(World w, Coefficients c, out double interestShare)
     {
         interestShare = 0;
         if (!(c.SummonParliamentRate > 0)) return 0;
-        double rev = w.LastRevenuePerMonth.Value;
+        double rev = Fiscal.InterestBase(w).Value;
         double x = !(rev > 0) ? 0 : w.LastInterestPerMonth.Value / rev;
         interestShare = x;
         double s = PoliticalQuantities.Clamp01(x / c.MaxInterestShareOfRevenue.Value);

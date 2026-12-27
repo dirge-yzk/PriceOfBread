@@ -186,7 +186,7 @@ public sealed class World
         return s;
     }
     /// <summary>今の段＝梯子の先頭から「その群の財が全て課税されている」段の数（最初の欠け／空の群で止まる）。
-    /// **決断の格子**（AIの教義・要求への応答・譲歩が1段ずつ動かす単位）＝<see cref="Government.TaxStage"/> と同じ役回り。
+    /// **表示と開幕の置きの格子**（AI の税の選びは 1 財ずつ動かす）＝<see cref="Government.TaxStage"/> と同じ役回り。
     /// ⚠導出量＝新しい状態変数を作らない（思想⑩）。</summary>
     internal int StateMonopolyTier
     {
@@ -262,7 +262,7 @@ public sealed class World
         return (part, total, taxed, count);
     }
     /// <summary>
-    /// ★専売の唯一の書き手（プレイヤーの生産タブのチェックボックス・AIの教義が**同じこの1本**を通る＝P5）。〔履歴 World.cs#53〕
+    /// ★専売の唯一の書き手（プレイヤーの生産タブのチェックボックス・AI の税の選びが**同じこの1本**を通る＝P5）。〔履歴 World.cs#53〕
     /// </summary>
     public bool SetStateMonopolyOn(int goodId, bool on)
     {
@@ -272,7 +272,7 @@ public sealed class World
         StateMonopolyMargins[goodId] = want;
         return true;
     }
-    /// <summary>対象の広さを段で置く（AIの教義の書き込み口）。梯子の先頭 tier 個の群を ON・残りを OFF。
+    /// <summary>対象の広さを段で置く（開幕の段を持つ国の置き）。梯子の先頭 tier 個の群を ON・残りを OFF。
     /// 1財ずつ上の唯一のセッターを通る＝プレイヤーが1つずつ押すのと厳密に同じ規則。</summary>
     public void SetStateMonopolyTier(int tier)
     {
@@ -745,7 +745,7 @@ public sealed class World
     public MoneyPerMonth LastWelfareCostPerMonth { get; internal set; }   // 今月の請求（月初に Simulation が Fiscal.Relief から書く・(2277)）。予算表の実績ではなく請求の写し〔履歴 World.cs#146〕
     public MoneyPerMonth LastMilitaryClaimPerMonth { get; internal set; } // LastMilitaryClaimPerMonth〔履歴 World.cs#147〕
     public double MilitaryTrainingFill { get; internal set; }   // 書き手は月初の予算（Simulation）だけ・読み手＝熟練（Military.StepSkill・同じ月の後段・支払い率を掛ける）・兵の受け取りの満額（Meritocracy.SeatUnit）・計器。〔履歴 World.cs#148〕
-    public MoneyPerMonth LastSoldierPayPerMonth { get; internal set; }     // 形が先・金が後 段0＝FiscalBufferOf の義務算入（FiscalBufferSoldierPayWeight）と armyneed プローブが読む〔履歴 World.cs#149〕
+    public MoneyPerMonth LastSoldierPayPerMonth { get; internal set; }     // 形が先・金が後 段0＝armyneed プローブが読む〔履歴 World.cs#149〕
     public MoneyPerMonth LastAdminClaimPerMonth { get; internal set; }    // 月の流れ＝当月の行政の請求（州の <see cref="Fiscal.AdminClaimOf"/> の和・支払い率を掛ける前・月初に Simulation が書く・読み手は Fiscal.cs・SelfPlay.cs と計器。〔履歴 World.cs#150〕
     public MoneyPerMonth LastPensionCostPerMonth { get; internal set; }   // 今月の年金の行の請求（年金の段へ上げて増えた額・月初に Simulation が書く・(2277)）〔履歴 World.cs#151〕
     public double LastTariffRevenuePerClearing { get; internal set; } // 月の流れ＝直近の清算1回（1か月）ぶんの関税収入（国庫へ実収・読み手は Fiscal.cs）
@@ -2189,7 +2189,7 @@ public sealed class World
     /// </summary>
     public double OpeningGovDebtToGdpYear { get; init; }
     /// <summary>
-    /// 読み手＝MultiNationSim.WarmupEconomy の始め（SetStateMonopolyTier で置く）と SelfPlay.Apply の助走の間（教義の段との max）だけ。〔履歴 World.cs#310〕
+    /// 読み手＝MultiNationSim.WarmupEconomy の始め（SetStateMonopolyTier で置く）と AiTax.Decide の助走の間（この段より狭めない）だけ。〔履歴 World.cs#310〕
     /// </summary>
     public int OpeningStateMonopolyTier { get; init; }
 

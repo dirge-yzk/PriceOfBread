@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1427) 線 c153fb（旧の旗 RepayFloorOnly を焼いた＝国債の返済を床＝残高×BondRepayFracPerMonth だけにし、豊かさの線の上の余りでは返さない）の機構の番人。
+/// <summary>(1427) 線 c153fb（旧の旗 RepayFloorOnly を焼いた＝国債の返済を床＝残高×BondRepayFracPerMonth だけにし、余りでは返さない）の機構の番人。
 /// 事前登録 measurements/m1416_20261127_prereg_fl.txt。盤面は試験の中で置く（英を 1 四半期温め、税・福祉・年金・外債を止めて 1 回起債・国債は全て国内の持ち手）。
 /// 期待値は式の写しでなく、盤面に置いた量（起債の額×率・置いた国庫・線）から作る。AI とプレイヤー（NullAgent）の両方で踏む。</summary>
 public class RepayFloorOnlyTests
@@ -15,6 +15,9 @@ public class RepayFloorOnlyTests
         w.FiscalFundingRatio = new Share(r); Fiscal.Step(w, w.Coef, spare);
         Fiscal.Borrow(w, w.Coef, spare);
     }
+
+    /// <summary>備え（請求の 5 か月分）を大きく超える国庫を置くための額（返済の式はこの額を読まない）。</summary>
+    private static double Ample8(World w) => 8 * UtilityAgent.FiscalBufferOf(w);
 
     private static World Board(bool ai)
     {
@@ -49,7 +52,7 @@ public class RepayFloorOnlyTests
     public void 線の上の国庫でも返済は床ちょうどで_余りは国庫に残る(bool ai)
     {
         var b = Board(ai);
-        double line = UtilityAgent.OpulenceLineOf(b), d0 = b.GovDebt.Value;
+        double line = Ample8(b), d0 = b.GovDebt.Value;
         Assert.True(line > 1.0, "前提が崩れた：線が立っていない");
         b.SetTreasuryRaw(line + 0.4 * d0);
         double rate = b.Coef.BondRepayFracPerMonth.Value;
@@ -57,7 +60,7 @@ public class RepayFloorOnlyTests
         Month(b, 1.0, Ample);
         double repaid = d0 - b.GovDebt.Value;
         Assert.True(Math.Abs(repaid - d0 * rate) <= 1e-9 * d0, $"返済 {repaid} が床 {d0 * rate} でない（起債 {d0}）");
-        double lineB = UtilityAgent.OpulenceLineOf(b);
+        double lineB = Ample8(b);
         Assert.True(b.Treasury.Value - lineB > 0.1 * d0, $"余りが国庫に残っていない（国庫 {b.Treasury.Value}・線 {lineB}・起債 {d0}）");
         new BondLedger().Check(b);
     }
@@ -67,7 +70,7 @@ public class RepayFloorOnlyTests
     public void 床が国債を越える盤面でも国債は負にならず返した額は国債ちょうど()
     {
         var b = Board(false);
-        double line = UtilityAgent.OpulenceLineOf(b), d0 = b.GovDebt.Value;
+        double line = Ample8(b), d0 = b.GovDebt.Value;
         b.Coef.BondRepayFracPerMonth = new RatePerMonth(2.0);
         b.SetTreasuryRaw(line + 5.0 * d0);
         double t0 = b.Treasury.Value;
@@ -83,7 +86,7 @@ public class RepayFloorOnlyTests
     public void 余剰が床より小さい月は余剰で頭打ち()
     {
         var b = Board(false);
-        double line = UtilityAgent.OpulenceLineOf(b), d0 = b.GovDebt.Value;
+        double line = Ample8(b), d0 = b.GovDebt.Value;
         double spare = 0.5 * d0 * b.Coef.BondRepayFracPerMonth.Value;
         b.SetTreasuryRaw(line + 5.0 * d0);
         Month(b, 1.0, spare);

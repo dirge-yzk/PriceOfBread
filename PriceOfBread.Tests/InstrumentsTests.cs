@@ -595,12 +595,10 @@ public class InstrumentsTests
                     Assert.Equal(0.0, Col(nh, q0, c));
                 var q1 = nr.Single(r => Col(nh, r, "quarter") == 1 && Col(nh, r, "nationIndex") == 0);
                 Assert.Equal(1.0, Col(nh, q1, "fireSaleRunCount"));
-                // (265) 売却が1棟成立した（輪の World.SellFactory）・判断の時点の逼迫が立つ・専売の段が1段広がる・人頭税の目標が立つ（逼迫＞0 の AI の応答）
+                // (265) 売却が1棟成立した（輪の World.SellFactory）・判断の時点の逼迫が立つ（税と専売は線 fx/taxchoice の③から財政の線で決まる＝ここでは見ない）
                 Assert.Equal(0.0, Col(nh, q0, "stateFactorySoldCount"));
                 Assert.Equal(0.0, Col(nh, q1, "stateFactorySoldCount"));   // 動詞が別の個体を掴む取り違えの盤面＝売却でなく着工になる（売却は成立していない）
                 Assert.True(Col(nh, q1, "fiscalStressAtDecisionIndex") > 0);
-                Assert.Equal(Col(nh, q1, "monopolyTierBeforeDecisionStage") + 1, Col(nh, q1, "monopolyTierTargetDecisionStage"));
-                Assert.True(Col(nh, q1, "pollTaxTargetEndShare") > 0);
                 Assert.Equal(1.0, Col(nh, q1, "fireSaleFiredCount"));
                 Assert.Equal(1.0, Col(nh, q1, "fireSaleFiredMismatchCount"));       // 輪が掴んだのは旧レシピ・動詞が掴んだのは後継
                 Assert.Equal(1.0, Col(nh, q1, "fireSaleFiredOverTargetCount"));     // 旧の棟数−1＝2 ＞ 後継の棟数 1
@@ -1842,7 +1840,7 @@ public class InstrumentsTests
                 Assert.True(new[] { 0.30, 0.60, 0.72, 0.10, 0.70 }.Count(s => s >= limit) == 3 && new[] { 0.30, 0.60, 0.72, 0.10, 0.70 }.Count(s => s < limit) == 2, "前提：入力の比が限界の両側にある（以上が 0.60・0.72・0.70 の3・未満が 0.30・0.10 の2）＝下の期待の数はこの割り振りの上で手で数えた");   // (296) 反証役：0.55 を置いた後の InRange は何も確かめない＝入力の割り振りを直接見る
                 void Month(double share, double r, double borrowed, double devalued, double payable0, bool war)
                 {
-                    w.LastRevenuePerMonth = new MoneyPerMonth(1000); w.LastInterestPerMonth = new MoneyPerMonth(share * 1000);
+                    w.LastRevenuePerMonth = new MoneyPerMonth(1000); w.LastInterestPerMonth = new MoneyPerMonth(share * 1000); w.SetTreasuryRaw(0);   // 限界の分母は〈歳入＋国庫÷12〉＝国庫 0 なら比は share そのもの
                     Instruments.Begin(w);
                     Instruments.PreBorrow(w, payable0, payable0 - 100);
                     Instruments.PostBorrow(w, borrowed);
@@ -1889,7 +1887,7 @@ public class InstrumentsTests
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
-    private const double LimitUnderTest = 0.60;
+    private const double LimitUnderTest = 0.35;
     /// <summary>fiscal_s の生の列は G10 に丸めて出る＝そこから組み直した値は相対 1e-8 まで合えばよい（絶対の下限 1e-10）。</summary>
     private static bool Near(double a, double b) => Math.Abs(a - b) <= 1e-10 + 1e-8 * Math.Max(Math.Abs(a), Math.Abs(b));
 
@@ -1942,7 +1940,7 @@ public class InstrumentsTests
                     int limitM = 0, zombieM = 0, unpaidM = 0, over067 = 0, obs = 0; double unpaidSum = 0, unpaidMax = 0, devSum = 0, devMax = 0;
                     foreach (var x in m3)
                     {
-                        double ratio = Col(fh, x, "interestToRevenueShareAtGate"), claims = Col(fh, x, "claimTotalPerMonth"), p0 = Col(fh, x, "payableBeforeBorrowStock"), bor = Col(fh, x, "borrowedPerMonth"), dev = Col(fh, x, "devaluedPerMonth"), pr = Col(fh, x, "payRateShare");
+                        double ratio = Col(fh, x, "interestToGateBaseShare"), claims = Col(fh, x, "claimTotalPerMonth"), p0 = Col(fh, x, "payableBeforeBorrowStock"), bor = Col(fh, x, "borrowedPerMonth"), dev = Col(fh, x, "devaluedPerMonth"), pr = Col(fh, x, "payRateShare");
                         bool atLimit = !double.IsNaN(ratio) && ratio >= lim;
                         if (atLimit) { limitM++; Assert.Equal(0.0, Col(fh, x, "borrowGateOpenFlag")); if (pr >= 1 && (Math.Max(0, bor) + Math.Max(0, dev)) > 0) zombieM++; }
                         if (!double.IsNaN(ratio) && ratio > 0.67) over067++;
@@ -1970,7 +1968,7 @@ public class InstrumentsTests
                 {
                     // 反転：fiscal_s の月の並び（隣り合う月の印の違い）から数え直す。列は最初の月から四半期の境もまたいで数え、fiscal_s に行が無いのは最初の 1 か月だけ＝列の合計は並びと同じか、最初の月から次の月への 1 回だけ多い（少なくなる事は無い。前は差の絶対値 2 まで許し、反転が 2 回だけの種 1795 では列が 0 のままでも緑だった）
                     var flags = rowsN.Select(x => Col(fh, x, "interestAtLimitFlag")).ToList();
-                    ukRatios = rowsN.Select(x => Col(fh, x, "interestToRevenueShareAtGate")).ToList();
+                    ukRatios = rowsN.Select(x => Col(fh, x, "interestToGateBaseShare")).ToList();
                     int cross = 0; for (int i = 1; i < flags.Count; i++) if (!double.IsNaN(flags[i]) && !double.IsNaN(flags[i - 1]) && flags[i] != flags[i - 1]) cross++;
                     double colCross = nr.Where(r => r[Array.IndexOf(nh, "nation")] == g.Key).Sum(r => Col(nh, r, "interestLimitCrossingsCount"));
                     Assert.True(flags.All(f => !double.IsNaN(f)), "前提：英の限界の印の無い月が在る＝並びから反転を数えられない");
@@ -2134,7 +2132,7 @@ public class InstrumentsTests
         try
         {
             Instruments.Configure(dir, "フランス");
-            try { var on = Make(); on.DiplomacyFrozen = true; RunMatch(on, Quarters, instr: true); }   // ★(613) 外交を止める＝州の所有が四半期の途中で移ると、州の表（所有国の行）と支払いの表（払った時点の国）の帰属が分かれる〔計器の限界・新しい軌道の戦争で 1.2e-4 開いた〕ので、この閉じの番人は所有の移りを除く
+            try { var on = Make(); on.DiplomacyFrozen = true; foreach (var n in on.Nations) { var w0 = n.World; w0.PollTax = w0.LandTax = w0.Tariff = w0.Policy.PollTaxTarget = w0.Policy.LandTaxTarget = w0.Policy.TariffTarget = 0; w0.Coef.FiscalStressBufferMonths = 1e6; } /* 直接税と関税の無い国から始める＝助走で専売を選び、外す線に届かない（線 fx/taxchoice の③） */ RunMatch(on, Quarters, instr: true); }   // ★(613) 外交を止める＝州の所有が四半期の途中で移ると、州の表（所有国の行）と支払いの表（払った時点の国）の帰属が分かれる〔計器の限界・新しい軌道の戦争で 1.2e-4 開いた〕ので、この閉じの番人は所有の移りを除く
             finally { Instruments.Configure(null, null); }
 
             var (ch, cr) = Table(System.IO.Path.Combine(dir, "cons_s1789.tsv"));
