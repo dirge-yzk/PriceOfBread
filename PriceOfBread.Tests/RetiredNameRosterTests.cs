@@ -15,10 +15,15 @@ public class RetiredNameRosterTests
         ("DeletedPu2315", new Regex(@"\bFactionMutations\b|\bSecessionHold\b(?!\s*\()", RegexOptions.Compiled), "2026-12-26", "名簿 472 と名簿に行の無い死んだ欄（(2315) c361pu・〈AI の推奨・確認待ち〉）：World の診断の欄 SecessionHold（読み手は試験 1 本）と FactionMutations（書き手 0）。NationBrief.SecessionHold(…) は別物の関数（名の後ろに丸括弧が付く物は数えない）"),
         ("DeletedPu2310", new Regex(@"\bUseOf\b", RegexOptions.Compiled), "2026-12-26", "名簿 538 の残り（(2310) c360pu・〈AI の推奨・確認待ち〉）：試験だけが読んでいた財の使われ方を返す小さい関数 Catalog.UseOf を消した（財の欄 GoodDef.Use を直に読む）。"),
         ("DeletedPg2300", new Regex(@"\b(BattleLogEnabled|PerYearToPerDay|NearestParty|RequiresNameOf)\b", RegexOptions.Compiled), "2026-12-26", "名簿 535・538（(2300) c358pg・〈AI の推奨・確認待ち〉）：戦闘の年表の旗（既定 1 で条件を外した）と、試験だけが読んでいた小さい関数 3 本を消した。"),
+        ("DeletedMerchEntry", new Regex(@"lockABlockedMerchant", RegexOptions.Compiled), "2026-12-26", "商人へ入る道の元手の門の直し（設計 root1224_merchentry.md の甲・形は〈AI の推奨・確認待ち〉・実装ログの番号は (2327)）：商人の入口の〈工場労働者の純資産が州の平均以上〉の門と、空の商人の例外と、それを写す計器の列を消した＝入りと出は Meritocracy.MerchantFlow の 1 本"),
+        ("DeletedCoupleBirth", new Regex(@"\b(InitialFertileShare|FertileShareFloor|BirthWeight|massBirthWeight|massBirthKey|regBW)\b", RegexOptions.Compiled), "2026-12-25", "(2327) 出生を州の夫婦の数で決める線（台帳 A171・A152・形は〈AI の推奨・確認待ち〉）：開幕に凍らせた〈産める割合〉と下限 0.05・それで割る層の重み・その 2 組の鍵を消した＝出生は州の夫婦の数、子は父と母の階級へ半分ずつ"),
+        ("DeletedInvestSignal", new Regex(@"\b(EquipmentReturnShare|StateInvestWeight|IndSaturation|InvestmentReturn|IndProductivityGain|IndProductivityScale|IndCapitalCost|CrowdingOutWeight|EquityHeatEuphoria|CrowdingPremium|CapitalIndTarget|IndustrializationRoomTarget|AbsorptionOf|EliteForFullTech|HdroomCount|HdroomRow)\b|\b(?:EconomyStep\.|double )ReturnShare\b|\bCapitalMarket\.Headroom\b|\b(?:r|rg|region|Region)\.FinancialHeat\b", RegexOptions.Compiled), "2026-12-26", "線 fx/investsignal（〈AI の推奨・確認待ち〉・設計 root1226_modernsignal.md）：AI の近代化と外国の資本の信号を、工業化度の飽和とハードルの式から工場の儲けへ替え、式・係数・州の写しの欄 2 つ・目盛りの 4.0（2 つ）・識字の吸収の倍を消した。国の金融の熱（World.FinancialHeat）は銀行・AI の金利・画面が読むので残る"),
+        ("DeletedInvest", new Regex(@"\b(IndInvestmentSpeed|SeesVacancy|CapvanBudget|CapvanConsTerms|cnLostAbsorb|constructionMarginalGainMean|constructionHurdleMean|gainWithTechMean|crowdingPremiumMean|financialHeatMean|netReturnMean|absorbFactorMean)\b|\bFactoryEquipment\.Occupancy\b", RegexOptions.Compiled), "2026-12-26", "線 fx/invest（〈AI の推奨・確認待ち〉・設計 root1223_privinvest.md 版 4・root1226_idlelabor.md §3）：民間の建設の望みを工業化度の飽和の式×識字の吸収×州の埋まりから工場の儲けへ替え、投資の速さの係数・埋まりの掛け・その計器の列を消した。飽和とハードルの式は AI の信号の側だけに残る"),
         ("DeletedSd2277", new Regex(@"\b(EmptySeatIncome|_seatWorld|_seatPayRate)\b", RegexOptions.Compiled), "2026-12-25", "(2277) c354sd（台帳 A177・形は〈AI の推奨・確認待ち〉）：兵 0 の席だけの所得の式と、国の受け取りの比の控えを消した＝席の所得は SeatIncome の 1 本で、受け取りと働き手の分の比は州で人を動かす前に HoldSeat が 1 度だけ読む"),
         ("DeletedEduin", new Regex(@"\b(SchoolingConversion|convertNow)\b", RegexOptions.Compiled), "2026-12-24", "台帳 A149 の教育の行（〈AI の推奨・確認待ち〉）：受けた教育の中身を最初の政治の段で今の法の値に埋める道（−1 の印ごと）を消した＝中身は開幕の法の値で始まり、TechEducation.GrowLiteracy が読み手の人数の重みで動かす"),
         ("DeletedLx2242", new Regex(@"\b(LuxuryIncomeElasticity|DomesticServiceIncomeFactorExponent|DemandElasticityMaxLuxury|DistributeWorldRealIncome|LuxuryRatio\w*|LuxPopMonths|LuxNonPos\w*|LuxInvalidPopMonths)\b|(?i:worldRealIncomePerCapitaPerMonth)", RegexOptions.Compiled), "2026-12-24", "(2242) c347lx（〈AI の推奨・確認待ち〉）：贅沢と家事奉仕の量を〈世界の平均の所得との比の冪〉で決める式を、先月の手取りの残りの割り当て（LuxuryResidual）へ替えた＝所得の弾力 2 本・値段の下がった時の留め・世界の平均の配りと欄・計器 5 列・計算量の件数と単価の旧い名。名簿 311 の贅沢の分"),
         ("DeletedTariffFx", new Regex(@"\b(TariffRetaliationBias|TradePolicyReaction|TariffNote|AiTariffEmaRate|AiTariffRelaxation|AiTariffSurgeRatio|AiTariffImportFloorShare|TariffReactionMax|LosingImportShare|DomesticMarginNegative|_importEma|ReactProtectiveTariff)\b", RegexOptions.Compiled), "2026-12-24", "線 fx/tariff（〈AI の推奨・確認待ち〉）：AI の輸入の記憶と急増の線・緩め・輸入の床と、プレイヤーの目標にも黙って足された報復の偏りを消した。関税の目標は UtilityAgent.DecideTariff が今の盤面だけで決める"),
+        ("DeletedFxArtisanGate", new Regex(@"\b(lockABlockedArtisan|PettyEntryRatePerQuarter|[lL]ockBOpen)\b", RegexOptions.Compiled), "2026-12-26", "台帳 A155（職人の条件は なし）・線 fx/artisangate：職人の入りの元手の門を消した＝門が開いているのに空の職人で止まる、を数える merch_s の列も消した。商人の側の門は線 fx/merchentry で先に消えているので、小商いの入りの率 PettyEntryRatePerQuarter と、門の開閉の列 lockBOpen も読み手が無くなり一緒に消した（〈AI の推奨・確認待ち〉）"),
         ("DeletedMn2237", new Regex(@"\bsc\.Bill\b|\bbool\[\]\??\s+Bill\b|\bImpOldBudget\b|importOldRuleBudgetStartPerQuarter", RegexOptions.Compiled), "2026-12-24", "(2237) c346mn（〈AI の推奨・確認待ち〉）：手形を切れる州の表 ClearScratch.Bill（〈商人の居る州〉と同じ意味になった）と、消えた旗の〈旧の規則の予算〉の写し（計器の欄と cearn_s の列）を消した"),
         ("DeletedRc2225", new Regex(@"\b(ModernizationFrac|ModernizationBudget|ApplyModernizationInvestment|ModernizeReturnShare|ModernizationToRecruit|ModernizationCostGdpShare|ModernizationOldGuardResist|OpeningModernizationFrac|AutoModernizationFrac|ModernizeInvestFrac|ModernizationText)\b|\bTreasuryCat\.Modernization\b", RegexOptions.Compiled), "2026-12-22", "台帳 A140（作者 12-22〈推奨でよい〉）・名簿 200・536・(2225) c343rc：近代化投資の残り物を技師の招聘の名へ（レバー・予算・費目・係数・設備の収益の信号）"),
         ("DeletedLd2232", new Regex(@"\b(GoldStandardRateDiscount|BondRateRepresentationDiscount|PolityBondDiscountText|BondConvMul|BondReprMul|BondRepr|BondGold|convDiscount|reprDiscount)\b", RegexOptions.Compiled), "2026-12-24", "台帳 A150（作者 12-23「報道の自由が工業投資 →消す。似たようなものが他にもあれば消す。」）・名簿 98・(2232) c345ld：国債の金利に掛けていた兌換の 4 割引と議会の 1 割引を、係数・計器の列・画面の読まれない欄ごと消し、水準を割引の後へ置き直した"),
@@ -155,11 +160,10 @@ public class RetiredNameRosterTests
 
 
         ("Industrialization", "SimCore", "Diplomacy.cs", 1),
-        ("Industrialization", "SimCore", "EconomyStep.cs", 5),   // (1803) c239sw 保守の行を消した（6→5）
+        ("Industrialization", "SimCore", "EconomyStep.cs", 4),   // (1803) c239sw 保守の行を消した（6→5）・線 fx/investsignal AI の信号の式を消した（5→4）
         ("Industrialization", "SimCore", "Instruments/Instruments.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsCapacity.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsFslot.cs", 1),   // (1586) 計器 fslot_s の列 industrialization（表 cons と同じ読み・計器の読みだけ）
-        ("Industrialization", "SimCore", "Instruments/InstrumentsHdroom.cs", 1),   // (1581) 計器 hdroom_s の旧の式（総量と稼働の量の 1 行）＝段 9 で計器ごと消す
         ("Industrialization", "SimCore", "Instruments/InstrumentsLawGate.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsScore.cs", 1),
         ("Industrialization", "SimCore", "Model.cs", 4),
@@ -339,7 +343,7 @@ public class RetiredNameRosterTests
         const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
         Assert.Empty(typeof(PriceOfBread.SimCore.World).GetMember("Elite", all));
         foreach (var n in new[] { "PressFactor", "CensorshipPressFactor", "EliteMultiplier", "EmergentElite" }) Assert.Empty(typeof(PriceOfBread.SimCore.TechEducation).GetMember(n, all));
-        Assert.NotEmpty(typeof(PriceOfBread.SimCore.TechEducation).GetMember("AbsorptionOf", all));   // 対照：反射が名を見つけられる
+        Assert.NotEmpty(typeof(PriceOfBread.SimCore.TechEducation).GetMember("GrowLiteracy", all));   // 対照：反射が名を見つけられる（旧の対照 AbsorptionOf は線 fx/investsignal で消えた）
     }
     /// <summary>(1935) c273ff：食の混ざりで消した λ の作業欄 F2Lam と市場の必要の和の重み F2Mn が EconomyStep の作業欄（Scratch）に戻っていない。
     /// 突然変異＝Scratch に F2Lam を戻す → 赤。対照＝同じ型に F2Rj（新しい重み）が見つかる。</summary>

@@ -38,7 +38,7 @@ public class SerfGatePoolTests
         Assert.False(farm!.IsUrban, "前提：送り手の農民が農村でない");
         s!.UnemploymentRate = new Share(0); s.Size = 0; s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(0);
         double f0 = farm.Size, flow = flowShare * f0;
-        object[] args = [r, w, 1.0, farm, 0, flow, 1.0, 1.0, c, 2.0 * 0.01 * f0, false];
+        object[] args = [r, w, farm, 0, flow, 1.0, 1.0, c, 2.0 * 0.01 * f0, false];
         RouteViaPoolM.Invoke(null, args);
         return f0 - farm.Size;
     }

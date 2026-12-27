@@ -74,16 +74,17 @@ public class AdminDeletionTests
         Assert.DoesNotContain(w.Explain.Get("Legitimacy"), t => t.Reason.StartsWith("腐敗侵食"));
     }
 
+    /// <summary>旧の吸収能力（識字の倍）は消えた。残す性質＝工場の儲けの信号（AI と外国の資本が読む）は行政の充足を直には読まない。</summary>
     [Fact]
-    public void 吸収能力は行政の充足に依らない()
+    public void 工場の儲けの信号は行政の充足に依らない()
     {
         var w = France().World;
-        foreach (var r in w.Regions) foreach (var p in r.Pops) p.Literacy = w.Coef.EliteForFullTech;   // 吸収の項を満額にして行政の脚があれば動くようにする
+        foreach (var r in w.Regions) foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 2; p.LastRevenue = p.LastCost + 5; }
         SetFill(w, 0.0);
-        double weak = TechEducation.AbsorptionOf(w, w.Coef);
+        double weak = w.FactoryPull(), weakRate = w.FactoryReturns(true).RatePerYear(1);
         SetFill(w, 1.0);
-        double strong = TechEducation.AbsorptionOf(w, w.Coef);
-        Assert.Equal(weak, strong);
+        Assert.True(weak > 0 && weakRate > 0, "前提：儲けの在る盤");
+        Assert.Equal(weak, w.FactoryPull()); Assert.Equal(weakRate, w.FactoryReturns(true).RatePerYear(1));
     }
 
     [Fact]

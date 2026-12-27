@@ -16,7 +16,7 @@ public class DomesticServiceRationTests
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var w = sim.World;
-        w.Coef.IndInvestmentSpeed = 0;   // 建設なし
+        w.Region.CapitalEnabled = false;   // 建設なし（資本の区画の無い州＝建てたい額も立たない）
         w.Region.Markets[Catalog.DomesticServiceId].Stock = 0;   // 開幕の在庫を空に（不足の月にする）
         foreach (var s in w.Region.Producers) if (s.GoodId == Catalog.DomesticServiceId) s.Output *= serviceOutputScale;   // 使用人の産出を細くして不足の月にする（既定 0.1 倍）
         foreach (var p in w.AllPops())

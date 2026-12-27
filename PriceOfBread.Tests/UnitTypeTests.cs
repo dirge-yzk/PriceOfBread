@@ -193,7 +193,6 @@ public class UnitTypeTests
         // ★(297) 割合の型の残り その1＝Model.cs（Pop・Producer・Market・Region）の割合と World の汽船の割合・貸出金利（年率）
         (typeof(Pop), "MilitiaShare", typeof(Share)),
         (typeof(Pop), "UnemploymentRate", typeof(Share)),
-        (typeof(Pop), "InitialFertileShare", typeof(Share)),
         (typeof(Pop), "ChildLaborRate", typeof(Share)),
         (typeof(Pop), "CoreEthnicShare", typeof(Share)),
         (typeof(Producer), "RentShare", typeof(Share)),
@@ -234,7 +233,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "ClergyJoinRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "ClergyExitRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "JobSearchRatePerQuarter", typeof(RatePerQuarter)),
-        (typeof(Coefficients), "PettyEntryRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "PromotionSpeedPerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "EmigrationMaxPerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "ImmigrationReceiveCapPerQuarter", typeof(RatePerQuarter)),
@@ -274,7 +272,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "RecruitMaxFracOfSource", typeof(RatePerQuarter)),   // ★(344) 1四半期に1国から抜ける上限
         // ★(344) 反証役 y9〔v〕低＝`StockpileOtherFrac`（優先財の重み 1.0 に対する相対の重み＝倍率）は double へ戻した（(343) の分類〈倍率は移さない〉に合わせる）
         (typeof(Coefficients), "SerfCashShareFloor", typeof(Share)),
-        (typeof(Coefficients), "FertileShareFloor", typeof(Share)),
         (typeof(Coefficients), "UnificationNatioShare", typeof(Share)),
         (typeof(Coefficients), "PlantationRentShare", typeof(Share)),
         // ★(355) 割合の型の残り その10＝EconomyStep を読み手に持つ物（アヘンの線が済んだので）と、閾値・上限・取り分・床の係数 21 本（Share 20・RatePerMonth 1〔IndInvestmentFrac＝毎月の予算が貯蓄の在庫に掛かる月率〕）。
@@ -481,7 +478,7 @@ public class UnitTypeTests
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var w1 = sim1.Nations[0].World;
         var pop = w1.Regions[0].Pops[0]; var prod = w1.Regions[0].Producers[0]; var mkt = w1.Regions[0].Markets[0];
-        pop.MilitiaShare = new Share(1.0 / 13.0); pop.UnemploymentRate = new Share(2.0 / 13.0); pop.InitialFertileShare = new Share(3.0 / 13.0);
+        pop.MilitiaShare = new Share(1.0 / 13.0); pop.UnemploymentRate = new Share(2.0 / 13.0);
         pop.ChildLaborRate = new Share(4.0 / 13.0); pop.CoreEthnicShare = new Share(5.0 / 13.0);
         prod.RentShare = new Share(6.0 / 13.0); prod.MothballFrac = new Share(7.0 / 13.0); prod.SubsidyRate = new Share(8.0 / 13.0);
         mkt.LastRation = new Share(9.0 / 13.0); w1.ShipSteamShare = new Share(11.0 / 13.0);
@@ -493,7 +490,6 @@ public class UnitTypeTests
         static long Bits(Share s) => BitConverter.DoubleToInt64Bits(s.Value);
         Assert.Equal(BitConverter.DoubleToInt64Bits(1.0 / 13.0), Bits(pop2.MilitiaShare));
         Assert.Equal(BitConverter.DoubleToInt64Bits(2.0 / 13.0), Bits(pop2.UnemploymentRate));
-        Assert.Equal(BitConverter.DoubleToInt64Bits(3.0 / 13.0), Bits(pop2.InitialFertileShare));
         Assert.Equal(BitConverter.DoubleToInt64Bits(4.0 / 13.0), Bits(pop2.ChildLaborRate));
         Assert.Equal(BitConverter.DoubleToInt64Bits(5.0 / 13.0), Bits(pop2.CoreEthnicShare));
         Assert.Equal(BitConverter.DoubleToInt64Bits(6.0 / 13.0), Bits(prod2.RentShare));
@@ -604,7 +600,7 @@ public class UnitTypeTests
         [
             ("CapitalRiseRatePerQuarter", typeof(RatePerQuarter)), ("UpperFallRatePerQuarter", typeof(RatePerQuarter)), ("MiddleExitRatePerQuarter", typeof(RatePerQuarter)),
             ("ClergyJoinRatePerQuarter", typeof(RatePerQuarter)), ("ClergyExitRatePerQuarter", typeof(RatePerQuarter)),
-            ("JobSearchRatePerQuarter", typeof(RatePerQuarter)), ("PettyEntryRatePerQuarter", typeof(RatePerQuarter)),
+            ("JobSearchRatePerQuarter", typeof(RatePerQuarter)),
             ("PromotionSpeedPerQuarter", typeof(RatePerQuarter)), ("EmigrationMaxPerQuarter", typeof(RatePerQuarter)), ("ImmigrationReceiveCapPerQuarter", typeof(RatePerQuarter)),
             ("PopGrowthRatePerMonth", typeof(RatePerMonth)), ("CrudeBirthRatePerYear", typeof(RatePerYear)),
             ("ClergyFloorShare", typeof(Share)), ("ReligiousProfessionShare", typeof(Share)),
@@ -719,7 +715,7 @@ public class UnitTypeTests
     [Fact]
     public void セーブの往復と名前引きで投資と取り分と率の係数の欄が残る()
     {
-        string[] names = ["CanalInvestFrac", "PortInvestFrac", "PortStateFrac", "TransitTollShare", "RevoltSuppressDeadFrac", "RecruitMaxFracOfSource", "SerfCashShareFloor", "FertileShareFloor", "UnificationNatioShare", "PlantationRentShare"];
+        string[] names = ["CanalInvestFrac", "PortInvestFrac", "PortStateFrac", "TransitTollShare", "RevoltSuppressDeadFrac", "RecruitMaxFracOfSource", "SerfCashShareFloor", "UnificationNatioShare", "PlantationRentShare"];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < names.Length; k++)
@@ -901,7 +897,7 @@ public class UnitTypeTests
     [Fact]
     public void 在庫のお金をdoubleから作る所の数は宣言のとおり()
     {
-        const int Declared = 65;   // 死んだ兵の遺産（台帳 A179）：64→65＝Estate.cs の、移し方の1本が返す〈実際に払った相続税〉を死者の貯蓄の分から引く 1 件（取引の額の受け入れで、月の流れの決算ではない）。前の注：束 money（fx/fxunit）：62→64＝MultiNationSim.cs の、取引でないお金を貿易収支の起点から外す World.NotTrade の引数 2 件（建国で分けた国庫＝移し方の1本が返す動いた額・再併合で親へ入る国庫の換算の額＝どちらも在庫のお金の移しで、月の流れの決算ではない）。前の注：62＝国内の資本の逃避の仕組みを消した：64→62＝CapitalMarket.cs の〈逃げた金を対外資産へ〉と〈受け皿の外資の負債〉の 2 件が仕組みごと消えた
+        const int Declared = 66;   // 枝 fx/merchset（番号は (2327)）：65→66＝Meritocracy.UncoveredBill が、店に在る商人の荷の今の値打ち（在庫の量×値段）を在庫の型へ入れる 1 件＝その時の残高で、月の流れの決算ではない。前の注：死んだ兵の遺産（台帳 A179）：64→65＝Estate.cs の、移し方の1本が返す〈実際に払った相続税〉を死者の貯蓄の分から引く 1 件（取引の額の受け入れで、月の流れの決算ではない）。前の注：束 money（fx/fxunit）：62→64＝MultiNationSim.cs の、取引でないお金を貿易収支の起点から外す World.NotTrade の引数 2 件（建国で分けた国庫＝移し方の1本が返す動いた額・再併合で親へ入る国庫の換算の額＝どちらも在庫のお金の移しで、月の流れの決算ではない）。前の注：62＝国内の資本の逃避の仕組みを消した：64→62＝CapitalMarket.cs の〈逃げた金を対外資産へ〉と〈受け皿の外資の負債〉の 2 件が仕組みごと消えた
         //   (2018) c291fa：63→64＝MultiNationSim.ReturnSelfClaims が束の比の金建ての額を親の通貨の在庫の型へ入れる 1 件（合併で自分の外債に向く債権を国内の保有へ戻す額・月の流れの決算ではない・事前登録 m2018 §7 の予言どおり）
         //   (1970) c282cb：64→63＝CapitalMarket.cs の債権の差分の配り（旧の 1 本）の 2 件を消し、合わせの配り（債権の和が 0 の時だけ）の 1 件を足した（事前登録 §10 の予言どおり）。(1664) c198mx：65→64＝Simulation.cs の損失の負債化で個人債務へ足す行（休眠の分担率 PopDebtLossShare の枝）を消した 1 件（事前登録 [3] の予言どおり）。(1493) c163pn：66→65＝Model.cs の試験の口 Pop.SetSavingsForTest を消した 1 件（試験は拡張 Board.SetSavings で盤面を置く）。(815)：65→66＝CapitalMarket.cs の払えない利札の落とし〔旗 CapitalCouponUnpaidWriteDown が正のとき、未払いの額（double の取引の額）を外資の負債から引くとき在庫の型に包む 1 件＝(256) の〈外資の逃避で減る負債 1〉と同じ種類・月の流れの決算ではない〕 → (799)：64→65＝Fiscal.cs の CurrencyMemoryBroken〔累積の切下げ（World.CumulativeDevaluation は double の累積）を年GDP 比の述語へ渡すとき在庫の型に包む 1 件＝在庫の値を作る所であって月の流れの決算ではない。Fiscal の改革の門と SelfPlay の AI の意思の旧の直書き 2 か所を 1 本にした〕 → ★(490)：63→64＝Model.cs の Pop.ApplyBakedSavings〔開幕の焼き込みの読み込みが貯蓄の値を表の数から作る 1 件＝残高の設定であって月の流れの決算ではない。旗 OpeningBakeEnabled が 0 では呼ばれない〕 → (375)：64→63＝Model.cs の Pop.RebaseSavingsTo(double)〔(273) の置き直しの貯蓄を MoneyStock にする1件〕を置き直しのモードと一緒に削除した → (273)：63→64 → 2026-10-11 (251)：48＝Simulation 30・Fiscal 6・Model 6・World 3・MultiNationSim 3 → (252)：54＝Simulation 32・Fiscal 8・Model 3・World 6・MultiNationSim 2・Bank 1・Diplomacy 2 → (256)：63＝CapitalMarket 8・Credit 1・MultiNationSim 3・World 5 が変わった（下）
         //   増えた理由（(252) の+6＝どれも double の流れ・取引の額・換算の結果を在庫の型へ入れる継ぎ目で、月の流れの決算ではない）：

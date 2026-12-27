@@ -66,9 +66,9 @@ public class FoodMixTests
         var sc = Activator.CreateInstance(ScratchT, nonPublic: true)!;
         var cost = new long[CostLedger.Count];
         SetF(sc, "SsHh", 1.0);   // (2104) c315ss 食べる分の収穫係数 ĥ（平年 1・旧＝自給の印の配列 1 を引数で渡した）
-        object?[] bill = [r, w.Coef, sc, gate, new double[ng], new bool[ng], order.Length, ng, 0.0, 0.0];   // (2313) 前半（籠と代金）は StapleBill
+        object?[] bill = [r, w.Coef, sc, gate, new double[ng], order.Length, ng, 0.0, 0.0];   // (2313) 前半（籠と代金）は StapleBill
         int bn = (int)BillM.Invoke(null, bill)!;
-        object?[] args = [r, w.Coef, sc, bn, bill[8], bill[9], order, order.Length, cost, 0];
+        object?[] args = [r, w.Coef, sc, bn, bill[7], bill[8], order, order.Length, cost, 0];
         int n = (int)HeadM.Invoke(null, args)!;
         var bpv = F<double[]>(sc, "F2Bp");
         for (int j = 0; j < Foods.Length; j++) if (canned || Foods[j] != Catalog.CannedFoodId) Assert.Equal(px[j], bpv[Foods[j]]);   // 対照：買い値＝試験が置いた値（楔 0）

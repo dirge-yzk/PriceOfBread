@@ -3,21 +3,23 @@
 public static class Meritocracy
 {
     private const double Eps = 1e-9;
+    private const double OnePerson = 0.001;   // 人数の単位は千人
 
     public static void Step(World w, Coefficients c)
     {
+        bool ins = Instruments.On;
+        if (ins) Instruments.ClsBegin(w);
         Span<int> targets = stackalloc int[5];
-        Span<double> xs = stackalloc double[7];   // (2189) 州の処理の頭の x（targets の順・[tn]＝商人・[tn+1]＝職人）。昇格・小商い・中流の出が同じ値を読む
+        Span<double> xs = stackalloc double[6];   // (2189) 州の処理の頭の x（targets の順・[tn]＝職人）。昇格・小商い・中流の出が同じ値を読む。商人は x でなく merchFlow
         bool fallReform = c.FallAnchorReform > 0;
         var poolMemo = new double[Military.PoolMemoWidth * w.Regions.Count]; var poolHave = new bool[w.Regions.Count];   // (1834) c248wp2 Step の頭の 2 か所（EstablishmentOf と SeatPayRate）が同じ状態で組む州の賃金の和を共有（頭で作り終わりで捨てる）
         double seatsNat = Military.EstablishmentOf(w, c, out double seatNatMan, null, out _, poolMemo, poolHave);
         bool atWar = w.AtWarNow;
+        double midRate = c.MiddleExitRatePerQuarter.Value;   // 中流の出と、商人の行き来の率
         double dischargeQ = Calendar.OverSteps(c.SoldierMigrationRatePerMonth.Value, Calendar.MonthsPerQuarter);
-        double volunteers = 0;
-        bool ins = Instruments.On;
+        double volunteers = 0; double? artisanMean = ArtisanMeanEarned(w);
         _seatRegion = null; double seatPayRate = SeatPayRate(w, c, poolMemo, poolHave);   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
         if (ins) Instruments.SoldierVacBegin(w);
-        if (ins) Instruments.ClsBegin(w);
         foreach (var r in w.Regions)
         {
             double openPop = 0, openAsset = 0;   // (1662) 閉じた上流（貴族・聖職者）を除く頭数と資産＝転落の物差しの母集合
@@ -43,12 +45,14 @@ public static class Meritocracy
 
             double fromIncome = from.Size > Eps ? Math.Max(0, SettledEarned(from)) / from.Size : 0;
             // (2189) x は人を動かす前に 1 度だけ数える：Pop.Blend は EarnedPerMonth を運ばない＝動かした後に数えると入った人で薄まり、入れた人を同じ四半期に出してしまう
-            for (int i = 0; i < tn + 2; i++)
+            for (int i = 0; i <= tn; i++)
             {
-                int idx = i < tn ? targets[i] : i == tn ? r.MerchantPopIndex : r.ArtisanPopIndex;
-                xs[i] = idx < 0 ? 1.0 : AttractRatio(r.Pops[idx], fromIncome, c,
-                    i == tn && !EmptyPopEstate.Lives(r.Pops[idx]) ? EconomyStep.VacantMerchantEarned(r, c) : SettledEarned(r.Pops[idx]));   // (2288) 空の商人の稼ぎは 0＝入れば受ける流通の取り分が有るかで読む（人数 0 で割る＝額の大きさは効かない）
+                int idx = i < tn ? targets[i] : r.ArtisanPopIndex;
+                xs[i] = idx < 0 ? 1.0 : AttractRatio(i == tn && !(r.Pops[idx].Size >= OnePerson) ? artisanMean ?? EconomyStep.VacantArtisanEarned(r, w) : EarnedPerHead(r.Pops[idx]), fromIncome, c);   // 職人が 1 人もいない州は、国の職人の平均の稼ぎで比べる。国にも 1 人もいなければ、その州で工房を開いた時の見込みで比べる
             }
+            double servantShort = ServantShort(r, out double servantMin);   // 人を動かす前に 1 度だけ
+            Pop? merchant = r.MerchantPop;
+            double merchFlow = merchant is null ? 0 : MerchantFlow(merchant, from, MerchantEarned(r, merchant, c), fromIncome * c.PromotionPremium, midRate);   // 商人の行き来も、人を動かす前に 1 度だけ数える
             if (ins) Instruments.MidBegin(r, c);
             double secular = w.EducationLaw switch
             {
@@ -71,7 +75,7 @@ public static class Meritocracy
                 {
                     double noSeat = 0;
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtDischarge);
-                    RouteViaPool(r, w, avgPerCap, soldierPop, 0, dischargeQ * (soldierPop.Size - seatsR), secular, eliteEducationFill, c, ref noSeat, forced: true);
+                    RouteViaPool(r, w, soldierPop, 0, dischargeQ * (soldierPop.Size - seatsR), secular, eliteEducationFill, c, ref noSeat, forced: true);
                 }
                 soldierVac = Math.Max(0, seatsR - soldierPop.Size);
                 if (soldierVac > Eps) HoldSeat(w, r, soldierPop, c, seatPayRate);   // 入った志願兵の人数で席の所得が薄まらないよう、人を入れる前に 1 度だけ読む（昇格の x と同じ）
@@ -94,39 +98,36 @@ public static class Meritocracy
                 Move(from, t, Math.Min(flow, from.Size), c, selectLiteracy: true, genderAccess: GenderAccess(w, r, targets[i], c));
             }
 
-            if (c.PettyEntryRatePerQuarter.Value > 0 && avgPerCap > Eps && from.Size > Eps
-                && AssetPerCap(from) >= avgPerCap)
+            if (merchant is not null && merchFlow > 0)
             {
-                for (int pi = 0; pi < 2; pi++)
-                {
-                    int idx = pi == 0 ? r.ArtisanPopIndex : r.MerchantPopIndex;
-                    if (idx < 0) continue;
-                    var t = r.Pops[idx];
-                    if (t.Size <= Eps && idx != r.MerchantPopIndex) continue;
-                    double attract = xs[pi == 0 ? tn + 1 : tn];
-                    if (attract > 1.0)
-                    {
-                        double petty = Math.Min(c.PettyEntryRatePerQuarter.Value * from.Size * Math.Min(attract - 1.0, 1.0), from.Size);   // 〔例外 ⑧ A101〕入りの頭打ち（昇格と同じ）
-                        double szP0 = ins ? t.Size : 0;
-                        if (ins) Instruments.ClsRoute(Instruments.ClsRtPetty);
-                        Move(from, t, petty, c);
-                        if (ins) Instruments.MerchRoute(r, pi == 1 ? 0 : 1, t.Size - szP0);
-                    }
-                }
+                double szM0 = ins ? merchant.Size : 0; MoneyStock svM0 = merchant.Savings;
+                if (ins) Instruments.ClsRoute(Instruments.ClsRtPetty);
+                Move(from, merchant, merchFlow, c);
+                if (ins) { Instruments.MerchRoute(r, 0, merchant.Size - szM0); Instruments.MbillEnter(w, r, merchant.Size - szM0, merchant.Savings - svM0); }
+            }
+            if (r.ArtisanPopIndex >= 0)   // 職人の入りに条件は無い（台帳 A155）。出し手の人数は、商人へ移った後の残り
+            {
+                var t = r.Pops[r.ArtisanPopIndex];
+                double entry = ArtisanEntry(from.Size, t.Size, xs[tn], midRate);
+                double szA0 = ins ? t.Size : 0;
+                if (ins) Instruments.ClsRoute(Instruments.ClsRtPetty);
+                Move(from, t, entry, c);
+                if (ins) Instruments.MerchRoute(r, 1, t.Size - szA0);
             }
 
             for (int i = 0; i < r.Pops.Count; i++)
             {
                 var p = r.Pops[i];
                 if (p.Closed || p.Size <= Eps) continue;
-                double u = c.JobSearchUsesEma > 0 && p.UnemploymentEma.Value >= 0 ? p.UnemploymentEma.Value : p.UnemploymentRate.Value;
+                double u = i == r.ServantPopIndex ? servantShort : c.JobSearchUsesEma > 0 && p.UnemploymentEma.Value >= 0 ? p.UnemploymentEma.Value : p.UnemploymentRate.Value;
                 if (u <= Eps) continue;
                 int cls = ClassOf(r, i);
                 if (cls < 0) continue;
                 double eff = c.JobSearchRatePerQuarter.Value;   // 職探しの率は識字に依らない
                 double poolFlow = eff * u * p.Size;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtJobSearch);
-                RouteViaPool(r, w, avgPerCap, p, cls, poolFlow, secular, eliteEducationFill, c, ref soldierVac, forced: p.IsSoldier);
+                if (i == r.ServantPopIndex) { FillJobs(r, w, p, 0, poolFlow, servantMin, secular, eliteEducationFill, ref soldierVac, c); continue; }
+                RouteViaPool(r, w, p, cls, poolFlow, secular, eliteEducationFill, c, ref soldierVac, forced: p.IsSoldier);
             }
 
             if (w.EducationLaw == EducationLaw.Religious && r.ClergyPopIndex >= 0 && avgPerCap > Eps)
@@ -189,32 +190,35 @@ public static class Meritocracy
 
             if (avgPerCap > Eps && tn > 0)
             {
-                foreach (var p in r.Pops)
+                EconomyStep.NextFood food = default;   // 翌月の食の代金（借りの在る上の層が居る州だけ 1 回）
+                for (int pi = 0; pi < r.Pops.Count; pi++)
                 {
+                    var p = r.Pops[pi];
                     bool isCapitalist = r.InvestorPopIndex >= 0 && p == r.Pops[r.InvestorPopIndex];
                     bool upper = p.Closed || isCapitalist;
                     if (!upper || p.IsSoldier || p.Size <= Eps) continue;
                     if (r.ClergyPopIndex >= 0 && p == r.Pops[r.ClergyPopIndex] && p.Size <= c.ClergyFloorShare.Value * total) continue;
                     double pc = AssetPerCap(p);
-                    double anchor = FallAnchor(p, fallAvg, c);
+                    if (p.BillDue > 0 && !food.Known) food = EconomyStep.NextFoodOf(r, w);
+                    double anchor = FallAnchor(p, fallAvg, food.Known ? food.Of(r, pi) : 0, c);
                     if (pc >= c.UpperFallThreshold * anchor) continue;
                     double depth = FallDepth(pc, c.UpperFallThreshold * anchor);
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtUpperFall);
-                    RouteViaPool(r, w, avgPerCap, p, 2, c.UpperFallRatePerQuarter.Value * depth * p.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
+                    RouteViaPool(r, w, p, 2, c.UpperFallRatePerQuarter.Value * depth * p.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
                 }
             }
 
-            // (2189) 中流の出（台帳 A101）：出＝率×(1−x)×人数（x＜1 の時だけ）。範囲は技師・教師・官僚・医者・研究者・商人・職人
+            // (2189) 中流の出（台帳 A101）：出＝率×(1−x)×人数（x＜1 の時だけ）。範囲は技師・教師・官僚・医者・研究者・職人。商人は merchFlow の負の側＝同じ道で出る
             for (int i = 0; i < tn + 2; i++)
             {
                 int idx = i < tn ? targets[i] : i == tn ? r.MerchantPopIndex : r.ArtisanPopIndex;
                 if (idx < 0) continue;
                 var t = r.Pops[idx];
-                double x = xs[i];
-                if (t.Size <= Eps || !(x < 1.0)) continue;
+                double exit = i == tn ? -merchFlow : midRate * (1.0 - xs[Math.Min(i, tn)]) * t.Size;
+                if (t.Size <= Eps || !(exit > 0)) continue;
                 double szE0 = ins ? t.Size : 0;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);
-                RouteViaPool(r, w, avgPerCap, t, 1, c.MiddleExitRatePerQuarter.Value * (1.0 - x) * t.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
+                RouteViaPool(r, w, t, 1, exit, secular, eliteEducationFill, c, ref soldierVac, forced: true);
                 if (ins && i >= tn) Instruments.MerchRoute(r, i == tn ? 3 : 4, szE0 - t.Size);
             }
 
@@ -222,8 +226,66 @@ public static class Meritocracy
             if (ins && soldierPop is not null) Instruments.SoldierVacExit(w, r, soldierPop);
         }
         if (volunteers > Eps) { double sEnd = w.SoldierSizeK(); Military.DiluteSkill(w, sEnd - volunteers, sEnd); }
+        if (ins) Instruments.MbillQuarter(w);
+        EndUncoveredBills(w, ins);   // 段の最後：破産した人は稼ぎを持たずに工場労働者へ入る＝先に入れると、上の比（工場労働者 1 人の稼ぎ・職探しの所得）がその人数で薄まり、同じ四半期に嘘の入りが出る
         if (ins) Instruments.ClsEnd();
         _seatRegion = null;
+    }
+
+    /// <summary>使用人が職探しに出る割合＝1−自分の暮らし÷ほかの下の職（兵の席を除く）の一番良い暮らし（0 以下なら出ない）。下の職どうしに資格の壁は無い＝割増は掛けない。候補の条件は FillJobs の下の職と同じ集まり（直す時は両方）。兵の席は比べには入れず、行き先には入る（空きの数まで）。
+    /// 〔例外 転職の規則は 1 本 A155〕使用人だけ売れ残りでなく暮らしの差を読む：家事奉仕は値が下がって売り切れるので、売れ残りでは安くて飢えていても出られない（工場労働者は月の道 PopDecision が暮らしを読む）。転職の規則 1 本が入る時にこの関数ごと消す〈AI の推奨・確認待ち〉</summary>
+    internal static double ServantShort(Region r, out double min)
+    {
+        min = 0;
+        if (r.ServantPopIndex < 0 || !(r.Pops[r.ServantPopIndex].Size > Eps)) return 0.0;
+        var s = r.Pops[r.ServantPopIndex]; double best = 0;
+        min = LivingIncomePerHead(s, SettledEarned(s));
+        for (int i = 0; i < r.Pops.Count; i++)
+        {
+            var t = r.Pops[i];
+            if (i == r.ServantPopIndex || t.Closed || t.IsSoldier || i == r.CriminalPopIndex || !(t.Size > Eps) || ClassOf(r, i) != 0) continue;
+            best = Math.Max(best, JobIncome(t, s));
+        }
+        return best > min ? 1.0 - min / best : 0.0;
+    }
+
+    /// <summary>商人の返せない借りを終わらせる（四半期に 1 度・社会移動の最後）。覆えない額 L＝max(0, 借り−貯蓄−店に在る商人の荷の値打ち)。国の全ての州の L を足し、和を国の資本家の貯蓄から貯蓄の比で 1 回だけ取って消す
+    /// （企業への貸しの出し入れ＝Credit.MoveLoans が触れるのは首都の州の資本家だけ。破産の損は、店の借りが国のどの州にも在るので、国の全ての州の資本家で分ける）。足りなければどの州も同じ割りだけ消す＝州の並びに依らない。手形と同じ額が貯蓄から消える＝基礎の貨幣は動かない。
+    /// 商人のうち 消した額÷借り の割合が、お金も借りも国債も持たずに工場労働者へ移る。手元の国債は覆いに数えない（売って返す道が無い）。商人の居ない州の借りには触れない。</summary>
+    internal static void EndUncoveredBills(World w, bool ins = false)
+    {
+        List<(Region At, Pop Merchant, MoneyStock Bare)>? bad = null; MoneyStock sum = default;
+        foreach (var r in w.Regions)
+        {
+            if (r.MerchantPop is not { Size: > 1e-12 } m || r.MeritFromIndex < 0) continue;
+            var bare = UncoveredBill(r, m);
+            if (bare > default(MoneyStock)) { (bad ??= []).Add((r, m, bare)); sum += bare; }
+        }
+        if (bad is null) return;
+        double due = sum.Value;
+        var lenders = new List<Pop>();   // 資本家の層だけ。CapitalMarket.Investors（商人・技師・医者なども含む）から取ると、破産した商人が自分の損を払う
+        MoneyStock held = default;
+        foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) { var p = r.Pops[r.InvestorPopIndex]; lenders.Add(p); if (p.Savings > default(MoneyStock)) held += p.Savings; }
+        double paid = World.Transfer((w, lenders), (null, null, null), due, outside: World.Outside.HouseholdCredit);
+        if (!(paid > 0)) return;
+        double borne = held >= sum ? 1.0 : paid / due;   // 足りる時は丸めの端数を挟まない＝覆えない額が丸ごと消える
+        foreach (var (r, m, bare) in bad)
+        {
+            var lost = bare * borne; double had = m.Size, gone = had * (lost / m.Debt);
+            m.Debt -= lost;
+            var worker = r.Pops[r.MeritFromIndex];
+            if (ins) { Instruments.ClsRoute(Instruments.ClsRtNone); Instruments.ClsMoveBegin(m, worker); }
+            Pop.Blend(m, worker, gone, money: false);
+            if (ins) { Instruments.ClsMoveEnd(m, worker); Instruments.MbillBankrupt(w, r, had, had - m.Size, lost); }
+        }
+    }
+
+    /// <summary>商人の借りのうち、貯蓄と、店に在る商人の荷の今の値打ちで覆えない額。</summary>
+    internal static MoneyStock UncoveredBill(Region r, Pop merchant)
+    {
+        MoneyStock none = default, cover = merchant.Savings > none ? merchant.Savings : none;
+        foreach (var g in r.Markets) cover += g.MerchantShare * new MoneyStock(g.Stock * g.Price);
+        return merchant.Debt > cover ? merchant.Debt - cover : none;
     }
 
     internal static int ClassOf(Region r, int i)
@@ -235,7 +297,7 @@ public static class Meritocracy
         return 0;
     }
 
-    private static void RouteViaPool(Region r, World w, double avgPerCap, Pop src, int srcClass, double flow,
+    private static void RouteViaPool(Region r, World w, Pop src, int srcClass, double flow,
                                      double secular, double eliteEducationFill, Coefficients c, ref double soldierVac, bool forced = false)
     {
         if (flow <= Eps || srcClass < 0 || src.Size <= Eps) return;
@@ -243,10 +305,10 @@ public static class Meritocracy
         double remaining = Math.Min(flow, src.Size);
         bool ins = Instruments.On;   // 段の札
         if (ins) Instruments.ClsStage(Instruments.ClsStFillSame);
-        remaining = FillJobs(r, w, avgPerCap, src, srcClass, remaining, srcInc * c.PromotionPremium, secular, eliteEducationFill, ref soldierVac, c);
+        remaining = FillJobs(r, w, src, srcClass, remaining, srcInc * c.PromotionPremium, secular, eliteEducationFill, ref soldierVac, c);
         if (ins) Instruments.ClsStage(Instruments.ClsStFillLower);
         if (remaining > Eps && srcClass > 0)
-            remaining = FillJobs(r, w, avgPerCap, src, srcClass - 1, remaining, -1.0, secular, eliteEducationFill, ref soldierVac, c);
+            remaining = FillJobs(r, w, src, srcClass - 1, remaining, -1.0, secular, eliteEducationFill, ref soldierVac, c);
         if (forced && remaining > Eps)
             for (int cls = Math.Max(0, srcClass - 1); cls >= 0 && remaining > Eps; cls--)
             {
@@ -282,7 +344,7 @@ public static class Meritocracy
         }
     }
 
-    private static double FillJobs(Region r, World w, double avgPerCap, Pop src, int jobClass, double amount, double minIncome,
+    private static double FillJobs(Region r, World w, Pop src, int jobClass, double amount, double minIncome,
                                    double secular, double eliteEducationFill, ref double soldierVac, Coefficients c)
     {
         double temperature = c.JobPoolTemperature > Eps ? c.JobPoolTemperature : Eps;   // 否定形のガード（0・負・NaN は Eps へ）
@@ -316,7 +378,7 @@ public static class Meritocracy
             if (share[i] > 0)
             {
                 var t = r.Pops[i];
-                double gate = JobGate(r, avgPerCap, src, i, jobClass, secular, eliteEducationFill, c);
+                double gate = JobGate(r, src, i, jobClass, secular, eliteEducationFill, c);
                 double vacancy = Math.Max(0, 1.0 - t.UnemploymentRate.Value);
                 double f = amount * (share[i] / sumW) * gate * vacancy;
                 if (t.IsSoldier) f = Math.Min(f, soldierVac);
@@ -357,7 +419,7 @@ public static class Meritocracy
     /// <summary>兵の席の所得＝兵 1 人の受け取り×（1−働き手の分の比×（1−送り手の働き盛り÷頭数））。
     /// 受け取り＝兵が居れば先月の手取り÷人数、居なければ州の満額（<see cref="SeatUnit"/>）×国の兵が実際に受け取る比（<see cref="SeatPayRate"/>）。
     /// 割合を掛けるのは働き手 1 人あたりで数えた分（志願の代金の分と幹部の給与）だけ。食の分と徴兵の手当は初めから 1 人あたりの値なので掛けない。
-    /// 満額が 0 の州は受け取りの全部に掛ける。幹部の給与 0・満額の支払い・送り手の割合が募集元と同じなら、席の所得は志願でも徴兵でも募集元の 1 人あたりの暮らしに等しい。</summary>
+    /// 満額が 0 の州は受け取りの全部に掛ける。賃金で食を買い切れる州で、幹部の給与 0・満額の支払い・送り手の割合が募集元と同じなら、席の所得は志願でも徴兵でも募集元の 1 人あたりの暮らしに等しい。</summary>
     internal static double SeatIncome(World w, Region r, Pop t, Pop src, Coefficients c)
     {
         double pay, workShare;
@@ -370,7 +432,7 @@ public static class Meritocracy
     /// 社会移動の時点では四半期の最後の月の作り手と市場を読む＝その月の請求が読んだ前の月の値と 1 か月ずれる・比 SeatPayRate も同じ単価で割る＝国の中で同じ割合の動きは打ち消す。</summary>
     private static void SeatQuote(World w, Region r, Pop t, Coefficients c, double? payRate, out double pay, out double workShare)
     {
-        Military.RecruitWages(r, c, out double regular, out double kept, out double cash);
+        Military.RecruitWages(r, c, w, out double regular, out double kept, out double cash);
         double full = SeatUnit(w, c, regular, kept, cash), work = SeatUnit(w, c, cash, 0.0, cash);
         pay = t.Size > Eps ? LivingIncomePerHead(t, SettledEarned(t)) : full * (payRate ?? SeatPayRate(w, c));
         workShare = full > 0 ? work / full : 1.0;
@@ -405,8 +467,8 @@ public static class Meritocracy
             if (!s.IsSoldier || !(s.Size > Eps)) continue;
             num += Math.Max(0, s.EarnedPerMonth.Value);
             double regular, kept, cash; int at = Military.PoolMemoWidth * ri;
-            if (poolMemo is not null && poolHave is not null && poolHave[ri]) Military.RecruitWagesOf(poolMemo[at], poolMemo[at + 1], poolMemo[at + 2], poolMemo[at + 3], out regular, out kept, out cash);
-            else Military.RecruitWages(r, c, out regular, out kept, out cash);
+            if (poolMemo is not null && poolHave is not null && poolHave[ri]) Military.RecruitWagesOf(poolMemo[at], poolMemo[at + 1], poolMemo[at + 2], poolMemo[at + 3], poolMemo[at + 4], out regular, out kept, out cash);
+            else Military.RecruitWages(r, c, w, out regular, out kept, out cash);
             den += s.Size * SeatUnit(w, c, regular, kept, cash);
         }
         return den > 1e-9 ? num / den : 0;
@@ -425,12 +487,10 @@ public static class Meritocracy
         return moved;
     }
 
-    private static double JobGate(Region r, double avgPerCap, Pop src, int target, int jobClass,
+    private static double JobGate(Region r, Pop src, int target, int jobClass,
                                   double secular, double eliteEducationFill, Coefficients c)
     {
-        if (jobClass != 1) return 1.0;
-        if (target == r.ArtisanPopIndex)
-            return c.PettyEntryRatePerQuarter.Value > 0 && avgPerCap > Eps && src.Size > Eps && AssetPerCap(src) < avgPerCap ? 0.0 : 1.0;
+        if (jobClass != 1 || target == r.ArtisanPopIndex) return 1.0;
         if (target == r.BureaucratPopIndex) return PoliticalQuantities.Clamp01(src.Literacy * eliteEducationFill);
         double gateEdu = ProGateEdu(c, eliteEducationFill, src.EducationFill);
         return PoliticalQuantities.Clamp01(src.Literacy * gateEdu * (target == r.TeacherPopIndex ? 1.0 : secular));   // (2213) 昇格の門と同じ：教師は教育法を読まない
@@ -447,11 +507,62 @@ public static class Meritocracy
 
     /// <summary>(2189) x＝その層の 1 人あたりの稼ぎ y÷点 P（P＝出し手の 1 人あたりの稼ぎ×PromotionPremium）。入り（x＞1）と中流の出（x＜1）が同じ x を読む。
     /// P が 0 なら行き先がより良いと言えない＝出は 0：y も 0 なら 1（どちらへも動かない）・y が正なら大きな値。</summary>
-    private static double AttractRatio(Pop t, double fromIncome, Coefficients c, double earned)
+    private static double AttractRatio(double own, double fromIncome, Coefficients c)
     {
-        double own = Math.Max(0, earned) / Math.Max(Eps, t.Size), point = fromIncome * c.PromotionPremium;
+        double point = fromIncome * c.PromotionPremium;
         if (own <= Eps && point <= Eps) return 1.0;
         return own / Math.Max(Eps, point);
+    }
+
+    /// <summary>商人の行き来（四半期の人数・正＝工場労働者から入る・負＝出る）。商人と工場労働者の人数の割りを、稼ぎの割りへ寄せる。
+    /// 行き先の人数＝(M＋N)×E÷(E＋P×N)：M・N＝商人と工場労働者の人数・E＝商人の先月の手取りの総額 <paramref name="earned"/>（<see cref="MerchantEarned"/>・赤字の月は 0）・P＝出の点 <paramref name="point"/>（<see cref="AttractRatio"/> と同じ＝工場労働者の 1 人の稼ぎ×PromotionPremium）。止まる所は商人 1 人の手取り＝P。
+    /// 入りだけ元手の効き a(M＋N)÷(a(M＋N)＋D) を掛ける：a＝工場労働者 1 人の純資産（受け取った給料込み）・D＝荷の借りの残り＝店に着く人が立て替える額。借りが無ければ 1。
+    /// 商人が 0 人でも、入れば受ける流通の取り分（E）が在れば入る（荷の借りは州の人が負っている＝D は 0）。工場労働者が 0 人の州では動かない。
+    /// 〔例外 ② A101〕率は中流の出の 3% を入りにも使う。</summary>
+    internal static double MerchantFlow(Pop merchant, Pop worker, double earned, double point, double rate)
+    {
+        double e = earned > 0 ? earned : 0.0;
+        double settled = point * worker.Size, both = merchant.Size + worker.Size;
+        if (!(e + settled > 0)) return 0.0;
+        double gap = TowardShare(merchant.Size, both, e, settled, rate);
+        return gap > 0 ? gap * ShareOf(Math.Max(0, AssetPerCap(worker)) * both, merchant.Debt.Value) : gap;
+    }
+
+    /// <summary>商人の先月の手取りの総額。商人が居ない州の口座は 0（州の人の居る層が受ける＝<see cref="EmptyPopEstate.PassIncome"/>）なので、入れば受ける流通の取り分を売り買いから数える。</summary>
+    private static double MerchantEarned(Region r, Pop merchant, Coefficients c)
+        => EmptyPopEstate.Lives(merchant) ? SettledEarned(merchant) : EconomyStep.VacantMerchantEarned(r, c);
+
+    /// <summary>工場労働者との人数の割りを、稼ぎの割りへ寄せる四半期の人数＝率×(2 つの層の人数 <paramref name="both"/>×<paramref name="earned"/>÷(<paramref name="earned"/>＋<paramref name="settled"/>)−今の人数 <paramref name="heads"/>)。商人と職人の入りが読む 1 本。
+    /// settled＝出の点×工場労働者の人数（earned と同じ単位なら何でもよい）。</summary>
+    private static double TowardShare(double heads, double both, double earned, double settled, double rate) => rate * (both * ShareOf(earned, settled) - heads);
+
+    /// <summary>自分の分÷(相手の分＋自分の分)。相手が 0 以下なら 1（無限÷無限を作らない）。</summary>
+    private static double ShareOf(double own, double rest) => rest > 0 ? own / (rest + own) : 1.0;
+
+    /// <summary>層の 1 人あたりの先月の稼ぎ（赤字は 0）。</summary>
+    private static double EarnedPerHead(Pop t) => Math.Max(0, SettledEarned(t)) / Math.Max(Eps, t.Size);
+
+    /// <summary>国の職人 1 人の先月の稼ぎ（州の職人の人数で重み）。国に職人が 1 人もいなければ null（0 と読むと、職人のいない国に職人が二度と生まれない）。</summary>
+    private static double? ArtisanMeanEarned(World w)
+    {
+        double earned = 0, heads = 0;
+        foreach (var r in w.Regions)
+        {
+            if (r.ArtisanPopIndex < 0 || !(r.Pops[r.ArtisanPopIndex].Size > Eps)) continue;
+            var a = r.Pops[r.ArtisanPopIndex];
+            earned += Math.Max(0, SettledEarned(a)); heads += a.Size;
+        }
+        return heads > 0 ? earned / heads : null;
+    }
+
+    /// <summary>工場労働者から職人への入り（四半期の人数）。中流の出（率×(1−x)×人数）の裏返し＝今の稼ぎの総額が点の稼ぎで養える人数 x×N へ、出と同じ率で寄る。
+    /// N＝職人の人数＋1 人（0 人の州も 1 人目から開く）・F＝<paramref name="workers"/>。入り＝率×F×N(x−1)÷(F＋xN)：職人が少なければ率×N(x−1)、x がどれだけ大きくても率×F まで（工場労働者の側の人数で決まる）。商人の入り（<see cref="MerchantFlow"/>・荷の借りが無い時）と同じ 1 本の式。
+    /// 〔例外 ② A101〕率は中流の出の 3% を入りにも使う（入りと出の率が違うと、稼ぎの月ごとの揺れだけで人数が片方へ寄る）。</summary>
+    internal static double ArtisanEntry(double workers, double artisans, double x, double rate)
+    {
+        if (!(x > 1.0) || !(workers > Eps)) return 0.0;
+        double n = artisans + OnePerson;
+        return TowardShare(n, n + workers, x * n, workers, rate);   // 点で割った単位（稼ぎ x×N・点×工場労働者 F）
     }
 
     /// <summary>(2237) 層の純資産＝貯蓄−債務。社会移動の時点の商人の貯蓄には、次の清算の頭で返す荷の代金が乗っている。1 人の資産・州の平均・昇りの相手は全てこれを読む。</summary>
@@ -461,8 +572,8 @@ public static class Meritocracy
     /// 清算の中で入る輸出の代金・口銭・運賃はまだ入っていない。先月の欄は返した荷の代金が引かれ、清算の受け取りも入った 1 か月分（税と主食の読み手と同じ欄）。</summary>
     private static double SettledEarned(Pop p) => p.LastEarnedPerMonth.Value;
 
-    /// <summary>層の今月の手取り＝稼ぎ−この後の清算の頭で返す荷の代金（<see cref="Pop.BillDue"/>）。上の層の貧しさの物差し（今月と先月の高い方）だけが読む。</summary>
-    private static double NetEarned(Pop p) => p.EarnedPerMonth.Value - p.BillDue;
+    /// <summary>層の今月の手取り＝稼ぎ−この後の清算の頭で返す荷の代金（<see cref="Pop.BillBack"/>）。上の層の貧しさの物差し（今月と先月の高い方）だけが読む。</summary>
+    private static double NetEarned(Pop p, double nextFood) => p.EarnedPerMonth.Value - p.BillBack(nextFood);
 
     private static double AssetPerCap(Pop p) => NetAsset(p) / Math.Max(Eps, p.Size);
 
@@ -494,16 +605,14 @@ public static class Meritocracy
     internal static double RiseFlow(double rate, double size, double assetPerCap, double capitalistSize, double capitalistWorth)
     {
         if (!(assetPerCap > 0) || !(size > 0)) return 0.0;
-        double an = assetPerCap * (capitalistSize + size);
-        double share = capitalistWorth > 0 ? an / (capitalistWorth + an) : 1.0;
-        return rate * size * share;
+        return rate * size * ShareOf(assetPerCap * (capitalistSize + size), capitalistWorth);
     }
 
-    private static double FallAnchor(Pop p, double avgAsset, Coefficients c)
+    private static double FallAnchor(Pop p, double avgAsset, double nextFood, Coefficients c)
     {
         double f = c.FallAnchorReform;
         if (f <= 0) return avgAsset;
-        double annualPerCap = Calendar.PerMonthToPerYear(Math.Max(0, Math.Max(NetEarned(p), p.LastEarnedPerMonth.Value))) / Math.Max(Eps, p.Size);
+        double annualPerCap = Calendar.PerMonthToPerYear(Math.Max(0, Math.Max(NetEarned(p, nextFood), p.LastEarnedPerMonth.Value))) / Math.Max(Eps, p.Size);
         return (1.0 - f) * avgAsset + f * annualPerCap;
     }
 

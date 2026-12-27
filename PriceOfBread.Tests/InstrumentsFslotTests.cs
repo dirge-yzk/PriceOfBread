@@ -37,15 +37,14 @@ public class InstrumentsFslotTests
             var sim = Board(dir);
             var w = sim.Nations[0].World; var r = w.Regions[0];
             Instruments.SelectTables(null);
-            Instruments.ConsTerms(w, r, 0.50, 0.1, 0.20, 0.30, 1.0, 4.0, 10.0);
-            Instruments.ConsTerms(w, r, 0.30, 0.1, 0.40, -0.10, 1.0, 2.0, 14.0);
+            Instruments.ConsTerms(w, r, new(40.0, 4.0, 2, 80.0, 20.0, 0.6), 10.0);
+            Instruments.ConsTerms(w, r, new(28.0, 0.0, -1, 50.0, 3.0, 0.6), 14.0);
             Instruments.ConsRegionPaid(w, r, 1.5, 9.0);
             Instruments.ConsRegionPaid(w, r, 2.5, 9.0);
             var c = Instruments.FslotCells(w, r);
-            Assert.Equal(0.40, Num(c, "grossMean"), 12);
-            Assert.Equal(0.30, Num(c, "hurdleMean"), 12);
-            Assert.Equal(0.10, Num(c, "netMean"), 12);     // 本体の netReturn（0.30 と −0.10）の月平均 0.10 とも一致
-            Assert.Equal(((0.30) + (-0.10)) / 2, Num(c, "netMean"), 12);
+            Assert.Equal(65.0, Num(c, "privateGainsMean"), 12);
+            Assert.Equal(11.5, Num(c, "privateLossesMean"), 12);
+            Assert.Equal(34.0, Num(c, "wantMean"), 12);
             Assert.Equal(3.0, Num(c, "desiredUnitsMean"), 12);
             Assert.Equal(12.0, Num(c, "bundleCostMean"), 12);
             Assert.Equal(4.0, Num(c, "builtUnits"), 12);
@@ -91,7 +90,7 @@ public class InstrumentsFslotTests
             var sim = Board(dir);
             var w = sim.Nations[0].World; var r = w.Regions[0];
             Instruments.SelectTables("nation_s");
-            Instruments.ConsTerms(w, r, 0.5, 0.1, 0.2, 0.3, 1.0, 4.0, 10.0);
+            Instruments.ConsTerms(w, r, new(40.0, 4.0, 2, 80.0, 20.0, 0.6), 10.0);
             Instruments.ConsRegionPaid(w, r, 1.5, 9.0);
             var c = Instruments.FslotCells(w, r);
             Assert.Equal("nan", c[0]);
@@ -101,7 +100,7 @@ public class InstrumentsFslotTests
     }
 
     [Fact]
-    public void T5_対照_全表の走りで行が出て行ごとにnetがgrossひくhurdle()
+    public void T5_対照_全表の走りで行が出て儲けと損と望みは負にならない()
     {
         string dir = TmpDir();
         try
@@ -113,16 +112,16 @@ public class InstrumentsFslotTests
             var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"fslot_s{Seed}.tsv"));
             Assert.Equal(Instruments.FslotHeaderText, lines[0]);
             Assert.True(lines.Length > 20, "行数 " + lines.Length);
-            var h = lines[0].Split('\t'); int gi = Array.IndexOf(h, "grossMean"), hi = Array.IndexOf(h, "hurdleMean"), ni = Array.IndexOf(h, "netMean"), mi = Array.IndexOf(h, "months");
-            int checkedRows = 0;
+            var h = lines[0].Split('\t'); int gi = Array.IndexOf(h, "privateGainsMean"), hi = Array.IndexOf(h, "privateLossesMean"), ni = Array.IndexOf(h, "wantMean"), mi = Array.IndexOf(h, "months");
+            int checkedRows = 0, positive = 0;
             foreach (var ln in lines.Skip(1))
             {
                 var f = ln.Split('\t'); Assert.Equal(h.Length, f.Length);
                 if (f[mi] == "0") continue;
                 double g = double.Parse(f[gi], System.Globalization.CultureInfo.InvariantCulture), hu = double.Parse(f[hi], System.Globalization.CultureInfo.InvariantCulture), n = double.Parse(f[ni], System.Globalization.CultureInfo.InvariantCulture);
-                Assert.Equal(g - hu, n, 1e-6); checkedRows++;   // (1668) c199rp 小数 6 桁へ丸めて比べる形は丸めの境（0.4592775）で 3e-10 の差を赤にした＝同じ尺度の差の許しへ
+                Assert.True(g >= 0 && hu >= 0 && n >= 0, $"儲け {g}・損 {hu}・望み {n} は負にならない"); if (g > 0 && n > 0) positive++; checkedRows++;
             }
-            Assert.True(checkedRows > 10, "調べた行 " + checkedRows);
+            Assert.True(checkedRows > 10 && positive > 10, $"調べた行 {checkedRows}・儲けと望みの立つ行 {positive}");
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); }
     }
@@ -168,9 +167,9 @@ public class InstrumentsFslotTests
                 Assert.True(fs.TryGetValue(key, out var f), "cons_s に月があるのに fslot_s の行が無い " + key);
                 seenF.Add(key); rowsWithMonths++;
                 Assert.Equal(tm, int.Parse(f![F("months")]));
-                Near(D(c[C("gainWithTechMean")]), D(f[F("grossMean")]), key + " grossMean");
-                Near(D(c[C("hurdleMean")]), D(f[F("hurdleMean")]), key + " hurdleMean");
-                Near(D(c[C("netReturnMean")]), D(f[F("netMean")]), key + " netMean");
+                Near(D(c[C("privateGainsMean")]), D(f[F("privateGainsMean")]), key + " privateGainsMean");
+                Near(D(c[C("privateLossesMean")]), D(f[F("privateLossesMean")]), key + " privateLossesMean");
+                Near(D(c[C("wantMean")]), D(f[F("wantMean")]), key + " wantMean");
                 Near(D(c[C("desiredUnitsMean")]), D(f[F("desiredUnitsMean")]), key + " desiredUnitsMean");
                 Near(D(c[C("unitMoneyMean")]), D(f[F("bundleCostMean")]), key + " bundleCostMean");
                 // 月あたり×国の月数＝四半期の和（単位の換算）

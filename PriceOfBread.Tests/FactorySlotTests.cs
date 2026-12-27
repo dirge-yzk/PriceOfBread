@@ -455,7 +455,7 @@ public class FactorySlotLinkTests
         string dir = TmpDir();
         try
         {
-            // ★(1614) c186vb ㊴（盤面の前提）：旗 BuildSeesVacancy 1 では望みが州の埋まり o で縮む＝この盤面（頭数を置いただけで産出のほぼ無い工場）は o≈0.003 で、建った束÷B が 2.6e-5＝前提〈1e-3 を超える〉を割った。
+            // ★(1614) c186vb ㊴（盤面の前提）：建った束÷B が小さすぎて前提〈1e-3 を超える〉を割った時の直し（当時の望みは州の埋まりで縮んだ。今の望みは工場の儲けから決まり、埋まりを読まない）。
             //   盤面の B を小さく（席 1 つの束の年 1.5→0.01）して建った束を席の単位で大きく読む＝席の和の増え＝建った束÷B−傷み の検査は同じ。Assert の文と閾値は変えない。
             const double years = 0.01;
             var sim = Make(years); var w = sim.World; var r = Board(w);
@@ -465,6 +465,7 @@ public class FactorySlotLinkTests
             var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
             Assert.True(fac.Count(p => p.Scale > 0) >= 4, "席のある工場の数（対照の件数）" + fac.Count(p => p.Scale > 0));
             var st = fac.First(p => p.Scale > 0); st.BuiltScale = 0.5 * st.Scale;   // (1625) c189sw ㉜：国営の席を 1 つ置く＝国営の席の傷みが式に入る盤面（旧の〈民間の分だけ〉と見分ける）
+            foreach (var p in fac) p.LastRevenue = p.LastCost + 3;   // 先月の儲け＝民間の建てたい額の元（望みは工場の儲けから決まる。空の盤面には先月の売上が無い）
             double before = fac.Sum(p => p.Scale);
             double wear = fac.Sum(p => p.Scale > 0 ? p.Scale : 0.0) * 0.003;   // 傷みの率は試験が手で置くリテラル（設計の元の月 0.003）・(1625) c189sw ㉜：国営の席も傷む＝民間の分（Scale−BuiltScale）から席の全体へ書き換えた
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
@@ -538,7 +539,7 @@ public class FactorySlotLinkTests
         string dir = TmpDir();
         try
         {
-            // ★(1614) c186vb ㊴（盤面の前提）：旗 BuildSeesVacancy 1 では望みが州の埋まり o で縮む＝錨が産出 0 の工場（鉄）だと o＝0 で束が建たず、前提〈この月に束が建つ〉を割った。
+            // ★(1614) c186vb ㊴（盤面の前提）：錨が産出 0 の工場（鉄）だと束が建たず、前提〈この月に束が建つ〉を割った時の直し（当時の望みは州の埋まりで縮んだ。今の望みは工場の儲けから決まる＝産出 0 の工場は儲けも 0）。
             //   錨を、同じ種の同じ盤面（Board＋PlaceSlots で 1 か月）で稼働（産出÷能力）が最も高い門の開いた工場に選ぶ＝席 0 の工場が席を得る検査は同じ。Assert の文と閾値は変えない。
             int ai = -1; double best = 0;
             {

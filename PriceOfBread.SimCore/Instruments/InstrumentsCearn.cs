@@ -202,7 +202,7 @@ public static partial class Instruments
     }
     /// <summary>
     /// 清算ごとの超過：頭で前の清算の〈払った額−枠〉を畳んでから今の清算を始める（枠が上限なし〔∞〕の清算は畳まない）。〔履歴 InstrumentsCearn.cs#36〕
-    /// (2237) <paramref name="frame"/>＝本体が決めた枠（BilateralMarket の budget）。式をここに写さない。billBlockedClearings＝枠が〈頭で返した額〉で縛られた清算（前の手形を返し残した商人）の数・Dust＝その残りが塵（1e-12 以下）の数。
+    /// (2237) <paramref name="frame"/>＝本体が決めた枠（BilateralMarket の budget）。式をここに写さない。billBlockedClearings＝枠が〈返す前の貯蓄で払えた額〉で縛られた清算（前の手形を返し残した商人）の数・Dust＝その残りが塵（1e-12 以下）の数。
     /// </summary>
     internal static void CearnImportHeadInto(CearnAcc a, Region r, double frame)
     {

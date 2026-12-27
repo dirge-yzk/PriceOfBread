@@ -84,7 +84,7 @@ public class OpportunityUnempOnceTests
     }
 
     /// <summary>U5（(2033) c295u5・0 の 149′）：労働の層の稼ぎが 1 か月分落ちた盤面で、精算の後の貯蓄→翌月の買い→充足が下がる（稼ぎ→買い→充足の単体の機構）。
-    /// 盤面は事前登録（measurements/m2033_20261218_prereg_u5.txt）で固定：最大の州の工場と採掘を 3 つの盤面で同じに止め（失業のある層を作る）、労働の層（生産者の LaborPopIndex が指す平民の層）の貯蓄を月の稼ぎの 2 倍へ置く（差額は投資家へ＝貨幣保存）。
+    /// 盤面は事前登録（measurements/m2033_20261218_prereg_u5.txt）で固定（貯蓄の倍 1 だけは後の直しで、試験が赤になった後に選んだ＝事前登録の値は 2）：最大の州の工場と採掘を 3 つの盤面で同じに止め（失業のある層を作る）、労働の層（生産者の LaborPopIndex が指す平民の層）の貯蓄を月の稼ぎの 1 倍へ置く（差額は投資家へ＝貨幣保存）。
     /// b だけ稼ぎの 90% 分を貯蓄から投資家へ移す。a（対照）・b（落とす）・c（落とさない）を 1 か月進めて、b で失業の率が正の労働の層の充足を比べる。
     /// 穴の名乗り：盤面は精算（Pop.SettleMonth）を通らない（貯蓄を SetSavings で直に置く）＝稼ぎ→貯蓄の道は U5 が見ない。見るのは貯蓄→月初の予算→買い→充足の道（MB で赤）。
     /// 盤面の由来：前の線（c292ue）で結果の後に選んだ盤面を写し、腕の前に固定して同じ結果を再現した（結果の後に選んだ事実は消えない）。</summary>
@@ -110,7 +110,9 @@ public class OpportunityUnempOnceTests
                 if (Catalog.IsLaborGood(pr.GoodId) && pr.LaborPopIndex >= 0 && pr.LaborPopIndex < b.World.Regions[ri].Pops.Count && b.World.Regions[ri].Pops[pr.LaborPopIndex].IsCommoner
                     && !(b.World.Regions[ri].Pops[pr.LaborPopIndex].SubsistenceShare > 0))   // (2104) c315ss ㊴ 母集合：主食を自分の畑で作って食べる農家の層（自給の割合＞0）は稼ぎ→買い→充足の道の外（主食は市場を通らない）
                     labor.Add((ri, pr.LaborPopIndex));
-        const double bufM = 2.0;   // 労働の層の貯蓄を月の稼ぎの 2 倍へ（事前登録で固定）
+        // 線 fx/investset：2.0 → 1.0。工場を儲けから建てる世界では、工場労働者の 1 人の稼ぎがこの盤で 3.5 倍（0.38→1.33）になり、稼ぎの 90% を引いても残りの 1.1 か月分で棚の物を買い切れた（充足の差 0.105→0.015）
+        // ＝〈落とすと予算が縛る〉という盤の前提が消えた。貯蓄を月の稼ぎの 1 倍へ置き、落とした側の予算が縛る盤に戻す。Assert の文と閾値は同じ。
+        const double bufM = 1.0;   // 労働の層の貯蓄を月の稼ぎの 1 倍へ
         foreach (var s in new[] { a, b, c0 })
             foreach (var (ri, pi) in labor)
             {

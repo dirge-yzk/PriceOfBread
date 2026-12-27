@@ -240,7 +240,7 @@ public class SmallFixes471Tests
                 Assert.InRange(gain, expected - 1e-6 * Math.Max(1.0, amount), expected + 1e-6 * Math.Max(1.0, amount));
                 if (ReferenceEquals(pops[i].Item1, colony)) { colonialVoters++; if (gain > 1e-9) colonialPaid++; }
             }
-            Assert.Equal(amount, paidSum, 6);   // 国庫から出た額がそのまま受け手に届く（保存）
+            Assert.True(Math.Abs(amount - paidSum) <= 1e-6, $"{amount:R} ≠ {paidSum:R}");   // 国庫から出た額がそのまま受け手に届く（保存）。小数 6 桁へ丸めて比べる形は、差が 3e-10 でも丸めの境をまたぐと赤になる（線 fx/servantjob の軌道で 511.1273255）
             Assert.True(colonialVoters > 0);
             if (law == ColonialSuffrageLaw.None) Assert.Equal(0, colonialPaid); else Assert.True(colonialPaid > 0);
         }
