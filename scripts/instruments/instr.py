@@ -12,7 +12,7 @@
                        ★(270)〔(272) で main へ〕(271) の21列の後ろに17列＝軍事費の合計の施行の一歩の内訳（militaryMove…・politicalCapital…）・戦時段の器の割合（warStageEnvelopeShareAfterGov／warStageEnvelopeShareEnd）・国債の不履行の累計 sovereignDefaultCumulativeCount（名前は README §1-2）。
                        ★(281) 線O0：末尾の14列＝借入の門の周り（interestAtLimitMonthsCount・interestLimitCrossingsCount・interestAtLimitBorrowedMonthsCount・zombieMonthsCount・warGateClosedMonthsCount・interestShareOver067…3列・unpaidBeforeDevaluation…5列・devaluedToClaim…2列〔(1081) megaCrisis…2列は巨大建造物とともに消した〕）。読み手 o0/an_o0.py
   canal_s<seed>.tsv    ★(271) 運河ごとに1行（canalId・openedQuarter〔最初に開通を見た四半期の番号・開通しなかった運河は -1〕・openedYear）。試合の終わりに書く。
-  fiscal_s<seed>.tsv   挙げた国（POB_INSTRUMENTS_NATIONS）の月ごとの財政の鎖。★(258) borrowGateOpenFlag・directTaxNetPerMonth・indirectRevenuePerMonth／★(259) 行政の請求の7列（adminClaimFiscalPerMonth・adminSpendableAtBudgetPerMonth・adminFillShare ほか）
+  fiscal_s<seed>.tsv   挙げた国（POB_INSTRUMENTS_NATIONS）の月ごとの財政の鎖。★(258) borrowGateOpenFlag・directTaxNetPerMonth・indirectRevenuePerMonth／★(259) 行政の請求の7列（adminClaimFiscalPerMonth・adminTaxTopAtBudgetPerMonth・adminFillShare ほか）
   flow_s<seed>.tsv     ★(262) 貯蓄の書き手の台帳（挙げた国だけ・四半期ごと）＝quarter・year・nation・classId・kind〔settle＝月末の精算・give／giveIncome＝受け取り〔所得に書かない／書く〕・take＝払い・carryIn／carryOut＝人と動くお金・regionIn／regionOut＝州が国をまたぐ・rebase＝国が替わる換算〕・sourceFile／sourceLine（World.Transfer／Pop.Blend の呼び出しの位置）・counterpartySide〔P＝POP・T＝国庫・B／M／F／C／H＝世界の外の台帳の種類・-＝なし〕・amountPerMonth（四半期の月平均）・eventCount。階級の貯蓄の在庫の四半期の差が書き手の和に閉じる（読み手 flow262/an_flow262.py）
   stock_s<seed>.tsv    在庫・即応度・装備・年末の行（time が q<番号> で番号%4==3）に艦隊のゲージ・技術水準・鉄道の容量・蒸気動力の割合（労働力の産出のうち蒸気機関のレシピの割合）・交戦中か
   wars_s<seed>.tsv     戦争1本ごと（開戦の年・内戦か・当事者・月数・戦死）

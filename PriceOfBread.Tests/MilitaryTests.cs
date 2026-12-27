@@ -2053,7 +2053,7 @@ public class MilitaryTests
         w.BorrowCooldownMonths = 3;                                               // 冷却中（デフォルト後の信用喪失）＝借りられない
         Assert.Equal(Base(1.0), Military.EnvelopeAt(w, c, 1.0));
         w.BorrowCooldownMonths = 0;
-        w.LastInterestPerMonth = c.MaxInterestShareOfRevenue * w.LastRevenuePerMonth;      // 利払いが歳入の限界に届いた＝借りられない
+        w.SetTreasuryRaw(0); w.LastInterestPerMonth = c.MaxInterestShareOfRevenue * w.LastRevenuePerMonth;      // 利払いが〈歳入＋国庫÷12〉の限界に届いた（国庫は 0 に置く）＝借りられない
         Assert.False(Fiscal.BorrowGateOpen(w, c));
         Assert.Equal(Base(1.0), Military.EnvelopeAt(w, c, 1.0));
     }

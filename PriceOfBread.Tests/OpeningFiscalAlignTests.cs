@@ -86,16 +86,17 @@ public class OpeningFiscalAlignTests
     }
 
     [Fact]
-    public void 開幕の専売の段を持たない設定の英は旧のまま_NullAgentは0_AIは開幕の段に縛られない()
+    public void 開幕の専売の段を持たない設定の英は_AIもNullAgentも助走の税の選びが財ごとに選び段3に縛られない()
     {
-        var player = Build(["イギリス", "フランス"], _ => new NullAgent(), openingTier: false);
-        player.StartWarmup();
-        Assert.Equal(0, player.Nations[0].World.OpeningStateMonopolyTier);
-        Assert.Equal("", TierMismatch(player.Nations[0].World, 0));   // 旧＝プレイヤーの国は専売の財が 1 つも課税されない
-
-        var ai = Build(["イギリス", "フランス"], _ => new UtilityAgent(), openingTier: false);
-        ai.StartWarmup();
-        Assert.NotEqual("", TierMismatch(ai.Nations[0].World, 3));    // 対照：段の無い設定の AI の英は助走の後に段 3 ではない（税の選びが財ごとに選ぶ）＝既定の差が観測できる
+        foreach (var agent in new INationAgent[] { new NullAgent(), new UtilityAgent() })   // プレイヤーの国（NullAgent）も開幕の盤の解きは同じ＝税の選びが支出に届くまで財を選ぶ
+        {
+            var sim = Build(["イギリス", "フランス"], _ => agent is NullAgent ? new NullAgent() : new UtilityAgent(), openingTier: false);
+            sim.StartWarmup();
+            var uk = sim.Nations[0].World;
+            Assert.Equal(0, uk.OpeningStateMonopolyTier);
+            Assert.NotEqual("", TierMismatch(uk, 0));   // 専売の財が在る
+            Assert.NotEqual("", TierMismatch(uk, 3));   // 段 3 の形ではない＝既定（段 3 を持つ設定）との差が観測できる
+        }
     }
 
     [Fact]

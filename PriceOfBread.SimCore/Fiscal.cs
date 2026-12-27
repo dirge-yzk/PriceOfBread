@@ -16,6 +16,7 @@ public static class Fiscal
         double revenue = 0;
         Instruments.LandsaleStep(w);
         var scan = TaxScan.Of(w, c);
+        w.Cost[CostLedger.AiTaxPops] += scan.Pops.Count;   // 計算量の台帳：上の端の税の見込みが見た層
         w.LastTaxTopPerMonth = TaxTop(w, c, scan);   // 徴税の前に数える＝後だと、今の税が重いほど手持ちが減って小さく出る
         var pops = scan.Pops;
         List<double>? scopeInc = scan.ScopeInc; List<double> ruleMul = scan.RuleMul, ruleCut = scan.RuleCut; List<Pop?> ruleLord = scan.RuleLord;
@@ -138,7 +139,7 @@ public static class Fiscal
         if (w.GovDebt.Value > 1e-9 && payRate >= 1 && spare > 0 && !w.WarmupFrozen)
         {
             double floorRepay = Math.Min(w.GovDebt.Value * c.BondRepayFracPerMonth.Value, spare);
-            double repay = Math.Min(w.GovDebt.Value, floorRepay);   // 返済は床（残高×BondRepayFracPerMonth・余剰で頭打ち）だけ。豊かさの線の上の余りでは返さない（余りは国庫に残り、AI の税の選びが読む）
+            double repay = Math.Min(w.GovDebt.Value, floorRepay);   // 返済は床（残高×BondRepayFracPerMonth・余剰で頭打ち）だけ。ほかの余りでは返さない（余りは国庫に残り、AI の税の選びが読む）
             if (Instruments.On) Instruments.FsxRepay(w, floorRepay, repay);
             double shareNow = PoliticalQuantities.Clamp01(w.ForeignDebt / w.GovDebt);
             double frForeign = repay * shareNow;

@@ -584,6 +584,7 @@ public sealed class MultiNationSim
         _calendarFrozen = true;
         for (int q = 0; q < quarters; q++)
         {
+            foreach (var n in Nations) AiTax.Decide(n.World, n.World.Policy);   // 開幕の専売を開幕の支出に届くまで選ぶ（プレイヤーの国も同じ解き・税の目標は動かさない）
             StepQuarter();
             for (int i = 0; i < treasury0.Length && i < Nations.Count; i++) Nations[i].World.RebaseOpeningFiscal(treasury0[i]);   // RebaseOpeningFiscal〔履歴 MultiNationSim.cs#65〕
             if (q == 0) foreach (var n in Nations) n.SolveOpeningStockCredit();   if (q == quarters - 1) foreach (var n in Nations) n.SolveOpeningTransport();   RebaselineInvariants();   // (1712) 開幕の在庫と貸しの解き（旗は中で読む・行を足さない＝[CallerLineNumber] の鍵）・(1725) 助走の最後の四半期の後に海運の容量と船の財の在庫の解き（旗は中で読む）・RebaselineInvariants は if の外＝毎四半期
@@ -657,10 +658,7 @@ public sealed class MultiNationSim
         int clearingQuarter = Nations.Count > 0 ? Nations[0].World.Year * Calendar.QuartersPerYear + Nations[0].World.Quarter - 1 : 0;   // 今日の清算が属する四半期（四半期の末の締めが暦を進める前に控える）
         bool par = ParallelDays && Nations.Count > 1 && !Simulation.ConservationProbe;   // par〔履歴 MultiNationSim.cs#72〕
         long tOpen = StageTimer.Begin();   // (1391) 速さの計器（POB_TIME 閉＝0 を返すだけ）
-        bool quarterHead = Calendar.IsQuarterStartDay(_dayInQuarter);
-        if (quarterHead) Diplomacy.BeginTariffView();   // 相手の関税はどの国も動く前の値を読む（国の並び順に依らない）
         foreach (var sim in Nations) sim.StepDayOpen();
-        if (quarterHead) Diplomacy.EndTariffView();
         StageTimer.End(StageTimer.Open, tOpen);
         long tDaily = StageTimer.Begin();
         if (par)
@@ -1844,7 +1842,7 @@ public static class CostLedger
         "線 B：家計の取り置き（層×まだ清算していない財＋家計の順の前の財の走査・(2061)）",
         "線 B：財ごとの作り（訪れた作り手・(2061)）",
         "給付：POP（月）（月初の給付の食の代金を求めた層の数・州×月・(2277)）",
-        "税の選び：POP×走査（国×四半期・AI の国だけ。税の見込みの走査〔施行中・目標・候補ごと〕と暮らしの盤の 2 周・線 fx/taxchoice）",
+        "税の見込み：POP×走査（AI の国×四半期の税の選び〔施行中・目標・候補ごとの見込みと暮らしの盤の 2 周〕と、全ての国×月の上の端の税・線 fx/taxchoice）",
     ];
 
     /// <summary>
@@ -1898,7 +1896,7 @@ public static class CostLedger
         HouseholdReserveItemUnitMicros,   // (2061) 家計の取り置き（同上）
         ProduceAtClearingScanUnitMicros,  // (2061) 財ごとの作り（同上）
         ReliefPopUnitMicros,  // (2277) 月初の給付：POP×月（籠の 8 財の並べ替え・層の並べと層ごとの詰め・単価は手元の実測）
-        AiTaxPopUnitMicros,   // 税の選び：POP×走査（国×四半期・AI の国だけ）
+        AiTaxPopUnitMicros,   // 税の見込み：POP×走査
     ];
     /// <summary>
     /// 1 件＝生産者 1 つの動力の割合の判定（電化率・蒸気率・産出の読み）＋労働力の投入の有無の確かめ。〔履歴 MultiNationSim.cs#200〕
@@ -1943,7 +1941,7 @@ public static class CostLedger
     public const double NonSeatPoolAddUnitMicros = 0.15;
     /// <summary>(1986) c285cl 1 件＝州の作り手 1 つを周で見て NonSeatLaborWeighs（労働の財・席の道・倒産の判定）を引く＝建設の見た生産者（0.013）より少し重い紙の値。</summary>
     public const double NonSeatPoolScanUnitMicros = 0.02;
-    /// <summary>1 件＝AI の税の選び（AiTax.Decide）の POP×走査。手元の時計で測った値（専売の財の周と法の門の照会もこの 1 件に載せる）。</summary>
+    /// <summary>1 件＝税の見込みの POP×走査＝AI の税の選び（AiTax.Decide）と、月の決算の上の端の税（Fiscal.TaxTop）。手元の時計で測った値（専売の財の周と法の門の照会もこの 1 件に載せる）。</summary>
     public const double AiTaxPopUnitMicros = 0.256;   // 種 1・助走と 8 四半期の後の 61 国を 40 回決めた最小÷見た層 16,406
     /// <summary>(2277) 1 件＝月初の給付の POP×月。手元の時計で測った値＝種 1・助走の後の 20 四半期の盤・全ての国の Fiscal.Relief を 200 回呼んだ最小÷見た層 3,328（救貧法の段だけの今の世界。全ての国を年金の段に置くと、税の 1 周が載って 0.42）。
     /// ＋0.026＝代金を貧しい層から安い食で割り振る分（同じ盤・温まった後の計画の全体 新 0.219−旧 0.193 µs/層・5,000 回の最小を 8 組・ほかの仕事が走る中の値）。</summary>
