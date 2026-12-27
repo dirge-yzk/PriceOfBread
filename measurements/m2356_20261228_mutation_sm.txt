@@ -8,3 +8,5 @@
  旧の数え方では M3c・M3d は閉の数に動員の無い盤・王権の無い盤が混ざり緑（推測：構造から）。
 項 4（借入の門の周りの列が試合の月ごとの行から組み直した数に合う）：M4a 限界に届いた月の数えを消す 赤／M4b 反転の数えを消す 赤／M4c 英の限界を 5.0 に置く（比が限界に届かない盤）赤（どの Assert で赤かは分けていない）。
 項 5（LawstepInstrumentTests）：M5a ConcedeToFaction の LawstepSideEnd を消す→L3b 赤／M5b LawstepSideEnd の変化の判定を外す→L3・L3b 赤。
+
+フルスイート（SKIPINS=1・木 0922e9800・作業フォルダ D:/PoB_work/c370sm_work/suite）：--list-tests 5620 と一致・欠け 0・赤 0・FullLength 6/6。基線 5620 から増減 0（予言どおり）。
