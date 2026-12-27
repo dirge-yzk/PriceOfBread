@@ -60,8 +60,8 @@ public static class EconomyStep
         public int[] PosC = [];
         public double[] FoodUnmet = [], Res = [];
         public Good[] UGood = [];
-        //   家計の買い物の表（HouseholdTable が月の買い物の前に 1 回だけ書く・買う所と取り置きが同じ値を読む）：財ごとの買い値 BuyBp と値段の因子 BuyPf。
-        public double[] BuyBp = [], BuyPf = [];
+        //   家計の買い物の表（HouseholdTable が月の買い物の前に 1 回だけ書く・買う所と取り置きが同じ値を読む）：家計が買う財か BuyOn・財ごとの 1 人あたりの必要 NeedUnit・買い値 BuyBp・値段の因子 BuyPf。
+        public bool[] BuyOn = []; public double[] NeedUnit = [], BuyBp = [], BuyPf = [];
         //   労働力の 2 段（名のある例外 1）：1 段目の比 R1・輪の財の作り手へ 1 段目で売った量 S1・輪の注文 CycOrd・R1On＝その月に 1 段目を置いた。
         public double R1, S1, CycOrd; public bool R1On;
         // PopNorm〔履歴 EconomyStep.cs#7〕
@@ -1365,7 +1365,7 @@ public static class EconomyStep
         // 消費順＝第1キー tier（エンゲル：生存→日用→贅沢は価格に依らず維持）／第2キー 同tier内の**安い順**。
         // ＝予算が尽きる貧者は最安（野菜→パン…）から埋まり、買い切れず野菜だけになる。富裕は全部買えて多様。価格は毎期変わるので毎期ソート。
         int ngoods = region.Goods.Count;
-        HouseholdTable(region, coef, scratch, isService, ng);
+        HouseholdTable(region, coef, scratch, demandGate, isService, urbanPop, totalPop, ng);
         if (scratch.ConsumeOrder.Length < ngoods) scratch.ConsumeOrder = new Good[ngoods];
         var consumeOrder = scratch.ConsumeOrder;
         for (int ci = 0; ci < ngoods; ci++) consumeOrder[ci] = region.Goods[ci];
@@ -1456,33 +1456,11 @@ public static class EconomyStep
             var m = region.Markets[gi];
             bool staple = good.Tier == GoodTier.Staple;
             bool food = good.Nutrition > 0;   // (1935) c273ff 食の財（栄養が正の 8 財）＝欲しい量は頭の食の混ざり・届いた量は FoodMet へ
-            double effBaseNeed = good.BaseNeed;   // 〔履歴 EconomyStep.cs#203〕〔履歴 EconomyStep.cs#234〕〔履歴 EconomyStep.cs#235〕阿片の依存の在庫と更新・困窮の門は (1849) で消した（台帳 A079）＝阿片は普通の奢侈品の式
-            // 公共医療（社会保障）は医薬品の消費を増やす＝資材を消費（pop が予算内で買う＝保存則安全）。
-            if (gi == coef.MedicalGoodId) effBaseNeed *= 1.0 + region.SocialSecurity * coef.MedicalWelfareBoost;
-            // 過密/スラムの疫病：都市化が**衛生（上下水道の充足率）**を上回ると疫病圧が立ち、医療(医者の役務)の需要が跳ねる。
-            // 満たせねば HealthFill↓→扶養力↓(死亡)＋不満。＝#4施設化で「衛生＝工業化proxy」を**実財(上下水道)の充足率**に置換（市場問題として emergent）。
-            if (gi == Catalog.HealthcareId)
-            {
-                // 衛生＝上下水道(InfraFill)＋石鹸消費(SoapFill)（公衆衛生＝清潔。医療品ほどではない＝控えめ）。施設/石鹸の無い世界は従来どおり疫病なし
-                double sanitation = region.Sanitation(coef);
-                double diseasePressure = totalPop > Eps ? (urbanPop / totalPop) * (1.0 - sanitation) : 0;
-                effBaseNeed *= 1.0 + coef.HealthCrowdingBoost * diseasePressure;
-            }
-            // 地理差のレシピが1本でもある財は常に×1.0。〔履歴 EconomyStep.cs#204〕
-            effBaseNeed *= demandGate[gi];
-            // 都市住宅（housing-urban-rent-absent）：住居の必要量は**都市popのみ**・都市化度ゲートの先でだけ立てる。〔履歴 EconomyStep.cs#205〕
-            bool housingGood = Catalog.HousingId < ng && gi == Catalog.HousingId && coef.HousingNeedPerUrban > 0;
-            double housingGate = 0;
-            if (housingGood)
-            {
-                housingGate = PopDecision.HousingGateOpen(coef, urbanPop, totalPop) ? 1.0 : 0.0;   // 都市化度ゲート（AgrarianToUrban低都市率で0）。〔履歴 EconomyStep.cs#206〕
-                effBaseNeed = coef.HousingNeedPerUrban * housingGate;
-            }
+            double needUnit = scratch.NeedUnit[gi];   // 1 人あたりの必要（月の頭の表）
+            bool housingGood = gi == Catalog.HousingId && coef.HousingNeedPerUrban > 0;   // 都市住宅（housing-urban-rent-absent）〔履歴 EconomyStep.cs#205〕
             double popDemand = 0;
             // ⚠ p.GoodNeed・p.GoodDemand は財ごとの作業欄＝飛ばすと前の財の値が残る＝この財の後段で2つを読むループも一緒に飛ばす     （新聞は識字・教育は子供から必要を作る＝対象外。〔履歴 EconomyStep.cs#207〕
-            bool needless = effBaseNeed == 0.0
-                && gi != Catalog.EducationId && gi != Catalog.NewspaperId
-                && !(isService[gi] && good.BaseNeed > 0);
+            bool needless = !scratch.BuyOn[gi];
             // ★必要の無い財は楔・価格弾力の冪を求めない（計算量・恒等）：下で使うのは POP のループ（needless なら回さない）と後段の POP のループ（同）だけ＝needless の財では値が読まれない。
             bool residualGood = LuxuryResidual.IsResidualGood(good, isService[gi]);   // 〔履歴 EconomyStep.cs#213〕
             double stateMonop = 0, distM = 0, monRent = 0, insure = 0, buyerPrice = 0, priceFactor = 0;
@@ -1498,25 +1476,20 @@ public static class EconomyStep
             if (!needless && !p2) consumedGoods++;
             if (insEnt is not null && !needless && !p2) insEnt.GoodBegin(staple ? 0 : good.Tier == GoodTier.Daily ? 1 : good.Tier == GoodTier.Luxury ? 2 : 3);   // 〔履歴 EconomyStep.cs#212〕
             int pIdx = -1;   // POP の添字（所得の因子と λ を引く）
-            bool resOn = !needless && !p2 && ReserveFor(region, coef, gi, consumeOrder, f2Food, f2N, p2Done, scratch, demandGate, isService, luxLambda, ref cntRes);   // (2061) c303lb 家計の順の取り置き（名のある例外 2）
+            bool resOn = !needless && !p2 && ReserveFor(region, gi, consumeOrder, f2Food, f2N, p2Done, scratch, coef, isService, luxLambda, ref cntRes);   // (2061) c303lb 家計の順の取り置き（名のある例外 2）
             if (!needless && !p2)
             foreach (var p in region.Pops)
             {
                 pIdx++;
                 if (skipZeroPop && p.Size == 0.0) { p.GoodNeed = 0; p.GoodDemand = 0; skippedZero++; continue; }   // skipZeroPop〔履歴 EconomyStep.cs#214〕
-                p.GoodNeed = effBaseNeed * p.Size;
-                if (housingGood && !p.IsUrban) p.GoodNeed = 0;   // housingGood〔履歴 EconomyStep.cs#215〕
-                if (gi == Catalog.EducationId) p.GoodNeed = coef.EduPerChild * p.AgeShareSpan(AgeSpan.School5To15) * p.Size;   // 少子化＝学校需要減）〔履歴 EconomyStep.cs#216〕
-                // 義務教育のような国庫の肩代わりは無い（自費のみ）。〔履歴 EconomyStep.cs#217〕
-                if (gi == Catalog.NewspaperId) p.GoodNeed = effBaseNeed * p.Size * p.Literacy;   // 1934拡張E3：新聞は読める者だけの需要（識字比例＝旧・国民運動の識字重みの財化）
+                p.GoodNeed = HouseholdNeed(p, gi, needUnit, coef);
                 // 経済の行動であって政治の量ではない＝食料の二重計上にならない（思想⑨）。〔履歴 EconomyStep.cs#218〕
                 double marketNeed = staple ? p.GoodNeed * (1.0 - p.SubsistenceShare * scratch.SsHh) : p.GoodNeed;   // 自給分は市場に出さない（農民）。〔履歴 EconomyStep.cs#219〕(2104) c315ss＝GoodNeed×M÷N（M＝N×(1−α×ĥ)・農家以外は α＝0）
                 double demand = 0;
                 if (marketNeed > 0 || (food && scratch.F2M[pIdx] > 0) || (staple && !p2 && p.SubsistenceShare > 0))   // (2104) c315ss 自給で満ち市場の必要が 0 の農家の層も 1 回目は通す（食べた量の記帳＝下の sub）・(1935) 食の財は財ごとの自給に依らず POP の市場の必要 M を籠で分けた量（主食の 1 財の市場の必要が 0 でも、M＞0 の POP は混ざりの分を買う）
                 {
-                    double desired = food ? scratch.F2Q1[pIdx * f2N + scratch.F2Pos[gi] - 1] : marketNeed * priceFactor;   // (1935) c273ff 食の財＝1 回目は頭の食の混ざりの欲しい量（M×s×κ・主食の格は買い占めの倍込み）
+                    double desired = food ? scratch.F2Q1[pIdx * f2N + scratch.F2Pos[gi] - 1] : HouseholdWant(marketNeed, pIdx, good, isService[gi], luxLambda, scratch);   // (1935) c273ff 食の財＝1 回目は頭の食の混ざりの欲しい量（M×s×κ・主食の格は買い占めの倍込み）
                     if (fdd is not null && staple) { fdd.MarketNeed += marketNeed; fdd.Desired += desired; }   // SubsistenceShare〔履歴 EconomyStep.cs#221〕
-                    if (residualGood) desired *= luxLambda[pIdx];   // 〔履歴 EconomyStep.cs#222〕
                     // 〔履歴 EconomyStep.cs#223〕
                     // (1935) 主食の買い占め（PanicBuyWeight〔履歴 EconomyStep.cs#224〕）は頭（StapleTwoTierHead）で主食の格の財だけに掛けた（肉 3 財には掛けない）。
                     // 〔履歴 EconomyStep.cs#225〕（主食が買えないときの借りの入口は消した）
@@ -1559,7 +1532,7 @@ public static class EconomyStep
                 foreach (var p in region.Pops) p.NewsFill = p.GoodNeed > Eps ? PoliticalQuantities.Clamp01(p.GoodDemand * ration[gi] / p.GoodNeed) : 0;
             else if (gi == Catalog.RadioId)
                 foreach (var p in region.Pops) p.RadioFill = !needless && p.GoodNeed > Eps ? PoliticalQuantities.Clamp01(p.GoodDemand * ration[gi] / p.GoodNeed) : 0;   // 必要の無い財＝必要0＝0（作業欄は前の財の値＝読まない）
-            if (housingGood) region.HousingFill = housingGate > 0 ? (coreDemand > 1e-12 ? ration[gi] : 0) : 1.0;   // (2007) 門の開いた州で需要 0＝家計が住居を買えない＝0（需要で読む）。住居充足＝移民摩擦へ。都市化ゲート未満の州＝住居需要なし＝過密なし(1.0)
+            if (housingGood) region.HousingFill = needUnit > 0 ? (coreDemand > 1e-12 ? ration[gi] : 0) : 1.0;   // (2007) 門の開いた州で需要 0＝家計が住居を買えない＝0（需要で読む）。住居充足＝移民摩擦へ。都市化ゲート未満の州＝住居需要なし＝過密なし(1.0)
             // 価格はコア＋効率化の総需要で形成＝高需要なら高騰し、profit-gateで効率化用途が自然に買い控える（史実の奪い合い）。〔履歴 EconomyStep.cs#232〕
             double effResid = Math.Max(0, available - coreSold);
             double effSold = !p2 && effDemand[gi] > 1e-12 ? Math.Min(effResid, effDemand[gi]) : 0;
@@ -2746,9 +2719,9 @@ public static class EconomyStep
 
     /// <summary>(2061) 家計の順の取り置き（名のある例外 2）。家計は家計の順（consumeOrder：食→日用→贅沢・格の中は安い順）で予算を使う。清算の順でそれより早く来た財を買う時は、
     /// 家計の順で前にあって、まだ清算していない財（食の 2 回目を含む）の分の予算を、届く比 1 の見込みで取り置く（層ごとの額を sc.Res へ）。取り置くなら真。
-    /// 見込み：食の 1 回目＝頭が決めた欲しい量×買い値・食の 2 回目＝1 回目に届かなかった量（残りの必要まで）×留めの単価・食でない財＝必要×値段の因子（贅沢と家事奉仕は λ も）×買い値・住居は 0。
+    /// 見込み：食の 1 回目＝頭が決めた欲しい量×買い値・食の 2 回目＝1 回目に届かなかった量（残りの必要まで）×留めの単価・食でない財＝買う所と同じ欲しい量（HouseholdWant）×買い値。
     /// 食の 2 回目の見込みが負（買い占めで残りの必要が負）なら取り置かない（非負の量の留め＝負の取り置きは置かない）。</summary>
-    private static bool ReserveFor(Region region, Coefficients coef, int gi, Good[] consumeOrder, int f2Food, int f2N, bool p2Done, Scratch sc, double[] demandGate, bool[] isService, double[] luxLam, ref long cnt)
+    private static bool ReserveFor(Region region, int gi, Good[] consumeOrder, int f2Food, int f2N, bool p2Done, Scratch sc, Coefficients coef, bool[] isService, double[] luxLam, ref long cnt)
     {
         int pc = sc.PosC[gi];
         bool p2Pend = !p2Done && f2N > 0 && pc >= f2Food;
@@ -2758,7 +2731,7 @@ public static class EconomyStep
         {
             var h = consumeOrder[i];
             if (sc.Cleared[h.Id]) continue;
-            if (!(h.BaseNeed > 0) && !(h.Nutrition > 0)) continue;
+            if (!sc.BuyOn[h.Id]) continue;
             ugood[nh++] = h;
         }
         if (nh == 0 && !p2Pend) return false;
@@ -2770,7 +2743,7 @@ public static class EconomyStep
             {
                 var h = ugood[k];
                 if (h.Nutrition > 0) { if (f2N > 0 && sc.F2Pos[h.Id] > 0) r += sc.F2Q1[ip * f2N + sc.F2Pos[h.Id] - 1] * sc.F2Bp[h.Id]; }
-                else r += ReserveNonFood(region, coef, p, ip, h, demandGate, isService, luxLam, sc);
+                else r += HouseholdWant(HouseholdNeed(p, h.Id, sc.NeedUnit[h.Id], coef), ip, h, isService[h.Id], luxLam, sc) * sc.BuyBp[h.Id];
             }
             if (p2Pend) { double u2 = Math.Min(sc.FoodUnmet[ip], sc.F2R[ip]); if (u2 > 0) r += u2 * sc.F2HoldBp; }
             sc.Res[ip] = r;
@@ -2779,19 +2752,56 @@ public static class EconomyStep
         return true;
     }
 
-    /// <summary>家計の買い物の表を、月の買い物の前に 1 回だけ書く。買い値＝値段×（1＋専売＋商人の取り分＋独占の上乗せ）×（1−保険）・値段の因子＝NonFoodPriceFactor（食の財は 1＝量は頭の食の混ざりで決まる）。</summary>
-    private static void HouseholdTable(Region region, Coefficients coef, Scratch sc, bool[] isService, int ng)
+    /// <summary>家計の買い物の表を、月の買い物の前に 1 回だけ書く（買う所と取り置きが同じ値を読む）。清算の途中で動く量（石鹸の充足＝衛生）は先月の値で決まる＝清算の順で必要が変わらない。
+    /// 1 人あたりの必要＝財の必要×門（医薬品は社会保障・医療は疫病の倍も）・住居＝都市の門の先で都市の人だけ。買い値＝値段×（1＋専売＋商人の取り分＋独占の上乗せ）×（1−保険）・
+    /// 値段の因子＝NonFoodPriceFactor（食の財は 1＝量は頭の食の混ざりで決まる）。</summary>
+    private static void HouseholdTable(Region region, Coefficients coef, Scratch sc, double[] demandGate, bool[] isService, double urbanPop, double totalPop, int ng)
     {
-        if (sc.BuyBp.Length < ng) { sc.BuyBp = new double[ng]; sc.BuyPf = new double[ng]; }
+        if (sc.BuyOn.Length < ng) { sc.BuyOn = new bool[ng]; sc.NeedUnit = new double[ng]; sc.BuyBp = new double[ng]; sc.BuyPf = new double[ng]; }
         foreach (var g in region.Goods)
         {
             int id = g.Id;
-            if (!(g.BaseNeed > 0) && !(g.Nutrition > 0) && id != Catalog.HousingId && id != Catalog.EducationId && id != Catalog.NewspaperId) continue;   // 家計が買わない財の行は読まれない
+            double unit = g.BaseNeed;   // 〔履歴 EconomyStep.cs#203〕〔履歴 EconomyStep.cs#234〕〔履歴 EconomyStep.cs#235〕阿片の依存の在庫と更新・困窮の門は (1849) で消した（台帳 A079）＝阿片は普通の奢侈品の式
+            // 公共医療（社会保障）は医薬品の消費を増やす＝資材を消費（pop が予算内で買う＝保存則安全）。
+            if (id == coef.MedicalGoodId) unit *= 1.0 + region.SocialSecurity * coef.MedicalWelfareBoost;
+            // 過密/スラムの疫病：都市化が**衛生（上下水道の充足率）**を上回ると疫病圧が立ち、医療(医者の役務)の需要が跳ねる。
+            // 満たせねば HealthFill↓→扶養力↓(死亡)＋不満。＝#4施設化で「衛生＝工業化proxy」を**実財(上下水道)の充足率**に置換（市場問題として emergent）。
+            if (id == Catalog.HealthcareId)
+            {
+                // 衛生＝上下水道(InfraFill)＋石鹸消費(SoapFill)（公衆衛生＝清潔。医療品ほどではない＝控えめ）。どちらも先月の値。施設/石鹸の無い世界は従来どおり疫病なし
+                double sanitation = region.Sanitation(coef);
+                double diseasePressure = totalPop > Eps ? (urbanPop / totalPop) * (1.0 - sanitation) : 0;
+                unit *= 1.0 + coef.HealthCrowdingBoost * diseasePressure;
+            }
+            // 地理差のレシピが1本でもある財は常に×1.0。〔履歴 EconomyStep.cs#204〕
+            unit *= demandGate[id];
+            // 都市住宅：住居の必要量は**都市popのみ**（HouseholdNeed）・都市化度ゲートの先でだけ立てる（AgrarianToUrban低都市率で0）。〔履歴 EconomyStep.cs#206〕
+            if (id == Catalog.HousingId && coef.HousingNeedPerUrban > 0) unit = PopDecision.HousingGateOpen(coef, urbanPop, totalPop) ? coef.HousingNeedPerUrban : 0.0;
+            sc.NeedUnit[id] = unit;
+            // 新聞は識字・教育は子供から必要を作る・役務は必要 0 でも充足の欄を書く＝家計の周を回す
+            bool on = sc.BuyOn[id] = unit != 0.0 || id == Catalog.EducationId || id == Catalog.NewspaperId || (isService[id] && g.BaseNeed > 0);
+            if (!on) continue;   // 必要の無い財は楔も値段の冪も求めない（買い値は読まれない）
             var (sm, dm, mr, ins) = BuyerWedge(region, coef, id, isService[id]);
             double bp = Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr) * (1 - ins);
             sc.BuyBp[id] = bp;
             sc.BuyPf[id] = g.Nutrition > 0 ? 1.0 : NonFoodPriceFactor(g, bp, LuxuryResidual.IsResidualGood(g, isService[id]), coef);
         }
+    }
+
+    /// <summary>層 <paramref name="p"/> の財の必要の量（月）。買う所と取り置きが同じこの 1 本を読む。<paramref name="unit"/>＝月の頭の表の 1 人あたりの必要。</summary>
+    private static double HouseholdNeed(Pop p, int gi, double unit, Coefficients coef)
+    {
+        if (gi == Catalog.HousingId && coef.HousingNeedPerUrban > 0 && !p.IsUrban) return 0;   // housingGood〔履歴 EconomyStep.cs#215〕
+        if (gi == Catalog.EducationId) return coef.EduPerChild * p.AgeShareSpan(AgeSpan.School5To15) * p.Size;   // 少子化＝学校需要減）〔履歴 EconomyStep.cs#216〕 義務教育のような国庫の肩代わりは無い（自費のみ）。〔履歴 EconomyStep.cs#217〕
+        if (gi == Catalog.NewspaperId) return unit * p.Size * p.Literacy;   // 1934拡張E3：新聞は読める者だけの需要（識字比例＝旧・国民運動の識字重みの財化）
+        return unit * p.Size;
+    }
+
+    /// <summary>食でない財の欲しい量＝必要×値段の因子（贅沢と家事奉仕は λ も〔履歴 EconomyStep.cs#222〕）。買う所と取り置きが同じこの 1 本を読む。</summary>
+    private static double HouseholdWant(double need, int ip, Good g, bool isService, double[] luxLam, Scratch sc)
+    {
+        double want = need * sc.BuyPf[g.Id];
+        return LuxuryResidual.IsResidualGood(g, isService) ? want * luxLam[ip] : want;
     }
 
     /// <summary>食でない財の欲しい量の、値段の因子＝(参照÷買い値)^弾力。買う所と取り置きが同じこの 1 本を読む。
@@ -2802,19 +2812,6 @@ public static class EconomyStep
     {
         double f = DetMath.Pow(g.RefPrice / buyerPrice, g.Elasticity);
         return residual ? f : Math.Min(f, g.Id == Catalog.EducationId ? 1.0 : g.Tier == GoodTier.Daily ? coef.DemandElasticityMaxDaily : coef.PriceFactorMax);
-    }
-
-    private static double ReserveNonFood(Region region, Coefficients coef, Pop p, int ip, Good g, double[] demandGate, bool[] isService, double[] luxLam, Scratch sc)
-    {
-        int h = g.Id;
-        double need = g.BaseNeed * demandGate[h] * p.Size;
-        if (h == Catalog.NewspaperId) need *= p.Literacy;
-        if (h == Catalog.EducationId) need = coef.EduPerChild * p.AgeShareSpan(AgeSpan.School5To15) * p.Size;
-        if (Catalog.HousingId < demandGate.Length && h == Catalog.HousingId) return 0;   // 住居は都市の門と層で決まる（見込みに入れない）
-        if (!(need > 0)) return 0;
-        double bp = sc.BuyBp[h], pf = sc.BuyPf[h];
-        if (LuxuryResidual.IsResidualGood(g, isService[h])) pf *= luxLam[ip];   // (2242) 買う所と同じ λ
-        return need * pf * bp;
     }
 
     /// <summary>メッツラー在庫循環の産出目標への乗数＝望ましい在庫との不足/過剰を自己有界な正規化ギャップで測り、不足で1より上・過剰で下。
