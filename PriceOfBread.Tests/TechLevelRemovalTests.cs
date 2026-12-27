@@ -40,8 +40,9 @@ public class TechLevelRemovalTests
     {
         foreach (var (t, names) in new (Type, string[])[]
         {
-            (typeof(NationStanding), ["Tech", "TechLevel"]),
-            (typeof(NationMetrics), ["Tech", "TechLevel"]),
+            (typeof(NationStanding), ["Tech", "TechLevel", "Industrialization", "Satisfaction"]),   // (2337) c366pu 名簿 5・14：成績の型の工業化度と満足度の欄を消した
+            (typeof(NationMetrics), ["Tech", "TechLevel", "Industrialization"]),
+            (typeof(SimMetrics), ["IndustrializationSpread"]),
             (typeof(TurnSnapshot), ["Tech", "TechLevel"]),
             (typeof(Region), ["TechLevel", "VintageTechLevel"]),
             (typeof(World), ["TechLevel", "WorldTechLevel", "PatentLaw"]),

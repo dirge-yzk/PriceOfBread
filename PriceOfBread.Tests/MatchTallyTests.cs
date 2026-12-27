@@ -240,7 +240,7 @@ public class MatchTallyTests
         GC.KeepAlive(sim);
     }
 
-    static NationStanding Standing() => new("x", 0, 0, 0, 0, 0, 0, 0, Polity.Absolutist, 0, 0);
+    static NationStanding Standing() => new("x", 0, 0, 0, 0, 0, Polity.Absolutist, 0, 0);
 
     [Fact]
     public void 世界の実質の産出は3つの年末にその時に居る国の和_途中で消えた国は入らず届かない年は出ない()

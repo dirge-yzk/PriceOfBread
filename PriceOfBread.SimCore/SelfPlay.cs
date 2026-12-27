@@ -1216,7 +1216,7 @@ public sealed class UtilityAgent : INationAgent
 }
 
 public sealed record NationStanding(
-    string Name, double Score, double Industrialization, double Satisfaction, int Colonies, double Gdp,
+    string Name, double Score, int Colonies, double Gdp,
     double Population, double Military, Polity Polity, double WarDead, double Tariff,
     Suffrage Suffrage = Suffrage.None, EducationLaw Education = EducationLaw.None, CensorshipLaw Censorship = CensorshipLaw.StatePressOnly,
     LaborUnionLaw Union = LaborUnionLaw.Illegal, WorkHours WorkHours = WorkHours.Unlimited, ReformLevel CornLaws = ReformLevel.None,
@@ -1332,7 +1332,7 @@ public static class SelfPlayMatch
                 double growthGross = opening.Pop.TryGetValue(bn, out var p0g) && p0g > 1e-9 ? w.TotalPopulation / p0g : 0;
                 double growth = PopGrowthOf(w, opening);
                 return new NationStanding(w.Region.Name, NationalScore.Standing(w),
-                    w.MeanIndustrialization, NationalScore.MeanSatisfaction(w), w.SelfPower?.Colonies ?? 0, w.GdpPerMonth.Value,
+                    w.SelfPower?.Colonies ?? 0, w.GdpPerMonth.Value,
                     w.TotalPopulation, w.SelfPower?.Military ?? 0, w.Polity, w.WarDeadCumulative, w.Tariff,
                     w.Suffrage, w.EducationLaw, w.Censorship, w.LaborUnion, w.WorkHours, w.CornLaws, w.LandReform, w.SerfEmancipation, w.SocialSecurityLaw == SocialSecurityLaw.Pension ? ReformLevel.Full : ReformLevel.None,
                     PoliticalQuantities.MilitaryPoliticalRatio(w), w.ConscriptionLaw,
@@ -1366,8 +1366,6 @@ public static class SelfPlayMatch
                     scores[i] = NationalScore.Standing(w);
                     if (double.IsNaN(sc) || double.IsInfinity(sc) || double.IsNaN(scores[i]) || double.IsInfinity(scores[i]))
                         anomalies.Add($"Q{q + 1} {w.Region.Name}: スコアが NaN/∞");
-                    if (!(w.Region.TotalIndustrialization is >= 0 and <= 10))
-                        anomalies.Add($"Q{q + 1} {w.Region.Name}: 工業化度が異常（{w.Region.TotalIndustrialization:F2}）");
                     if (Validation.LawOutOfRange(w) is { } bad) anomalies.Add($"Q{q + 1} {w.Region.Name}: 法の値が定義域外（{bad}）");
                 }
                 tally.Quarter(worlds, q, scores);   // 国ごとの控えは World の個体が鍵（国が消えても後ろの国の前の値がずれない）

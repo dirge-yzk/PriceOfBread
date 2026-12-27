@@ -368,8 +368,8 @@ if (args.Length > 0 && args[0] == "chronicle")
     int prevLog = m.Diplomacy.Log.Count;
 
     // 順位スナップショット：表示時に最終値を読まないよう、各時点のスコア・政体・工業化を退避する
-    var snaps = new List<(int year, List<(int idx, double score, Polity pol, double ind)> rows)>();
-    void Snap(int c) { var rows = Enumerable.Range(0, N).Where(i => roster.Alive(i, m.Nations)).Select(i => { var w = roster.At(i).World; return (idx: i, score: NationalScore.Of(w), pol: w.Polity, ind: w.Region.TotalIndustrialization); }).OrderByDescending(r => r.score).ToList(); snaps.Add((1783 + c / 4, rows)); }
+    var snaps = new List<(int year, List<(int idx, double score, Polity pol)> rows)>();
+    void Snap(int c) { var rows = Enumerable.Range(0, N).Where(i => roster.Alive(i, m.Nations)).Select(i => { var w = roster.At(i).World; return (idx: i, score: NationalScore.Of(w), pol: w.Polity); }).OrderByDescending(r => r.score).ToList(); snaps.Add((1783 + c / 4, rows)); }
     Snap(0);
 
     void CloseDep(int i, int c, bool ongoing)
@@ -494,7 +494,7 @@ if (args.Length > 0 && args[0] == "chronicle")
         {
             var row = rows[r];
             string mv = prevRank.TryGetValue(row.idx, out var pr) ? (pr == r ? "→" : pr > r ? $"↑{pr - r}" : $"↓{r - pr}") : "—";
-            Console.WriteLine($"  {r + 1,2}. {Name(row.idx),-8} スコア{row.score,5:F0}　{PolJa(row.pol),-10}　工業化{row.ind,4:F2}　({mv})");
+            Console.WriteLine($"  {r + 1,2}. {Name(row.idx),-8} スコア{row.score,5:F0}　{PolJa(row.pol),-10}　({mv})");
         }
         prevRank = new Dictionary<int, int>(); for (int r = 0; r < rows.Count; r++) prevRank[rows[r].idx] = r;
     }
@@ -537,7 +537,7 @@ if (args.Length > 0 && args[0] == "chronicle")
     {
         int i = final[r]; var w = roster.At(i).World; int sr = startRank[i];
         string mv = sr == r ? "→" : sr > r ? $"↑{sr - r}" : $"↓{r - sr}";
-        Console.WriteLine($"  {r + 1,2}. {Name(i),-8} スコア{NationalScore.Of(w),5:F0}　{PolJa(w.Polity),-10}　工業化{w.Region.TotalIndustrialization,4:F2}　人口{w.TotalPopulation / 1000.0,5:F1}M　植民地{w.SelfPower?.Colonies ?? 0,2}　（1783は{sr + 1}位 {mv}）");
+        Console.WriteLine($"  {r + 1,2}. {Name(i),-8} スコア{NationalScore.Of(w),5:F0}　{PolJa(w.Polity),-10}　人口{w.TotalPopulation / 1000.0,5:F1}M　植民地{w.SelfPower?.Colonies ?? 0,2}　（1783は{sr + 1}位 {mv}）");
     }
     return;
 }
@@ -829,7 +829,7 @@ if (args.Length > 0 && args[0] == "selfplay")
     foreach (var hi in r.HarnessIssues) Console.WriteLine($"    {hi}");
     Console.WriteLine("\n列強ランキング（国力 ＝ 人口＋軍隊＋豊かさ）:");
     foreach (var st in r.Standings)
-        Console.WriteLine($"  {st.Name,-10} 国力{st.Score,6:F0}  人口{st.Population,7:N0} 軍{st.Military,4:F1} 戦死累計{st.WarDead,7:N0} 工業{st.Industrialization,4:F1} 関税{st.Tariff,4:F2} 政体{st.Polity,-22} 満足{st.Satisfaction:F2} 植民地{st.Colonies,2}");
+        Console.WriteLine($"  {st.Name,-10} 国力{st.Score,6:F0}  人口{st.Population,7:N0} 軍{st.Military,4:F1} 戦死累計{st.WarDead,7:N0} 関税{st.Tariff,4:F2} 政体{st.Polity,-22} 植民地{st.Colonies,2}");
     Console.WriteLine($"\n主要イベント（直近15件 / 全{r.Events.Count}件）:");
     foreach (var e in r.Events.TakeLast(15)) Console.WriteLine($"  {e}");
     Console.WriteLine($"\n異常/要注意（{r.Anomalies.Count}件）:");
@@ -885,9 +885,9 @@ Console.WriteLine($"=== PriceOfBread 検証レポート（{configs.Length}国・
 Console.WriteLine($"〇 完走(保存則): 合格 — {met.Year}年まで保存則違反なく到達\n");
 
 // --- 各国の指標 ---
-Console.WriteLine($"{"国",-10}{"工業化",7}{"満足",6}{"床%",6}{"天井%",6}{"中間%",6}{"都市%",6}{"識字",6}{"植民地",6}");
+Console.WriteLine($"{"国",-10}{"満足",6}{"床%",6}{"天井%",6}{"中間%",6}{"都市%",6}{"識字",6}{"植民地",6}");
 foreach (var n in met.Nations)
-    Console.WriteLine($"{n.Name,-10}{n.Industrialization,7:F2}{n.MeanSatisfaction,6:F2}" +
+    Console.WriteLine($"{n.Name,-10}{n.MeanSatisfaction,6:F2}" +
                       $"{n.PriceFloorFrac * 100,6:F0}{n.PriceCeilFrac * 100,6:F0}{n.PriceMidFrac * 100,6:F0}" +
                       $"{n.UrbanShare * 100,6:F0}{n.MeanLiteracy,6:F2}{n.Colonies,6}");
 

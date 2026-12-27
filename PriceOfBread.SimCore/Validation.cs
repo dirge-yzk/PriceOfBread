@@ -2,7 +2,6 @@
 
 public sealed record NationMetrics(
     string Name,
-    double Industrialization,
     double MeanSatisfaction,
     double PriceFloorFrac,
     double PriceCeilFrac,
@@ -17,7 +16,6 @@ public sealed record SimMetrics(
     int Year,
     IReadOnlyList<NationMetrics> Nations,
     int DeadEndGoods,
-    double IndustrializationSpread,
     int Wars,
     int TotalColonies,
     double TradeVolume,
@@ -78,7 +76,7 @@ public static class Metrics
                 ng++;
             }
             nations.Add(new NationMetrics(
-                w.Region.Name, r.TotalIndustrialization,
+                w.Region.Name,
                 NationalScore.MeanSatisfaction(w),
                 ng > 0 ? (double)floor / ng : 0,
                 ng > 0 ? (double)ceil / ng : 0,
@@ -96,9 +94,6 @@ public static class Metrics
             double maxD = MaxRegionDemand(sim, g.Id);
             if (maxD < 0.5) { deadEnd++; deadEndNames.Add($"{g.Id}:{g.Name}"); }
         }
-        double indMax = 0, indMin = double.MaxValue;
-        foreach (var x in nations) { indMax = Math.Max(indMax, x.Industrialization); indMin = Math.Min(indMin, x.Industrialization); }
-        double indSpread = nations.Count > 0 ? indMax - indMin : 0;
         int wars = sim.Diplomacy.WarsStarted;
         int totalCol = 0; foreach (var p in sim.Diplomacy.Powers) totalCol += p.Colonies;
         double tradeVol = 0; foreach (var v in sim.Market.Volume) tradeVol += v;
@@ -108,7 +103,7 @@ public static class Metrics
             double init = g < Catalog.RefPrices.Length ? Catalog.RefPrices[g] : 1.0;
             if (Math.Abs(sim.Market.Price[g] / init - 1.0) > PriceMovedThreshold) moved++;
         }
-        return new SimMetrics(sim.Year, nations, deadEnd, indSpread, wars, totalCol, tradeVol, moved,
+        return new SimMetrics(sim.Year, nations, deadEnd, wars, totalCol, tradeVol, moved,
             sim.Diplomacy.SovereignColonialRegions, sim.Diplomacy.AbsorbedColonies, sim.Diplomacy.InitialColonyCount, deadEndNames);
     }
 }
@@ -135,7 +130,6 @@ public static class Validation
         Higher("価格中間帯・最小国", m.WorstMidFrac, 0.25, 0.15);
         Fewer("下流の無い財", m.DeadEndGoods, 0, 2, m.DeadEndNames is { Count: > 0 } dn ? $"＝{string.Join("・", dn)}" : "");
         // (1746) 満足度・平均と満足度・最小国の合格線は消した（満足度の値を消した＝台帳 B018・旧の規則の番人）
-        Higher("工業化の差別化", m.IndustrializationSpread, 0.50, 0.20);
         Truth("戦争が起きる", m.Wars >= 1, $"{m.Wars}件");
         Truth("交易が成立", m.TradeVolume > 0.01, m.TradeVolume.ToString("F2"));
         Higher("世界価格の発見", m.WorldPricesMoved, 11, 5, "F0");
