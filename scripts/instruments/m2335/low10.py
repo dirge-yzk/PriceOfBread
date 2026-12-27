@@ -45,8 +45,11 @@ def _need(a,base):   # (2334) 腕の 2 つの引数（M の生・S11 の生）�
 if __name__=='__main__':
     M,S11=_need(sys.argv[1:],('keep_2335/base_ins','keep_2335/a11')); OUT=(sys.argv[3] if len(sys.argv)>3 else 'D:/PoB_work/m2335_work').rstrip('/')   # (2328) 引数 3＝出力先（既定 D:/PoB_work/m2335_work）
     os.makedirs(OUT,exist_ok=True)
-    open(f'{OUT}/low10_arms.tsv','w',encoding='utf-8').write(''.join(f'{k}\t{v}\n' for k,v in (('基準M','D:/PoB_work/keep_2335/base_ins'),('腕M',M),('基準S11','D:/PoB_work/keep_2335/a11'),('腕S11',S11))))   # (2334) ext.py が腕の名と道を突き合わせる
+    import glob
+    for x in glob.glob(f'{OUT}/low10_*.txt')+[f'{OUT}/low10_arms.tsv']:   # (2338) 頭で自分の古い出力を消す＝途中で落ちた時に、新しい札と古い表が並ばない
+        if os.path.exists(x): os.remove(x)
     for nm,d,ss in (('基準M','D:/PoB_work/keep_2335/base_ins',range(1,11)),('腕M',M,range(1,11)),('基準S11','D:/PoB_work/keep_2335/a11',range(11,21)),('腕S11',S11,range(11,21))):
         with ProcessPoolExecutor(4) as ex: R=[x for o in ex.map(one,[(d,s) for s in ss]) for x in o]
         c=collections.Counter(x[1] for x in R); print('##',nm,len(R),c.most_common(14)); e=collections.Counter(min(4,(x[2]-1783)//35) for x in R); print('時期(35年刻み)',sorted(e.items()),'持ち主が替わった四半期',sum(x[3]!=x[4] for x in R),'後も低いまま(9割)',sum(int(x[7].split()[1].split('/')[0])>.9*int(x[7].split('/')[1]) for x in R))
         open(f'{OUT}/low10_{nm}.txt','w',encoding='utf-8').write('\n'.join('\t'.join(map(str,x)) for x in R)+'\n')
+    open(f'{OUT}/low10_arms.tsv','w',encoding='utf-8').write(''.join(f'{k}\t{v}\n' for k,v in (('基準M','D:/PoB_work/keep_2335/base_ins'),('腕M',M),('基準S11','D:/PoB_work/keep_2335/a11'),('腕S11',S11))))   # (2334) ext.py が腕の名と道を突き合わせる（(2338) 腕の札は最後に書く＝札が在れば 4 つの表が全て揃っている）
