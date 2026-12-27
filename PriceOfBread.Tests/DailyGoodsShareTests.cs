@@ -232,6 +232,50 @@ public class DailyGoodsShareTests
         Near(money / 40 * 10 / 2, r.Markets[Pottery].LastDemand, "陶磁器の注文"); Near(11 / 1.5, Got(r, Cloth), "衣料"); Near(10, Got(r, Soap), "石鹸"); Near(furn, Got(r, Furn), "家具");
     }
 
+    /// <summary>300 の盤（財 2〜9・値段 0.05〜50 倍・棚が足りない財が混じる・3 層〔字を読める割合と都市が違う〕）で、試験の側で書いた解き方（割高な財から 1 つずつ清算し、買うたびに s を二分法で解く）と、財と層ごとの量が同じ。</summary>
+    [Fact]
+    public void 棚の足りない盤でも買うたびに解き直した量と同じ()
+    {
+        int[] ids = [Cloth, Furn, Pottery, Soap, Med, News, House, Catalog.PaperId, Catalog.TobaccoId]; var rnd = new Random(7); int partial = 0, refill = 0;
+        for (int b = 0; b < 300; b++)
+        {
+            int[] g = [.. ids.OrderBy(_ => rnd.Next()).Take(rnd.Next(2, 10)).Order()];
+            Pop[] pops = [P(PopClass.Noble, 50 + 100 * rnd.NextDouble(), 0), P(PopClass.Worker, 300, 0, urban: true), P(PopClass.Peasant, 400 * rnd.NextDouble() + 1, 0)];
+            var c = new Coefficients(); var need = new double[g.Length, 3]; var price = new double[g.Length]; var refP = new double[g.Length]; var stock = new double[g.Length];
+            for (int i = 0; i < 3; i++) { pops[i].Literacy = rnd.NextDouble(); pops[i].SetSavings(Math.Exp(8 * rnd.NextDouble() - 1)); }
+            var money = pops.Select(p => p.Savings.Value).ToArray();
+            var goods = g.Select(id => G(id, id == House ? 0 : 0.02 + 0.2 * rnd.NextDouble())).ToArray(); double urban = pops[1].Size / pops.Sum(p => p.Size);
+            for (int k = 0; k < g.Length; k++)
+            {
+                refP[k] = goods[k].RefPrice = Math.Exp(2 * rnd.NextDouble() - 1); price[k] = refP[k] * Math.Exp(7 * rnd.NextDouble() - 3); stock[k] = rnd.Next(3) == 0 ? 20 * rnd.NextDouble() : 1e9;
+                for (int i = 0; i < 3; i++) need[k, i] = g[k] == House ? (i == 1 && urban > c.HousingUrbanThreshold ? c.HousingNeedPerUrban * pops[i].Size : 0) : goods[k].BaseNeed * pops[i].Size * (g[k] == News ? pops[i].Literacy : 1);
+            }
+            var r = Board(goods, pops); for (int k = 0; k < g.Length; k++) { r.Markets[g[k]].Price = price[k]; r.Markets[g[k]].Stock = stock[k]; }
+            EconomyStep.Run(r, c);
+            double[] f = [.. price.Select((p, k) => Math.Min(Math.Pow(refP[k] / p, 0.6), 2.5))]; var left = (double[])money.Clone();
+            int[] order = [.. Enumerable.Range(0, g.Length).OrderByDescending(k => price[k] / refP[k] * f[k]).ThenBy(k => g[k])];
+            for (int o = 0; o < order.Length; o++)
+            {
+                var want = new double[3];
+                for (int i = 0; i < 3; i++)
+                {
+                    double Pay(int k, double s) => Math.Min(need[k, i] * f[k] * price[k], s * need[k, i] * refP[k]);
+                    double all = order[o..].Sum(k => need[k, i] * f[k] * price[k]), lo = 0, hi = 1e6;
+                    if (all > left[i]) { partial++; for (int it = 0; it < 200; it++) { double mid = 0.5 * (lo + hi); if (order[o..].Sum(k => Pay(k, mid)) > left[i]) hi = mid; else lo = mid; } }
+                    else { lo = double.PositiveInfinity; if (order.Sum(k => need[k, i] * f[k] * price[k]) > money[i]) refill++; }
+                    want[i] = double.IsPositiveInfinity(lo) ? need[order[o], i] * f[order[o]] : Pay(order[o], lo) / price[order[o]];
+                }
+                double ration = want.Sum() > 1e-12 ? Math.Min(1, stock[order[o]] / want.Sum()) : 0;
+                for (int i = 0; i < 3; i++)
+                {
+                    double q = want[i] * ration; left[i] -= q * price[order[o]];
+                    Assert.True(Math.Abs(q - Got(r, g[order[o]], pops[i].ClassId)) <= 1e-7 * Math.Max(1e-3, q), $"盤 {b}・{goods[order[o]].Name}・{pops[i].ClassName}：解き直した量 {q:R}・実際 {Got(r, g[order[o]], pops[i].ClassId):R}");
+                }
+            }
+        }
+        Assert.True(partial > 500 && refill > 20, $"前提が崩れた：足りない買い {partial}・届かないお金で全部足りるようになった買い {refill}");
+    }
+
     // ---------------- 食の格と、食でない日用の財
 
     /// <summary>加工肉は日用の格の食＝食の塊で先に買い、日用の財の組に入らない。食の必要 25（野菜と加工肉で分ける・どちらも値段 1）＋翌月の食の代金 25 を除いた 10 が日用のお金。</summary>
