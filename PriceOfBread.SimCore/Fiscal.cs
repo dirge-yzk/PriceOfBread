@@ -71,9 +71,9 @@ public static class Fiscal
         double indirectRevenue = Math.Max(0, w.LastTariffRevenuePerClearing);
         foreach (var r in w.Regions) indirectRevenue -= r.StateSpent[(int)TreasuryCat.StateMonopoly];
         double budgetBase = revenue + indirectRevenue;
-        double equipPaid = 0;   // 今月払った装備（請求の満額でない＝届かなかった弾の分は余りに残る）
-        foreach (var r in w.Regions) equipPaid += EquipPaid(r);
-        double surplus = Math.Max(0, budgetBase - interest - w.LastAdminClaimPerMonth.Value - equipPaid);
+        double statePaid = 0;   // 今月払った行政・水道・装備（請求の満額でない＝届かなかった分は余りに残る）と国営の損益。AI の税は支出から国営の利を引いた額に合わせる（AiTax.SpendingPerMonth）＝利の入る国の余りを歳入だけで測ると 0 に張り付く
+        foreach (var r in w.Regions) statePaid += AdminPaid(r) + EquipPaid(r) + r.StateSpent[(int)TreasuryCat.StateFactory];
+        double surplus = Math.Max(0, budgetBase - interest - statePaid);
         if (Instruments.On) Instruments.Revenue(w, revenue, indirectRevenue);
         w.LastRevenuePerMonth = new MoneyPerMonth(budgetBase); w.LastInterestPerMonth = new MoneyPerMonth(interest);
         w.FiscalCapacityPerMonth = new MoneyPerMonth(w.FiscalCapacityPerMonth.Value < 1e-9 ? surplus : PoliticalQuantities.Toward(w.FiscalCapacityPerMonth.Value, surplus, c.FiscalCapacitySmoothing));
@@ -248,18 +248,6 @@ public static class Fiscal
     {
         double rollover = PoliticalQuantities.Clamp01(c.BondRolloverFracPerMonth.Value);
         return (1.0 - rollover) * w.GovAvgCouponPerYear + rollover * w.GovBondRatePerYear;
-    }
-
-    public static double AdminDistanceMean(World w)
-    {
-        double s = 0, n = 0;
-        foreach (var r in w.Regions)
-        {
-            double rp = r.SumPopulation();
-            if (!(rp > 0)) continue;
-            s += rp * AdminDistanceMul(w, r); n += rp;
-        }
-        return n > 0 ? s / n : 1.0;
     }
 
     internal static double GoldDebtBurden(double refSilver, double worldSilverPrice)
@@ -545,6 +533,12 @@ public static class Fiscal
     /// <summary>州の装備の月の請求＝min(予算, 先月に払った装備÷先月の支払い率)。<paramref name="regrow"/>＝1÷先月の支払い率（教育・工場の材料の見込みと同じ割り戻し）。</summary>
     internal static double EquipClaimOf(Region r, double paidLastMonth, double regrow)
         => Math.Min(r.MilitaryBudget + r.NavalBudget, regrow * paidLastMonth);
+
+    /// <summary>州が直近の月の決算で払った行政と水道（同じ支出の欄）。読み手と時点は <see cref="EquipPaid"/> と同じ。</summary>
+    internal static double AdminPaid(Region r) => Math.Max(0, r.StateSpent[(int)TreasuryCat.Admin]);
+
+    /// <summary>州の行政と水道の月の請求＝min(予算, 先月に払った額÷先月の支払い率)。装備（<see cref="EquipClaimOf"/>）と同じ形＝官僚が作れない分は請求に入れない。</summary>
+    internal static double AdminBillOf(Region r, double regrow) => Math.Min(r.AdminBudget + r.InfraBudget, regrow * AdminPaid(r));
 
     internal static (double Income, double Progressive, double Poll, double Land) ForecastTax(World w, Coefficients c, double incomeRate, double progressiveRate, double pollRate, double landRate)
         => ForecastTax(w, c, TaxScan.Of(w, c), incomeRate, progressiveRate, pollRate, landRate);

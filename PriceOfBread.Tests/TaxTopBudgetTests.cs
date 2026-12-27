@@ -174,11 +174,14 @@ public class TaxTopBudgetTests
         return w.FiscalFundingRatio.Value;
     }
 
-    [Fact]
-    public void T5_余りから引く装備と次の月の請求の装備は同じ払った装備()
+    /// <summary>2 つ目の盤＝行政の要る量を 20 倍に置く（官僚の作る量が足りず、行政の予算が払えた分より大きい）。</summary>
+    [Theory]
+    [InlineData(0.02, 1.0)]
+    [InlineData(1.0, 20.0)]
+    public void T5_余りから引く装備と行政_次の月の請求の装備と行政は同じ払った額(double adminLevel, double adminNeed)
     {
-        var (sim, w) = Single(NationConfig.Britain(), 0.02);
-        w.Coef.MilitaryUpkeepScale *= 5;   // 予算が払えた分より大きい
+        var (sim, w) = Single(NationConfig.Britain(), adminLevel);
+        w.Coef.MilitaryUpkeepScale *= 5; w.Coef.AdminNeedPerPop *= adminNeed;   // 予算が払えた分より大きい
         w.RebaseTreasury(100 * w.LastRevenuePerMonth.Value); sim.RebaselineInvariants();
         UpToSettle(sim);
         w.FiscalCapacityPerMonth = new MoneyPerMonth(0);   // 前の値が無い＝この月の余りがそのまま入る
@@ -186,17 +189,19 @@ public class TaxTopBudgetTests
         Assert.Equal(1.0, w.FiscalFundingRatio.Value);
         double paid = 0, budget = 0; foreach (var r in w.Regions) { paid += HandEquipPaid(r); budget += r.MilitaryBudget + r.NavalBudget; }
         Assert.True(paid > 0 && paid < 0.95 * budget, $"前提が崩れた：払った装備 {paid:G6}・予算 {budget:G6}");
-        // 余り＝歳入−利払い−行政の請求−払った装備
-        double surplus = (w.LastRevenuePerMonth - w.LastInterestPerMonth - w.LastAdminClaimPerMonth).Value - paid;
+        double adminPaid = w.Regions.Sum(r => r.StateSpent[(int)TreasuryCat.Admin]), adminBudget = w.Regions.Sum(r => r.AdminBudget + r.InfraBudget);   // 行政と水道は同じ支出の欄
+        if (adminNeed > 1) Assert.True(adminPaid > 0 && adminPaid < 0.8 * adminBudget, $"前提が崩れた：払った行政 {adminPaid:G6}・予算 {adminBudget:G6}");
+        // 余り＝歳入−利払い−払った行政と水道−払った装備−国営の損益（利は負）
+        double surplus = (w.LastRevenuePerMonth - w.LastInterestPerMonth).Value - adminPaid - paid - w.Regions.Sum(r => r.StateSpent[(int)TreasuryCat.StateFactory]);
         Assert.True(surplus > 0, "前提が崩れた：余りが 0");
         Near(surplus, w.FiscalCapacityPerMonth.Value, 1e-6);
 
         // 次の月：支払い率＝歳入÷請求。請求からほかの項を引いた残りが装備の分
         UpToSettle(sim);
-        double other = 0; var last = new double[w.Regions.Count];
+        double other = 0; var last = new double[w.Regions.Count]; var lastAdmin = new double[w.Regions.Count];
         for (int i = 0; i < w.Regions.Count; i++)
         {
-            var r = w.Regions[i]; last[i] = HandEquipPaid(r);
+            var r = w.Regions[i]; last[i] = HandEquipPaid(r); lastAdmin[i] = r.StateSpent[(int)TreasuryCat.Admin];
             foreach (var cat in new[] { TreasuryCat.Education, TreasuryCat.Welfare, TreasuryCat.FactoryBuild, TreasuryCat.Subsidy }) other += Math.Max(0, r.StateSpent[(int)cat]);
         }
         other += InternationalMarket.ExportSubsidyClaim(w) + w.LastColonialUpkeepPerMonth.Value;
@@ -206,12 +211,30 @@ public class TaxTopBudgetTests
         for (int i = 0; i < w.Regions.Count; i++)
         {
             var r = w.Regions[i];
-            other += (r.AdminBudget + r.InfraBudget + r.SoldierPayBudget) / rate;
+            other += r.SoldierPayBudget / rate;
+            expect += Math.Min((r.AdminBudget + r.InfraBudget) / rate, lastAdmin[i]);
             expect += Math.Min((r.MilitaryBudget + r.NavalBudget) / rate, last[i]);
         }
         other += 2.0 * rev + w.LastWelfareCostPerMonth.Value + w.LastPensionCostPerMonth.Value;
-        Assert.True(expect > 0.01 * rev, "前提が崩れた：装備の請求が小さすぎて残りから読めない");
+        Assert.True(expect > 0.01 * rev, "前提が崩れた：装備と行政の請求が小さすぎて残りから読めない");
         Near(expect, rev / rate - other, 1e-6);
+    }
+
+    [Theory]
+    [InlineData(-0.5)]   // 利
+    [InlineData(0.2)]    // 損
+    public void T9_国営の損益は余りに入る(double lossOfRevenue)
+    {
+        double Surplus(double loss)
+        {
+            var (_, w) = Single(NationConfig.Britain(), 0.02);
+            foreach (var r in w.Regions) Array.Clear(r.StateSpent);
+            double x = loss * w.LastRevenuePerMonth.Value; w.Regions[0].StateSpent[(int)TreasuryCat.StateFactory] = x;
+            w.FiscalCapacityPerMonth = new MoneyPerMonth(0); Fiscal.Step(w, w.Coef);
+            return w.FiscalCapacityPerMonth.Value + x;
+        }
+        double at0 = Surplus(0); Assert.True(at0 > 0, "前提が崩れた：余りが 0");
+        Near(at0, Surplus(lossOfRevenue));
     }
 
     [Fact]

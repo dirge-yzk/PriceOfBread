@@ -128,14 +128,14 @@ public class TreasuryLedgerTests
         var w = sim.World;
         Assert.True(w.GovDebt.Value > 0, "前提：国債が無い");
         // 国庫を空に＝払える額は当月の歳入の見込みだけ。国庫の現金は1つの POP へ移す（保存則を割らない＝台帳の区分 OtherOut で記帳）。
-        // 行政費を歳入の3倍へ＝行政の予算（行政費×AdminBudgetFrac×歳入）が歳入を超える＝r＜1 の月を作る（四半期首の政策の反映の後なので月内は保たれる）
+        // 直近の植民地の維持費を歳入と同じ額に置く＝請求が歳入を超える＝r＜1 の月を作る（行政の請求は先月に払えた額まで＝予算を上げても請求は増えない・線 fx/taxchoice）
         double drain = w.Treasury.Value + 3 * System.Math.Max(1.0, w.LastRevenuePerMonth.Value);
         World.Transfer((w, null), (w, [w.Regions[0].Pops[0]], [1.0]), drain, TreasuryCat.OtherOut);   // 移し方の1本（2026-09-30 段4g＝国庫の口は private）
-        w.AdminSpending = 3.0;
         w.BorrowCooldownMonths = 1;            // 借りられない月（2026-09-28 (b) から借入は月初の払える額の側＝借りられる月は借りて r＝1 になる・借入と切り下げの順は下の番人が見る）
         for (int d = 0; d < 28; d++) sim.StepDay();
         sim.StepDayOpen(); sim.StepDayDaily();   // 日29の日次まで＝次の締め（月次決算）の直前＝r を決める時点と同じ国庫と見込み
         w.Convertibility = 1.0;   // (2175) 切り下げを閉じる＝兌換 1（月の上限の係数は消した・仏は不換で余地が払えない分を埋めて r＝1 になるのを止める）。締めの直前に入れる（四半期の締めの物価の更新は来ない）
+        w.LastColonialUpkeepPerMonth = w.LastRevenuePerMonth;
         double payable = System.Math.Max(0, w.Treasury.Value) + w.LastRevenuePerMonth.Value;
         double spent0 = SpentOf(w);
         double intL0 = w.TreasuryLedger[(int)TreasuryCat.Interest], admL0 = w.TreasuryLedger[(int)TreasuryCat.Admin], debt0 = w.GovDebt.Value, bor0 = w.TreasuryLedger[(int)TreasuryCat.Borrow];
@@ -422,11 +422,11 @@ public class TreasuryLedgerTests
             var w = sim.World;
             double t0 = w.Treasury.Value;
             World.Transfer((w, null), (w, [w.Regions[0].Pops[0]], [1.0]), t0, TreasuryCat.OtherOut);   // 国庫を0へ（現金は1つの POP へ移す＝保存則を割らない・移し方の1本）
-            w.AdminSpending = 3.0;                                                    // 行政の予算が歳入を超える＝r＜1 の月を作る
             w.BorrowCooldownMonths = 1;                                                     // 借りられない月（この月の締めの月初は冷却中）
             if (variant == 2) w.Coef.BondRateDistrustScale = 0;   // H＝F と同じで信認の喪失の係数だけ 0（国債の金利の差を③の物差しにする）
             for (int d = 0; d < 28; d++) sim.StepDay();
             sim.StepDayOpen(); sim.StepDayDaily();   // 締めの直前＝r を決める時点と同じ国庫と見込み
+            w.LastColonialUpkeepPerMonth = w.LastRevenuePerMonth;   // 直近の維持費を歳入と同じ額に置く＝請求が歳入を超える＝r＜1 の月を作る
             w.Convertibility = variant == 1 ? 1.0 : conv;   // F・H＝部分兌換（余地は払えない分の半分）／G＝兌換 1（余地が閉じる）
             double payable = System.Math.Max(0, w.Treasury.Value) + w.LastRevenuePerMonth.Value, overdraft = System.Math.Min(0, w.Treasury.Value);
             double dv0 = w.TreasuryLedger[(int)TreasuryCat.Devalue];
@@ -485,10 +485,9 @@ public class TreasuryLedgerTests
             var w = sim.World;
             double t0 = w.Treasury.Value;
             World.Transfer((w, null), (w, [w.Regions[0].Pops[0]], [1.0]), t0, TreasuryCat.OtherOut);   // 国庫を0へ（現金は1つの POP へ移す＝保存則を割らない・移し方の1本）
-            w.AdminSpending = 2.0; w.Coef.AdminNeedPerPop *= 100;                     // 行政の請求（要る額まで）が歳入を超える＝払えない月を作る
             for (int d = 0; d < 28; d++) sim.StepDay();
             sim.StepDayOpen(); sim.StepDayDaily();   // 締めの直前＝r を決める時点と同じ国庫と見込み
-            w.Convertibility = conv;
+            w.Convertibility = conv; w.LastColonialUpkeepPerMonth = w.LastRevenuePerMonth;   // 直近の維持費を歳入と同じ額に置く＝請求が歳入を超える＝払えない月を作る
             setup(w);
             double payable = System.Math.Max(0, w.Treasury.Value) + w.LastRevenuePerMonth.Value, overdraft = System.Math.Min(0, w.Treasury.Value);
             double unit = System.Math.Max(0, w.NominalGdpPerMonth.Value) * w.Coef.BorrowFractionOfGdp.Value;   // 1件の額（Fiscal.Borrow と同じ式・締めの月初は産出の前＝同じ値）
