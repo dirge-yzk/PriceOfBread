@@ -50,7 +50,6 @@ SilverParityDemandWeighted	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:41
 MintParitySells	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:42 ／ Simulation.cs:2338・計器 2 ／ 造幣が平価で売る ／／ 3-1. 器（本文で名指し）
 MintBuysAtCapital	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:43 ／ Simulation.cs:2343・InstrumentsMintcap.cs:4 ／ 造幣の買いを首都の州だけに ／／ 3-1. 器（本文で名指し）
 MintReserveTargetWeight	1	重み	-	-	-			
-ResearcherFrac	0	器	-	-	-	消す		12-11 棚卸し 3-1. 器：Coefficients.cs（行は未確認） ／ Simulation.cs:752・:1105 ／ 知識層のうち研究者の割合 ／／ 3-1. 器（本文で名指し）
 CurrencyReformForgiveShare	1	重み	-	-	-			
 AntiHegemonExtraAlliances	1	重み	-	-	-			
 SoldierRecruitClassA	1	重み	-	-	-			

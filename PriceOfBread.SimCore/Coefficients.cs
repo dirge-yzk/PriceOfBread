@@ -41,7 +41,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double ScoreInertiaRate = 0.02;   // 序列に使う国力を在庫化する1四半期あたりの追従率
 
     // --- 株式の過熱・研究と招聘（制度の行は (1931) c272js で消した）---
-    public Share ResearcherFrac = new(0.0);           // インテリのうち研究者になる割合（0=休眠＝厳密恒等）
     public Share EngineerInviteToRecruit = new(0.05);   // 近代化予算のうち招聘へ回す割合
     public double RecruitCostPerHead = 100.0;      // 技師1人を呼ぶ基礎費用（物価1の時の額・受け入れる国の自己費用の物価水準を掛ける）
     public double RecruitPremiumScale = 0.5;       // 割増の物差し＝相手国の機会がこれだけ上回ると費用が2倍（お雇い外国人は大臣より高給）

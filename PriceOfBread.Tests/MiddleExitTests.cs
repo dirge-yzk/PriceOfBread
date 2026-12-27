@@ -42,7 +42,7 @@ public class MiddleExitTests
     }
 
     private static int[] Middle(Region r)
-        => new[] { r.MeritToIndex, r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex, r.ResearcherPopIndex, r.MerchantPopIndex, r.ArtisanPopIndex }
+        => new[] { r.MeritToIndex, r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex, r.MerchantPopIndex, r.ArtisanPopIndex }
            .Where(i => i >= 0 && r.Pops[i].Size > 1e-9).ToArray();
 
     private static void SetIncome(Pop p, double perCap)

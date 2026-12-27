@@ -7,7 +7,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1843) 線 c250he・台帳 A081：高等教育を財ごと消した（必要量の係数 0・3 つの買い手が全て 0・充足の読み手は補助の配分だけで、点けても世界に効かなかった）。
-/// 戻らないことの番人＝(T1) 欄と係数が Pop・Region・Coefficients に無い (T2) 財の表に高等教育が無く番号が 0..n−1 で詰まっている (T3) 研究者の層を立てても大学の作り手は現れない。
+/// 戻らないことの番人＝(T1) 欄と係数が Pop・Region・Coefficients に無い (T2) 財の表に高等教育が無く番号が 0..n−1 で詰まっている (T3) 研究者の層は無く（階級 13 の POP が全州に無い）大学の作り手も現れない。
 /// 名簿の番人（RetiredNameRosterTests の DeletedHe1843）はソースの文字を見張り、ここは型と表の形を見張る。期待は手で置いた名と番号（表を読んで作らない）。
 /// 突然変異（結果は measurements/m1844_*）：Model.cs に HigherEduFill を戻す→T1 赤・Catalog.cs に財の行を 1 本戻す→T2 赤・Simulation.cs に大学の足す行を戻す→T3 赤。</summary>
 public class HigherEduAbolishedTests
@@ -38,22 +38,18 @@ public class HigherEduAbolishedTests
     }
 
     [Fact]
-    public void T3_研究者の層を立てても大学の作り手は現れない()
+    public void T3_研究者の層は無く大学の作り手も現れない()
     {
-        var sc = NationConfig.Britain().ToScenario(41);
-        var coef = new Coefficients { ResearcherFrac = new Share(0.05) };
-        typeof(Scenario).GetProperty("Coef")!.SetValue(sc, coef);   // Scenario.Coef は init 専用（構築時に読む係数 ResearcherFrac を州の構築へ届ける）
-        var sim = new Simulation(sc, new NullAgent());
-        var cap = sim.World.Region;
-        Assert.True(cap.ResearcherPopIndex >= 0, "対照：研究者の層は残る（この線は層を消さない）");
-        Assert.True(cap.Pops[cap.ResearcherPopIndex].Size > 0);
+        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         foreach (var r in sim.World.Regions)
+        {
+            Assert.DoesNotContain(r.Pops, p => p.ClassId == 13);   // 階級 13（研究者）の POP はどの州にも無い（(2333) c365rs で層ごと消した）
             foreach (var p in r.Producers)
             {
                 Assert.True(p.GoodId >= 0 && p.GoodId < Catalog.Goods.Length);
-                Assert.NotEqual("高等教育", Catalog.Goods[p.GoodId].Name);
-                if (r.ResearcherPopIndex >= 0) Assert.NotEqual(r.ResearcherPopIndex, p.LaborPopIndex);   // 研究者を働き手に取る作り手は無い（唯一の作り手だった大学が無い）
+                Assert.NotEqual("高等教育", Catalog.Goods[p.GoodId].Name);   // どの州の作り手にも高等教育は無い
             }
+        }
         sim.Run(1);   // 毎月の保存の検査が走る＝例外が出ないこと自体が確かめ
     }
 }

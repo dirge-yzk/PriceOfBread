@@ -845,30 +845,26 @@ public class ConservationTests
         Assert.True(System.Math.Abs(sp.Savings.Value - sp0 + carried) <= tol, "送出 POP に負の持参金が残った");
     }
 
-    /// <summary>★招聘の支度金（段2-3 C16）：受け手＝呼ばれた本人が入った受入州の POP へ人数の比（研究者の分は研究者へ）。
-    /// 旧＝研究者の分も含めて受入州の技師 POP へ全額。盤面＝6か国を1四半期温め、両国の首都州に研究者の POP を置いて（研究者の居る世界＝ResearcherFrac＞0 の形・貯蓄0＝貨幣は動かない）
-    /// MoveSpecialists を直接呼ぶ。⚠突然変異「技師へ全額」で赤。</summary>
+    /// <summary>★招聘の支度金（段2-3 C16）：受け手＝呼ばれた本人が入った受入州の技師 POP へ全額（呼べる階級は技師だけ＝(2333) c365rs で研究者の層を消した）。
+    /// 盤面＝6か国を1四半期温め、MoveSpecialists を直接呼ぶ。国庫の減り＝人数×1人あたりの額＝受け手の貯蓄の増え（持参金を除く）に一致する。⚠突然変異「支度金の半分だけ払う」で赤。</summary>
     [Fact]
-    public void 招聘の支度金は呼ばれた本人へ人数の比で渡る()
+    public void 招聘の支度金は呼ばれた本人へ全額渡る()
     {
         var sim = MigrationBoard();
         var src = sim.Nations[0].World; var dst = sim.Nations[1].World;   // 英→仏
         Region sR = src.Regions[0], dR = dst.Regions[0];
         Pop? Of(Region r, int cls) => r.Pops.Find(x => x.ClassId == cls && !x.IsSoldier);
-        foreach (var r in new[] { sR, dR })
-            if (Of(r, PopClass.Researcher) is null) r.Pops.Add(new Pop { ClassId = PopClass.Researcher, ClassName = "研究者", IsUrban = true, Size = 20, Savings = new MoneyStock(0), IsModernElite = true });
-        Pop? se = Of(sR, PopClass.Engineer), sr = Of(sR, PopClass.Researcher), de = Of(dR, PopClass.Engineer), dr = Of(dR, PopClass.Researcher);
-        Assert.True(se is { Size: > 0 } && sr is { Size: > 0 } && de is not null && dr is not null, "前提が崩れた：技師と研究者の POP が両方の州に居ない");
-        double pool = se!.Size + sr!.Size, heads = 0.1 * pool, perHead = 7.0;
+        Pop? se = Of(sR, PopClass.Engineer), de = Of(dR, PopClass.Engineer);
+        Assert.True(se is { Size: > 0 } && de is not null, "前提が崩れた：技師の POP が両方の州に居ない");
+        double heads = 0.1 * se!.Size, perHead = 7.0;
         dst.RecruitBudget = 1e12; dst.FiscalFundingRatio = new Share(1.0);
-        double fE = System.Math.Min(heads * (se.Size / pool), se.Size), fR = System.Math.Min(heads * (sr.Size / pool), sr.Size);
-        double dowE = se.Savings.Value * (fE / se.Size), dowR = sr.Savings.Value * (fR / sr.Size), cost = perHead * (fE + fR);
-        double de0 = de!.Savings.Value, dr0 = dr!.Savings.Value, t0 = dst.Treasury.Value;
+        double fE = System.Math.Min(heads, se.Size);
+        double dowE = se.Savings.Value * (fE / se.Size), cost = perHead * fE;
+        double de0 = de!.Savings.Value, t0 = dst.Treasury.Value;
         typeof(MultiNationSim).GetMethod("MoveSpecialists", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
             .Invoke(sim, [src, dst, sR, dR, heads, perHead]);
-        double tol = 1e-9 * System.Math.Max(1.0, cost + System.Math.Abs(de0) + System.Math.Abs(dr0) + System.Math.Abs(dowE) + System.Math.Abs(dowR));
-        Assert.True(System.Math.Abs(dr.Savings.Value - dr0 - dowR - cost * fR / (fE + fR)) <= tol, $"研究者の支度金 {dr.Savings.Value - dr0 - dowR} ≠ {cost * fR / (fE + fR)}");
-        Assert.True(System.Math.Abs(de.Savings.Value - de0 - dowE - cost * fE / (fE + fR)) <= tol, $"技師の支度金 {de.Savings.Value - de0 - dowE} ≠ {cost * fE / (fE + fR)}");
+        double tol = 1e-9 * System.Math.Max(1.0, cost + System.Math.Abs(de0) + System.Math.Abs(dowE));
+        Assert.True(System.Math.Abs(de.Savings.Value - de0 - dowE - cost) <= tol, $"技師の支度金 {de.Savings.Value - de0 - dowE} ≠ {cost}");
         Assert.True(System.Math.Abs(t0 - dst.Treasury.Value - cost) <= 1e-9 * System.Math.Max(1.0, System.Math.Abs(t0) + cost), "国庫の減りが支度金と一致しない");
     }
 

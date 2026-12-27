@@ -23,7 +23,7 @@ public class CrossBorderStageHeadTests
     static double Spec(Region r)
     {
         double s = 0;
-        foreach (var cls in new[] { PopClass.Engineer, PopClass.Researcher }) { var p = r.PopOf(cls); if (p is not null) s += p.Size; }
+        foreach (var cls in new[] { PopClass.Engineer }) { var p = r.PopOf(cls); if (p is not null) s += p.Size; }
         return s;
     }
 

@@ -10,7 +10,7 @@ namespace PriceOfBread.SimCore;
 //   Estate.Settle の計算した額を使わず、計器が兵の層の貯蓄と人数を読み直して作る。受け手の居ない州と、貯蓄が正でない兵は、額の 4 列に数えない。1e-9 の比べに使うので桁を落とさず書く（G17）。
 //   estateDeadK＝決済に届いた兵の死者の人数の全部（千人）・estateSkipK＝そのうち額の 4 列に数えなかった人数。
 //   読み方：estateDeadK が deathsK＋deathsFamineK より少なければ決済が呼ばれていない（多い分は遠征の病死）・estateDeadK＞estateSkipK なのに税も移した額も 0 なら働いていない・両方が等しい行は対象の外。
-// 数えない物：戦の死・内戦の駐屯の残留・州の割譲・技師と研究者の越境（sizeK の四半期の差から列を引いた残りがそれに当たる）。兵の POP の出生は 0（平常の死と飢えの死はほかの層と同じ口で入る）。
+// 数えない物：戦の死・内戦の駐屯の残留・州の割譲・技師の越境（sizeK の四半期の差から列を引いた残りがそれに当たる）。兵の POP の出生は 0（平常の死と飢えの死はほかの層と同じ口で入る）。
 public static partial class Instruments
 {
     internal const string ClsflowHeaderText = "quarter\tyear\tnation\tclassId\tclassName\tsizeK\tbirthsK\tdeathsK\tmoveInK\tmoveOutK"

@@ -12,6 +12,5 @@ public static class PopClass
     public const int Clergy = 6;
     public const int Bureaucrat = 8;
     public const int Artisan = 11;
-    public const int Researcher = 13;
     public const int Criminal = 14;
 }

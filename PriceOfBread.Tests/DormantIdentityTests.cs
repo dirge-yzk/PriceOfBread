@@ -222,7 +222,6 @@ public class DormantIdentityTests
         // CoercionUpkeepToSoldiers は 2026-09-30 に係数ごと削除（連合維持費は兵士と官僚の役務の④へ全額＝支払いの段3-2）
         "ElectionBribePovertyWeight",
         // FertileAbsoluteBlend は 2026-10-25 (551) に係数ごと削除（RetiredFields）。FamineAbsoluteThreshold は 2026-09-30 (131) に局地飢饉の死と一緒に係数ごと削除
-        "ResearcherFrac",
         // SeaEscortPerTradeValue は 2026-10-01 (151) に係数ごと削除（通商保護は割合の形）＝外した・SilverStandardIndThreshold は 2026-10-04 (210) に係数ごと削除＝外した
     ];
 
@@ -416,6 +415,7 @@ public class DormantIdentityTests
         "InitialWork",   // (2210) c340lb：Pop の欄（層ごとの最初の月の働き手）＝労働の基準を世界の定数へ（台帳 A143・番人は LaborBaseTests）
         "InitialFertileShare", "FertileShareFloor",   // (2327) 出生を州の夫婦の数で決める線：開幕に凍らせた〈産める割合〉（Pop の欄）と、その下限の係数（台帳 A171・A152・番人は CoupleBirthTests）
         "LandAnchorCapacityWeight", "LastEducationFill",   // (2265) c351pg：値 1 の耕地の錨の重み（掛け算を外した）と読み手 0 の Pop の欄（前の月の就学の写し）＝名簿 186・487
+        "ResearcherPopIndex",   // (2333) c365rs：研究者の層（割合 ResearcherFrac は同じ線で削除・Region の添字の欄・階級番号 13・全て 0 で居なかった。番人は RetiredNameRosterTests）
         "TechProductivityBracketOff", "IndTechLeverage",   // (1737) c219tl：技術水準の生産性の括弧の旗と投資の技術の梃子（台帳 A016・番人は TechBracketRemovalTests）
     ];
 

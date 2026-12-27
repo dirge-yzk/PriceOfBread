@@ -1,0 +1,30 @@
+(2333) c365rs 休眠の束 1：研究者の層を消す（恒等の線・key=rs）
+台帳 A136（設計 D:/PoB_work/spare_1205/root1222_dormant.md §3 線 1）。出発 origin/main 15311fd01。
+
+[1] 恒等・予言 0
+  ResearcherFrac は既定 0・POB_COEF の台本に出る所無し（scripts は flag_handling_1217.tsv の記録と flag_life.tsv の行だけ）。
+  先に確かめた〈測〉：m2330 の生 keep_2330/base_ins の class_s1〜10 と clsflow_s1〜10 に classId=13 の行が 0 件（人数・貯蓄・流れの列とも 0）。
+  組み立ての旧の式 intel*0.40*keep の keep は 1.0−0.0＝ちょうど 1.0 で、x*1.0 はビットが同じ。resFrac=0 の時 pops にも添字にも 13 は入らず（ResearcherPopIndex=-1）。
+  Meritocracy の行き先の行は添字が -1 の時に実行されない行＝消しても同じ。MultiNationSim の SpecialistClasses の研究者は PopOf が null で飛ばされていた＝技師だけでも同じ値（pool・moved・順）。
+  変わる箇所：無し（Simulation.cs と MultiNationSim.cs の行番号がずれる＝呼んだ行を鍵に持つ計器の表は既知の揺れ）。
+
+[2] 消す物と残す物
+  消す：Coefficients.cs ResearcherFrac／Simulation.cs の resFrac・keep・researcher（MkPop 13・女性の割合・足す行）・ResearcherPopIndex の代入／Model.cs ResearcherPopIndex／PopClass.cs Researcher=13／Meritocracy.cs 昇格の行き先の行／MultiNationSim.cs SpecialistClasses の研究者／InstrumentsMerch.cs 席の並びの添字／flag_life.tsv の行／試験の名（下）。
+  残す：PopClass.Count=15・Criminal=14（番号は飛ぶ）／MultiNationSim.cs の読み手の輪（要素 1 つで同じ値）／Meritocracy の targets 確保 5 と xs 6（配列の大きさだけ・値に効かない）／docs/history・measurements の過去の記録／scripts/instruments の過去の読み手（c240cr 等の分析台本・flag_handling_1217.tsv の記録）。
+  読み手の grep（SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・POB_COEF・SaveGame）：SimCore 以外の Runner・App・Display・Tests.Ui に名は無し。SaveGame に欄名は無し（Region の添字は保存対象でない〔grep 結果〕）。Tests は下の 14 ファイル。
+  他の線との重なり：Simulation.cs・MultiNationSim.cs・Model.cs は rs だけ。Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs は自分の行だけ。
+
+[3] 足す試験と突然変異・件数の予言
+  試験の書き換え（恒等の線の許す範囲 ★(743)）：消す欄を名指す前提の削除＝CriminalVesselTests・MeritRiseRatioTests・MobilityTests・ClsflowInstrumentTests・BundleBetaRemovalTests・CrossBorderStageHeadTests・RecruitVacancyTests・MiddleExitTests・ArtisanEntryTests・RealPayTests・UnitTypeTests（名を外す）／ConservationTests の招聘の支度金は技師へ全額・国庫の減りと一致する形へ（設計の指示）／HigherEduAbolishedTests T3 は係数を立てる盤をやめ〈どの州の作り手にも高等教育が無い〉と〈全州に階級 13 の POP が無い〉を見る。
+  足す番人：RetiredNameRosterTests に DeletedRs2333（ResearcherFrac・ResearcherPopIndex・PopClass.Researcher・研究者の字）の 1 行。DormantIdentityTests は ZeroDefaultLedger から ResearcherFrac を外し RetiredFields へ ResearcherPopIndex を足す。許可表 Allowed の増減は 0（名簿の行は本体に 1 件も当たらない予言）。
+  突然変異：M1 Model.cs に添字の欄を戻す→名簿の番人（削除した休眠の係数は戻っていない／廃止した名を読む行の数）が赤。M2 組み立てに階級 13 の POP を数字で足す→HigherEduAbolishedTests T3 が赤。M3 支度金の払いを半分にする→ConservationTests が赤。
+  試験の数の予言：5466（Tests 4952＋Tests.Ui 514）からの差は 0（全て既存の Fact の書き換え）〔UnitTypeTests の行が事例の数に入る形なら −1〕。走査の束 314 本緑。
+
+[4] 合流の腕 Z に渡す宣言：--tests-delta 0（上の予言どおりでなければ線の報告で数を直す）。BYPASS 無し。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
+
+[結果の追記・事前登録の後]
+  試験の数：5466（Tests 4952＋Tests.Ui 514）＝基線と同じ・差 0（予言どおり・UnitTypeTests の −1 は起きず）。FullLength 6・スキップ 6・赤 0。split_suite（SKIPINS=1）rc=0・--list-tests と一致・savetest と leakhunt 緑。
+  突然変異（全て赤）：M1 Model.cs に ResearcherPopIndex を戻す→削除した休眠の係数は戻っていない・廃止した名を読む行の数の 2 本が赤。M2 Simulation.cs の組み立て（:780 の手前）に MkPop(13) を足す→HigherEduAbolishedTests.T3 が赤（最初の試みは anchor が 3 か所に当たり適用されず＝緑だったが、突然変異が入っていなかったためで、適用し直して赤）。M3 MoveSpecialists の World.Transfer の額を cost*0.5 にする→ConservationTests の招聘の支度金の試験が赤。
+  腕 Z 宣言：--tests-delta 0（試験の数は増減しない＝宣言は不要）。

@@ -517,7 +517,7 @@ public class ClsflowInstrumentTests
     /// <summary>T14：実走（英仏・4 四半期・外交を止めた 2 国）。国×四半期ごとに Σ draftInK＝Σ draftOutK。
     /// 国×階級×四半期の大きさの差（試験が数える）＝出生−死−飢えの死＋社会移動の入り−出＋移民の入り−出＋徴募の入り−出。
     /// (1506) ＋農村と都市の移りの入り−出（ruralUrbanInK−ruralUrbanOutK）＝農民と労働者も各行の残り 0（前は国×四半期の対の和 0 で読んでいた）。
-    /// 表が数えない書き手のある階級は残りを対で読む：技師と研究者＝越境で、四半期ごとの 2 国の残りの和が 0。他の階級は残り 0。</summary>
+    /// 表が数えない書き手のある階級は残りを対で読む：技師＝越境で、四半期ごとの 2 国の残りの和が 0。他の階級は残り 0。</summary>
     [Fact]
     public void 実走の大きさの差は列の和と合う()
     {
@@ -565,7 +565,7 @@ public class ClsflowInstrumentTests
                 + D(r, "ruralUrbanInK") - D(r, "ruralUrbanOutK");
             double rest = delta - flows;
             if (c == PopClass.Peasant || c == PopClass.Worker) urbAbs += Math.Abs(D(r, "ruralUrbanInK") - D(r, "ruralUrbanOutK"));
-            if (c == PopClass.Engineer || c == PopClass.Researcher) { cross[(q, c)] = cross.GetValueOrDefault((q, c)) + rest; continue; }
+            if (c == PopClass.Engineer) { cross[(q, c)] = cross.GetValueOrDefault((q, c)) + rest; continue; }
             Assert.True(Math.Abs(rest) <= 1e-6 * Math.Max(1.0, sizes[q][r["nation"]][c]), $"{r["nation"]} 四半期 {q} 階級 {c}：大きさの差 {delta:R} ≠ 列の和 {flows:R}");
             closed++;
         }

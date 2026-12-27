@@ -164,7 +164,7 @@ public static partial class Instruments
     /// (1800) c238fc：capFallStepK・capFallContK＝同じ盤面の資本家に、旧の転落の規則（深さの床 (1−f)＋f×深さ・1 人あたりの持ち金が 0.1×物差し未満なら率 0.15）と
     /// 新の規則（UpperFallRatePerQuarter×深さ）を当てた落ちる人数（千人・物差しは新〔平民の平均〕・線は UpperFallThreshold×物差し・借金の道は休眠なので数えない）。
     /// 旧の 2 つの数は消した係数の値をここに写した（エンジンは読まない）。
-    /// (1806) c240cr：riseOldRuleK・riseNewRuleK＝昇格の候補の席（技師・教師・官僚・医者・研究者・商人・職人）に、同じ盤面で旧の規則（貯蓄/人 ＞ 8×アンカー〔新の平均〕なら
+    /// (1806) c240cr：riseOldRuleK・riseNewRuleK＝昇格の候補の席（技師・教師・官僚・医者・商人・職人）に、同じ盤面で旧の規則（貯蓄/人 ＞ 8×アンカー〔新の平均〕なら
     /// 率×人数）と新の規則（率×人数×a·N÷(W＋a·N)・a＝貯蓄/人・N＝資本家の人数＋その席の人数・W＝資本家の貯蓄＋資本家の民間の席×P）を当てた昇る人数の和（千人）。
     /// 席の値打ちは (1817) c243cw からエンジンの Meritocracy.CapitalistSeatWorth を読む（定義を 1 つにする）。順の移りは数えない（全ての席を移す前の盤面で当てる）。
     /// </summary>
@@ -199,7 +199,7 @@ public static partial class Instruments
         {
             double capWorth = NetOf(cap) + Meritocracy.CapitalistSeatWorth(r, c);   // (1817) c243cw 席の値打ちはエンジンと同じ読み口（置きの前の州も PlaceSlots の換算で席に直す）
             double rate = c.CapitalRiseRatePerQuarter.Value;
-            System.Span<int> seats = stackalloc int[] { r.MeritToIndex, r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex, r.ResearcherPopIndex, r.MerchantPopIndex, r.ArtisanPopIndex };
+            System.Span<int> seats = stackalloc int[] { r.MeritToIndex, r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex, r.MerchantPopIndex, r.ArtisanPopIndex };
             foreach (int i in seats)
             {
                 if (i < 0 || i >= r.Pops.Count) continue;

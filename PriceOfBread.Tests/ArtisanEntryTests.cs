@@ -67,7 +67,7 @@ public class ArtisanEntryTests
             for (int i = 0; i < x.Pops.Count; i++)
             {
                 var p = x.Pops[i]; bool worker = i == x.MeritFromIndex, craft = i == x.ArtisanPopIndex, shop = i == x.MerchantPopIndex, rich = i == x.InvestorPopIndex || p.Closed;
-                bool middle = i == x.MeritToIndex || i == x.TeacherPopIndex || i == x.BureaucratPopIndex || i == x.DoctorPopIndex || i == x.ResearcherPopIndex;
+                bool middle = i == x.MeritToIndex || i == x.TeacherPopIndex || i == x.BureaucratPopIndex || i == x.DoctorPopIndex;
                 p.Size = worker ? 100 : middle ? 0 : 10; p.SetSavings(rich ? 10000 : 0); p.Debt = default; p.UnemploymentRate = default;
                 p.EarnedPerMonth = new MoneyPerMonth(7777); p.LastEarnedPerMonth = new MoneyPerMonth(worker ? 200 : craft ? 60 : shop ? 30 : 0);   // 読むのは先月の欄だけ
             }
