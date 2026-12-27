@@ -1,4 +1,4 @@
-# (2332) c365nn の突然変異：使い捨ての写し（git archive で出した木）で 1 つずつ字を変え、NewMapCarryOverTests と ServicePriorityOrderTests を回す（事前登録 m2332_20261227_prereg_nn.txt の [4] と追記 1）
+# (2332) c365nn の突然変異：使い捨ての写し（git archive で出した木）で 1 つずつ字を変え、NewMapCarryOverTests と ServicePriorityOrderTests を回す（事前登録 m2332_20261227_prereg_nn.txt の [4] と追記 1・追記 3）
 # python -I -X utf8 mut_nn.py <使い捨ての写し> <線の木（頭を名乗る用）> <出力> [番号…]
 import subprocess, sys, re
 T, G, OUT = sys.argv[1:4]; ONLY = sys.argv[4:]; S = T + '/PriceOfBread.SimCore/'
@@ -8,25 +8,26 @@ ALL = CV + OG + SU + GP; HEAD = 'CostPriceLevel = parent.CostPriceLevel;'
 RET = '        if (!(cyclePosition > 0) || !(gdp > 1e-9) || !(ratio > 0)) return;\n'
 FILL = 'double fill = p.GoodNeed > Eps ? Math.Min(1.0, qty / p.GoodNeed) : 0;'
 M = [('m0 対照（字を変えない）', '無し', []),
-('m1 写す行を全部消す（①の着手前）', 'A・A2・A3・C・D・E', [(W, HEAD + ALL, HEAD)]),
-('m2a 写す行を計る行の後へ', 'A・A2・C・D', [(W, HEAD + ALL, HEAD), (W, RET, '       ' + ALL + '\n' + RET)]),
-('m2b 写す行を早い戻りの後へ', 'A・A2・A3・C・D', [(W, HEAD + ALL, HEAD), (W, RET, RET + '       ' + ALL + '\n')]),
+('m1 写す行を全部消す（①の着手前）', 'A・A2・A3・C・D・E・G', [(W, HEAD + ALL, HEAD)]),
+('m2a 写す行を計る行の後へ', 'A・A2・C・D・G', [(W, HEAD + ALL, HEAD), (W, RET, '       ' + ALL + '\n' + RET)]),
+('m2b 写す行を早い戻りの後へ', 'A・A2・A3・C・D・G', [(W, HEAD + ALL, HEAD), (W, RET, RET + '       ' + ALL + '\n')]),
 ('m3 金本位の印だけ写さない', 'A・A2・A3・C・D・E', [(W, ALL, CV + SU + GP)]),
 ('m4 停止の印だけ写さない', 'C', [(W, ALL, CV + OG + GP)]),
 ('m5 反乱の道の位置に 0 を渡す', 'D', [(N, 'FoundNation(parent, regs, polity, parent.World.MoneyCyclePosition());', 'FoundNation(parent, regs, polity, 0);')]),
-('m6 親の位置を広義のお金だけで取る', 'A・A2・C・D', [(W, '''    internal double MoneyCyclePosition()
+('m6 親の位置を広義のお金だけで取る', 'A・A2・C・D・G', [(W, '''    internal double MoneyCyclePosition()
     {
         var (ratio, gdp) = MoneyPerOutput(BroadMoney, BaseMoney);''', '''    internal double MoneyCyclePosition()
     {
         var (ratio, gdp) = MoneyPerOutput(BroadMoney, BroadMoney);''')]),
 ('m7 平価を写さない', 'A2', [(W, ALL, CV + OG + SU)]),
-('m8 度合いだけ写さない', 'A・A2・A3・C・D', [(W, ALL, OG + SU + GP)]),
+('m8 度合いだけ写さない', 'A・A2・A3・C・D・G', [(W, ALL, OG + SU + GP)]),
 ('m9 必要量 0 に充足 1.0 を書く（②の着手前）', 'F', [(E, FILL, FILL.replace(': 0;', ': 1.0;'))]),
-('m10 必要量が正の層も 0 にする', 'F・F0・優先配分', [(E, FILL, 'double fill = 0;')])]
+('m10 必要量が正の層も 0 にする', 'F・F0・優先配分', [(E, FILL, 'double fill = 0;')]),
+('m11 切り下げの記憶も親の額のまま写す', 'G', [(W, ALL, ALL + ' CumulativeDevaluation = parent.CumulativeDevaluation;')])]
 def gate(x):
     x = x.split('.', 1)[-1]
     if x.startswith('A_'): return 'A2' if '1.25' in x else 'A'
-    return next((g for k, g in (('A3_', 'A3'), ('B_', 'B'), ('C_', 'C'), ('D_', 'D'), ('E_', 'E'), ('F_', 'F'), ('F0_', 'F0'), ('役務は下層から順に', '優先配分')) if x.startswith(k)), '表に無い')
+    return next((g for k, g in (('A3_', 'A3'), ('B_', 'B'), ('C_', 'C'), ('D_', 'D'), ('E_', 'E'), ('F_', 'F'), ('F0_', 'F0'), ('G_', 'G'), ('役務は下層から順に', '優先配分')) if x.startswith(k)), '表に無い')
 FILT = 'FullyQualifiedName~NewMapCarryOverTests|FullyQualifiedName~ServicePriorityOrderTests'
 out = open(OUT, 'w', encoding='utf-8', newline='\n'); det = []
 def w(s): out.write(s + '\n'); out.flush(); print(s, flush=True)

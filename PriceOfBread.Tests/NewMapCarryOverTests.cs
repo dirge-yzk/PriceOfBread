@@ -329,6 +329,7 @@ public class NewMapCarryOverTests
         Near(1.0577132486388385, w.ExchangeRate, "為替");
     }
 
+    /// <summary>締めの式だけの試験（財政の歩を通さない＝復帰の門が印を動かす前の 1 歩）。月の歩の順で通す盤は G。</summary>
     [Theory]
     [InlineData(true, false, 0.62, 0.7782256644956874, 1.021658048901857)]     // 加入の後の確立の途中：0.05 で上がる
     [InlineData(false, true, 0.396, 0.7538854986066528, 1.0394365348892705)]   // 危機の停止の後の崩れの途中：0.34 で下がる
@@ -370,6 +371,25 @@ public class NewMapCarryOverTests
         Fiscal.Step(w, w.Coef);
         Assert.True(w.OnGoldStandard); Assert.False(w.GoldStandardSuspendedInCrisis);
         Assert.Equal(1, w.GoldSuspensions);
+    }
+
+    /// <summary>月の歩の順（建国→財政の歩 3 回→四半期の締め）。親は切り下げの記憶で復帰を止められたまま度合いが下がり、記憶を持たない子は、払えてカバーが足りる最初の月に印が戻って、継いだ度合いから上がる。</summary>
+    [Fact]
+    public void G_停止中の親から離れた国は_財政が払えれば最初の月に金本位へ戻り_継いだ度合いから上がる()
+    {
+        var (sim, fr) = GoldBoard(0.6, false, suspended: true);
+        fr.CumulativeDevaluation = fr.NominalGdpPerMonth.Value;   // ひと月の名目 GDP の 1 倍（線は 0.02 倍）
+        var w = Secede(sim, fr, "リヨン").World; TwiceCovered(w);
+        foreach (var x in new[] { fr, w })
+        {
+            x.TaxRate = new Share(0); x.LandTax = 0; x.ProgressiveTax = 0; x.PollTax = 0; x.Coef.TitheRate = new Share(0); x.FiscalFundingRatio = new Share(1.0);   // 財政の歩がお金を動かさない盤
+            for (int m = 0; m < 3; m++) Fiscal.Step(x, x.Coef);
+            x.UpdatePriceLevel(x.Coef);
+        }
+        Assert.True(fr.SpecieCoverRatio() >= 0.325, "前提：親のカバーは復帰に足りる＝止めているのは記憶だけ");
+        Assert.False(fr.OnGoldStandard); Assert.True(fr.GoldStandardSuspendedInCrisis); Near(0.396, fr.Convertibility, "親の度合い");
+        Assert.True(w.OnGoldStandard); Assert.False(w.GoldStandardSuspendedInCrisis); Assert.Equal(0, w.GoldSuspensions);
+        Near(0.62, w.Convertibility, "子の度合い"); Near(0.7782256644956874, w.PriceLevel, "子の物価"); Near(1.021658048901857, w.ExchangeRate, "子の為替");
     }
 
     /// <summary>四半期の末の清算より前に州が移ったら、その四半期の末の清算が新しい配線を読む。港の無い国（スイス）へ移った内陸の州は、外国の港を通り抜けて世界へ出る
