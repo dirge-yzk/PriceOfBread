@@ -17,6 +17,7 @@ public class TechBracketRemovalTests
     private static Simulation Britain() => new(NationConfig.Britain().ToScenario(Seed), new NullAgent());
 
     // ---- T3 実の労働時間は工場の能力を動かさない（法は工場の労働力の財だけに掛かる＝LawHoursFactoryOnlyTests）・(1849) 罷業の乗数は消した（台帳 A079） ----
+    // この試験は EconomyStep.Run に 1.0 を直に渡す。Simulation の呼び所の配線は LawHoursFactoryOnlyTests の ④（本体を 1 か月）が見る。
     [Fact]
     public void T3_実の労働時間も闘争度も工場の能力を動かさない()
     {

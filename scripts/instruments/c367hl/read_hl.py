@@ -1,6 +1,7 @@
 # (2340) c367hl 時短の法を工場の働き手だけへ：世界の門 M1・M2 と、工場の賃金の止めて読む線を生から読む。事前登録 measurements/m2340_20261227_prereg_hl.txt の [4]。
 # 使い方：python -I -X utf8 read_hl.py gate <生のフォルダ>                 M1・M2（lwk_s と monlaw_s・在れば region_s）
 #         python -I -X utf8 read_hl.py wage <基線の生> <この線の生>          工場の賃金（labor_s の plainRealPriceIndex＝賃金÷物価）の国ごとの比（種の中央）
+#         python -I -X utf8 read_hl.py wage9 <基線 M> <基線 S11> <線 M> <線 S11>  (2354) 9 国×3 年代の比の中央 1 本を、基線 20 種の割り直しの両側 5% の幅で読む（記録だけ）
 # 期待の倍は設計の式から手で作る（エンジンの関数を呼ばない）。
 import os, re, statistics as st, sys
 
@@ -114,5 +115,74 @@ def wage(a, b):
     print('判定: 止めて読む国×年代', hit)
 
 
+NINE = ['イギリス', 'フランス', 'プロイセン', 'オーストリア', 'ロシア', 'アメリカ', '日本', '清', 'オスマン']
+
+
+def nine(A, B):
+    """9 国×3 年代の比（種の中央どうし）。どちらかの種が 5 に足りない組は抜く。"""
+    out = {}
+    for n in NINE:
+        for e in ERAS:
+            a, b = A.get((n, e), []), B.get((n, e), [])
+            if len(a) >= 5 and len(b) >= 5 and st.median(a) > 0:
+                out[n, e] = st.median(b) / st.median(a)
+    return out
+
+
+def band(A, B, reps=2000):
+    """基線の 2 組の種を国×年代の札ごと混ぜ、10 対 10 に割り直した時の〈比の中央〉の両側 5% の幅。種の番号は国をまたいで同じ割り方を使う。"""
+    import random
+    rng = random.Random(2354)
+    seedrows = [{k: v for k, v in x.items()} for x in A + B]
+    med = []
+    for _ in range(reps):
+        ix = list(range(len(seedrows)))
+        rng.shuffle(ix)
+        h = len(ix) // 2
+        g = []
+        for part in (ix[:h], ix[h:]):
+            d = {}
+            for i in part:
+                for k, v in seedrows[i].items():
+                    d.setdefault(k, []).append(v)
+            g.append(d)
+        med.append(st.median(nine(*g).values()))
+    med.sort()
+    return med[int(reps * 0.025)], med[int(reps * 0.975) - 1]
+
+
+def wages_by_seed(d):
+    out = []
+    for s in seeds(d, 'labor'):
+        acc = {}
+        for yr, nat, v in rows(d, 'labor', s, ['year', 'nation', 'plainRealPriceIndex']):
+            v = float(v)
+            for e in ERAS:
+                if nat in NINE and e[0] <= int(yr) <= e[1] and v == v:
+                    acc.setdefault((nat, e), []).append(v)
+        out.append({k: st.mean(v) for k, v in acc.items()})
+    return out
+
+
+def merge(rs):
+    d = {}
+    for x in rs:
+        for k, v in x.items():
+            d.setdefault(k, []).append(v)
+    return d
+
+
+def wage9(bm, bs, lm, ls):
+    BM, BS, LM, LS = map(wages_by_seed, (bm, bs, lm, ls))
+    lo, hi = band(BM, BS)
+    print(f'基線 {len(BM)}＋{len(BS)} 種の割り直しでの、比の中央の両側 5% の幅 {lo:.4f}〜{hi:.4f}')
+    for name, a, b in (('種 1〜10', BM, LM), ('種 11〜20', BS, LS)):
+        r = nine(merge(a), merge(b))
+        m = st.median(r.values())
+        print(f'{name}：比 {len(r)} 個の中央 {m:.4f} 倍・{"幅の外" if not lo <= m <= hi else "幅の内"}')
+        for (n, e), v in r.items():
+            print(f'  並べるだけ\t{n}\t{e[0]}〜{e[1]}\t{v:.3f}')
+
+
 if __name__ == '__main__':
-    {'gate': gate, 'wage': wage}[sys.argv[1]](*sys.argv[2:])
+    {'gate': gate, 'wage': wage, 'wage9': wage9}[sys.argv[1]](*sys.argv[2:])
