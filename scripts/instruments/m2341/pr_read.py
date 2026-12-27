@@ -25,7 +25,7 @@ cons = C.defaultdict(lambda: [0., 0., 0.])   # (種, 期, 段) -> 人口×意識
 acc = C.defaultdict(lambda: C.defaultdict(float))
 seedgate = C.defaultdict(lambda: [0., 0., 0.])   # (種, 期) 国営のみ：重み・読める分・届き
 pol = C.Counter(); polseed = C.Counter(); t1 = C.Counter(); steps = C.Counter(); rev = C.Counter(); nat = C.defaultdict(lambda: C.defaultdict(list)); cap = C.Counter(); open_ = C.defaultdict(list)
-lastpop = {}
+lastpop = {}; natn = C.Counter()   # (種, 年) -> 年末に人の居る国の数
 ratio = C.defaultdict(lambda: [0., 0.]); gate2 = C.Counter()
 for s in seeds:
     cen = {}; pc = {}; lastp = {}
@@ -34,7 +34,7 @@ for s in seeds:
         q = int(q); cen[n, q] = int(F(c)); pc[n, q] = p; y = int(y)
         if q % 4 == 3:
             if n in lastp and lastp[n] != p: pol['1815年まで' if y <= 1815 else '1816年から'] += 1; pol[P(y)] += 1; polseed[s] += 1
-            lastp[n] = p; lastpop[s, y] = lastpop.get((s, y), 0) + F(pk)
+            lastp[n] = p; lastpop[s, y] = lastpop.get((s, y), 0) + F(pk); natn[s, y] += F(pk) > 0
     lit = {(n, int(q)): F(l) for q, n, l in rd('reform', s, ['quarter', 'nation', 'literacyShare'])}
     gov = {(n, int(q)): int(F(g)) for q, n, g in rd('sf', s, ['quarter', 'nation', 'governingParty'])}
     for y, q, t in ((int(y), n, g) for y, n, g in rd('crownpc', s, ['year', 'term1SupportGateFlag', 'term1CoerceGateFlag'])):
@@ -149,7 +149,7 @@ else:   # 門と止めて読む線（事前登録 m2341_20261227_prereg_pr.txt �
     w = lambda p, i: S.mean(seedgate[s, p][i] / seedgate[s, p][0] for s in seeds)
     c2 = lambda p: S.mean(1 - seedgate[s, p][1] / seedgate[s, p][2] for s in seeds)
     g1 = .75 + .5 * w('1850-99', 1); a2, z2 = c2('1783-99'), c2('1850-99'); g3 = S.mean(cons[s, '1850-99', 0][0] / cons[s, '1850-99', 0][2] for s in seeds) / b3
-    print('# 門（狙いの量・決めるのは M の種 1〜10）')
+    print('# 前提の確認（①②＝世界の数・破れたら原因を読んで記録の先頭に書いて採る）と門（③＝狙いの量・決めるのは M の種 1〜10。単体の T1〜T8 と合わせて採否を決める）')
     print('①', round(g1, 4), '0.88〜1.00', '通る' if .88 <= g1 <= 1 else '破れ'); print('②', round(a2, 4), '→', round(z2, 4), '0.05〜0.25 → 0.35〜0.65', '通る' if .05 <= a2 <= .25 and .35 <= z2 <= .65 and z2 > a2 else '破れ')
     print('③', round(g3, 4), '1.10〜1.35', '通る' if 1.10 <= g3 <= 1.35 else '破れ')
     print('# 止めて読む線（世界の数・超えたら読んで記録の先頭に書く）')
@@ -157,3 +157,8 @@ else:   # 門と止めて読む線（事前登録 m2341_20261227_prereg_pr.txt �
         x = S.mean(cons[s, p, 'all'][0] / cons[s, p, 'all'][1] for s in seeds) / b; print('意識の平均÷基線', p, round(x, 3), '超えた' if x > 1.35 else '内')
     for n, x, b in (('入れ替え 1815 年まで', pol['1815年まで'], 297 if M else 299), ('入れ替え 全期間', sum(polseed.values()), 1359 if M else 1399), ('報道の返り', sum(v for (a, p), v in rev.items() if a == 'Censorship'), 3076 if M else 2981), ('参政権の返り', sum(v for (a, p), v in rev.items() if a == 'Suffrage'), 2010 if M else 1995)):
         print(n, x, '÷基線', round(x / (b * k), 2), '超えた' if x > 2 * b * k else '内')
+    for n, y, b in (('1850 年', lambda s: 1850, 1295.8 if M else 1297.8), ('最後の年', lambda s: max(y for z, y in lastpop if z == s), 1502.9 if M else 1512.4)):
+        x = S.mean(lastpop.get((s, y(s)), nan) for s in seeds) / 1000; print('世界の人口（百万）', n, round(x, 1), '÷基線', round(x / b, 3), '内' if x >= .9 * b else '0.9 倍未満')
+    for n, y, b in (('1850 年', lambda s: 1850, 56.5 if M else 57.3), ('最後の年', lambda s: max(y for z, y in lastpop if z == s), 56.3 if M else 57.1)):
+        v = [natn[s, y(s)] for s in seeds]; print('年末に人の居る国の数（線なし・並べる）', n, round(S.mean(v), 1), '基線', b, '種ごと', v)
+    x = sum(v for (p, g), v in t1.items() if g == '両方の門'); b = 4853 if M else 5038; print('議会の圧力の門が両方開いた四半期（線なし・並べる）', x, '÷基線', round(x / (b * k), 2))
