@@ -140,7 +140,7 @@ public class ServicePriorityOrderTests
         w.EducationLaw = EducationLaw.Public; w.Regions.Clear(); w.Regions.Add(r);
         TechEducation.GrowLiteracy(w, w.Coef);
         Assert.Equal(0.3, none.Literacy); Assert.Equal(0.15, none.SchoolingConvStock, 12);
-        Assert.True(rest[0].Literacy < 1.0 && rest[2].Literacy != 0.5, "前提：識字の歩が回った");
+        Assert.True(rest[0].Literacy < 1.0 && rest[1].Literacy < 0.8, "前提：識字の歩が回った");
     }
 
     [Theory]
