@@ -338,11 +338,12 @@ public class ScreenPoliticsMilitaryTests
                         Assert.Equal(0.05 * (rep - cur), actual, 1e-12);
                         Assert.Equal(actual, Assert.Single(rows).Magnitude, 1e-12);
                     }
-                    else { shut++; Assert.Empty(rows); Assert.Equal(0, actual, 1e-12); }
+                    else { if (mobilized) shut++; Assert.Empty(rows); Assert.Equal(0, actual, 1e-12); }
                 }
                 finally { vm.Shutdown(); }
             }
-        Assert.True(open > 0 && shut > 0, $"対照：門が開く盤と閉じる盤の両方が在る（開 {open}・閉 {shut}）");
+        // (2356) 対照は動員の在る盤だけで数える（動員の無い盤は思想に関わらず閉じる＝閉の数に混ぜると、思想の差の門が全て開いても緑になる）
+        Assert.True(open > 0 && shut > 0, $"対照：動員の在る盤で、門が開く盤と閉じる盤の両方が在る（開 {open}・閉 {shut}）");
     }
 
     /// <summary>(2352) 王権の圧力の門：思想の組 6 通りと王権の有無で、手の門（王権の形の支持が代議制の支持を超える・王権が在る）と行の有無が合い、開いた盤は統制力×率×差×正統性だけ削れる。</summary>
@@ -374,11 +375,12 @@ public class ScreenPoliticsMilitaryTests
                         Assert.Equal(-actual, Assert.Single(rows).Magnitude, 1e-12);
                         Assert.StartsWith("\u2212", rows[0].Value);
                     }
-                    else { shut++; Assert.Empty(rows); Assert.Equal(0, actual, 1e-12); }
+                    else { if (hasCrown) shut++; Assert.Empty(rows); Assert.Equal(0, actual, 1e-12); }
                 }
                 finally { vm.Shutdown(); }
             }
-        Assert.True(open > 0 && shut > 0, $"対照：門が開く盤と閉じる盤の両方が在る（開 {open}・閉 {shut}）");
+        // (2356) 対照は王権の在る盤だけで数える（王権の無い盤は思想に関わらず閉じる）
+        Assert.True(open > 0 && shut > 0, $"対照：王権の在る盤で、門が開く盤と閉じる盤の両方が在る（開 {open}・閉 {shut}）");
     }
 
     /// <summary>(2352) 軍の圧力：兵士が王権の側（傾き＋1）の盤は行の大きさ＝率×傾き×軍の政治力（手の式 重み×兵の人口比×(1−統制力)）＝Step が削った量。兵士が議会の側（傾き−1）の盤は行も動きも無い。</summary>

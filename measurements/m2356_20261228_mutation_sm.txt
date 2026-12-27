@@ -1,0 +1,12 @@
+(2356) c370sm 突然変異の記録（使い捨ての写し D:/PoB_work/wt_c370sm_mut・木 7ed31021b・木には残さない）。AI の推奨・確認待ち。
+項 1（CrownParliamentTests・Tests・各 1 本だけ赤）：
+ M1a 慣性の門 `s.Rep - s.Cur > s.Inertia`→`> 0` 赤／M1b 動員の門（challenge > coerce）を外す 赤／M1c 量の率を外す 赤／M1d 差の向きを逆 赤／M1e 王権の支持の比べを外す 赤／M1f 正統性の項を落とす 赤。全て赤＝単体の盤は足さない。
+項 2：空の internal sealed class GovernanceSnapshot を SimCore へ足す→RetiredNameRosterTests.政体の控えGovernanceSnapshotが戻っていない 赤（失敗 1・合格 13）。写しを消した。
+項 3（Tests.Ui ScreenPoliticsMilitaryTests）：
+ M3a S9 慣性の条件を外す（&& true）赤／M3a2 S9 慣性を `> 0` に弱める 緑（S9 の 6 つの思想の組に差が 0〜0.05 の盤が無い＝本体の単体 M1a が赤にする）／M3b S10 王権の支持の比べを外す 赤／
+ M3c 対照＝S9 の思想の差で閉じる盤を無くす（慣性 −10 を本体の門の写しと試験の手の門の両方へ）赤（動員の在る盤の閉 0）／M3d 対照＝S10 の王権の支持の比べを両方で開ける 赤（王権の在る盤の閉 0）。
+ 旧の数え方では M3c・M3d は閉の数に動員の無い盤・王権の無い盤が混ざり緑（推測：構造から）。
+項 4（借入の門の周りの列が試合の月ごとの行から組み直した数に合う）：M4a 限界に届いた月の数えを消す 赤／M4b 反転の数えを消す 赤／M4c 英の限界を 5.0 に置く（比が限界に届かない盤）赤（どの Assert で赤かは分けていない）。
+項 5（LawstepInstrumentTests）：M5a ConcedeToFaction の LawstepSideEnd を消す→L3b 赤／M5b LawstepSideEnd の変化の判定を外す→L3・L3b 赤。
+
+フルスイート（SKIPINS=1・木 0922e9800・作業フォルダ D:/PoB_work/c370sm_work/suite）：--list-tests 5620 と一致・欠け 0・赤 0・FullLength 6/6。基線 5620 から増減 0（予言どおり）。

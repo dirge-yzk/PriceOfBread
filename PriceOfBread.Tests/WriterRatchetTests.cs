@@ -146,8 +146,8 @@ public class WriterRatchetTests
     [InlineData("CumulativeTradeFlow", 6)]    // 世界の台帳・国境をまたいだ出入り（移し方の1本の台帳の1行＋再併合の与信の合算・割譲の2行・分離建国の1行） ／6 本目＝MultiNationSim.cs:1821 の 1 行 2 書き手（src と dst を 1 行で書く越境移民の持参金・債務の台帳）
     [InlineData("CumulativeFiatIssued", 2)]   // 不換の発行と回収（移し方の1本の台帳の1行）＋非常発行（1＝負の国の与信の償却だけ）
     [InlineData("CumulativeGoldMinted", 1)]   // 鋳造と準備の売却（移し方の1本の台帳の1行）
-    [InlineData("Loans", 3)]                  // 銀行の与信（移し方の1本の台帳の1行＝企業の貸しと回収・損失の負債化・利息の繰り入れ）＋負の国の償却・再併合の合算・盤面の復元
-    [InlineData("HouseholdLoans", 3)]         // 銀行の与信（家計）＝移し方の1本の台帳の1行（Bank.Lend）・Bank.Carry の受け手・再併合の合算・盤面の復元
+    [InlineData("Loans", 3)]                  // 銀行の与信（移し方の1本の台帳の1行＝企業の貸しと回収・損失の負債化・利息の繰り入れ）＋負の国の償却・再併合の合算
+    [InlineData("HouseholdLoans", 3)]         // 銀行の与信（家計）＝移し方の1本の台帳の1行（Bank.Lend）・Bank.Carry の受け手・再併合の合算
     [InlineData("PaidPerMonth", 6)]                  // 月内の仮勘定（払い）
     // ★2026-10-01 (145)：Earned 10→**11**（＝宣言）＝兵士の給与の受け取り（EconomyStep の兵士の給与の決済の1行）。旧＝兵力の売上（revenue）→兵力の生産者の按分
     //   （生産者の賃金の行＝既存の書き手）→兵士POP の中継だった。兵力の市場（国家の需要・値・配給率・生産者）は (140) から読み手が無く (145) で削除＝兵士の所得へ直接

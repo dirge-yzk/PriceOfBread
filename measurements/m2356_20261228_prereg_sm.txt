@@ -1,0 +1,18 @@
+(2356) c370sm 試験の穴と古い注の事前登録（key=sm）。枝 c370sm・出発 origin/main f39ea7ee1。AI の推奨・確認待ち。
+
+[1] 恒等・予言 0。SimCore は計器のファイルの注（InstrumentsLawstep.cs の 3 行・行の数は変えない）だけ。力学の行は 0 行。計器の列・行・鍵は変えない。
+
+[2] 変える物・残す物（読み手の grep は SimCore・Runner・App・Display・Tests・Tests.Ui・scripts で済み）
+ 項 1 議会の圧力の突然変異：門 2 つ（慣性・動員）と量（率・差の向き）・王権の圧力の 2 項（門・正統性）を 6 本壊して CrownParliamentTests を回す。緑の物が出たら単体の盤を足す（予言：全て赤＝試験は足さない）。木には残さない（使い捨ての写し）。
+ 項 2 GovernanceSnapshot の空のクラスを戻す突然変異：使い捨ての写しで回し、名簿の番人（RetiredNameRosterTests）が赤になる事を記録（木には残さない）。
+ 項 3 ScreenPoliticsMilitaryTests.cs S9・S10：対照の閉の数を、動員の在る盤（S9）・王権の在る盤（S10）だけで数える。Assert は強める向きだけ。
+ 項 4 InstrumentsTests.cs 〈借入の門の周りの列が試合の月ごとの行から組み直した数に合う〉：既存の口 RunMatch の beforeQuarter で、四半期の最初の月の英の利払いを試験の中で置く（奇数＝歳入の 0.9・偶数＝0.3）。月末の Fiscal.Step が次の月の値を書き直す＝置きは最初の月だけ。列の突き合わせの Assert は 1 つも緩めない。英の比が限界の両側を持つ対照を 1 つ足す。種は替えない。
+   ※ 手の月を置く既存の試験（同 :1815〜:1860）は計器の口を直に呼ぶ＝試合の月ごとの行を作らない＝この試験の代わりにならない（口は使わず beforeQuarter を使う）。
+ 項 5 計器 lawstep_s の符号 5：欠番と名乗る（番号は詰めない・列は変えない）。InstrumentsLawstep.cs の注 3 行・LawstepInstrumentTests.cs L3 の符号 5 の呼び 2 つ→4。
+ 項 6 古い注：LegitimacyWriterSitesTests の頭（5 か所→4 か所・保存の戻しを外す）・LawstepInstrumentTests:9・WriterRatchetTests:149-150（盤面の復元を外す）・StateBuildOrderTests の月末の注 3 行（払い下げは州の環の前〔Simulation.cs:1885〕・着工は月の終わり〔:1922〕）。DerivedValueRatchetTests:70 と WriterRatchetTests:142・:144・InstrumentsCrown.cs:18 は今の木と合う＝触らない。
+
+[3] 突然変異：項 1＝6 本（予言 全て赤）。項 2＝1 本（赤）。項 3＝S9 慣性の条件を外す・S10 王権の支持の比べを外す・対照＝思想の差で閉じる盤を無くす（各 赤）。項 4＝限界に届いた月の数え・反転の数えを 1 つずつ壊す（赤）・英の限界を 5 に置く（対照が赤）。項 5＝ConcedeToFaction の LawstepSideEnd を消す・LawstepSideEnd の変化の判定を外す（赤）。
+ 試験の数の予言：増減 0（Assert の追加のみ）。
+
+[4] 合流の腕 Z に渡す宣言：なし（--tests-delta 0）。
+[5] 腕 Z が〈判定: 恒等〉なら採る。
