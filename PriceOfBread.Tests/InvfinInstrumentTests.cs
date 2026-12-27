@@ -52,6 +52,7 @@ public class InvfinInstrumentTests
         }
         var br = all[0]; var fr = all[1]; var pr = all[2];
         fr.CumulativeDevaluation = fr.NominalGdpPerMonth.Value * 10.0;   // 切り下げの累計が大きい国＝この段の貯蓄の動きには効かない（(b) の釣り合いに切り下げの項が無い）
+        fr.GovBondRatePerYear = new RatePerYear(coef.BondBaseRatePerYear.Value + 0.04);   // (2348) 仏の信用を 0.94 に置く＝引き揚げが起きる（旧は開幕の兌換 0 の半減が置いていた・盤面の前提の直し）
         double fFr = 0.5 * Sav(fr).Pos, fPr = 0.3 * Sav(pr).Pos;
         fr.ForeignCapitalIn = new MoneyStock(fFr); pr.ForeignCapitalIn = new MoneyStock(fPr); br.CapitalAbroad = new MoneyStock(fFr + fPr);
         if (bondInterest) { pr.ForeignIntPaidThisQuarter = 0.01 * Sav(pr).Pos; br.ForeignBondClaims = new MoneyStock(1000.0); }   // 外債の利子の受け（英だけが債権国）。通しの走りでは置かない（払い手の無い利子は貨幣保存の番人が止める）
@@ -128,7 +129,7 @@ public class InvfinInstrumentTests
         {
             foreach (var n in sim.Nations) { Credit.Step(n.World, coef); n.BackstopNegativeSavings(); }
             CapitalMarket.Step(sim.Nations, coef);
-            if (on) Assert.True(Instruments.InvfinPeek().Length > 0 && Instruments.InvfinEntries > 0, "対照：On の時に行が溜まっていない");
+            if (on) { Assert.True(Instruments.InvfinPeek().Length > 0 && Instruments.InvfinEntries > 0, "対照：On の時に行が溜まっていない"); var fr = PeekRow(Names[1]); Assert.True(fr["capFlightGotInCall"] + fr["othFlightGotInCall"] > 0, "対照：仏の外資の引き揚げが 0（引き揚げの枝を通らない盤）"); }
             else Assert.True(Instruments.InvfinPeek().Length == 0 && Instruments.InvfinEntries == 0, $"On が切れているのに計器の受け口に {Instruments.InvfinEntries} 回入った（呼びが Instruments.On の外にある）");
             return Bits(all);
         }

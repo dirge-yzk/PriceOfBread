@@ -1,0 +1,11 @@
+# (2348) 突然変異の表（木＝この枝の写し・OffGoldCreditTests と RefactorBundle1Tests〔T3〕と RetiredNameRosterTests〔名簿〕）
+m0 壊さない（対照）	予定 無し	赤 無し	一致	成功!   -失敗:     0、合格:    30、スキップ:     0、合計:    30、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+m1 兌換の項を戻す（何もしない実装）	予定 T1 T2 T3 T4	赤 T1 T2 T3 T4	一致	失敗!   -失敗:     4、合格:    26、スキップ:     0、合計:    30、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+m2 為替の項を 1 にする	予定 T2 T3 T4	赤 T2 T3 T4	一致	失敗!   -失敗:     3、合格:    27、スキップ:     0、合計:    30、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+m3 掛ける順を替える	予定 T3	赤 T3	一致	失敗!   -失敗:     1、合格:    29、スキップ:     0、合計:    30、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+m4 外資の率から国債の上乗せをもう 1 度引く	予定 T5	赤 T5	一致	失敗!   -失敗:     1、合格:    29、スキップ:     0、合計:    30、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+m7 工場の率の中で国債の利回りを引く（0 の 274 の元の形）	予定 T5	赤 T5	一致	失敗!   -失敗:     1、合格:    29、スキップ:     0、合計:    30、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+m5 受け手の入りの為替の換算を外す	予定 T4b	赤 T4b	一致	失敗!   -失敗:     1、合格:    29、スキップ:     0、合計:    30、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+m6 消した欄の名を World へ戻す	予定 名簿	赤 名簿	一致	失敗!   -失敗:     1、合格:    29、スキップ:     0、合計:    30、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+# 参考：T5 の盤を直す前の木（7c2f42208）で m7 だけを回した＝前の T5 でも赤（英の盤には元から工場の値打ちが在った）
+m7 前の T5	予定 T5	赤 T5	一致	失敗!   -失敗:     1、合格:    29、スキップ:     0、合計:    30、期間: 8 s - PriceOfBread.Tests.dll (net10.0)

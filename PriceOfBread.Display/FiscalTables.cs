@@ -377,7 +377,6 @@ public static class FiscalTables
         if (w.InsolvencyMonths > 0) rows.Add(new("arrears", "国債", "未払いの累計", $"月の請求の{w.InsolvencyMonths:F1}か月分"));
         rows.Add(new("credit", "外資信用", "総合評点", $"{DisplayFormat.Share(w.CreditRating)}"));
         rows.Add(new("creditDebt", "外資信用", "国債残高評点", $"{DisplayFormat.Share(w.CreditDebtTerm)}"));
-        rows.Add(new("creditGold", "外資信用", "兌換評点", $"{DisplayFormat.Share(w.CreditGoldTerm)}"));
         rows.Add(new("creditFx", "外資信用", "為替評点", $"{DisplayFormat.Share(w.CreditFxTerm)}"));
         rows.Add(new("creditBond", "外資信用", "国債利回り評点", $"{DisplayFormat.Share(w.CreditBondTerm)}"));
         // 民間の外資の流れは国庫に入らない＝支出・収入の表でなくここに置く（V1）。流入と流出は片方が £0

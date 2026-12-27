@@ -1224,10 +1224,9 @@ public sealed class World
     // CapitalMarket.Step のローカル cred を外へ出したもの。〔履歴 World.cs#213〕
     public double CreditRating { get; internal set; } = 1.0;
     public double CreditDebtTerm { get; internal set; } = 1.0;    // 内訳①国債残高／名目GDP
-    public double CreditGoldTerm { get; internal set; } = 1.0;    // 内訳②兌換可能性
-    public double CreditFxTerm { get; internal set; } = 1.0;      // 内訳③為替（減価＝対外信用の低下）
-    public double CreditBondTerm { get; internal set; } = 1.0;    // 内訳④国債の利回りスプレッド
-    public double Convertibility { get; internal set; }   // 兌換可能性 0..1（倍率排除②）。1=完全兌換(金)・0=不換。OnGoldStandard(資格)を非対称速度で滑らかに追従し、通貨レジームの効果(money集計/為替/切下げ/金利/対外信用)を連続lerpで出す
+    public double CreditFxTerm { get; internal set; } = 1.0;      // 内訳②為替（減価＝対外信用の低下）
+    public double CreditBondTerm { get; internal set; } = 1.0;    // 内訳③国債の利回りスプレッド
+    public double Convertibility { get; internal set; }   // 兌換可能性 0..1（倍率排除②）。1=完全兌換(金)・0=不換。OnGoldStandard(資格)を非対称速度で滑らかに追従し、通貨レジームの効果(money集計/為替/切下げ)を連続lerpで出す
 
     private double _moTrend; internal double MoTrendForInstruments => _moTrend;   // 広義マネー/実質産出 のゆっくりなトレンド（secular な産出成長を吸収＝残りが信用循環の成分）。〔履歴 World.cs#214〕
     /// <summary>実質産出あたりの貨幣（M/Y・月）と、その分母の月の実質産出。M は兌換の度合いで広義（0）と基礎＝金（1）の間を混ぜる。</summary>

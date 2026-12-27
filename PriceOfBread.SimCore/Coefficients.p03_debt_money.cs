@@ -90,7 +90,6 @@ public sealed partial class Coefficients
     public int CurrencyReformCalmMonths = 24;         // 発動に要る「切下げゼロ」の連続月数＝財政の同時再建（1923年11月だけ成功した差）
     public double ExchangeRateFloor = 0.3;           // レート下限（極端な減価の底＝暴走防止）
     public double ExchangeRateCeil = 3.0;            // レート上限
-    public double OffGoldCapitalPenalty = 0.5;       // 不換国の対外信用の倍率（金本位＝1.0。不換は外資が付きにくく逃げやすい）
     public double CapitalDemandScale = 0.02;         // 流入需要＝(収益率〔1 年〕−世界平均)×名目GDP×これ（受け取る力＝経済規模）
     public Share CapitalExportFrac = new(0.10);          // 資本余剰国が対外投資に回す投資家貯蓄の割合
     public RatePerQuarter CapitalDividendRatePerQuarter = new(0.02);        // 外資への四半期配当率（ForeignCapitalIn に対し・本国へ送金＝外資のコスト）

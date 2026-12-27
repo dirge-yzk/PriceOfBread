@@ -11,7 +11,7 @@ namespace PriceOfBread.Tests;
 public class FactorySignalTests
 {
     /// <summary>工場 1 つ：スロットの数・国の持分・先月の儲け（負は損。単位＝1 スロットの値段）。</summary>
-    private sealed record F(double Slots, double State, double Profit);
+    internal sealed record F(double Slots, double State, double Profit);
     private static readonly F A = new(20, 5, 0.5), B = new(5, 0, -0.1);   // 民間の取り分は甲 0.75・乙 1
 
     private static void Is(double want, double got, string what, double tol = 1e-12) => Assert.True(Math.Abs(want - got) <= tol, $"{what}：手の数 {want}・実際 {got}");
@@ -23,7 +23,7 @@ public class FactorySignalTests
         return Put(w, fs);
     }
 
-    private static (World W, Region R, double P) Put(World w, params F[] fs)
+    internal static (World W, Region R, double P) Put(World w, params F[] fs)
     {
         var r = w.Regions.First(x => x.CapitalEnabled && x.InvestorPopIndex >= 0 && x.Producers.Count(p => FactoryEquipment.Eligible(p) && Discovery.Gate(x, p) > 0) >= 4);
         foreach (var x in w.Regions) foreach (var p in x.Producers) if (FactoryEquipment.Eligible(p)) { p.Bankrupt = true; p.LastRevenue = p.LastCost = 0; }
@@ -214,6 +214,7 @@ public class FactorySignalTests
     public void 国際金融の段は民間の工場の手取りの率を使う()
     {
         var (sim, a, _) = Twins(); double p = a.FactoryReturns(true).Worth / 20; a.InterestRate = 0.4;
+        a.GovBondRatePerYear = new RatePerYear(a.Coef.BondBaseRatePerYear.Value + 0.04);   // (2348) 信用を 1 未満（0.94）に置く（旧は開幕の兌換 0 の半減が置いていた・盤面の前提の直し＝Assert は同じ）
         CapitalMarket.Step(sim.Nations, a.Coef); double credit = 0.5 + 0.5 * a.CreditRating; Assert.True(a.CreditRating > 0 && a.CreditRating < 1, $"前提：信用 {a.CreditRating}");
         Assert.True(p > 0); Is(12 * ((credit * 0.375 - 0.1) / 20 - 0.003), a.Explain!.Get("CapitalReturn")[0].Delta, "工場の手取りの率", 1e-9);
         Is(0.4 * a.CreditRating, a.Explain!.Get("CapitalReturn")[1].Delta, "政策金利の分＝政策金利×信用（信用の低い国の高い金利は、その分だけ割り引く）", 1e-12);
