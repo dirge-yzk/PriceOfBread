@@ -32,7 +32,7 @@ public class HydroMachineMidLifeTests
             r.Markets[Catalog.CoalId].Price = border * k;
             double ch = UnitCost(hy, r, w), cc = UnitCost(co, r, w);
             double price = Math.Max(ch, cc) * 1.0001;   // 高い方の費用のすぐ上＝安い方だけが採算に乗る
-            double fh = EconomyStep.ProfitFactor(hy, price, ch, w.Coef), fc = EconomyStep.ProfitFactor(co, price, cc, w.Coef);
+            double fh = EconomyStep.ProfitFactor(hy, price, ch, EconomyStep.InputCostPerUnit(hy, r, r, w.Coef), w.Coef), fc = EconomyStep.ProfitFactor(co, price, cc, EconomyStep.InputCostPerUnit(co, r, r, w.Coef), w.Coef);
             if (k > 1) Assert.True(fh > fc, $"境の上（石炭 {border * k:F4}）で水力を選ばない：費用 水力 {ch:F4}・石炭火力 {cc:F4}・採算 {fh:F4} {fc:F4}");
             else Assert.True(fc > fh, $"境の下（石炭 {border * k:F4}）で石炭火力を選ばない：費用 水力 {ch:F4}・石炭火力 {cc:F4}・採算 {fh:F4} {fc:F4}");
             seen++;

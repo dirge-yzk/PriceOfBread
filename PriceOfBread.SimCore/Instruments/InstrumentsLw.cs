@@ -127,11 +127,11 @@ public static partial class Instruments
             if (s.GoodId != goodId || !EconomyStep.IsHumanLaborSupply(s) || s.Bankrupt) continue;
             if (lp < 0) { lp = s.LaborPopIndex; prod = s.Productivity; }
             if (!(s.Capacity > 0)) continue;
-            double mc = EconomyStep.MineralSelfCost(s, r, c, w) + EconomyStep.InputCostPerUnit(s, r, r, c);
+            double materials = EconomyStep.InputCostPerUnit(s, r, r, c), mc = EconomyStep.MineralSelfCost(s, r, c, w) + materials;
             cap += s.Capacity; a.CapW += s.Capacity;
             if (mc > 0) a.PxMcW += s.Capacity * price / mc;
             if (r.PriceLevel > 0) a.RealW += s.Capacity * price / r.PriceLevel;
-            a.ProfW += s.Capacity * EconomyStep.ProfitFactor(s, price, mc, c);
+            a.ProfW += s.Capacity * EconomyStep.ProfitFactor(s, price, mc, materials, c);
         }
         if (lp < 0) return;
         if (cap > 0 && r.PriceLevel > 0)

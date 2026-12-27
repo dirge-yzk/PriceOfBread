@@ -366,7 +366,7 @@ public sealed partial class InternationalMarket
         return tot;
     }
 
-    /// <summary>(1144) A-1 の P̂(p)＝州×財の生産者の〈供給①を値段 p で読み直した来月の産出〉の和（写し T1OutPrev・T1Base・T1Mc から・目標＝T1Base×採算・Toward・負の切り捨て・床）。
+    /// <summary>(1144) A-1 の P̂(p)＝州×財の生産者の〈供給①を値段 p で読み直した来月の産出〉の和（写し T1OutPrev・T1Base・T1Mc・T1Materials から・目標＝T1Base×採算・Toward・負の切り捨て・床）。
     /// 写しが無い生産者（3 つとも 0＝眠り・倒産・その月に供給①を通らない）は今の産出のまま（退かない）・未発明（T1Base＜0）は 0。<paramref name="cnt"/>＝見た生産者の数（台帳）。</summary>
     internal static double A1PHat(Producer[] pr, int[] st, int key, double pLoc, Coefficients cn, ref long cnt)
     {
@@ -379,7 +379,7 @@ public sealed partial class InternationalMarket
             double b = p.T1Base, o0 = p.T1OutPrev, mc = p.T1Mc;
             if (b == 0 && o0 == 0 && mc == 0) { sum += p.MadeOutput; continue; }   // (b1219 board2 L1) 来月に作る量の見込み＝計画×その月の充足
             if (b < 0) continue;
-            double target = b * EconomyStep.ProfitFactor(p, pLoc, mc, cn);
+            double target = b * EconomyStep.ProfitFactor(p, pLoc, mc, p.T1Materials, cn);
             double o = PoliticalQuantities.Toward(o0, target, cn.SupplyAdjustSpeed);
             if (o < 0) o = 0;
             else if (!(target > 0) && o < cn.TargetStockFloor) o = 0;
@@ -392,7 +392,7 @@ public sealed partial class InternationalMarket
     /// 次の月の供給①が全ての生産者の写しを書き直す（眠り・倒産で飛ばす生産者は供給①が 0 へ戻す＝EconomyStep の ① の 2 つの continue）。返り値＝戻した数（台帳）。</summary>
     private static long A1Invalidate(Producer[] pr, long n)
     {
-        for (long k = 0; k < n; k++) { var p = pr[k]; p.T1OutPrev = 0; p.T1Base = 0; p.T1Mc = 0; }
+        for (long k = 0; k < n; k++) { var p = pr[k]; p.T1OutPrev = 0; p.T1Base = 0; p.T1Mc = 0; p.T1Materials = 0; }
         return n;
     }
 

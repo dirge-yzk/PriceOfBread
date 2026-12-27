@@ -25,7 +25,7 @@ public class LaborMarketFormTests
                 foreach (double k in new[] { 0.0, 0.5, 0.97, 1.0, 1.03, 1.2, 1.5, 1.51, 3.0, 40.0 })
                 {
                     double price = mc * k;
-                    Assert.Equal(OldProfitFactor(price, mc, c.SupplySlope), EconomyStep.ProfitFactor(Human(g), price, mc, c));
+                    Assert.Equal(OldProfitFactor(price, mc, c.SupplySlope), EconomyStep.ProfitFactor(Human(g), price, mc, 0, c));
                 }
     }
 
@@ -40,21 +40,21 @@ public class LaborMarketFormTests
             foreach (double k in new[] { 1e-6, 0.01, 0.1, 0.5, 1.0, 1.2, 1.4999, 1.5, 3.0, 40.0 })
             {
                 double expect = System.Math.Min(1.0, k / (1.0 + slope));   // テストの側に書いた参照（満額＝旧と同じ mc×(1＋SupplySlope)・原点を通る）
-                double pf = EconomyStep.ProfitFactor(Human(g), mc * k, mc, c);
+                double pf = EconomyStep.ProfitFactor(Human(g), mc * k, mc, 0, c);
                 Assert.Equal(expect, pf, 12);
                 Assert.True(pf >= prev, "単調でない");
                 prev = pf;
             }
-            Assert.Equal(1.0, EconomyStep.ProfitFactor(Human(g), mc * (1 + slope), mc, c), 12);   // 旧の満額の位置
-            Assert.True(EconomyStep.ProfitFactor(Human(g), mc, mc, c) > 0.5);                       // 旧は mc で 0（対照）
-            foreach (double bad in new[] { double.NaN, 0.0, -1.0 }) Assert.Equal(0.0, EconomyStep.ProfitFactor(Human(g), bad, mc, c));
+            Assert.Equal(1.0, EconomyStep.ProfitFactor(Human(g), mc * (1 + slope), mc, 0, c), 12);   // 旧の満額の位置
+            Assert.True(EconomyStep.ProfitFactor(Human(g), mc, mc, 0, c) > 0.5);                       // 旧は mc で 0（対照）
+            foreach (double bad in new[] { double.NaN, 0.0, -1.0 }) Assert.Equal(0.0, EconomyStep.ProfitFactor(Human(g), bad, mc, 0, c));
         }
         // 対象外＝旧のまま：畜力・蒸気（レシピ名あり）・投入を持つ人力・技師・工場（★(475) 形 1 の番人を消したときにこちらへ移した）
         var animal = new Producer { GoodId = Catalog.LaborId, RecipeName = "畜力" };
         var withInput = new Producer { GoodId = Catalog.LaborId, RecipeName = "", Inputs = [new Input(Catalog.SteelId, 0.1)] };
         foreach (var s in new[] { animal, withInput, Human(Catalog.AdvLaborId), Human(Catalog.SteelId) })
             foreach (double k in new[] { 0.5, 1.0, 1.2, 2.0 })
-                Assert.Equal(OldProfitFactor(mc * k, mc, slope), EconomyStep.ProfitFactor(s, mc * k, mc, c));
+                Assert.Equal(OldProfitFactor(mc * k, mc, slope), EconomyStep.ProfitFactor(s, mc * k, mc, 0, c));
     }
 
     // ---------------------------------------------------------------- 世界の中
@@ -83,11 +83,11 @@ public class LaborMarketFormTests
         var rb = b.World.Region;
         var human = rb.Producers.First(p => p.GoodId == Catalog.LaborId && EconomyStep.IsHumanLaborSupply(p));
         double mcb = HumanLaborMc(b);
-        double belowSupply = EconomyStep.ProfitFactor(human, mcb * 0.9, mcb, b.World.Coef);
+        double belowSupply = EconomyStep.ProfitFactor(human, mcb * 0.9, mcb, 0, b.World.Coef);
         Assert.True(belowSupply > 0, "崖が外れていない（自己費用の 0.9 倍の値段で供給が 0）");
         Assert.Equal(mcb * 0.9 / (mcb * (1.0 + b.World.Coef.SupplySlope)), belowSupply, 12);   // 原点を通る線形（満額になる値段は旧と同じ mc×(1＋SupplySlope)）
         var legacy = new Coefficients { LaborFloorOffGate = 0 };
-        Assert.Equal(0.0, EconomyStep.ProfitFactor(human, mcb * 0.9, mcb, legacy));            // 対照＝崖のある旧は自己費用の下で供給が 0
+        Assert.Equal(0.0, EconomyStep.ProfitFactor(human, mcb * 0.9, mcb, 0, legacy));            // 対照＝崖のある旧は自己費用の下で供給が 0
     }
 
     [Fact]

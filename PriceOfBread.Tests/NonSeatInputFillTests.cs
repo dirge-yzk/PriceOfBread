@@ -77,7 +77,7 @@ public class NonSeatInputFillTests
         double price = rg.Markets[q.GoodId].Price;
         double mc = EconomyStep.MineralSelfCost(q, rg, c, w) + EconomyStep.InputCostPerUnit(q, rg, rg, c);
         double perHead = q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth : q.Productivity * Discovery.Gate(rg, q);
-        double v = perHead * EconomyStep.ProfitFactor(q, price, mc, c) * (price - mc);
+        double v = perHead * EconomyStep.ProfitFactor(q, price, mc, EconomyStep.InputCostPerUnit(q, rg, rg, c), c) * (price - mc);
         return double.IsFinite(v) && v > 0 ? v : 0.0;
     }
 

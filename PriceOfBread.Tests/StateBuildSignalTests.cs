@@ -117,7 +117,7 @@ public class StateBuildSignalTests
         {
             if (q.Bankrupt || q.GoodId < 0 || q.GoodId >= rg.Markets.Length) return 0.0;
             double pq = rg.Markets[q.GoodId].Price, mq = EconomyStep.MineralSelfCost(q, rg, c, w) + EconomyStep.InputCostPerUnit(q, rg, rg, c);
-            double v = (q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth * q.LastInputFill : q.Productivity * Discovery.Gate(rg, q)) * EconomyStep.ProfitFactor(q, pq, mq, c) * (pq - mq);
+            double v = (q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth * q.LastInputFill : q.Productivity * Discovery.Gate(rg, q)) * EconomyStep.ProfitFactor(q, pq, mq, EconomyStep.InputCostPerUnit(q, rg, rg, c), c) * (pq - mq);
             return double.IsFinite(v) && v > 0 ? v : 0.0;
         }
         var list = set.Where(t => !FactoryEquipment.SeatUnits(t.P, c, rg.SlotsPlaced) && t.P.LaborPopIndex >= 0 && t.P.LaborPopIndex < rg.Pops.Count).ToList();
@@ -166,7 +166,7 @@ public class StateBuildSignalTests
             {
                 double price = rg.Markets[p.GoodId].Price;
                 double mc = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
-                double den = Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, price, mc, c) * (price - mc);
+                double den = Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, price, mc, EconomyStep.InputCostPerUnit(p, rg, rg, c), c) * (price - mc);
                 return double.IsFinite(den) ? den : 0.0;
             }
             var live = new List<int>();
@@ -212,7 +212,7 @@ public class StateBuildSignalTests
                 double vNeed = vSol[i];
                 double price = rg.Markets[p.GoodId].Price;
                 double mc = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
-                double prod = vNeed / (Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, price, mc, c) * (price - mc));
+                double prod = vNeed / (Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, price, mc, EconomyStep.InputCostPerUnit(p, rg, rg, c), c) * (price - mc));
                 if (double.IsFinite(prod) && prod > 0) { p.Productivity = prod; p.HeadsLastMonth = 0; }
             }
         }
@@ -275,7 +275,7 @@ public class StateBuildSignalTests
             double W0t = memP.Sum(q => q.LaborWeight * q.Scale) + p.LaborWeight * (s00 - p.Scale);
             bool rowFinite = (W0t > 1e-9 && W0t + p.LaborWeight * ds > 1e-9) || memP.Any(q => EconomyStep.SleepState(rg, q, c) != 1);
             double pr = rg.Markets[p.GoodId].Price, mc0 = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
-            double den = Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, pr, mc0, c) * (pr - mc0);
+            double den = Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, pr, mc0, EconomyStep.InputCostPerUnit(p, rg, rg, c), c) * (pr - mc0);
             if (p.LaborPopIndex >= 0 && p.LaborPopIndex < rg.Pops.Count && rowFinite && double.IsFinite(ds) && p.LaborWeight * ds > 0.0 && double.IsFinite(den) && den > 0.0) inC.Add(p);
         }
         int singularPops = 0;
@@ -291,7 +291,7 @@ public class StateBuildSignalTests
         {
             bool set = p.Productivity != before[p].Productivity || p.HeadsLastMonth != before[p].HeadsLastMonth;
             double pq = rg.Markets[p.GoodId].Price, mq = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
-            double v = (p.HeadsLastMonth > 0 ? p.Capacity / p.HeadsLastMonth : p.Productivity * Discovery.Gate(rg, p)) * EconomyStep.ProfitFactor(p, pq, mq, c) * (pq - mq);
+            double v = (p.HeadsLastMonth > 0 ? p.Capacity / p.HeadsLastMonth : p.Productivity * Discovery.Gate(rg, p)) * EconomyStep.ProfitFactor(p, pq, mq, EconomyStep.InputCostPerUnit(p, rg, rg, c), c) * (pq - mq);
             Assert.True(double.IsFinite(v), $"{Catalog.Goods[p.GoodId].Name} の 1 人あたりの付加価値が有限でない {v}");
             maxV = Math.Max(maxV, Math.Abs(v));
             if (!set) { unplaced++; if (inC.Contains(p)) unplacedC++; continue; }
@@ -329,7 +329,7 @@ public class StateBuildSignalTests
         double Den(Producer p)
         {
             double pr = rg.Markets[p.GoodId].Price, mc = EconomyStep.MineralSelfCost(p, rg, c, w) + EconomyStep.InputCostPerUnit(p, rg, rg, c);
-            return Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, pr, mc, c) * (pr - mc);
+            return Discovery.Gate(rg, p) * EconomyStep.ProfitFactor(p, pr, mc, EconomyStep.InputCostPerUnit(p, rg, rg, c), c) * (pr - mc);
         }
         double Ds(Producer p) { var t = UtilityAgent.NonSeatScaleTarget(w, rg, p, FactoryEquipment.UnitSeats(p, c, rg.SlotsPlaced)); return Math.Max(0.0, t.F1 - t.T0); }
         foreach (var p in rg.Producers) PrepNonSeat(w, rg, p);
@@ -417,7 +417,7 @@ public class StateBuildSignalTests
         Price(rg, b.GoodId, 3.0);
         double price = rg.Markets[b.GoodId].Price;
         double mc = EconomyStep.MineralSelfCost(b, rg, c, w) + EconomyStep.InputCostPerUnit(b, rg, rg, c);
-        double cap1 = Simulation.SlotLaborPerHead / FactoryEquipment.RawLabor(b) * EconomyStep.ProfitFactor(b, price, mc, c);
+        double cap1 = Simulation.SlotLaborPerHead / FactoryEquipment.RawLabor(b) * EconomyStep.ProfitFactor(b, price, mc, EconomyStep.InputCostPerUnit(b, rg, rg, c), c);
         double want = ((price - mc) * cap1 - h * P) / P;
         Assert.True(b.Scale == 0 && double.IsFinite(want) && want > 0, $"前提：席 0・見積もりが正 {want}");
         var vb = UtilityAgent.FacilityBuildScore(w, rg, b);

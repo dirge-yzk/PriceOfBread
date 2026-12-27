@@ -23,7 +23,7 @@ public class BuildFillOutsideTests
             if (q.LaborPopIndex != u.LaborPopIndex || Catalog.IsLaborGood(q.GoodId) || FactoryEquipment.SeatUnits(q, c, rg.SlotsPlaced) || (q.Bankrupt && FactoryEquipment.Eligible(q))) continue;
             if (q.Bankrupt || q.GoodId < 0 || q.GoodId >= rg.Markets.Length) continue;
             double pq = rg.Markets[q.GoodId].Price, mq = EconomyStep.MineralSelfCost(q, rg, c, w) + EconomyStep.InputCostPerUnit(q, rg, rg, c);
-            double v = (q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth : q.Productivity * Discovery.Gate(rg, q)) * EconomyStep.ProfitFactor(q, pq, mq, c) * (pq - mq);
+            double v = (q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth : q.Productivity * Discovery.Gate(rg, q)) * EconomyStep.ProfitFactor(q, pq, mq, EconomyStep.InputCostPerUnit(q, rg, rg, c), c) * (pq - mq);
             if (!double.IsFinite(v)) return double.PositiveInfinity;
             mx = Math.Max(mx, Math.Abs(v));
         }

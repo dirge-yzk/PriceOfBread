@@ -729,9 +729,9 @@ public sealed class UtilityAgent : INationAgent
         if (q.Bankrupt || q.GoodId < 0 || q.GoodId >= rg.Markets.Length) return 0.0;
         var c = w.Coef;
         double price = rg.Markets[q.GoodId].Price;
-        double mc = EconomyStep.MineralSelfCost(q, rg, c, w) + EconomyStep.InputCostPerUnit(q, rg, rg, c);
+        double materials = EconomyStep.InputCostPerUnit(q, rg, rg, c), mc = EconomyStep.MineralSelfCost(q, rg, c, w) + materials;
         double perHead = q.HeadsLastMonth > 0 ? q.Capacity / q.HeadsLastMonth * q.LastInputFill : q.Productivity * Discovery.Gate(rg, q);
-        double v = perHead * EconomyStep.ProfitFactor(q, price, mc, c) * (price - mc);
+        double v = perHead * EconomyStep.ProfitFactor(q, price, mc, materials, c) * (price - mc);
         return double.IsFinite(v) && v > 0 ? v : 0.0;
     }
 
@@ -760,8 +760,8 @@ public sealed class UtilityAgent : INationAgent
         double e = FactoryEquipment.SignalExcess(in cell, seatP, hMonth);
         if (!double.IsNaN(e)) return e / (cell.Seats * seatP);
         double price = rg.Markets[pr.GoodId].Price;
-        double mc = EconomyStep.MineralSelfCost(pr, rg, c, w) + EconomyStep.InputCostPerUnit(pr, rg, rg, c);
-        double cap1 = EconomyStep.SeatZeroOrderBase(pr, rg.SlotsPlaced, Discovery.Gate(rg, pr), 1.0, EconomyStep.ProfitFactor(pr, price, mc, c));
+        double materials = EconomyStep.InputCostPerUnit(pr, rg, rg, c), mc = EconomyStep.MineralSelfCost(pr, rg, c, w) + materials;
+        double cap1 = EconomyStep.SeatZeroOrderBase(pr, rg.SlotsPlaced, Discovery.Gate(rg, pr), 1.0, EconomyStep.ProfitFactor(pr, price, mc, materials, c));
         if (!(cap1 >= 0)) cap1 = 0.0;
         return ((price - mc) * cap1 - hMonth * seatP) / seatP;
     }
