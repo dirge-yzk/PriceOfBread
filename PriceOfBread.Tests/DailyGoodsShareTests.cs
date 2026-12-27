@@ -73,6 +73,18 @@ public class DailyGoodsShareTests
         Near(5, Got(r, Cloth), "衣料（20×10÷40）"); Near(15.0 / 6, Got(r, Furn), "家具（20×30÷40＝15 を値段 6 で）");
     }
 
+    /// <summary>要る人の数が財で違う層：衣料は 100 人で 10・新聞は字を読める 4 割で 4・住居は都市の人だけ（農村の貴族は 0）。値段 1。手持ち 14.5 なら全部足り、7 なら 5 と 2。</summary>
+    [Theory]
+    [InlineData(14.5, 10, 4)]
+    [InlineData(7, 5, 2)]
+    public void 分け前は財ごとに要る人の数で決まる(double money, double cloth, double news)
+    {
+        var noble = P(PopClass.Noble, 100, money); noble.Literacy = 0.4;
+        var r = Board([G(Cloth, 0.1), G(News, 0.1), G(House, 0)], noble, P(PopClass.Worker, 300, 0, urban: true));
+        EconomyStep.Run(r, new Coefficients());
+        Near(cloth, Got(r, Cloth), "衣料"); Near(news, Got(r, News), "新聞"); Near(0, Got(r, House), "住居");
+    }
+
     // ---------------- 足りる月
 
     [Fact]
