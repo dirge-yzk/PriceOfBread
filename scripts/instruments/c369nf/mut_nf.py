@@ -7,6 +7,7 @@ KEEP = 'scratch.FoodKeep[k] = next - Math.Min(next, Calendar.OneMonthOf(o.Earned
 BF = 'double bf = Math.Max(Math.Min(b, mNeed * sc.F2CheapUnit), b - sc.FoodKeep[i]);'
 NEXT = 'next = scratch.F2M[k] * scratch.F2CheapUnit;'
 HOLD = 'hold = p.RemainingBudget > 0 ? p.RemainingBudget : 0; p.RemainingBudget -= hold;'
+OWN = 'double own = resOn ? p.RemainingBudget - scratch.Res[pIdx] : p.RemainingBudget;'
 IBF = 'bf = System.Math.Max(System.Math.Min(b, bill), b - System.Math.Max(0, bill - early));'
 GATE = {'今月の食を買い': 'S1', '資本家は投資の枠': 'S2', '先に清算される石鹸': 'S2', '兵は食の前': 'S3', '借りの在る商人': 'S4', '手元の境目': 'S5', '高い食は翌月': 'S6', '自分の畑で': 'S7', '安い食が切れた': 'S7', 'お金は湧かず': 'S7', '食が届かない月': 'S8', '手元0から戻る': 'S9', '計器は翌月': 'S10'}
 M = [('m0 対照（字を変えない）', '無し', []),
@@ -17,6 +18,7 @@ M = [('m0 対照（字を変えない）', '無し', []),
 ('m5 着手前の式（m1＋m2）', 'S1・S2・S3・S4・S6・S8・S9', [(E, KEEP, 'scratch.FoodKeep[k] = 0 * next;'), (E, BF, 'double bf = b;')]),
 ('m6 計器の手元を b に戻す', 'S10', [(F2, IBF, 'bf = b;')]),
 ('m7 留めた代金を FoodKeep から引く', 'S8', [(E, HOLD, HOLD + ' scratch.FoodKeep[fdI] = Math.Max(0, scratch.FoodKeep[fdI] - hold);')]),
+('m8 家計の順の取り置き（ReserveFor）を外す', 'S2', [(E, OWN, 'double own = p.RemainingBudget;')]),
 ]
 out = open(OUT, 'w', encoding='utf-8', newline='\n'); det = []
 def w(s): out.write(s + '\n'); out.flush(); print(s, flush=True)
