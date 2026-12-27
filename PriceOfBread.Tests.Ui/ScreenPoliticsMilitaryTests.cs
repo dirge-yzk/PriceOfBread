@@ -261,4 +261,154 @@ public class ScreenPoliticsMilitaryTests
         }
         finally { vm.Shutdown(); }
     }
+    /// <summary>(2352) c369sm 手で組む思想の支持（本体の関数 PolitySupportOf を呼ばず、素の関数 SupportAt と座標から組む）。</summary>
+    private static (double Cur, double Rep, double Crown) HandSupport(World w)
+    {
+        var c = w.Coef; var agg = Ideologies.National(w);
+        double S(Polity p) => Ideologies.SupportAt(agg, Ideologies.BasePolityCoord(p), c.IdeologyAffinitySlope);
+        double cur = Ideologies.SupportAt(agg, PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c), c.IdeologyAffinitySlope);
+        return (cur, System.Math.Max(S(Polity.ConstitutionalMonarchy), S(Polity.Republic)),
+                System.Math.Max(S(Polity.Absolutist), System.Math.Max(S(Polity.Despotic), S(Polity.Shogunate))));
+    }
+
+    private static void Isolate(Coefficients c, double summon, double pressure, double army)
+    { c.SummonParliamentRate = summon; c.ParliamentPressureRate = pressure; c.ArmyPcPressure = army; c.IdeologyAffinitySlope = 2.0; }
+
+    /// <summary>(2352) 王権の巻き返しの行：門が開いた盤は行の大きさ＝率＝Step が動かした量・閉じた盤（協力度・正統性・軍の忠誠・王権の有無のどれか 1 つ）は行も動きも無い。突然変異（本体の門の 1 項を外す／画面の符号を逆にする）→赤。</summary>
+    [Theory]
+    [InlineData(-1.0, 0.8, 0.5, false, true)]
+    [InlineData(0.0, 0.8, 0.5, false, false)]
+    [InlineData(-1.0, 0.6, 0.5, false, false)]
+    [InlineData(-1.0, 0.8, 0.2, false, false)]
+    [InlineData(-1.0, 0.8, 0.5, true, false)]
+    public void S8_王権の巻き返しの行は門が開いた時だけ_率と同じ量だけStepが削る(double coop, double legit, double allegiance, bool noCrown, bool open)
+    {
+        var (sim, w, vm) = Make();
+        try
+        {
+            var c = w.Coef; Isolate(c, 0.03, 0, 0);
+            w.LastInterestPerMonth = new MoneyPerMonth(0);   // 破産の召集の項を 0 に
+            w.Seizure = SeizureForm.None;
+            w.Crown = noCrown ? CrownForm.None : CrownForm.Absolutist;
+            w.CoopParliamentCrown = coop; w.Legitimacy = legit; w.ArmyAllegiance = allegiance;
+            w.ParliamentControl = 0.5;
+            Call(vm, "BuildPowerStruggle");
+            double before = w.ParliamentControl;
+            CrownParliament.Step(w, c);
+            double actual = w.ParliamentControl - before;
+            var rows = vm.PowerShifts.Where(r => r.Name == "王権の巻き返し").ToList();
+            if (open)
+            {
+                Assert.Equal(-0.03, actual, 1e-12);
+                var row = Assert.Single(rows);
+                Assert.Equal(0.03, row.Magnitude, 1e-12);
+                Assert.StartsWith("\u2212", row.Value);   // 議会統制力を削る向き
+            }
+            else { Assert.Empty(rows); Assert.Equal(0, actual, 1e-12); }
+        }
+        finally { vm.Shutdown(); }
+    }
+
+    /// <summary>(2352) 議会の圧力の行：思想の組を 6 通り置き、手で組んだ門（代議制の支持−現政体の支持が慣性を超える）と動員が治安維持力を超えるかで、行の有無と大きさ（率×差）が Step の動きと合う。動員を封じた盤は閉じる。</summary>
+    [Fact]
+    public void S9_議会の圧力の行は手の門と同じ_Stepの動きと合う()
+    {
+        int open = 0, shut = 0;
+        for (int ideo = 0; ideo < 6; ideo++)
+            foreach (bool mobilized in new[] { true, false })
+            {
+                var (sim, w, vm) = Make();
+                try
+                {
+                    var c = w.Coef; Isolate(c, 0, 0.05, 0); c.PolityInertia = 0.1;
+                    Ideo(w, ideo, ideo);
+                    w.Crown = CrownForm.None; w.Polity = Polity.Absolutist; w.Seizure = SeizureForm.None;
+                    w.Legitimacy = 0.5; w.ParliamentControl = 0.3;
+                    w.ReformistPower = mobilized ? 10 : 0; w.RadicalPower = 0; w.Coercion = mobilized ? 0 : 1e9;
+                    var (cur, rep, _) = HandSupport(w);
+                    bool gate = rep - cur > 0.1 * 0.5 && mobilized;
+                    Call(vm, "BuildPowerStruggle");
+                    double before = w.ParliamentControl;
+                    CrownParliament.Step(w, c);
+                    double actual = w.ParliamentControl - before;
+                    var rows = vm.PowerShifts.Where(r => r.Name == "議会の圧力").ToList();
+                    if (gate)
+                    {
+                        open++;
+                        Assert.Equal(0.05 * (rep - cur), actual, 1e-12);
+                        Assert.Equal(actual, Assert.Single(rows).Magnitude, 1e-12);
+                    }
+                    else { shut++; Assert.Empty(rows); Assert.Equal(0, actual, 1e-12); }
+                }
+                finally { vm.Shutdown(); }
+            }
+        Assert.True(open > 0 && shut > 0, $"対照：門が開く盤と閉じる盤の両方が在る（開 {open}・閉 {shut}）");
+    }
+
+    /// <summary>(2352) 王権の圧力の門：思想の組 6 通りと王権の有無で、手の門（王権の形の支持が代議制の支持を超える・王権が在る）と行の有無が合い、開いた盤は統制力×率×差×正統性だけ削れる。</summary>
+    [Fact]
+    public void S10_王権の圧力の門は手の門と同じ_開いた盤は統制力に比例して削れる()
+    {
+        int open = 0, shut = 0;
+        for (int ideo = 0; ideo < 6; ideo++)
+            foreach (bool hasCrown in new[] { true, false })
+            {
+                var (sim, w, vm) = Make();
+                try
+                {
+                    var c = w.Coef; Isolate(c, 0, 0.05, 0);
+                    Ideo(w, ideo, ideo);
+                    w.Crown = hasCrown ? CrownForm.Absolutist : CrownForm.None; w.Polity = Polity.Absolutist; w.Seizure = SeizureForm.None;
+                    w.ReformistPower = 0; w.RadicalPower = 0; w.Legitimacy = 0.6; w.ParliamentControl = 0.7;
+                    var (_, rep, crown) = HandSupport(w);
+                    bool gate = hasCrown && crown > rep;
+                    Call(vm, "BuildPowerStruggle");
+                    double before = w.ParliamentControl;
+                    CrownParliament.Step(w, c);
+                    double actual = w.ParliamentControl - before;
+                    var rows = vm.PowerShifts.Where(r => r.Name == "王権の圧力").ToList();
+                    if (gate)
+                    {
+                        open++;
+                        Assert.Equal(-0.7 * 0.05 * (crown - rep) * 0.6, actual, 1e-12);
+                        Assert.Equal(-actual, Assert.Single(rows).Magnitude, 1e-12);
+                        Assert.StartsWith("\u2212", rows[0].Value);
+                    }
+                    else { shut++; Assert.Empty(rows); Assert.Equal(0, actual, 1e-12); }
+                }
+                finally { vm.Shutdown(); }
+            }
+        Assert.True(open > 0 && shut > 0, $"対照：門が開く盤と閉じる盤の両方が在る（開 {open}・閉 {shut}）");
+    }
+
+    /// <summary>(2352) 軍の圧力：兵士が王権の側（傾き＋1）の盤は行の大きさ＝率×傾き×軍の政治力（手の式 重み×兵の人口比×(1−統制力)）＝Step が削った量。兵士が議会の側（傾き−1）の盤は行も動きも無い。</summary>
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(3, false)]
+    public void S11_軍の圧力の行は兵士の傾きが正の時だけ_手の式の量だけStepが削る(int soldierIdeo, bool open)
+    {
+        var (sim, w, vm) = Make();
+        try
+        {
+            var c = w.Coef; Isolate(c, 0, 0, 0.02);
+            Ideo(w, 0, soldierIdeo);
+            w.Crown = CrownForm.Absolutist; w.Polity = Polity.Absolutist; w.Seizure = SeizureForm.None;
+            w.ParliamentControl = 0.9;
+            double power = c.ArmyPoliticalWeight * (w.SoldierSizeK() / System.Math.Max(1.0, w.TotalPopulation)) * (1.0 - 0.9);
+            Assert.True(power > 0, "前提：軍の政治力が正");
+            Call(vm, "BuildPowerStruggle");
+            double before = w.ParliamentControl;
+            CrownParliament.Step(w, c);
+            double actual = w.ParliamentControl - before;
+            var rows = vm.PowerShifts.Where(r => r.Name == "軍の圧力").ToList();
+            if (open)
+            {
+                Assert.Equal(-0.02 * 1.0 * power, actual, 1e-12);
+                Assert.Equal(-actual, Assert.Single(rows).Magnitude, 1e-12);
+                Assert.StartsWith("\u2212", rows[0].Value);
+            }
+            else { Assert.Empty(rows); Assert.Equal(0, actual, 1e-12); }
+        }
+        finally { vm.Shutdown(); }
+    }
 }

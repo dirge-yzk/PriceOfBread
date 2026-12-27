@@ -418,4 +418,12 @@ public class RetiredNameRosterTests
         Assert.NotNull(asm.GetType("PriceOfBread.SimCore.InternationalMarket"));   // 対照
         Assert.NotEmpty(typeof(PriceOfBread.SimCore.MultiNationSim).GetMember("Coef", all));
     }
+    /// <summary>(2352) c369sm 消す名の行：試験だけが呼んでいた政体の控え GovernanceSnapshot の型が戻っていない（書き手の数の表の行と符号 5 の復元の口を持っていた）。突然変異＝空のクラスを戻す→赤。対照＝残した NationPolicy.CopyFrom。</summary>
+    [Fact]
+    public void 政体の控えGovernanceSnapshotが戻っていない()
+    {
+        var asm = typeof(PriceOfBread.SimCore.Coefficients).Assembly;
+        Assert.Null(asm.GetType("PriceOfBread.SimCore.GovernanceSnapshot"));
+        Assert.NotNull(typeof(PriceOfBread.SimCore.NationPolicy).GetMethod("CopyFrom"));   // 対照
+    }
 }

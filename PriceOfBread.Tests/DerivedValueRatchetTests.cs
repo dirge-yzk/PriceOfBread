@@ -67,7 +67,8 @@ public class DerivedValueRatchetTests
     [Theory]
     [InlineData("Militancy@pop", false, 7, 4, 17)]        // 闘争度（Pop の側・力学 1・運搬 1・事件のスパイク・緩和）
     [InlineData("Militancy@colony", false, 2, 0, 3)]     // 闘争度（Colony の側）
-    [InlineData("Legitimacy", false, 5, 5, 31)]         // 正統性（ドットなし 1 を含む）(2174) c333lg 12・10・47→5・5・31＝出来事の一回の加算 7 行を消した（事前登録 measurements/m2174_20261222_prereg_lg.txt 7 の 4 の予言）
+    [InlineData("Legitimacy", false, 4, 4, 29)]         // (2352) c369sm GovernanceSnapshot の復元の 1 行を消した 5・5・31→4・4・30、さらに項 2 で CrownParliament.Step の慣性の読み（c.PolityInertia * w.Legitimacy）を 2 か所から PolitySupportOf の 1 か所へ寄せた 30→29（事前登録 measurements/m2352_20261228_prereg_sm.txt）
+    //   正統性（ドットなし 1 を含む）(2174) c333lg 12・10・47→5・5・31＝出来事の一回の加算 7 行を消した（事前登録 measurements/m2174_20261222_prereg_lg.txt 7 の 4 の予言）
     [InlineData("WarExhaustion", false, 4, 6, 30)]     // 厭戦（段 1・2 で作り直し予定＝rd の材料）(1385) c147wb 出力 34→31＝厭戦の 3 つの読み〔保持力の戦時の乗数・闘争度の項・天命の項〕の焼き込み。(1685) c203cl 書き手 3→4＝崩壊の講和の負け手に満額の崩壊 1.0 を置く代入（右辺はリテラル＝入力 0・事前登録 m1685 [1]-5 の予言）
     [InlineData("Consciousness", false, 2, 1, 13)]     // 政治意識（力学 1＋運搬 1）
     [InlineData("DynasticMandate", false, 2, 1, 4)]    // 天命（World.DynasticMandate・Politics の 2 行）
@@ -84,7 +85,7 @@ public class DerivedValueRatchetTests
     [Theory]
     [InlineData("Militancy@pop", "2:3a32a7a2a650")]   // (1984) c285m2 目標の局所変数が 3 つ（声・民族・飢え）から 2 つ（喪失・飢え）へ（旧 5:cfe02ac9d33b）＝入力は州の Rule[2] と州の兵の割合が喪失の中に足された（事前登録 m1984 [7]）
     [InlineData("Militancy@colony", "0:e3b0c44298fc")]
-    [InlineData("Legitimacy", "4:2b0b46f87886")]   // (2174) c333lg 侵食 erosion から敗戦の項を消した（旧 8:cfebefd1c6d4・事前登録 7 の 4 の予言）
+    [InlineData("Legitimacy", "3:85370f452bf3")]   // (2174) c333lg 侵食 erosion から敗戦の項を消した（旧 8:cfebefd1c6d4・事前登録 7 の 4 の予言）
     [InlineData("WarExhaustion", "2:14f29848e9c2")]
     [InlineData("Consciousness", "1:e272e4a45059")]   // (2341) c367pr 目標の局所変数の報道の項を〈段の点数×床つきの届き〉から〈届いた新聞のうち州の取り締まりを逃れて読める分〉へ替えた（旧 1:8d8d60085480・書き手 2 と入力 1 は同じ）／前の注：(2298) c358opm 書き手を StepConsciousness の 1 本に寄せ、Toward の速さが引数 k になった（四半期の歩は c.ConsciousnessSpeed・開幕の置きは 1）。目標の式と入力は字のまま同じ（旧 1:401d361c79c3）／前の注：arms13/eduin：目標が受けた教育の中身を、局所変数 convert を通さず欄 SchoolingConvStock から直に読む（旧 1:4528fbd19204・目標の入力は〈識字・中身・便乗・報道〉のまま増えていない）
     [InlineData("DynasticMandate", "1:942ae7f06419")]   // (1746) 天命の目標の局所変数 dynPerf の満足の項を符号つきの不満度の項へ付け替えた（旧 1:c9254de8b673・前半 1:ab831a24e001）

@@ -237,41 +237,28 @@ public partial class GameViewModel
             double summon = CrownParliament.SummonDelta(w, c, out double interestShare);
             Add("破産による議会の召集", summon, $"利払いの歳入比 {Fmt.Share(interestShare)}");
         }
-        // ② 王権の巻き返し（1907六三クーデタ）＝CrownParliament.Step の巻き返しの節（率は SummonParliamentRate・閾値の定数もエンジンから読む）
-        if (c.SummonParliamentRate > 0
-            && w.Crown != CrownForm.None
-            && w.CoopParliamentCrown < -0.5
-            && w.Legitimacy > CrownParliament.CrownRollbackLegitimacyMin
-            && w.ArmyAllegiance > CrownParliament.CrownRollbackArmyAllegianceMin)
-            Add("王権の巻き返し", -c.SummonParliamentRate,
+        // ② 王権の巻き返し（1907六三クーデタ）＝CrownParliament.RollbackDelta（本体の口・Step と同じ関数を読む・門の写しなし）
+        double rollback = CrownParliament.RollbackDelta(w, c);
+        if (rollback != 0)
+            Add("王権の巻き返し", rollback,
                 $"王権と議会の協力度 {Fmt.Signed2(w.CoopParliamentCrown)}　正統性 {Fmt.Share(w.Legitimacy)}　軍の忠誠 {Fmt.Signed2(w.ArmyAllegiance)}");
 
-        // ③〜⑤ 連続動学（P3b）＝CrownParliament.Step の該当節。外周ゲート（奪取中は凍結）もエンジンと同じ形で持つ。
+        // ③〜⑤ 連続動学（P3b）＝CrownParliament の Try 系の口（Step と同じ関数を読む）。外周ゲート（奪取中は凍結）もエンジンと同じ形で持つ。
         if (w.Seizure == SeizureForm.None)
         {
-            var agg = Ideologies.National(w);
-            double S(Polity p) => Ideologies.SupportAt(agg, Ideologies.BasePolityCoord(p), c.IdeologyAffinitySlope);
-            double cur = Ideologies.SupportAt(agg, PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c), c.IdeologyAffinitySlope);
-            double rep = Math.Max(S(Polity.ConstitutionalMonarchy), S(Polity.Republic));
-            double inertia = c.PolityInertia * w.Legitimacy;
-            double coerce = PoliticalQuantities.EffectiveCoerce(w, c);
-            double challenge = w.ReformistPower + w.RadicalPower;
-            // ③ 議会の圧力（漸進の立憲化）＝ParliamentPressureRate
-            if (c.ParliamentPressureRate > 0 && rep - cur > inertia && challenge > coerce)
-                Add("議会の圧力", c.ParliamentPressureRate * (rep - cur),
-                    $"代議制の支持 {rep:F2}　現政体の支持 {cur:F2}　慣性 {inertia:F2}\n動員 {challenge:F1}　実効治安維持力 {coerce:F1}");
-            // ④ 王権の圧力（反動の常時項）＝率は ParliamentPressureRate
-            if (c.ParliamentPressureRate > 0 && w.Crown != CrownForm.None)
-            {
-                double crown = Math.Max(S(Polity.Absolutist), Math.Max(S(Polity.Despotic), S(Polity.Shogunate)));
-                if (crown > rep)
-                    Add("王権の圧力", -c.ParliamentPressureRate * (crown - rep) * w.Legitimacy * w.ParliamentControl,   // 本体は議会統制力×(1−率×差×正統性)＝議会統制力に比例して削れる（CrownParliament.Step）
-                        $"王権の形の支持 {crown:F2}　代議制の支持 {rep:F2}　正統性 {Fmt.Share(w.Legitimacy)}");
-            }
-            // ⑤ 軍の圧力（統帥権＝プロイセン憲法紛争1862）＝ArmyPcPressure
-            if (c.ArmyPcPressure > 0 && lean > 0)
-                Add("軍の圧力", -c.ArmyPcPressure * lean * armyPower,
-                    $"兵士の思想の傾き {Fmt.Signed2(lean)}　軍の政治力 {armyPower * 100:F1}");
+            var sup = CrownParliament.PolitySupportOf(w, c);
+            // ③ 議会の圧力（漸進の立憲化）
+            if (CrownParliament.TryParliamentPressure(w, c, sup, out double pressure, out double challenge, out double coerce))
+                Add("議会の圧力", pressure,
+                    $"代議制の支持 {sup.Rep:F2}　現政体の支持 {sup.Cur:F2}　慣性 {sup.Inertia:F2}\n動員 {challenge:F1}　実効治安維持力 {coerce:F1}");
+            // ④ 王権の圧力（反動の常時項）＝本体は議会統制力×(1−割合)＝議会統制力に比例して削れる
+            if (CrownParliament.TryCrownPressure(w, c, sup, out double crownShare))
+                Add("王権の圧力", -crownShare * w.ParliamentControl,
+                    $"王権の形の支持 {sup.Crown:F2}　代議制の支持 {sup.Rep:F2}　正統性 {Fmt.Share(w.Legitimacy)}");
+            // ⑤ 軍の圧力（統帥権＝プロイセン憲法紛争1862）
+            if (CrownParliament.TryArmyPressure(w, c, lean, out double armyCut, out double armyPush))
+                Add("軍の圧力", -armyCut,
+                    $"兵士の思想の傾き {Fmt.Signed2(lean)}　軍の政治力 {armyPush * 100:F1}");
         }
 
         rows.Sort((a, b) => b.Magnitude.CompareTo(a.Magnitude));   // 寄与の大きい順（符号でなく大きさ＝押している/押し返しているの主役から読める）

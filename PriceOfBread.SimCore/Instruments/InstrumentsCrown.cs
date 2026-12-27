@@ -15,6 +15,7 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, CrownSink> CrownSinks = new();
 
     // ⚠限界：①符号は呼び口が付ける印＝口が増えても印が無ければ前の符号のまま。〔履歴 InstrumentsCrown.cs#2〕
+    // 符号 6＝不明＝計器が切れている間に作った World（(2352) で消した GovernanceSnapshot の復元の口はもう無い）。番号は詰めない（表の意味を変えない）。
     internal const int CrownSrcUnknown = 6;
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, System.Runtime.CompilerServices.StrongBox<int>> CrownSrcs = new();
     internal static void CrownSource(World w, int code)
@@ -93,6 +94,7 @@ public static partial class Instruments
         return x;
     }
 
+    // (2352) この写しは本体の CrownParliament.Try* を呼ばない：計器の列はエンジンの関数を呼ばず設計の式から作る決まり（前の四半期の断面から当て直して残差を見る＝同じ関数を呼ぶと食い違いを見つけられない・0 の 417 ⑤ はこれで閉じる）。
     /// <summary>Step の順の当て直し（純粋な関数）。start＝始まりの PC・crown／seizure／coop／army＝Step の瞬間の値（前の断面）・cur＝その政体の支持。</summary>
     internal static CrownRun CrownApply(in CrownInputs x, Coefficients c, double start, Polity polityAtStep, CrownForm crownAtStep, SeizureForm seizureAtStep, double coop, double army, double cur)
     {

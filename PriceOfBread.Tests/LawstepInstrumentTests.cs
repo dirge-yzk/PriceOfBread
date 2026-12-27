@@ -113,11 +113,9 @@ public class LawstepInstrumentTests
         {
             var w = b.W;
             Pin(b); Step(b); flush();
-            var snap = GovernanceSnapshot.Capture(w);
-            w.WorkHours = (WorkHours)(((int)w.WorkHours + 1) % 4);
-            snap.RestoreTo(w);   // 戻しの前後で段が変わる（元の段へ）→ 5
+            Instruments.LawstepSideBegin(w); w.WorkHours = (WorkHours)(((int)w.WorkHours + 1) % 4); Instruments.LawstepSideEnd(w, 5);   // 前後で段が変わる→ 5
             Pin(b); Step(b); flush();
-            GovernanceSnapshot.Capture(w).RestoreTo(w);   // 戻しても段が変わらない → 行なし
+            Instruments.LawstepSideBegin(w); Instruments.LawstepSideEnd(w, 5);   // 戻しても段が変わらない → 行なし
             Pin(b); Step(b); flush();
             Instruments.LawstepSideBegin(w); w.Suffrage = (Suffrage)(((int)w.Suffrage + 1) % 4); Instruments.LawstepSideEnd(w, 4);   // 譲歩の前後
             Pin(b); Step(b); flush();

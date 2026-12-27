@@ -192,4 +192,67 @@ public class CrownParliamentTests
         Assert.DoesNotContain(sedan.Explain!.Get("Legitimacy"), t => t.Reason.StartsWith("政変続きへの失望"));
         Assert.True(half.Legitimacy >= 0.75 * 0.5 - 1e-12 && half.Legitimacy < 0.75 * 0.5 + 1e-9, $"床×(1−敗戦ショック)＝0.375 になっていない（{half.Legitimacy:F3}）");
     }
+    // ── (2352) c369sm 議会統制力を動かす 4 経路の本体の口（Step と画面が同じ関数を読む）。期待は手の数。 ──
+
+    private static (World W, Coefficients C) Board()
+    {
+        var w = new Simulation(NationConfig.France().ToScenario(1), new NullAgent()).World;
+        return (w, w.Coef);
+    }
+
+    [Theory]
+    [InlineData(false, -1.0, 0.8, 0.5, true)]
+    [InlineData(false, 0.0, 0.8, 0.5, false)]
+    [InlineData(false, -1.0, 0.7, 0.5, false)]
+    [InlineData(false, -1.0, 0.8, 0.3, false)]
+    [InlineData(true, -1.0, 0.8, 0.5, false)]
+    public void 巻き返しの口は4つの門が全て開いた時だけマイナス率を返す(bool noCrown, double coop, double legit, double allegiance, bool open)
+    {
+        var (w, c) = Board();
+        c.SummonParliamentRate = 0.03;
+        w.Crown = noCrown ? CrownForm.None : CrownForm.Absolutist;
+        w.CoopParliamentCrown = coop; w.Legitimacy = legit; w.ArmyAllegiance = allegiance;
+        Assert.Equal(open ? -0.03 : 0.0, CrownParliament.RollbackDelta(w, c));
+        c.SummonParliamentRate = 0;
+        Assert.Equal(0.0, CrownParliament.RollbackDelta(w, c));   // 率 0 は全てを閉じる
+    }
+
+    [Fact]
+    public void 議会の圧力と王権の圧力の口は手で置いた支持から門と量を返す()
+    {
+        var (w, c) = Board();
+        c.ParliamentPressureRate = 0.05;
+        var s = new CrownParliament.PolitySupport(Cur: 0.2, Rep: 0.5, Inertia: 0.1, Crown: 0.8, Republic: 0.5, Monarchy: 0.4);
+        w.Crown = CrownForm.Absolutist; w.Legitimacy = 0.6;
+        w.ReformistPower = 10; w.RadicalPower = 0; w.Coercion = 0;
+        Assert.True(CrownParliament.TryParliamentPressure(w, c, s, out double d, out double ch, out double co));
+        Assert.Equal(0.05 * 0.3, d, 1e-15); Assert.Equal(10, ch); Assert.Equal(0, co);
+        Assert.True(CrownParliament.TryCrownPressure(w, c, s, out double k));
+        Assert.Equal(0.05 * 0.3 * 0.6, k, 1e-15);
+        // 閉じた盤（1 つずつ）
+        Assert.False(CrownParliament.TryParliamentPressure(w, c, s with { Inertia = 0.3 }, out d, out _, out _)); Assert.Equal(0, d);   // 差が慣性以下
+        w.Coercion = 1e12;
+        Assert.False(CrownParliament.TryParliamentPressure(w, c, s, out d, out _, out _)); Assert.Equal(0, d);                           // 動員が治安維持力以下
+        w.Coercion = 0;
+        Assert.False(CrownParliament.TryCrownPressure(w, c, s with { Crown = 0.5 }, out k)); Assert.Equal(0, k);                         // 王権の形の支持が代議制以下
+        w.Crown = CrownForm.None;
+        Assert.False(CrownParliament.TryCrownPressure(w, c, s, out k)); Assert.Equal(0, k);                                              // 王権が無い
+        c.ParliamentPressureRate = 0; w.Crown = CrownForm.Absolutist;
+        Assert.False(CrownParliament.TryParliamentPressure(w, c, s, out _, out _, out _));
+        Assert.False(CrownParliament.TryCrownPressure(w, c, s, out _));
+    }
+
+    [Fact]
+    public void 軍の圧力の口は傾きが正で率が正の時だけ手の式の量を返す()
+    {
+        var (w, c) = Board();
+        c.ArmyPcPressure = 0.02; w.ParliamentControl = 0.9;
+        double power = c.ArmyPoliticalWeight * (w.SoldierSizeK() / Math.Max(1.0, w.TotalPopulation)) * (1.0 - 0.9);
+        Assert.True(CrownParliament.TryArmyPressure(w, c, 0.5, out double amount, out double ap));
+        Assert.Equal(power, ap, 1e-15); Assert.Equal(0.02 * 0.5 * power, amount, 1e-15);
+        Assert.False(CrownParliament.TryArmyPressure(w, c, 0.0, out amount, out _)); Assert.Equal(0, amount);
+        Assert.False(CrownParliament.TryArmyPressure(w, c, -0.5, out amount, out _)); Assert.Equal(0, amount);
+        c.ArmyPcPressure = 0;
+        Assert.False(CrownParliament.TryArmyPressure(w, c, 0.5, out amount, out _)); Assert.Equal(0, amount);
+    }
 }

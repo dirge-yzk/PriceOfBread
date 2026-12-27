@@ -19,6 +19,57 @@ public static class CrownParliament
         return c.SummonParliamentRate * s * System.Math.Max(0, t - w.ParliamentControl);
     }
 
+    /// <summary>(2352) 王権の巻き返し（1907 六三クーデタ）の増分＝門が開けば −率、閉じていれば 0。読むだけ（状態を変えない）。Step と画面が同じ関数を読む。</summary>
+    internal static double RollbackDelta(World w, Coefficients c)
+        => c.SummonParliamentRate > 0 && w.Crown != CrownForm.None && w.CoopParliamentCrown < -0.5
+           && w.Legitimacy > CrownRollbackLegitimacyMin && w.ArmyAllegiance > CrownRollbackArmyAllegianceMin
+            ? -c.SummonParliamentRate : 0;
+
+    /// <summary>(2352) 連続動学（P3b）の 3 経路が読む思想の支持（全国の思想の分布から 1 度だけ計る＝Step の中で 2 度計らない）。Crown は王権の形が在る時だけ（無ければ 0）。</summary>
+    internal readonly record struct PolitySupport(double Cur, double Rep, double Inertia, double Crown, double Republic, double Monarchy);
+
+    internal static PolitySupport PolitySupportOf(World w, Coefficients c)
+    {
+        var agg = Ideologies.National(w);
+        double S(Polity p) => Ideologies.SupportAt(agg, Ideologies.BasePolityCoord(p), c.IdeologyAffinitySlope);
+        double cur = Ideologies.SupportAt(agg, PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c), c.IdeologyAffinitySlope);
+        double mon = S(Polity.ConstitutionalMonarchy), rpb = S(Polity.Republic);
+        double crown = w.Crown != CrownForm.None
+            ? System.Math.Max(S(Polity.Absolutist), System.Math.Max(S(Polity.Despotic), S(Polity.Shogunate))) : 0;
+        return new PolitySupport(cur, System.Math.Max(mon, rpb), c.PolityInertia * w.Legitimacy, crown, rpb, mon);
+    }
+
+    /// <summary>(2352) 議会の圧力（漸進の立憲化）の門と増分＝率×(代議制の支持−現政体の支持)。門＝率が正・差が慣性を超える・動員が実効の治安維持力を超える。閉じていれば false・delta 0。読むだけ。challenge と coerce は画面の字用（門が差で閉じた時 coerce は 0）。</summary>
+    internal static bool TryParliamentPressure(World w, Coefficients c, in PolitySupport s, out double delta, out double challenge, out double coerce)
+    {
+        delta = 0; coerce = 0;
+        challenge = w.ReformistPower + w.RadicalPower;
+        if (!(c.ParliamentPressureRate > 0 && s.Rep - s.Cur > s.Inertia)) return false;
+        coerce = PoliticalQuantities.EffectiveCoerce(w, c);
+        if (!(challenge > coerce)) return false;
+        delta = c.ParliamentPressureRate * (s.Rep - s.Cur);
+        return true;
+    }
+
+    /// <summary>(2352) 王権の圧力（反動の常時項）の門と割合 k＝率×(王権の形の支持−代議制の支持)×正統性。Step は統制力×(1−k) の掛け算のまま（足す形へ替えるとビットがずれる）。閉じていれば false・k 0。読むだけ。</summary>
+    internal static bool TryCrownPressure(World w, Coefficients c, in PolitySupport s, out double share)
+    {
+        share = 0;
+        if (!(c.ParliamentPressureRate > 0 && w.Crown != CrownForm.None && s.Crown > s.Rep)) return false;
+        share = c.ParliamentPressureRate * (s.Crown - s.Rep) * w.Legitimacy;
+        return true;
+    }
+
+    /// <summary>(2352) 軍の圧力（統帥権）の門と減分＝率×兵士の思想の傾き×軍の政治力。門＝率が正・傾きが正。閉じていれば false・amount 0。読むだけ。</summary>
+    internal static bool TryArmyPressure(World w, Coefficients c, double lean, out double amount, out double armyPower)
+    {
+        amount = 0; armyPower = 0;
+        if (!(c.ArmyPcPressure > 0 && lean > 0)) return false;
+        armyPower = PolicyPreferences.ArmyPower(w);
+        amount = c.ArmyPcPressure * lean * armyPower;
+        return true;
+    }
+
     public static void Step(World w, Coefficients c)
     {
         double target = ParliamentControlTarget(w.Polity);
@@ -28,8 +79,9 @@ public static class CrownParliament
         {
             w.ParliamentControl = w.ParliamentControl + SummonDelta(w, c, out _);
         }
-        if (c.SummonParliamentRate > 0 && w.Crown != CrownForm.None && w.CoopParliamentCrown < -0.5 && w.Legitimacy > CrownRollbackLegitimacyMin && w.ArmyAllegiance > CrownRollbackArmyAllegianceMin)
-            w.ParliamentControl = System.Math.Max(0, w.ParliamentControl - c.SummonParliamentRate);
+        double rollback = RollbackDelta(w, c);
+        if (rollback != 0)
+            w.ParliamentControl = System.Math.Max(0, w.ParliamentControl + rollback);   // + (−率) は − 率とビットが同じ
 
         bool hasLegislature = PolicyPreferences.HasLegislature(w.Polity);
         if (hasLegislature && w.ParliamentEnabled)
@@ -49,26 +101,16 @@ public static class CrownParliament
 
         if (w.Seizure == SeizureForm.None)
         {
-            var agg = Ideologies.National(w);
-            double S(Polity p) => Ideologies.SupportAt(agg, Ideologies.BasePolityCoord(p), c.IdeologyAffinitySlope);
-            double[] curCoord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
-            double cur = Ideologies.SupportAt(agg, curCoord, c.IdeologyAffinitySlope);
-            double rep = System.Math.Max(S(Polity.ConstitutionalMonarchy), S(Polity.Republic));
-            double inertia = c.PolityInertia * w.Legitimacy;
-            if (c.ParliamentPressureRate > 0 && rep - cur > inertia
-                && w.ReformistPower + w.RadicalPower > PoliticalQuantities.EffectiveCoerce(w, c))
-                w.ParliamentControl = PoliticalQuantities.Clamp01(w.ParliamentControl + c.ParliamentPressureRate * (rep - cur));
-            if (c.ParliamentPressureRate > 0 && w.Crown != CrownForm.None)
-            {
-                double crown = System.Math.Max(S(Polity.Absolutist), System.Math.Max(S(Polity.Despotic), S(Polity.Shogunate)));
-                if (crown > rep)
-                    w.ParliamentControl = w.ParliamentControl * (1.0 - c.ParliamentPressureRate * (crown - rep) * w.Legitimacy);
-            }
-            if (c.ArmyPcPressure > 0 && lean > 0)
-                w.ParliamentControl = System.Math.Max(0, w.ParliamentControl - c.ArmyPcPressure * lean * PolicyPreferences.ArmyPower(w));
+            var sup = PolitySupportOf(w, c);
+            if (TryParliamentPressure(w, c, sup, out double pressure, out _, out _))
+                w.ParliamentControl = PoliticalQuantities.Clamp01(w.ParliamentControl + pressure);
+            if (TryCrownPressure(w, c, sup, out double crownShare))
+                w.ParliamentControl = w.ParliamentControl * (1.0 - crownShare);
+            if (TryArmyPressure(w, c, lean, out double armyCut, out _))
+                w.ParliamentControl = System.Math.Max(0, w.ParliamentControl - armyCut);
             if (w.Crown != CrownForm.None && w.Seizure == SeizureForm.None
                 && w.ParliamentControl >= c.ConstitutionalControlFloor
-                && S(Polity.Republic) - S(Polity.ConstitutionalMonarchy) > c.PolityInertia * w.Legitimacy)
+                && sup.Republic - sup.Monarchy > sup.Inertia)
             {
                 w.Crown = CrownForm.None;
                 Instruments.CrownSourceIfOn(w, 4);
