@@ -66,5 +66,5 @@ for nm,d,S in A:
         for r,L in T.items():
             pk=max(L,key=lambda x:x[2] if x[2]==x[2] else -1)
             if pk[2]>=1 and L[-1][2]<.1*pk[2]: hol.append((s,r,L[-1][1],pk[0],L[-1][2]))
-    print('  州の空洞（終わりの人口が頂点の 1/10 未満）',len(hol),'件')
+    print('  州の空洞（終わりの人口が頂点の 1/10 未満・例外の州を含む・止める線の数ではない）',len(hol),'件')   # (2338) 例外の州を含む数え方＝止める線の数と読まない
     for s,r,n,y,p in hol: print('   ','種',s,r,n,'頂点の年',y,'終わりの人口K',f'{p:.1f}',sep='\t')

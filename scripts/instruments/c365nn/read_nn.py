@@ -30,8 +30,8 @@ for s in range(a, b + 1):
             print(f"種 {s} 建国 四半期 {q}（{r['year']} 年）{par}→{'・'.join(new)}\n  親の物価 {row(par, 0)}\n  親の為替 {row(par, 1)}")
             for n in new:
                 print(f'  {n} の物価 {row(n, 0)}\n  {n} の為替 {row(n, 1)}')
-                g = [v for _, _, v in sorted(G.get(n, []))][:8]; pr = [N[q + i, n][2] for i in range(8) if (q + i, n) in N]
-                print(f"  {n} の金本位の印 {'・'.join(g) or '表なし'}・停止 {sum(u == '1' and v == '0' for u, v in zip(g, g[1:]))} 回・払えない四半期 {sum(v < 1 - 1e-12 for v in pr)}/{len(pr)}")
+                g = [v for _, _, v in sorted(G.get(n, []))][:8]; pr = [N[q + i, n][2] for i in range(8) if (q + i, n) in N and N[q + i, n][2] == N[q + i, n][2]]   # (2338) 記録の無い四半期（行が無い・値が空か nan）は分母に入れない
+                print(f"  {n} の金本位の印 {'・'.join(g) or '表なし'}・停止 {sum(u == '1' and v == '0' for u, v in zip(g, g[1:]))} 回・払えない四半期 {sum(v < 1 - 1e-12 for v in pr)}/{len(pr)}・記録の無い四半期 {8 - len(pr)}")
     p = f'{D}/nationgood_s{s}.tsv'
     if os.path.exists(p):
         with open(p, encoding='utf-8-sig') as f:

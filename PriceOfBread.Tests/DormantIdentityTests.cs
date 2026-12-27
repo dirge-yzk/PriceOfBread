@@ -415,7 +415,7 @@ public class DormantIdentityTests
         "InitialWork",   // (2210) c340lb：Pop の欄（層ごとの最初の月の働き手）＝労働の基準を世界の定数へ（台帳 A143・番人は LaborBaseTests）
         "InitialFertileShare", "FertileShareFloor",   // (2327) 出生を州の夫婦の数で決める線：開幕に凍らせた〈産める割合〉（Pop の欄）と、その下限の係数（台帳 A171・A152・番人は CoupleBirthTests）
         "LandAnchorCapacityWeight", "LastEducationFill",   // (2265) c351pg：値 1 の耕地の錨の重み（掛け算を外した）と読み手 0 の Pop の欄（前の月の就学の写し）＝名簿 186・487
-        "ResearcherPopIndex",   // (2333) c365rs：研究者の層（割合 ResearcherFrac は同じ線で削除・Region の添字の欄・階級番号 13・全て 0 で居なかった。番人は RetiredNameRosterTests）
+        "ResearcherPopIndex", "ResearcherFrac",   // (2333) c365rs：研究者の層（割合 ResearcherFrac は同じ線で削除＝(2338) 並びにも載せた・Region の添字の欄・階級番号 13・全て 0 で居なかった。番人は RetiredNameRosterTests）
         "TechProductivityBracketOff", "IndTechLeverage",   // (1737) c219tl：技術水準の生産性の括弧の旗と投資の技術の梃子（台帳 A016・番人は TechBracketRemovalTests）
     ];
 

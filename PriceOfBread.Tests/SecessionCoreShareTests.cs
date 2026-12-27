@@ -7,7 +7,8 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1227) c124kb 項 2：分離の圧の民族の項と文化の距離が、州の中核の割合（1−core）を読む番人。(1220) の T8 は項の組みの一致だけを見て、項の値そのものを置かなかった
 /// （1−core を別の量と取り違える突然変異が緑のまま＝★(790) の型）。期待値は盤面に置いた手の数（中核 0.4・文化と宗教が両方違う＝距離 1・加法 0.6・少数派の闘争 0.5）から作り、本体の式を呼ばない。
-/// 突然変異で赤：M2 Politics.cs の民族の項の (1−core) を (1−mil) へ（T1 が赤）・距離の混ぜの 1−core を同様に（T2 が赤）。</summary>
+/// 突然変異で赤：M2 Politics.cs の民族の項の (1−core) を (1−mil) へ（T1 が赤）・距離 cultDist = 1.0 − core の 1−core を同様に（T2 が赤）。
+/// (2338) 注の直し：(2334) で札の比べと Toward の上書きを消した後の距離は、Politics.cs の cultDist = 1.0 − core そのもの（混ぜは無い）。</summary>
 public class SecessionCoreShareTests
 {
     private static (World W, Coefficients C, Region R, Region Cap) Board()
@@ -34,7 +35,7 @@ public class SecessionCoreShareTests
         Assert.True(parts.Militancy > 1e-9, "前提が崩れた：州の闘争度が 0");
         Assert.Equal(0.4, parts.CoreShare, 1e-12);
         Assert.NotEqual(1.0 - parts.CoreShare, 1.0 - parts.Militancy);   // 取り違えの突然変異と値が違う盤面
-        Assert.Equal(0.6, parts.CultureDistance, 1e-12);   // 1＋1×((1−0.4)−1)＝0.6
+        Assert.Equal(0.6, parts.CultureDistance, 1e-12);   // cultDist = 1.0 − core ＝ 1−0.4 ＝ 0.6（(2334) の後の式）
         Assert.Equal(0.6 * 0.5 * 0.6 * 0.6 * parts.Militancy, parts.EthnicTerm, 1e-12);
     }
 
