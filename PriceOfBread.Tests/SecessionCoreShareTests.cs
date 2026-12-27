@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using PriceOfBread.SimCore;
 using Xunit;
@@ -35,5 +36,17 @@ public class SecessionCoreShareTests
         Assert.NotEqual(1.0 - parts.CoreShare, 1.0 - parts.Militancy);   // 取り違えの突然変異と値が違う盤面
         Assert.Equal(0.6, parts.CultureDistance, 1e-12);   // 1＋1×((1−0.4)−1)＝0.6
         Assert.Equal(0.6 * 0.5 * 0.6 * 0.6 * parts.Militancy, parts.EthnicTerm, 1e-12);
+    }
+
+    /// <summary>(2334) 名簿 524：文化と宗教の札の比べは距離に効かない（距離は 1−core だけ）。札が違う州と、同じ文化・同じ宗教の州で、同じ盤の距離が同じ 0.6 になる。突然変異（距離を core にする・札の比べを残して混ぜない）で T2 と共に赤。</summary>
+    [Fact]
+    public void T3_文化と宗教の札が同じ州でも距離は同じ()
+    {
+        var (w, c, r, cap) = Board();
+        double diff = Politics.SecessionParts(w, c, r, cap, w.Tariff * 2 - 1, 0.3).CultureDistance;
+        r.Culture = cap.Culture; r.Religion = cap.Religion;
+        var same = Politics.SecessionParts(w, c, r, cap, w.Tariff * 2 - 1, 0.3);
+        Assert.Equal(0.6, same.CultureDistance, 1e-12);   // 手の数：1−0.4
+        Assert.Equal(BitConverter.DoubleToInt64Bits(diff), BitConverter.DoubleToInt64Bits(same.CultureDistance));
     }
 }

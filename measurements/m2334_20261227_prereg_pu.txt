@@ -1,0 +1,15 @@
+(2334) c365pu 事前登録（恒等の線・key=pu）。出発 origin/main 15311fd01。項目ごとに 1 コミット。
+[1] 恒等・予言 0：結果は 1 ビットも変えない（変わる世界の数 0）。腕 Z の宣言＝--tests-delta（試験の数の増減だけ）。
+[2] 消す物と残す物
+  項1 Politics.cs SecessionParts の 817〜820：札の 2 行（文化・宗教の 0.5＋0.5）と cultDist = Toward(cultDist, 1.0−core, 1.0) を、core の後の double cultDist = 1.0 - core; へ。
+      ビットの根拠〈計算〉：Toward(x,t,1.0)＝x+1.0*(t−x)。x∈{0,0.5,1}・t=1−core は 2^-53 の倍数で絶対値 2 未満＝t−x も x+(t−x) も丸めが出ない＝t そのもの（core が NaN なら両方 NaN）。
+      読み手の grep（git grep SecessionParts）：Politics.cs:815（定義）・:838（Pressure を返す）・InstrumentsSecession.cs:65・試験 CaInstruments1206Tests・SecessionCoreShareTests・SuffrageInclusionAlignTests・SuffrageScopePrefTests。名前は消さない・旗なし・POB_COEF の名なし・SaveGame の欄なし。
+      残す：SecParts の CultureDistance（計器と試験が読む）。〈張り付かない〉は根拠にしない（purge_list §7 の作法は当たらない）。
+  項2 scripts/instruments/m2330/{ext,low10,gdp20,post}.py の _need（grep 済み・4 本とも在る）：①ext は low10 の出力が読めない時に 0 と読まず〈読めない〉で終了 3 ②腕の名と low10 の出力の突き合わせ（low10 が low10_arms.tsv に 4 つの腕の道を書き、ext が samefile で突き合わせ・食い違いは終了 3）③基線と同じ道かを os.path.samefile（絶対の道・大文字小文字・区切り）で比べる・存在しない道は終了 2 ④post.py に州の名・頂点の年・終わりの人口の 3 列（人口が頂点の 1/10 未満で終わった州・merch_s の popK）。
+      post.py に close の名は無い（元の畳みの台本は Linux 側）＝新しい節「州の空洞」として足す〈AI の読み・確認待ち〉。
+  項3 PriceOfBread.Tests.Ui/BuildGateFromEngineTests.cs:143 の静的な欄 _jaNameComparer：元の値を取り、finally で戻す。TransportInstrumentTests.cs の 198 行の注だけ（Assert・閾値は変えない）。
+  項4 scripts/instruments/c77cs/mut901.py と mut901.sh を消す。読み手の grep：互いと measurements/m901_20261106/mutation.txt・m1383 の写しの一覧（記録＝触らない）だけ。
+  他の線との重なり：Politics.cs の 1 行だけ（nn の World.cs・EconomyStep.cs と重ならない）。
+[3] 足す試験：SecessionCoreShareTests.T3（札が違う州と同じ州で距離が同じ 0.6・ビットも同じ）。突然変異：cultDist を core にする→T2・T3 が赤（予言）。走査の番人の件数の変化の予言＝0。試験の数の予言：+1。
+[4] 合流の腕 Z に渡す宣言：--tests-delta 1（既存の 9 に足すかは合流が決める）
+[5] 腕 Z が〈判定: 恒等〉なら採る。
