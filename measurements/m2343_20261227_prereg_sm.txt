@@ -1,0 +1,28 @@
+(2343) c367sm 前の判定が挙げた小物の束（恒等・試験と計器の列の名と読み手だけ・エンジンの式に触れない）〔形と順は AI の推奨・確認待ち〕
+基点 origin/main b4413f77e（基線 m2339）。key は z でも t でもない（計器の列の名を変える＝SimCore に触る）＝フルスイートは最後の木で 1 回。
+
+[1] 恒等・予言 0（世界の数は動かない）。腕 Z の宣言は relief_s の列 paid の名の替えだけ（消えた列 1・足した列 1・値は同じ）。
+ 項 1 税の鎖：PolicyPoliticsTests.TaxChainCheck の盤を、給付の在る元の盤（cutRelief なし・ReliefCut.Quarters を sim.Run(1) へ）へ戻す。門（平均÷標準誤差＞2）と Assert・閾値・種は変えない。注の 1.92・2.18 は今の木の実測へ。
+   予言〔推測〕：緑（前の判定の値は給付の在る盤 2.28・断った盤 2.39）。赤なら今の盤（給付を断つ）のまま残し数を報告に書く。ReliefCut の他の使い手（TaxChainMechanismTests・WelfareSeamTests・TaxRingBoard の他の呼び出し）は残す。
+ 項 2 計器 relief_s の列 paid → askedTimesRate（InstrumentsRelief.cs の見出し・注・内の名 RfPaid）。読み手 read_wf.py は両方の名を受ける（m2339 の生は旧の名）。ReliefInstrumentTests の名と文言を合わせる。
+ 項 3 SecessionCoreShareTests の頭の注：距離 1→0.6・T1 が赤→T2 の EthnicTerm。書く前に突然変異 M2 を 1 回当てて赤の試験の名を確かめる。
+ 項 4 HigherEduAbolishedTests T3 の名を中身（研究者の層が無い・作り手の財の番号が表の範囲内）へ。Assert は変えない。
+ 項 5 c366pu の残り：NationMetrics.Industrialization・SimMetrics.IndustrializationSpread を 1 本ずつ戻して TechLevelRemovalTests の型の番人の赤を見る。番人は当たりを全部集めてから 1 回で落とす形へ。RetiredNameRosterTests.cs の字下げ 4 行（173・175・176・195）だけ直す。
+ 項 6 m2339/post.py の 3 列：(2338) の報告と 00一覧 0 の 422 ②〔頼まれた 3 列は作者のセッションの下見の post.py の close の側へ〕＝作者の側の物＝触らず報告へ。
+ 項 7 RevoltIgnitionTests.cs:853 external：StateSpent は区分の配列で専売は StateMonopoly に負で積む（EconomyStep.cs:1686・1697）＝Sum() が専売を含む＝+ StateSpent[StateMonopoly] は二重〔式から読んだ〕。盤は専売 0 のはずで値は同じ（推測）。二重なら項を消し、許し 1e-6 と Assert は変えない。
+
+[2] 消す物・残す物
+ 消す：RfPaid の名・列名 paid（relief_s）・TaxRingBoard の cutRelief 引数（使い手が項 1 だけなら）・external の二重の項。
+ 残す：ReliefCut（TaxChainMechanismTests・WelfareSeamTests・TaxRingBoard 内の別の使い手）。m2339 の生の旧の名（読み手が両方受ける）。
+ 読み手の grep（paid の列）：InstrumentsRelief.cs・read_wf.py・ReliefInstrumentTests.cs。scripts/instruments/m2339/wf_extra.py・arm.sh・ident.cfg は列 paid を読まない（grep 済み）。
+ 重なり：RetiredNameRosterTests.cs は 4 行の字下げだけ（他の線は行を足す＝合流は全部残す）。他の線のファイルに触れない。
+
+[3] 足す試験 0・突然変異：項 1 税→貯蓄の鎖を断つと赤（元の盤でも）・項 2 askedTimesRate に支払い率を掛け忘れると ReliefInstrumentTests が赤・項 3 M2・項 5 上の 2 本。試験の数の増減 0（5550＋6・スキップ 6・赤 0）の予言。
+
+[4] 腕 Z へ渡す宣言：relief_s の列 paid→askedTimesRate（消えた列 1・足した列 1・値は同じ）。字の形は合流が ident.sh で決める。
+[5] 腕 Z が〈判定: 恒等〉なら採る。
+
+[追記・結果の後・予言の外れ]
+ 項 2：突然変異（askedTimesRate に支払い率を掛け忘れる）は ReliefInstrumentTests が緑のまま残った（盤の支払い率が常に 1＝前の判定の注の〈赤〉は誤り）。規則（突然変異が緑なら同じ線で試験を足す）に従い、国庫へ移さず外へ出す盤（支払い率の最小 0.9015）の試験を 1 本足した（試験の数 +1・予言の 0 の外れ）。足した試験は clean で緑・突然変異で赤。
+ 項 1：給付の在る元の盤で緑（平均 4.263E-3÷標準誤差 1.872E-3＝2.28）。突然変異（税を取らない）で赤。項 3：M2 の赤は T2 の EthnicTerm。項 5：2 本の戻しとも型の番人が赤。
+ 項 6：作者のセッションの下見の post.py の側の物＝触らず。項 7：二重の項を消した（盤は専売 0 で値は同じ・RevoltIgnitionTests 緑）。

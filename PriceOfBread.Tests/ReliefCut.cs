@@ -14,6 +14,4 @@ internal static class ReliefCut
         finally { Fiscal.ReliefOffForTest = false; }
         Assert.Equal(0.0, (sim.World.LastWelfareCostPerMonth + sim.World.LastPensionCostPerMonth).Value);
     }
-
-    internal static void Quarters(Simulation sim, int quarters) { for (int m = 0; m < quarters * Calendar.MonthsPerQuarter; m++) Month(sim); }
 }

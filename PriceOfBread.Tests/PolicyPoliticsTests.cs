@@ -1203,9 +1203,9 @@ public class PolicyPoliticsTests
         for (int warmup = 20; warmup <= 120; warmup += 10)
         {
             grid++;
-            // (2277) 給付を断った盤（主張と門は同じ・税→生活苦→不満度）：救貧法の段から、国庫が食を買えない層の足りない分を払う（旧の盤は 0 円）＝税で減った手持ちの一部を埋め戻す 2 つ目の道が入るので、税だけを対照に置く。
-            //   余裕は元から薄い〈測・門は平均÷標準誤差が 2 を超える事〉：線を載せる前 4.06E-3÷1.87E-3＝2.18・給付の在る盤 3.63E-3÷1.89E-3＝1.92（赤）・給付だけを断った盤 4.061E-3÷1.867E-3＝2.18（載せる前と同じ数＝線の残りの部分はこの盤を動かさない）。給付の在る盤との差は散らばりの内で、給付が鎖を薄めたとは言い切れない。鎖の番人は環ごとの試験（TaxChainMechanismTests・助走は給付の在る盤で、予算の環の 1 か月だけ給付を断つ）が持つ。
-            var (sl, wl) = TaxRingBoard(tweak, warmup, cutRelief: true); var (sh, wh) = TaxRingBoard(tweak, warmup, cutRelief: true);
+            // (2343) 給付の在る元の盤へ戻した（(2277) の給付を断つ盤は外した）。余裕は元から薄い〈測・門は平均÷標準誤差が 2 を超える事〉：今の木（基線 m2339）の実測 平均 4.263E-3÷標準誤差 1.872E-3＝2.28（前の判定の値と同じ・給付を断った盤は前の判定で 2.39）。
+            //   余裕が薄いままなので、世界を動かす別の線で赤になりうる。鎖の番人は環ごとの試験（TaxChainMechanismTests・助走は給付の在る盤で、予算の環の 1 か月だけ給付を断つ）も持つ。
+            var (sl, wl) = TaxRingBoard(tweak, warmup); var (sh, wh) = TaxRingBoard(tweak, warmup);
             var pl = wl.Regions.Select(r => r.Pops.ToArray()).ToArray(); var ph = wh.Regions.Select(r => r.Pops.ToArray()).ToArray();
             bool Mass(Pop p) => Politics.IsMassPop(p) && !p.IsSoldier && p.Size > 1;
             var bound = ph.Select(r => r.Select(p => Mass(p) && p.RemainingBudget <= 1e-9).ToArray()).ToArray();   // 環 2 と同じ物差し・税を入れる前の状態だけで決める
@@ -1216,7 +1216,7 @@ public class PolicyPoliticsTests
             int R = ph.Length; var size = new double[R, 2, 2]; var disc = new double[R, 2, 2]; var fill = new double[R, 2, 2];   // 州×（縛られていない・縛られた）×（軽・重）
             for (int q = 0; q < 20; q++)
             {
-                ReliefCut.Quarters(sl, 1); ReliefCut.Quarters(sh, 1);
+                sl.Run(1); sh.Run(1);
                 for (int r = 0; r < R; r++) for (int k = 0; k < ph[r].Length; k++)
                 {
                     int g = bound[r][k] ? 1 : free[r][k] ? 0 : -1; if (g < 0) continue;
@@ -1254,14 +1254,14 @@ public class PolicyPoliticsTests
     //   盤を助走 8 四半期から 100 へ替えた理由（事前登録 [1]）：助走 8 の大衆の層には予算が縛った層（RemainingBudget≈0）が 1 つも居らず環 2 の集合が空になる。助走 100 では労働者と最貧の層が縛られる。
     //   突然変異の台本は scripts/instruments/c327tc/（ソースの写しの使い捨ての木で回す）。
     internal const int TaxRingWarmup = 100;
-    internal static (Simulation Sim, World W) TaxRingBoard(System.Action<Coefficients>? tweak, int warmup = TaxRingWarmup, bool cutRelief = false)
+    internal static (Simulation Sim, World W) TaxRingBoard(System.Action<Coefficients>? tweak, int warmup = TaxRingWarmup)
     {
         var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
         var w = sim.World;
         tweak?.Invoke(w.Coef);   // 突然変異の台本（scripts/instruments/c136tc・c327tc）だけが渡す・試験の本体は渡さない
         w.Coef.AusterityStartDebt = new RatioToGdpYear(99);
         w.GovDebt = new MoneyStock(0); w.ForeignDebt = new MoneyStock(0); foreach (var rg in w.Regions) foreach (var pp in rg.Pops) pp.BondHoldings = new MoneyStock(0);
-        if (cutRelief) ReliefCut.Quarters(sim, warmup); else sim.Run(warmup);
+        sim.Run(warmup);
         return (sim, w);
     }
 

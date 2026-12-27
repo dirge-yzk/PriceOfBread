@@ -38,6 +38,7 @@ public class TechLevelRemovalTests
     [Fact]
     public void 記録の型と州が技術水準を持たない()
     {
+        var back = new List<string>();   // (2343) 当たりを全部集めてから 1 回で落とす
         foreach (var (t, names) in new (Type, string[])[]
         {
             (typeof(NationStanding), ["Tech", "TechLevel", "Industrialization", "Satisfaction"]),   // (2337) c366pu 名簿 5・14：成績の型の工業化度と満足度の欄を消した
@@ -49,9 +50,10 @@ public class TechLevelRemovalTests
         })
             foreach (var n in names)
             {
-                Assert.Null(t.GetProperty(n, BindingFlags.Public | BindingFlags.Instance));
-                Assert.Null(t.GetField(n, BindingFlags.Public | BindingFlags.Instance));
+                if (t.GetProperty(n, BindingFlags.Public | BindingFlags.Instance) != null) back.Add($"{t.Name}.{n}（プロパティ）");
+                if (t.GetField(n, BindingFlags.Public | BindingFlags.Instance) != null) back.Add($"{t.Name}.{n}（欄）");
             }
+        Assert.True(back.Count == 0, "廃止した欄が型へ戻った：" + string.Join("・", back));
         foreach (var gone in new[] { "VintageMigrateRate", "VintageObsolescence" })
             Assert.Null(typeof(Coefficients).GetField(gone));
     }
