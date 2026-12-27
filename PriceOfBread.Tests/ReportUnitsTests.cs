@@ -31,15 +31,15 @@ public class ReportUnitsTests
     {
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France(), NationConfig.Prussia()], seed: 1789) { DiplomacyFrozen = true };
         for (int q = 0; q < 2; q++) sim.StepQuarter();
-        sim.Coef.FreightRatePer10Mm = 0;   // 運賃 0＝輸入額（運賃込み）が関税の掛かる積出し価格と同じになる
         foreach (var n in sim.Nations) { n.World.Tariff = 0.2; n.World.Policy.TariffTarget = 0.2; n.World.CornLaws = ReformLevel.None; n.World.ExchangeRate = fx; }
         sim.Nations[0].World.ExchangeRate = 1.0;
         sim.Market.Step(sim.Nations, sim.Coef);
-        int seen = 0;
+        int seen = 0;   // 運賃は既定のまま＝関税は荷の代金にだけ掛かる
         foreach (var n in sim.Nations)
         {
             var w = n.World;
             if (!(w.LastTariffRevenuePerClearing > 1e-6)) continue;
+            Assert.True(w.ImportsByGood!.Sum() > 1.001 * w.LastImportValue, "前提が崩れた：運賃の無い輸入");
             Near(w.LastTariffRevenuePerClearing, Row(FiscalTables.Budget(w, FiscalFlows.Zero).Income, "tariff").Forecast, 1e-6);
             if (w.FxRate != 1.0) seen++;
         }

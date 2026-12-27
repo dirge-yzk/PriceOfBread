@@ -191,8 +191,10 @@ public class TradeClearingTests
         Assert.Equal(0.0, tuscany.LastExportValue);                                 // 買い手はトスカーナの内陸州だけ＝トスカーナの売りは全て国内
         Assert.Equal(genoa.ExportsByGood!.Sum(), genoa.LastExportValue, 9);
         // ★段3-1（2026-09-29）：輸出＝積出し価格（FOB）・輸入＝積出し価格＋運賃（CIF）＝世界の輸入は世界の輸出より運賃の分だけ大きい（旧＝どちらも単価で等しい）。
-        Assert.True(tuscany.LastImportValue > genoa.LastExportValue, "輸入（CIF）が輸出（FOB）に運賃を足した額になっていない");
-        Assert.True(tuscany.LastImportValue - genoa.LastExportValue <= genoa.LastExportValue * sea.Coef.FreightRatePer10Mm * 2.0, "運賃が積出し価格×運賃率×(距離÷1万km) の桁を超えた");
+        double paidWithFreight = tuscany.ImportsByGood!.Sum();
+        Assert.Equal(genoa.LastExportValue, tuscany.LastImportValue, 9);           // 荷の代金（関税の掛かる元）は両側で同じ＝運賃は入らない
+        Assert.True(paidWithFreight > genoa.LastExportValue, "輸入（CIF）が輸出（FOB）に運賃を足した額になっていない");
+        Assert.True(paidWithFreight - genoa.LastExportValue <= genoa.LastExportValue * sea.Coef.FreightRatePer10Mm * 2.0, "運賃が積出し価格×運賃率×(距離÷1万km) の桁を超えた");
     }
 
     // ================================================================================================

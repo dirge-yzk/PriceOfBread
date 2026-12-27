@@ -146,9 +146,13 @@ public sealed partial class InternationalMarket
 
     internal static double CornFactor(ReformLevel lv) => lv switch { ReformLevel.Full => 1.0, ReformLevel.Limited => 0.5, _ => 0.0 };
 
-    internal static double TariffRate(World w, Coefficients c) => Math.Clamp(w.Tariff * ForeignPortTariffScale(w), c.TariffFloor, 1);
+    internal static double TariffRate(World w, Coefficients c) => TariffRate(w, c, w.Tariff);
+    private static double TariffRate(World w, Coefficients c, double law) => Math.Clamp(law * ForeignPortTariffScale(w), c.TariffFloor, 1);
 
     /// <summary>負の関税の輸出補助の、今月の請求の見込み（直近の清算の越境の輸出額×率・自国通貨）。</summary>
-    internal static double ExportSubsidyClaim(World w) { double tar = TariffRate(w, w.Coef); return tar < 0 ? w.LastExportValue / w.FxRate * -tar : 0; }
+    internal static double ExportSubsidyClaim(World w) => Math.Max(0, -TariffYield(w, w.Tariff));
+
+    /// <summary>関税の法の値が <paramref name="law"/> の時に 1 か月に国庫へ入る額の見込み（自国通貨・負の関税は輸出の補助＝負の値・穀物法の分は入れない）。清算と同じ率（外国の持分の港の減りと下限を通す）を、直近の清算の荷の代金に掛ける＝運賃には掛からない。AI の税の選びと予算の画面が同じ 1 本を読む。</summary>
+    internal static double TariffYield(World w, double law) { double tar = TariffRate(w, w.Coef, law); return (tar >= 0 ? w.LastImportValue : w.LastExportValue) / w.FxRate * tar; }
 
 }

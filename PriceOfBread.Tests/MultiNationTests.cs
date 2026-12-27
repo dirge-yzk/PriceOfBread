@@ -132,7 +132,7 @@ public class MultiNationTests
         var sim = new MultiNationSim(FourNations(), seed: 1789) { DiplomacyFrozen = true };   // 外交を止める＝3 国と交戦した国は越境の取引が 0 になる（敵とは売り買いしない）
         sim.Run(3);
         var uk = sim.Nations.First(n => n.World.SelfPower?.Name == "イギリス").World;
-        sim.Coef.FreightRatePer10Mm = 0;   // 運賃0＝LastImportValue も積出し価格（FOB）＝下の量の恒等を輸入額と輸出額から書ける
+        sim.Coef.FreightRatePer10Mm = 0;   // 運賃0（下の量の恒等は荷の代金どうし＝運賃が在っても成り立つ）
         void ClearWith(System.Func<World, MonetaryStandardLaw> law)
         {
             // 法と政府の目標を一緒に置く（⚠目標を置かないと、四半期の頭に Government が前の四半期の目標〔銀＝1〕へ法を1段戻す＝

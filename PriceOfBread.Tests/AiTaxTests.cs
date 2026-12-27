@@ -276,6 +276,28 @@ public class AiTaxTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(Run(0.0), Run(0.9), 12);
     }
 
+    /// <summary>実の清算の後：関税の見込みは国庫に入った額と一致し（運賃には掛からない）、目標を 0 に置いた〈目標〉の歳入は 0 で止まる＝負にならない。負になると、その分だけ余計に専売を足す。
+    /// ⚠突然変異：荷の代金に運賃を足す→赤／外国の持分の港の減りを通さない→赤。</summary>
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(0.5)]   // 港の半分が外国の持分＝率も半分
+    public void T19_関税の見込みは清算の実収と一致し_関税をやめる目標で歳入が負にならない(double foreign)
+    {
+        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789, agentFactory: _ => new NullAgent());
+        sim.Run(4); var w = sim.Nations[0].World;
+        if (foreign > 0) foreach (var r in w.Regions) if (r.IsPort) Politics.AddForeignShare(r, "イギリス", foreign);
+        w.Tariff = 0.2; w.CornLaws = ReformLevel.None;
+        sim.Market.Step(sim.Nations, sim.Coef);
+        double got = w.LastTariffRevenuePerClearing;
+        Assert.True(got > 1e-6 && w.ImportsByGood!.Sum() > 1.001 * w.LastImportValue, "前提が崩れた：関税の実収か運賃が無い");
+        Assert.Equal(got, InternationalMarket.TariffYield(w, w.Tariff), got * 1e-9);
+        // 決め：歳入も支出もごくわずかな盤に、同じ清算の額だけを載せる。目標 0 なら〈目標〉の歳入は 0＝軽い財 1 つで足りる
+        var b = Board(); if (foreign > 0) foreach (var r in b.Regions) if (r.IsPort) Politics.AddForeignShare(r, "イギリス", foreign);
+        b.LastImportValue = w.LastImportValue / w.FxRate * b.FxRate; b.LastTariffRevenuePerClearing = got; b.Tariff = 0.2; b.Policy.TariffTarget = 0;
+        Spend(b, 1e-6 * AllGoods(b)); AiTax.Decide(b, b.Policy);
+        Assert.Equal(1, On(b).Count(x => x));
+    }
+
     [Fact]
     public void T18_施行中の相続税は足りなければ1段上がり余れば1段下がり_動いた税収は率の比で数える()
     {
