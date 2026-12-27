@@ -90,7 +90,7 @@ public static partial class Instruments
         public double QInterest, QRevenue, QDirect, QIndirect, QShortfall, QBorrowed;   // 今の四半期の月ごとの量の和（利払い・予算の基数・純税収・間接税・払えない額・借入）
         // AdmRBelow1Months〔履歴 Instruments.cs#23〕
         public int AdmMonths, AdmPaidMonths, AdmRBelow1Months;
-        public double AdmSimClaim, AdmCatClaim, AdmCatPaid, AdmFiscClaim, AdmBase, AdmSpendable, AdmLastRev, AdmSimMul, AdmCover, AdmFiscMul, AdmPayRate, AdmFill, AdmFillRBelow1;
+        public double AdmSimClaim, AdmCatClaim, AdmCatPaid, AdmFiscClaim, AdmBase, AdmSpendable, AdmLastRev, AdmSimMul, AdmCover, AdmPayRate, AdmFill, AdmFillRBelow1;
         // 月の予算の位置（州ごとの AdminBudget の代入）で溜め、月の決算の終わりで四半期の和へ畳む：基数 LastTaxTopPerMonth・先月の歳入・官僚の居る州の（人口の比×距離の割増）の和と人口の比の和
         public double BudSpendable = double.NaN, BudLastRev = double.NaN, BudMul, BudCover;
         // DecScale〔履歴 Instruments.cs#24〕
@@ -106,9 +106,7 @@ public static partial class Instruments
         public int BondMonths;
         public double BondBase, BondDebt, BondFisher, BondDistrust, BondPolicy, BondClamp, BondRate, BondDebtRatio;
         // AdminClaims〔履歴 Instruments.cs#28〕
-        public readonly Dictionary<Region, double> AdminClaims = new();
-        public double BudClaim, BudNeedB, BudMinB, BudNeedP, BudMinP; public int BudOverRegions;
-        public double QAdmClaim, QAdmNeedB, QAdmMinB, QAdmNeedP, QAdmMinP, QCfBorrowed; public int QAdmOverRegionMonths, QCfShortMonths, QCfRBelow1Months, QCfObs;
+        public double BudNeedB, BudNeedP, QAdmNeedB, QAdmNeedP, BudInfra;   // BudInfra＝水道の予算（請求の限り・州の和）
         // CapSnap〔履歴 Instruments.cs#29〕
         public readonly Dictionary<Region, double[]> CapSnap = new();
         public double QCapPaid, QCapPopK;
@@ -327,60 +325,39 @@ public static partial class Instruments
         st.Claim[(int)it] += amount;
     }
     /// <summary>州ごとの請求の足し算（予算・工事の列・先月の区分つきの支出を先月の r で割り戻した額）。</summary>
-    internal static void ClaimRegion(World w, Region r, double equipClaim, double regrow, bool payQuarter, double portThr)
+    internal static void ClaimRegion(World w, Region r, double equipClaim, double adminBill, double regrow, bool payQuarter, double portThr)
     {
         if (Live(w) is not { } st) return;
         var c = st.Claim;
         if (payQuarter) c[(int)Item.PortQ] += w.PortStateRequest(r, portThr);
         double equipBudget = r.MilitaryBudget + r.NavalBudget, equipShare = equipBudget > 0 ? equipClaim / equipBudget : 0;   // 装備の請求（先月に払えた額まで）を陸と海へ予算の比で分ける
-        c[(int)Item.Army] += r.MilitaryBudget * equipShare; c[(int)Item.Navy] += r.NavalBudget * equipShare; c[(int)Item.Admin] += r.AdminBudget; c[(int)Item.Infra] += r.InfraBudget;
+        double adminBudget = r.AdminBudget + r.InfraBudget, adminShare = adminBudget > 0 ? adminBill / adminBudget : 0;   // 行政と水道の請求も同じ分け方（支出の欄が 1 つ）
+        c[(int)Item.Army] += r.MilitaryBudget * equipShare; c[(int)Item.Navy] += r.NavalBudget * equipShare; c[(int)Item.Admin] += r.AdminBudget * adminShare; c[(int)Item.Infra] += r.InfraBudget * adminShare;
         c[(int)Item.SoldierPay] += r.SoldierPayBudget;
         c[(int)Item.LastEducation] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]);
         c[(int)Item.LastWelfare] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare]);
         c[(int)Item.LastFactoryBuild] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]);
         c[(int)Item.LastSubsidy] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]);
         // AdminBudget〔履歴 Instruments.cs#122〕
-        st.AdminClaims[r] = r.AdminBudget; st.BudClaim += r.AdminBudget;
-        if (AdminNeedOf(w, r) is { } nb) { st.BudNeedB += nb; st.BudMinB += Math.Min(r.AdminBudget, nb); if (r.AdminBudget > nb) st.BudOverRegions++; }
+        st.BudInfra += r.InfraBudget;
+        if (AdminNeedOf(w, r) is { } nb) st.BudNeedB += nb;
     }
 
     /// <summary>
     /// 官僚の居ない州は購買が無い＝null。〔履歴 Instruments.cs#123〕
     /// </summary>
     internal static double? AdminNeedOf(World w, Region r) => Fiscal.AdminNeedCost(w.Coef, r, r.SumPopulation()) * Fiscal.AdminDistanceMul(w, r);
-    /// <summary>行政の購買の見積り <paramref name="est"/>（<c>EconomyStep.Run</c>・購買の時点の値）と、月初に写した請求の小さい方。予算の時点の必要額（<see cref="AdminNeedOf"/>）と食い違えば価格が月の途中で動いている。</summary>
+    /// <summary>行政の購買の見積り <paramref name="est"/>（<c>EconomyStep.Run</c>・購買の時点の値）。予算の時点の必要額（<see cref="AdminNeedOf"/>）と食い違えば価格が月の途中で動いている。</summary>
     internal static void AdminNeedPurchase(World w, Region r, double est)
     {
         if (Live(w) is not { } st) return;
-        st.BudNeedP += est; st.BudMinP += st.AdminClaims.TryGetValue(r, out var claim) ? Math.Min(claim, est) : 0;
+        st.BudNeedP += est;
     }
-    /// <summary>月の決算の終わり（国債金利・行政の請求の月の和を四半期へ畳む前）：行政の必要額で切る反事実 A′（静的）を月ごとに数える。
-    /// 余り X＝Σ州 max(0, 請求−必要額)（予算の時点）。払える額の余剰 spare′＝spare＋X・借入 b′＝min(b, max(0, −spare′))（門が開いている月は min(券面, プール, 不足) の不足だけが動く）・
-    /// 払える額 payable′＝payable−(b−b′)・請求 claims′＝claims−X・率 r′＝clamp(payable′÷claims′)。切り下げの額は動かさない（上限の見積り）。</summary>
+    /// <summary>月の決算の終わり：行政の要る額（予算の時点・購買の時点）を四半期の和へ足す。</summary>
     static void AccumulateAdminNeed(WState st)
     {
-        st.QAdmClaim += st.BudClaim; st.QAdmNeedB += st.BudNeedB; st.QAdmMinB += st.BudMinB; st.QAdmNeedP += st.BudNeedP; st.QAdmMinP += st.BudMinP; st.QAdmOverRegionMonths += st.BudOverRegions;
-        if (double.IsNaN(st.Spare0)) return;
-        st.QCfObs++;
-        var cf = AdminCf(st.Spare0, st.BudClaim - st.BudMinB, double.IsNaN(st.Borrowed) ? 0 : st.Borrowed, st.ClaimsTotal, st.Payable1);
-        if (cf.Short) st.QCfShortMonths++;
-        st.QCfBorrowed += cf.Borrowed;
-        if (cf.RBelow1) st.QCfRBelow1Months++;
+        st.QAdmNeedB += st.BudNeedB; st.QAdmNeedP += st.BudNeedP;
     }
-    /// <summary>A′ の静的な反事実の1か月分（純関数・番人が手で確かめる）。<paramref name="x"/>＝請求から減る額。払えない＝spare′＜0・借入 b′＝min(b, max(0, −spare′))・率 r′＝clamp((payable−(b−b′))÷(claims−x))＜1。</summary>
-    internal static (bool Short, double Borrowed, bool RBelow1) AdminCf(double spare0, double x, double borrowed, double claimsTotal, double payable1)
-    {
-        double sp = spare0 + x, b2 = Math.Min(borrowed, Math.Max(0, -sp));
-        bool rBelow1 = false;
-        if (!double.IsNaN(claimsTotal) && !double.IsNaN(payable1))
-        {
-            double c2 = claimsTotal - x, p2 = payable1 - (borrowed - b2), r2 = c2 > 0 ? p2 / c2 : 1.0;
-            if (!(r2 >= 0)) r2 = 0; else if (r2 > 1) r2 = 1;
-            rBelow1 = r2 < 1;
-        }
-        return (sp < 0, b2, rBelow1);
-    }
-
     /// <summary>
     /// 項は w.Explain の "BondRate" の各項と同じ式（Explain は立てない＝全域の Explain 経路を動かさない）。〔履歴 Instruments.cs#124〕
     /// </summary>
@@ -741,7 +718,6 @@ public static partial class Instruments
         st.AdmBase += w.LastRevenuePerMonth.Value;
         st.AdmSpendable += st.BudSpendable; st.AdmLastRev += st.BudLastRev;
         st.AdmSimMul += st.BudMul; st.AdmCover += st.BudCover;
-        st.AdmFiscMul += Fiscal.AdminDistanceMean(w);
         if (st.HaveLedger) { st.AdmCatPaid += -(led[(int)TreasuryCat.Admin] - st.PrevLedger[(int)TreasuryCat.Admin]); st.AdmPaidMonths++; }
         double fill = AdminFillShare(w);
         if (!double.IsNaN(st.PayRate)) st.AdmPayRate += st.PayRate;   // AdmPayRate〔履歴 Instruments.cs#150〕
@@ -861,13 +837,13 @@ public static partial class Instruments
     static void ResetQuarter(WState st)
     {
         st.AdmMonths = st.AdmPaidMonths = st.AdmRBelow1Months = 0;
-        st.AdmSimClaim = st.AdmCatClaim = st.AdmCatPaid = st.AdmFiscClaim = st.AdmBase = st.AdmSpendable = st.AdmLastRev = st.AdmSimMul = st.AdmCover = st.AdmFiscMul = st.AdmPayRate = st.AdmFill = st.AdmFillRBelow1 = 0;
+        st.AdmSimClaim = st.AdmCatClaim = st.AdmCatPaid = st.AdmFiscClaim = st.AdmBase = st.AdmSpendable = st.AdmLastRev = st.AdmSimMul = st.AdmCover = st.AdmPayRate = st.AdmFill = st.AdmFillRBelow1 = 0;
         st.DecScale = st.DecLosing = st.DecShare = double.NaN;
         st.DecAtWar = st.DecMobilized = st.DecOpen = st.DecTarget = st.DecEnforced = -1; st.DecPicked = 0;
         st.FsRun = st.FsSeenMismatch = st.FsFired = st.FsFiredMismatch = st.FsFiredOver = 0; st.WheelGoods.Clear(); st.FacStartedGoods.Clear();   // FsRun〔履歴 Instruments.cs#164〕
         // BondMonths〔履歴 Instruments.cs#165〕
         st.BondMonths = 0; st.BondBase = st.BondDebt = st.BondFisher = st.BondDistrust = st.BondPolicy = st.BondClamp = st.BondRate = st.BondDebtRatio = 0;
-        st.QAdmClaim = st.QAdmNeedB = st.QAdmMinB = st.QAdmNeedP = st.QAdmMinP = st.QCfBorrowed = 0; st.QAdmOverRegionMonths = st.QCfShortMonths = st.QCfRBelow1Months = st.QCfObs = 0;
+        st.QAdmNeedB = st.QAdmNeedP = 0;
         st.QCapPaid = st.QCapPopK = 0; Array.Clear(st.QCapBoundPaid); Array.Clear(st.QCapCut); Array.Clear(st.QCapBoundPopK);
         st.FactorySold = 0; st.FiscalStressAtDecision = double.NaN;
         // CnRows〔履歴 Instruments.cs#166〕
@@ -901,8 +877,8 @@ public static partial class Instruments
         N("adminMonthsCount", st.AdmMonths); N("adminRBelow1MonthsCount", st.AdmRBelow1Months);
         C("adminClaimSimPerMonth", st.AdmSimClaim / m); C("adminClaimFiscalPerMonth", st.AdmFiscClaim / m);
         C("adminCatClaimSimPerMonth", st.AdmCatClaim / m); C("adminCatPaidPerMonth", st.AdmCatPaid / mp);
-        C("adminSpendableAtBudgetPerMonth", st.AdmSpendable / m); C("adminLastRevenueAtBudgetPerMonth", st.AdmLastRev / m); C("adminRevenueBasePerMonth", st.AdmBase / m);
-        C("adminSimMeanMulShare", st.AdmSimMul / m); C("adminBureaucratCoverShare", st.AdmCover / m); C("adminFiscalMeanMul", st.AdmFiscMul / m);
+        C("adminTaxTopAtBudgetPerMonth", st.AdmSpendable / m); C("adminLastRevenueAtBudgetPerMonth", st.AdmLastRev / m); C("adminRevenueBasePerMonth", st.AdmBase / m);
+        C("adminSimMeanMulShare", st.AdmSimMul / m); C("adminBureaucratCoverShare", st.AdmCover / m);
         C("payRateMeanShare", st.AdmPayRate / m); C("adminFillMeanShare", st.AdmFill / m);
         C("adminFillMeanInRBelow1Share", st.AdmRBelow1Months > 0 ? st.AdmFillRBelow1 / st.AdmRBelow1Months : double.NaN);
         return cols;
@@ -1414,7 +1390,7 @@ public static partial class Instruments
         }
         st.PrevTreasury = w.Treasury.Value; Array.Copy(led, st.PrevLedger, NCat); st.HaveLedger = true;
         st.BudMul = st.BudCover = 0; st.BudSpendable = st.BudLastRev = double.NaN;   // 月の予算の位置で溜めた基数を次の月へ持ち越さない
-        st.BudClaim = st.BudNeedB = st.BudMinB = st.BudNeedP = st.BudMinP = 0; st.BudOverRegions = 0; st.AdminClaims.Clear();   // BudClaim〔履歴 Instruments.cs#220〕
+        st.BudNeedB = st.BudNeedP = st.BudInfra = 0;   // BudClaim〔履歴 Instruments.cs#220〕
     }
 
     internal static int FiscalRowsPending(World w) => S(w).Rows.Count;   // 試験の口（読むだけ）
@@ -1429,10 +1405,10 @@ public static partial class Instruments
         double itemSum = 0; for (int i = 0; i < (int)Item.Count; i++) itemSum += st.Claim[i];
         C("claimTotalPerMonth", st.ClaimsTotal); C("claimItemGapPerMonth", st.ClaimsTotal - itemSum);
         // C〔履歴 Instruments.cs#221〕
-        C("adminClaimFiscalPerMonth", w.LastAdminClaimPerMonth.Value); C("adminSpendableAtBudgetPerMonth", st.BudSpendable); C("adminLastRevenueAtBudgetPerMonth", st.BudLastRev);
-        C("adminSimMeanMulShare", st.BudMul); C("adminBureaucratCoverShare", st.BudCover); C("adminFiscalMeanMul", Fiscal.AdminDistanceMean(w)); C("adminFillShare", AdminFillShare(w));
-        // A′ の静的な反事実はこの4列と spareBeforeBorrowPerMonth・borrowedPerMonth から読み手が出す〔履歴 Instruments.cs#222〕
-        C("adminNeedAtBudgetPerMonth", st.BudNeedB); C("adminClaimCappedAtBudgetPerMonth", st.BudMinB); C("adminNeedAtPurchasePerMonth", st.BudNeedP); C("adminClaimCappedAtPurchasePerMonth", st.BudMinP); C("adminOverNeedRegionsCount", st.BudOverRegions);
+        C("adminClaimFiscalPerMonth", w.LastAdminClaimPerMonth.Value); C("adminTaxTopAtBudgetPerMonth", st.BudSpendable); C("adminLastRevenueAtBudgetPerMonth", st.BudLastRev);
+        C("adminSimMeanMulShare", st.BudMul); C("adminBureaucratCoverShare", st.BudCover); C("adminFillShare", AdminFillShare(w));
+        // 行政の要る額（予算の時点・購買の時点）〔履歴 Instruments.cs#222〕
+        C("adminNeedAtBudgetPerMonth", st.BudNeedB); C("adminNeedAtPurchasePerMonth", st.BudNeedP); C("infraBudgetPerMonth", st.BudInfra);
         C("treasuryAtClaimStock", st.Treasury0); C("revenueBasePerMonth", w.LastRevenuePerMonth.Value); C("payableBeforeBorrowStock", st.Payable0); C("spareBeforeBorrowPerMonth", st.Spare0);
         C("borrowShortfallPerMonth", st.Shortfall); C("borrowTicketPerMonth", st.Ticket); C("borrowDomesticPoolStock", st.DomPool); C("borrowForeignPoolStock", st.ForPool);
         C("borrowedPerMonth", st.Borrowed);
@@ -2308,9 +2284,7 @@ public static partial class Instruments
         C("bondDistrustTermPerYear", st.BondDistrust / bm); C("bondPolicyRateTermPerYear", st.BondPolicy / bm);
         C("bondClampTermPerYear", st.BondClamp / bm);
         C("bondDebtToGdpYearMeanRatio", st.BondDebtRatio / bm);
-        C("adminNeedAtBudgetPerMonth", st.QAdmNeedB / m); C("adminClaimCappedAtBudgetPerMonth", st.QAdmMinB / m); C("adminNeedAtPurchasePerMonth", st.QAdmNeedP / m); C("adminClaimCappedAtPurchasePerMonth", st.QAdmMinP / m);
-        N("adminOverNeedRegionMonthsCount", st.QAdmOverRegionMonths);
-        N("adminCfObservedMonths", st.QCfObs); N("adminCfShortMonthsCount", st.QCfShortMonths); C("adminCfBorrowedMeanPerMonth", st.QCfBorrowed / m); N("adminCfRBelow1MonthsCount", st.QCfRBelow1Months);
+        C("adminNeedAtBudgetPerMonth", st.QAdmNeedB / m); C("adminNeedAtPurchasePerMonth", st.QAdmNeedP / m);
         double cm = st.ClsMonths > 0 ? st.ClsMonths : double.NaN;
         bool capOn = st.QCapPaid > 0 && st.QCapPopK > 0;
         C("massPaidPerMonth", capOn ? st.QCapPaid / cm : double.NaN);

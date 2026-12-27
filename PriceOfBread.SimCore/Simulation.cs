@@ -1812,12 +1812,12 @@ public sealed class Simulation
         double regrow = lastRate > 0 ? 1.0 / lastRate : 0.0;
         for (int ri = 0; ri < World.Regions.Count; ri++)
             {
-                var r = World.Regions[ri]; double equipClaim = Fiscal.EquipClaimOf(r, equipPaidLast[ri], regrow);   // 装備は、先月に払えた額まで（予算の満額は着工の枠が読む LastMilitaryClaimPerMonth）
+                var r = World.Regions[ri]; double equipClaim = Fiscal.EquipClaimOf(r, equipPaidLast[ri], regrow), adminBill = Fiscal.AdminBillOf(r, regrow);   // 装備も行政と水道も、先月に払えた額まで（予算の満額は着工の枠が読む LastMilitaryClaimPerMonth・LastAdminClaimPerMonth）
                 if (payQuarter) claims += World.PortStateRequest(r, portThr);
-                claims += equipClaim + r.AdminBudget + r.InfraBudget + r.SoldierPayBudget   // SoldierPayBudget〔履歴 Simulation.cs#235〕
+                claims += equipClaim + adminBill + r.SoldierPayBudget   // SoldierPayBudget〔履歴 Simulation.cs#235〕
                         + regrow * (Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare])       // 先月の義務教育・健康保険
                                   + Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]));   // 先月の工場の材料・民営の補助
-                if (Instruments.On) Instruments.ClaimRegion(World, r, equipClaim, regrow, payQuarter, portThr);
+                if (Instruments.On) Instruments.ClaimRegion(World, r, equipClaim, adminBill, regrow, payQuarter, portThr);
                 // 一覧 Region.StateSites＝工事中か BuiltScale>1e-9 の生産者を州の生産者の順に。〔履歴 Simulation.cs#236〕
                 {
                     r.EnsureSites();

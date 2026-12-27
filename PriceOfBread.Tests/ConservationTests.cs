@@ -1052,6 +1052,7 @@ public class ConservationTests
                 w.Coef.PortStateFrac = new(frac); w.Discovered[Discovery.SteamRow] = true;
                 foreach (var x in w.Regions) { x.LastTradeThrottle = 0; x.LastPortThroughput = x.IsPort ? 1000 : 0; }
                 w.FiscalCapacityPerMonth = new MoneyPerMonth(1e6);
+                w.LastColonialUpkeepPerMonth = new MoneyPerMonth(2 * (Math.Max(0, w.Treasury.Value) + w.LastRevenuePerMonth.Value)); w.BorrowCooldownMonths = 9; w.Convertibility = 0;   // 借入を閉じ、切り下げを開ける。港が無くても請求が払える額を超える月（水道の請求は先月に払えた額まで＝大きな余りだけでは超えない）
                 sim.StepDay();
             }
             return w.TreasuryLedger[(int)TreasuryCat.Devalue] - b0;   // 払えない額（請求−払える額）は借りられない国（英は利払いが歳入を食う）では切り下げ（インフレ税）で払える額へ入れる＝請求が大きいほど切り下げが大きい

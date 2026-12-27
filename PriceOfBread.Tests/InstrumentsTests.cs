@@ -340,7 +340,7 @@ public class InstrumentsTests
             Assert.All(nr, r => Assert.Equal(nh.Length, r.Length));
             int iqN = Array.IndexOf(nh, "quarter"), inN = Array.IndexOf(nh, "nation");
             int inF = Array.IndexOf(fh, "nation");
-            foreach (var c in new[] { "warStageOpenAfterGovFlag", "warScaleRatioAtDecision", "homeLosingScoreAtDecision", "aiPickedWarStageFlag", "militaryStageTargetAfterGovStage", "militaryStageEnforcedAfterGovStage", "warStageOpenEndFlag", "militaryStageEnforcedEndStage", "adminClaimSimPerMonth", "adminClaimFiscalPerMonth", "adminSpendableAtBudgetPerMonth", "adminFillMeanShare", "payRateMeanShare" })
+            foreach (var c in new[] { "warStageOpenAfterGovFlag", "warScaleRatioAtDecision", "homeLosingScoreAtDecision", "aiPickedWarStageFlag", "militaryStageTargetAfterGovStage", "militaryStageEnforcedAfterGovStage", "warStageOpenEndFlag", "militaryStageEnforcedEndStage", "adminClaimSimPerMonth", "adminClaimFiscalPerMonth", "adminTaxTopAtBudgetPerMonth", "adminFillMeanShare", "payRateMeanShare" })
                 Assert.True(Array.IndexOf(nh, c) >= 0, "国×四半期の表に列が無い " + c);
 
             // ①四半期平均＝財政の月の行の3か月の平均（その四半期の3か月が全て挙がる四半期だけ）
@@ -354,12 +354,12 @@ public class InstrumentsTests
                 var months = all.Skip(2 + Calendar.MonthsPerQuarter * (q - 1)).Take(Calendar.MonthsPerQuarter).ToList();
                 if (ff.Contains(nation)) checkedQuarters++;   // (989) B12
                 double Mean(string c) => months.Average(r => Col(fh, r, c));
-                foreach (var (nc, fc) in new[] { ("adminClaimSimPerMonth", "claimAdminPerMonth"), ("adminClaimFiscalPerMonth", "adminClaimFiscalPerMonth"), ("adminSpendableAtBudgetPerMonth", "adminSpendableAtBudgetPerMonth"), ("adminFillMeanShare", "adminFillShare"), ("payRateMeanShare", "payRateShare") })
+                foreach (var (nc, fc) in new[] { ("adminClaimSimPerMonth", "claimAdminPerMonth"), ("adminClaimFiscalPerMonth", "adminClaimFiscalPerMonth"), ("adminTaxTopAtBudgetPerMonth", "adminTaxTopAtBudgetPerMonth"), ("adminFillMeanShare", "adminFillShare"), ("payRateMeanShare", "payRateShare") })
                 {
                     double a = Col(nh, row, nc), b = Mean(fc);
                     Assert.True(Math.Abs(a - b) <= 1e-9 * Math.Max(1.0, Math.Abs(b)), $"{nation} q{q} {nc}（国×四半期 {a}）が財政の月の行の平均 {fc}（{b}）に合わない");
                 }
-                Assert.True(Math.Abs(Col(nh, row, "adminClaimFiscalPerMonth") - Col(nh, row, "adminClaimSimPerMonth")) <= 1e-8 * Math.Max(1.0, Col(nh, row, "adminClaimSimPerMonth")), $"{nation} q{q} 国の行政の請求の写しが州の請求の和と違う");
+                Assert.True(Col(nh, row, "adminClaimSimPerMonth") <= Col(nh, row, "adminClaimFiscalPerMonth") * (1 + 1e-9) + 1e-9, $"{nation} q{q} 月の行政の請求（先月に払えた額まで）が予算の和を超える");
                 if (Col(nh, row, "adminClaimFiscalPerMonth") > 0 && Col(nh, row, "adminClaimSimPerMonth") > 0) claimPositive++;
             }
             Assert.True(checkedQuarters >= 4 * 30, $"突き合わせた四半期が少ない（{checkedQuarters}）＝月の行と四半期の対応が取れていない");
@@ -670,32 +670,9 @@ public class InstrumentsTests
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
-    /// <summary>A′ の静的な反事実の1か月分を手で確かめる（純関数 <see cref="Instruments.AdminCf"/>）。借入が不足を全部賄った月・1件の額が縛った月・請求が減って率が1に戻る月。</summary>
-    [Fact]
-    public void 行政の反事実A素の1か月を手で確かめる()
-    {
-        // 月初の払える額 90 に対し請求 100（spare0＝−10）。借入 10 で全額 → payable1＝100・率 1
-        var a = Instruments.AdminCf(spare0: -10, x: 4, borrowed: 10, claimsTotal: 100, payable1: 100);
-        Assert.True(a.Short);                       // spare′＝−6＜0＝まだ払えない
-        Assert.Equal(6.0, a.Borrowed, 12);          // 借入は不足 6 まで縮む
-        Assert.False(a.RBelow1);                    // payable′＝100−(10−6)＝96・claims′＝96 → r′＝1
-        // 1件の額が縛って 4 しか借りられなかった月（率 0.94）。請求が 4 減っても不足 6 に対し借入 4 のまま → 率は 94÷96＝0.979＜1
-        var b = Instruments.AdminCf(-10, 4, 4, 100, 94);
-        Assert.True(b.Short); Assert.Equal(4.0, b.Borrowed, 12); Assert.True(b.RBelow1);
-        // 請求が 12 減る（余りが不足を超える）月：払える、借入 0、率 1
-        var c = Instruments.AdminCf(-10, 12, 4, 100, 94);
-        Assert.False(c.Short); Assert.Equal(0.0, c.Borrowed, 12); Assert.False(c.RBelow1);
-        // 余りが 0 の月は基線と同じ
-        var d = Instruments.AdminCf(-10, 0, 4, 100, 94);
-        Assert.True(d.Short); Assert.Equal(4.0, d.Borrowed, 12); Assert.True(d.RBelow1);
-        // 払えている月（spare0＞0）に余りがあっても借入 0・短くない
-        var e = Instruments.AdminCf(5, 3, 0, 100, 105);
-        Assert.False(e.Short); Assert.Equal(0.0, e.Borrowed, 12); Assert.False(e.RBelow1);
-    }
-
-    /// <summary>行政の必要額の列：必要額（予算の時点）は購買の見積り（EconomyStep の est）と同じ値＝A′ の入力が購買の式と同じ。
-    /// 二点の盤面で、本体の請求が必要額まで（州ごとに min）：必要額を極小にすると〈請求＝切った額＝必要額〉・極大にすると〈切った額＝請求〉。どちらも必要額を超える州は無い。
-    /// 突然変異＝Fiscal.AdminClaimOf の min を外すと極小の盤面の〈請求＝必要額〉が赤。</summary>
+    /// <summary>行政の必要額の列：必要額（予算の時点）は購買の見積り（EconomyStep の est）と同じ値。
+    /// 二点の盤面で、本体の予算（請求の限り）が必要額まで（州ごとに min）：必要額を極小にすると〈予算＝必要額〉・極大にすると〈予算＜必要額〉。月の請求は、そのうち先月に払えた額まで。
+    /// 突然変異＝Fiscal.AdminClaimOf の min を外すと極小の盤面の〈予算＝必要額〉が赤。</summary>
     [Fact]
     public void 行政の必要額の列が購買の見積りと合い必要額で切る()
     {
@@ -711,17 +688,15 @@ public class InstrumentsTests
             int seen = 0; var ff = FirstFourNames(dir);   // (989) B12
             foreach (var r in nr)
             {
-                double need = Col(nh, r, "adminNeedAtBudgetPerMonth"), needP = Col(nh, r, "adminNeedAtPurchasePerMonth"), claim = Col(nh, r, "adminClaimSimPerMonth"), cap = Col(nh, r, "adminClaimCappedAtBudgetPerMonth");
+                double need = Col(nh, r, "adminNeedAtBudgetPerMonth"), needP = Col(nh, r, "adminNeedAtPurchasePerMonth"), claim = Col(nh, r, "adminClaimSimPerMonth"), room = Col(nh, r, "adminClaimFiscalPerMonth");
                 if (double.IsNaN(need)) continue;
                 Assert.True(Math.Abs(need - needP) <= 1e-9 * Math.Max(1, need), $"予算の時点の必要額 {need:G10} と購買の見積り {needP:G10} が違う（価格が月の途中で動いた）");
-                Assert.True(cap <= claim * (1 + 1e-12) + 1e-12 && cap <= need * (1 + 1e-12) + 1e-12, "切った額が請求か必要額を超える");
-                if (Col(nh, r, "adminOverNeedRegionMonthsCount") == 0) Assert.True(Math.Abs(cap - claim) <= 1e-9 * Math.Max(1, claim), "超過の州が無いのに切った額が請求と違う");
-                Assert.InRange(Col(nh, r, "adminCfShortMonthsCount"), 0, Col(nh, r, "shortfallMonths"));   // 反事実で払えない月が増えることはない
+                Assert.True(claim <= room * (1 + 1e-9) + 1e-12 && room <= need * (1 + 1e-9) + 1e-12, "請求が予算を超えるか、予算が必要額を超える");
                 if (ff.Contains(r[Array.IndexOf(nh, "nation")])) seen++;   // (989) B12
             }
             Assert.True(seen >= 4 * Quarters, $"必要額の行が少ない（{seen}）");
             // 月ごとの行（fiscal_s）でも同じ関係
-            foreach (var r in fr) Assert.True(Col(fh, r, "adminClaimCappedAtBudgetPerMonth") <= Col(fh, r, "claimAdminPerMonth") * (1 + 1e-12) + 1e-12);
+            foreach (var r in fr) Assert.True(Col(fh, r, "claimAdminPerMonth") <= Col(fh, r, "adminClaimFiscalPerMonth") * (1 + 1e-9) + 1e-12);
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
 
@@ -742,18 +717,15 @@ public class InstrumentsTests
                 finally { Instruments.Configure(null, null); }
                 var (h2, r2) = Table(System.IO.Path.Combine(d2, "nation_s1789.tsv"));
                 var uk = r2.Single(r => Col(h2, r, "quarter") == 0 && r[Array.IndexOf(h2, "nation")] == "イギリス");
-                double claim = Col(h2, uk, "adminClaimSimPerMonth"), need = Col(h2, uk, "adminNeedAtBudgetPerMonth"), cap = Col(h2, uk, "adminClaimCappedAtBudgetPerMonth");
+                double claim = Col(h2, uk, "adminClaimFiscalPerMonth"), need = Col(h2, uk, "adminNeedAtBudgetPerMonth");
                 Assert.True(claim > 0);
                 if (tiny)
                 {
                     Assert.True(need > 0 && Math.Abs(claim - need) <= 1e-8 * need, $"必要額が極小の盤面で請求 {claim:G6} が必要額 {need:G6} まで切られない");   // 本体の請求そのものが要る額まで（Fiscal.AdminClaimOf）
-                    Assert.True(Math.Abs(cap - need) <= 1e-8 * need, $"必要額が極小の盤面で切った額 {cap:G6} が必要額 {need:G6} にならない");
-                    Assert.Equal(0.0, Col(h2, uk, "adminOverNeedRegionMonthsCount"));
                 }
                 else
                 {
-                    Assert.True(Math.Abs(cap - claim) <= 1e-9 * claim, "必要額が極大の盤面で切った額が請求と違う");
-                    Assert.Equal(0.0, Col(h2, uk, "adminOverNeedRegionMonthsCount"));
+                    Assert.True(claim < 1e-3 * need, "必要額が極大の盤面で予算が必要額に届く");
                 }
             }
             finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(d2, true); } catch { } }
