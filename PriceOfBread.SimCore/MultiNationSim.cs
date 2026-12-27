@@ -1316,8 +1316,8 @@ public sealed class MultiNationSim
         var k = Calendar.FractionPerQuarterToPerMonth(_coef.TradeValueSmoothing);
         foreach (var n in Nations)
         {
-            var w = n.World;
-            w.TradeValueSmoothed = PoliticalQuantities.Toward(w.TradeValueSmoothed, Math.Max(0, w.LastExportValue) + Math.Max(0, w.LastImportValue), k);
+            var w = n.World; double import = 0; if (w.ImportsByGood is { } paid) foreach (double v in paid) import += v;   // 輸入は運賃込み（LastImportValue は荷の代金だけ）
+            w.TradeValueSmoothed = PoliticalQuantities.Toward(w.TradeValueSmoothed, Math.Max(0, w.LastExportValue) + Math.Max(0, import), k);
         }
     }
 

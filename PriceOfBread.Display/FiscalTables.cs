@@ -88,10 +88,8 @@ public static class FiscalTables
         var c = w.Coef;
         // 税の予想の 4 列はエンジンの徴税の走査と同じ査定の関数を目標の率で呼ぶ（課税への同意・身分の免税・前の月の所得・国庫へ届く割合・仲介者の取り分・払える割合・犯罪者の除外）
         var (gIncome, gProg, gPoll, gLand) = Fiscal.ForecastTax(w, c, w.Policy.IncomeTaxTarget, w.Policy.ProgressiveTaxTarget, w.Policy.PollTaxTarget, w.Policy.LandTaxTarget);
-        // 関税：直近の貿易額（世界価格建て＝金建て・清算 1 回＝1 か月）を為替で割って自国の通貨にし、率を掛ける（清算の関税・財政の見込みと同じ換算）。正＝輸入関税収入／負＝輸出補助（ダンピング＝コスト）
-        double tImpVal = w.LastImportValue / w.FxRate, tExpVal = w.LastExportValue / w.FxRate;
-        double TariffRev(double rate) => (rate >= 0 ? tImpVal : tExpVal) * rate;
-        double tariffGross = TariffRev(w.Policy.TariffTarget);
+        // 関税：直近の清算 1 回（1 か月）の荷の代金×率（清算と同じ率・自国の通貨。AI の税の選びと同じ 1 本）。正＝輸入関税収入／負＝輸出補助（ダンピング＝コスト）
+        double tariffGross = InternationalMarket.TariffYield(w, w.Policy.TariffTarget);
         double interest = Fiscal.InterestClaim(w, Fiscal.CouponAfterRollover(w, c)).Interest;
         // 軍事費の器（段×器の割合×上の端の税＋戦時段の割合×借入の余地）から兵士の給与の請求を引いた残り＝装備の上限（エンジンの Military.EnvelopeAt と同じ 1 本）
         double mil = Military.MonthlyClaimForecast(w, c, Government.MilitaryTotalTarget(w, w.Policy));   // (2234) 給与＋陸＋海＋幹部（本体と同じ割り当て・旧は枠の全額）

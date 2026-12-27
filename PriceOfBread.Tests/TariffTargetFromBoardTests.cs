@@ -43,7 +43,7 @@ public class TariffTargetFromBoardTests
             for (int i = 0; i < before.Length; i++)
             {
                 var w = sim.Nations[i].World;
-                double v = w.LastExportValue + w.LastImportValue;
+                double v = w.LastExportValue + w.ImportsByGood!.Sum();   // 輸入は運賃込み
                 if (v > 1e-6) seen++;
                 Assert.Equal(before[i] + k * (v - before[i]), w.TradeValueSmoothed, 9);
             }

@@ -128,13 +128,13 @@ internal static class AiTax
         double Direct(double[] at, double[]? by = null) { scans++; var (a, b, d, e) = Fiscal.ForecastTax(w, c, scan, at[0], at[1], at[2], at[3], by); return a + b + d + e; }
         double Swapped(double[] at, int i, double v, double[]? by = null) { double keep = at[i]; at[i] = v; double y = Direct(at, by); at[i] = keep; return y; }
 
-        double tariffBase = w.LastImportValue / (w.FxRate > 1e-9 ? w.FxRate : 1.0), tariffGoal = Government.Q5(p.TariffTarget);
+        double tariffGoal = Government.Q5(p.TariffTarget), tariffBase = InternationalMarket.TariffYield(w, 1.0);   // 率 1 の時の入り＝0〜1 の間は率に比例する
         var mono = Monopoly(w, live); var on = new bool[Goods.Length]; double monoNow = 0;
         for (int k = 0; k < on.Length; k++) if (on[k] = w.StateMonopolyMargins[Goods[k]] > 1e-9) monoNow += mono[k].Income;
         double fixedIncome = w.LastTariffRevenuePerClearing + w.LastEstateDutyPerMonth + monoNow;
         double directNow = Direct(rate), now = directNow + fixedIncome, plan = now, directFull = directNow;
         double[] by0 = warm ? [] : new double[scan.Pops.Count], by1 = warm ? [] : new double[scan.Pops.Count];   // 層ごとの払い（目標の段の全部が付いた時・1 段動かした時）
-        if (!warm) { directFull = Direct(full, by0); plan = directFull + fixedIncome + (tariffGoal - w.Tariff) * tariffBase; }
+        if (!warm) { directFull = Direct(full, by0); plan = directFull + fixedIncome + InternationalMarket.TariffYield(w, tariffGoal) - InternationalMarket.TariffYield(w, w.Tariff); }
         double now0 = now, plan0 = plan;
 
         PolicyPreferences.Profile? shared = null;

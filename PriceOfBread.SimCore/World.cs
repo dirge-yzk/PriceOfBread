@@ -771,7 +771,7 @@ public sealed class World
     /// <summary>月の流れ＝所得税・人頭税・土地税を段の上の端まで上げたら取れた税（今月の徴税の直前の手持ちで数える・<see cref="Fiscal.TaxTop"/>）。
     /// 書き手は Fiscal.Step の 1 か所。軍の枠と行政の請求の元（翌月の月初が読む）。今の税の率・国庫・歳入には依らない。〔履歴 World.cs#153〕</summary>
     public MoneyPerMonth LastTaxTopPerMonth { get; internal set; }
-    public double LastImportValue { get; internal set; }   // 月の流れ＝直近の清算1回（1か月）の輸入額（世界価格建て）＝関税予想の課税ベース
+    public double LastImportValue { get; internal set; }   // 月の流れ＝直近の清算1回（1か月）の越境の輸入の荷の代金（世界価格建て・積出し価格＝輸出額と同じ単価）＝関税の掛かる元。運賃込みの輸入額は ImportsByGood の和
     public double LastExportValue { get; internal set; }   // 月の流れ＝直近の清算1回（1か月）の輸出額（世界価格建て）〔履歴 World.cs#154〕
     public double TradeValueSmoothed { get; internal set; }   // TradeValueSmoothed〔履歴 World.cs#155〕
     // 国債（§財政）：赤字を借金で賄う。国内＝資本家の余剰貯蓄（工場投資とクラウディングアウト）、海外＝開放度に応じ。
