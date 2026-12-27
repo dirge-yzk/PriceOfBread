@@ -1,0 +1,14 @@
+(2338) c366sm 事前登録（恒等の線・key=sm）。出発 origin/main 518c0d126。項目ごとに 1 コミット。SimCore・Display・App・Runner は 0 行（試験 4 本と読み手の台本 3 本だけ）。
+[1] 恒等・予言 0：結果は 1 ビットも変えない。試験の数の増減 0 の予言（項 7 は Assert を外すだけで Fact を消さない）。腕 Z は要らない（本体 0 行）。
+[2] 触る物と残す物
+  項1 scripts/instruments/m2335/low10.py：頭で low10_*.txt と low10_arms.tsv を消し、腕の札 low10_arms.tsv は最後に書く。読み手の grep：ext.py が low10_arms.tsv を読む（落ちた時に札が無ければ〈読めない〉で終了 3 になる側＝正しい向き）。
+  項2 scripts/instruments/m2335/post.py の〈州の空洞〉の節：見出しに〈例外の州を含む・止める線の数ではない〉を足す。消さない（名と年が読める方を残す〈AI の推奨・確認待ち〉）。3 列を arms の post.py の close へ足す件は D:/PoB_work の使い捨ての台本＝触らない（残り）。
+  項3 scripts/instruments/c365nn/read_nn.py：建国の後の〈払えない四半期〉の分母から、記録の無い四半期（行が無い・値が空か nan）を外し、無い数を別に印字する。
+  項4 PriceOfBread.Tests/SecessionCoreShareTests.cs：頭の注と T2 の注を (2334) の後の式（Politics.cs の cultDist = 1.0 − core）へ。Assert と盤は変えない。
+  項5 PriceOfBread.Tests.Ui/BuildGateFromEngineTests.cs：cmpField.SetValue を vm.Shutdown() の前へ（Shutdown が投げても共有の静的な欄が戻る）。
+  項6 PriceOfBread.Tests/DormantIdentityTests.cs RetiredFields に ResearcherFrac を足す（係数は 2333 で削除済み・名簿の DeletedRs2333 が文字を見張る）。
+  項7 PriceOfBread.Tests/HigherEduAbolishedTests.cs T3：突然変異（作り手の財の番号を範囲の外へ・階級 13 の層を足す）で赤にならない Assert を外す。階級 13 の層が居ない事は残す。予想〈推測〉：財の名が高等教育でない事の Assert は T2（表に高等教育が無い）で決まるので効かない。
+  他の線との重なり：DormantIdentityTests.cs は全ての線が自分の行だけ（持ち主の重なりに数えない）。wf（EconomyStep.cs ほか）・pu・nn とは別のファイル。
+[3] 足す試験は無い。突然変異：M1＝Coefficients に ResearcherFrac を戻す→DormantIdentityTests〈削除した休眠の係数は戻っていない〉が赤（前の木では緑で名簿の番人だけが赤）。項7 の突然変異は上のとおり。項1 と 3 は一時のフォルダの偽の表で両側を見る。今の基線の生（読むだけ）で、直した節のほかの印字が前と同じ事を見る。件数の予言：走査の番人の件数 0 の変化。
+[4] 合流の腕 Z に渡す宣言：無し（本体 0 行）。
+[5] 合流は、フルスイート（SKIPINS=1・試験を変えた木で 1 回）が赤 0 なら採る。
