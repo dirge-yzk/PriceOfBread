@@ -103,7 +103,7 @@ public class StateBuildOrderTests
 
         FactoryEquipment.WearSlots(rg, w.Coef.IndDepreciation, null);   // 月の傷み（EconomyStep の月の終わりと同じ口）
         Assert.True(Math.Abs(a.BuiltScale / u - (1 - w.Coef.IndDepreciation)) < 1e-12, "傷みの後の国営の席（棟）" + a.BuiltScale / u);
-        w.StepStateSales(); w.StepStateTargets();   // 月末（Simulation の月の決済）
+        w.StepStateSales(); w.StepStateTargets();   // Simulation の月の決済の順（払い下げ StepStateSales は州の環の前〔Simulation.cs:1885〕・着工 StepStateTargets は月の終わり〔:1922〕）を続けて呼ぶ
         Assert.True(a.ConstructionLeft > 0, "傷みの補修が着工しない＝盤面が世界の月の順を通っていない");
         double repairPay = a.ConstructionPayPerDay;
         var fs = Catalog.FactorySpec(a.GoodId);
@@ -123,7 +123,7 @@ public class StateBuildOrderTests
         Assert.True(Math.Abs(a.BuiltScale / u - 1.0) < 1e-9, "補修の後の席（棟）" + a.BuiltScale / u);
         Assert.Equal(2, a.StateTarget);
         w.SetTreasuryRaw(1e12);
-        w.StepStateSales(); w.StepStateTargets();   // 次の月末：上げた目標の満額の工事
+        w.StepStateSales(); w.StepStateTargets();   // 次の月の決済（払い下げ→着工）：上げた目標の満額の工事
         Assert.True(a.ConstructionLeft > 0, "補修の完成の後に +1 棟の工事が着工しない");
         Assert.True(Math.Abs(a.ConstructionPayPerDay / fullPay - 1.0) < 1e-9, "+1 棟の工事の比 " + a.ConstructionPayPerDay / fullPay);
         a.ConstructionLeft = 1e-12;
@@ -189,7 +189,7 @@ public class StateBuildOrderTests
             StateBuildSignalTests.ProfitAsPrice(w, r, p);   // (1966) 点数は儲けの信号＝値段の比を儲けへ写す
             FactoryEquipment.WearSlots(r, w.Coef.IndDepreciation, null);   // 月の傷み
         }
-        w.StepStateSales(); w.StepStateTargets();   // 月末：補修を着工
+        w.StepStateSales(); w.StepStateTargets();   // 月の決済（払い下げの後に着工）：補修を着工
         Assert.True(a!.ConstructionLeft > 0 && b!.ConstructionLeft > 0, "前提：2 つとも補修の工事中");
         double ea = UtilityAgent.NewFacilityOutlayPerMonth(w, ra!, a, 2), eb = UtilityAgent.NewFacilityOutlayPerMonth(w, rb!, b, 2);
         Assert.True(ea > 0 && eb > 0 && Math.Min(ea, eb) > 0.6 * Math.Max(ea, eb), $"前提：上げた 1 棟の見込みが近い {ea} {eb}");
