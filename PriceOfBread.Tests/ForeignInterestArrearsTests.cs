@@ -65,7 +65,7 @@ public class ForeignInterestArrearsTests
 
     /// <summary>国債のほとんどを国内が持つ国は、外国の持ち主が居ない国と同じ道（物価で払う）に残る。
     /// 直す前は、外国の割合がどれだけ小さくても累計が 0 へ戻らず、毎月の小さい量が積み上がって国内の借りまで踏み倒した。
-    /// 払えた月に残るのは外国の持ち主の分（割合 f）だけ＝累計は f÷(1−f) を超えない。
+    /// 払えた月は前の累計の全部が外国の割合 f 倍に減る＝累計は f÷(1−f) を超えない。
     /// 盤は兌換 0＝払えた率がちょうど 1 の月が続く時。兌換が減っていく途中は払えた率が 1 をわずかに割り、累計は今までの規則どおり全部残る。</summary>
     [Fact]
     public void 外国の持ち主が少ない国は小さい量を積み上げて踏み倒さない()
@@ -124,10 +124,10 @@ public class ForeignInterestArrearsTests
         finally { Instruments.Configure(null, null); try { Directory.Delete(dir, true); } catch { } }
     }
 
-    /// <summary>累計の持ち越し：払えない月は全部残る・取り立てで払えた月は外国の持ち主の分だけ残る・自前で払えた月は 0。本体と計器が同じ跡を描く。
+    /// <summary>累計の持ち越し：払えない月は全部残る・取り立てで払えた月は前の累計の全部が外国の割合 f 倍に減る・自前で払えた月は 0。本体と計器が同じ跡を描く。
     /// 切り下げで請求をちょうど埋めた月の払えた率は、割り算の丸めで 1 を 5.6e-16 割る＝払えた月（丸めだけの差で累計の全部が残ると、毎月の小さい量が積み上がる）。</summary>
     [Fact]
-    public void 払えた月に残る累計は外国の持ち主の分だけ()
+    public void 払えた月は前の累計が外国の割合倍に減る()
     {
         string dir = Path.Combine(Path.GetTempPath(), "pob_fia_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");

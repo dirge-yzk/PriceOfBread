@@ -83,6 +83,20 @@ public class ServantJobSearchTests
         Assert.True(Math.Abs(low.Out) <= 1e-12, $"兵の席だけが良い時に出た {low.Out:R}");
     }
 
+    /// <summary>ほかの下の職の暮らしが全部 0 の盤：良い行き先が無いので誰も出ない（0÷0 も、1 を超える割合も出さない）。1 人目の稼ぎが付けば戻れる。</summary>
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(1.0)]
+    public void T8_ほかの下の職の暮らしが0なら出ない(double servant)
+    {
+        var b = Board(servant, 0, 0, 0); double s0 = b.S.Size;
+        Assert.Equal(0.0, Meritocracy.ServantShort(b.R, out double min)); Assert.Equal(servant, min, 9);   // 前提：自分の暮らしは盤のとおり
+        Meritocracy.Step(b.W, b.W.Coef);
+        Assert.True(double.IsFinite(b.S.Size) && Math.Abs(b.S.Size - s0) <= 1e-12 * s0, $"使用人 {s0:R}→{b.S.Size:R}");
+        var e = Board(servant, 2.0, 0, 0); double d = Out(e);
+        Assert.True(Math.Abs(d - Rate * (1 - servant / 2.0)) <= 1e-9, $"農民に稼ぎが付いた後の出 {d:R}");
+    }
+
     [Fact]
     public void T5_人数とお金と借りの和は動かない()
     {

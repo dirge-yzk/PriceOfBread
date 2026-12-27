@@ -12,7 +12,7 @@ namespace PriceOfBread.Tests;
 public class CohortPhase3Tests
 {
     [Fact]
-    public void Phase3_既定係数が方針どおり()   // 人口保存は下のON経路テストが番人（出生の側の下限の係数は 〈番号は合流が付ける〉 で消した＝番人は CoupleBirthTests）
+    public void Phase3_既定係数が方針どおり()   // 人口保存は下のON経路テストが番人（出生の側の下限の係数は (2327) で消した＝番人は CoupleBirthTests）
     {
         var c = new Coefficients();
         Assert.Equal(0.75, c.OldLaborFactor);       // 【史実値へ2026-08-08作者裁定＝19世紀の高齢労働参加×体力減。0.6は経済較正が拒否→0.75】旧0.92(2026-07-18)

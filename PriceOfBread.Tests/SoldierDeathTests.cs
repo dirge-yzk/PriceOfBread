@@ -36,7 +36,7 @@ public class SoldierDeathTests
         return a;
     }
 
-    /// <summary>州の兵でない層を全部男にする＝州に夫婦が居ない＝子が生まれず、農民の減りが死だけになる（〈番号は合流が付ける〉 から、子は父の階級にも入るので、農民だけを男にしても足りない）。</summary>
+    /// <summary>州の兵でない層を全部男にする＝州に夫婦が居ない＝子が生まれず、農民の減りが死だけになる（(2327) から、子は父の階級にも入るので、農民だけを男にしても足りない）。</summary>
     static void NoCouples(Region r) { foreach (var p in r.Pops) if (!p.IsSoldier) p.Ages = AllMale(); }
 
     /// <summary>男だけ・最上層と 1 つ下の層に半分ずつ。</summary>

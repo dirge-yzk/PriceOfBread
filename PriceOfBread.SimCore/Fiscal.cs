@@ -556,7 +556,7 @@ public static class Fiscal
         return claims > default(MoneyPerMonth) && paid > own ? (paid - own) / claims : 0;
     }
 
-    /// <summary>前の月までの累計のうち、この月に残る分。払えない月は全部残る（兌換の遅れで 1 をわずかに割る月も）。払えた月は、国内の持ち主の分が消え、取り立ての金で払った外国の持ち主の分だけが残る。</summary>
+    /// <summary>前の月までの累計のうち、この月に残る分。払えない月は全部残る（兌換の遅れで 1 をわずかに割る月も）。払えた月は、前の累計の全部に外国の割合 f を掛ける（前に残した外国の分も、その月にまた f 倍に減る）＝取り立ての金で払い切る月が続くと、累計は s×f÷(1−f) へ近づいて止まる（s＝取り立てで払った利子÷月の請求）。</summary>
     internal static double ArrearsCarried(double arrears, double payRate, double foreignDebtFrac) => Unpaid(payRate) ? arrears : arrears * foreignDebtFrac;
 
     /// <summary>請求を払い切れなかった月か。切り下げは請求をちょうど埋めるので、払えた率は割り算の丸めで 1 を 1e-15 ほど割る事がある＝払えた月と読む。累計の持ち越しと不履行の述語が読む 1 本。</summary>
