@@ -92,7 +92,7 @@ public class InstrumentsArmsTests
         return cost;
     }
 
-    /// <summary>(2275) B5：戦時（MilitaryScale が平時の 3 倍）の盤で、充足の分母（wantQtyTotal・otherWantQty）と列ごとの寄与は平時の必要で数える。WantQty・OrderQty は戦時の必要のまま。</summary>
+    /// <summary>(2275) B5：戦時（MilitaryScale が平時の 3 倍）の盤で、充足の分母（wantQtyTotal・otherWantQty）と列ごとの寄与は平時の必要で数える。WantQty は戦時の必要のまま（(2347) OrderQty の消耗品は平時の必要まで）。</summary>
     [Fact]
     public void A3_戦時の盤で充足の分母は平時の必要()
     {
@@ -133,7 +133,7 @@ public class InstrumentsArmsTests
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
-    /// <summary>(2323) G7：弾薬と馬を必要の 3 倍買えた盤で、計器の寄与も必要まで（FillContribShare 1）、GotQty は買えた量のまま、寄与の和÷必要の和がエンジンの充足と合う。</summary>
+    /// <summary>(2323) G7・(2347)：予算と市場が足りる戦時 3 倍の盤で、計器の弾薬と馬の GotQty は必要ちょうど（着手前は 3 倍）、寄与も必要まで（FillContribShare 1）、寄与の和÷必要の和がエンジンの充足と合う。</summary>
     [Fact]
     public void A4_余った弾薬と馬は計器でも必要まで数える()
     {
@@ -152,8 +152,8 @@ public class InstrumentsArmsTests
             Instruments.Close(sim);
             var af = Read(dir, "armsfill");
             var r = af.R.Single(x => x[af.I("quarter")] == "q100" && x[af.I("nation")] == Instruments.NameOf(w));
-            Near(3.0 * ConsumableFillByNeedTests.S * 0.8, af.D(r, "ammoGotQty"));   // 前提：3 倍買えた・列は買えた量のまま
-            Near(3.0 * ConsumableFillByNeedTests.S * 0.1, af.D(r, "horseGotQty"));
+            Near(ConsumableFillByNeedTests.S * 0.8, af.D(r, "ammoGotQty"));
+            Near(ConsumableFillByNeedTests.S * 0.1, af.D(r, "horseGotQty"));
             Near(1.0, af.D(r, "ammoFillContribShare")); Near(1.0, af.D(r, "horseFillContribShare"));
             Near(ConsumableFillByNeedTests.HandFill(cap, 3.0), af.D(r, "fillContribQtyTotal") / af.D(r, "wantQtyTotal"));
             Near(af.D(r, "engineEquipFillShare"), af.D(r, "fillContribQtyTotal") / af.D(r, "wantQtyTotal"));

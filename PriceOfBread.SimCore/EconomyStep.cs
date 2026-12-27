@@ -275,7 +275,7 @@ public static class EconomyStep
         int ng = region.Markets.Length;
         if (region.MilitaryScale <= 0 || !AllPresent(coef.MilitaryGoods, ng)) return 0;
         double[] milRates = DiscoveredRates(region, coef, coef.MilitaryGoods, coef.MilitaryRates);
-        double need = TierCost(region, coef, coef.MilitaryGoods, milRates, false);
+        double need = PlanBaseArms(region, coef, milRates, 0).EstCost;   // (2347) 発注と同じ見積もり
         if (AllPresent(coef.MilitaryQualityGoods, ng))
         {
             need += TierCost(region, coef, coef.MilitaryQualityGoods, DiscoveredRates(region, coef, coef.MilitaryQualityGoods, coef.MilitaryQualityRates), true);   // 段2a：耐久品
@@ -534,7 +534,7 @@ public static class EconomyStep
     {
         int gid = goods[b];
         double wear = stock is null ? 1.0
-            : ReferenceEquals(goods, coef.MilitaryGoods) ? (b < coef.MilitaryWearRatesPerMonth.Length ? coef.MilitaryWearRatesPerMonth[b] : 1.0)
+            : ReferenceEquals(goods, coef.MilitaryGoods) ? BaseArmsWear(coef, b)
             : coef.ArmsWearRatePerMonth.Value;
         if (stock is null || !(wear < 1.0)) return Math.Min(want, got);   // 必要×満ちた割合＝値域の守り〔例外 ⑧ A133〕。買う量と払いは切らない
         double target = BaseArmsTarget(scalePeace, rate, wear, milMul);
@@ -569,6 +569,40 @@ public static class EconomyStep
         double target = BaseArmsTarget(region.MilitaryScalePeace, rate, coef.ArmsWearRatePerMonth.Value, mul);
         double have = ArmsOnHand(region, gid, target);
         return Math.Max(0, target - have);
+    }
+
+    /// <summary>基本段の財 b の月の摩耗（1.0＝月に使い切る消耗品＝弾薬と馬。1 より小さい財は武器庫に積む）。</summary>
+    internal static double BaseArmsWear(Coefficients coef, int b) => b < coef.MilitaryWearRatesPerMonth.Length ? coef.MilitaryWearRatesPerMonth[b] : 1.0;
+
+    /// <summary>(2347) 基本段の 1 か月の必要（平時の規模×比）。充足の分母・発注・軍事タブの必要が同じ 1 本を読む。</summary>
+    internal static double BaseArmsNeedQty(Region region, double rate, double mul) => region.MilitaryScalePeace * rate * mul;
+
+    /// <summary>(2347) 戦時の上乗せ＝武器庫の財が戦時の摩耗の増しを埋める量。消耗品は 0（充足は平時の必要までしか数えない）。</summary>
+    internal static double BaseArmsWarQty(Region region, Coefficients coef, int b, double rate, double mul)
+        => BaseArmsWear(coef, b) < 1.0 ? (region.MilitaryScale - region.MilitaryScalePeace) * rate * mul : 0.0;
+
+    /// <summary>(2347) 基本段の予算の割り：必要の費用を先に賄い、戦時の上乗せは残りの予算で買う（平時は上乗せ 0＝割りは 1 つ）。</summary>
+    internal readonly record struct BaseArmsPlan(double NeedCost, double WarCost, double NeedShare, double WarShare)
+    {
+        internal double EstCost => NeedCost + WarCost;
+        internal double PaidCost => NeedCost * NeedShare + WarCost * WarShare;
+        internal double Order(double needQty, double warQty) => needQty * NeedShare + warQty * WarShare;
+    }
+
+    /// <summary>(2347) 基本段の見積もりと割り。rates は発見の解禁度を通した表。発注・軍需の必要額・軍事タブが同じ 1 本を読む。</summary>
+    internal static BaseArmsPlan PlanBaseArms(Region region, Coefficients coef, double[] rates, double budget)
+    {
+        double need = 0, war = 0;
+        for (int b = 0; b < coef.MilitaryGoods.Length; b++)
+        {
+            int g = coef.MilitaryGoods[b];
+            double mul = LandMul(coef, g), price = region.Markets[g].Price;
+            need += BaseArmsNeedQty(region, rates[b], mul) * price;
+            war += BaseArmsWarQty(region, coef, b, rates[b], mul) * price;
+        }
+        return new BaseArmsPlan(need, war,
+            need > Eps ? Math.Min(1.0, budget / need) : 0.0,
+            war > Eps ? Math.Min(1.0, Math.Max(0, budget - need) / war) : 0.0);
     }
 
     /// <summary>
@@ -1083,22 +1117,26 @@ public static class EconomyStep
         if (milProc)
         {
             // estCost〔履歴 EconomyStep.cs#165〕
-            double estCost = TierCost(region, coef, coef.MilitaryGoods, milRates, false);
-            // ★1で切らない生の比（軍の恒常性の信号）。〔履歴 EconomyStep.cs#166〕
             double signalBudget = region.MilitaryBudgetCeiling;
+            var basePlan = PlanBaseArms(region, coef, milRates, signalBudget);
+            double estCost = basePlan.EstCost;
+            // ★1で切らない生の比（軍の恒常性の信号）。〔履歴 EconomyStep.cs#166〕
             double affordRaw = estCost > Eps ? signalBudget / estCost : 1.0;
             region.MilitaryAffordRaw = affordRaw;
             // 残余カスケード＝基本段→上位段→tier3→空軍の入れ子で**残余**が流れる（予算が基本段に届かない国は上位以上が0）。〔履歴 EconomyStep.cs#167〕
-            double afford = estCost > Eps ? Math.Min(1.0, affordRaw) : 0.0;
             for (int b = 0; b < coef.MilitaryGoods.Length; b++)
-                militaryDemand[coef.MilitaryGoods[b]] += TierQty(region, coef, coef.MilitaryGoods[b], milRates[b], false, LandMul(coef, coef.MilitaryGoods[b])) * afford * PriceAfford(coef.MilitaryGoods[b]);
+            {
+                int bg = coef.MilitaryGoods[b];
+                double bMul = LandMul(coef, bg);
+                militaryDemand[bg] += basePlan.Order(BaseArmsNeedQty(region, milRates[b], bMul), BaseArmsWarQty(region, coef, b, milRates[b], bMul)) * PriceAfford(bg);
+            }
             // 供給実在ガード＝原油の継続生産があるときだけ需要を立てる（掘削解禁1859前の紙需要で価格シグナルを汚さない＝Colonial B6と同じ規律）。〔履歴 EconomyStep.cs#168〕
             if (coef.MotorFuelRate > 0 && Catalog.CrudeOilId < ng)
             {
                 double mfNeed = region.MilitaryScale * coef.MotorFuelRate;
                 if (produced[Catalog.CrudeOilId] > Colonial.OilViableProductionFrac * mfNeed)
                 {
-                    motorFuelWant = mfNeed * afford * PriceAfford(Catalog.CrudeOilId);
+                    motorFuelWant = basePlan.Order(region.MilitaryScalePeace * coef.MotorFuelRate, (region.MilitaryScale - region.MilitaryScalePeace) * coef.MotorFuelRate) * PriceAfford(Catalog.CrudeOilId);   // (2347) 輜重の自動車と同じ割り
                     militaryDemand[Catalog.CrudeOilId] += motorFuelWant;
                 }
             }
@@ -1124,7 +1162,7 @@ public static class EconomyStep
             // 上位軍需（機関銃・装甲艦）：基本装備を整えた残余予算で調達＝戦力の質的乗数（富裕/軍国国ほど届く）。
             if (AllPresent(coef.MilitaryQualityGoods, ng))
             {
-                double remaining = Math.Max(0, region.MilitaryBudget - estCost * afford);
+                double remaining = Math.Max(0, region.MilitaryBudget - basePlan.PaidCost);
                 double remaining3 = Math.Max(0, remaining - OrderTier(coef.MilitaryQualityGoods, qRates, remaining));
 
                 // #16 tier3軍需（戦車・弩級戦艦）：上位装備を整えた更なる残余予算で調達（最高コスト＝富裕/軍国/晩期のみ届く）。
@@ -1906,7 +1944,7 @@ public static class EconomyStep
                 if (LandMul(coef, gi) == 0.0) continue;   // continue〔履歴 EconomyStep.cs#305〕
                 // mul〔履歴 EconomyStep.cs#306〕
                 double mul = LandMul(coef, gi);
-                double want = region.MilitaryScalePeace * milRates[b] * mul;   // (1650) 充足の重みと分母は平時の必要（戦時の倍率は武器庫の減りと買う量だけ）・afford前の必要量（★発見の解禁度を通した後＝未発見の装備は理想の軍隊に入らない）
+                double want = BaseArmsNeedQty(region, milRates[b], mul);   // (1650) 充足の重みと分母は平時の必要（戦時の倍率は武器庫の減りと、武器庫の財を買う量だけ）・afford前の必要量（★発見の解禁度を通した後＝未発見の装備は理想の軍隊に入らない）
                 equipWant += want;
                 double got = 0;
                 if (militaryDemand[gi] > 0)

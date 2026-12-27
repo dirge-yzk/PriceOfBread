@@ -4,6 +4,7 @@
 #   q＝month//3（通しの月）・参照＝q−4。窓＝兵K(q) ≥ k×兵K(q−4)（va の flip_window.py と同じ定義・月の読みだけ直した）。
 #   装備の新の読み（分母を平時の必要へ）は armsfill_s の 9 国だけ計算できる：warMult＝ammoWant÷ammoTarget（弾薬は摩耗 1＝目標＝平時の必要）。
 #   耐久品の寄与は want×held÷target＝新は ÷warMult・消耗品は got のまま。other の財は耐久か消耗かが表に無い＝両端を出す。
+#   ★ (2347) より前の生だけに使う（rifleAffordShare を基本段の 1 つの割りとして読む。(2347) から財ごとに違う数）。
 import os, sys, math
 sys.stdout.reconfigure(newline='\n')   # 出力を LF に（Windows の文字モードの CRLF を避ける）
 a = sys.argv[1:] + [None] * 8
