@@ -1,3 +1,4 @@
+# (2330) 採った後に既定を基線 m2330 へ直した（NGB＝ng2330_20261227:m2330M・RMD＝measurements/m2330_20261227〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2330/base_ins・S11 の基準の生は D:/PoB_work/keep_2330/a11・表の名簿は measurements/m2330_20261227/s11_tables.txt＝131）。どちらも同じ木 8a3024b30＝次の回は RMD を渡さなくてよい。gdp20・post・ext・low10 の基線も keep_2330 へ直した（ext.py は low10.py の出力が無いと 0 と読む＝先に low10.py を同じ引数 3 で回す）。
 # (2330) 合流（波364）の読み手（m2326/read_m2326.sh の写し・M も S11 も m2326 の既定で回す＝RMD は渡さない）。変えた所：使えなくなった sc_first を CHECKUP=1 の並びから外した。線 c364bs の門は c364bs/read_bs.py・trade_read.py・arrears_read.py を手で回す。
 # (2326) 採った後に既定を基線 m2326 へ直した（NGB＝ng2326_20261227:m2326M・RMD＝measurements/m2326_20261227〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2326/base_ins・S11 の基準の生は D:/PoB_work/keep_2326/a11・表の名簿は measurements/m2326_20261227/s11_tables.txt＝130）。どちらも同じ木 5fdb28119＝次の回は RMD を渡さなくてよい。建国を pinit_s で拾う m2251/sc_first.py はこの基線から後の生に使えない（sectreas_s で拾う）。
 # (2326) 合流（波363）の読み手（m2321/read_m2321.sh の写し・比べる相手は前の回が直した既定のまま＝種 1〜10 は m2321・種 11〜20 は m2316〔軌道が違う〕）。段の並びは変えない。線の読みは c363af/read_af.py・c363nb/read_nb.py と、合流の足し m2326/line_rec.py を手で回す。
@@ -241,8 +242,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2326_20261227:m2326M}
-RMD=${RMD:-measurements/m2326_20261227}   # (2326) M も S11 も同じ木 5fdb28119（readM と readS11）
+NGB=${NGB:-ng2330_20261227:m2330M}
+RMD=${RMD:-measurements/m2330_20261227}   # (2330) M も S11 も同じ木 8a3024b30（readM と readS11）
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
