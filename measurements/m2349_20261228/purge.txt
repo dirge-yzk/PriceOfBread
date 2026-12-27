@@ -1,0 +1,177 @@
+名簿の行で、この差分が触った所にある物：176 行（線の報告に 1 行ずつ〈消した〉か〈消さない理由〉を書く）
+4	Industrialization	挙動	root1221_investsignal.md・root1221_slotre	名 UtilityAgent・行 EconomyStep.cs:2333・行 EconomyStep.cs:807
+14	Satisfaction	恒等	台帳 B018	名 UtilityAgent
+24	Cooldown	挙動	台帳 A062	行 Fiscal.cs:341・518・行 World.cs:822
+38	dead:Privileges 政体の名の免税	挙動	root1221_taxtiming.md・政治の作り直し（王権）	行 Fiscal.cs:453
+44	AnimalPower	挙動	台帳 A049・root1221_slotrecipe.md（機械化の形 (b)	行 EconomyStep.cs:876
+46	CurrencyReformWait（今の名 CurrencyReformCooldownMonth	挙動	root1221_taxtiming.md	行 Coefficients.p03_debt_money.cs:104・106・行 Coefficients.p03_debt_money.cs:110・行 
+47	PriceLevel・PriceLevel	挙動	root1221_reads2_190.md・root1221_reads2_1	名 PriceLevel・行 World.cs:1205・行 World.cs:1251〜1279・行 World.cs:1263
+48	CostPriceLevel	挙動	root1221_agrilabor.md	行 EconomyStep.cs:2749・行 World.cs:1209・1283・行 World.cs:1267
+49	_moTrend	挙動		行 World.cs:1250・1271〜1274・行 World.cs:1308
+50	ExpectedInflationPerYear	挙動		行 Fiscal.cs:210・行 World.cs:1216・1286・行 World.cs:1274
+51	FiatInflationPressure	挙動		行 World.cs:1228・行 World.cs:1276〜1279・行 World.cs:1286
+52	FoodFill・FoodFill	挙動	k92・root1221_urban.md	行 World.cs:365・行 World.cs:400
+53	FoodRatioProductionSmoothed	挙動	k92	行 World.cs:366・行 World.cs:401
+54	ExchangeRate	挙動	root1221_ceilings.md	名 ExchangeRate・行 World.cs:1219・1304・行 World.cs:1277
+55	Convertibility	挙動	root1221_taxtiming.md	名 Convertibility・行 CapitalMarket.cs:60・行 Fiscal.cs:211・行 World.cs:1248・1266・行 Wo
+56	SmoothedMargin	挙動	root1221_window.md・root1221_reads2_190.m	行 EconomyStep.cs:2200-2201
+58	LaborWeight	挙動		行 EconomyStep.cs:793-797
+59	WorkHoursValue	挙動		行 World.cs:121・行 World.cs:138・行 World.cs:1636
+60	WomenWageRetention・WomenWageRetention	挙動		行 World.cs:122・行 World.cs:139
+61	ChildLaborLegal・ChildLaborLegal	挙動	root1221_birth.md（児童労働の割合の読みとして参照するだけ）	行 World.cs:124・行 World.cs:141
+62	Pension・SocialSecurity	挙動	root1221_reads2_191.md・root1221_reads2.m	行 World.cs:168・行 World.cs:191・行 World.cs:81・行 World.cs:96
+64	DynasticMandate	挙動		行 World.cs:802・行 World.cs:850
+65	FiscalCapacityPerMonth	挙動	root1221_reads2_191.md（税収の還流）	行 Fiscal.cs:99・行 World.cs:420・:772・行 World.cs:753・行 World.cs:800
+66	TradeValueSmoothed	挙動		行 MultiNationSim.cs:1293-1300・行 World.cs:790・行 World.cs:837
+69	GdpTrend・GdpPcTrend	挙動		行 World.cs:1181・:1185・行 World.cs:1239・行 World.cs:1243
+70	GdpPeak・GdpPcPeak	挙動		行 World.cs:1182・:1186・:1194-1199・行 World.cs:1240・行 World.cs:1244
+71	ArmySkill	挙動		行 World.cs:360・行 World.cs:395
+72	LostRegionsCumulative	挙動		行 World.cs:672・行 World.cs:712
+73	UnemploymentEma	挙動	root1221_reads.md（職探し）	行 EconomyStep.cs:2289-2290
+76	DiscoveryPrice	挙動		行 World.cs:145・行 World.cs:164
+79	CumulativeDevaluation	挙動		行 CapitalMarket.cs:89・行 Fiscal.cs:102-124・行 World.cs:810・行 World.cs:858
+80	FamineMemory	挙動	root1221_timing_audit.md B-4・C-4（記憶の薄れを人	行 World.cs:674・行 World.cs:714
+84	Legitimacy・ParliamentControl・MandateSpent・_tension	挙動		行 World.cs:610・行 World.cs:626・行 World.cs:636・行 World.cs:648・行 World.cs:664・行 Wor
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRet	挙動	HeadsLastMonth：root1221_reads.md・root122	行 CapitalMarket.cs:223・行 CapitalMarket.cs:224・行 World.cs:374・行 World.cs:409・行 Wo
+92	AssimilationLiteracyResist	挙動		行 MultiNationSim.cs:1316
+97	BlockadeStapleBias	挙動		行 BilateralMarket.cs:825・:887
+100	CapitalContagion	挙動		行 CapitalMarket.cs:80
+101	CapitalCreditFloor	挙動	root1221_investsignal.md・台帳 A133	行 CapitalMarket.cs:69・:71・:75・行 EconomyStep.cs:1022
+107	CivilWarEconomyDisruption	挙動		行 EconomyStep.cs:921-922
+123	CurrencyReformBurnCap	挙動	root1221_taxtiming.md:243・台帳 A133	行 Coefficients.p03_debt_money.cs:104・行 Fiscal.cs:115
+124	CurrencyReformBurnShare	挙動	root1221_taxtiming.md:243	行 Coefficients.p03_debt_money.cs:103・行 Fiscal.cs:112
+127	DebtDistressRatio	挙動		行 CapitalMarket.cs:59
+133	DiscriminationLiteracy	挙動		行 Coefficients.p03_debt_money.cs:82・行 Coefficients.p03_debt_money.cs:96・行 MultiN
+142	EmigrationMaxPerQuarter	挙動	台帳 A133（裁定の台帳.md:323）	行 Coefficients.p03_debt_money.cs:18・行 Coefficients.p03_debt_money.cs:19・行 MultiN
+143	EthnicDraw	挙動		行 Coefficients.p03_debt_money.cs:79・行 Coefficients.p03_debt_money.cs:93・行 MultiN
+144	ExchangeRateCeil	挙動	台帳 A133（裁定の台帳.md:323）	行 Coefficients.p03_debt_money.cs:108・行 World.cs:1293・1300-1301
+147	FactoryMothballCap	挙動	台帳 A133（裁定の台帳.md:323）	行 EconomyStep.cs:2184
+155	FisherDeflationFloor	挙動	台帳 A133（裁定の台帳.md:323）	行 Fiscal.cs:210
+161	HealthCrowdingBoost	挙動	k92_1211/design.md:155	行 EconomyStep.cs:1453
+162	HealthFillCapacityBonus	挙動	root1221_growthpop.md:175	行 Coefficients.p03_debt_money.cs:29・行 Coefficients.p03_debt_money.cs:30
+171	IndDepreciation	挙動	root1221_investsignal.md・root1221_slotre	行 EconomyStep.cs:806
+172	IndInvestmentFrac	挙動	root1221_investsignal.md・root1221_growth	行 EconomyStep.cs:750・1008
+174	IndPerConstruction	挙動	root1221_investsignal.md	行 EconomyStep.cs:992・2436・2441
+183	InvadeSeaControlMin	挙動	戦争の作り直し（作者 12-14・ver2.0 の後）	行 World.cs:1771
+189	LandSeaCostRatio	挙動		名 LandMul・行 BilateralMarket.cs:460
+192	MaxDependents	挙動	戦争の作り直し（作者 12-14・ver2.0 の後）・台帳 A133	行 World.cs:1762
+193	MedicalWelfareBoost	挙動	root1221_medfruit.md・台帳 A079	行 EconomyStep.cs:1445
+200	ModernizationOldGuardResist	挙動		行 World.cs:1569・1574
+202	OffGoldCapitalPenalty	挙動		名 OffGoldCapitalPenalty・行 CapitalMarket.cs:60・行 Coefficients.p03_debt_money.cs:1
+203	OverworkHealthSlope	挙動	root1221_growthpop.md（扶養力・推測）	行 Coefficients.p03_debt_money.cs:33・行 Coefficients.p03_debt_money.cs:34
+208	PortCongestionTarget	挙動		行 MultiNationSim.cs:1193・行 World.cs:770
+213	RailCostFraction	挙動		名 LandMul・行 BilateralMarket.cs:446
+214	RecruitMaxFracOfSource	挙動	台帳 A133	行 MultiNationSim.cs:1599
+222	ScaleEconomyGain	挙動	root1221_slotrecipe.md:457（A068・台帳 38 行）	行 EconomyStep.cs:925・929
+223	ScaleEconomyHalf	挙動	root1221_slotrecipe.md:457（A068）	行 EconomyStep.cs:929
+224	ScaleFloor	挙動	root1221_ceilings.md:124・A125	行 EconomyStep.cs:2186
+225	ScaleMax	挙動	root1221_ceilings.md:123・A125	行 EconomyStep.cs:2175・2186-2189
+236	TariffFloor	挙動	root1221_ceilings.md:198	行 FiscalTables.cs:166
+240	TradeValueSmoothing	挙動		行 MultiNationSim.cs:1293
+244	TransportTargetPerPop	挙動		行 BilateralMarket.cs:388
+246	UnityMilitaryQuality	挙動		行 Coefficients.p03_debt_money.cs:83・行 Coefficients.p03_debt_money.cs:97
+261	WarLivestockOutputDamage	挙動		行 EconomyStep.cs:884
+270	国営の工場の比例の目標の四捨五入	挙動		行 World.cs:1423・2035・2015-2017・行 World.cs:2051・2060-2068
+271	DefaultCooldownMonths	挙動	D:/PoB_work/spare_1205/fiscal_1211/desig	行 Fiscal.cs:518・189・341・行 Fiscal.cs:523・行 World.cs:822
+272	BondRateMaxPerYear・ForeignBondYieldRatioCap	挙動	市場と財政の天井と床（A133）・fiscal_1211	行 Fiscal.cs:218・行 Fiscal.cs:5
+273	BorrowFractionOfGdp	挙動	root1221_ceilings.md:112・fiscal_1211	行 Fiscal.cs:357・365
+274	利払いの門（利払いが歳入の 0.67 に届くと借入を閉じる閾値）	挙動	fiscal_1211/design.md	行 Fiscal.cs:337-338・13・341
+280	ConscriptionPreWar	挙動	戦争の作り直し（A093）	行 World.cs:84・:352
+281	CoercionFollowsForce の上書き	挙動	戦争の作り直し（A093）・名簿 328 と組	行 MultiNationSim.cs:90・:423・行 World.cs:654
+285	疫病の飛び火の UrbanShare	挙動	病の 1 本（A089）	行 MultiNationSim.cs:1076・行 MultiNationSim.cs:1114
+288	招聘の送り手の枠の引き直し	挙動	移民（A090）	行 MultiNationSim.cs:1467-1477・:1499・行 MultiNationSim.cs:1599
+292	仲介者の稼ぎを財政の記帳×取り分で作る（IntermediaryKeepShare・LastRule	挙動	支配度の作り直し（A093）	行 Fiscal.cs:32・:62・行 World.cs:300
+297	国内の疫病の起きやすさの都市の割合（EpidemicOnsetRisk）	挙動	病の 1 本（A089）	行 World.cs:868-881・:863・行 World.cs:872-882
+299	建設の資材の量に国の支払い率	挙動	スロットの作り直し（A125・root1221_slotrecipe.md）	行 EconomyStep.cs:2155・:2166・行 EconomyStep.cs:2301・:2312
+307	PriceLevelFloor	挙動	root1221_ceilings.md:92（§3-3）	行 Coefficients.p03_debt_money.cs:89・行 World.cs:1282・行 World.cs:1284
+309	MaxSoldierFraction	挙動	戦争の作り直し（A093）・root1221_ceilings.md:145	行 MultiNationSim.cs:1203・行 MultiNationSim.cs:1241
+311	PriceFactorMax・DemandElasticityMaxDaily・DemandElas	挙動	root1221_priceband.md（表 7）・root1221_ceil	行 EconomyStep.cs:1392・行 EconomyStep.cs:1478・:2726
+316	PublicOrder	挙動	B009・⑧′ 抽象値の一掃	行 World.cs:655
+318	LastPairFlow	恒等	⑨ 掃除	行 BilateralMarket.cs:42・行 MultiNationSim.cs:878・:920・:935・行 MultiNationSim.cs:88
+321	Colony.PlayerInterest	挙動	戦争の作り直し（A093）	行 World.cs:1784・行 World.cs:1786
+323	DefeatShock・VictoryShock・DefeatShockDecayPerQuarte	挙動	戦争の作り直し（A093）・root1221_ceilings.md:236・:	行 World.cs:634・:673
+336	発見の 0/1	挙動	発見の連続化・習熟（A072）・ver2.0 の後	行 World.cs:130
+337	運河の開通	挙動	運び道	行 MultiNationSim.cs:1135・行 MultiNationSim.cs:1147-1175
+339	外債の消し込みと借入の貸し手を国の順に 1 国ずつ	挙動	外債の消し込み	行 CapitalMarket.cs:185-190・:269・行 MultiNationSim.cs:834・:844・行 MultiNationSim.cs
+343	信用の格付けの上下限と対外残高の 0 の切り	挙動	root1221_ceilings.md:93-95	行 CapitalMarket.cs:55-59・:131・行 CapitalMarket.cs:7-8・:54-57・:131
+344	招聘で受け手が送り手を兼ねる時の持ち物の混ぜ・同点の比べ	挙動	線 P	行 MultiNationSim.cs:1464・:1491・:1508-1536・行 MultiNationSim.cs:1540-1610
+348	輸入額と輸出額の注〈直近四半期〉・交易比重と本位の引力の月の食い違い	挙動	貿易が要る世界（66・67 の線・作者に聞く 5）	行 MultiNationSim.cs:678・:1285-1301・行 MultiNationSim.cs:679・:687・:746-767・行 World
+349	母港の判定	挙動	軍の予算	行 BilateralMarket.cs:395・行 EconomyStep.cs:411・:424-431・行 EconomyStep.cs:424・:437
+350	鉄道の運賃を外国の持分で外国の投資家へ	挙動	支配度の作り直し（A093）	行 BilateralMarket.cs:132-180・行 BilateralMarket.cs:133-181・:1191
+351	植民地の地代を州の格で首都の資本家（不在地主）へ	挙動	支配度の作り直し（A093）	行 EconomyStep.cs:641・:1976・行 EconomyStep.cs:642-654
+355	RuleDelivery・RuleReach	恒等	支配度（表の 65・84 行）	名 RuleReach・行 Fiscal.cs:256・:411
+357	ArmyPoliticalWeight	挙動	法の作り直し（A093・A058 に入るかは不明）	行 GameViewModel.Politics.cs:281・行 GameViewModel.Politics.cs:282
+360	TariffCeil・InterestCeil（つまみの上の端）	恒等	つまみの幅の線・名簿 236	行 FiscalTables.cs:38・:40・:157・:301・行 FiscalTables.cs:38・:40・:166・:309
+363	行政費・社会保障・年金の式の写し	恒等	財政の請求の写しの線（線④の後）	行 FiscalTables.cs:85・:93-97・行 FiscalTables.cs:93-97
+365	王権が議会を押し戻す 2 本（巻き戻しの 4 つの門・王権を推す思想の圧）	挙動	王権と議会の作り直し・root1221_ceilings.md:271-272	行 GameViewModel.Politics.cs:296-303・行 GameViewModel.Politics.cs:297-303
+370	CumEducationCost・CumStateMonopolyRevenue	恒等	累計 2 本の線	行 EconomyStep.cs:1545・:1587・行 EconomyStep.cs:1642・:1684
+372	世界の値段の硬い帯（PriceBandFloorMul・PriceBandCeilMul）	挙動	root1221_ceilings.md:101・root1221_priceb	行 BilateralMarket.cs:781
+377	_lastEpiYear・_lastWeatherYear・_lastHarvestYear	挙動	疫病の線（名簿 284）	行 MultiNationSim.cs:1051・:1055-1056・:1082・:1088-1089・行 MultiNationSim.cs:1089-10
+383	DebtGrip の Clamp01	挙動	root1221_ceilings.md:114・王権と議会	名 Clamp01
+384	思想の発見が自己対戦の点数の落ちを読む（ScoreDecline・ScoreStanding）	挙動	発見・参照表〈名簿へ入る主な違反〉5 行目	行 MultiNationSim.cs:519-520・行 MultiNationSim.cs:520・:676・行 World.cs:161
+389	為替の偏り ±0.2（0.2 は係数ですらない・ExchangeTradeAdjust 3.0）	挙動	束〈市場と財政の天井と床〉・A133	行 Coefficients.p03_debt_money.cs:100・行 World.cs:1292
+390	銀の比を ExchangeRateFloor 0.3〜ExchangeRateCeil 3.0 で切	挙動	束〈市場と財政の天井と床〉・A133	行 CapitalMarket.cs:58・行 World.cs:1300・行 World.cs:820・1293
+391	金の引き TradeGoldPull＝bal×min(1, rel)	挙動	束〈市場と財政の天井と床〉	行 MultiNationSim.cs:779
+392	国債の評価損の重み Clamp01(債務÷年の GDP)（BondLossConfWeight 0.	挙動	束〈市場と財政の天井と床〉	名 Clamp01・行 Coefficients.p03_debt_money.cs:69
+393	過熱の脆さ max(0, 熱−1.0)（OverheatFragility 1.1・閾値 1.0）と	挙動	束〈市場と財政の天井と床〉	行 Coefficients.p03_debt_money.cs:59-60
+396	議会の圧力で統制力に足して Clamp01（ParliamentPressureRate 0.04）	挙動	王権と議会・A103	名 Clamp01
+399	兵器の傷み Math.Min(0.9, warWear)	挙動	戦争の作り直し（ver2.0 の後）	名 ArmsFillContribution・行 EconomyStep.cs:530
+411	関税の好みの輸出の反対の項 Clamp01((輸出＋作り手向けの輸入)÷月の名目 GDP)（Tari	挙動	法の好み（政治の作り直し）	名 Clamp01
+413	挑戦の比 Clamp01(挑戦÷max(1, 強制))	挙動	王権と議会・A103	名 Clamp01
+414	軍の押しの重み Clamp01(兵の割合÷平時の上限) と和の Clamp01(重み＋解散＋0.5×	挙動	王権と議会・A103	名 Clamp01
+415	不満度＝Clamp01(WantWeight 0.8×Pos(差))	挙動	A103（闘争度の 2 項）	名 Clamp01
+416	便乗の勢い Clamp01((改革派＋急進派)÷強制×BandwagonSensitivity 0.	挙動	王権と議会・A103	名 Clamp01
+417	意識の目標 Clamp01((識字×転化×都市＋便乗)×報道)（最大 1.875）	挙動	王権と議会・A103	名 Clamp01
+421	保守の重み Clamp01(rich÷2) と富の超過の上 WealthExcessCap 3＝二重	挙動	政治の作り直し	名 Clamp01
+422	恐慌の強さ Clamp01(落ち込み÷FascismCrisisSlumpRef 0.20)	挙動	政治の作り直し	名 Clamp01
+423	左派の脅威 Clamp01(左派の割合÷FascismCrisisLeftRef 0.30)	挙動	政治の作り直し	名 Clamp01
+426	聖職者への流れ Math.Min(1, attract÷ClergyAttractThreshold	挙動	中流の入りと出（A101）	行 Coefficients.p03_debt_money.cs:13
+429	合流した勢力の結束 Clamp01(大＋FactionMergeCohesionGain 0.5×小	挙動	王権と議会・A103	名 Clamp01
+431	衛生 Clamp01(インフラ＋SoapSanitationWeight 0.3×石鹸)	挙動	上下水道の錠（sanit_1209/design.md）	名 Clamp01
+436	通貨改革の平価を ExchangeRateFloor 0.3〜1.0 で黙って削る（プレイヤーと A	挙動	束〈市場と財政の天井と床〉・名簿 144 の隣	行 World.cs:820
+437	国営工場の目標 0〜StateTargetMax 99（作者仕様の数え器の幅）	恒等（張り付かない見込み	例外の印の候補（ceilings 5 の問い 3）	行 World.cs:46・52・2107
+438	国庫の余りを戻す率 OpulenceSpendRatePerYear 0.6（784 の早い戻りは通	挙動	国庫の積みの線（dbt・fsc・fsc2 の続き・root1221_growth	行 World.cs:784-786
+443	国債の返済は床の分 BondRepayFracPerMonth（年 1%）だけで、豊かさの線の上の余	挙動	国庫の積みの線・A133	行 Fiscal.cs:164-165
+445	外資の配当が固定の率 CapitalDividendRatePerQuarter 0.02。地代から	挙動（旗の旧の道を消す段	root1221_timing_audit.md B-6 の後	名 CapitalDividendRatePerQuarter・行 CapitalMarket.cs:117
+447	薄れの固定の係数 FactionCohesionDecay 0.10・SeizureChillDec	挙動	root1221_timing_audit.md B-4（熟練は ver2.0 	行 World.cs:2141
+459	安全保障の脅威（SecurityThreat ほか）	挙動	後：戦争の作り直し	行 World.cs:1048〜1051
+461	協力度（議会と王権・世論と体制）	挙動	後：政治の作り直し／今（切りは名簿 394・395）	行 World.cs:638・:639
+462	軍の帰属（ArmyAllegiance）	挙動	名簿 365 と同じ束（切りは名簿 398）	行 World.cs:640
+463	政体の実績と在任	挙動	今・挙動（乗数の床は名簿 418・薄れの係数は 446）	行 World.cs:641・:642
+464	直近の政変数	挙動	後：政治の作り直し	行 World.cs:644
+465	公約の信用	挙動	今・挙動（薄れの係数は名簿 446）	行 World.cs:411
+466	選挙の押し込みの効きと使った額	挙動	今	行 World.cs:401・:402
+467	選挙の余白	挙動	正統性と同じ束	行 World.cs:472
+468	強制（Coercion）	挙動	正統性と同じ束（名簿 281・328 と組）	行 World.cs:645
+470	改革派と急進派の力	挙動	今・挙動	行 World.cs:657・:658
+471	政治の押しの予算	挙動	政治資本と同じ束（二重計上の片方・作者の選び）	行 World.cs:671
+477	信用の格付けの欄	恒等	今・恒等	行 World.cs:1243〜1247
+478	金融の過熱度	挙動	今	行 World.cs:707
+481	払えない月の累計	挙動	後：投資と信用の核	行 World.cs:821
+482	外国の国債の買い手の溜まり	挙動	今・挙動	行 World.cs:319
+483	損の負債化の累計	恒等	今・恒等	行 World.cs:854
+484	本位の引き	挙動	名簿 318 と同じ束（1 で切る所は 391）	行 World.cs:831・:835
+491	思想の割合・不満度の関数・中核の民族の割合・開幕の対立の種	残す	例外の名簿へ（名簿には〈残す〉として）	行 MultiNationSim.cs:229
+492	成約ごとに掛かる対外の率と 400 回の打ち切り（IsolationExportWeight・Heg	挙動	名簿 164・165・184・354 と同じ線。交戦の側を先に	行 BilateralMarket.cs:28-37・:794-795・:903-905・:1056・:1080-1082・:1117-1119・:1158
+493	陸の運賃を世界の船の持ち主へ配る	挙動	次の行（着値と実際の運賃）と同じ線。名簿 350 は線路の外国の持分で別	行 BilateralMarket.cs:1132-1141・:1191-1199
+494	着値の運び賃は重さで増え、払う運賃は重さを読まない	挙動	前の行と同じ線	行 BilateralMarket.cs:684-689・:937-940・:1021-1024・:1058-1064・:1115
+495	陸の荷を船の容量で縛る	挙動	新規の設計 1 本。台帳 A002 は道の探し方で別	行 BilateralMarket.cs:389・:394・:425-428・:1086・:1156
+496	輸入の商人の予算が借金 0 なら無限・残れば持ち金だけ	挙動	台帳 B084（2 回目）。前の案は今と同じ振る舞いになると m1529 の記録	行 BilateralMarket.cs:702-707・:883・:1204-1210
+497	首都の州が自分で掘った原油が必要の 25% を超えた時だけ軍の燃料を買う（OilViableProd	挙動	陸の荷を船の容量で縛る行の後〈AI の推奨・確認待ち〉	行 EconomyStep.cs:1082-1090・:1126-1133・:1961-1968
+498	車両の燃料は買えても買えなくても軍の力が変わらない（MotorFuelRate 0.05）	挙動	前の行と必ず同じ線（門だけを外すと全ての国が効きの無い買い物をする）	名 MotorFuelRate・行 EconomyStep.cs:993・:1082-1090・:1113・:1902-1908
+499	工事の進みと材料の採算率が物価を読まない	挙動	単独の線。EconomyStep.cs を触る線と重ねない	行 EconomyStep.cs:2283-2287・行 World.cs:1460-1466・:1476・:1494
+501	全国の工場の目標はプレイヤーだけの入口（注は〈AI も同じ入口〉）	恒等	注は結果を変えない束・入口は工場の器（A125）	行 World.cs:47-48
+502	国家破産の崖（InsolvencyMonths が 1 か月分で国債を全額消す）	挙動	名簿 271・274・481 と一緒（fiscal_1211/design.md	行 Fiscal.cs:180・:184-190・:492-498
+503	金銀の本位を機構が止めて戻す（GoldSuspendMinFundingRatio 0.7・Gold	挙動	通貨制度の束（ver2.0 の後）	行 Coefficients.p03_debt_money.cs:84-86・行 Fiscal.cs:195・:276-289
+504	切り下げの記憶が 2% を超える間は本位へ戻れない（CapitalFlightDistrustThr	挙動	前の行と同じ線・名簿 342（同じ係数）・46	行 Fiscal.cs:95・:287-289・:335-338
+505	資本の移動を縛る法を国際資本の段が読まない（CapitalControlLaw・CapitalCon	挙動	名簿 100・101・127・202・343 と同じ束	行 CapitalMarket.cs:21-209・行 Fiscal.cs:351
+506	銀本位の国の外債の利子を下だけ 1 で切る	挙動	名簿 390 と同じ線	行 Fiscal.cs:77-82・:124-126・:316-321
+507	最後の貸し手の崖（LolrHeatTrigger 0.9・LolrMinFunding 0.6・Lo	挙動	投資と信用の核（ver2.0 の後）。それまで残す	行 Coefficients.p03_debt_money.cs:56・:58・:62
+508	運河へ貯蓄の 3% を利益を見ずに払う（CanalInvestFrac 0.03）	挙動	名簿 337 と同じ線	行 MultiNationSim.cs:1157-1171
+509	国をまたぐ移住の下駄 CrossBorderOppGapThreshold 0.5	挙動	国をまたぐ移民の作り直し（A090・段 E）	行 MultiNationSim.cs:1454-1455
+511	州の値打ちに土地の逓減を直に掛ける（LandFactor）	挙動	移民の作り直し（A090・線 P）	行 EconomyStep.cs:823
+512	国の食の充足を足して引く	挙動	国をまたぐ移民の作り直し（A090）に乗せる	行 MultiNationSim.cs:1468
+525	統一の宣戦と併合の資格が国名と文化の札で決まる	挙動	台帳 B043（名乗りの条件の線）・宣戦の側は名簿 23 と A093	行 World.cs:1822
+530	内戦で残った国が 5 年の時計で親へ戻る（RumpReabsorbYears・RumpGdpFrac	挙動	戦争の作り直し（A093・ver2.0 の後）	行 MultiNationSim.cs:950-966
+534	旗 LaborFloorOffGate（値 2.0・0 より大きいかだけを見る）	恒等	結果を変えない束（violations_1222b.md 束い）	行 EconomyStep.cs:2506
+537	読み手 0 の欄と関数（TradeReachDiag・清算の数え 11 本・AttentionCol	恒等	root1222_dormant.md の線 2（既に線の形）。そこに無い Id	行 BilateralMarket.cs:7-9・行 World.cs:368

@@ -1,3 +1,4 @@
+# (2349) 採った後に既定を基線 m2349 へ直した（NGB＝ng2349_20261228:m2349M・RMD＝measurements/m2349_20261228〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2349/base_ins・S11 の基準の生は D:/PoB_work/keep_2349/a11・表の名簿は measurements/m2349_20261228/s11_tables.txt＝132）。どちらも同じ木 c21319947＝次の回は RMD を渡さなくてよい。gdp20・post・ext・low10 の基線も keep_2349 へ直した。S11 のタグは m2349S の形で渡す（m2349S11 と渡すと statkit の名が崩れる）。
 # (2349) 合流（波368・検診の回）の読み手（m2344/read_m2344.sh の写し・M も S11 も m2344 の既定で回す＝RMD は渡さない）。段の並びは変えない。線の読みは c368mh/read_mh.py と、合流の足し m2349/line_extra.py を手で回す。検診は c335zk/checkup.py と m2212/std78.py。
 # (2344) 合流（波367）の読み手（m2339/read_m2339.sh の写し）。採った後に既定を基線 m2344 へ直した（NGB＝ng2344_20261227:m2344M・RMD＝measurements/m2344_20261227〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2344/base_ins・S11 の基準の生は D:/PoB_work/keep_2344/a11・表の名簿は measurements/m2344_20261227/s11_tables.txt＝132）。どちらも同じ木 240c6f8e3＝次の回は RMD を渡さなくてよい。gdp20・post・ext・low10 の基線も keep_2344 へ直した。線の門は m2341/pr_read.py、足しは m2344/line_extra.py（道は引数）。
 # (2339) 採った後に既定を基線 m2339 へ直した（NGB＝ng2339_20261227:m2339M・RMD＝measurements/m2339_20261227〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2339/base_ins・S11 の基準の生は D:/PoB_work/keep_2339/a11・表の名簿は measurements/m2339_20261227/s11_tables.txt＝132）。どちらも同じ木 9929e67b2＝次の回は RMD を渡さなくてよい。gdp20・post・ext・low10 の基線も keep_2339 へ直した。給付の線の足し wf_extra.py は道を引数で渡す（基線の道は焼き込んでいない）。
@@ -248,8 +249,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2344_20261227:m2344M}
-RMD=${RMD:-measurements/m2344_20261227}   # (2344) M も S11 も同じ木 240c6f8e3（readM と readS11）
+NGB=${NGB:-ng2349_20261228:m2349M}
+RMD=${RMD:-measurements/m2349_20261228}   # (2349) M も S11 も同じ木 c21319947（readM と readS11）
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
