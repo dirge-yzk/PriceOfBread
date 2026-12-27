@@ -926,7 +926,7 @@ public static class EconomyStep
                 double work = lwW ? WeightedWork(lpop, region, coef, part, (lwRole[lp] & 1) != 0 ? mPow : 0.0)
                     : LaborSupply.AdultWork(lpop.Ages, coef, part, 1.0) + lpop.AgeShareSpan(AgeSpan.Child10To15) * coef.ChildWorkFactor * lpop.ChildLaborRate.Value;
                 double laborBase = lwW ? handBase : engineerBase;
-                if (insOn) Instruments.LwkWork(region, lp, part, work, laborBase, s.GoodId == Catalog.LaborId ? lawHoursMul : 1.0);   // Instruments〔履歴 EconomyStep.cs#128〕
+                if (insOn) Instruments.LwkWork(region, lp, part, work, laborBase, s.GoodId == Catalog.LaborId ? lawHoursMul : 1.0, world);   // Instruments〔履歴 EconomyStep.cs#128〕
                 // ⚠**新しい経路を作らない**＝既存の労働供給（この work）に乗せるだけ＝産出減・賃金上昇・食料不足は既存の市場が創発させる。〔履歴 EconomyStep.cs#129〕
                 if (lpop.MilitiaShare.Value > 0) work *= System.Math.Max(0.0, 1.0 - lpop.MilitiaShare.Value);
                 boost *= work / laborBase;

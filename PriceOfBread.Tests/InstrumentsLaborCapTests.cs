@@ -57,7 +57,7 @@ public class InstrumentsLaborCapTests
         var c = new Coefficients();
         var pop = r.Pops[0];
         Instruments.LwkRegion(r, c);
-        Instruments.LwkWork(r, 0, 0.4, work, laborBase, 1.0);
+        Instruments.LwkWork(r, 0, 0.4, work, laborBase, 1.0, null);
         return Instruments.LwkWorkerCap(pop, 7.0, Catalog.LaborId);
     }
 
@@ -92,7 +92,7 @@ public class InstrumentsLaborCapTests
         var farm = Lab("", farmCap); farm.GoodId = Catalog.FarmLaborId; farm.Productivity = 5;
         var r = new Region { Name = "a", Markets = m, Pops = [new Pop { Size = size, MilitiaShare = new Share(militia) }], Producers = [Lab("", plainCap), farm] };
         Instruments.LwkRegion(r, new Coefficients());
-        Instruments.LwkWork(r, 0, 0.4, work, 0.35, lawMul);
+        Instruments.LwkWork(r, 0, 0.4, work, 0.35, lawMul, null);
         return r;
     }
     private static Dictionary<string, string> LwRowOf(params Region[] rs)
@@ -139,7 +139,7 @@ public class InstrumentsLaborCapTests
         Assert.Equal(126.0, Num(LwRowOf(r)["plainWorkerCapPerMonth"]), 9);
     }
 
-    /// <summary>lwk_s の右端の 2 列：1 国を 8 時間に固定した 2 国の世界の 1 年目の行で、工場労働者の倍＝1−届き×(1−0.8568484)・農民と技師は 1。届きは州の治める割合×行政の足り具合。</summary>
+    /// <summary>lwk_s の右端の 3 列（州の届き・掛けた倍・国の法の段）：1 国を 8 時間に固定した 2 国の世界の 1 年目の行で、工場労働者の倍＝1−届き×(1−0.8568484)・農民と技師は 1。届きは州の治める割合×行政の足り具合。</summary>
     [Fact]
     public void T8_lwk_sは州の届きとエンジンが掛けた倍を書く()
     {
@@ -159,11 +159,12 @@ public class InstrumentsLaborCapTests
             Instruments.Close(sim);
             var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "lwk_s97.tsv"));
             var h = lines[0].Split('\t'); int I(string c) => Array.IndexOf(h, c);
-            Assert.Equal(h.Length - 1, I("lawHoursMulIndex")); Assert.Equal(h.Length - 2, I("lawReachShare"));
+            Assert.Equal(h.Length - 1, I("lawHoursCode")); Assert.Equal(h.Length - 2, I("lawHoursMulIndex")); Assert.Equal(h.Length - 3, I("lawReachShare"));
             int cut = 0, one = 0; var seen = new HashSet<double>();
             foreach (var x in lines.Skip(1).Select(l => l.Split('\t')))
             {
                 double reach = Num(x[I("lawReachShare")]), mul = Num(x[I("lawHoursMulIndex")]);
+                Assert.Equal(x[I("nation")] == eight ? "0" : "3", x[I("lawHoursCode")]);   // 国の法の段（8 時間＝0・無制限＝3）
                 if (x[I("nation")] == eight && x[I("role")] == "1")
                 {
                     Assert.True(Math.Abs(mul - (1 - reach * (1 - 0.8568484))) < 1e-6, $"{x[I("region")]}：倍 {mul}・届き {reach}");
