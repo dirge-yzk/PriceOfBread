@@ -94,6 +94,7 @@ public static partial class Instruments
         return x;
     }
 
+    // (2352) この写しは本体の CrownParliament.Try* を呼ばない：計器の列はエンジンの関数を呼ばず設計の式から作る決まり（前の四半期の断面から当て直して残差を見る＝同じ関数を呼ぶと食い違いを見つけられない・0 の 417 ⑤ はこれで閉じる）。
     /// <summary>Step の順の当て直し（純粋な関数）。start＝始まりの PC・crown／seizure／coop／army＝Step の瞬間の値（前の断面）・cur＝その政体の支持。</summary>
     internal static CrownRun CrownApply(in CrownInputs x, Coefficients c, double start, Polity polityAtStep, CrownForm crownAtStep, SeizureForm seizureAtStep, double coop, double army, double cur)
     {
