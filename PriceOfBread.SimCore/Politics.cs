@@ -814,10 +814,8 @@ public static class Politics
     /// CheckSecession の中の式をそのまま出した純関数（演算の順は同じ）。tariffInterest は呼び手が渡す（エンジンは直前に RegionTariffInterest を代入した値・計器は前の四半期のエンジンの値）。</summary>
     internal static SecParts SecessionParts(World w, Coefficients c, Region r, Region cap, double stance, double tariffInterest)
     {
-        double cultDist = ((r.Culture.Length > 0 && cap.Culture.Length > 0 && r.Culture != cap.Culture) ? 0.5 : 0)
-                        + ((r.Religion.Length > 0 && cap.Religion.Length > 0 && r.Religion != cap.Religion) ? 0.5 : 0);
         double core = AvgRegionCoreShare(r);
-        cultDist = PoliticalQuantities.Toward(cultDist, 1.0 - core, 1.0);
+        double cultDist = 1.0 - core;   // 文化と宗教の札の比べは Toward(…, 1.0 − core, 1.0) が必ず上書きしていた（名簿 524）＝中核でない割合そのもの
         double mil = AvgRegionMilitancy(r);
         double tariffTerm = Math.Abs(stance - tariffInterest) * mil * c.SecessionPressureScale * (1 + c.CultureSecessionWeight * cultDist);
         double pressure = tariffTerm, ethnic = 0;
