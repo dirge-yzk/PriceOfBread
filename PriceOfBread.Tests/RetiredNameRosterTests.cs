@@ -152,6 +152,7 @@ public class RetiredNameRosterTests
         ("DeletedPm2280", new Regex(@"\bUniversalConscriptionFactor\b", RegexOptions.Compiled), "2026-12-25", "起票 5-9・名簿 B125・B199・(2280) c354pm（〈AI の推奨・確認待ち〉）：画面の兵の目標だけが読んでいた皆兵の 2.5 倍の係数を、画面が本体の口 Military.SeatsTotal を読む形にして係数ごと消した"),
         ("DeletedPu2305", new Regex(@"\b(FoodOutputAnchorProduction|IndCapitalOutputYears)\b", RegexOptions.Compiled), "2026-12-26", "(2305) c359pu 名簿 158・170（作者 12-06「固定倍率は全て消す予定」）：既定 1.0 で掛けるだけだった食の採れ高の錨の混ぜと工業化度の資本の年数（κ）を係数ごと消した。式は 1.0 倍を外しただけ"),
         ("DeletedRs2333", new Regex(@"\b(ResearcherFrac|ResearcherPopIndex|PopClass\.Researcher)\b|研究者", RegexOptions.Compiled), "2026-12-27", "(2333) c365rs 休眠の束 1・台帳 A136：研究者の層（割合 ResearcherFrac・州の添字 ResearcherPopIndex・階級番号 13 PopClass.Researcher）を消した。開幕の表でも財の表でも全て 0 で、どの州にも居なかった。発見は技師の層が担う"),
+        ("DeletedHl2340", new Regex(@"\b(TechProductivity|LaborFatigueExp|LaborFatiguePenalty)\b", RegexOptions.Compiled), "2026-12-27", "(2340) c367hl 台帳 A143・A145（作者 12-22）：国の実の労働時間から全ての能力（畑・鉱山・工場・工房）に掛けていた倍の関数 World.TechProductivity と係数 2 本を消した。労働時間の法は工場の労働力の財だけに、届いた割合で掛かる（LaborSupply.LawHoursOutput・〈AI の推奨・確認待ち〉）"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

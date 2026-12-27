@@ -57,8 +57,8 @@ public class InstrumentsLaborCapTests
         var c = new Coefficients();
         var pop = r.Pops[0];
         Instruments.LwkRegion(r, c);
-        Instruments.LwkWork(r, 0, 0.4, work, laborBase);
-        return Instruments.LwkWorkerCap(pop, 7.0);
+        Instruments.LwkWork(r, 0, 0.4, work, laborBase, 1.0);
+        return Instruments.LwkWorkerCap(pop, 7.0, Catalog.LaborId);
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public class InstrumentsLaborCapTests
         finally { Instruments.SelectTables(null); }
     }
 
-    private static Region Reg2(double size, double plainCap, double plainDemand, double farmCap, double farmDemand, double work, double militia)
+    private static Region Reg2(double size, double plainCap, double plainDemand, double farmCap, double farmDemand, double work, double militia, double lawMul = 1.0)
     {
         var m = new Market[Catalog.Goods.Length];
         for (int g = 0; g < m.Length; g++) m[g] = new Market { Price = 1.0 };
@@ -92,7 +92,7 @@ public class InstrumentsLaborCapTests
         var farm = Lab("", farmCap); farm.GoodId = Catalog.FarmLaborId; farm.Productivity = 5;
         var r = new Region { Name = "a", Markets = m, Pops = [new Pop { Size = size, MilitiaShare = new Share(militia) }], Producers = [Lab("", plainCap), farm] };
         Instruments.LwkRegion(r, new Coefficients());
-        Instruments.LwkWork(r, 0, 0.4, work, 0.35);
+        Instruments.LwkWork(r, 0, 0.4, work, 0.35, lawMul);
         return r;
     }
     private static Dictionary<string, string> LwRowOf(params Region[] rs)
@@ -122,12 +122,58 @@ public class InstrumentsLaborCapTests
         double Cap(double militia)
         {
             var r = Reg2(100, 10, 5, 20, 9, 0.40, militia);
-            return Instruments.LwkWorkerCap(r.Pops[0], 7.0);
+            return Instruments.LwkWorkerCap(r.Pops[0], 7.0, Catalog.LaborId);
         }
         Assert.Equal(100 * 7.0 * 0.40, Cap(0.0), 9);
         Assert.Equal(100 * 7.0 * 0.40 * 0.5, Cap(0.5), 9);
         Assert.Equal(0.0, Cap(1.0), 9);
         Assert.Equal(Cap(0.0) * 0.75, Cap(0.25), 9);
+    }
+
+    [Fact]
+    public void T7_労働時間の法の倍は工場の労働力の能力だけに掛かり農業労働には掛からない()
+    {
+        var r = Reg2(100, 10, 5, 20, 9, 0.40, 0.5, lawMul: 0.9);
+        Assert.Equal(100 * 7.0 * 0.40 * 0.5 * 0.9, Instruments.LwkWorkerCap(r.Pops[0], 7.0, Catalog.LaborId), 9);
+        Assert.Equal(100 * 7.0 * 0.40 * 0.5, Instruments.LwkWorkerCap(r.Pops[0], 7.0, Catalog.FarmLaborId), 9);
+        Assert.Equal(126.0, Num(LwRowOf(r)["plainWorkerCapPerMonth"]), 9);
+    }
+
+    /// <summary>lwk_s の右端の 2 列：1 国を 8 時間に固定した 2 国の世界の 1 年目の行で、工場労働者の倍＝1−届き×(1−0.8568484)・農民と技師は 1。届きは州の治める割合×行政の足り具合。</summary>
+    [Fact]
+    public void T8_lwk_sは州の届きとエンジンが掛けた倍を書く()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_lwklaw_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Instruments.Configure(dir, "*"); Instruments.SelectTables("lwk_s");
+            var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 97) { DiplomacyFrozen = true };
+            var w = sim.Nations[0].World;
+            for (int d = 0; d < 4 * Calendar.DaysPerQuarter; d++)
+            {
+                if (d % Calendar.DaysPerMonth == 0) { w.WorkHours = w.Policy.WorkHours = WorkHours.Eight; int k = 0; foreach (var r in w.Regions) { r.Rule = [1.0 - 0.1 * (k++ % 5), 0.0, 0.0, 0.0]; r.AdminFill = 0.5; } }
+                sim.StepDay();
+                if ((d + 1) % Calendar.DaysPerQuarter == 0) Instruments.Quarter(sim, 97, d / Calendar.DaysPerQuarter);
+            }
+            string eight = Instruments.NameOf(w);
+            Instruments.Close(sim);
+            var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "lwk_s97.tsv"));
+            var h = lines[0].Split('\t'); int I(string c) => Array.IndexOf(h, c);
+            Assert.Equal(h.Length - 1, I("lawHoursMulIndex")); Assert.Equal(h.Length - 2, I("lawReachShare"));
+            int cut = 0, one = 0; var seen = new HashSet<double>();
+            foreach (var x in lines.Skip(1).Select(l => l.Split('\t')))
+            {
+                double reach = Num(x[I("lawReachShare")]), mul = Num(x[I("lawHoursMulIndex")]);
+                if (x[I("nation")] == eight && x[I("role")] == "1")
+                {
+                    Assert.True(Math.Abs(mul - (1 - reach * (1 - 0.8568484))) < 1e-6, $"{x[I("region")]}：倍 {mul}・届き {reach}");
+                    Assert.Contains(new[] { 0.5, 0.45, 0.4, 0.35, 0.3 }, v => Math.Abs(v - reach) < 1e-9); seen.Add(reach); cut++;
+                }
+                else { Assert.Equal(1.0, mul); one++; }
+            }
+            Assert.True(cut >= 3 && one >= 10 && seen.Count >= 2, $"前提：行が揃う（{cut}・{one}・届きの種類 {seen.Count}）");
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
     [Fact]
