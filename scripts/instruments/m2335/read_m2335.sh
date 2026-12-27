@@ -1,3 +1,4 @@
+# (2335) 採った後に既定を基線 m2335 へ直した（NGB＝ng2335_20261227:m2335M・RMD＝measurements/m2335_20261227〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2335/base_ins・S11 の基準の生は D:/PoB_work/keep_2335/a11・表の名簿は measurements/m2335_20261227/s11_tables.txt＝131）。どちらも同じ木 0cc11960e＝次の回は RMD を渡さなくてよい。gdp20・post・ext・low10 の基線も keep_2335 へ直した（low10 は出力先を腕ごとに新しいフォルダにし、rc=0 を見てから ext を回す＝途中で落ちると前の腕の件数が残る）。
 # (2335) 合流（波365）の読み手（m2330/read_m2330.sh の写し・M も S11 も m2330 の既定で回す＝RMD は渡さない）。段の並びは変えない。線の門は fx_emptyland2/emptyland2.py（el）・記録は c365nn/read_nn.py と read_lit_nn.py（nn）を手で回す。
 # (2330) 採った後に既定を基線 m2330 へ直した（NGB＝ng2330_20261227:m2330M・RMD＝measurements/m2330_20261227〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2330/base_ins・S11 の基準の生は D:/PoB_work/keep_2330/a11・表の名簿は measurements/m2330_20261227/s11_tables.txt＝131）。どちらも同じ木 8a3024b30＝次の回は RMD を渡さなくてよい。gdp20・post・ext・low10 の基線も keep_2330 へ直した（ext.py は low10.py の出力が無いと 0 と読む＝先に low10.py を同じ引数 3 で回す）。
 # (2330) 合流（波364）の読み手（m2326/read_m2326.sh の写し・M も S11 も m2326 の既定で回す＝RMD は渡さない）。変えた所：使えなくなった sc_first を CHECKUP=1 の並びから外した。線 c364bs の門は c364bs/read_bs.py・trade_read.py・arrears_read.py を手で回す。
@@ -243,8 +244,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2330_20261227:m2330M}
-RMD=${RMD:-measurements/m2330_20261227}   # (2330) M も S11 も同じ木 8a3024b30（readM と readS11）
+NGB=${NGB:-ng2335_20261227:m2335M}
+RMD=${RMD:-measurements/m2335_20261227}   # (2335) M も S11 も同じ木 0cc11960e（readM と readS11）
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
