@@ -170,10 +170,10 @@ public class RetiredNameRosterTests
         ("Industrialization", "SimCore", "Instruments/InstrumentsScore.cs", 1),
         ("Industrialization", "SimCore", "Model.cs", 4),
         ("Industrialization", "SimCore", "NationConfig.cs", 1),
-                ("Industrialization", "SimCore", "Simulation.cs", 3),   // (1803) c239sw 大恐慌の廃棄の 3 行を消した（6→3）
+        ("Industrialization", "SimCore", "Simulation.cs", 3),   // (1803) c239sw 大恐慌の廃棄の 3 行を消した（6→3）
         ("Industrialization", "SimCore", "Territory.cs", 1),
-                ("Industrialization", "SimCore", "World.cs", 3),
-                ("Industrialization", "App", "ViewModels/GameViewModel.Diplomacy.cs", 1),
+        ("Industrialization", "SimCore", "World.cs", 3),
+        ("Industrialization", "App", "ViewModels/GameViewModel.Diplomacy.cs", 1),
         ("Industrialization", "App", "ViewModels/GameViewModel.Header.cs", 2),
         ("Industrialization", "App", "ViewModels/GameViewModel.Map.cs", 2),
         ("Industrialization", "App", "ViewModels/GameViewModel.Production.cs", 3),
@@ -192,7 +192,7 @@ public class RetiredNameRosterTests
         ("Satisfaction", "SimCore", "Model.cs", 1),
         ("Satisfaction", "SimCore", "SelfPlay.cs", 1),   // (2337) c366pu 名簿 14：NationStanding.Satisfaction の欄を消した（2→1）
         ("Satisfaction", "Runner", "PlayHarness.cs", 2),
-                ("Satisfaction", "App", "SeriesStore.cs", 1),
+        ("Satisfaction", "App", "SeriesStore.cs", 1),
         ("Satisfaction", "App", "ViewModels/GameViewModel.Pop.cs", 1),
         ("Satisfaction", "App", "ViewModels/GameViewModel.cs", 1),
         ("Satisfaction", "Display", "PopTables.cs", 4),
