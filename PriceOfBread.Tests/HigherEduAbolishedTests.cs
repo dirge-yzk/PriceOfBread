@@ -38,7 +38,7 @@ public class HigherEduAbolishedTests
     }
 
     [Fact]
-    public void T3_研究者の層は無く大学の作り手も現れない()
+    public void T3_研究者の層は無く作り手の財の番号は表の範囲に収まる()
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         foreach (var r in sim.World.Regions)
