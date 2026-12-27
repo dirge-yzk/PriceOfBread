@@ -1911,7 +1911,15 @@ public class InstrumentsTests
                 Assert.Equal("イギリス", Instruments.NameOf(sim.Nations[2].World));   // (976) B9 名指しの添字が英を指す前提
                 sim.Nations[2].World.Coef.MaxInterestShareOfRevenue = new Share(LimitUnderTest);   // 英の限界を 0.60 に動かす（国ごと別インスタンス）＝英の利払い÷歳入はこの盤面で 0.35〜1.0 を動く＝限界の両側の月と反転が実際に現れる（0.67 よりは下＝仏の線 ≦ 限界 の不変条件を保つ）
                 limit = sim.Nations[2].World.Coef.MaxInterestShareOfRevenue.Value;
-                RunMatch(sim, Quarters, instr: true);
+                // (2356) 前提〈英の比が限界の両側を動く〉を種の軌道に預けない：四半期の最初の月の利払いを、奇数の四半期は歳入の 0.9（限界の上）・偶数は 0.3（限界の下）に試験の中で置く（門は月初の利払い÷歳入を読む＝月末の Fiscal.Step が次の月の値を書き直す＝置きは最初の月だけ）。上→下の置きの間に反転が必ず 1 つ以上在る
+                RunMatch(sim, Quarters, instr: true, beforeQuarter: (s, q) =>
+                {
+                    var uk = s.Nations[2].World;
+                    Assert.Equal("イギリス", Instruments.NameOf(uk));
+                    double rev = uk.LastRevenuePerMonth.Value;
+                    Assert.True(rev > 0, $"前提：英の歳入が正（四半期 {q}）");
+                    uk.LastInterestPerMonth = new MoneyPerMonth(rev * (q % 2 == 1 ? 0.9 : 0.3));
+                });
             }
             finally { Instruments.Configure(null, null); }
             var (nh, nr) = Table(System.IO.Path.Combine(dir, "nation_s1789.tsv"));
@@ -1971,6 +1979,7 @@ public class InstrumentsTests
             Assert.True(checkedQ >= 4 * (Quarters - 3), $"突き合わせた四半期が少ない（{checkedQ}）");
             Assert.True(limitMonthsTotal > 0 && openMonthsTotal > 0, $"対照：限界の上の月 {limitMonthsTotal}・下の月 {openMonthsTotal} のどちらかが無い");
             Assert.True(crossingsTotal > 0, "対照：英の限界の縁の反転が1度も無い　" + string.Join(" ", ukRatios.Select(v => v.ToString("F2"))));
+            Assert.True(ukRatios.Any(v => v >= limit) && ukRatios.Any(v => v < limit), "対照：英の比が限界の両側の月を持つ（試験の中で置いた月）　" + string.Join(" ", ukRatios.Select(v => v.ToString("F2"))));
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
