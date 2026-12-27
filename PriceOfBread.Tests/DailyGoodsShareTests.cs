@@ -220,16 +220,16 @@ public class DailyGoodsShareTests
         Near(5, Got(r, Cloth), "衣料", 1e-7); Near(25, Got(r, Veg), "野菜", 1e-7); Near(5, Got(r, Furn), "家具", 1e-7);
     }
 
-    /// <summary>満ちる財の境は、お金が減る側にも増える側にも動く：割高な 2 財の片方が届かない月、残ったお金で前は満ちなかった財が満ちる。必要 10 ずつ・手持ち 26。
-    /// 陶磁器（値段 2・欲しい額 13.195）は荷が無い。初めは s＝(26−7.579)÷20＝0.921 ＜ 1 で衣料も満ちない。陶磁器の後は 18.421 ＞ 10 で衣料が満ちる。</summary>
+    /// <summary>満ちる財の境は、お金が余った側へも動く：いちばん割高な陶磁器（値段 2）が届かない月、前は満ちなかった石鹸と家具が満ち、その残りの全部が衣料へ回る。必要 10 ずつ・手持ち＝21＋家具の欲しい額 7.579。
+    /// 初めの s＝手持ち÷40＝0.714 はどの財の割高さ（家具 0.758・石鹸 1・衣料 1.176）よりも小さい。陶磁器の後は 家具 7.579＋石鹸 10＋衣料 11。</summary>
     [Fact]
     public void 届かなかったお金で次の財が満ちる()
     {
-        var r = Board([G(Cloth, 0.1), G(Furn, 0.1), G(Pottery, 0.1)], P(PopClass.Noble, 100, 26));
-        r.Markets[Pottery].Price = 2; r.Markets[Pottery].Stock = 0; r.Markets[Furn].Price = 0.5;
+        double furn = 10 * Math.Pow(0.5, -0.6), money = 21 + furn * 0.5;
+        var r = Board([G(Cloth, 0.1), G(Furn, 0.1), G(Pottery, 0.1), G(Soap, 0.1)], P(PopClass.Noble, 100, money));
+        r.Markets[Pottery].Price = 2; r.Markets[Pottery].Stock = 0; r.Markets[Furn].Price = 0.5; r.Markets[Cloth].Price = 1.5;
         EconomyStep.Run(r, new Coefficients());
-        double furn = 10 * Math.Pow(0.5, -0.6);
-        Near((26 - furn * 0.5) / 20 * 10 / 2, r.Markets[Pottery].LastDemand, "陶磁器の注文"); Near(10, Got(r, Cloth), "衣料"); Near(furn, Got(r, Furn), "家具");
+        Near(money / 40 * 10 / 2, r.Markets[Pottery].LastDemand, "陶磁器の注文"); Near(11 / 1.5, Got(r, Cloth), "衣料"); Near(10, Got(r, Soap), "石鹸"); Near(furn, Got(r, Furn), "家具");
     }
 
     // ---------------- 食の格と、食でない日用の財
