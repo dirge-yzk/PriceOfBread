@@ -3269,9 +3269,9 @@ public sealed class Diplomacy
     internal static int PairMode = System.Environment.GetEnvironmentVariable("POB_PARDIP") switch { "0" => 0, "2" => 2, "3" => 3, _ => 1 };
     [System.NonSerialized] internal long ParallelPairCount;   // 並列の道を通った回数（試験の対照＝DiplomacyParallelTests が読む・外交ごと・セーブに載らない）
 
-    /// <summary>(1655) 並べてよいか：口が 1 か 2・日次の並列と同じ条件（POB_PAR≠0・!ConservationProbe・!TradeReachDiag.On）。
+    /// <summary>(1655) 並べてよいか：口が 1 か 2・日次の並列と同じ条件（POB_PAR≠0・!ConservationProbe）。
     /// (1669) 投射の起点の休眠の枝（他国の州の Rule を読む）を消したので、係数の条件は無い。</summary>
-    private static bool PairParallel() => PairMode is 1 or 2 && MultiNationSim.ParallelDays && !Simulation.ConservationProbe && !TradeReachDiag.On;
+    private static bool PairParallel() => PairMode is 1 or 2 && MultiNationSim.ParallelDays && !Simulation.ConservationProbe;
 
     /// <summary>(1655) 行の仕事 body(0..m−1) を口のとおりに回す（(1678) 呼び手 2 か所とも単位は行＝国 1 つ）。body は読むだけで、自分の行の欄だけを書く（表・緊張・台帳・計器・ログへは書かない）。</summary>
     internal void ForEachPair(int m, Action<int> body)

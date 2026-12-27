@@ -10,7 +10,6 @@ public sealed partial class Coefficients
     // --- 国家間移民（豊かさの引力で大衆が移る・ゼロサム＝人はゲームの外から来ない）---
     public double EmigrationRate = 0.004;        // 機会差1.0あたりの四半期流出率
     public RatePerQuarter EmigrationMaxPerQuarter = new(0.003);     // 四半期の流出上限（人口割合）＝大量流出の暴走防止
-    public double RegionalDistanceHalf = 4000.0; // 表示専用（地図の交易重力円）・力学には効かない
     public double FiscalCapacitySmoothing = 0.15; // 裁量余剰(FiscalCapacityPerMonth)EMAの平滑速度（豊作/恐慌の振れをならす）
     public FractionPerQuarter GdpTrendSmoothing = FractionPerQuarter.FromQuarter(0.18);   // トレンドGDP(GdpTrend)EMAの平滑速度（GdpDrawdown・恐慌予兆の基準）
     public double InflationExpectationSmoothing = 0.34;   // 期待インフレ(ExpectedInflationPerYear)EMAの平滑速度

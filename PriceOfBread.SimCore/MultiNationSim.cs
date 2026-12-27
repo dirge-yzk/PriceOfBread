@@ -16,10 +16,6 @@ public sealed class MultiNationSim
     private readonly Coefficients _coef;
     private readonly ulong _seed;   // 建国スポーンの国別乱数種の派生元（MixSeed(_seed, 新しい国の _nextPowerId)＝国が消えても番号を使い回さない＝乱数の列が重ならない・純関数・決定論）。リフレクション直列化で自動保存
     internal Coefficients Coef => _coef;   // 共有外交/国際市場の係数（テストのON経路検証用にinternal公開・InternalsVisibleTo）
-    /// <summary>
-    /// 地図が**実際に使われた航路**を太さ付きで描くための半減距離km。〔履歴 MultiNationSim.cs#1〕
-    /// </summary>
-    public double TradeGravityHalfKm => _coef.RegionalDistanceHalf;   // TradeGravityHalfKm〔履歴 MultiNationSim.cs#2〕
     private int _quarter;
     private bool _calendarFrozen;   // 開始前の助走中＝共有層の四半期カウンタも止める（World.WarmupFrozen と対。WarmupEconomy だけが立てて必ず戻す）
     private int _nextPowerId;   // 建国の国の採番：Diplomacy.Powers.Count は RemovePower 後に既存Idと衝突する（再併合で欠番が生まれても番号を再利用しない・単調増加）
@@ -659,7 +655,7 @@ public sealed class MultiNationSim
         // 相1 Open（四半期首）＝逐次　→　相2 Daily（価格形成・建設・信用＝実測74%）＝**並列**　→　相3 Close（月次決算・四半期末）＝(1631) 月末は国ごとに並列。〔履歴 MultiNationSim.cs#71〕
         long t0 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         int clearingQuarter = Nations.Count > 0 ? Nations[0].World.Year * Calendar.QuartersPerYear + Nations[0].World.Quarter - 1 : 0;   // 今日の清算が属する四半期（四半期の末の締めが暦を進める前に控える）
-        bool par = ParallelDays && Nations.Count > 1 && !Simulation.ConservationProbe && !TradeReachDiag.On;   // par〔履歴 MultiNationSim.cs#72〕
+        bool par = ParallelDays && Nations.Count > 1 && !Simulation.ConservationProbe;   // par〔履歴 MultiNationSim.cs#72〕
         long tOpen = StageTimer.Begin();   // (1391) 速さの計器（POB_TIME 閉＝0 を返すだけ）
         bool quarterHead = Calendar.IsQuarterStartDay(_dayInQuarter);
         if (quarterHead) Diplomacy.BeginTariffView();   // 相手の関税はどの国も動く前の値を読む（国の並び順に依らない）
@@ -1750,7 +1746,7 @@ public sealed class MultiNationSim
 
     /// <summary>(1647) 発見の段を並列にするか：口が 1 か 2・日次の並列と同じ条件（<see cref="StepDay"/> の par）。
     /// 州の Rule の条件（<see cref="CloseParallelToday"/>）は要らない＝発見の段は州の Rule を書かない。</summary>
-    private bool DiscParallel() => DiscMode is 1 or 2 && ParallelDays && Nations.Count > 1 && !Simulation.ConservationProbe && !TradeReachDiag.On;
+    private bool DiscParallel() => DiscMode is 1 or 2 && ParallelDays && Nations.Count > 1 && !Simulation.ConservationProbe;
 
     /// <summary>(1647) 値段の歩みを国ごとに回す。国 i は自国の値段の表と obs[i] だけを書き、他国の書く物を読まない。</summary>
     internal void ForEachDiscoveryPrice(Action<int> body)

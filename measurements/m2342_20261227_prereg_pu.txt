@@ -1,0 +1,24 @@
+事前登録 c367pu (2342)  一掃の名簿 537 の残り：到達性の診断 TradeReachDiag と読み手の無い口 TradeGravityHalfKm
+基線 m2339（b4413f77e・木 9929e67b2）。鍵 pu（恒等の線）。
+
+[1] 恒等・予言 0
+  TradeReachDiag.On へ真を書く行は SimCore・Display・App・Runner・Tests・Tests.Ui・scripts のどこにも無い（git grep）。診断の節は通らず、並列の条件の !TradeReachDiag.On はいつも真。
+  TradeGravityHalfKm は宣言の 1 行のほかに名が出ない。係数 RegionalDistanceHalf の読み手は TradeGravityHalfKm だけ（git grep）。
+  変わる箇所は無い。足す順・小数の形・ソートの比較・テレメトリは触らない。計算量の件数の値も変わらない見込み（変われば止めて報告）。
+
+[2] 消す物と残す物
+  消す 1：TradeReachDiag.cs（ファイルごと）／BilateralMarket.cs 診断の頭の節（:531-540）・成約の記し（:1157）・PrepParallel の条件の 1 項（:1315-1316）／MultiNationSim.cs:662・:1753／Diplomacy.cs:3272・:3274／scripts/instruments/c261lc/classify.py:63 の名。
+    読み手：SimCore は上の行だけ。Display・App・Runner・Tests・Tests.Ui・POB_COEF・SaveGame に名は無い。measurements の .manifest に名が出るのは計測の古い生の記録（読まない）。
+  消す 2：MultiNationSim.TradeGravityHalfKm（:22）と、読み手が無くなる係数 RegionalDistanceHalf（Coefficients.p03_debt_money.cs:13）。読み手の grep で SimCore・Display・App・Runner・Tests・scripts に他の読み手が無いことを確かめた（無ければ消す・在れば残す）。
+  残す：CntIdleSkips（IkProbe.cs が読む）・DiagLandRoom と DiagFertility（試験が読む）・LastPairFlow（名簿 318・画面の海路が読む）・MilLoss と MilFamine（名簿 473・画面 PopTables.cs・PlayHarness.cs・計器・試験が読む）。
+  他の線との重なり：BilateralMarket.cs・MultiNationSim.cs・Diplomacy.cs の診断の行だけ。hl（EconomyStep.cs ほか）・pr（Politics.cs ほか）とは重ならない。RetiredNameRosterTests.cs は自分の行だけ足す。
+
+[3] 足す試験・突然変異・件数
+  RetiredNameRosterTests.cs へ 1 件：TradeReachDiag の型と MultiNationSim.TradeGravityHalfKm と係数 RegionalDistanceHalf が戻っていない（SimCore の型を名で引き、無いことを見る・対照として今も在る PrepParallel 側の型は在る）。
+  突然変異：①消した名を本体へ戻す→番人が赤。②並列の条件の別の項（!Simulation.ConservationProbe）を外す→今の試験で赤になるかを見る（緑なら報告に書くだけ）。
+  件数の予言：試験は 5550 + 1（番人 1 件）。ソースを走査する番人の件数は変わらない。
+
+[4] 合流の腕 Z に渡す宣言
+  なし（ident.sh の旗は不要・恒等は腕 Z の既定の判定で見る）。BilateralMarket.cs の行がずれるので、呼んだ行を鍵に持つ計器の表は既知の揺れ。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。

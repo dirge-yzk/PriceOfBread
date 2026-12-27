@@ -60,7 +60,7 @@ def clean_lines(lines):
 
 clean = {n: clean_lines(ls) for n, ls in files.items()}
 
-INS_FILES = {'SaveGame.cs', 'StateDigest.cs', 'Invariants.cs', 'Validation.cs', 'ProductionDiag.cs', 'TradeReachDiag.cs'}
+INS_FILES = {'SaveGame.cs', 'StateDigest.cs', 'Invariants.cs', 'Validation.cs', 'ProductionDiag.cs'}
 SCR_FILES = {'Explain.cs', 'NationBrief.cs', 'PlayText.cs', 'EventLogLine.cs'}
 
 def file_cat(n):
