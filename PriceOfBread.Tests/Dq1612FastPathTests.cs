@@ -102,6 +102,9 @@ public class Dq1612FastPathTests
         alliance.Add((long)key.Invoke(null, [jp, am])!); alliance.Add((long)key.Invoke(null, [jp, gb])!);   // 日は米と英の同盟国（英が日の側の力を足す＝日は参戦を見送らない）
         gb.IsPlayer = true;   // 侵略は仏と日だけが試みる（AI の標的選択は !IsPlayer）
         gb.Military = 0.3; jp.Military = 0.001;
+        // 線 fx/taxchoice ㊴ 軌道に依る前提の直し：仏の軍事ゲージと米の艦のゲージも、英と日と同じく盤面で置く（Run(8) の軌道から取らない）。軍の枠の元が〈取れる税の上の端〉へ替わった軌道では米の艦のゲージが 0.048→0.768 へ増え、
+        //   仏から米への投射が 0.51→0.27 へ減って、米の要る陸の余り 0.98 がほかの弱小の標的の最小 0.96 を越えた。仏のゲージが 0.76 を越える種では日が〈勝てない〉と見て参戦を断る。門と参戦の式は同じ。機構の主張（交戦中の組へ宥和を押さない）・前提の Assert・種は変えない。
+        fr.Military = 0.3; am.FleetGauge = 0;
         // (1826) c246rw ㊴ 軌道に依る前提の直し：仏の軍事ゲージが〈弱小の標的の兵力の門 InvadeMilitaryFactor×標的〉を米のほかにも越えると、仏は米より魅力の高い抽象の標的（植民地を持つ）を選ぶ。
         //   盤面の仏のゲージを、米以外の侵略できる弱小の標的の門の手前に置く（既に手前なら動かさない＝旧の軌道の種では盤面は同じ）。機構の主張（交戦中の組へ宥和を押さない）は変えない。
         var others = d.Powers.Where(q => q != fr && q != am && d.RankOf(q) == PowerRank.Minor && (q.Nation is not null || q.ColonyList.Count > 0)).ToList();

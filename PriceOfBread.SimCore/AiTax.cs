@@ -49,14 +49,14 @@ internal static class AiTax
         internal Living(World w, Fiscal.TaxScan scan)
         {
             _w = w; PopWeight = new double[scan.Pops.Count]; ClassWeight = new double[w.Regions.Count][];
-            double conscSum = 0, sizeSum = 0, paidAll = 0, savAll = 0, spend = 0, sav = 0; int pi = 0;
+            double paidAll = 0, savAll = 0, spend = 0, sav = 0; int pi = 0;
             for (int ri = 0; ri < w.Regions.Count; ri++)
             {
                 var up = new double[PopClass.Count]; var dn = new double[PopClass.Count];
                 foreach (var p in w.Regions[ri].Pops)
                 {
                     double paid = Math.Max(0, p.PaidPerMonth.Value), held = Math.Max(0, p.Savings.Value);
-                    _foodNeed += p.FoodNeed; conscSum += p.Consciousness * p.Size; sizeSum += p.Size; paidAll += paid; savAll += held;
+                    _foodNeed += p.FoodNeed; paidAll += paid; savAll += held;
                     if (p.ClassId == PopClass.Clergy) { _clergyModeled = true; _clergy += p.Size; }
                     if (Politics.IsMassPop(p))
                     {
@@ -74,7 +74,7 @@ internal static class AiTax
                 ClassWeight[ri] = up;
             }
             SpendWeight = paidAll > 0 ? spend / paidAll : 0; SavingWeight = savAll > 0 ? sav / savAll : 0;
-            _consc = sizeSum > 1e-9 ? conscSum / sizeSum : 0; _illit = PoliticalQuantities.IlliterateShare(w); _want = Politics.AvgMassLivingWant(w);
+            var (conscSum, sizeSum) = Politics.ConsciousnessSum(w); _consc = sizeSum > 1e-9 ? conscSum / sizeSum : 0; _illit = PoliticalQuantities.IlliterateShare(w); _want = Politics.AvgMassLivingWant(w);
             _base = Politics.LegitimacyFlowAt(w, w.Coef, _want, w.FoodFill, _illit, _clergyModeled, _clergy, _consc);
         }
 
