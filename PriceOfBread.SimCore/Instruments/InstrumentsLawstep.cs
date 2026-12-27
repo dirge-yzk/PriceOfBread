@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を作らない（欄は計器の ConditionalWeakTable だけ・セーブに載らない）。
 // 書き手の別（writerCode）は計器が盤面から自分で判じる（エンジンの局所変数を受け取らない）：
 //   1 AI の目標（施行のループで変わり、下の 2・3 に当たらない）・2 蜂起の要求（PendingRevoltDemand の軸と向きに合う）・3 派閥の危機（PendingFactionCrisis.CrisisDemands の軸と向きに合う）
-//   4 派閥の譲歩（ConcedeToFaction の ApplyDemand の前後）・5 政体の戻し（(2352) で GovernanceSnapshot を消した後は試験が LawstepSideBegin と LawstepSideEnd(w, 5) を直に呼ぶ口として残る）・6 その他（次の施行の頭で前回の記録と違っていた軸＝政体の変化・事件など）
+//   4 派閥の譲歩（ConcedeToFaction の ApplyDemand の前後）・5 欠番（政体の戻し＝(2352) で GovernanceSnapshot を消して書く口が無い・番号は詰めない・表の列は変えない）・6 その他（次の施行の頭で前回の記録と違っていた軸＝政体の変化・事件など）
 // 2 と 3 は〈同じ軸・同じ向きの要求が立っていた〉ことだけで判じる（AI の目標が偶然同じ向きなら 2・3 に数える＝推）。
 // 純支持（netUp・netDown）は施行の道（1・2・3）の行だけ・変える前の盤面で読む（段が目標と違う法だけ計算する）。4・5・6 は nan。ApplyDemand の税の段とスライダー軸は段の法でないので対象外。
 public static partial class Instruments
@@ -104,14 +104,14 @@ public static partial class Instruments
         st.Rows.Add(r);
     }
 
-    /// <summary>派閥の譲歩（ConcedeToFaction）・政体の戻し（符号 5・今は試験だけが呼ぶ）の前：全ての軸の段と大衆の闘争度を置く。</summary>
+    /// <summary>派閥の譲歩（ConcedeToFaction）・符号 4 の前：（5 は欠番）全ての軸の段と大衆の闘争度を置く。</summary>
     internal static void LawstepSideBegin(World w)
     {
         if (!LsLive()) return;
         var st = LsOf(w); st.Side = LsStages(w); st.SideMil = LsMil(w); st.SideSpent = w.MandateSpent;
     }
 
-    /// <summary>同じ後：前後で変わった軸を writer（4 または 5）の行にする。</summary>
+    /// <summary>同じ後：前後で変わった軸を writer（今の口は 4・5 は欠番）の行にする。</summary>
     internal static void LawstepSideEnd(World w, int writer)
     {
         if (!LsLive()) return;

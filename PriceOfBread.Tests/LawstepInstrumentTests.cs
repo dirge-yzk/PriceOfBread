@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1372) 計器 lawstep_s（法の段が変わった 1 件ごとに 1 行）の番人（読むだけ）。盤面は試験の中で置く：時短（MandateMargin が無限大＝門に止められない軸）の目標を TargetDemand で動かし、
-/// Government.Step を直に回す。書き手の別は盤面が置いた物から期待する（要求の旗を立てた＝2・3、何も立てない＝1、施行の外で段を書く＝6、GovernanceSnapshot の戻し＝5、譲歩の前後の hook＝4）。
+/// Government.Step を直に回す。書き手の別は盤面が置いた物から期待する（要求の旗を立てた＝2・3、何も立てない＝1、施行の外で段を書く＝6、譲歩の前後の hook＝4・5 は欠番）。
 /// 突然変異（使い捨ての木・実測）：M3 書き手の別を常に 1 で書く → L1 赤。M5 〈その他〉（6）の行を書かない → L2 赤。M6 段が動かない法にも行を書く → L1・L1b・L2・L3・L4 赤。
 /// </summary>
 [Collection("Instruments")]
@@ -107,20 +107,20 @@ public class LawstepInstrumentTests
     }
 
     [Fact]
-    public void L3_政体の戻しは_5_譲歩の前後の_hook_は_4_で前後の闘争度を持つ()
+    public void L3_前後の_hook_は段が変われば_4_の行を書き_変わらなければ行を書かず_前後の闘争度を持つ()
     {
         var all = Run((b, flush) =>
         {
             var w = b.W;
             Pin(b); Step(b); flush();
-            Instruments.LawstepSideBegin(w); w.WorkHours = (WorkHours)(((int)w.WorkHours + 1) % 4); Instruments.LawstepSideEnd(w, 5);   // 前後で段が変わる→ 5
+            Instruments.LawstepSideBegin(w); w.WorkHours = (WorkHours)(((int)w.WorkHours + 1) % 4); Instruments.LawstepSideEnd(w, 4);   // 前後で段が変わる→ 4（(2356) 5 は欠番＝今も本体が使う 4 で同じ性質を見る）
             Pin(b); Step(b); flush();
-            Instruments.LawstepSideBegin(w); Instruments.LawstepSideEnd(w, 5);   // 戻しても段が変わらない → 行なし
+            Instruments.LawstepSideBegin(w); Instruments.LawstepSideEnd(w, 4);   // 段が変わらない → 行なし
             Pin(b); Step(b); flush();
             Instruments.LawstepSideBegin(w); w.Suffrage = (Suffrage)(((int)w.Suffrage + 1) % 4); Instruments.LawstepSideEnd(w, 4);   // 譲歩の前後
             Pin(b); Step(b); flush();
         });
-        Assert.Single(all[1]); Assert.Equal("5", Col(all[1][0], "writerCode")); Assert.Equal("ShorterHours", Col(all[1][0], "axis"));
+        Assert.Single(all[1]); Assert.Equal("4", Col(all[1][0], "writerCode")); Assert.Equal("ShorterHours", Col(all[1][0], "axis"));
         Assert.Empty(all[2]);
         Assert.Single(all[3]); Assert.Equal("4", Col(all[3][0], "writerCode")); Assert.Equal("Suffrage", Col(all[3][0], "axis"));
         Assert.False(Col(all[3][0], "massMilitancyBefore") == "nan" || Col(all[3][0], "massMilitancyAfter") == "nan");
