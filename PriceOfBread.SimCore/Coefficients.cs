@@ -50,7 +50,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double PoliticalReferencePop = 1000.0;     // 政体力学の基準人口（保持力・維持費の人口あたり強度の分母）
     public double ConsciousnessSpeed = 0.015;         // 意識の緩和速度（四半期）
     public double UrbanConsciousnessBoost = 1.5;      // 都市pop の意識加速
-    public double NewsConsciousnessFloor = 0.3;       // 1934拡張E3：意識のpress項の自由分を「内容の自由×紙の実在」の積へ＝floor+(1−floor)×NewsFill
     public double LivingRefSpeed = 0.03;              // 参照点が今の生活水準へ寄る四半期速度（半減期≒6年＝「暮らしの慣れ」）
     public FractionPerQuarter MilitancySpeed = FractionPerQuarter.FromQuarter(0.30);              // 闘争度（ストック）の追従速度σ＝半減期5.8か月
     public int ElectionIntervalQuarters = 16;         // 議会選挙の間隔（四半期）
