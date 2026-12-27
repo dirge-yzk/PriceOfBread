@@ -47,7 +47,7 @@ public class HigherEduAbolishedTests
             foreach (var p in r.Producers)
             {
                 Assert.True(p.GoodId >= 0 && p.GoodId < Catalog.Goods.Length);
-                Assert.NotEqual("高等教育", Catalog.Goods[p.GoodId].Name);   // どの州の作り手にも高等教育は無い
+                // (2338) 外した Assert：Assert.NotEqual("高等教育", Catalog.Goods[p.GoodId].Name)。表に高等教育が無い事は T2 が決める＝表を変えずに作り手の名が高等教育になる道が無く、世界の側の突然変異（番号を範囲の外へ・階級 13 の層を足す）では赤にならなかった（表を直に書き換えた時だけ赤で、その時は T2 が先に赤）
             }
         }
         sim.Run(1);   // 毎月の保存の検査が走る＝例外が出ないこと自体が確かめ
