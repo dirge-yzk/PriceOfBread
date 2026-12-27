@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Reflection;
 using PriceOfBread.SimCore;
 using Xunit;
 
@@ -160,5 +162,43 @@ public class OwnHandsCraftRateTests
         foreach (var p in crafts) best = Math.Max(best, p.Productivity * EconomyStep.FactoryBoost(p, r, w.Coef, w.TechProductivity(r), Discovery.Gate(r, p)) / 3 * (Own / 2));
         Assert.True(best > 0 && crafts.Count == 4, $"盤 {best}");
         Near(best, EconomyStep.VacantArtisanEarned(r, w), "見込み", 1e-9);
+    }
+}
+
+/// <summary>工房の率を読むだけの 4 か所（画面の稼働率の内訳・国営の建設が比べる 1 人の値打ち・計器の 2 表）が、素材代を分けて同じ率を読む番人。計器の表の選びは静的なので「Instruments」の組に入れる。</summary>
+[Collection("Instruments")]
+public class OwnHandsCraftReaderTests
+{
+    private const BindingFlags Hidden = BindingFlags.NonPublic | BindingFlags.Static;
+
+    /// <summary>衣料の工房 1 行：素材 0.4×0.75＝0.3・手間 0.35・値段 0.72 → 手取り 0.42＝手間の 1.2 倍 → 率 0.8（原価の全部で割ると 0.74・旧い率なら 0.22）。能力 10・頭数 5・届き 0.5。
+    /// 1 人の値打ち＝10÷5×0.5×0.8×(0.72−0.65)。値打ちと計器は自分の手間も引く（農家や産地の行と同じ尺・工員へ移る人の稼ぎの見込みとは別の量）。
+    /// 突然変異：4 か所のどれか 1 つで素材代に 0 を渡す → その行の Assert で赤。</summary>
+    [Fact]
+    public void 診断と値打ちと計器の二表も素材代を分けて読む()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL) { DiplomacyFrozen = true };
+        var w = sim.Nations[0].World; w.CostPriceLevel = 1.0; var r = w.Regions.First(x => x.ArtisanPopIndex >= 0);
+        foreach (var q in w.Regions.SelectMany(x => x.Producers)) { q.Capacity = 0; q.HeadsLastMonth = 0; }   // ほかの行は数えない盤
+        foreach (var m in r.Markets) m.Price = 0.4;
+        var p = r.Producers.Single(q => q.GoodId == Catalog.ClothingId && q.LaborPopIndex == r.ArtisanPopIndex);
+        p.Capacity = 10; p.HeadsLastMonth = 5; p.LastInputFill = 0.5; r.Markets[p.GoodId].Price = 0.72;
+        Assert.Equal(0.75, p.Inputs.Sum(i => i.QtyPerOutput), 12);
+
+        const double rate = 0.8, value = 10.0 / 5 * 0.5 * rate * 0.07;
+        Assert.Equal(rate, ProductionDiag.ExplainUtilization(w, p.GoodId).ProfitFactor, 9);
+        Assert.Equal(value, (double)typeof(UtilityAgent).GetMethod("NonSeatValue", Hidden)!.Invoke(null, [w, r, p])!, 9);
+        Assert.Equal(value, Instruments.NsrateV1(w, r, w.Coef, p), 9);
+
+        // 計器 nsfill_s の 1 行：頭数×値打ち（届きを掛けない・掛ける）
+        using var buffer = new MemoryStream(); using var writer = new StreamWriter(buffer);
+        var sinkType = typeof(Instruments).GetNestedType("Sink", BindingFlags.NonPublic)!; var sink = Activator.CreateInstance(sinkType, true)!;
+        sinkType.GetField("Nsfill")!.SetValue(sink, writer); sinkType.GetField("NsfillHeader")!.SetValue(sink, true);
+        typeof(Instruments).GetMethod("NsfillFold", Hidden)!.Invoke(null, [sink, 1UL, w, 0]);
+        writer.Flush();
+        var row = System.Text.Encoding.UTF8.GetString(buffer.ToArray()).Trim().Split('\t'); var head = Instruments.NsfillHeaderText.Split('\t');
+        double Cell(string name) => double.Parse(row[Array.IndexOf(head, name)], System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(1.0, Cell("n"));
+        Assert.Equal(5 * value / 0.5, Cell("valueOld"), 4); Assert.Equal(5 * value, Cell("valueNew"), 4);
     }
 }
