@@ -8,10 +8,10 @@ using static PriceOfBread.Tests.ConsumableFillByNeedTests;
 namespace PriceOfBread.Tests;
 
 /// <summary>(2347) c368mh 国軍は弾薬と馬を平時の必要まで買い、戦時の上乗せは武器庫の財（銃と大砲）だけを、必要の費用を引いた残りの予算で買う。
-/// 事前登録 measurements/m2347_20261227_prereg_mh.txt [4]（G1〜G4・G6〜G8。G5 は Tests.Ui の WarConsumableScreenTests）。
+/// 事前登録 measurements/m2347_20261227_prereg_mh.txt [4]（G1〜G4・G6〜G8・反証の後の G9 と G9b。G5 は Tests.Ui の WarConsumableScreenTests）。
 /// 期待は手の数：参照の値段 小銃 1.9834・弾薬 1.486・火砲 4.077345・馬 0.894、比 1.0・0.8・0.4・0.1、戦時 3 倍。
 /// 必要の費用 N＝4.892538u・上乗せの費用 X＝7.228676u（u＝0.01×物価の水準×S）。</summary>
-public class WarConsumableOrderTests
+public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
 {
     const double X = 7.228676;        // 2×(1.9834＋0.4×4.077345)
     const double Extra9 = 0.568218;   // (9−N)÷X
@@ -125,6 +125,56 @@ public class WarConsumableOrderTests
             Assert.Equal(Need3, war[g], 5);
             Assert.Equal(peace[g], war[g], 9);
         }
+    }
+
+    /// <summary>値段が参照の 2.5 倍＝値段の門 0.5（建設率の半減点）・戦時 3 倍・予算 9 の盤。supply≧0 なら弾薬と馬の市場の在庫＝平時の必要×supply。</summary>
+    static World Dear(double budget, double supply = -1)
+    {
+        var w = Nation(); var r = w.Region; Set(r, w.Coef, 3.0, budget * 250.0);   // 値段を 0.01 倍から 2.5 倍へ＝予算の単位も 250 倍
+        foreach (var (g, rate, durable) in Land)
+        {
+            r.Markets[g].Price = 2.5 * Catalog.RefPrices[g] * r.PriceLevel;
+            if (supply >= 0 && !durable) r.Markets[g].Stock = S * rate * supply;
+        }
+        EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+        return w;
+    }
+
+    /// <summary>反証役の点検（中）：世界の戦時の行の 94% は値段の門が 1 に届かない。門は必要の量の発注にも掛かる＝弾薬は必要に届かず、着手前より減る。受けた規則として数で固定する。
+    /// 手の数：弾薬・馬 0.5（着手前 0.5×1.839536＝0.919768）・銃と大砲 0.5×2.136436＝1.068218（着手前 0.919768）・充足 (0.9×0.5＋1.4×0.02×1.068218)÷2.3＝0.208657（着手前 0.371107）。</summary>
+    [Fact]
+    public void G9_値段が高い月は弾薬も必要の半分しか買わず_充足は着手前より下がる()
+    {
+        var r = Dear(9.0).Region; var r0 = Dear(0.0).Region;
+        foreach (var (g, rate, durable) in Land)
+        {
+            Assert.Equal(1.0, r.Markets[g].LastRation.Value, 12);   // 前提：市場は足りている
+            double got = durable ? r.ArmsStock![g] : r.Markets[g].LastDemand - r0.Markets[g].LastDemand;
+            Assert.Equal(durable ? 1.068218 : 0.5, got / (S * rate), 5);
+        }
+        Assert.Equal(0.208657, r.MilitaryEquipFill, 5);
+    }
+
+    /// <summary>品薄：弾薬と馬の在庫が必要の 0.3 倍（月の頭に弾薬 0.5%・馬 4% が傷む）。届く量 A を、国の注文 o とほかの買い手の注文 D が注文の比で分ける＝o×min(1, A÷(o＋D))。
+    /// o は手の数（必要×0.5）・A と D は国の予算が 0 の双子の市場から。着手前は o が 3 倍近い注文で大きい分け前を取っていた（下の before）。</summary>
+    [Fact]
+    public void G9b_品薄の月は必要の量の注文の分だけ配られる()
+    {
+        var r = Dear(9.0, 0.3).Region; var r0 = Dear(0.0, 0.3).Region;
+        double fill = 0;
+        foreach (var (g, rate, durable) in Land)
+        {
+            if (durable) { fill += 0.02 * r.ArmsStock![g]; Assert.Equal(1.068218, r.ArmsStock[g] / (S * rate), 5); continue; }
+            double need = S * rate, a = 0.3 * need * (1.0 - (g == Catalog.HorseId ? 0.04 : 0.005)) + r0.Markets[g].LastProduced, d = r0.Markets[g].LastDemand;
+            double Take(double o) => o * Math.Min(1.0, a / (o + d));
+            double got = (r.Markets[g].LastDemand - d) * r.Markets[g].LastRation.Value, hand = Take(0.5 * need), before = Take(0.919768 * need);
+            Assert.True(r.Markets[g].LastRation.Value < 0.99, $"前提：財 {g} は品薄（配り率 {r.Markets[g].LastRation.Value}）");
+            log.WriteLine($"財 {g}：届く量 {a / need}・ほかの買い手 {d / need}・国 {got / need}・着手前 {before / need}（必要＝1）");
+            Assert.Equal(hand / need, got / need, 6);
+            Assert.True(hand <= before, $"財 {g}：{hand}・着手前 {before}");
+            fill += got;
+        }
+        Assert.Equal(fill / (S * Sum), r.MilitaryEquipFill, 6);
     }
 
     [Fact]

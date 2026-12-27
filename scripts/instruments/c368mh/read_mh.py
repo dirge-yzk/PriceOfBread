@@ -9,7 +9,7 @@ def f(s): return float(s) if s not in ('nan', '') else float('nan')
 def rows(R, t, s): return csv.DictReader(open(f'{R}/{t}_s{s}.tsv', encoding='utf-8'), delimiter='\t')
 def one(R, s):
     war = {(r['quarter'], r['nation']): f(r['warMultRatio']) for r in rows(R, 'equipden', s)}
-    d = {}; got = dict.fromkeys(G, 0.0); over = dict.fromkeys(G, 0.0); need = dict.fromkeys(G, 0.0); out = dict.fromkeys(G, 0.0); pr = {g: [] for g in G}
+    d = {}; got = dict.fromkeys(G, 0.0); over = dict.fromkeys(G, 0.0); inn = dict.fromkeys(G, 0.0); need = dict.fromkeys(G, 0.0); out = dict.fromkeys(G, 0.0); pr = {g: [] for g in G}
     fill = []; ready = []; pru = []; bud = 0.0
     for r in rows(R, 'armsfill', s):
         for g in G:
@@ -18,12 +18,13 @@ def one(R, s):
         bud += f(r['budgetQty']); m = war.get((r['quarter'], r['nation']))
         if m is None: continue
         for g in G:
-            q = f(r[g + 'GotQty']); n = f(r[g + 'WantQty']) / m; got[g] += q; need[g] += n; over[g] += max(0.0, q - n)
+            q = f(r[g + 'GotQty']); n = f(r[g + 'WantQty']) / m; got[g] += q; need[g] += n; over[g] += max(0.0, q - n); inn[g] += min(q, n)
         x = f(r['engineEquipFillShare']); fill.append(x); ready.append(f(r['readinessShare']))
         if r['nation'] == 'プロイセン': pru.append(x)
     d['戦時の行（9 国）'] = len(fill)
     for g in ('ammo', 'horse'): d[G[g] + '：買えた量のうち必要を超えた割合'] = over[g] / got[g] if got[g] > 0 else float('nan')
     for g in G: d[G[g] + '：戦時の納入÷平時の必要'] = got[g] / need[g] if need[g] > 0 else float('nan')
+    for g in ('ammo', 'horse'): d[G[g] + '：必要までの納入÷平時の必要'] = inn[g] / need[g] if need[g] > 0 else float('nan')
     d['戦時の充足の平均'] = st.mean(fill); d['戦時の即応度の平均'] = st.mean(ready); d['プロイセンの戦時の充足'] = st.mean(pru) if pru else float('nan')
     for g in G: d[G[g] + '：産出の和'] = out[g]
     for g in G: d[G[g] + '：首都の値段÷参照の中央'] = st.median(pr[g])

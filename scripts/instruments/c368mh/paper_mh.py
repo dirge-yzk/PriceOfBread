@@ -1,4 +1,5 @@
 # (2347) 紙の台本：基線の armsfill_s×equipden_s の戦時の行に、発注の 3 つの形を当てる（跳ね返りは入らない・配り率と値段の門は基線のまま）
+# ★ rifleAffordShare を基本段の 1 つの割りとして読む＝(2347) より前の生だけに使う（後は財ごとに違う数）
 # 使い方：python -I -X utf8 paper_mh.py <生> <種の始> <種の終>
 import sys,json,statistics as st
 raw,a,b=sys.argv[1],int(sys.argv[2]),int(sys.argv[3])
