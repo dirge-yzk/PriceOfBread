@@ -356,6 +356,16 @@ public class RetiredNameRosterTests
         Assert.Empty(sc.GetMember("F2Mn", all));
         Assert.NotEmpty(sc.GetMember("F2Rj", all));   // 対照：反射が欄を見つけられる
     }
+    /// <summary>枝 fx/goodsbuy：取り置き側の必要の別の式 ReserveNonFood と、使う時に求めていた買い値と値段の因子の写し ResBp・ResPf が戻っていない（買う所と取り置きは月の頭の表と HouseholdNeed・HouseholdWant を読む）。
+    /// 突然変異＝Scratch に ResBp を戻す → 赤。対照＝同じ型に BuyBp・HouseholdNeed が見つかる。</summary>
+    [Fact]
+    public void 取り置き側の必要の別の式と買い値の写しが戻っていない()
+    {
+        const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+        var step = typeof(PriceOfBread.SimCore.EconomyStep); var sc = step.GetNestedType("Scratch", all)!;
+        Assert.Empty(step.GetMember("ReserveNonFood", all)); Assert.Empty(sc.GetMember("ResBp", all)); Assert.Empty(sc.GetMember("ResPf", all));
+        Assert.NotEmpty(sc.GetMember("BuyBp", all)); Assert.NotEmpty(step.GetMember("HouseholdNeed", all));   // 対照：反射が名を見つけられる
+    }
     /// <summary>(2104) c315ss S14：割合の基準の自給と段 2 の道の名が型と world.json に戻っていない（走査は .cs だけなので反射とデータの文字列で見る）。
     /// 突然変異 M14＝Model.cs の Pop に SubsistenceBasis を戻す → 赤。対照＝同じ型に SubsistenceShare（作業の欄）が見つかる。</summary>
     [Fact]
