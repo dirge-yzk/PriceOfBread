@@ -5,7 +5,7 @@
 #   python -I -X utf8 read_wf.py land  <この線の生> <初めの種> <終わりの種>    国の無い土地の 5 年後の損の割りに、給付の払いを足した数（記録・c365el の申し送り）
 #   ext.json は同じフォルダの ext.py が作る（種 1〜10＝M・種 11〜20＝S11 を 1 つのファイルへ）。
 # 止める線：同じ線が両方の組（種 1〜10 と 11〜20）で鳴ったら採らない。ア（狙いの量 W1）だけは 20 対をまとめて 1 回。片方だけなら記録。
-# 【払った額の読み方】計器 relief_s の paid は〈請求×支払い率〉で組んだ数＝fiscal_s の 請求×支払い率 と同じ式で、2 つが合っても払った証拠にならない。
+# 【払った額の読み方】計器 relief_s の askedTimesRate〔(2343) 前の名は paid・m2339 の生は旧の名＝読み手は両方を受ける〕は〈請求×支払い率〉で組んだ数＝fiscal_s の 請求×支払い率 と同じ式で、2 つが合っても払った証拠にならない。
 #   払った額は国庫の台帳から読む：−（ledgerWelfare＋ledgerPension）−薬代。薬代＝翌月の claimLastMonthWelfareSubsidy×その月の支払い率（請求の側は率で割り戻して持ち越す）。
 import collections as C, csv, json, math, os, random, sys
 from multiprocessing import Pool
@@ -143,16 +143,16 @@ def rec1(a):
             for x in csv.DictReader(h, delimiter='\t'):
                 p = per(int(x['year']))
                 if p is None: continue
-                for c in ('shortfall', 'paid'): O[c, x['nation'], p] += f(x[c]); O[c + '|' + x['className'], x['nation'], p] += f(x[c])
+                for c in ('shortfall', 'askedTimesRate'): v = f(x[c] if c in x else x['paid']); O[c, x['nation'], p] += v; O[c + '|' + x['className'], x['nation'], p] += v   # 旧の名 paid の生も読む
     return s, new, dict(O)
 def rec(dirs):
     J = [(dirs[2 * n + i], s, n) for n in (0, 1) for i, (_g, S) in enumerate(GP) for s in S]; X = {0: {}, 1: {}}
     with Pool(4) as p:
         for s, n, o in p.imap_unordered(rec1, J): X[n][s] = o
     z = lambda n, S, *k: sum(X[n][s].get(k, 0) for s in S); q = lambda a, b: f'{100 * a / b:.2f}' if b > 0 else '—'
-    print('== 払った額（この線・自国の通貨・種の和）：国庫の台帳÷請求×支払い率 ／ 計器 relief_s の paid÷請求×支払い率（後ろは同じ式＝1 で当たり前）')
+    print('== 払った額（この線・自国の通貨・種の和）：国庫の台帳÷請求×支払い率 ／ 計器 relief_s の askedTimesRate÷請求×支払い率（後ろは同じ式＝1 で当たり前）')
     for p, e in PER:
-        for g_, S in GP: print(f'  {p}〜{e} 種{g_}：' + '　'.join(f'{n} {z(1, S, "台帳", n, p) / c:.4f}／{z(1, S, "paid", n, p) / c:.4f}' if (c := z(1, S, '請求', n, p)) > 0 else f'{n} 請求 0' for n in N9))
+        for g_, S in GP: print(f'  {p}〜{e} 種{g_}：' + '　'.join(f'{n} {z(1, S, "台帳", n, p) / c:.4f}／{z(1, S, "askedTimesRate", n, p) / c:.4f}' if (c := z(1, S, '請求', n, p)) > 0 else f'{n} 請求 0' for n in N9))
     print('== 借入÷歳入 %（和の比・基線→この線）')
     for p, e in PER:
         for g_, S in GP: print(f'  {p}〜{e} 種{g_}：' + '　'.join(f'{n} ' + '→'.join(q(z(m, S, '借り', n, p), z(m, S, '歳入', n, p)) for m in (0, 1)) for n in N9))
@@ -168,8 +168,8 @@ def rec(dirs):
     print('== 受け手の層（この線・20 種の和・国の中の割り %・上から 4 つ）と、届く前の不足のうち払えた割合')
     for p, e in PER:
         for n in N9:
-            sh = z(1, range(1, 21), 'shortfall', n, p); pd = z(1, range(1, 21), 'paid', n, p); d = C.Counter({k[0][5:]: 0 for s in X[1] for k in X[1][s] if k[0].startswith('paid|') and k[1:] == (n, p)})
-            for c in d: d[c] = z(1, range(1, 21), 'paid|' + c, n, p)
+            sh = z(1, range(1, 21), 'shortfall', n, p); pd = z(1, range(1, 21), 'askedTimesRate', n, p); d = C.Counter({k[0][len('askedTimesRate|'):]: 0 for s in X[1] for k in X[1][s] if k[0].startswith('askedTimesRate|') and k[1:] == (n, p)})
+            for c in d: d[c] = z(1, range(1, 21), 'askedTimesRate|' + c, n, p)
             if pd > 0: print(f'  {p}〜{e} {n}：払い÷不足 {q(pd, sh)}%　' + ' '.join(f'{c} {100 * v / pd:.0f}%' for c, v in d.most_common(4)))
     return 0
 def land(d, lo, hi):
@@ -178,7 +178,7 @@ def land(d, lo, hi):
     F = lambda v: float(v) if v not in ('', 'nan', '-', None) else NAN; q = []; lost = 0
     for s in range(lo, hi + 1):
         P = C.defaultdict(float); M = {}
-        for x in csv.DictReader(open(f'{d}/relief_s{s}.tsv', encoding='utf-8'), delimiter='\t'): k = (x['nation'], x['region'], int(x['year'])); P[k] += f(x['paid']); M[k] = f(x['months'])
+        for x in csv.DictReader(open(f'{d}/relief_s{s}.tsv', encoding='utf-8'), delimiter='\t'): k = (x['nation'], x['region'], int(x['year'])); P[k] += f(x['askedTimesRate'] if 'askedTimesRate' in x else x['paid']); M[k] = f(x['months'])
         for r in csv.DictReader(open(f'{d}/invade_s{s}.tsv', encoding='utf-8-sig'), delimiter='\t'):
             if r['targetIsNation'] != '0' or r['submitted'] != '1' or not F(r['land5yHeldCount']) == F(r['landCount']) > 0: continue
             v = lambda k: F(r[f'land5y{k}PerMonth']); net = v('Tax') + v('Monopoly') - v('Admin') - v('Public') - v('Ship'); y = int(r['year']); w = [(r['invader'], n, y + i) for n in T.get(r['target'], []) for i in (5, 6)]
