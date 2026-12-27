@@ -23,3 +23,8 @@
 [4] 合流の腕 Z に渡す宣言：--tests-delta 0（上の予言どおりでなければ線の報告で数を直す）。BYPASS 無し。
 
 [5] 腕 Z が〈判定: 恒等〉なら採る。
+
+[結果の追記・事前登録の後]
+  試験の数：5466（Tests 4952＋Tests.Ui 514）＝基線と同じ・差 0（予言どおり・UnitTypeTests の −1 は起きず）。FullLength 6・スキップ 6・赤 0。split_suite（SKIPINS=1）rc=0・--list-tests と一致・savetest と leakhunt 緑。
+  突然変異（全て赤）：M1 Model.cs に ResearcherPopIndex を戻す→削除した休眠の係数は戻っていない・廃止した名を読む行の数の 2 本が赤。M2 Simulation.cs の組み立て（:780 の手前）に MkPop(13) を足す→HigherEduAbolishedTests.T3 が赤（最初の試みは anchor が 3 か所に当たり適用されず＝緑だったが、突然変異が入っていなかったためで、適用し直して赤）。M3 MoveSpecialists の World.Transfer の額を cost*0.5 にする→ConservationTests の招聘の支度金の試験が赤。
+  腕 Z 宣言：--tests-delta 0（試験の数は増減しない＝宣言は不要）。
