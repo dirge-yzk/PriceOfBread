@@ -1697,7 +1697,7 @@ public sealed class Simulation
         double[]? navQ = EconomyStep.NavalPortSplit(World, World.Coef, navShare, navBudShare, out double navNeedNat, payFull);   // (1834) c248wp2 請求の payFull＝SoldierPayFull と同じ式・同じ順（この間に POP・作り手・市場・徴兵制は書き換わらない）
         World.Cost[CostLedger.NavalOrderScans] += 3L * World.Regions.Count;   // 計算量の台帳（診断）：NavalPortSplit の2周（取扱高の和・割合）＋下の予算の配りの州ループ1周
         int navIdx = -1;
-        double spendableRevenue = World.SpendableRevenue();   // (1391) V-03：州のループの中は国庫と歳入を書かない＝州ごとに取り直さず 1 回（読むだけ）
+        double adminClaimNat = 0;   // 行政の請求の和（支払い率を掛ける前）
         foreach (var r in World.Regions)
             {
                 navIdx++;
@@ -1717,7 +1717,7 @@ public sealed class Simulation
                 // 粗歳入から確実に（裁量余剰でなく）＝**軍国（余剰0でも）が装備できる**＝武器を買えた軍だけが治安維持力＋対外武力を持つ（買えねば即応度0→治安維持力0→革命）。〔履歴 Simulation.cs#209〕
                 double seaShare = navalSpendNat;
                 if (!(seaShare >= 0)) seaShare = 0; else if (seaShare > 1) seaShare = 1;   // 否定形＝NaN は陸へ
-                double milCap = Military.LandRoom(equipRoom, seaShare);   // 陸の装備の請求（r を掛ける前）。支出反射（OpulenceSpendRatePerYear>0で国庫超過分も使える歳入へ＝戦争準備金）は器の側で効く
+                double milCap = Military.LandRoom(equipRoom, seaShare);   // 陸の装備の予算（r を掛ける前）
                 r.MilitaryBudgetCeiling = (r.Id == 0 ? milCap : 0);   // MilitaryBudgetCeiling〔履歴 Simulation.cs#210〕
                 // ★S3a：必要額を超えて割り当てない（上限の意味どおり）。〔履歴 Simulation.cs#211〕
                 if (r.Id == 0)
@@ -1760,12 +1760,12 @@ public sealed class Simulation
                 r.EducationSpending = World.EducationSpending;   // EducationSpending〔履歴 Simulation.cs#223〕
                 SetSchoolRows(r, World.Coef);   // (2213) 教育の 2 行（教師・聖職者）の生産性と費用。教育法は担い手を差し替えない〔履歴 Simulation.cs#224〕
                 // funding修正：上下水道は**税収フロー(FiscalCapacityPerMonth)から支弁**（国庫ストックは基礎義務に食われ常時0で餓死していた）。〔履歴 Simulation.cs#226〕
-                double popShare = nationPop > 1e-9 ? r.SumPopulation() / nationPop : 0;   // (1391) V-02：同じ割合を 3 回取っていた（括弧の中の式のまま 1 回）
-                r.AdminBudget = r.BureaucratPopIndex >= 0 && nationPop > 1e-9
-                    ? World.AdminSpending * World.Coef.AdminBudgetFrac.Value * spendableRevenue * popShare * Fiscal.AdminDistanceMul(World, r) : 0;   // 請求（r を掛ける前）
+                double pop = r.SumPopulation(), popShare = nationPop > 1e-9 ? pop / nationPop : 0;   // (1391) V-02：同じ割合を 3 回取っていた（括弧の中の式のまま 1 回）
+                r.AdminBudget = Fiscal.AdminClaimOf(World, World.Coef, r, World.AdminSpending, pop, nationPop);   // 請求（r を掛ける前・要る額まで）
+                adminClaimNat += r.AdminBudget;
                 r.InfraBudget = nationPop > 1e-9
                     ? (World.AdminSpending * World.Coef.InfraBudgetScale * World.FiscalCapacityPerMonth * popShare).Value : 0;
-                if (Instruments.On) Instruments.AdminBase(World, r, nationPop);   // 計器（読むだけ）：行政の予算の基数（SpendableRevenue・官僚の居る州の人口の比と距離の割増）
+                if (Instruments.On) Instruments.AdminBase(World, r, nationPop);   // 計器（読むだけ）：行政の予算の基数（LastTaxTopPerMonth・官僚の居る州の人口の比と距離の割増）
                 // 注〔履歴 Simulation.cs#227〕
             }
         // 幹部の給与（質）の物差しは規定の単価の代金の分。〔履歴 Simulation.cs#228〕
@@ -1774,6 +1774,9 @@ public sealed class Simulation
         double trainShare = cashFull > 1e-9 ? trainClaim / cashFull : 0;   // 代金の分の満額 1 あたりの幹部の給与（＝MilitaryTrainingFill×MilitaryCadrePayRatio）
         if (!(trainShare >= 0)) trainShare = 0;
         World.MilitaryTrainingFill = trainNeed > 1e-9 && trainClaim >= 0 ? trainClaim / trainNeed : 0;
+        World.LastAdminClaimPerMonth = new MoneyPerMonth(adminClaimNat);
+        var equipPaidLast = new double[World.Regions.Count];   // 州が先月に払った装備（下の行が給与の予算を今月の額へ書き直す前に読む）
+        for (int ri = 0; ri < World.Regions.Count; ri++) equipPaidLast[ri] = Fiscal.EquipPaid(World.Regions[ri]);
         for (int ri = 0; ri < World.Regions.Count; ri++)
         {
             var r = World.Regions[ri];
@@ -1807,13 +1810,14 @@ public sealed class Simulation
         //   （この時点の FiscalFundingRatio＝先月の r。先月 0 なら先月は払っていない＝見込みも 0）。
         double lastRate = World.FiscalFundingRatio.Value;
         double regrow = lastRate > 0 ? 1.0 / lastRate : 0.0;
-        foreach (var r in World.Regions)
+        for (int ri = 0; ri < World.Regions.Count; ri++)
             {
+                var r = World.Regions[ri]; double equipClaim = Fiscal.EquipClaimOf(r, equipPaidLast[ri], regrow);   // 装備は、先月に払えた額まで（予算の満額は着工の枠が読む LastMilitaryClaimPerMonth）
                 if (payQuarter) claims += World.PortStateRequest(r, portThr);
-                claims += r.MilitaryBudget + r.NavalBudget + r.AdminBudget + r.InfraBudget + r.SoldierPayBudget   // SoldierPayBudget〔履歴 Simulation.cs#235〕
+                claims += equipClaim + r.AdminBudget + r.InfraBudget + r.SoldierPayBudget   // SoldierPayBudget〔履歴 Simulation.cs#235〕
                         + regrow * (Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare])       // 先月の義務教育・健康保険
                                   + Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]));   // 先月の工場の材料・民営の補助
-                if (Instruments.On) Instruments.ClaimRegion(World, r, regrow, payQuarter, portThr);
+                if (Instruments.On) Instruments.ClaimRegion(World, r, equipClaim, regrow, payQuarter, portThr);
                 // 一覧 Region.StateSites＝工事中か BuiltScale>1e-9 の生産者を州の生産者の順に。〔履歴 Simulation.cs#236〕
                 {
                     r.EnsureSites();

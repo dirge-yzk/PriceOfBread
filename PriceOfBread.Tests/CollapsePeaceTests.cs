@@ -16,6 +16,7 @@ public class CollapsePeaceTests
     {
         var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "イギリス", "スペイン" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var c = sim.Coef;
+        foreach (var n in sim.Nations) n.World.LastTaxTopPerMonth = new MoneyPerMonth(1e12);   // 開幕の盤は決算が 1 度も無い＝上の端の税（軍の枠の元）が 0 なので、艦の播種が枠で切られない額を置く
         c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
         c.ConcertReparationRestraint = 0;          // 会議の削りを外す
         c.ColonyCaptureBudget = 0;                 // 植民地の奪取は別の試験で見る

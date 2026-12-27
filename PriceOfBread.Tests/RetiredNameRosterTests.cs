@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedTaxTop", new Regex(@"\b(SpendableRevenue|OpulenceSpendRatePerYear)\b", RegexOptions.Compiled), "2026-12-27", "線 fx/taxchoice の①（台帳 A181・設計 root1227_taxchoice.md §3 ①・〈AI の推奨・確認待ち〉）：軍と行政の枠の元を〈先月の歳入＋線を超えた国庫×年 60%〉から、取れる税の上の端（World.LastTaxTopPerMonth）へ替え、年 60% の率と式を消した＝枠が今の税の率と国庫の山を読まない。"),
         ("DeletedPr2341", new Regex(@"\bNewsConsciousnessFloor\b", RegexOptions.Compiled), "2026-12-27", "名簿 201（(2341) c367pr・作者 12-06「固定倍率は全て消す予定」・台帳 A149）：新聞が無くても法の段だけで意識を上げていた床 0.3。報道の法の効きは、届いた新聞のうち州の取り締まりを逃れて読める分から出す（Politics.PressBannedShare・RegionStateReach）。"),
         ("DeletedWelfareNeed2277", new Regex(@"\b(WelfareRevenueShare|WelfareCostRatePerMonth|PensionCostRatePerMonth|DiagSfPensionToSoldiersCum|pensionToSoldiersCum|BenefitClaim|OnWelfare|PensionerShare)\b", RegexOptions.Compiled), "2026-12-25", "(2277) fx/welfareneed・設計 root1225_welfareneed 版 3 §4-3：社会保障と年金の額を足りない分（食の代金−手持ち）から決める＝歳入の余りの 8 割で配る形と固定の月額の係数・兵士への年金の計器を消した（作者のセッション 12-25 の決め〈AI の推奨・確認待ち〉）"),
         ("DeletedPu2315", new Regex(@"\bFactionMutations\b|\bSecessionHold\b(?!\s*\()", RegexOptions.Compiled), "2026-12-26", "名簿 472 と名簿に行の無い死んだ欄（(2315) c361pu・〈AI の推奨・確認待ち〉）：World の診断の欄 SecessionHold（読み手は試験 1 本）と FactionMutations（書き手 0）。NationBrief.SecessionHold(…) は別物の関数（名の後ろに丸括弧が付く物は数えない）"),

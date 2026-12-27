@@ -129,7 +129,7 @@ public class MultiNationTests
     [Fact]
     public void 取引の相手の本位の差は相手の本位で積み交易網の引力の符号になる()
     {
-        var sim = new MultiNationSim(FourNations(), seed: 1789);
+        var sim = new MultiNationSim(FourNations(), seed: 1789) { DiplomacyFrozen = true };   // 外交を止める＝3 国と交戦した国は越境の取引が 0 になる（敵とは売り買いしない）
         sim.Run(3);
         var uk = sim.Nations.First(n => n.World.SelfPower?.Name == "イギリス").World;
         sim.Coef.FreightRatePer10Mm = 0;   // 運賃0＝LastImportValue も積出し価格（FOB）＝下の量の恒等を輸入額と輸出額から書ける

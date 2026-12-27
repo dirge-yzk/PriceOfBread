@@ -12,7 +12,7 @@ public class SoldierToVacantSeatTests
     {
         var sim = new Simulation(OpeningFixture.Named("フランス").ToScenario(1789), new NullAgent());
         var w = sim.World;
-        w.Coef.MilitaryEnvelopeShare = new Share(1e9);
+        w.Coef.MilitaryEnvelopeShare = new Share(1e9); w.LastTaxTopPerMonth = new MoneyPerMonth(1e6);   // 開幕の盤は決算が 1 度も無い＝上の端の税が 0（器が 0）なので置く
         w.ConscriptionLaw = ConscriptionLaw.Volunteer;
         var rs = new List<Region>();
         foreach (var r in w.Regions)

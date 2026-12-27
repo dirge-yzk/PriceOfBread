@@ -28,7 +28,7 @@ public class NavalPortProcurementTests
         w.Regions[3].IsPort = false; w.Regions[3].LastPortThroughput = 50;   // 港でない州に取扱高が立っていても割らない
         w.Regions[0].Tier = RegionTier.Core;
         for (int i = 1; i <= 3; i++) w.Regions[i].Tier = RegionTier.Core;
-        w.LastRevenuePerMonth = new MoneyPerMonth(1e12);   // 艦の目標は払える側で切られない
+        w.LastTaxTopPerMonth = new MoneyPerMonth(1e12);   // 艦の目標は払える側で切られない
         sp.NeedSea = 0.4; sp.NavySkillMul = 1.0;
         // 港の州の値段を手で置く（州1は安く・州2は高く・首都は別の値段）＝上限が首都の値段なら必要額が合わない
         foreach (int fg in c.FleetGoodIds) { w.Regions[1].Markets[fg].Price = 10; w.Regions[2].Markets[fg].Price = 30; w.Regions.Find(r => r.Id == 0)!.Markets[fg].Price = 100; }
@@ -82,7 +82,7 @@ public class NavalPortProcurementTests
         var sim = Frozen("イギリス", "フランス");
         for (int d = 0; d < 60; d++) sim.StepDay();
         var w1 = sim.Nations[0].World;
-        w1.LastRevenuePerMonth = new MoneyPerMonth(1e12);
+        w1.LastTaxTopPerMonth = new MoneyPerMonth(1e12);
         w1.SelfPower!.NeedSea = 50; w1.SelfPower.NeedLand = 3; w1.SelfPower.NeedInternal = 1; w1.SelfPower.NavySkillMul = 1.0;
         double bsum1 = 0; bool got = false;
         for (int d = 0; d < 40 && !got; d++)
@@ -114,7 +114,7 @@ public class NavalPortProcurementTests
         var ports = w.Regions.Where(r => r.Id != 0).Take(2).ToList();
         Assert.Equal(2, ports.Count);
         ports[0].IsPort = true; ports[0].LastPortThroughput = 3; ports[1].IsPort = true; ports[1].LastPortThroughput = 1;
-        w.LastRevenuePerMonth = new MoneyPerMonth(1e12);
+        w.LastTaxTopPerMonth = new MoneyPerMonth(1e12);
         w.SelfPower!.NeedSea = 50; w.SelfPower.NeedLand = 3; w.SelfPower.NeedInternal = 1; w.SelfPower.NavySkillMul = 1.0;
         foreach (int fg in c.FleetGoodIds) { ports[0].Markets[fg].Price = 10; ports[1].Markets[fg].Price = 30; cap.Markets[fg].Price = 100; }
         var share = new double[w.Regions.Count]; var bshare = new double[w.Regions.Count];
@@ -191,7 +191,7 @@ public class NavalPortProcurementTests
         foreach (var r in w.Regions) { r.NationHasPort = true; r.IsPort = false; r.LastPortThroughput = 0; r.Tier = RegionTier.Core; r.NavalBudget = 0; }
         var ports = w.Regions.Where(r => r.Id != 0).Take(2).ToList();
         ports[0].IsPort = true; ports[0].LastPortThroughput = 3; ports[1].IsPort = true; ports[1].LastPortThroughput = 1;
-        w.LastRevenuePerMonth = new MoneyPerMonth(1e12);
+        w.LastTaxTopPerMonth = new MoneyPerMonth(1e12);
         w.SelfPower!.NeedSea = 50; w.SelfPower.NeedLand = 3; w.SelfPower.NeedInternal = 1; w.SelfPower.NavySkillMul = 1.0;
         foreach (int fg in c.FleetGoodIds) { ports[0].Markets[fg].Price = 10; ports[1].Markets[fg].Price = 30; cap.Markets[fg].Price = 100; }
         var share = new double[w.Regions.Count]; var bshare = new double[w.Regions.Count];

@@ -129,7 +129,6 @@ public class UnitTypeTests
         (typeof(World), "ExpectedInflationPerYear", typeof(RatePerYear)),
         (typeof(Coefficients), "BondBaseRatePerYear", typeof(RatePerYear)),
         (typeof(Coefficients), "BondRateMaxPerYear", typeof(RatePerYear)),
-        (typeof(Coefficients), "OpulenceSpendRatePerYear", typeof(RatePerYear)),
         (typeof(Coefficients), "BondRolloverFracPerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "BondRepayFracPerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "SoldierMigrationRatePerMonth", typeof(RatePerMonth)),
@@ -138,6 +137,7 @@ public class UnitTypeTests
         (typeof(World), "GdpPerMonth", typeof(RealGdpPerMonth)),   // ★(250) 実質（参照価格×量）。名目は NominalGdpPerMonth（貨幣）＝別の型
         (typeof(World), "NominalGdpPerMonth", typeof(MoneyPerMonth)),
         (typeof(World), "LastRevenuePerMonth", typeof(MoneyPerMonth)),
+        (typeof(World), "LastTaxTopPerMonth", typeof(MoneyPerMonth)),
         (typeof(World), "LastInterestPerMonth", typeof(MoneyPerMonth)),
         (typeof(World), "FiscalCapacityPerMonth", typeof(MoneyPerMonth)),
         (typeof(World), "LastAdminClaimPerMonth", typeof(MoneyPerMonth)),

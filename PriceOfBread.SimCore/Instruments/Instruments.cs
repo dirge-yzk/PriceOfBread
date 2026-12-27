@@ -91,7 +91,7 @@ public static partial class Instruments
         // AdmRBelow1Months〔履歴 Instruments.cs#23〕
         public int AdmMonths, AdmPaidMonths, AdmRBelow1Months;
         public double AdmSimClaim, AdmCatClaim, AdmCatPaid, AdmFiscClaim, AdmBase, AdmSpendable, AdmLastRev, AdmSimMul, AdmCover, AdmFiscMul, AdmPayRate, AdmFill, AdmFillRBelow1;
-        // 月の予算の位置（州ごとの AdminBudget の代入）で溜め、月の決算の終わりで四半期の和へ畳む：基数 SpendableRevenue・先月の歳入・官僚の居る州の（人口の比×距離の割増）の和と人口の比の和
+        // 月の予算の位置（州ごとの AdminBudget の代入）で溜め、月の決算の終わりで四半期の和へ畳む：基数 LastTaxTopPerMonth・先月の歳入・官僚の居る州の（人口の比×距離の割増）の和と人口の比の和
         public double BudSpendable = double.NaN, BudLastRev = double.NaN, BudMul, BudCover;
         // DecScale〔履歴 Instruments.cs#24〕
         public double DecScale = double.NaN, DecLosing = double.NaN, DecShare = double.NaN;
@@ -326,12 +326,13 @@ public static partial class Instruments
         st.Claim[(int)it] += amount;
     }
     /// <summary>州ごとの請求の足し算（予算・工事の列・先月の区分つきの支出を先月の r で割り戻した額）。</summary>
-    internal static void ClaimRegion(World w, Region r, double regrow, bool payQuarter, double portThr)
+    internal static void ClaimRegion(World w, Region r, double equipClaim, double regrow, bool payQuarter, double portThr)
     {
         if (Live(w) is not { } st) return;
         var c = st.Claim;
         if (payQuarter) c[(int)Item.PortQ] += w.PortStateRequest(r, portThr);
-        c[(int)Item.Army] += r.MilitaryBudget; c[(int)Item.Navy] += r.NavalBudget; c[(int)Item.Admin] += r.AdminBudget; c[(int)Item.Infra] += r.InfraBudget;
+        double equipBudget = r.MilitaryBudget + r.NavalBudget, equipShare = equipBudget > 0 ? equipClaim / equipBudget : 0;   // 装備の請求（先月に払えた額まで）を陸と海へ予算の比で分ける
+        c[(int)Item.Army] += r.MilitaryBudget * equipShare; c[(int)Item.Navy] += r.NavalBudget * equipShare; c[(int)Item.Admin] += r.AdminBudget; c[(int)Item.Infra] += r.InfraBudget;
         c[(int)Item.SoldierPay] += r.SoldierPayBudget;
         c[(int)Item.LastEducation] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]);
         c[(int)Item.LastWelfare] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare]);
@@ -345,12 +346,7 @@ public static partial class Instruments
     /// <summary>
     /// 官僚の居ない州は購買が無い＝null。〔履歴 Instruments.cs#123〕
     /// </summary>
-    internal static double? AdminNeedOf(World w, Region r)
-    {
-        if (r.BureaucratPopIndex < 0 || Catalog.AdminId >= r.Markets.Length) return null;
-        double totalPop = 0; foreach (var p in r.Pops) totalPop += p.Size;
-        return w.Coef.AdminNeedPerPop * totalPop * Math.Max(r.Markets[Catalog.AdminId].Price, 1e-9) * Fiscal.AdminDistanceMul(w, r);
-    }
+    internal static double? AdminNeedOf(World w, Region r) => Fiscal.AdminNeedCost(w.Coef, r, r.SumPopulation()) * Fiscal.AdminDistanceMul(w, r);
     /// <summary>行政の購買の見積り <paramref name="est"/>（<c>EconomyStep.Run</c>・購買の時点の値）と、月初に写した請求の小さい方。予算の時点の必要額（<see cref="AdminNeedOf"/>）と食い違えば価格が月の途中で動いている。</summary>
     internal static void AdminNeedPurchase(World w, Region r, double est)
     {
@@ -715,12 +711,12 @@ public static partial class Instruments
     // AdminBase〔履歴 Instruments.cs#149〕
 
     /// <summary>月初の予算（<c>Simulation</c> の州ごとの <c>AdminBudget</c> の代入の直後）：行政の予算の基数と、官僚の居る州の（人口の比・人口の比×距離の割増）の和。
-    /// 基数 <see cref="World.SpendableRevenue"/> は先月の歳入＋潤沢の上乗せ（<c>Fiscal</c> の <c>adminClaim</c> の基数＝当月の予算基数とは別）。助走の月は写さない。</summary>
+    /// 基数＝<see cref="World.LastTaxTopPerMonth"/>（先月の決算が書いた、取れる税の上の端）。助走の月は写さない。</summary>
     internal static void AdminBase(World w, Region r, double nationPop)
     {
         if (w.WarmupFrozen) return;
         var st = S(w);
-        st.BudSpendable = w.SpendableRevenue(); st.BudLastRev = w.LastRevenuePerMonth.Value;
+        st.BudSpendable = w.LastTaxTopPerMonth.Value; st.BudLastRev = w.LastRevenuePerMonth.Value;
         if (r.BureaucratPopIndex >= 0 && nationPop > 1e-9)
         {
             double share = r.SumPopulation() / nationPop;

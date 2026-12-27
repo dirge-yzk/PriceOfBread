@@ -72,7 +72,7 @@ public class ConscriptTargetByEnvelopeTests
     [Fact]
     public void T1_器が小さい国は戦時でも器を超えて兵を取らない()
     {
-        var b = War(NationConfig.France(), NationConfig.Britain(), 0.2);
+        var b = War(NationConfig.France(), NationConfig.Britain(), 0.05);   // 枠の元は上の端の税＝低い段で器を小さくする
         Assert.True(b.C.MobilizationConscriptFrac.Value >= WarFracLow - 1e-12, "前提が崩れた：総動員の割合が 0.22 未満");
         SetSoldiers(b.W, _ => 0.01);
         var sh = Shares(b.W, b.C, Military.EnvelopeOf(b.W, b.C));
@@ -106,7 +106,7 @@ public class ConscriptTargetByEnvelopeTests
     [InlineData(ConscriptionLaw.Universal)]
     public void T6_器が小さい国は総動員でも器を超えない(ConscriptionLaw law)
     {
-        var b = War(NationConfig.France(), NationConfig.Britain(), 0.2);
+        var b = War(NationConfig.France(), NationConfig.Britain(), 0.05);   // 枠の元は上の端の税＝低い段で器を小さくする
         b.W.ConscriptionLaw = law;
         SetSoldiers(b.W, _ => 0.01);
         var sh = Shares(b.W, b.C, Military.EnvelopeOf(b.W, b.C));
@@ -227,7 +227,7 @@ public class ConscriptTargetByEnvelopeTests
         Assert.True(Fiscal.BorrowGateOpen(b.W, b.C), "前提が崩れた：借入の門が閉じている");
         SetSoldiers(b.W, _ => 0.01);
         double with = Military.EnvelopeOf(b.W, b.C);
-        double without = 1.0 * b.C.MilitaryEnvelopeShare.Value * System.Math.Max(0, b.W.SpendableRevenue());
+        double without = 1.0 * b.C.MilitaryEnvelopeShare.Value * System.Math.Max(0, b.W.LastTaxTopPerMonth.Value);
         var sw = Shares(b.W, b.C, with); var sn = Shares(b.W, b.C, without);
         Assert.True(sw.EconNat > sn.EconNat * 1.05 && sw.EconNat < WarFracLow * sw.NatMan,
             $"前提が崩れた：器（借入あり {sw.EconNat:G6}・なし {sn.EconNat:G6}）が割合の項の下界 {WarFracLow * sw.NatMan:G6} の下で借入の段の差を持たない");

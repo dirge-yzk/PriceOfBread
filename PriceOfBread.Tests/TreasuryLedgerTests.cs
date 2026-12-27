@@ -484,7 +484,7 @@ public class TreasuryLedgerTests
             var w = sim.World;
             double t0 = w.Treasury.Value;
             World.Transfer((w, null), (w, [w.Regions[0].Pops[0]], [1.0]), t0, TreasuryCat.OtherOut);   // 国庫を0へ（現金は1つの POP へ移す＝保存則を割らない・移し方の1本）
-            w.AdminSpending = 3.0;                                                    // 行政の予算が歳入を超える＝払えない月を作る
+            w.AdminSpending = 2.0; w.Coef.AdminNeedPerPop *= 100;                     // 行政の請求（要る額まで）が歳入を超える＝払えない月を作る
             for (int d = 0; d < 28; d++) sim.StepDay();
             sim.StepDayOpen(); sim.StepDayDaily();   // 締めの直前＝r を決める時点と同じ国庫と見込み
             w.Convertibility = conv;

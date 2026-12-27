@@ -41,12 +41,12 @@ public class MoneyFieldCarryTests
         "Pop.RemainingBudget", "Pop.GoodDemand", "Pop.GoodNeed",
     ];
 
-    /// <summary>型の付いていないお金の欄（名で挙げる）。州の予算（軍・海軍・行政・インフラ・兵の給与）と人の層の残りの予算は、月の頭に書き直してから読むので載せない。</summary>
+    /// <summary>型の付いていないお金の欄（名で挙げる）。州の予算（軍・海軍・行政・インフラ）と人の層の残りの予算は、月の頭に書き直してから読むので載せない（兵の給与だけは、書き直す前に先月の陸の支出から引く＝Fiscal.EquipPaid）。</summary>
     private static readonly (Type Owner, string Field)[] BareMoney =
     [
         (typeof(Market), nameof(Market.Price)), (typeof(Market), nameof(Market.ReservationWage)),
         (typeof(Producer), nameof(Producer.LastRevenue)), (typeof(Producer), nameof(Producer.LastCost)),
-        (typeof(Producer), nameof(Producer.ConstructionPayPerDay)), (typeof(Region), nameof(Region.StateSpent)),
+        (typeof(Producer), nameof(Producer.ConstructionPayPerDay)), (typeof(Region), nameof(Region.StateSpent)), (typeof(Region), nameof(Region.SoldierPayBudget)),
         (typeof(Region), nameof(Region.CumEducationCost)), (typeof(Region), nameof(Region.CumStateMonopolyRevenue)),
     ];
 
