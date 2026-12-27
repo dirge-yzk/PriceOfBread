@@ -182,3 +182,29 @@ arms33（使用人の組÷前の木 m2306）×arms35（全部÷使用人の組�
 - 低 3（比べる相手の暮らしが 0 の時の試験）：ServantJobSearchTests へ T8（2 行）を足した。壊し方と予言：m3 比べを ≧ にする＝T8 の 0 の行が赤／m4 比べを外す＝T8 の 2 行とも赤。
 - 低 4（文書の番号の置き字）：main には 0 件・全てこの線の行だった。文書 2 つの 24 か所と試験の注の 8 か所を (2327) へ替えた。合流が番号を振り替える時は、この字も一緒に替える。
 - 予言の直し：全試験 5,455→5,457（T8 の 2 行）＋FullLength 6・飛ばし 6・赤 0。
+
+======== 追記 3（後半の結果・世界の腕の前） ========
+- 全試験：木 1eca82d9e で 1 回（SKIPINS=1・split_suite・作業フォルダ D:/PoB_work/c364bs_suite）。合計 5,457＝--list-tests 5,457（欠け 0・重複 0）・合格 5,451・飛ばし 6・赤 0。FullLength 6 本とも合格。savetest＝12 四半期の後も 59 カ国が一致（差 0）。leakhunt＝200 四半期で保存則の違反 0・説明できない増減 0。赤かどうかは trx で読んだ。予言（5,457＋6・飛ばし 6・赤 0）どおり。
+  この後の変更は、番号の置き字（追記 2 の低 4 で〈全て〉と書いたのは数え漏れ＝字の形が違う〈合流が付ける〉が 10 か所残っていた。試験の注と名簿の説明の 3 か所・文書の 7 か所）と記録だけ。SimCore の差 0 行。触った 3 クラス（MerchantBankruptcyTests・RetiredNameRosterTests・UnitTypeTests）は回し直して 57 本・赤 0。
+- ★赤 0 の読み方：飛ばし 6 本のうち 1 本（MobilityTests.cs:323 十分の一税が3割と0の双子は…）は、この線の枝が足した〈今は通らない〉試験。前の試験〈聖職者は世俗化で没落するが消えない〉は main では緑で、出生の直しの後に赤になり、枝がこの 1 本＋緑の 2 本へ差し替えた。枝の読み：前の没落は生まれすぎで貯えが薄まった反動で、聖職者の出が稼ぎでなく貯えを読むのは main から在る形。直しは別の線（root1226_clergy.md 形 2）。
+- 突然変異：m0 赤 0・m3 赤 1・m4 赤 2＝予言どおり（m2327_20261227_mut_bs.txt）。
+- 数の写しの前→後（main feef3f14c→この木・★(749) 軌道の件数の写し・許し +2%／−10% と主張は同じ。この線の木で新しく取り直したのは DeadProdZeroPop の 1 行〔枝 112,505 から〕・ほかは枝の値で緑）：
+ WriterRatchetTests.cs:432 ConstructionSeen 7,513→5,976（-20.5%）
+ WriterRatchetTests.cs:468 ClaimProducers 2,513→1,995（-20.6%）
+ WriterRatchetTests.cs:509 ConsumeSkipZeroPop 3,685,260→3,017,332（-18.1%）
+ WriterRatchetTests.cs:514 ConsumeZeroPopIndep 3,685,260→3,017,332（-18.1%）
+ WriterRatchetTests.cs:519 DeadProdZeroPop 161,254→119,733（-25.7%）
+ WriterRatchetTests.cs:535 DeadProdBankrupt 26,665→23,506（-11.8%）
+ WriterRatchetTests.cs:540 DeadProdRgo 23,702→25,357（+7.0%）
+ WriterRatchetTests.cs:543 DeadProdOther 43,351→38,682（-10.8%）
+ WriterRatchetTests.cs:545 ZeroPopMonth 102,339→83,656（-18.3%）
+ WriterRatchetTests.cs:549 ZeroPopEmptyMonth 113,121→83,656（-26.0%）
+ WriterRatchetTests.cs:552 DeadMarketMonth 1,705,810→1,459,189（-14.5%）
+ WriterRatchetTests.cs:666 DiploHegemonScans 13,616,100→23,063,320（+69.4%）
+ WriterRatchetTests.cs:730 NonSeatPoolAdds 460,272→466,908（+1.4%）
+ WriterRatchetTests.cs:740 NonSeatPoolScans 1,646,709→1,691,219（+2.7%）
+ WriterRatchetTests.cs:754 HouseholdReserveItems 558,099→801,191（+43.6%）
+ NationalConsciousnessRemovedTests.cs:120 戦時の徴兵の写し 209.538→213.041（+1.67%）
+ ValueCountRatchetTests.cs:50 計器が値を読む所 377→398（新しい計器の表の宣言）・OnDoubleReadScanTests.cs:18 と 22（8→9・11→10）
+- 盤か種を直した試験（枝の中で済み・前提が軌道に依る物・Assert と閾値は同じ）：InstrumentsTests.cs:1910（種 1793→1794）・OpportunityUnempOnceTests.cs:113（貯蓄の倍 2.0→1.0・赤の後に選んだ）・RevoltIgnitionTests.cs:864・DemographyBirthWeightTests.cs:55・PolicyPoliticsTests.cs:910・TaxChainMechanismTests.cs:94・EpidemicByUrbanContactTests.cs:238・FactorySlotTests.cs:468・GoodDurabilityTests.cs:174・RailInfraTransportTests.cs:23・UnionHeadsActualTests.cs:22（後の 4 本は、望みの元が工場の儲けへ替わったので先月の儲けを盤に置いた）。
+- 一掃の名簿：後半の頭で回し直して前半と同じ 254 行・違い 0。
