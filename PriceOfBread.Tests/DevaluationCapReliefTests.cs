@@ -13,7 +13,7 @@ public class DevaluationCapReliefTests(ITestOutputHelper output)
 {
     // ---------------- 貯蓄の和が 0 の月は閉じる（(2175) 月の上限の係数と Fiscal.DevaluationAllowed は消した＝貯蓄の和が正なら余地のまま・でなければ 0） ----------------
 
-    /// <summary>仏の不換（FranceFiat 型）・借りられない月・国庫 0・行政の予算が歳入を超える月を作り、締めの直前に全ての層の貯蓄を 0 にして（zero）締める。
+    /// <summary>仏の不換（FranceFiat 型）・借りられない月・国庫 0・請求が歳入を超える月を作り、締めの直前に全ての層の貯蓄を 0 にして（zero）締める。
     /// 双子（zero＝偽）は貯蓄を置いたまま締める。返す＝その月の切り下げの台帳の増分と累計の増分。突然変異：門を〈貯蓄の和が 0 以上〉にする→zero の月に切り下げが立って赤。</summary>
     private static (double LedgerDev, double CumDev, double SavAtClose) ClosedMonth(bool zero)
     {
@@ -26,11 +26,10 @@ public class DevaluationCapReliefTests(ITestOutputHelper output)
         Assert.True(w.MonetaryEnabled && w.Convertibility == 0, "前提：不換の盤面");
         Assert.NotEqual(MonetaryStandardLaw.Silver, w.MonetaryLaw);
         World.Transfer((w, null), (w, [w.Regions[0].Pops[0]], [1.0]), w.Treasury.Value, TreasuryCat.OtherOut);   // 国庫を 0 へ（現金は 1 つの層へ＝保存則を割らない）
-        w.AdminSpending = 3.0;          // 行政の予算が歳入を超える＝払えない月（余地が立つ）
         w.BorrowCooldownMonths = 1;     // 借りられない月
         for (int d = 0; d < 28; d++) sim.StepDay();
         sim.StepDayOpen(); sim.StepDayDaily();   // 締めの直前
-        w.BorrowCooldownMonths = 99;
+        w.BorrowCooldownMonths = 99; w.LastColonialUpkeepPerMonth = w.LastRevenuePerMonth;   // 直近の維持費を歳入と同じ額に置く＝請求が歳入を超える＝払えない月（余地が立つ・行政の請求は先月に払えた額まで）
         if (zero)
             foreach (var dp in w.AllPops().ToList())
                 World.Transfer((w, [dp]), (null, null, null), Math.Max(0, dp.Savings.Value), outside: World.Outside.Mint);   // 層の貯蓄を市場の外へ捨てて 0 にする（試験の盤面だけ）
