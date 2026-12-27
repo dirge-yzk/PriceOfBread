@@ -143,3 +143,17 @@ if CALC:
             v = [ratio[s, p, c][1] / ratio[s, p, c][0] for s in seeds if ratio[s, p, c][0] > 0]
             if v: print(p, LAW.get(c, '全て'), round(S.mean(v), 3), round(min(v), 3), round(max(v), 3), sep='\t')
     print('# 議会の圧力の門（支持の門が開いた四半期のうち動員>抑え）今→後', {p: (gate2[p, '今'], gate2[p, '後']) for p in PS}, sum(gate2[p, '今'] for p in PS), sum(gate2[p, '後'] for p in PS))
+else:   # 門と止めて読む線（事前登録 m2341_20261227_prereg_pr.txt の [3]。基線 m2339 の数・10 種の計）
+    M = A0 <= 10; k = len(seeds) / 10
+    b3 = .8752 if M else .8764; bc = (.0553, .2771, .5222, .5163) if M else (.0551, .2774, .5226, .5110)
+    w = lambda p, i: S.mean(seedgate[s, p][i] / seedgate[s, p][0] for s in seeds)
+    c2 = lambda p: S.mean(1 - seedgate[s, p][1] / seedgate[s, p][2] for s in seeds)
+    g1 = .75 + .5 * w('1850-99', 1); a2, z2 = c2('1783-99'), c2('1850-99'); g3 = S.mean(cons[s, '1850-99', 0][0] / cons[s, '1850-99', 0][2] for s in seeds) / b3
+    print('# 門（狙いの量・決めるのは M の種 1〜10）')
+    print('①', round(g1, 4), '0.88〜1.00', '通る' if .88 <= g1 <= 1 else '破れ'); print('②', round(a2, 4), '→', round(z2, 4), '0.05〜0.25 → 0.35〜0.65', '通る' if .05 <= a2 <= .25 and .35 <= z2 <= .65 and z2 > a2 else '破れ')
+    print('③', round(g3, 4), '1.10〜1.35', '通る' if 1.10 <= g3 <= 1.35 else '破れ')
+    print('# 止めて読む線（世界の数・超えたら読んで記録の先頭に書く）')
+    for p, b in zip(PS, bc):
+        x = S.mean(cons[s, p, 'all'][0] / cons[s, p, 'all'][1] for s in seeds) / b; print('意識の平均÷基線', p, round(x, 3), '超えた' if x > 1.35 else '内')
+    for n, x, b in (('入れ替え 1815 年まで', pol['1815年まで'], 297 if M else 299), ('入れ替え 全期間', sum(polseed.values()), 1359 if M else 1399), ('報道の返り', sum(v for (a, p), v in rev.items() if a == 'Censorship'), 3076 if M else 2981), ('参政権の返り', sum(v for (a, p), v in rev.items() if a == 'Suffrage'), 2010 if M else 1995)):
+        print(n, x, '÷基線', round(x / (b * k), 2), '超えた' if x > 2 * b * k else '内')
