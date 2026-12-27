@@ -89,7 +89,7 @@ public class InvadeSparesAllyTests
                                         && d.Projection(me, p, sim.Coef) >= 0.2);
         foreach (var p in d.Powers) if (p != me && p != swe && p != other) p.Military = 1e15;
         swe.Military = 1; other.Military = 1000;
-        uk.ShipCapacity = 0;   // (2317) 国の無い土地は見込みの損得（税−補給の船）が正の時だけ候補＝船の費用の無い盤を置く
+        uk.ShipCapacity = 0;   // (2331) 国の無い土地は見込みの損得（税−補給の船）が正の時だけ候補＝船の費用の無い盤を置く
         Assert.True(Diplomacy.LandGainOf(uk, other, sim.Coef, Diplomacy.LandRatesOf(uk, sim.Coef)).Net > 0, "前提が崩れた：得の土地でない");
         if (ally) Ally(d, me, swe);
         var cols = d.Powers.ToDictionary(p => p, p => p.ColonyList.Count);

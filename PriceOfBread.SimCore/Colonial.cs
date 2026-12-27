@@ -26,7 +26,7 @@ public static class Colonial
         BuyUpkeepGood(w, r, fuelG, fuelWant);
     }
 
-    /// <summary>(2317) 植民地 1 か所の補給の船の負担（蒸気の割り引きの前）＝海路の距離÷1 万 km×住民（植民地 1 単位の人口で割る）×ColonyShipOccupyPerDist。月の歩（<see cref="Step"/>）と、AI が国の無い土地を取る前の損得（<see cref="Diplomacy.LandGainOf"/>）が同じこの 1 本を読む。popK＝1,000 人。</summary>
+    /// <summary>(2331) 植民地 1 か所の補給の船の負担（蒸気の割り引きの前）＝海路の距離÷1 万 km×住民（植民地 1 単位の人口で割る）×ColonyShipOccupyPerDist。月の歩（<see cref="Step"/>）と、AI が国の無い土地を取る前の損得（<see cref="Diplomacy.LandGainOf"/>）が同じこの 1 本を読む。popK＝1,000 人。</summary>
     internal static double ShipBurdenOf(World w, Coefficients c, string place, double popK)
     {
         bool suezOpen = w.Diplomacy?.ChokeOpenFor(Diplomacy.SuezId, w.SelfPower) ?? false;
@@ -37,7 +37,7 @@ public static class Colonial
         return c.ColonyShipOccupyPerDist * (km / Diplomacy.DistanceNormKm * Math.Max(0, popK / unitPopK));
     }
 
-    /// <summary>(2317) 船腹の内の汽船の割合と、船の負担に掛ける蒸気の割り引き＝1−汽船の割合×(1−1÷汽船の容量倍)。月の歩と損得の見込みが同じこの 1 本を読む。</summary>
+    /// <summary>(2331) 船腹の内の汽船の割合と、船の負担に掛ける蒸気の割り引き＝1−汽船の割合×(1−1÷汽船の容量倍)。月の歩と損得の見込みが同じこの 1 本を読む。</summary>
     internal static (double Steam, double Relief) SteamRelief(World w, Coefficients c)
     {
         double steam = w.ShipSteamShare.Value, steamMult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId);

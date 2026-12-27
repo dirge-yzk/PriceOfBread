@@ -50,7 +50,7 @@ public static partial class Instruments
         public readonly List<(int Q, int Code)> WarMeta = new();
         public readonly List<string> WarPolity = new();   // (1206) wars_s の rebelPolity・parentPolity（dip.Wars と同じ順）
         public readonly List<int> InvadeQ = new();
-        public readonly List<string> InvadeGate = new(); public string? InvadeGateNow;   // (2193) invade_s の門の材料 5 列（侵略の直前）・(2317) 続く 4 列は国の無い土地の税と船の見込みと船の負担の見込みと、本体の見込みの損得
+        public readonly List<string> InvadeGate = new(); public string? InvadeGateNow;   // (2193) invade_s の門の材料 5 列（侵略の直前）・(2331) 続く 4 列は国の無い土地の税と船の見込みと船の負担の見込みと、本体の見込みの損得
         public readonly List<LandWatch?> InvadeWatch = new(); public LandWatch? InvadeWatchNow;   // invade_s の右端の列＝取った国の無い土地の実の値（月の歩が後から書く）
         public int TagCode = 0, TagA = -1, TagB = -1;
         public readonly Dictionary<int, WarEntryAcc> Entry = new();
@@ -184,7 +184,7 @@ public static partial class Instruments
         return free * w.CostPriceLevel * (c.TransportDecay / c.TransportCapPerUnit * ((1 - steam) * Catalog.RefPrices[Catalog.SailingShipId] + steam * Catalog.RefPrices[Catalog.SteamshipId] / c.ShipTier2CapMult) + coalQ * fuel);
     }
 
-    /// <summary>(2317) 国の無い土地の損得の見込みを計器の側で組む（エンジンの LandRatesOf・LandGainOf・ShipBurdenOf を呼ばない。SteamRelief からは状態の汽船の割合だけを読み、割り引きは自分で組む。右端の 1 列だけが本体の値で、比べる相手・設計 root1226_emptyland.md 版 4 と root1227_emptyland3.md の式）。国のある標的は nan。</summary>
+    /// <summary>(2331) 国の無い土地の損得の見込みを計器の側で組む（エンジンの LandRatesOf・LandGainOf・ShipBurdenOf を呼ばない。SteamRelief からは状態の汽船の割合だけを読み、割り引きは自分で組む。右端の 1 列だけが本体の値で、比べる相手・設計 root1226_emptyland.md 版 4 と root1227_emptyland3.md の式）。国のある標的は nan。</summary>
     static string InvadeLandCols(Coefficients c, Power self, Power t, LandWatch wait)
     {
         if (t.Nation is not null || self.Nation is not { Diplomacy: { } d } w) return LandBlank;
@@ -206,7 +206,7 @@ public static partial class Instruments
         }
         return "\t" + F(taxM) + "\t" + F(burden * relief * LandShipBill(w, c)) + "\t" + F(burden) + "\t" + F(Diplomacy.LandGainOf(w, t, c, Diplomacy.LandRatesOf(w, c)).Net);
     }
-    /// <summary>(2193) World.Invade の頭（門を通った後・屈服か開戦の前）：余り・投射・抵抗・緊張・脅威を除いた緊張と、(2317) 国の無い土地の損得の見込みを計器の側で組んで持つ。</summary>
+    /// <summary>(2193) World.Invade の頭（門を通った後・屈服か開戦の前）：余り・投射・抵抗・緊張・脅威を除いた緊張と、(2331) 国の無い土地の損得の見込みを計器の側で組んで持つ。</summary>
     internal static void InvadeGateBefore(Diplomacy d, Coefficients c, Power self, Power t)
     {
         if (!Tg.War) return;

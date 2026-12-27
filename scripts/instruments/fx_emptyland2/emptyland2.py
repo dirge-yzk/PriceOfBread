@@ -3,7 +3,7 @@
 #   末尾の v0 ＝損得の条件だけを外した腕（枝 fx/emptyland3_v0・種 1〜10 と 11〜20・348 四半期＝1783〜1870 年）の生。止める門は、本物の腕が W1〜W4、v0 の腕が W5′ と W4′。ほかは記録だけ（W5 は本物の腕でも記録）。
 #   W5′＝見込みの正負が、5 年後の実の得の土地と損の土地を分けるか：J＝（実が得の行のうち見込みが正の割り）＋（実が損の行のうち見込みが正でない割り）−1 が 0.5 以上。いつも取る・いつも断る・でたらめは 0、完全なら 1。得と損の行の片方でも 20 に届かなければ〈読めない〉。
 #   W4′＝同じ行で、W4 と同じ線（見込み÷実の中央が 税 0.70〜1.30・船 0.60〜1.40）。
-#   読む物は invade_s と warentry_s だけ（S11 も書く）。門の字と幅は走りの前に事前登録で固定する（狭めた形は m2317_20261227_prereg_el.txt の [13]）。終わりの符号 0＝止める門が全部通った・1＝どれかの門が破れた（列の無い表も破れ）・2＝破れは無いが〈読めない〉門が在る（count では、読めない腕）。
+#   読む物は invade_s と warentry_s だけ（S11 も書く）。門の字と幅は走りの前に事前登録で固定する（狭めた形は m2317_20261227_prereg_el.txt の [13]・今の木では m2331_20261227_prereg_el.txt）。終わりの符号 0＝止める門が全部通った・1＝どれかの門が破れた（列の無い表も破れ）・2＝破れは無いが〈読めない〉門が在る（count では、読めない腕）。
 import csv,sys,collections as C,statistics as st
 F=lambda v:float(v) if v not in('','nan','-',None) else float('nan')
 NEED=[f'land{k}' for k in('TaxPerMonth','ShipPerMonth','ShipBurdenIndex','EngineNetPerMonth','ShipBurdenAddedIndex','Count','ShipBurdenAddedLandCount')]+[f'land{y}y{k}' for y in(5,20) for k in('HeldCount','TaxPerMonth','MonopolyPerMonth','AdminPerMonth','ShipPerMonth','PublicPerMonth','BuildPerMonth','StateFactoryPerMonth','ArmyPerMonth')]
