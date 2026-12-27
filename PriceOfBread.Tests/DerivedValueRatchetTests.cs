@@ -67,7 +67,7 @@ public class DerivedValueRatchetTests
     [Theory]
     [InlineData("Militancy@pop", false, 7, 4, 17)]        // 闘争度（Pop の側・力学 1・運搬 1・事件のスパイク・緩和）
     [InlineData("Militancy@colony", false, 2, 0, 3)]     // 闘争度（Colony の側）
-    [InlineData("Legitimacy", false, 4, 4, 30)]         // (2352) c369sm GovernanceSnapshot の復元の 1 行を消した 5・5・31→4・4・30（事前登録 measurements/m2352_20261228_prereg_sm.txt）
+    [InlineData("Legitimacy", false, 4, 4, 29)]         // (2352) c369sm GovernanceSnapshot の復元の 1 行を消した 5・5・31→4・4・30、さらに項 2 で CrownParliament.Step の慣性の読み（c.PolityInertia * w.Legitimacy）を 2 か所から PolitySupportOf の 1 か所へ寄せた 30→29（事前登録 measurements/m2352_20261228_prereg_sm.txt）
     //   正統性（ドットなし 1 を含む）(2174) c333lg 12・10・47→5・5・31＝出来事の一回の加算 7 行を消した（事前登録 measurements/m2174_20261222_prereg_lg.txt 7 の 4 の予言）
     [InlineData("WarExhaustion", false, 4, 6, 30)]     // 厭戦（段 1・2 で作り直し予定＝rd の材料）(1385) c147wb 出力 34→31＝厭戦の 3 つの読み〔保持力の戦時の乗数・闘争度の項・天命の項〕の焼き込み。(1685) c203cl 書き手 3→4＝崩壊の講和の負け手に満額の崩壊 1.0 を置く代入（右辺はリテラル＝入力 0・事前登録 m1685 [1]-5 の予言）
     [InlineData("Consciousness", false, 2, 1, 13)]     // 政治意識（力学 1＋運搬 1）
