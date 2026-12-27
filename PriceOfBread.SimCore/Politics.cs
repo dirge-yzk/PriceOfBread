@@ -998,6 +998,9 @@ public static class Politics
         return !(v > 0 && v <= 1.0) ? 1.0 : v;
     }
 
+    /// <summary>(2341) 州の届き（0〜1）＝中央の支配×行政の充足。法の浸透（下の StateReach）が人口で重みを付けて読む。</summary>
+    internal static double RegionStateReach(Region r) => RuleReach(r) * PoliticalQuantities.Clamp01(r.AdminFill);
+
     internal static double StateReach(World w, Coefficients c)
     {
         double num = 0, den = 0;
@@ -1005,7 +1008,7 @@ public static class Politics
         {
             double pop = r.SumPopulation();
             if (!(pop > 0)) continue;
-            num += pop * (RuleReach(r) * PoliticalQuantities.Clamp01(r.AdminFill)); den += pop;
+            num += pop * RegionStateReach(r); den += pop;
         }
         return den > 0 ? num / den : 1.0;
     }
