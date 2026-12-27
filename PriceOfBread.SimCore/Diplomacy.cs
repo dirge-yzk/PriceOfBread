@@ -1716,12 +1716,11 @@ public sealed class Diplomacy
     {
         if (great.Nation is not { } gw) return;
         // best〔履歴 Diplomacy.cs#191〕
-        Power? best = null; double bestScore = 0; LandRates? rates = null;
+        Power? best = null; double bestScore = 0;
         foreach (var q in Powers)
         {
             { bool okInv = gw.CanInvade(q, out var invReason); if (Instruments.On) Instruments.WarEval(this, c, great, q, invReason); if (!okInv) continue; }   // 完全対等：プレイヤーと同じ単一ゲート（Minor標的・従属/交戦・陸の余りの門・物資）
             bool state = q.Nation is not null;
-            if (!state && !(LandGainOf(gw, q, c, rates ??= LandRatesOf(gw, c)).Net > 0)) continue;   // (2317) 国の無い土地は、増える税が補給の船の費用を上回る時だけ候補（プレイヤーは損を承知で取れる＝門 CanInvade には入れない）
             double proj = Projection(great, q, c);   // 到達可能性（距離・制海権。〔履歴 Diplomacy.cs#192〕
             // 魅力＝（植民地＋経済規模）×届きやすさ÷強さ。〔履歴 Diplomacy.cs#193〕
             double econ = c.ColonizeValueGdpPer100k * Math.Max(0, q.GdpPerMonth / new RealGdpPerMonth(ColonizeGdpNormalizer));
