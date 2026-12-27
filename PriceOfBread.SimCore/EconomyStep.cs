@@ -1541,7 +1541,7 @@ public static class EconomyStep
                     double own = resOn ? p.RemainingBudget - scratch.Res[pIdx] : p.RemainingBudget;   // (2061) 家計の順で前にあってまだ清算していない財の取り置きを除く
                     double left = food ? own : own - scratch.FoodKeep[pIdx];   // 〔線 fx/nextfood〕食の外の物は、翌月の食の代金を残した余りで買う（今月の食には使ってよい）
                     if (!(left > 0)) left = 0;
-                    double affordable = left / buyerPrice;   // 税込みの実効価格で買える量〔履歴 EconomyStep.cs#226〕
+                    double affordable = left / buyerPrice; if (!(affordable > 0)) affordable = 0;   // 税込みの実効価格で買える量〔履歴 EconomyStep.cs#226〕買い値 0（保険の肩代わりが 10 割）で日用のお金も 0 の月の 0÷0 は 0
                     demand = Math.Min(daily ? DailyDemand(p, pIdx, good, desired, left, scratch, coef, ref dayMoves) : desired, affordable);
                     if (insOn && Tg.Pe) Instruments.PeRow(world!, region, coef, good, pIdx, demand, desired, buyerPrice, food, residualGood);   // (2254) priceelas_s
                     if (insOn) { insRows++; if (demand < desired - 1e-12) insBound++; insDesired += desired * buyerPrice; insDemand += demand * buyerPrice; }

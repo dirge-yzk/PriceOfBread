@@ -310,6 +310,24 @@ public class DailyGoodsShareTests
         Near(25, Got(poor, Meat) + Got(poor, Veg), "食の量"); Near(5, Got(poor, Cloth), "衣料"); Near(5, Got(poor, Furn), "家具");
     }
 
+    /// <summary>加工肉と衣料の量を直に見る。食が全部届く＝届かない食の代金の留めが働かない盤：野菜（値段 1・必要 25）は棚に余るほど在り、手持ち 60 は食の代金と翌月の食の代金を引くと日用に 10 しか残らない（欲しい日用は衣料と家具で 600）。
+    /// 衣料が加工肉の投入＝加工肉より先に清算される月も、後の月も、衣料は 5・家具は 5。加工肉の量は、日用の財が盤に無い月と同じ。加工肉を組に入れると、先に清算される衣料の分け前が減る（加工肉そのものの量は食の 2 回目の買いが埋めるので動かない）。</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void 棚に食が余る月も加工肉と衣料の量は動かない(bool clothFirst)
+    {
+        Region Month(bool daily)
+        {
+            var r = Board([G(Veg, 0.25), G(Meat, 0.1), .. daily ? new[] { G(Cloth, 3.0), G(Furn, 3.0) } : []], P(PopClass.Noble, 100, 60));
+            if (clothFirst && daily) MakeFirst(r, Cloth, Meat);
+            EconomyStep.Run(r, new Coefficients()); return r;
+        }
+        var with = Month(true); double meat = Got(Month(false), Meat);
+        Assert.True(meat > 1, $"前提が崩れた：加工肉の量 {meat:R}");
+        Near(meat, Got(with, Meat), "加工肉", 1e-7); Near(25 - meat, Got(with, Veg), "野菜", 1e-7); Near(5, Got(with, Cloth), "衣料", 1e-7); Near(5, Got(with, Furn), "家具", 1e-7);
+    }
+
     // ---------------- 買う所と取り置きが同じ必要を読む
 
     /// <summary>財 <paramref name="first"/> を <paramref name="user"/> の投入にする（ほんの少し）＝清算の順で先に来る。</summary>
@@ -361,6 +379,19 @@ public class DailyGoodsShareTests
         EconomyStep.Run(r, c);
         Near(1, r.SoapFill, "石鹸の充足（盤の前提：清算の途中で 0→1 に動いた）"); Assert.True(c.SoapSanitationWeight > 0);
         Near(0.5, Got(r, Edu), "授業", 1e-7); Near(100, Got(r, Soap), "石鹸", 1e-7); Near(health, Got(r, Health), "医療", 1e-7);
+    }
+
+    /// <summary>保険の肩代わりが 10 割の月：医薬品の買い値は 0。手持ちも 0 の層は 0÷0 にならずに何も買わず、衣料 10 を買ってもお金が余る層は、医薬品の欲しい量（必要 10×値段の因子の留め 2.5）を 0 の払いで買う。注文と貯えは数のまま。</summary>
+    [Fact]
+    public void 買い値が0で手持ちも0の月は何も買わない()
+    {
+        var c = new Coefficients(); var r = Board([G(Med, 0.1), G(Cloth, 0.1)], P(PopClass.Noble, 100, 0), P(PopClass.Capitalist, 100, 40));
+        r.InsuranceCoverage = 1.0;
+        EconomyStep.Run(r, c);
+        Assert.Equal(0.0, Got(r, Med)); Assert.Equal(0.0, Got(r, Cloth));
+        Near(10 * c.DemandElasticityMaxDaily, Got(r, Med, PopClass.Capitalist), "医薬品"); Near(10, Got(r, Cloth, PopClass.Capitalist), "衣料");
+        Near(10 * c.DemandElasticityMaxDaily, r.Markets[Med].LastDemand, "医薬品の注文"); Near(0, r.Pops[0].PaidPerMonth.Value, "手持ち 0 の層の払い"); Near(10, r.Pops[1].PaidPerMonth.Value, "手持ち 40 の層の払い");
+        Assert.All(r.Pops, p => Assert.True(double.IsFinite(p.Savings.Value) && double.IsFinite(p.RemainingBudget)));
     }
 
     // ---------------- お金
