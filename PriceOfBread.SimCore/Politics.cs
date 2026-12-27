@@ -213,9 +213,7 @@ public static class Politics
         {   // 天命：Step の先頭の `!w.PoliticsEnabled` の早い return の後ろ＝政治が止まっている国では DynasticMandate は動かない
             if (w.DynasticMandate < 0) w.DynasticMandate = 0.5;
             double dmPrev = w.DynasticMandate;
-            double dmFood = Math.Min(0, w.FoodFill - c.DynMandateFoodAnchor);
-            double dmLiving = -c.WantWeight * AvgMassLivingWant(w);   // (1746) 大衆の符号つきの不満度（中立点＝参照点 R＝s・新しい閾値なし）＝暮らしが参照点より良ければ天命を足し、悪ければ削る
-            double dynPerf = dmLiving + dmFood;
+            double dynPerf = MandatePerformance(c, AvgMassLivingWant(w), w.FoodFill, out double dmLiving, out double dmFood);   // (1746) 大衆の符号つきの不満度（中立点＝参照点 R＝s・新しい閾値なし）＝暮らしが参照点より良ければ天命を足し、悪ければ削る
             double dmTarget = PoliticalQuantities.Clamp01(0.5 + dynPerf);
             w.DynasticMandate = PoliticalQuantities.Toward(w.DynasticMandate, dmTarget, c.DynMandateEmaRate);
             if (w.Explain != null)
@@ -229,19 +227,10 @@ public static class Politics
                 double dmClamp = r * ((dmTarget - 0.5) - dynPerf);
                 if (dmClamp != 0) w.Explain.Add("DynasticMandate", "評価の飽和", dmClamp);
             }
-            double dynE = (w.DynasticMandate - 0.5) * 2.0 * uneduShare;
-            {   // 天命の宗教媒介
-                double lawOpen = w.StateReligion switch { StateReligionLaw.InnerFreedom => 0.85, StateReligionLaw.ReligiousFreedom => 0.7, StateReligionLaw.StateAtheism => 0.0, _ => 1.0 };
-                double illit = uneduShare * w.TotalPopulation;
-                double capacity = clergyModeled && illit > 1e-9 ? Math.Min(1.0, clergySize / (illit * c.ClergyMediationPerCapita)) : 1.0;
-                dynE *= 1.0 - (1.0 - lawOpen * capacity);
-            }
-            dynErodeMul = 1.0 - c.DynMandateAmplify * dynE;   // [PORT:P3] 天命→正統性の連続項レバー（侵食/回復の乗数）。名君＝侵食が鈍る／暗君＝加速
-            dynRegenMul = 1.0 + c.DynMandateAmplify * dynE;
+            (dynErodeMul, dynRegenMul) = MandateMuls(w, c, w.DynasticMandate, uneduShare, clergyModeled, clergySize);
         }
         double avgConsc = sizeSum > 1e-9 ? conscSum / sizeSum : 0;
-        double institutionalGap = avgConsc * Math.Max(0, c.RepresentationThreshold - w.Freedom);
-        double erosion = (c.LegitimacyErosionRate * institutionalGap) * dynErodeMul;   // (2174) 敗戦の侵食の項（係数×敗戦の衝撃）は戦勝の加算と組で消した＝名簿 129・249
+        double erosion = LegitimacyErosion(w, c, avgConsc, dynErodeMul, out double institutionalGap, out double constErode, out double domErode);   // (2174) 敗戦の侵食の項（係数×敗戦の衝撃）は戦勝の加算と組で消した＝名簿 129・249
         if (w.Explain != null)
         {
             w.Explain.Reset("Legitimacy");
@@ -249,22 +238,8 @@ public static class Politics
             w.Explain.Add("Legitimacy", "自然回復(安定期の信任回復)", c.LegitimacyRegenRate * Math.Max(0, 1 - w.Legitimacy) * dynRegenMul);
             w.Explain.Add("Legitimacy", "制度ギャップ侵食(意識と参政権・報道の乖離)", -c.LegitimacyErosionRate * institutionalGap * dynErodeMul);
         }
-        if (w.ParliamentEnabled)
-        {
-            double maxSeat = Math.Max(w.PartySeats[0], Math.Max(w.PartySeats[1], w.PartySeats[2]));
-            if (w.Polity == Polity.ConstitutionalMonarchy)
-            {
-                double constErode = c.ConstMonarchyErosion * (w.PartySeats[1] + w.PartySeats[2]) * dynErodeMul;
-                erosion += constErode;
-                w.Explain?.Add("Legitimacy", "議会の反王党派議席(立憲君主の形骸化)", -constErode);
-            }
-            if (PolicyPreferences.HasLegislature(w.Polity) && maxSeat > c.PartyDominanceThreshold.Value)   // (1746) 満足度の門を消した（基線で 93% の四半期が開いていた）
-            {
-                double domErode = c.DominanceLegitimacyErosion * (maxSeat - c.PartyDominanceThreshold.Value) / (1 - c.PartyDominanceThreshold.Value) * dynErodeMul;
-                erosion += domErode;
-                w.Explain?.Add("Legitimacy", "一党支配の私物化(多元的正統性の毀損)", -domErode);
-            }
-        }
+        if (constErode != 0) w.Explain?.Add("Legitimacy", "議会の反王党派議席(立憲君主の形骸化)", -constErode);
+        if (domErode != 0) w.Explain?.Add("Legitimacy", "一党支配の私物化(多元的正統性の毀損)", -domErode);
         double legStart = w.Legitimacy;
         double leg = w.Legitimacy - erosion + c.LegitimacyRegenRate * Math.Max(0, 1 - w.Legitimacy) * dynRegenMul;
         double mandateClaim = w.MandateSpentNew;
@@ -1122,6 +1097,55 @@ public static class Politics
         foreach (var p in w.AllPops())
             if (IsMassPop(p)) { mil += p.Militancy * p.Size; size += p.Size; }
         return !(size > 1e-9) ? 0 : mil / size;
+    }
+
+    /// <summary>天命の目標の材料＝大衆の暮らしの評価＋飢えの評価（目標は 0.5＋これを 0〜1 に収めた値）。本体（Step）と、AI の税の選びの見込み（<see cref="LegitimacyFlowAt"/>）が同じ 1 本を呼ぶ。</summary>
+    internal static double MandatePerformance(Coefficients c, double want, double foodFill, out double living, out double food)
+    {
+        food = Math.Min(0, foodFill - c.DynMandateFoodAnchor);
+        living = -c.WantWeight * want;
+        return living + food;
+    }
+
+    /// <summary>天命→正統性の侵食と回復の倍率（字の読めない人の割合と、国の宗教の法・聖職者の数で弱まる）。名君＝侵食が鈍る／暗君＝加速。[PORT:P3]</summary>
+    internal static (double Erode, double Regen) MandateMuls(World w, Coefficients c, double mandate, double uneduShare, bool clergyModeled, double clergySize)
+    {
+        double dynE = (mandate - 0.5) * 2.0 * uneduShare;
+        {   // 天命の宗教媒介
+            double lawOpen = w.StateReligion switch { StateReligionLaw.InnerFreedom => 0.85, StateReligionLaw.ReligiousFreedom => 0.7, StateReligionLaw.StateAtheism => 0.0, _ => 1.0 };
+            double illit = uneduShare * w.TotalPopulation;
+            double capacity = clergyModeled && illit > 1e-9 ? Math.Min(1.0, clergySize / (illit * c.ClergyMediationPerCapita)) : 1.0;
+            dynE *= 1.0 - (1.0 - lawOpen * capacity);
+        }
+        return (1.0 - c.DynMandateAmplify * dynE, 1.0 + c.DynMandateAmplify * dynE);
+    }
+
+    /// <summary>正統性の侵食（1 四半期）＝制度の隔たり＋立憲君主の反王党派の議席＋一党支配。</summary>
+    internal static double LegitimacyErosion(World w, Coefficients c, double avgConsc, double dynErodeMul, out double institutionalGap, out double constErode, out double domErode)
+    {
+        institutionalGap = avgConsc * Math.Max(0, c.RepresentationThreshold - w.Freedom); constErode = domErode = 0;
+        double erosion = (c.LegitimacyErosionRate * institutionalGap) * dynErodeMul;
+        if (!w.ParliamentEnabled) return erosion;
+        double maxSeat = Math.Max(w.PartySeats[0], Math.Max(w.PartySeats[1], w.PartySeats[2]));
+        if (w.Polity == Polity.ConstitutionalMonarchy)
+        {
+            constErode = c.ConstMonarchyErosion * (w.PartySeats[1] + w.PartySeats[2]) * dynErodeMul;
+            erosion += constErode;
+        }
+        if (PolicyPreferences.HasLegislature(w.Polity) && maxSeat > c.PartyDominanceThreshold.Value)   // (1746) 満足度の門を消した（基線で 93% の四半期が開いていた）
+        {
+            domErode = c.DominanceLegitimacyErosion * (maxSeat - c.PartyDominanceThreshold.Value) / (1 - c.PartyDominanceThreshold.Value) * dynErodeMul;
+            erosion += domErode;
+        }
+        return erosion;
+    }
+
+    /// <summary>天命が目標に着いた時の、1 四半期の正統性の動き（回復−侵食・法の代価は入れない）。大衆の不満度 <paramref name="want"/> と国の食の届き <paramref name="foodFill"/> を変えた時の差を、AI の税の選びが読む。</summary>
+    internal static double LegitimacyFlowAt(World w, Coefficients c, double want, double foodFill, double uneduShare, bool clergyModeled, double clergySize, double avgConsc)
+    {
+        double mandate = PoliticalQuantities.Clamp01(0.5 + MandatePerformance(c, want, foodFill, out _, out _));
+        var (erode, regen) = MandateMuls(w, c, mandate, uneduShare, clergyModeled, clergySize);
+        return c.LegitimacyRegenRate * Math.Max(0, 1 - w.Legitimacy) * regen - LegitimacyErosion(w, c, avgConsc, erode, out _, out _, out _);
     }
 
     /// <summary>(1746) 大衆の規模加重の平均 R−s（<see cref="LivingWant"/>）。不満度 D＝Clamp01(WantWeight×Pos(R−s)) の Pos と切りを外した符号つきの形の材料＝協力度と天命が読む（中立点は参照点）。</summary>

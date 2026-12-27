@@ -593,7 +593,7 @@ public static class EconomyStep
     internal static (double stateMonop, double distM, double monRent, double insure) BuyerWedge(Region region, Coefficients coef, int gi, bool isService)
     {
         double stateMonop = region.StateMonopolyMargins is { } ctr && gi >= 0 && gi < ctr.Length && ctr[gi] > Eps
-            ? ctr[gi] * (1.0 - coef.StateMonopolyLeakMax * (1.0 - region.AdminFill))   // StateMonopolyLeakMax〔履歴 EconomyStep.cs#60〕
+            ? StateMonopolyNet(region, coef, ctr[gi])   // StateMonopolyLeakMax〔履歴 EconomyStep.cs#60〕
             : 0;
         double distM = region.MerchantPopIndex >= 0 && !isService ? coef.MerchantMargin : 0;
         double insure = gi == coef.MedicalGoodId ? PoliticalQuantities.Clamp01(region.InsuranceCoverage) : 0;   // 値域の守り〔例外 ⑧ A133〕
@@ -601,6 +601,9 @@ public static class EconomyStep
         double monRent = gi == Catalog.TeaId ? MonopolyDegree(region, coef, coef.MonopolyRentPremium) : 0;
         return (stateMonop, distM, monRent, insure);
     }
+
+    /// <summary>専売の上乗せのうち国庫に届く率＝率×(1−漏れ×(1−州の行政の足り具合))。徴収（<see cref="BuyerWedge"/>）と AI の見込み（<see cref="AiTax.Monopoly"/>）が同じ 1 本を呼ぶ。</summary>
+    internal static double StateMonopolyNet(Region region, Coefficients coef, double margin) => margin * (1.0 - coef.StateMonopolyLeakMax * (1.0 - region.AdminFill));
 
     /// <summary>(2288) 商人の居ない州で、最初に入る商人が受ける月の流通の取り分＝家計が買った量（<see cref="Market.PopBought"/>・役務の外）×値段×取り分の率。居ない間は州の人の居る層が受けている（<see cref="EmptyPopEstate"/>）＝空の層の稼ぎの欄からは読めない。
     /// 商人の行き来の式が額の大きさを読む＝工場の材料・国・造幣に売れた分（取り分は付かない）は数えない。荷の売り上げも数えない（同じ人が荷の代金も払う＝手取りに残るのは取り分）。</summary>

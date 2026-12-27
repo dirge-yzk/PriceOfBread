@@ -314,6 +314,7 @@ public class TreasuryLedgerTests
         static double Month(World w, double limit, double r)
         {
             w.Coef.MaxInterestShareOfRevenue = new Share(limit);
+            w.SetTreasuryRaw(0);   // 門の分母は〈歳入＋国庫÷12〉（線 fx/taxchoice の③）＝ここは歳入の側だけを見る（国庫の側は AiTaxTests の T12）
             double got = Fiscal.Borrow(w, w.Coef, r < 1 ? -Big : 0);
             w.FiscalFundingRatio = new Share(r);
             Fiscal.Step(w, w.Coef, 0);

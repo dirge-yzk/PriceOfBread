@@ -100,7 +100,7 @@ public class RandomOnlyClimateEpidemicTests
     }
 
     [Fact]
-    public void T5_独占の段は利払いが重くても抽選で広がらない()
+    public void T5_専売の選びは同じ盤なら同じ財になる()
     {
         World Board()
         {
@@ -109,11 +109,15 @@ public class RandomOnlyClimateEpidemicTests
             return sim.World;
         }
         var w = Board();
-        // 歳入 0・利払いあり＝利払いの重さ 1・国庫 0（旧の規則なら確率 1 で 1 段広げる盤面）
+        // 歳入 0・利払いあり・国庫 0（旧の規則は抽選で 1 段広げた盤面）
         w.LastInterestPerMonth = new MoneyPerMonth(300.0); w.LastRevenuePerMonth = new MoneyPerMonth(0.0);
         w.FiscalFundingRatio = new Share(1.0); w.SetTreasuryRaw(0.0);
-        w.SetStateMonopolyTier(2);
         UtilityAgent.Apply(w, UtilityAgent.Stance.Modernize);
-        Assert.Equal(2, w.StateMonopolyTier);   // 押しが無い＝払えない請求も国庫の余りも無い盤面は段を保つ
+        Assert.Contains(w.StateMonopolyMargins, x => x > 1e-9);   // 盤の前提：国庫が 0 で足りない＝財を選ぶ
+        var b = Board();
+        b.LastInterestPerMonth = new MoneyPerMonth(300.0); b.LastRevenuePerMonth = new MoneyPerMonth(0.0);
+        b.FiscalFundingRatio = new Share(1.0); b.SetTreasuryRaw(0.0);
+        UtilityAgent.Apply(b, UtilityAgent.Stance.Modernize);
+        Assert.Equal(w.StateMonopolyMargins, b.StateMonopolyMargins);
     }
 }

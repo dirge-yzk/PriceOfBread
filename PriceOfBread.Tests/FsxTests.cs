@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>★(616) 線 fsx：国庫の出口と切り下げの圧の分母（S 案）の番人＝機構と不変条件だけ。事前登録 <c>measurements/fsx616_20261028_prereg.txt</c>。
 /// 段1（2026-10-28 に採って焼き込み・旗は消えた）：圧の分母＝切り下げ前の貯蓄＋新規発行（分子と同じ台帳）＝圧 ≤ 1 が式の外から挟まずに成り立つ。
-/// 段2（同上）：線（<see cref="UtilityAgent.OpulenceLineOf"/>）を超えた国庫をまず国債の返済へ。年 1% は下限。
+/// 段2（同上）：返済は残高の年 1% だけ（余りでは返さない・線の列は線 fx/taxchoice の③で消した）。
 /// 期待値は式の写しでなく、式の外側の性質（割合・返済後の国庫が線に着く・国庫が線の下ならビット一致・台帳）で書く。AI とプレイヤー（NullAgent）の両方の盤面で踏む。</summary>
 [Collection("Instruments")]   // Instruments の静的な状態（Configure）を立てる試験を含む
 public class FsxTests(ITestOutputHelper output)
@@ -91,6 +91,9 @@ public class FsxTests(ITestOutputHelper output)
     }
 
     /// <summary>英を 1 四半期温め、国債以外の流れ（税・福祉・年金・外債）を止め、1 回起債した盤面（FiscalTests の QuietBritain と同じ作り）。国債は全額国内の持ち手。</summary>
+    /// <summary>備え（請求の 5 か月分）を大きく超える国庫を置くための額（返済の式はこの額を読まない）。</summary>
+    private static double Ample8(World w) => 8 * UtilityAgent.FiscalBufferOf(w);
+
     private static World Board(bool ai)
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), ai ? new UtilityAgent() : new NullAgent());
@@ -122,12 +125,12 @@ public class FsxTests(ITestOutputHelper output)
     public void 国庫が線の下の月は年1パーセントの減債のまま(bool ai)
     {
         var b = Board(ai);
-        double line = UtilityAgent.OpulenceLineOf(b);
+        double line = Ample8(b);
         Assert.True(line > 1.0);
         b.SetTreasuryRaw(0.1 * line);
         double d0 = b.GovDebt.Value, t0 = b.Treasury.Value;
         Month(b, 1.0, Ample);
-        Assert.True(b.Treasury.Value < UtilityAgent.OpulenceLineOf(b), "前提が崩れた：国庫が線の下のまま");
+        Assert.True(b.Treasury.Value < Ample8(b), "前提が崩れた：国庫が線の下のまま");
         double repaid = d0 - b.GovDebt.Value;
         double yearOnePercent = d0 * b.Coef.BondRepayFracPerMonth.Value;   // 年 1% の額（定義）
         Assert.True(Math.Abs(repaid - yearOnePercent) <= 1e-9 * d0, $"返済 {repaid} が年 1% の額 {yearOnePercent} でない（国庫 {t0}・線 {line}）");
@@ -141,10 +144,10 @@ public class FsxTests(ITestOutputHelper output)
     {
         // (1416) c151fl〔(1427) c153fb で旗を焼いた〕：旧の番人〈線を超えた分まで返し国庫は線に着く〉を新しい規則（返済は床だけ）へ書き換えた。台帳が閉じる性質は残す。
         var b = Board(ai);
-        double line = UtilityAgent.OpulenceLineOf(b), d0 = b.GovDebt.Value;
+        double line = Ample8(b), d0 = b.GovDebt.Value;
         b.SetTreasuryRaw(line + 0.4 * d0);
         Month(b, 1.0, Ample);
-        double lineB = UtilityAgent.OpulenceLineOf(b);
+        double lineB = Ample8(b);
         double repaid = d0 - b.GovDebt.Value, floor = d0 * b.Coef.BondRepayFracPerMonth.Value;   // 年 1% の額（定義）
         Assert.True(Math.Abs(repaid - floor) <= 1e-9 * d0, $"返済 {repaid} が床 {floor} でない（起債 {d0}）");
         Assert.True(b.Treasury.Value - lineB > 0.1 * d0, $"線を超えた余りが国庫に残っていない（国庫 {b.Treasury.Value}・線 {lineB}・起債 {d0}）");
@@ -156,7 +159,7 @@ public class FsxTests(ITestOutputHelper output)
     {
         // (1416) c151fl〔(1427) c153fb で旗を焼いた〕：旧の番人〈国債は全て返る〉を新しい規則へ書き換えた。残高が負にならない性質と台帳は残す。
         var b = Board(false);
-        double line = UtilityAgent.OpulenceLineOf(b), d0 = b.GovDebt.Value;
+        double line = Ample8(b), d0 = b.GovDebt.Value;
         b.SetTreasuryRaw(line + 5.0 * d0);
         Month(b, 1.0, Ample);
         Assert.True(b.GovDebt.Value >= 0, $"国債が負（{b.GovDebt.Value}・起債 {d0}）");
@@ -165,23 +168,15 @@ public class FsxTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void 余剰が国庫を下回る月は余剰で頭打ち_線の読みが非数でも年1パーセントに倒れる()
+    public void 余剰が国庫を下回る月は余剰で頭打ち()
     {
         // 余剰（spare）が小さい月：返済は余剰を越えない
         var b = Board(false);
-        double line = UtilityAgent.OpulenceLineOf(b), d0 = b.GovDebt.Value, spare = 0.5 * d0 * b.Coef.BondRepayFracPerMonth.Value;   // (1416) 床より小さい余剰（旧は 0.05×起債＝余りで返す規則の盤面）
+        double line = Ample8(b), d0 = b.GovDebt.Value, spare = 0.5 * d0 * b.Coef.BondRepayFracPerMonth.Value;   // (1416) 床より小さい余剰（旧は 0.05×起債＝余りで返す規則の盤面）
         b.SetTreasuryRaw(line + 5.0 * d0);
         Month(b, 1.0, spare);
         Assert.True(d0 - b.GovDebt.Value <= spare * (1 + 1e-9) + 1e-9, $"返済 {d0 - b.GovDebt.Value} が余剰 {spare} を越えた");
         Assert.True(d0 - b.GovDebt.Value > 0.5 * spare, "前提が崩れた：余剰まで返していない");
-        // 否定形：線が非数（兵士給与が非数）の月は超過 0 に倒れ、年 1% になる
-        var b2 = Board(false);
-        double d2 = b2.GovDebt.Value;
-        b2.SetTreasuryRaw(line + 5.0 * d2);
-        b2.LastSoldierPayPerMonth = new MoneyPerMonth(double.NaN);
-        Month(b2, 1.0, Ample);
-        Assert.True(double.IsFinite(b2.GovDebt.Value));
-        Assert.True(Math.Abs((d2 - b2.GovDebt.Value) - d2 * b2.Coef.BondRepayFracPerMonth.Value) <= 1e-9 * d2, "線が非数の月が年 1% に倒れていない");
     }
 
     [Fact]
@@ -219,19 +214,17 @@ public class FsxTests(ITestOutputHelper output)
                 var tw = target.World;
                 targetName = NameOf(target);
                 tw.OnGoldStandard = false; tw.Convertibility = 0;
-                tw.Coef.FiscalStressBufferMonths = 1e-6;   // 潤沢線を床（1×8）まで下げる＝国庫は線を超える（国庫そのものは動かさない＝貨幣保存を壊さない）
                 for (int q = 0; q < 3; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q); }
             }
             finally { Instruments.Close(sim); Instruments.Configure(null, null); }
             var rows = File.ReadAllLines(Path.Combine(dir, "fsx_s1789.tsv")).Select(l => l.Split((char)9)).ToArray();
             var h = rows[0];
-            int iN = Array.IndexOf(h, "nation"), iEx = Array.IndexOf(h, "excessWouldSum"), iM = Array.IndexOf(h, "pressureMSum"), iS = Array.IndexOf(h, "pressureSSum"), iF = Array.IndexOf(h, "pressureForceSum"),
-                iDev = Array.IndexOf(h, "devalueMonths"), iAbove = Array.IndexOf(h, "repayAboveFloorSum"), iLine = Array.IndexOf(h, "lineEnd");
-            Assert.True(iN >= 0 && iEx >= 0 && iM >= 0 && iS >= 0 && iF >= 0 && iDev >= 0 && iAbove >= 0 && iLine >= 0, "fsx_s の列が足りない");
+            int iN = Array.IndexOf(h, "nation"), iM = Array.IndexOf(h, "pressureMSum"), iS = Array.IndexOf(h, "pressureSSum"), iF = Array.IndexOf(h, "pressureForceSum"),
+                iDev = Array.IndexOf(h, "devalueMonths"), iAbove = Array.IndexOf(h, "repayAboveFloorSum");
+            Assert.True(iN >= 0 && iM >= 0 && iS >= 0 && iF >= 0 && iDev >= 0 && iAbove >= 0, "fsx_s の列が足りない");
             double P(string s) => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
             var mine = rows.Skip(1).Where(r => r[iN] == targetName).ToList();
             Assert.True(mine.Count > 0, $"挙げていない国 {targetName} の fsx_s の行が無い");
-            Assert.Contains(mine, r => P(r[iEx]) > 0);                       // 線を超えた国庫の額を出す
             int iDone = Array.IndexOf(h, "repayDoneSum"), iFloor = Array.IndexOf(h, "repayFloorSum");
             Assert.All(rows.Skip(1), r => Assert.True(P(r[iDone]) >= P(r[iFloor]) - 1e-9, $"{r[iN]}：返した額 {r[iDone]} が下限 {r[iFloor]} を下回った"));   // 年 1% は下限
             Assert.All(rows.Skip(1), r => { if (int.Parse(r[iDev]) > 0) Assert.True(P(r[iS]) <= P(r[iM]) + 1e-9, $"{r[iN]}：S の和 {r[iS]} が M の和 {r[iM]} を越えた"); });

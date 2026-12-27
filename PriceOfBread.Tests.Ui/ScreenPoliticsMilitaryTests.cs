@@ -247,7 +247,7 @@ public class ScreenPoliticsMilitaryTests
             double gy = Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value;
             Assert.True(gy > 0, "前提：名目GDP が正");
             w.GovDebt = new MoneyStock(dg * gy);
-            w.LastRevenuePerMonth = new MoneyPerMonth(100);
+            w.LastRevenuePerMonth = new MoneyPerMonth(60); w.SetTreasuryRaw(480);   // 分母＝歳入 60＋国庫 480÷12＝100（線 fx/taxchoice の③）
             w.LastInterestPerMonth = new MoneyPerMonth(interest);
             w.ParliamentControl = pc;
             Call(vm, "BuildPowerStruggle");

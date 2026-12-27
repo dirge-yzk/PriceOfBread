@@ -86,7 +86,7 @@ public class OpeningFiscalAlignTests
     }
 
     [Fact]
-    public void 開幕の専売の段を持たない設定の英は旧のまま_NullAgentは0_AIは教義の段で3にならない()
+    public void 開幕の専売の段を持たない設定の英は旧のまま_NullAgentは0_AIは開幕の段に縛られない()
     {
         var player = Build(["イギリス", "フランス"], _ => new NullAgent(), openingTier: false);
         player.StartWarmup();
@@ -95,7 +95,7 @@ public class OpeningFiscalAlignTests
 
         var ai = Build(["イギリス", "フランス"], _ => new UtilityAgent(), openingTier: false);
         ai.StartWarmup();
-        Assert.NotEqual("", TierMismatch(ai.Nations[0].World, 3));    // 対照：段の無い設定の AI の英は助走の後に段 3 ではない（教義の段〔Industrialize＝2〕）＝既定の差が観測できる
+        Assert.NotEqual("", TierMismatch(ai.Nations[0].World, 3));    // 対照：段の無い設定の AI の英は助走の後に段 3 ではない（税の選びが財ごとに選ぶ）＝既定の差が観測できる
     }
 
     [Fact]

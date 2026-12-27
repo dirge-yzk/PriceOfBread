@@ -35,7 +35,7 @@ public class OnDoubleReadScanTests
         ["Politics.cs::Transition#0"] = 7,
         ["SelfPlay.cs::GateAllLawTargets#0"] = 2,
         ["SelfPlay.cs::TryBuildFacility#0"] = 8,
-        ["SelfPlay.cs::Apply#0"] = 7,
+        ["SelfPlay.cs::Apply#0"] = 5,
         ["SelfPlay.cs::Run#0"] = 4,
         ["Simulation.cs::QuarterStart#0"] = 3,
         ["Simulation.cs::AddStateClaim#0"] = 2,

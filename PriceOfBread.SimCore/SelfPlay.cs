@@ -311,8 +311,6 @@ public sealed class UtilityAgent : INationAgent
         return System.Math.Max(0, w.FactoryPull() * easeInd * EngineerInviteBaseFrac);
     }
 
-    private const double DumpingExportRatio = 1.3;
-    private const double DumpingTariff = -0.10;
     internal const double RecessionDrawdownThreshold = 0.08;
     private const double PreTighteningInterestRate = 0.32;
     private const double EasingInterestRate = 0.05;
@@ -321,7 +319,6 @@ public sealed class UtilityAgent : INationAgent
     private const double NeutralInterestRate = 0.22;
     private const double EducationEaseFloor = 0.3;
     private const double EducationEaseSpan = 0.7;
-    private const double FiscalTaxStressMult = 0.4;
     private const double FireSaleFiscalStress = 0.7;
     private const double MobilizeOutmatchRatio = 1.2;
     private const double MobilizeLosingScore = 0.5;
@@ -349,20 +346,10 @@ public sealed class UtilityAgent : INationAgent
     public static double FiscalBufferOf(World w)
         => Math.Max(1.0, (w.Coef.FiscalStressBufferMonths * (w.LastInterestPerMonth + w.LastAdminClaimPerMonth + w.LastMilitaryClaimPerMonth)).Value);
 
-    public static double OpulenceLineOf(World w)
-        => (FiscalBufferOf(w) + (w.Coef.FiscalBufferSoldierPayWeight * w.Coef.FiscalStressBufferMonths * w.LastSoldierPayPerMonth).Value) * OpulenceBufferQuarters;
-
     public static double FiscalStressOf(World w)
     {
         double s = 1.0 - w.FiscalFundingRatio.Value;
         return s >= 0 ? (s <= 1 ? s : 1.0) : (s < 0 ? 0 : 1.0);
-    }
-
-    internal static double InterestBurdenStressOf(World w)
-    {
-        double interest = w.LastInterestPerMonth.Value;
-        double excess = interest - w.Coef.MaxInterestShareOfRevenue.Value * w.LastRevenuePerMonth.Value;
-        return excess > 0 ? excess / interest : 0.0;
     }
 
     internal static double SecurityShare(World w, bool army = false)
@@ -636,31 +623,8 @@ public sealed class UtilityAgent : INationAgent
             && Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, w.Coef.CurrencyMemoryLineOfMonthlyGdp)
             && w.NoDevaluationMonths >= w.Coef.CurrencyReformCalmMonths)
             w.RequestCurrencyReform(w.ExchangeRate);
-        DecideTariff(w);
         SetNavalUpkeepShare(w);
         TryBuildFacility(w);
-    }
-
-    internal static void RelieveOpulence(World w)
-    {
-        if (w.SelfPower is null) return;
-        double buffer = OpulenceLineOf(w);
-        if (!(buffer > 1e-9) || w.Treasury.Value <= buffer) return;
-        double mul = Math.Max(OpulenceTaxFloor, buffer / w.Treasury.Value);
-        mul = 1.0 - (1.0 - mul);
-        var p = w.Policy;
-        p.IncomeTaxTarget *= mul; p.PollTaxTarget *= mul;
-        p.LandTaxTarget *= mul; p.ProgressiveTaxTarget *= mul; p.TariffTarget *= mul;
-    }
-    internal const double OpulenceBufferQuarters = 8.0;
-    private const double OpulenceTaxFloor = 0.25;
-
-    /// <summary>AI の関税の目標＝姿勢の基準（<see cref="Apply"/> が置いた値）＋相手の関税への応え（<see cref="Diplomacy.TariffResponse"/>）。
-    /// 今の盤面だけで決まる（記憶を持たない）。負けている産業の利害は州の関税の利害（Politics.RegionTariffInterest）が法の賛否へ通す＝ここでは数えない。
-    /// プレイヤーは画面で相手の関税を見て自分の目標を置く。</summary>
-    internal static void DecideTariff(World w)
-    {
-        if (w.SelfPower is { } sp && w.Diplomacy is { } dip) w.Policy.TariffTarget += dip.TariffResponse(sp, w, w.Coef);
     }
 
     internal static void SetNavalUpkeepShare(World w)
@@ -997,8 +961,6 @@ public sealed class UtilityAgent : INationAgent
     {
         var p = w.Policy;
         p.CoercionTarget = 400;
-        p.TariffTarget = 0;   // 関税を置かない姿勢の基準
-        int stateMonopTier = 0;
         p.MilitarySpendingTarget = SecurityStageTarget(w);
         p.Censorship = CensorshipLaw.FreePress;
         p.LaborUnion = LaborUnionLaw.Tolerated;
@@ -1011,9 +973,6 @@ public sealed class UtilityAgent : INationAgent
                     p.EducationLaw = EducationLaw.Compulsory;
                 p.EducationSpendingTarget = Government.EducationSpendingTop;
                 p.AdminSpendingTarget = 0.6;
-                p.IncomeTaxTarget = 0.25;
-                p.LandTaxTarget = Government.LandTaxTop; p.ProgressiveTaxTarget = 0.3; p.PollTaxTarget = 0;
-                stateMonopTier = 1;
                 p.SocialSecurityTarget = 0.3;
                 p.ChildLaborAllowed = false;
                 RaiseWomenRights(p, WomenRightsLaw.Suffrage);
@@ -1023,36 +982,22 @@ public sealed class UtilityAgent : INationAgent
                 p.EducationLaw = w.EducationLaw > EducationLaw.Public ? w.EducationLaw : EducationLaw.Public;
                 p.EducationSpendingTarget = 0.6;
                 p.AdminSpendingTarget = 0.5;
-                p.IncomeTaxTarget = 0.15; p.TariffTarget = 0.2;
-                p.LandTaxTarget = 0.3; p.PollTaxTarget = 0;
-                stateMonopTier = 2;
                 break;
             case Stance.Welfare:
                 p.SocialSecurityTarget = 0.6; p.EducationSpendingTarget = 0.5;
                 p.AdminSpendingTarget = 0.5;
                 RaiseWomenRights(p, WomenRightsLaw.Suffrage);
-                p.IncomeTaxTarget = 0.2;
-                p.ProgressiveTaxTarget = 0.6; p.LandTaxTarget = Government.LandTaxTop; p.PollTaxTarget = 0;
-                stateMonopTier = 1;
                 p.WorkHours = WorkHours.Ten;
                 p.ChildLaborAllowed = false;
                 break;
             case Stance.Fiscal:
-                p.IncomeTaxTarget = Government.IncomeTaxTop; p.EducationSpendingTarget = 0.2;
+                p.EducationSpendingTarget = 0.2;
                 p.AdminSpendingTarget = 0.3;
-                p.PollTaxTarget = 0.3; p.LandTaxTarget = Government.LandTaxTop; p.ProgressiveTaxTarget = 0.4;
-                p.TariffTarget = 0.3;
-                stateMonopTier = 3;
                 p.SocialSecurityTarget = 0.1;
                 break;
             case Stance.Militarize:
                 p.CoercionTarget = 4000;
                 p.AdminSpendingTarget = 0.5;
-                p.IncomeTaxTarget = 0.25;
-                p.PollTaxTarget = 0.4;
-                stateMonopTier = 2;
-                p.LandTaxTarget = Math.Max(p.LandTaxTarget, Government.LandTaxTop);
-                p.TariffTarget = 0.3;
                 p.EducationLaw = w.EducationLaw > EducationLaw.Public ? w.EducationLaw : EducationLaw.Public;
                 p.EducationSpendingTarget = Math.Max(p.EducationSpendingTarget, 0.4);
                 p.Censorship = CensorshipLaw.StatePressOnly;
@@ -1063,8 +1008,6 @@ public sealed class UtilityAgent : INationAgent
         }
         if (w.Polity == Polity.ProletarianDictatorship)
         {
-            stateMonopTier = World.StateMonopolyMaxTier;
-            p.ProgressiveTaxTarget = Math.Max(p.ProgressiveTaxTarget, Government.ProgressiveTaxTop);
             p.SocialSecurityTarget = Math.Max(p.SocialSecurityTarget, 1.0);
             p.SocialSecurityLaw = SocialSecurityLaw.Pension;
         }
@@ -1119,21 +1062,7 @@ public sealed class UtilityAgent : INationAgent
             p.SocialSecurityTarget *= ease;
             p.EducationSpendingTarget = Math.Min(p.EducationSpendingTarget, EducationEaseFloor + EducationEaseSpan * ease);
             p.AdminSpendingTarget = Math.Max(p.AdminSpendingTarget, 0.5);
-            p.PollTaxTarget = Math.Max(p.PollTaxTarget, FiscalTaxStressMult * stressEff);
         }
-        if (!w.WarmupFrozen)
-        {
-            int curTier = w.StateMonopolyTier;
-            if (Instruments.On) Instruments.MonopolyPush(w, InterestBurdenStressOf(w), double.NaN, double.NaN, false);   // p・u は NaN・当たりは 0 を書く
-            if (fiscalStress > 0) stateMonopTier = Math.Max(stateMonopTier, curTier + 1);
-            else if (w.Treasury.Value > FiscalBufferOf(w)) stateMonopTier = Math.Max(stateMonopTier, curTier - 1);
-            else stateMonopTier = Math.Max(stateMonopTier, curTier);
-        }
-        else if (w.OpeningStateMonopolyTier > 0) stateMonopTier = Math.Max(stateMonopTier, w.OpeningStateMonopolyTier);
-        if (Instruments.On) Instruments.MonopolyDecision(w, w.StateMonopolyTier, Math.Clamp(stateMonopTier, 0, World.StateMonopolyMaxTier));
-        w.SetStateMonopolyTier(stateMonopTier);
-
-
 
         {
             bool famine = !(w.FoodFill >= w.Coef.DynMandateFoodAnchor);
@@ -1168,9 +1097,6 @@ public sealed class UtilityAgent : INationAgent
                 Stance.Militarize => EngineerInviteBaseFrac,
                 _ => 0,
             };
-            if (s == Stance.Industrialize && fiscalStress <= 1e-9 && w.LastExportValue > w.LastImportValue * DumpingExportRatio
-                && fac.Grows)
-                p.TariffTarget = DumpingTariff;
             bool atWar = dipv.Wars.Exists(war => war.A == spv || war.B == spv);
             for (int ri = 0; ri < w.Regions.Count; ri++)
             {
@@ -1209,7 +1135,7 @@ public sealed class UtilityAgent : INationAgent
         }
 
 
-        RelieveOpulence(w);
+        AiTax.Decide(w, p);
         Parliament.TargetCrisisDemands(w);
         GateAllLawTargets(w, p);
     }

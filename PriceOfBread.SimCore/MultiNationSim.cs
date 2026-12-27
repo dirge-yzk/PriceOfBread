@@ -1802,7 +1802,7 @@ public static class CostLedger
     public const int PriceGoods = 0, PriceDailyRuns = 1, ConstructionSeen = 2, CreditSpans = 3, ConsumePopGoods = 4, ProducerMonths = 5,
         ClaimProducers = 6, MonthlyPops = 7, ClearingRows = 8, ClearingFills = 9, DiploPowerMonths = 10, DiploHegemonScans = 11,
         QuarterStartPops = 12, QuarterEndPops = 13, SharedNationQuarters = 14, GdpScans = 15, MigrationPairs = 16, DiscoveryNations = 17, ThreatReachPairs = 18, DiscoveryPriceNations = 19, LuxuryAllotPops = 20, AiBureaucracyScans = 21, ParticipationPops = 22, DiscoveryWorldScans = 23, MinimumWageBasketScans = 24, AgeBandExtraPops = 25, RecipeEquipmentScans = 26, StapleLedgerPops = 27, NavalOrderScans = 28, ClearingSkipsLB = 29, LaborPowerScans = 30,
-        ConsumeSkipZeroPop = 31, ConsumeZeroPopIndep = 32, DeadProdZeroPop = 33, DeadProdBankrupt = 34, DeadProdService = 35, DeadProdRgo = 36, DeadProdOther = 37, ZeroPopMonth = 38, ZeroPopEmptyMonth = 39, DeadMarketMonth = 40, ClearingKmCompose = 41, ClearingKmRaw = 42, ClearingA1Eval = 43, ClearingA1Invalidate = 44, TransportBuyScans = 45, FoodMixPopGoods = 46, NonSeatPoolAdds = 47, NonSeatPoolScans = 48, ClearOrderGoods = 49, ClearCycleScans = 50, LaborTwoStageScans = 51, HouseholdReserveItems = 52, ProduceAtClearingScans = 53, ReliefPops = 54, Count = 55;   // (2061) c303lb 49〜53＝線 B（投入なしの産出の直し）の新しい処理
+        ConsumeSkipZeroPop = 31, ConsumeZeroPopIndep = 32, DeadProdZeroPop = 33, DeadProdBankrupt = 34, DeadProdService = 35, DeadProdRgo = 36, DeadProdOther = 37, ZeroPopMonth = 38, ZeroPopEmptyMonth = 39, DeadMarketMonth = 40, ClearingKmCompose = 41, ClearingKmRaw = 42, ClearingA1Eval = 43, ClearingA1Invalidate = 44, TransportBuyScans = 45, FoodMixPopGoods = 46, NonSeatPoolAdds = 47, NonSeatPoolScans = 48, ClearOrderGoods = 49, ClearCycleScans = 50, LaborTwoStageScans = 51, HouseholdReserveItems = 52, ProduceAtClearingScans = 53, ReliefPops = 54, AiTaxPops = 55, Count = 56;   // (2061) c303lb 49〜53＝線 B（投入なしの産出の直し）の新しい処理
 
     /// <summary>計数の名前（番人の表・測りのファイル・docs の「処理の刻みの表」の列が同じ名前を使う）。</summary>
     public static readonly string[] Names =
@@ -1847,6 +1847,7 @@ public static class CostLedger
         "線 B：家計の取り置き（層×まだ清算していない財＋家計の順の前の財の走査・(2061)）",
         "線 B：財ごとの作り（訪れた作り手・(2061)）",
         "給付：POP（月）（月初の給付の食の代金を求めた層の数・州×月・(2277)）",
+        "税の選び：POP×走査（国×四半期・AI の国だけ。税の見込みの走査〔施行中・目標・候補ごと〕と暮らしの盤の 2 周・線 fx/taxchoice）",
     ];
 
     /// <summary>
@@ -1900,6 +1901,7 @@ public static class CostLedger
         HouseholdReserveItemUnitMicros,   // (2061) 家計の取り置き（同上）
         ProduceAtClearingScanUnitMicros,  // (2061) 財ごとの作り（同上）
         ReliefPopUnitMicros,  // (2277) 月初の給付：POP×月（籠の 8 財の並べ替え・層の並べと層ごとの詰め・単価は手元の実測）
+        AiTaxPopUnitMicros,   // 税の選び：POP×走査（国×四半期・AI の国だけ）
     ];
     /// <summary>
     /// 1 件＝生産者 1 つの動力の割合の判定（電化率・蒸気率・産出の読み）＋労働力の投入の有無の確かめ。〔履歴 MultiNationSim.cs#200〕
@@ -1944,6 +1946,8 @@ public static class CostLedger
     public const double NonSeatPoolAddUnitMicros = 0.15;
     /// <summary>(1986) c285cl 1 件＝州の作り手 1 つを周で見て NonSeatLaborWeighs（労働の財・席の道・倒産の判定）を引く＝建設の見た生産者（0.013）より少し重い紙の値。</summary>
     public const double NonSeatPoolScanUnitMicros = 0.02;
+    /// <summary>1 件＝AI の税の選び（AiTax.Decide）の POP×走査。手元の時計で測った値（専売の財の周と法の門の照会もこの 1 件に載せる）。</summary>
+    public const double AiTaxPopUnitMicros = 0.256;   // 種 1・助走と 8 四半期の後の 61 国を 40 回決めた最小÷見た層 16,406
     /// <summary>(2277) 1 件＝月初の給付の POP×月。手元の時計で測った値＝種 1・助走の後の 20 四半期の盤・全ての国の Fiscal.Relief を 200 回呼んだ最小÷見た層 3,328（救貧法の段だけの今の世界。全ての国を年金の段に置くと、税の 1 周が載って 0.42）。
     /// ＋0.026＝代金を貧しい層から安い食で割り振る分（同じ盤・温まった後の計画の全体 新 0.219−旧 0.193 µs/層・5,000 回の最小を 8 組・ほかの仕事が走る中の値）。</summary>
     public const double ReliefPopUnitMicros = 0.189;

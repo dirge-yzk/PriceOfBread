@@ -113,9 +113,9 @@ public static partial class Instruments
         public readonly Dictionary<Region, double[]> CapSnap = new();
         public double QCapPaid, QCapPopK;
         public readonly double[] QCapBoundPaid = new double[CapDs.Length], QCapCut = new double[CapDs.Length], QCapBoundPopK = new double[CapDs.Length];
-        // MonoBefore〔履歴 Instruments.cs#30〕
-        public int FactorySold, MonoBefore = -1, MonoTarget = -1; public double FiscalStressAtDecision = double.NaN;
-        public double PushBurden = double.NaN, PushP = double.NaN, PushU = double.NaN; public int PushHit;   // PushBurden〔履歴 Instruments.cs#31〕
+        // 〔履歴 Instruments.cs#30〕
+        public int FactorySold; public double FiscalStressAtDecision = double.NaN;
+        public string? TaxPickRow;   // 直近の税の決めの行（taxpick_s・四半期の末に書いて空にする）〔履歴 Instruments.cs#31〕
         // Uid〔履歴 Instruments.cs#32〕
         public int Uid;                                    // 国の個体の番号（0＝未採番）＝World の個体に付く＝改名でも変わらず、建国は新しい番号（四半期の行を書く順に採番＝決定論）
         public long CnRows, CnBound; public double CnDesired, CnDemand;   // 消費の (POP×財) の行：行数・予算で切られた行数（需要＜希望）・希望額と立った需要額（金額建て・月の和）
@@ -137,12 +137,12 @@ public static partial class Instruments
         public int PxWarmN, PxGameN, PxMonthWarmN, PxMonthGameN;                     // 助走／試合の何回目か（四半期の更新・月の決算の数）
         public readonly List<string> PxGoodsRows = new(), PxMonthRows = new(); public string? PxMonthHdr;
         public readonly List<string> FsxRows = new();   // FsxRows〔履歴 Instruments.cs#42〕
-        public int FsxDevMonths, FsxGateMonths, FsxOverMonths; public double FsxPForceSum, FsxPForceMax, FsxPMSum, FsxPSSum, FsxPSMax, FsxFloorSum, FsxDoneSum, FsxAboveFloorSum, FsxExcessWouldSum;   // FsxOverMonths〔履歴 Instruments.cs#43〕
+        public int FsxDevMonths, FsxGateMonths; public double FsxPForceSum, FsxPForceMax, FsxPMSum, FsxPSSum, FsxPSMax, FsxFloorSum, FsxDoneSum, FsxAboveFloorSum;   // FsxOverMonths〔履歴 Instruments.cs#43〕
         // DcRows〔履歴 Instruments.cs#44〕
         public int PcWarmN, PcGameN; public readonly List<string> PcRows = new();   // PcGameN〔履歴 Instruments.cs#45〕
         public readonly List<string> PinitRows = new();   // PinitRows〔履歴 Instruments.cs#46〕
         // LimitPrev＝前の月の「利払いが限界に届いたか」は四半期をまたぐ（助走の月は -1 へ戻す）〔履歴 Instruments.cs#47〕
-        public double GateInt = double.NaN, GateRev = double.NaN;   // PreBorrow で門が読んだ直近の利払いと歳入（月の決算の終わりの値とは別＝Fiscal.Step が月末に書き換える前）
+        public double GateInt = double.NaN, GateRev = double.NaN, GateBase = double.NaN;   // PreBorrow で門が読んだ直近の利払いと歳入（月の決算の終わりの値とは別＝Fiscal.Step が月末に書き換える前）
         public int LimitNow = -1, Over067Now = -1, LimitPrev = -1;  // 今月の門の入力で 利払い÷歳入が限界に届いたか／仏1788 の線 0.67 を超えたか（-1＝判定に来なかった 0＝いいえ 1＝はい）・前の月の LimitNow。〔履歴 Instruments.cs#48〕
         public bool WarNow;                                         // 今月交戦中か（WarMonth が軍の更新の直前に立てる・Begin で下ろす）
         public int QLimitMonths, QLimitCrossings, QLimitBorrowMonths, QZombieMonths, QWarGateClosedMonths, QOver067Months, QOver067BorrowedMonths, QOver067RBelow1Months;
@@ -235,6 +235,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? Pbuild; public bool PbuildHeader;                   // pbuild_s
         public System.IO.StreamWriter? Lux; public bool LuxHeader;                         // (2242) c347lx lux_s
         public System.IO.StreamWriter? Relief; public bool ReliefHeader;                   // (2277) relief_s
+        public System.IO.StreamWriter? TaxPick;                                            // taxpick_s
         public System.IO.StreamWriter? Artfam; public bool ArtfamHeader;                   // (2250) c348ag artfam_s
         public System.IO.StreamWriter? Slotcmp; public bool SlotcmpHeader; public int SlotcmpFirstYear = int.MinValue;                  // (1607) c184fc slotcmp_s
         public System.IO.StreamWriter? Slotw; public bool SlotwHeader;                      // (2143) c324sw slotw_s
@@ -303,7 +304,7 @@ public static partial class Instruments
         st.Treasury0 = w.Treasury.Value; st.Payable0 = st.Spare0 = st.Payable1 = st.Borrowed = st.Devalued = st.ClaimsTotal = st.PayRate = double.NaN;
         st.BorrowCode = -1; st.Shortfall = st.Ticket = st.DomPool = st.ForPool = double.NaN;
         st.GateOpenNow = -1; st.RevDirectNet = st.RevIndirect = double.NaN;
-        st.LimitNow = st.Over067Now = -1; st.GateInt = st.GateRev = double.NaN; st.WarNow = false;   // LimitNow〔履歴 Instruments.cs#121〕
+        st.LimitNow = st.Over067Now = -1; st.GateInt = st.GateRev = st.GateBase = double.NaN; st.WarNow = false;   // LimitNow〔履歴 Instruments.cs#121〕
     }
     static WState? Live(World w) { var st = S(w); return st.Active && st.Armed ? st : null; }
 
@@ -427,12 +428,7 @@ public static partial class Instruments
     internal static void FactorySold(World w) => S(w).FactorySold++;
     /// <summary>AI の財政規律の判断（<c>SelfPlay.Apply</c> の逼迫の位置）：逼迫の指標。</summary>
     internal static void FiscalStress(World w, double stress) => S(w).FiscalStressAtDecision = stress;
-    /// <summary>専売の段の書き込みの直前：今の段と AI が置く段。</summary>
-    internal static void MonopolyDecision(World w, int before, int target) { var st = S(w); st.MonoBefore = before; st.MonoTarget = target; }
-    /// <summary>
-    /// 〔履歴 Instruments.cs#126〕
-    /// </summary>
-    internal static void MonopolyPush(World w, double burden, double p, double u, bool hit) { var st = S(w); st.PushBurden = burden; st.PushP = p; st.PushU = u; st.PushHit = hit ? 1 : 0; }
+    // 〔履歴 Instruments.cs#126〕（専売の段の計器 MonopolyDecision・MonopolyPush は消した＝税の選びの表 taxpick_s が代わり）
 
     /// <summary>借りる前（月初の払える額と余剰が決まった所）。</summary>
     internal static void PreBorrow(World w, double payable, double spare)
@@ -441,10 +437,10 @@ public static partial class Instruments
         st.Payable0 = payable; st.Spare0 = spare;
         st.GateOpenNow = Fiscal.BorrowGateOpen(w, w.Coef) ? 1 : 0;   // 次の行の Fiscal.Borrow が読むのと同じ門（純粋な関数＝読むだけ）
         // 歳入が正の月だけ判定〔履歴 Instruments.cs#127〕
-        double li = w.LastInterestPerMonth.Value, lr = w.LastRevenuePerMonth.Value;
-        st.GateInt = li; st.GateRev = lr;
-        st.LimitNow = lr > 0 && !(w.LastInterestPerMonth < w.Coef.MaxInterestShareOfRevenue * w.LastRevenuePerMonth) ? 1 : 0;
-        st.Over067Now = lr > 0 && li > SuspensionInterestShare * lr ? 1 : 0;
+        double li = w.LastInterestPerMonth.Value, lr = w.LastRevenuePerMonth.Value;   // 列 利払いと歳入は生の値のまま・判定は本体と同じ分母（歳入＋国庫÷12）
+        st.GateInt = li; st.GateRev = lr; st.GateBase = Fiscal.InterestBase(w).Value;
+        st.LimitNow = lr > 0 && !Fiscal.InterestUnderLimit(w, w.Coef) ? 1 : 0;
+        st.Over067Now = lr > 0 && li > SuspensionInterestShare * st.GateBase ? 1 : 0;
     }
     /// <summary>歳入の内訳（Fiscal.Step が予算の基数を書いた所）：純税収と間接税の実収。予算の基数＝純税収＋間接税。</summary>
     internal static void Revenue(World w, double directNet, double indirect)
@@ -695,11 +691,10 @@ public static partial class Instruments
     /// <summary>
     /// 読むだけ。〔履歴 Instruments.cs#148〕
     /// </summary>
-    internal static void FsxRepay(World w, double floorRepay, double done, double excess)
+    internal static void FsxRepay(World w, double floorRepay, double done)
     {
         var st = S(w);
-        st.FsxGateMonths++; st.FsxFloorSum += floorRepay; st.FsxDoneSum += done; st.FsxAboveFloorSum += done - floorRepay; st.FsxExcessWouldSum += excess;
-        if (excess > 0) st.FsxOverMonths++;
+        st.FsxGateMonths++; st.FsxFloorSum += floorRepay; st.FsxDoneSum += done; st.FsxAboveFloorSum += done - floorRepay;
     }
     /// <summary>率 r が決まった所（請求の合計・払える額〔借入と切り下げの後〕・r・この月の切り下げ）。</summary>
     internal static void Rate(World w, double claims, double payable, double payRate, double devalued)
@@ -874,7 +869,7 @@ public static partial class Instruments
         st.BondMonths = 0; st.BondBase = st.BondDebt = st.BondFisher = st.BondDistrust = st.BondPolicy = st.BondClamp = st.BondRate = st.BondDebtRatio = 0;
         st.QAdmClaim = st.QAdmNeedB = st.QAdmMinB = st.QAdmNeedP = st.QAdmMinP = st.QCfBorrowed = 0; st.QAdmOverRegionMonths = st.QCfShortMonths = st.QCfRBelow1Months = st.QCfObs = 0;
         st.QCapPaid = st.QCapPopK = 0; Array.Clear(st.QCapBoundPaid); Array.Clear(st.QCapCut); Array.Clear(st.QCapBoundPopK);
-        st.FactorySold = 0; st.MonoBefore = st.MonoTarget = -1; st.FiscalStressAtDecision = double.NaN; st.PushBurden = st.PushP = st.PushU = double.NaN; st.PushHit = 0;
+        st.FactorySold = 0; st.FiscalStressAtDecision = double.NaN;
         // CnRows〔履歴 Instruments.cs#166〕
         st.CnRows = st.CnBound = 0; st.CnDesired = st.CnDemand = 0;
         st.ConDesiring = st.ConBound = 0; st.ConDesiredUnits = st.ConCutUnits = 0;
@@ -1453,7 +1448,7 @@ public static partial class Instruments
         C("treasuryEndStock", w.Treasury.Value); C("treasuryDeltaPerMonth", dT); C("ledgerSumPerMonth", dSum); C("ledgerResidualPerMonth", dRes);
         // unpaid〔履歴 Instruments.cs#223〕
         double unpaid = UnpaidBeforeDevaluationShare(st.ClaimsTotal, st.Payable0, st.Borrowed);
-        C("interestToRevenueShareAtGate", st.GateRev > 0 ? st.GateInt / st.GateRev : double.NaN); C("interestAtLimitFlag", st.LimitNow < 0 ? double.NaN : st.LimitNow);
+        C("interestToRevenueShareAtGate", st.GateRev > 0 ? st.GateInt / st.GateRev : double.NaN); C("interestToGateBaseShare", st.GateRev > 0 ? st.GateInt / st.GateBase : double.NaN); C("interestAtLimitFlag", st.LimitNow < 0 ? double.NaN : st.LimitNow);
         C("unpaidBeforeDevaluationShare", unpaid); C("devaluedToClaimShare", double.IsNaN(unpaid) ? double.NaN : (st.Devalued > 0 ? st.Devalued : 0) / st.ClaimsTotal);
         // (1729) c217dv：記憶（エンジン）・薄れの無い記憶（計器の写し）・線（閾値×月の名目GDP）・この月の通貨改革。四半期の末の月の行は薄れの前（QuarterEnd は MonthClose の後）。
         C("currencyMemoryStock", w.CumulativeDevaluation); C("currencyMemoryUnfadedStock", st.MemUnfaded);
@@ -1559,11 +1554,11 @@ public static partial class Instruments
                 st.PinitRows.Add(string.Join('	', (wm ? "w" : "q") + PxI(pc), NameOf(w), F(w.Year), early ? "init" : "defer", F(gdp), F(ratio), F(w.MoTrendForInstruments)));
             if (!early)
             {   // 注〔履歴 Instruments.cs#234〕
-                double lineEnd = UtilityAgent.OpulenceLineOf(w), treEnd = w.Treasury.Value;
+                double treEnd = w.Treasury.Value;
                 st.FsxRows.Add(string.Join('	', (wm ? "w" : "q") + PxI(pc), NameOf(w), F(w.Year), PxI(st.FsxDevMonths), F(st.FsxPForceSum), F(st.FsxPForceMax), F(st.FsxPMSum), F(st.FsxPSSum), F(st.FsxPSMax),
-                    PxI(st.FsxGateMonths), F(st.FsxFloorSum), F(st.FsxDoneSum), F(st.FsxAboveFloorSum), F(st.FsxExcessWouldSum), PxI(st.FsxOverMonths), F(treEnd), F(lineEnd), F(w.GovDebt.Value), treEnd > lineEnd ? "1" : "0"));
+                    PxI(st.FsxGateMonths), F(st.FsxFloorSum), F(st.FsxDoneSum), F(st.FsxAboveFloorSum), F(treEnd), F(w.GovDebt.Value)));
             }
-            st.FsxDevMonths = 0; st.FsxGateMonths = 0; st.FsxOverMonths = 0; st.FsxPForceSum = 0; st.FsxPForceMax = 0; st.FsxPMSum = 0; st.FsxPSSum = 0; st.FsxPSMax = 0; st.FsxFloorSum = 0; st.FsxDoneSum = 0; st.FsxAboveFloorSum = 0; st.FsxExcessWouldSum = 0;
+            st.FsxDevMonths = 0; st.FsxGateMonths = 0; st.FsxPForceSum = 0; st.FsxPForceMax = 0; st.FsxPMSum = 0; st.FsxPSSum = 0; st.FsxPSMax = 0; st.FsxFloorSum = 0; st.FsxDoneSum = 0; st.FsxAboveFloorSum = 0;
             if (!early && (pFiat > PxObserveCeil || pFiat < w.Coef.PriceLevelFloor))
                 st.PcRows.Add(string.Join('\t', (wm ? "w" : "q") + PxI(pc), NameOf(w), F(w.Year), pFiat > PxObserveCeil ? "ceil" : "floor", F(pFiat), F(w.PriceLevel), F(fiatP), F(cyclical)));
         }
@@ -1628,7 +1623,7 @@ public static partial class Instruments
         if (st.FsxRows.Count > 0)   // FsxRows〔履歴 Instruments.cs#241〕
         {
             sk.FsxW ??= Open("fsx", seed);
-            if (!sk.FsxHeader) { sk.FsxW.WriteLine("time	nation	year	devalueMonths	pressureForceSum	pressureForceMax	pressureMSum	pressureSSum	pressureSMax	repayGateMonths	repayFloorSum	repayDoneSum	repayAboveFloorSum	excessWouldSum	overLineMonths	treasuryEnd	lineEnd	govDebtEnd	treasuryOverLineFlag"); sk.FsxHeader = true; }
+            if (!sk.FsxHeader) { sk.FsxW.WriteLine("time	nation	year	devalueMonths	pressureForceSum	pressureForceMax	pressureMSum	pressureSSum	pressureSMax	repayGateMonths	repayFloorSum	repayDoneSum	repayAboveFloorSum	treasuryEnd	govDebtEnd"); sk.FsxHeader = true; }
             foreach (var row in st.FsxRows) sk.FsxW.WriteLine(GameQ(row, q));
             st.FsxRows.Clear();
         }
@@ -1721,6 +1716,7 @@ public static partial class Instruments
             PbuildFold(sk, seed, w, q);                    // pbuild_s
             LuxFold(sk, seed, w, q, picked);               // (2242) c347lx lux_s
             ReliefFold(sk, seed, w, q, picked, yearEnd);    // (2277) relief_s
+            TaxPickFold(sk, seed, w, st, q);                // taxpick_s
             ArtfamFold(sk, seed, w, q);                    // (2250) c348ag artfam_s
             MbillFold(sk, w, end: false);                   // mbill_s
             SlotcmpFold(sk, seed, w, q);                    // (1607) c184fc slotcmp_s
@@ -1892,7 +1888,7 @@ public static partial class Instruments
         sk.ZdFill?.Dispose(); sk.ZdFill = null; sk.ProdGuard?.Dispose(); sk.ProdGuard = null;   // (2036) c296pg・(2007) c289dz
         sk.Fslot?.Dispose(); sk.Fslot = null;   // (1586) c180fm
         sk.Pbuild?.Dispose(); sk.Pbuild = null;   // pbuild_s
-        sk.Relief?.Dispose(); sk.Relief = null;   // (2277)
+        sk.Relief?.Dispose(); sk.Relief = null; sk.TaxPick?.Dispose(); sk.TaxPick = null;   // (2277)
         sk.Lux?.Dispose(); sk.Lux = null;   // (2242) c347lx
         sk.Artfam?.Dispose(); sk.Artfam = null;   // (2250) c348ag
         sk.Slotcmp?.Dispose(); sk.Slotcmp = null;   // (1607) c184fc
@@ -2321,9 +2317,8 @@ public static partial class Instruments
         for (int k = 0; k < CapDs.Length; k++) C("capBoundPaidShare" + CapDNames[k], capOn ? st.QCapBoundPaid[k] / st.QCapPaid : double.NaN);
         for (int k = 0; k < CapDs.Length; k++) C("capCutShare" + CapDNames[k], capOn ? st.QCapCut[k] / st.QCapPaid : double.NaN);
         for (int k = 0; k < CapDs.Length; k++) C("capBoundPopShare" + CapDNames[k], capOn ? st.QCapBoundPopK[k] / st.QCapPopK : double.NaN);
-        N("monopolyTierBeforeDecisionStage", st.MonoBefore); N("monopolyTierTargetDecisionStage", st.MonoTarget); N("monopolyTierEndStage", w.StateMonopolyTier);
+        N("monopolyTierEndStage", w.StateMonopolyTier);
         C("fiscalStressAtDecisionIndex", st.FiscalStressAtDecision); N("stateFactorySoldCount", st.FactorySold);
-        C("interestBurdenAtDecisionIndex", st.PushBurden); C("monopolyPushProbabilityIndex", st.PushP); C("monopolyPushDrawIndex", st.PushU); N("monopolyPushHitCount", st.PushHit);
         C("pollTaxEndShare", w.PollTax); C("pollTaxTargetEndShare", w.Policy.PollTaxTarget); C("socialSecurityEndShare", w.SocialSecurity); C("socialSecurityTargetEndShare", w.Policy.SocialSecurityTarget); N("socialSecurityLawEndStage", (int)w.SocialSecurityLaw);
         return cols;
     }

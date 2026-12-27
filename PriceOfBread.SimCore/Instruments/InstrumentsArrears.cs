@@ -29,13 +29,13 @@ public static partial class Instruments
     }
 
     /// <summary>受け口（Fiscal.Step の頭・毎月呼ばれ、計器が閉じていれば入口で返る）。</summary>
-    internal static void ArrearsMonth(World w, Coefficients c, double spare, double unopenedRoom, double squeezedForeign, double foreignDebtFrac)
+    internal static void ArrearsMonth(World w, Coefficients c, double spare, double unopenedRoom, double squeezedForeign, double foreignDebtFrac, bool under)
     {
         if (!On || !Tg.Arrears) return;   // On はこの関数の中で 1 回だけ読む（Fiscal.Step の読みを増やさない＝OnDoubleReadScanTests）
         double r = w.FiscalFundingRatio.Value, debt = w.GovDebt.Value;
         double rev = w.LastRevenuePerMonth.Value, intr = w.LastInterestPerMonth.Value;
         var s = ArWorlds.GetValue(w, _ => new ArWorld());
-        bool under = s.PrevInt < c.MaxInterestShareOfRevenue.Value * s.PrevRev;   // (1295) 前の月の比（エンジンの Fiscal.Step の underLimit と同じ読み）。上の intr・rev は今月の値で、列 interestToRevenue に使う
+        // (1295) under＝エンジンの Fiscal.Step の underLimit そのもの（月初の国庫と前の月の利払い・歳入）。上の intr・rev は今月の値で、列 interestToRevenue に使う
         double prevRatio = s.PrevRev > 0 ? s.PrevInt / s.PrevRev : double.NaN;   // (1322) 列 prevInterestToRevenue＝前の月の呼びの末に見た利払い÷歳入（underLimit の判定に使った比・歳入≦0 は nan）
         s.PrevInt = intr; s.PrevRev = rev;
         bool warm = w.WarmupFrozen;

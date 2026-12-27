@@ -235,7 +235,7 @@ public partial class GameViewModel
         if (c.SummonParliamentRate > 0)
         {
             double summon = CrownParliament.SummonDelta(w, c, out double interestShare);
-            Add("破産による議会の召集", summon, $"利払いの歳入比 {Fmt.Share(interestShare)}");
+            Add("破産による議会の召集", summon, $"利払い÷（歳入＋国庫÷12） {Fmt.Share(interestShare)}");
         }
         // ② 王権の巻き返し（1907六三クーデタ）＝CrownParliament.Step の巻き返しの節（率は SummonParliamentRate・閾値の定数もエンジンから読む）
         if (c.SummonParliamentRate > 0

@@ -62,7 +62,7 @@ public static partial class Instruments
     internal static CrownInputs CrownGather(World w, Coefficients c, Polity polityPrev)
     {
         var x = new CrownInputs { Austerity = w.AusterityIntensity, Legitimacy = w.Legitimacy };
-        double revS = w.LastRevenuePerMonth.Value;
+        double revS = Fiscal.InterestBase(w).Value;
         x.InterestShare = !(revS > 0) ? 0 : w.LastInterestPerMonth.Value / revS;
         double gdpYearS = Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value;
         x.Dg = !(gdpYearS > 0) ? 0 : RuleClamp01(System.Math.Max(0, w.GovDebt.Value) / gdpYearS);
