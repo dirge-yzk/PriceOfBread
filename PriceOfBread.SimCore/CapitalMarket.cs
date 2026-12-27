@@ -53,12 +53,10 @@ public static class CapitalMarket
             double bondConf = PoliticalQuantities.Clamp01(1.0 - c.BondYieldFlightWeight * bondSpread);   // 値域の守り〔例外 ⑧ A133〕
             double fxCredit = System.Math.Min(1.0, w[i].ExchangeRate);
             double debtTerm = PoliticalQuantities.Clamp01(1.0 - debtR / c.DebtDistressRatio);
-            double goldTerm = c.OffGoldCapitalPenalty + (1.0 - c.OffGoldCapitalPenalty) * w[i].Convertibility;
-            double cr = debtTerm * goldTerm * fxCredit * bondConf;
+            double cr = debtTerm * fxCredit * bondConf;   // (2348) 兌換は直には読まない＝不換の弱さは為替が下がった時に fxCredit が拾う（名簿 202）
             cred[i] = cr;
             w[i].CreditRating = cr;
             w[i].CreditDebtTerm = debtTerm;
-            w[i].CreditGoldTerm = goldTerm;
             w[i].CreditFxTerm = fxCredit;
             w[i].CreditBondTerm = bondConf;
             // 外国の資本が比べる率（1 年あたり）＝民間の工場に置いたお金の手取りの率（儲けだけを信用で割り引き、損と傷みは全部かぶる）＋政策金利の分。識字は技師の数と作った量を通って儲けに出る（直に掛けると二重）。

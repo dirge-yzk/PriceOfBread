@@ -115,7 +115,7 @@ public class DevaluationKeepsSavingsHomeTests
         var (sim, w) = Board(coef, [1.0, 1.0, 1.0], [0, 0.5, 0.3]);
         Devalue(w);
         foreach (var x in w)
-        {   // 信用＝債務の項 1 × 兌換の項 1 × 為替の項 1 × 国債の金利の項（1−重み×金利の上乗せ）＝0.9
+        {   // 信用＝債務の項 1 × 為替の項 1 × 国債の金利の項（1−重み×金利の上乗せ）＝0.9
             x.GovDebt = default; x.Convertibility = 1.0;
             x.GovBondRatePerYear = new RatePerYear(coef.BondBaseRatePerYear.Value + 0.1 / coef.BondYieldFlightWeight);
         }

@@ -67,6 +67,7 @@ public class InvfinInstrumentTests
     {
         var coef = new Coefficients { CapitalDividendFromHostRent = hostRentFlag };
         var (sim, all) = Board(coef);
+        all[1].GovBondRatePerYear = new RatePerYear(coef.BondBaseRatePerYear.Value + 0.04);   // (2348) 仏の信用を 0.94 に置く＝引き揚げが起きる（旧は開幕の兌換 0 の半減が置いていた・盤面の前提の直し＝Assert と閾値は同じ）
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_invfin_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*"); Instruments.InvfinReset();
         try

@@ -16,11 +16,12 @@ public class CapitalCouponWriteDownTests
         CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0,   // 利札だけ
     };
 
-    private static (MultiNationSim Sim, World Uk, World Fr) Setup(Coefficients coef)
+    private static (MultiNationSim Sim, World Uk, World Fr) Setup(Coefficients coef, double frBondSpread = 0)   // (2348) frBondSpread＝逃避の試験だけ：仏の信用を 1 未満に置く（旧は開幕の兌換 0 の半減が置いていた・盤面の前提の直し＝Assert と閾値は同じ）
     {
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent(), coef) { DiplomacyFrozen = true };
-        CapitalMarket.Step(sim.Nations, coef);   // 開始盤面の繰上げを 1 回
         var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;
+        if (frBondSpread > 0) fr.GovBondRatePerYear = new RatePerYear(coef.BondBaseRatePerYear.Value + frBondSpread);
+        CapitalMarket.Step(sim.Nations, coef);   // 開始盤面の繰上げを 1 回
         uk.ExchangeRate = 1.0; fr.ExchangeRate = 1.0;
         foreach (var w in new[] { uk, fr }) { w.ForeignIntPaidThisQuarter = 0; w.ForeignCapitalIn = default; w.CapitalAbroad = default; }
         return (sim, uk, fr);
@@ -139,7 +140,7 @@ public class CapitalCouponWriteDownTests
     {
         // 利札 0・逃避の額≈50.3（刻み 16 の倍数でない）。英の減り＝仏の外資の負債の減り（旧の規則は逃避の額）。
         var coef = Quiet(0.0);
-        var (sim, uk, fr) = Setup(coef);
+        var (sim, uk, fr) = Setup(coef, 0.04);
         double cr0 = fr.CreditRating;
         Assert.True(cr0 < 0.999, $"前提が崩れた：仏の信用 {cr0} が 1 に近い（逃避が起きない）");
         coef.CapitalFlightRatePerQuarter = new RatePerQuarter(50.3 / (BigF * (1.0 - cr0)));
@@ -169,7 +170,7 @@ public class CapitalCouponWriteDownTests
         Assert.True(Math.Abs(dF - unpaid) <= half, $"旗 1：仏の外資の負債の減り {dF} が旧の規則の額 {unpaid} から刻みの半分 {half} を超えてずれた（受け皿の側が旧でない）");
         // 逃避：逃避の額≈50.3（旧の規則の額＝min(F, F×率×(1−信用))）
         var coef2 = Quiet(0.0);
-        var (sim2, uk2, fr2) = Setup(coef2);
+        var (sim2, uk2, fr2) = Setup(coef2, 0.04);
         double cr0 = fr2.CreditRating;
         Assert.True(cr0 < 0.999, $"前提が崩れた：仏の信用 {cr0} が 1 に近い（逃避が起きない）");
         coef2.CapitalFlightRatePerQuarter = new RatePerQuarter(50.3 / (BigF * (1.0 - cr0)));

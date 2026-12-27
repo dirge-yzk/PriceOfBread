@@ -214,6 +214,7 @@ public class FactorySignalTests
     public void 国際金融の段は民間の工場の手取りの率を使う()
     {
         var (sim, a, _) = Twins(); double p = a.FactoryReturns(true).Worth / 20; a.InterestRate = 0.4;
+        a.GovBondRatePerYear = new RatePerYear(a.Coef.BondBaseRatePerYear.Value + 0.04);   // (2348) 信用を 1 未満（0.94）に置く（旧は開幕の兌換 0 の半減が置いていた・盤面の前提の直し＝Assert は同じ）
         CapitalMarket.Step(sim.Nations, a.Coef); double credit = 0.5 + 0.5 * a.CreditRating; Assert.True(a.CreditRating > 0 && a.CreditRating < 1, $"前提：信用 {a.CreditRating}");
         Assert.True(p > 0); Is(12 * ((credit * 0.375 - 0.1) / 20 - 0.003), a.Explain!.Get("CapitalReturn")[0].Delta, "工場の手取りの率", 1e-9);
         Is(0.4 * a.CreditRating, a.Explain!.Get("CapitalReturn")[1].Delta, "政策金利の分＝政策金利×信用（信用の低い国の高い金利は、その分だけ割り引く）", 1e-12);

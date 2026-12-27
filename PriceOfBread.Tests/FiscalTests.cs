@@ -597,6 +597,7 @@ public class FiscalTests
         Assert.True(nOther > 0, "前提が崩れた：仏に貯蓄を持つ投資家でない人がいない");
         double claim = 1000 * inv0;
         fr.ForeignCapitalIn += new MoneyStock(claim); br.CapitalAbroad += new MoneyStock(claim);
+        fr.GovBondRatePerYear = new RatePerYear(coef.BondBaseRatePerYear.Value + 0.04);   // (2348) 仏の信用を 0.94 に置く＝逃避が起きる（旧は開幕の兌換 0 の半減が置いていた・盤面の前提の直し＝Assert と閾値は同じ）
         Assert.True(fr.ForeignCapitalIn.Value * coef.CapitalDividendRatePerQuarter.Value > inv0, "前提が崩れた：配当が投資家の貯蓄に収まる（不足が起きない）");
         var other0 = fpops.Select(p => CapitalMarket.IsInvestor(p) ? double.NaN : p.Savings.Value).ToArray();
         var guards = Array.ConvertAll(all, w => new MoneyConservation(w));
