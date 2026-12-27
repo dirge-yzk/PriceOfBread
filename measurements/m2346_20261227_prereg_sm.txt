@@ -1,0 +1,34 @@
+# (2346) 線 c368sm 事前登録：前の波の反証が残した小物（州の届きの積を 1 か所へ・保存の見張りの試験・注と読み手）
+# 書いた時点：2026-12-27。腕は 1 本も回していない。この文書が枝 c368sm の最初のコミット。書いたモデル Claude Sonnet 5.5。
+# 木：基点 c7dfde6e48849011c20c698aa50de39a1475d3bd（main・基線 m2344）。worktree D:/PoB_work/wt_c368sm。作業フォルダ＝この worktree の中（別の物は作らない）。key は sm（z でも t でもない＝フルスイートを最後に 1 回回す）。
+# 引用の決まり：「」は作者の原文だけ。AI の判断は〈AI の推奨・確認待ち〉。
+
+[1] 形：恒等・予言 0
+  項 1 Fiscal.cs:440 の `Politics.RuleReach(r) * PoliticalQuantities.Clamp01(r.AdminFill)` を `Politics.RegionStateReach(r)`（Politics.cs:1013・同じ積を同じ順で掛ける 1 行）の呼び出しへ。ビットは変わらない見込み（測った種で一致は合流の腕 Z）。
+  項 2 試験の追加だけ（SimCore は変えない）。項 3・項 4 は注の行だけ。項 5 は試験の前提の行の移動。項 6 は読み手（scripts）だけ。
+
+[2] 消す物と残す物（読み手の grep の結果）
+  項 1：置き換える式の写しは 3 か所。Fiscal.cs:440（この線で置き換える）・Instruments/InstrumentsRelief.cs:27（計器の側の同じ積・持ち主は別の列の線＝この線では触らない）・EconomyStep.cs（保留 hl が入る時に扱う＝触らない）。読み手：Politics.cs:142・:176・:1022 と試験 PressReachTests.cs:111〜114 は RegionStateReach を読む（変えない）。
+  項 2：新しい試験 PriceOfBread.Tests/ConservationProbeSerialTests.cs。読む口は既存の数え MultiNationSim.ParallelCloseCount・ParallelDiscCount・ParallelDiscPriceCount・InternationalMarket.ParallelPrepCount・Diplomacy.ParallelPairCount（どれも既に在る＝本体に欄を足さない）。見張りの旗 Simulation.ConservationProbe は静的＝collection "Instruments"（DisableParallelization）に置き finally で戻す。
+    条件の場所（origin/main c7dfde6e4）：MultiNationSim.cs:658（日次の par・月末の締め :1725 は par を受けるので同じ条件）・:1749（DiscParallel）・BilateralMarket.cs:1303（PrepParallel）・Diplomacy.cs:3274（PairParallel・指示に無い 5 つ目の同じ条件＝同じ試験で見る）。
+  項 3：MultiNationSim.cs:19 の下に注 1 行（〔履歴 MultiNationSim.cs#1〕〔履歴 MultiNationSim.cs#2〕＝(2342) が消した TradeGravityHalfKm の跡）。印は消さない決まり。他の線との重なり：MultiNationSim.cs は他の線も触る可能性があるが、行は離れている。
+  項 4：BilateralMarket.cs:530 の空の注の行 `//` を消す（TradeReachDiag の塊を消した跡）。
+  項 5：ReliefInstrumentTests.cs:57 の 0.99 の比べ（支払い率が 1 未満の盤であることの確かめ）を前提の Assert（:55）へ移し、文を直す。狙いの等式（:56）は変えない。
+  項 6：scripts/instruments/c366wf/read_wf.py:146 の旧の名 paid への置き換えを askedTimesRate だけに絞る（shortfall の列が無い生ははっきり落ちる）。
+  入れない物：labor_s の plainDemandOverWorkerCap の名乗り・下見の post.py・World.cs・EconomyStep.cs・InstrumentsRelief.cs。
+  他の線との重なり：Fiscal.cs は 1 行だけ（rc の税の鎖・mh・cg は別のファイル）。ReliefInstrumentTests.cs は本線だけ。
+
+[3] 足す試験・突然変異・件数の予言
+  新しい試験 ConservationProbeSerialTests（Fact 1 本）：英・仏・普の 3 国・種 1789・助走の後 2 四半期。
+    対照（見張り偽）：締め・発見の判定・値段の歩み・清算の前準備・外交の組の 5 つの数えがどれも増える。
+    本番（見張り真）：5 つの数えがどれも増えない（増分 0）。
+  突然変異（1 つずつ外して赤を確かめる）：M1 MultiNationSim.cs:658 の !ConservationProbe を外す→締めの数えが増えて赤。M2 :1749 を外す→発見の 2 つの数えが赤。M3 BilateralMarket.cs:1303 を外す→前準備の数えが赤。M4 Diplomacy.cs:3274 を外す→外交の組の数えが赤。
+  項 1 の突然変異：RegionStateReach の中を RuleReach だけにする→既に在る PressReachTests（:111〜114）が赤か確かめる。緑なら 1 本足す。
+  件数の予言：試験は +1（5576→5577）。ソースを走査する番人の件数は変わらない。表の列の変わりは無し。
+  点検：変える量・消す量を読む式は無い（恒等）。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  --tests-delta 1
+  （表の列・消す欄・育つ欄は無し＝--removed-cols・--grown-ok は付けない）
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。項 2 の単体の確かめ（見張り偽で数えが増え・真で増えない）と項 6（m2339 の旧の名の生と m2344 の生で出力が前と同じ）は線の側で確かめて報告に書く。

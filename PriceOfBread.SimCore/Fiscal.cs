@@ -437,7 +437,7 @@ public static class Fiscal
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
             var r = w.Regions[ri];
-            double reach = Politics.RuleReach(r) * PoliticalQuantities.Clamp01(r.AdminFill);
+            double reach = Politics.RegionStateReach(r);
             if (!(reach > 0)) continue;
             if (bill.Length < r.Pops.Count) bill = new double[r.Pops.Count];
             plan.SeenPops += r.Pops.Count;

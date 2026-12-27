@@ -143,7 +143,7 @@ def rec1(a):
             for x in csv.DictReader(h, delimiter='\t'):
                 p = per(int(x['year']))
                 if p is None: continue
-                for c in ('shortfall', 'askedTimesRate'): v = f(x[c] if c in x else x['paid']); O[c, x['nation'], p] += v; O[c + '|' + x['className'], x['nation'], p] += v   # 旧の名 paid の生も読む
+                for c in ('shortfall', 'askedTimesRate'): v = f(x['paid'] if c == 'askedTimesRate' and c not in x else x[c]); O[c, x['nation'], p] += v; O[c + '|' + x['className'], x['nation'], p] += v   # 旧の名 paid の生も読む
     return s, new, dict(O)
 def rec(dirs):
     J = [(dirs[2 * n + i], s, n) for n in (0, 1) for i, (_g, S) in enumerate(GP) for s in S]; X = {0: {}, 1: {}}
