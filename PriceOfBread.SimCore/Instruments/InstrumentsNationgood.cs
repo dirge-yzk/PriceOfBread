@@ -6,10 +6,13 @@ public static partial class Instruments
 {
     internal const string NationgoodHeaderText = "year\tnation\tgood\ttier\tproducedQty\tdemandQty\tshortageQty\tstockQty\tcrossImportValue\tcrossExportValue\tcrossImportQty\tcrossExportQty\tpriceMeanGold\tdutyTariffPaid\tdutyCornPaid\ttarEffAtPay\texRateAtPay\teventRegions";   // NationgoodHeaderText〔履歴 InstrumentsNationgood.cs#2〕
 
-    /// <summary>越境の額と量を調べる年の間隔（年の数字がこの数の倍数と 1913）。既定 10＝trroute と同じ。番人だけが 1 にする。</summary>
+    /// <summary>越境の額と量を調べる年の間隔（年の数字がこの数の倍数と <see cref="LineYear"/>）。既定 10＝trroute と同じ。番人だけが 1 にする。</summary>
     internal static int NgEveryYears = 10;
 
-    internal static bool NgYear(int year) => year % NgEveryYears == 0 || year == 1913;
+    internal static bool NgYear(int year) => year % NgEveryYears == 0 || LineYear(year);
+
+    /// <summary>止める線が世界の産出と清を読む年＝線が鳴った時に、同じ年の財ごとの表と建設の表で訳を読む。</summary>
+    internal static bool LineYear(int year) => year is 1829 or 1849 or 1913;
 
     sealed class NgAcc
     {
