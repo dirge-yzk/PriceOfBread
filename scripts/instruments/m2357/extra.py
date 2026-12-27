@@ -7,7 +7,7 @@
 import collections as C, os, random, statistics as st, sys
 from concurrent.futures import ProcessPoolExecutor
 B2 = ('内陸ベンガル', '中核ベンガル'); PER = ((1784, 1815), (1816, 1849), (1850, 1899), (1900, 1929), (1930, 1949)); YS = (1815, 1849, 1899, 1949)
-GOODS = ('鋼', 'キニーネ', 'チョコレート', '機関車', '帆船', '線路', '汽船')
+SHOWN = ('鋼', 'キニーネ', 'チョコレート', '機関車', '帆船', '線路', '汽船')
 
 
 def fl(x):
@@ -65,7 +65,7 @@ def main(raw):
             T = sum((X[k][1] for k in X if k[0] == (w, j)), C.Counter()); G = sum((X[k][2] for k in X if k[0] == (w, j)), C.Counter()); n = sum(k[0] == (w, j) for k in X)
             print(f'(乙) {w} {"M S11".split()[j]}（種 {n}）'); gs = sorted({k[0] for k in T})
             for q in gs: print('   ', q, '・'.join(f'{z} {f} {T[q, z, f]}' for z in ('0.1 倍以下', '参照ちょうど', '内', '10 倍以上') for f in ('同じ字', '動いた') if T[q, z, f]), sep='\t')
-            print(f'(丙) {w} {"M S11".split()[j]} 種ごとの和', [X[k][2]['和'] for k in sorted(X) if k[0] == (w, j)], f'平均 {G["和"]/max(1,n):.1f}・', '・'.join(f'{q} {G[q]}' for q in GOODS))
+            print(f'(丙) {w} {"M S11".split()[j]} 種ごとの和', [X[k][2]['和'] for k in sorted(X) if k[0] == (w, j)], f'平均 {G["和"]/max(1,n):.1f}・', '・'.join(f'{q} {G[q]}' for q in SHOWN))
 
 
 if __name__ == '__main__': main(sys.argv[1:5])
