@@ -412,6 +412,91 @@ public class DailyGoodsShareTests
         Assert.All(r.Pops, p => Assert.True(double.IsFinite(p.Savings.Value) && double.IsFinite(p.RemainingBudget)));
     }
 
+    // ---------------- 翌月の食の代金の取り置きと重なる所（食の線と 1 組にした時・fx/foodgoods）
+
+    /// <summary>手持ちを 0 から 0.5 ずつ増やす：今月の食 25 → 翌月の食の代金 25 → 日用（衣料と、値段 3 の家具）の順に埋まり、どの境目でも払いは跳ばず、どの財も減らない。日用に使えるお金は手持ち−50 で、
+    /// 家具の欲しい額 30×3^-0.6 と衣料の 10 が満ちるまで同じ額ずつ（家具の分け前の比も参照の値段 1）。</summary>
+    [Fact]
+    public void 手持ちを増やすと今月の食_翌月の食の代金_日用の順に埋まる()
+    {
+        double furn = 30 * Math.Pow(3, -0.6); double[]? prev = null; int held = 0, shared = 0, full = 0;
+        for (int i = 0; i <= 180; i++)
+        {
+            double money = i * 0.5, day = Math.Max(0, money - 50);
+            var r = Board([G(Veg, 0.25), G(Cloth, 0.1), G(Furn, 0.1)], P(PopClass.Noble, 100, money)); r.Markets[Furn].Price = 3;
+            EconomyStep.Run(r, new Coefficients());
+            double[] pay = [Got(r, Veg), Got(r, Cloth), Got(r, Furn) * 3], want = [Math.Min(money, 25), Math.Min(10, day / 2), Math.Min(furn, day <= 20 ? day / 2 : day - 10)];
+            for (int k = 0; k < 3; k++)
+            {
+                Near(want[k], pay[k], $"手持ち {money} の財 {k} の払い", 1e-7);
+                if (prev is not null) Assert.True(pay[k] - prev[k] is >= -1e-7 and <= 0.5 + 1e-7, $"手持ち {money}：財 {k} の払いが {prev[k]:R}→{pay[k]:R}");
+            }
+            if (day == 0 && money > 25) held++; else if (day > 0 && day < 10 + furn) shared++; else if (day > 0) full++;
+            prev = pay;
+        }
+        Assert.True(held == 50 && shared > 40 && full > 20, $"前提が崩れた：留めるだけ {held}・分け合う {shared}・足りる {full}");
+    }
+
+    /// <summary>医療が野菜の投入で、食より先に清算される月。医療に使えるのは、今月の食 25・翌月の食の代金 25・まだ清算していない衣料の満額 10 を、それぞれ 1 回ずつだけ除いた余り。
+    /// どれかを 2 度取り置けば医療は 0、どれかを忘れれば医療が増えて衣料か翌月の代金が欠ける。</summary>
+    [Theory]
+    [InlineData(62, 2, 10)]
+    [InlineData(60, 0, 10)]
+    [InlineData(56, 0, 6)]
+    [InlineData(45, 0, 0)]
+    public void 先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(double money, double health, double cloth)
+    {
+        var r = Board([G(Veg, 0.25), G(Cloth, 0.1), G(Health, 0.1, 0.8)], P(PopClass.Noble, 100, money)); r.Markets[Health].Price = 4;
+        MakeFirst(r, Health, Veg);
+        EconomyStep.Run(r, new Coefficients());
+        Near(health / 4, Got(r, Health), "医療", 1e-7); Near(cloth, Got(r, Cloth), "衣料", 1e-7); Near(25, Got(r, Veg), "野菜", 1e-7);
+        Near(money - 25 - health - cloth, money - r.Pops[0].PaidPerMonth.Value, "手元に残る分", 1e-7);
+    }
+
+    /// <summary>保険の肩代わりが 10 割（医薬品の買い値 0）の月：手元が翌月の食の代金に足りない層も、日用のお金 5 を衣料に使い切った層も、医薬品の番で日用のお金は 0＝0÷0 にならず、翌月の食の代金（15 と 25）に手を付けない。
+    /// ただの医薬品も、日用のお金が 0 の家には渡らない（食の線の前から在る形。今の係数の肩代わりは 6 割までなので起きない）。</summary>
+    [Fact]
+    public void 買い値が0の月も翌月の食の代金は残る()
+    {
+        var c = new Coefficients(); var r = Board([G(Veg, 0.25), G(Med, 0.1), G(Cloth, 0.1)], P(PopClass.Noble, 100, 40), P(PopClass.Engineer, 100, 55));
+        r.InsuranceCoverage = 1.0;
+        EconomyStep.Run(r, c);
+        foreach (var (i, cls, cloth, left) in new[] { (0, PopClass.Noble, 0.0, 15.0), (1, PopClass.Engineer, 5.0, 25.0) })
+        {
+            Near(25, Got(r, Veg, cls), "野菜", 1e-7); Near(cloth, Got(r, Cloth, cls), "衣料", 1e-7); Assert.InRange(Got(r, Med, cls), 0, 10 * c.DemandElasticityMaxDaily);   // NaN なら赤
+            Near(left, (i == 0 ? 40 : 55) - r.Pops[i].PaidPerMonth.Value, "手元に残る代金", 1e-7); Assert.True(double.IsFinite(r.Pops[i].Savings.Value) && double.IsFinite(r.Pops[i].RemainingBudget));
+        }
+    }
+
+    /// <summary>食・医薬品（保険の肩代わり 5 割）・荷の来ない陶磁器の在る州を 36 か月回す：家計のお金の増えは、国庫が肩代わりした額とちょうど同じ。払いは手持ちを超えず、食の代金を残して日用を買えない月と、日用を分け合う月の両方を通る。</summary>
+    [Fact]
+    public void 食と保険と日用が重なってもお金は湧かず消えない()
+    {
+        var pops = new[] { P(PopClass.Worker, 1000, 300, urban: true), P(PopClass.Capitalist, 20, 5000, urban: true), P(PopClass.Peasant, 300, 25) };
+        var r = Board([G(Veg, 0.25), G(Cloth, 0.1), G(Furn, 0.1), G(Med, 0.05), G(Pottery, 0.1)], pops); r.InsuranceCoverage = 0.5;
+        (int Good, double Price, int Owner, double Out)[] made = [(Veg, 0.5, 2, 300), (Cloth, 1.4, 0, 60), (Furn, 0.6, 1, 60), (Med, 1.0, 0, 40)];
+        foreach (var g in r.Goods) r.Markets[g.Id].Stock = 0;
+        foreach (var m in made) { r.Markets[m.Good].Stock = m.Out; r.Markets[m.Good].Price = m.Price; }
+        r.Markets[Pottery].Price = 30;
+        r.Producers = [.. made.Select(m => new Producer { GoodId = m.Good, Productivity = 0.05, MarginalCost = 0.1, LaborPopIndex = m.Owner == 1 ? 0 : m.Owner, OwnerPopIndex = m.Owner, RentShare = default, Output = m.Out, Scale = 1 })];
+        double Money() => r.Pops.Sum(p => p.Savings.Value);
+        double m0 = Money(), paid = 0; int none = 0, some = 0; var c = new Coefficients();
+        for (int t = 0; t < 36; t++)
+        {
+            var hand = r.Pops.Select(p => p.Savings.Value).ToArray();
+            EconomyStep.Run(r, c); paid += r.StateSpent.Sum();
+            Assert.True(Math.Abs(Money() - m0 - paid) <= 1e-9 * m0, $"{t} か月目：家計のお金 {m0:R}→{Money():R}・肩代わり {paid:R}");
+            for (int i = 0; i < hand.Length; i++) Assert.True(r.Pops[i].PaidPerMonth.Value <= hand[i] * (1 + 1e-9) + 1e-9, $"{t} か月目：{r.Pops[i].ClassName} の払い {r.Pops[i].PaidPerMonth.Value:R} が手持ち {hand[i]:R} を超えた");
+            foreach (int cls in new[] { PopClass.Worker, PopClass.Peasant })
+            {
+                double n = r.Pops.First(p => p.ClassId == cls).Size * 0.1, q = Got(r, Cloth, cls); if (Got(r, Veg, cls) > 1 && q < 1e-9 * n) none++; else if (q > 0.01 * n && q < 0.8 * n) some++;
+            }
+            foreach (var g in r.Goods) { var m = r.Markets[g.Id]; Near(m.PrevStock + m.LastProduced - m.LastSold, m.Stock, g.Name + " の帳", 1e-9); }
+            MarketFlow.StepDay(r, c, 30);
+        }
+        Assert.True(none > 3 && some > 3 && paid > 1, $"前提が崩れた：食だけを買った月 {none}・日用が足りない月 {some}・肩代わり {paid}");
+    }
+
     // ---------------- お金
 
     /// <summary>貧しい働き手・持ち主・届かない財の在る州を 36 か月回す：お金の和は動かず、財の帳も合う。</summary>
