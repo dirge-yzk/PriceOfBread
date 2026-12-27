@@ -22,10 +22,10 @@ public class FiscalTests
 
     // ★主張の書き直し（作者裁定B・2026-09-12「今までの『上限/下限を削る』挙動は全て廃止する」＝2026-09-20 の段の点火で実装）：
     //   旧主張「低税では緊縮が逆進課税を**上げて**連合を養う」＝緊縮が人頭税・専売の実効値を Max で持ち上げる挙動（選んだ値を黙って書き換える＝P8違反）。
-    //   新主張＝緊縮は**選ばせない**（Government.LawPrereq の「緊縮の下限」＝その段より下は選べない）だけで、上げる力は持たない。
+    //   新主張＝緊縮は税の段に触れない（人頭税の〈緊縮の下限〉は線 fx/taxchoice の②で消した）＝選んだ人頭税も専売も動かさない。
     //   赤字は増税でなく国家の支払い率 r の低下（全ての行に同じ r・2026-09-28）→借入→デフォルト（払えなかった大きさの累計が DefaultArrearsMonths に届く・(205)）で閉じる。
     [Fact]
-    public void 低税では緊縮が発火し逆進課税の下限の門になる()   // §6.2（赤字→借入→債務→緊縮：債権者が奪うのは法を選ぶ自由であって値ではない）
+    public void 低税では緊縮が発火しても税の段を縛らない()   // §6.2（赤字→借入→債務→緊縮）
     {
         var sim = new Simulation(Fisc(12345, 0.05), new NullAgent());
         // 低税で連合を賄えない国は r＜1 の月にエンジンが借りて凌ぐ（2026-09-28 借入の自動化＝借りる主体のいないこの世界でも同じ1行）→債務累積→緊縮が発火。
@@ -41,22 +41,22 @@ public class FiscalTests
         sim.World.ForeignBondInvestorPool = 1e30;
         // ★盤面の直し（2026-09-30 段3-2）：連合維持費は治安と行政の役務の給与（兵士の兵力・官僚の行政の④）になった＝この較正の世界には兵士も官僚もいない
         //   ＝維持費の受け手が無く国庫に残る＝低税でも赤字が立たない。赤字の源を開始の国債の利払いに置く（年GDP の5割・金利は国債の式のまま）
-        //   ＝r＜1 の月にエンジンが借りて債務が積もる鎖はそのまま（主張＝緊縮は下限の門で上げる力を持たない、は変えない）。
+        //   ＝r＜1 の月にエンジンが借りて債務が積もる鎖はそのまま（主張＝緊縮は税を上げる力を持たない、は変えない）。
         //   対外の債務として置く（国内の持ち手の台帳 Σ保有＝国内元本 を0のまま閉じる）・名目GDP が立つ1四半期の後に置く。
         sim.StepQuarter();
         sim.World.ForeignDebt = new MoneyStock(Calendar.PerMonthToPerYear(0.5 * sim.World.NominalGdpPerMonth).Value); sim.World.GovDebt = sim.World.ForeignDebt;
         double maxAusterity = 0, maxPollTax = 0, maxMonopolyBreadth = 0;
-        bool floorSeen = false;
+        bool floorSeen = false;   // 緊縮が立っている間に、人頭税を 0 段へ下げる門が閉じた事があるか
         for (int q = 0; q < 400; q++)
         {
             sim.StepQuarter();
             maxAusterity = Math.Max(maxAusterity, sim.World.AusterityIntensity);
             maxPollTax = Math.Max(maxPollTax, sim.World.PollTax);
             maxMonopolyBreadth = Math.Max(maxMonopolyBreadth, sim.World.StateMonopolyBreadth);
-            if (Government.LawPrereq(sim.World, PolicyAxis.PollTax, 0, sim.World.Coef) == (false, "緊縮の下限")) floorSeen = true;
+            if (!Government.LawPrereq(sim.World, PolicyAxis.PollTax, 0, sim.World.Coef).Ok) floorSeen = true;
         }
         Assert.True(maxAusterity > 0, "低税で借金を重ねても緊縮が1度も発火しない＝この世界では門を測れない");
-        Assert.True(floorSeen, $"緊縮が立っても逆進課税（人頭税）の下限の門が1度も立たない（緊縮の最大 {maxAusterity:F2}）");
+        Assert.False(floorSeen, $"債務が人頭税を下げる門を閉じた（緊縮の最大 {maxAusterity:F2}）");
         Assert.True(maxPollTax <= 0.05 + 1e-9, $"誰も選んでいないのに人頭税が上がった（最大 {maxPollTax:F3}）＝削る/持ち上げる挙動が残っている");
         Assert.Equal(0.0, maxMonopolyBreadth);   // ★主張の書き直し（2026-09-20）：専売は政策軸ごと撤去＝緊縮は**材を勝手に選ばない**（専売の広さは0のまま）
     }

@@ -80,7 +80,6 @@ public static class StageGate
     /// <summary>エンジンの理由の語を、遊ぶ人に通じる短い語へ（エンジンの文字列は変えない・括弧の中の説明は消す）。</summary>
     private static string Plain(string reason) => (reason switch
     {
-        "払えない請求が前提" => "財政難が前提",
         _ when reason.StartsWith("後退不能（", StringComparison.Ordinal) => "後退不能",
         _ when reason.StartsWith("前提 ", StringComparison.Ordinal) => "前提法：" + reason["前提 ".Length..],
         _ => reason,
@@ -139,7 +138,7 @@ public static class StageGate
         if (level > cur && !CanReach(w, axis, level, cur))
             return head + "\n制定：不可\n" + PlayText.FormatPrereq(Government.LawPrereq(w, a, level, w.Coef).Reason);
         var q = NextStep(w, axis, level, cur);
-        // 下げる側の床（緊縮の下限・戦争中は軍を解散できない）も前提で止まる＝政治資本の問題と偽らず、理由そのものを出す
+        // 下げる側の床（戦争中は軍を解散できない）も前提で止まる＝政治資本の問題と偽らず、理由そのものを出す
         if (PlayText.IsPrereqStop(q.Ok, q.Reason))
             return head + "\n制定：不可\n" + PlayText.FormatPrereq(q.Reason);
         var body = new System.Text.StringBuilder(head);

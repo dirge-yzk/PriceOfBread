@@ -812,32 +812,6 @@ public class PolicyPoliticsTests
     }
 
     [Fact]
-    public void 緊縮の逆進フロアは新しい錨でも床を満たす最も低い段を指す()   // (e)
-    {
-        var w = 緊縮満額の世界();
-        Government.Step(w, w.Coef);   // 緊縮強度は Step が債務/GDP から立てる
-        double rate = System.Math.Min(1.0, w.AusterityIntensity * w.Coef.AusterityTaxHike);   // 床＝**率**（テスト側で独立に置く）
-        Assert.Equal(1.0, w.AusterityIntensity);
-        foreach (var a in new[] { PolicyAxis.PollTax })   // ★専売は 2026-09-20 に段の法から外した＝この床を持たない（下で名指しに確かめる）
-        {
-            // 現行段を最上段に置く＝降りる側の照会が段飛ばし禁止（StagePrereq）に当たらない＝測るのは床だけ
-            w.PollTax = Government.TaxValue(a, Government.TaxLawStages);
-            int lowest = 0;
-            while (lowest < Government.TaxLawStages && !Government.LawPrereq(w, a, lowest, w.Coef).Ok) lowest++;
-            Assert.True(Government.TaxValue(a, lowest) >= rate - 1e-12,
-                        $"{a}：選べる最下段の率 {Government.TaxValue(a, lowest):F4} が床 {rate:F4} を割る＝床が床でない（旧錨のバグ）");
-            Assert.True(lowest >= 1, $"{a}：満額緊縮なのに段0（無税）が選べる");
-            Assert.True(Government.TaxValue(a, lowest - 1) < rate,
-                        $"{a}：床を満たす段がもう1つ下にもある＝切り上げが過剰（選択肢を余分に奪っている）");
-            Assert.Equal((false, "緊縮の下限"), Government.LawPrereq(w, a, lowest - 1, w.Coef));
-        }
-        Assert.True(Government.LawPrereq(w, PolicyAxis.PollTax, Government.TaxLawStages, w.Coef).Ok);
-        w.GovDebt = new MoneyStock(0); Government.Step(w, w.Coef);                                   // 抜け道は債務を減らすこと1本
-        Assert.Equal(0.0, w.AusterityIntensity);
-        Assert.True(Government.LawPrereq(w, PolicyAxis.PollTax, 0, w.Coef).Ok);
-    }
-
-    [Fact]
     public void 軍事費は最低段でも0にならない()   // (d) R2「なし」が無い＝「英国に軍が無い」（2026-08-04のバグ）の再生産を封じる
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(1), new NullAgent());
@@ -1080,9 +1054,7 @@ public class PolicyPoliticsTests
         Assert.Equal(SocialSecurityLaw.Pension, w.SocialSecurityLaw);
         Assert.Equal(1.0, w.SocialSecurity);       // 法（年金）がそのまま福祉水準＝実効値だけを削る残骸が消えた
 
-        // 置換＝門。逆進税は「緊縮の下限」より下の段を選べない／社会保障は「緊縮の上限」より上の段へ登れない。
-        Assert.Equal((false, "緊縮の下限"), Government.LawPrereq(w, PolicyAxis.PollTax, 0, w.Coef));
-        Assert.False(Government.GateInfo(w, PolicyAxis.PollTax, increasing: false, 0).Ok);   // 下げる側も同じ1本から出る（段の財政軸）
+        // 置換＝門。社会保障は「緊縮の上限」より上の段へ登れない（人頭税の下限の門は線 fx/taxchoice の②で消した）。
         w.SocialSecurityLaw = SocialSecurityLaw.PoorLaw;   // 救貧法の国＝満額緊縮では1段も登れない（旧＝実効値だけを毎期削っていた）
         Assert.Equal((false, "緊縮の上限"), Government.LawPrereq(w, PolicyAxis.SocialSecurity, (int)SocialSecurityLaw.WorkersComp, w.Coef));
         // ⚠天井は「登れなさ」であって「降ろす力」ではない＝既に年金の段に居る国は同じ照会で止まらない（2026-09-12 の実バグと同型の封じ）
@@ -1454,12 +1426,13 @@ public class PolicyPoliticsTests
             double before = 0; foreach (var pop in w.AllPops()) before += pop.Militancy * pop.Size;
             Government.Step(w, w.Coef);
             double after = 0; foreach (var pop in w.AllPops()) after += pop.Militancy * pop.Size;
-            return (w.PollTax, w.SocialSecurity, Government.LawPrereq(w, PolicyAxis.PollTax, 0, w.Coef).Reason, after - before);
+            w.SocialSecurityLaw = SocialSecurityLaw.PoorLaw;   // 上げる側の門を見るために、施行の後で段を下へ置く
+            return (w.PollTax, w.SocialSecurity, Government.LawPrereq(w, PolicyAxis.SocialSecurity, (int)SocialSecurityLaw.WorkersComp, w.Coef).Reason, after - before);
         }
         var ai = Run(false);
         Assert.Equal(ai, Run(true));
         Assert.Equal(0.0, ai.Poll);            // 緊縮でも逆進税は持ち上がらない（裁定B）
-        Assert.Equal("緊縮の下限", ai.Why);    // 代わりに門が「下げられない」を言う
+        Assert.Equal("緊縮の上限", ai.Why);    // 代わりに社会保障の門が「上げられない」を言う
         Assert.Equal(0.0, ai.Mil);             // 法の変更では闘争度が動かない（裁定C2）
     }
 
