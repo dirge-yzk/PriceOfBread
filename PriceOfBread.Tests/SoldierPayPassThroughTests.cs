@@ -47,10 +47,10 @@ public class SoldierPayPassThroughTests
         double pay = PayOf(w, c, keep), payOther = PayOf(w, c, !keep);
         Assert.True(pay > 0, "前提が崩れた：兵の給与の和が0");
         // 艦の予算が給与の後の残りで切られる盤面（器＝給与の 1.5 倍）
-        w.LastRevenuePerMonth = new MoneyPerMonth(1e12);
+        w.LastTaxTopPerMonth = new MoneyPerMonth(1e12);
         double env1 = Military.EnvelopeOf(w, c);
         Assert.True(env1 > 0);
-        w.LastRevenuePerMonth = new MoneyPerMonth(1e12 * (pay * 1.5 / env1));
+        w.LastTaxTopPerMonth = new MoneyPerMonth(1e12 * (pay * 1.5 / env1));
         Assert.Equal(Bits(pay), Bits(Military.SoldierPayFull(w, c)));
         var s0 = new double[w.Regions.Count]; var b0 = new double[w.Regions.Count];
         var s1 = new double[w.Regions.Count]; var b1 = new double[w.Regions.Count];

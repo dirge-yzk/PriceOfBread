@@ -203,7 +203,7 @@ public class MilitaryTests
         {
             var sim = new Simulation(OpeningFixture.Named("フランス").ToScenario(1789), new NullAgent());   // ★(332) 開幕の国庫・国債を絶対額で持つ盤面
             var w = sim.World;
-            w.Coef.MilitaryEnvelopeShare = new Share(1e9);   // ★(155) 定員＝人口の側（上限割合×母数）で読む（払える予算が律速にならない）
+            w.Coef.MilitaryEnvelopeShare = new Share(1e9); w.LastTaxTopPerMonth = new MoneyPerMonth(1e6);   // ★(155) 定員＝人口の側（上限割合×母数）で読む（払える予算が律速にならない・開幕の盤は上の端の税が 0 なので置く）
             foreach (var r in w.Regions) { r.Rule = [reach, 0.0, 1.0 - reach, 0.0]; r.AdminFill = 1.0; }   // 国家区分 reach・在地区分0（村請け無し）＝届き方 reach（官僚の役務は満額＝★(408) 旗 1 の項は 1）
             double before = w.SoldierSizeK();
             Military.Step(w, w.Coef, atWar: false);
@@ -656,7 +656,7 @@ public class MilitaryTests
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス"), WorldData.ByName("日本")], seed: 1789, coef: new Coefficients());
         foreach (var n in sim.Nations) Assert.True(n.World.SelfPower!.FleetGauge == 0, "前提が崩れた：構築の時に艦隊がある");
-        foreach (var n in sim.Nations) n.World.LastRevenuePerMonth = new MoneyPerMonth(1e12);   // ★(231) 艦の目標は払える側で切る＝この試験の主張（開幕の艦隊は必要量の比で播く）を見るために予算を拘束させない
+        foreach (var n in sim.Nations) n.World.LastTaxTopPerMonth = new MoneyPerMonth(1e12);   // ★(231) 艦の目標は払える側で切る＝この試験の主張（開幕の艦隊は必要量の比で播く）を見るために予算を拘束させない
         sim.Diplomacy.Step(sim.Coef, 1);
         int seeded = 0;
         foreach (var n in sim.Nations)
@@ -722,6 +722,7 @@ public class MilitaryTests
         var sim = Frozen152("イギリス", "フランス");
         var w = sim.Nations[0].World; var sp = w.SelfPower!;
         sp.NeedSea = 50; sp.NeedLand = 3; sp.NeedInternal = 1;
+        w.LastTaxTopPerMonth = new MoneyPerMonth(1e5);   // 開幕の最初の月＝上の端の税（軍の枠の元）がまだ 0 なので置く（海の必要額 50×約 5.6 万より小さい枠）
         for (int d = 0; d < 30; d++) sim.StepDay();
         Assert.True(sp.NeedSea == 50, "前提が崩れた：外交が走って海の必要量が書き換わった");
         double s = w.NavalSpendShare.Value;
@@ -744,7 +745,7 @@ public class MilitaryTests
         {
             var sim = Frozen152("イギリス", "フランス");
             var w = sim.Nations[0].World; var sp = w.SelfPower!;
-            sp.NeedSea = needSea; sp.NeedLand = 3; sp.NeedInternal = 1;
+            sp.NeedSea = needSea; sp.NeedLand = 3; sp.NeedInternal = 1; w.LastTaxTopPerMonth = new MoneyPerMonth(1e5);   // 開幕の最初の月の軍の枠の元
             for (int d = 0; d < 30; d++) sim.StepDay();
             Assert.True(sp.NeedSea == needSea, "前提が崩れた：外交が走って海の必要量が書き換わった");
             double s = 0; foreach (var r in w.Regions) s += r.NavalBudget;
@@ -767,6 +768,7 @@ public class MilitaryTests
         var sim = new MultiNationSim([OpeningFixture.Named("イギリス"), OpeningFixture.Named("フランス")], seed: 1789, coef: new Coefficients());   // ★(332) 国庫・国債は絶対額（助走なしの器）
         var c = sim.Coef;
         c.NavalAttritionRatePerMonth = new RatePerMonth(0);   // 交戦の艦隊摩耗を外す（艦の在庫を変えるもう1つの入力）
+        foreach (var n in sim.Nations) n.World.LastTaxTopPerMonth = new MoneyPerMonth(1e12);   // 開幕の盤は上の端の税（軍の枠の元）が 0 なので置く
         sim.Diplomacy.Step(c, 1);   // 開幕の同期＝艦の播種
         var w = sim.Nations[0].World; var uk = w.SelfPower!;
         Assert.True(uk.FleetGauge > 0 && uk.NavalPower > 0, "前提が崩れた：英に艦が無い");
@@ -805,7 +807,7 @@ public class MilitaryTests
         var sim = Frozen152("イギリス", "フランス");
         var w = sim.Nations[0].World; var sp = w.SelfPower!; var r = w.Region; var c = w.Coef;
         r.NationHasPort = true;
-        w.LastRevenuePerMonth = new MoneyPerMonth(1e12);   // ★(231) 艦の目標は払える側（軍事費の器−兵の給与）で切る＝この試験の主張（目標は必要量で決まる）を見るために予算を拘束させない
+        w.LastTaxTopPerMonth = new MoneyPerMonth(1e12);   // ★(231) 艦の目標は払える側（軍事費の器−兵の給与）で切る＝この試験の主張（目標は必要量で決まる）を見るために予算を拘束させない
         sp.NeedSea = 0.4; sp.NavySkillMul = 1.0;
         var q0 = EconomyStep.FleetOrder(r, c, w, out double cost0);
         Assert.NotNull(q0);
@@ -1039,7 +1041,7 @@ public class MilitaryTests
 
     private static Pop? SoldierOf(Region r) { foreach (var p in r.Pops) if (p.IsSoldier) return p; return null; }
 
-    /// <summary>★(155) 定員の経済の側＝払える予算（軍事費の器＝軍事費の段×MilitaryEnvelopeShare×使える歳入）÷1人あたりの費用＝**軍事費の段に比例**
+    /// <summary>★(155) 定員の経済の側＝払える予算（軍事費の器＝軍事費の段×MilitaryEnvelopeShare×上の端の税）÷1人あたりの費用＝**軍事費の段に比例**
     /// （(145) の「軍事費の段は平時の兵数を動かさない」の解消・英の陸軍予算の型）。盤面＝仏（人口の側を外す）で段を 0.25→0.5＝定員が2倍。
     /// ⚠突然変異「器が軍事費の段を読まない（旧 SustainMilShare の形）」で赤。</summary>
     [Fact]
@@ -1746,10 +1748,10 @@ public class MilitaryTests
         }
     }
 
-    /// <summary>★(157) 呼び手の番人（反証役の指摘）：Fiscal の余剰（guns-vs-butter）は月初の予算（Simulation の軍事費の吸い込み）が書いた装備の請求 World.LastMilitaryClaimPerMonth を読む
-    /// ＝同じ盤面の双子で月初の装備の請求だけを Δ 変えると、裁量余剰の移動平均（FiscalCapacityPerMonth）が 平滑化×Δ だけ下がる（余剰が正の範囲）。⚠突然変異「Fiscal が装備の請求を読まない」で赤。</summary>
+    /// <summary>★(157) 呼び手の番人（反証役の指摘）：Fiscal の余剰（guns-vs-butter）は今月払った装備（州の支出の陸と海−兵の給与・Fiscal.EquipPaid）を引く。請求の満額 World.LastMilitaryClaimPerMonth は読まない
+    /// ＝同じ盤面の双子で払った装備だけを Δ 変えると、裁量余剰の移動平均（FiscalCapacityPerMonth）が 平滑化×Δ だけ下がる（余剰が正の範囲）。⚠突然変異「Fiscal が払った装備を引かない」「請求の満額を引く」で赤。</summary>
     [Fact]
-    public void 財政の余剰は月初の予算が書いた装備の請求を引く()
+    public void 財政の余剰は今月払った装備を引き請求の満額は読まない()
     {
         (double fc, double room, double smooth) Twin(double claim)
         {
@@ -1757,17 +1759,18 @@ public class MilitaryTests
             w.GovDebt = new MoneyStock(0); w.ForeignDebt = new MoneyStock(0);   // 利払いを消す（仏1789 は利払いと行政で余剰0＝余剰が正の範囲の盤面にする・QuietBritain と同じ作法）
             foreach (var r in w.Regions) foreach (var p in r.Pops) p.BondHoldings = new MoneyStock(0);
             w.FiscalCapacityPerMonth = new MoneyPerMonth(1.0);              // 平滑化の枝（前の値が正）に置く
-            w.LastMilitaryClaimPerMonth = new MoneyPerMonth(claim);
+            w.Region.StateSpent[(int)TreasuryCat.Army] += claim;
+            w.LastMilitaryClaimPerMonth = new MoneyPerMonth(1e3 * claim);   // 請求の満額＝読まれない
             Fiscal.Step(w, c);
-            return (w.FiscalCapacityPerMonth.Value, (w.LastRevenuePerMonth - w.LastInterestPerMonth - w.LastAdminClaimPerMonth).Value, c.FiscalCapacitySmoothing);   // room＝装備の請求を引く前の余剰
+            return (w.FiscalCapacityPerMonth.Value, (w.LastRevenuePerMonth - w.LastInterestPerMonth - w.LastAdminClaimPerMonth).Value, c.FiscalCapacitySmoothing);   // room＝装備を引く前の余剰
         }
         var a = Twin(0);
         double d = 0.01 * a.room;
-        Assert.True(d > 0, $"前提が崩れた：装備の請求を引く前の余剰が0以下（{a.room}）");
+        Assert.True(d > 0, $"前提が崩れた：装備を引く前の余剰が0以下（{a.room}）");
         var b = Twin(d);
         double s = a.smooth;
         Assert.True(Math.Abs(a.room - b.room) <= 1e-9 * a.room, "前提が崩れた：双子の歳入・利払い・行政が違う");
-        Assert.True(Math.Abs((a.fc - b.fc) - s * d) <= 1e-9 * s * d, $"月初の装備の請求を Δ 増やしても余剰の移動平均が 平滑化×Δ だけ下がらない（差 {a.fc - b.fc:G17}・期待 {s * d:G17}）");
+        Assert.True(Math.Abs((a.fc - b.fc) - s * d) <= 1e-9 * s * d, $"払った装備を Δ 増やしても余剰の移動平均が 平滑化×Δ だけ下がらない（差 {a.fc - b.fc:G17}・期待 {s * d:G17}）");
     }
 
     /// <summary>★(155) 失業プールの職の比較の所得＝1人あたり。兵士の席は兵1人の給与のうち働き手1人あたりで数えた分（志願の代金の分と幹部の分）にだけ送り手の働き盛り÷頭数を掛ける＝分子と分母を同じ規則で
@@ -2013,7 +2016,7 @@ public class MilitaryTests
 
     // ===== (175) 戦時の財政＝戦時段の戦費を借入で賄う（戦時国債・推奨で進めた・作者の承認は未確認）=====
 
-    /// <summary>★(175) 戦時段の器（<see cref="Military.EnvelopeAt"/>）＝段×器の割合×使える歳入 ＋ 戦時段の割合×借入の1件の額（<see cref="Fiscal.BorrowTicket"/>）。
+    /// <summary>★(175) 戦時段の器（<see cref="Military.EnvelopeAt"/>）＝段×器の割合×上の端の税 ＋ 戦時段の割合×借入の1件の額（<see cref="Fiscal.BorrowTicket"/>）。
     /// 足すのは交戦中かつ総動員中（戦時段を解禁する述語＝<see cref="Government.MilitaryTotalTarget"/> と同じ1本）で、施行が段3 を超えた分だけ（段3→段4 で 0→1・線形）。
     /// 平時・総動員の旗だけ・交戦だけでは段4 の施行でも足さない（作者裁定 2026-09-19 の推奨の2「総動員は戦時段を解禁するだけで選んだ軍事費を黙って上げない」・R2「戦後は下の値に戻る」）。
     /// 借入の門（<see cref="Fiscal.BorrowGateOpen"/>＝冷却・利払いの限界）が閉じれば足さない（実際に借りる門と同じ1本＝思想⑨）。施行中の器（EnvelopeOf）は施行の段の EnvelopeAt。
@@ -2029,7 +2032,7 @@ public class MilitaryTests
         w.Mobilized = false;
         Assert.True(Fiscal.BorrowGateOpen(w, c), $"前提が崩れた：借入の門が閉じている（冷却 {w.BorrowCooldownMonths}・利払い {w.LastInterestPerMonth:G6}・歳入 {w.LastRevenuePerMonth:G6}）");
         double ticket = Fiscal.BorrowTicket(w.NominalGdpPerMonth.Value, c);
-        double Base(double lv) => lv * c.MilitaryEnvelopeShare.Value * System.Math.Max(0, w.SpendableRevenue());
+        double Base(double lv) => lv * c.MilitaryEnvelopeShare.Value * System.Math.Max(0, w.LastTaxTopPerMonth.Value);
         Assert.True(ticket > 0 && Base(1.0) > 0, $"前提が崩れた：1件の額 {ticket}・器 {Base(1.0)}");
 
         Assert.Equal(Base(1.0), Military.EnvelopeAt(w, c, 1.0));          // 平時＝段4 の施行でも足さない
@@ -2106,7 +2109,7 @@ public class MilitaryTests
         w.Mobilized = true;
         Assert.True(Fiscal.BorrowGateOpen(w, c), $"前提が崩れた：借入の門が閉じている（冷却 {w.BorrowCooldownMonths}・利払い {w.LastInterestPerMonth:G6}・歳入 {w.LastRevenuePerMonth:G6}）");
         double ticket = Fiscal.BorrowTicket(w.NominalGdpPerMonth.Value, c);
-        double Base(double lv) => lv * c.MilitaryEnvelopeShare.Value * System.Math.Max(0, w.SpendableRevenue());
+        double Base(double lv) => lv * c.MilitaryEnvelopeShare.Value * System.Math.Max(0, w.LastTaxTopPerMonth.Value);
         Assert.True(ticket > 0 && Base(1.0) > 0, $"前提が崩れた：1件の額 {ticket}・器 {Base(1.0)}");
         w.SetMilitarySpending(new Share(0.9), w.NavalSpendShare);                     // 施行が段3 の上に残っている（戦後の下り途中）
         w.Policy.MilitarySpendingTarget = 0.75;                             // 目標は段3（戦時段の失効の後＝選び直していない）

@@ -319,7 +319,7 @@ public class InstrumentsTests
     /// <summary>
     /// 行政の請求の2つの式と戦時段の列（2026-10-11 (259)・0g の段A-0／段B-0 の必要性の確認の計器）の番人。
     /// 期待値は別の経路から作る：①国×四半期の行の四半期平均（月の決算の終わりで溜めた和）＝財政の月の行（挙げた国の月ごとの写し）の3か月の平均
-    ///   （Simulation の州の予算の和 claimAdminPerMonth と Fiscal の adminClaim の両方）②最後の月の財政の行の adminClaimFiscalPerMonth ＝ 生きた World.LastAdminClaimPerMonth
+    ///   （州の請求の項 claimAdminPerMonth と国の写し adminClaimFiscalPerMonth＝LastAdminClaimPerMonth の両方・2 つは同じ額）②最後の月の財政の行の adminClaimFiscalPerMonth ＝ 生きた World.LastAdminClaimPerMonth
     ///   ③最後の四半期の戦時段の列 ＝ 生きた World の Government.WarStageOpen と MilitaryStage ④戦時段の不変条件（AI は解禁なら無条件に最上段を目標に置く＝解禁⇔選んだ・段は 1〜4・行政の充足は 0〜1）。
     /// 何もしない番人は必ず緑になる＝戦争が起きて規模が有限に立つ四半期・行政の請求が正の四半期を数えて対照にする。
     /// </summary>
@@ -359,6 +359,7 @@ public class InstrumentsTests
                     double a = Col(nh, row, nc), b = Mean(fc);
                     Assert.True(Math.Abs(a - b) <= 1e-9 * Math.Max(1.0, Math.Abs(b)), $"{nation} q{q} {nc}（国×四半期 {a}）が財政の月の行の平均 {fc}（{b}）に合わない");
                 }
+                Assert.True(Math.Abs(Col(nh, row, "adminClaimFiscalPerMonth") - Col(nh, row, "adminClaimSimPerMonth")) <= 1e-8 * Math.Max(1.0, Col(nh, row, "adminClaimSimPerMonth")), $"{nation} q{q} 国の行政の請求の写しが州の請求の和と違う");
                 if (Col(nh, row, "adminClaimFiscalPerMonth") > 0 && Col(nh, row, "adminClaimSimPerMonth") > 0) claimPositive++;
             }
             Assert.True(checkedQuarters >= 4 * 30, $"突き合わせた四半期が少ない（{checkedQuarters}）＝月の行と四半期の対応が取れていない");
@@ -695,8 +696,8 @@ public class InstrumentsTests
     }
 
     /// <summary>行政の必要額の列：必要額（予算の時点）は購買の見積り（EconomyStep の est）と同じ値＝A′ の入力が購買の式と同じ。
-    /// 二点の盤面で、必要額で切る列（州ごとに min）が動く：必要額を極小にすると〈切った額＝必要額＜請求〉・極大にすると〈切った額＝請求・超過の州なし〉。
-    /// 突然変異＝<c>Math.Min(r.AdminBudget, nb)</c> を <c>Math.Max</c> にすると極小の盤面の〈切った額＝必要額〉が赤。</summary>
+    /// 二点の盤面で、本体の請求が必要額まで（州ごとに min）：必要額を極小にすると〈請求＝切った額＝必要額〉・極大にすると〈切った額＝請求〉。どちらも必要額を超える州は無い。
+    /// 突然変異＝Fiscal.AdminClaimOf の min を外すと極小の盤面の〈請求＝必要額〉が赤。</summary>
     [Fact]
     public void 行政の必要額の列が購買の見積りと合い必要額で切る()
     {
@@ -747,9 +748,9 @@ public class InstrumentsTests
                 Assert.True(claim > 0);
                 if (tiny)
                 {
-                    Assert.True(need < claim * 1e-3, "盤面：必要額が請求より桁違いに小さい");
-                    Assert.True(Math.Abs(cap - need) <= 1e-9 * Math.Max(1e-12, need), $"必要額が極小の盤面で切った額 {cap:G6} が必要額 {need:G6} にならない");
-                    Assert.True(Col(h2, uk, "adminOverNeedRegionMonthsCount") > 0);
+                    Assert.True(need > 0 && Math.Abs(claim - need) <= 1e-8 * need, $"必要額が極小の盤面で請求 {claim:G6} が必要額 {need:G6} まで切られない");   // 本体の請求そのものが要る額まで（Fiscal.AdminClaimOf）
+                    Assert.True(Math.Abs(cap - need) <= 1e-8 * need, $"必要額が極小の盤面で切った額 {cap:G6} が必要額 {need:G6} にならない");
+                    Assert.Equal(0.0, Col(h2, uk, "adminOverNeedRegionMonthsCount"));
                 }
                 else
                 {

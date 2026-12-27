@@ -12,7 +12,7 @@ public class NavalAttritionOrderTests
         NationConfig u = OpeningFixture.Named("イギリス"), f = OpeningFixture.Named("フランス");
         var sim = new MultiNationSim(ukFirst ? [u, f] : [f, u], seed: 1789, coef: new Coefficients());
         var c = sim.Coef; c.WarDeclareTension = 1e9;
-        sim.Diplomacy.Step(c, 1);   // 開幕の同期＝艦の播種
+        Rich(sim); sim.Diplomacy.Step(c, 1);   // 開幕の同期＝艦の播種
         World uk = sim.Nations[ukFirst ? 0 : 1].World, fr = sim.Nations[ukFirst ? 1 : 0].World;
         Scale(uk, 3.0); Scale(fr, 0.5);
         uk.DiscoveryLossQ = null; fr.DiscoveryLossQ = null;
@@ -23,6 +23,9 @@ public class NavalAttritionOrderTests
         int sea = (int)WarDomain.Sea;
         return (Units(uk)[0] / u0[0], Units(fr)[0] / f0[0], uk.DiscoveryLossQ?[sea] ?? 0, fr.DiscoveryLossQ?[sea] ?? 0);
     }
+
+    /// <summary>開幕の盤は決算が 1 度も無い＝上の端の税（軍の枠の元）が 0 なので、艦の播種が枠で切られない額を置く。</summary>
+    private static void Rich(MultiNationSim sim) { foreach (var n in sim.Nations) n.World.LastTaxTopPerMonth = new MoneyPerMonth(1e12); }
 
     private static void Scale(World w, double k)
     {
@@ -51,7 +54,7 @@ public class NavalAttritionOrderTests
         World uk = sim.Nations[0].World, fr = sim.Nations[1].World;
         // 両国の港を同じ海盆に置く＝居場所は 1 つの海盆だけ
         foreach (var w in new[] { uk, fr }) { w.SelfPower!.ColonyList.Clear(); foreach (var r in w.Regions) r.SeaBasin = Basin.Atlantic; }
-        sim.Diplomacy.Step(c, 1);
+        Rich(sim); sim.Diplomacy.Step(c, 1);
         Scale(uk, 3.0); Scale(fr, 0.5);
         uk.DiscoveryLossQ = null; fr.DiscoveryLossQ = null;
         sim.Diplomacy.Wars.Add(new War { A = uk.SelfPower!, B = fr.SelfPower! });
@@ -66,7 +69,7 @@ public class NavalAttritionOrderTests
     {
         var sim = new MultiNationSim([OpeningFixture.Named("ロシア"), OpeningFixture.Named("イギリス"), OpeningFixture.Named("フランス")], seed: 1789, coef: new Coefficients());
         var c = sim.Coef; c.WarDeclareTension = 1e9;
-        sim.Diplomacy.Step(c, 1);
+        Rich(sim); sim.Diplomacy.Step(c, 1);
         World ru = sim.Nations[0].World, uk = sim.Nations[1].World, fr = sim.Nations[2].World;
         ru.Regions[0].FleetUnits = (double[])Units(fr).Clone();   // 艦を盤に直に置く（開幕のロシアの艦の有無に頼らない）
         foreach (var w in new[] { ru, uk, fr }) w.DiscoveryLossQ = null;

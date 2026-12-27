@@ -64,6 +64,8 @@ public class AdminServesRuleTests
             if (payer is not null) break;
         }
         Assert.True(payer is not null && lord is not null, "前提が崩れた：領主の居る州に大衆の POP が無い");
+        foreach (var rg in w.Regions) foreach (var q in rg.Pops) q.BondHoldings = new MoneyStock(0);
+        w.GovDebt = new MoneyStock(0); w.ForeignDebt = new MoneyStock(0);   // 国債の利払いが納税者へ入ると、払った税だけを貯蓄の差で読めない
         payer!.LastEarnedPerMonth = new MoneyPerMonth(1000); payer.SetSavings(1e6);
         double s0 = payer.Savings.Value, t0 = w.TreasuryLedger[(int)TreasuryCat.Tax];
         w.FiscalFundingRatio = new Share(1.0); Fiscal.Step(w, w.Coef, 0);

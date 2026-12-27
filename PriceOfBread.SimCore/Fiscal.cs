@@ -16,6 +16,7 @@ public static class Fiscal
         double revenue = 0;
         Instruments.LandsaleStep(w);
         var scan = TaxScan.Of(w, c);
+        w.LastTaxTopPerMonth = TaxTop(w, c, scan);   // 徴税の前に数える＝後だと、今の税が重いほど手持ちが減って小さく出る
         var pops = scan.Pops;
         List<double>? scopeInc = scan.ScopeInc; List<double> ruleMul = scan.RuleMul, ruleCut = scan.RuleCut; List<Pop?> ruleLord = scan.RuleLord;
         double titheRate = c.TitheRate.Value * Privileges.TitheDegree(w, c);
@@ -70,12 +71,11 @@ public static class Fiscal
         double indirectRevenue = Math.Max(0, w.LastTariffRevenuePerClearing);
         foreach (var r in w.Regions) indirectRevenue -= r.StateSpent[(int)TreasuryCat.StateMonopoly];
         double budgetBase = revenue + indirectRevenue;
-        double adminClaim = c.AdminBudgetFrac.Value * w.AdminSpending * budgetBase * AdminDistanceMean(w);
-        double militaryClaim = Math.Max(0, w.LastMilitaryClaimPerMonth.Value);
-        double surplus = Math.Max(0, budgetBase - interest - adminClaim - militaryClaim);
+        double equipPaid = 0;   // 今月払った装備（請求の満額でない＝届かなかった弾の分は余りに残る）
+        foreach (var r in w.Regions) equipPaid += EquipPaid(r);
+        double surplus = Math.Max(0, budgetBase - interest - w.LastAdminClaimPerMonth.Value - equipPaid);
         if (Instruments.On) Instruments.Revenue(w, revenue, indirectRevenue);
         w.LastRevenuePerMonth = new MoneyPerMonth(budgetBase); w.LastInterestPerMonth = new MoneyPerMonth(interest);
-        w.LastAdminClaimPerMonth = new MoneyPerMonth(adminClaim);
         w.FiscalCapacityPerMonth = new MoneyPerMonth(w.FiscalCapacityPerMonth.Value < 1e-9 ? surplus : PoliticalQuantities.Toward(w.FiscalCapacityPerMonth.Value, surplus, c.FiscalCapacitySmoothing));
 
 
@@ -504,9 +504,52 @@ public static class Fiscal
         return held >= claims ? 1.0 : held / claims;
     }
 
-    internal static (double Income, double Progressive, double Poll, double Land) ForecastTax(World w, Coefficients c, double incomeRate, double progressiveRate, double pollRate, double landRate)
+    /// <summary>所得税・人頭税・土地税を段の上の端まで上げたら 1 か月に取れる税（手持ちで払える分まで）。累進税は入れない＝資格任用の官僚が前提で、法を通した月に枠が跳ねる。</summary>
+    internal static MoneyPerMonth TaxTop(World w, Coefficients c, TaxScan scan)
     {
-        var scan = TaxScan.Of(w, c);
+        var (income, _, poll, land) = ForecastTax(w, c, scan, Government.IncomeTaxTop, 0, Government.PollTaxTop, Government.LandTaxTop);
+        return new MoneyPerMonth(income + poll + land);
+    }
+
+    /// <summary>州の行政の請求（月・支払い率を掛ける前）＝min(段 <paramref name="level"/>×割合×上の端の税×人口の比, 要る量×今の値段)×距離の割増。官僚か行政の市場の無い州は 0。
+    /// 本体の月初（Simulation）と予算表の予測（<see cref="AdminClaimForecast"/>）が同じ 1 本を呼ぶ。</summary>
+    internal static double AdminClaimOf(World w, Coefficients c, Region r, double level, double pop, double nationPop)
+    {
+        if (!(AdminNeedCost(c, r, pop) is { } need) || !(nationPop > 1e-9)) return 0;
+        double room = level * c.AdminBudgetFrac.Value * Math.Max(0, w.LastTaxTopPerMonth.Value) * (pop / nationPop);
+        return Math.Min(room, need) * AdminDistanceMul(w, r);
+    }
+
+    /// <summary>州の行政の要る額（月・距離の割増を掛ける前）＝人の数×1 人の必要×今の値段（購買の見積りと同じ 1 本 <see cref="EconomyStep.StateProcureWant"/>）。官僚か行政の市場の無い州は null。</summary>
+    internal static double? AdminNeedCost(Coefficients c, Region r, double pop)
+    {
+        if (r.BureaucratPopIndex < 0 || Catalog.AdminId >= r.Markets.Length) return null;
+        EconomyStep.StateProcureWant(c.AdminNeedPerPop * pop, r.Markets[Catalog.AdminId].Price, 1.0, 0, out double est);
+        return est;
+    }
+
+    /// <summary>国の行政の請求の予測（州の和・目標の段で）。</summary>
+    internal static double AdminClaimForecast(World w, Coefficients c, double level)
+    {
+        double nationPop = w.TotalPopulation, sum = 0;
+        foreach (var r in w.Regions) sum += AdminClaimOf(w, c, r, level, r.SumPopulation(), nationPop);
+        return sum;
+    }
+
+    /// <summary>州が直近の月の決算で払った装備＝陸と海の支出−兵の給与（給与も陸の欄に入る）。余り（Step）は今月の分を、月初の請求（<see cref="EquipClaimOf"/>）は先月の分を、同じ 1 本で読む。
+    /// ⚠月初は、給与の予算を今月の額へ書き直す前に呼ぶ。</summary>
+    internal static double EquipPaid(Region r)
+        => Math.Max(0, r.StateSpent[(int)TreasuryCat.Army] + r.StateSpent[(int)TreasuryCat.Navy] - (r.SoldierPopIndex >= 0 ? r.SoldierPayBudget : 0));
+
+    /// <summary>州の装備の月の請求＝min(予算, 先月に払った装備÷先月の支払い率)。<paramref name="regrow"/>＝1÷先月の支払い率（教育・工場の材料の見込みと同じ割り戻し）。</summary>
+    internal static double EquipClaimOf(Region r, double paidLastMonth, double regrow)
+        => Math.Min(r.MilitaryBudget + r.NavalBudget, regrow * paidLastMonth);
+
+    internal static (double Income, double Progressive, double Poll, double Land) ForecastTax(World w, Coefficients c, double incomeRate, double progressiveRate, double pollRate, double landRate)
+        => ForecastTax(w, c, TaxScan.Of(w, c), incomeRate, progressiveRate, pollRate, landRate);
+
+    private static (double Income, double Progressive, double Poll, double Land) ForecastTax(World w, Coefficients c, TaxScan scan, double incomeRate, double progressiveRate, double pollRate, double landRate)
+    {
         var pops = scan.Pops;
         double titheRate = c.TitheRate.Value * Privileges.TitheDegree(w, c);
         bool clergy = false;

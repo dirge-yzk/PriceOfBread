@@ -1191,7 +1191,13 @@ public class FiscalTests
         Assert.True(Math.Abs(pw.ForeignBondClaims.Value - (pwClaims0 + rwClaims0 * rho - ySelf)) <= tolC, $"親の債権 {pw.ForeignBondClaims.Value} ≠ 親の債権＋反乱国の債権×換算−親の外債に向く分 {ySelf}（再併合の直後は合わせない）");
         Assert.True(Math.Abs(fw.ForeignBondClaims.Value - fwClaims0) <= tolC, "再併合の直後に仏の債権が動いた（否認は次の合わせが写す）");
         // (c) 反乱国の国債の保有は消える（持ち手の損・親は継承しない）
-        foreach (var r in returning) foreach (var p in r.Pops) Assert.Equal(0.0, p.BondHoldings.Value);
+        //     残るのは、反乱国が持っていた債権のうち親の外債に向く分 ySelf が、親の投資家へ貯蓄の比で戻った分だけ（(2018)・親に外債が無ければ 0）
+        double invSav = 0; foreach (var r in pw.Regions) foreach (var p in r.Pops) if (CapitalMarket.IsInvestor(p)) invSav += Math.Max(0, p.Savings.Value);
+        foreach (var r in returning) foreach (var p in r.Pops)
+        {
+            double back = CapitalMarket.IsInvestor(p) ? ySelf * Math.Max(0, p.Savings.Value) / invSav : 0;
+            Assert.True(Math.Abs(p.BondHoldings.Value - back) <= tolC, $"返った州の国債の保有 {p.BondHoldings.Value} ≠ 親の投資家へ戻った分 {back}");
+        }
         new BondLedger().Check(pw);
         sim.StepQuarter();   // 返った州と与信を含めて1四半期（エンジンの月次検査）
         new BondLedger().Check(pw);
@@ -1589,11 +1595,11 @@ public class FiscalTests
         Assert.True(Math.Abs(pb - mul * pa) <= 1e-9 * pb, $"国庫の支払い {pb} ≠ 割増 {mul}×割増なし {pa}");
     }
 
-    /// <summary>★行政の予算と請求は同じ規則（2026-09-30 (135)・分子と分母を同じ規則で）：州の行政の予算＝行政費×割合×歳入×人口の比×距離の割増（Simulation）・
-    /// 国の行政の請求（LastAdminClaimPerMonth＝余剰の控除と財政の安全水準が読む）＝行政費×割合×歳入×距離の割増の人口加重の平均（Fiscal）。
-    /// 盤面＝英（距離の割増50倍＝州ごとに割増が大きく違う）を1四半期。①予算÷（人口×割増）が全ての官僚のいる州で同じ（人口は予算を配った月初から
-    /// 1か月の動きの分だけずれる＝2%）②月の財政の直後の請求＝行政費×割合×歳入×平均の割増。
-    /// ⚠突然変異「予算に割増を掛けない」「請求に平均の割増を掛けない」で赤。</summary>
+    /// <summary>★行政の予算と請求は同じ規則（2026-09-30 (135)・分子と分母を同じ規則で）：州の行政の予算＝行政費×割合×上の端の税×人口の比×距離の割増（要る額まで・Fiscal.AdminClaimOf）・
+    /// 国の行政の請求（LastAdminClaimPerMonth＝余剰の控除と財政の安全水準が読む）＝州の予算の和（支払い率を掛ける前）。
+    /// 盤面＝英（距離の割増50倍＝州ごとに割増が大きく違う・行政費は枠の側が効く低い段）を1四半期。①予算÷（人口×割増）が全ての官僚のいる州で同じ（人口は予算を配った月初から
+    /// 1か月の動きの分だけずれる＝2%）②国の請求×支払い率＝州の予算の和。
+    /// ⚠突然変異「予算に割増を掛けない」「請求を和でなく平均の割増で組む」で赤。</summary>
     [Fact]
     public void 行政の予算は人口の比と距離の割増で配り国の請求は同じ割増の平均()
     {
@@ -1601,6 +1607,7 @@ public class FiscalTests
         sim.Run(1);
         var w = sim.World;
         w.Coef.DistanceWarDecay = 50.0;
+        w.AdminSpending = w.Policy.AdminSpendingTarget = 0.02;   // 枠の側が効く段（要る額より小さい）
         sim.Run(1);   // この四半期の月の予算は全て割増で配る
         double k = double.NaN; int n = 0; double lo = double.MaxValue, hi = 0;
         foreach (var r in w.Regions)
@@ -1613,10 +1620,9 @@ public class FiscalTests
             n++;
         }
         Assert.True(n >= 2 && hi > lo * 1.3, $"前提が崩れた：割増の違う州が2つ以上ない（{n}・{lo}〜{hi}）");
-        w.FiscalFundingRatio = new Share(1.0); Fiscal.Step(w, w.Coef);
-        double claim = (w.Coef.AdminBudgetFrac * w.AdminSpending * w.LastRevenuePerMonth * Fiscal.AdminDistanceMean(w)).Value;
-        Assert.True(Fiscal.AdminDistanceMean(w) > 1.3, "前提が崩れた：平均の割増が小さい");
-        Assert.Equal(claim, w.LastAdminClaimPerMonth.Value);   // 同じ式・同じ順＝ビット一致
+        double sum = 0; foreach (var r in w.Regions) sum += r.AdminBudget;
+        double claim = w.LastAdminClaimPerMonth.Value * w.FiscalFundingRatio.Value;
+        Assert.True(sum > 0 && Math.Abs(sum - claim) <= 1e-9 * sum, $"国の行政の請求×支払い率 {claim} ≠ 州の予算の和 {sum}");
     }
     /// <summary>★(804) 行政の距離の割増の純関数 <see cref="Fiscal.AdminDistanceMulOfKm"/>：1＋減衰の重み×距離 km÷1万km（距離が正でない・有限でないときは 1）。期待は手で書いた値。
     /// ⚠突然変異「減衰の重みを落とす」「IsFinite を外す」「km&gt;0 を外す」「÷1万を×1万にする」で赤。</summary>

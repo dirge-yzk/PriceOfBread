@@ -746,7 +746,7 @@ public sealed class World
     public MoneyPerMonth LastMilitaryClaimPerMonth { get; internal set; } // LastMilitaryClaimPerMonth〔履歴 World.cs#147〕
     public double MilitaryTrainingFill { get; internal set; }   // 書き手は月初の予算（Simulation）だけ・読み手＝熟練（Military.StepSkill・同じ月の後段・支払い率を掛ける）・兵の受け取りの満額（Meritocracy.SeatUnit）・計器。〔履歴 World.cs#148〕
     public MoneyPerMonth LastSoldierPayPerMonth { get; internal set; }     // 形が先・金が後 段0＝FiscalBufferOf の義務算入（FiscalBufferSoldierPayWeight）と armyneed プローブが読む〔履歴 World.cs#149〕
-    public MoneyPerMonth LastAdminClaimPerMonth { get; internal set; }    // 月の流れ＝当月の行政調達予算（行政費×歳入シェア・読み手は Fiscal.cs・PoliticalQuantities.cs・SelfPlay.cs と計器。〔履歴 World.cs#150〕
+    public MoneyPerMonth LastAdminClaimPerMonth { get; internal set; }    // 月の流れ＝当月の行政の請求（州の <see cref="Fiscal.AdminClaimOf"/> の和・支払い率を掛ける前・月初に Simulation が書く・読み手は Fiscal.cs・SelfPlay.cs と計器。〔履歴 World.cs#150〕
     public MoneyPerMonth LastPensionCostPerMonth { get; internal set; }   // 今月の年金の行の請求（年金の段へ上げて増えた額・月初に Simulation が書く・(2277)）〔履歴 World.cs#151〕
     public double LastTariffRevenuePerClearing { get; internal set; } // 月の流れ＝直近の清算1回（1か月）ぶんの関税収入（国庫へ実収・読み手は Fiscal.cs）
 
@@ -768,12 +768,9 @@ public sealed class World
         return t;
     }
 
-    public double SpendableRevenue()
-    {
-        if (Coef.OpulenceSpendRatePerYear.Value <= 0) return LastRevenuePerMonth.Value;
-        double line = UtilityAgent.OpulenceLineOf(this);   // line〔履歴 World.cs#153〕
-        return LastRevenuePerMonth.Value + Calendar.PerYearToPerMonth(Coef.OpulenceSpendRatePerYear.Value * Math.Max(0, Treasury.Value - line));
-    }
+    /// <summary>月の流れ＝所得税・人頭税・土地税を段の上の端まで上げたら取れた税（今月の徴税の直前の手持ちで数える・<see cref="Fiscal.TaxTop"/>）。
+    /// 書き手は Fiscal.Step の 1 か所。軍の枠と行政の請求の元（翌月の月初が読む）。今の税の率・国庫・歳入には依らない。〔履歴 World.cs#153〕</summary>
+    public MoneyPerMonth LastTaxTopPerMonth { get; internal set; }
     public double LastImportValue { get; internal set; }   // 月の流れ＝直近の清算1回（1か月）の輸入額（世界価格建て）＝関税予想の課税ベース
     public double LastExportValue { get; internal set; }   // 月の流れ＝直近の清算1回（1か月）の輸出額（世界価格建て）〔履歴 World.cs#154〕
     public double TradeValueSmoothed { get; internal set; }   // TradeValueSmoothed〔履歴 World.cs#155〕
