@@ -98,4 +98,65 @@ public class ServicePriorityOrderTests
         Assert.Equal(b.Stock, b.Market.LastSold, 9);
         Assert.Equal(b.Stock * Price, b.Region.Pops.Sum(p => p.PaidPerMonth.Value), 9);
     }
+
+    // ---- (2332) 必要量が 0 の層（事前登録 measurements/m2332_20261227_prereg_nn.txt の F）
+
+    /// <summary>在庫が全員の買いたい量の 2 倍＝配給が最後の順位まで届く盤。<paramref name="extra"/>＝必要量 0 の層（教育＝学齢の子の居ない兵士・医療＝人の居ない貴族）を並びの頭に置く。</summary>
+    private static (Region R, Market M, Pop Extra, Pop[] Others) Ample(string kind, bool extra)
+    {
+        int gi = GoodId(kind), n = Catalog.Goods.Length;
+        var markets = new Market[n];
+        for (int i = 0; i < n; i++) markets[i] = new Market { Price = 1.0, Stock = 0, TargetStock = 1 };
+        var good = new Good { Id = gi, Name = kind, Tier = GoodTier.Service, BaseNeed = BaseNeed, RefPrice = 1.0, Elasticity = 0.5, WearRatePerMonth = 0.0, NonTradeable = true };
+        var none = kind == "教育"
+            ? new Pop { ClassId = 5, ClassName = "兵士", IsSoldier = true, Size = 30, Literacy = 0.3, SchoolingConvStock = 0.15, Ages = Pop.SoldierAges() }
+            : new Pop { ClassId = 1, ClassName = "地主", Size = 0, Closed = true };
+        var top  = new Pop { ClassId = 0, ClassName = "貴族", IsUrban = false, Size = 40, Closed = true, Literacy = 1.0 };
+        var mid  = new Pop { ClassId = 4, ClassName = "技師", IsUrban = true, Size = 60, IsModernElite = true, Literacy = 0.8 };
+        var mass = new Pop { ClassId = 2, ClassName = "労働者", IsUrban = true, Size = 100, Literacy = 0.5 };
+        Pop[] rest = [top, mid, mass];
+        foreach (var p in rest) p.SetSavings(1e9);
+        none.SetSavings(1e9);
+        var r = new Region { Id = 0, Name = "テスト", Goods = [good], Pops = extra ? [none, .. rest] : [.. rest], Producers = [], Markets = markets };
+        markets[gi].Price = Price;
+        markets[gi].Stock = 2 * rest.Sum(p => Need(kind, p) * PriceFactor);
+        EconomyStep.Run(r, new Coefficients { EduPerChild = EduPerChild });
+        return (r, markets[gi], none, rest);
+    }
+
+    [Theory]
+    [InlineData("教育")]
+    [InlineData("医療")]
+    public void F_必要の無い層は配給が最後まで届いても充足0で_識字も上がらない(string kind)
+    {
+        var (r, m, none, rest) = Ample(kind, extra: true);
+        Assert.Equal(0.0, Need(kind, none));                                   // 前提：必要量 0
+        Assert.True(m.Stock > 1, $"前提：配った後に在庫が残る（{m.Stock}）");
+        Assert.True(Fill(kind, rest[0]) > 0, "前提：最後の順位まで届いた");
+        Assert.Equal(0.0, Fill(kind, none));
+        Assert.Equal(0.0, none.PaidPerMonth.Value); Assert.Equal(0.0, m.PopBought![none.ClassId]);
+        if (kind != "教育") return;
+        var w = new Simulation(NationConfig.France().ToScenario(17), new NullAgent()).World;
+        w.EducationLaw = EducationLaw.Public; w.Regions.Clear(); w.Regions.Add(r);
+        TechEducation.GrowLiteracy(w, w.Coef);
+        Assert.Equal(0.3, none.Literacy); Assert.Equal(0.15, none.SchoolingConvStock, 12);
+        Assert.True(rest[0].Literacy < 1.0 && rest[2].Literacy != 0.5, "前提：識字の歩が回った");
+    }
+
+    [Theory]
+    [InlineData("教育")]
+    [InlineData("医療")]
+    public void F0_対照_必要の在る層の充足と払いと売れた量は_必要の無い層が居ても同じビット(string kind)
+    {
+        var a = Ample(kind, extra: true); var b = Ample(kind, extra: false);
+        for (int i = 0; i < 3; i++)
+        {
+            Assert.Equal(0.5, Fill(kind, a.Others[i]), 12);
+            Assert.Equal(Fill(kind, b.Others[i]), Fill(kind, a.Others[i]));
+            Assert.Equal(b.Others[i].PaidPerMonth.Value, a.Others[i].PaidPerMonth.Value);
+            Assert.Equal(b.M.PopBought![b.Others[i].ClassId], a.M.PopBought![a.Others[i].ClassId]);
+        }
+        Assert.Equal(b.M.LastSold, a.M.LastSold); Assert.Equal(b.M.Stock, a.M.Stock);
+        Assert.Equal(a.Others.Sum(p => Need(kind, p)) * PriceFactor, a.M.LastSold, 9);
+    }
 }

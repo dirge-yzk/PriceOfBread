@@ -267,6 +267,111 @@ public class NewMapCarryOverTests
         Assert.True(Trend(w) > 0);
     }
 
+    // ---- (2332) 建国の国は兌換の度合い・金本位の印・危機の停止の印・平価も親から継ぐ（事前登録 measurements/m2332_20261227_prereg_nn.txt の A〜E・手の数は m2332_20261227_paper_nn.txt）。
+
+    const double NextPrice = 0.776056338028169;
+
+    /// <summary><see cref="PriceBoard"/> に金の法と兌換を置く。国庫＝貯蓄の和・貸し 0（リヨンが離れると子の基礎貨幣は広義の 2 倍）・循環の位置 0.70 は度合いで混ぜたお金で置く・為替＝平価。</summary>
+    static (MultiNationSim Sim, World Fr) GoldBoard(double conv, bool on, bool suspended = false, double parity = 1.0)
+    {
+        var (sim, fr) = PriceBoard(); var c = fr.Coef;
+        c.ConvertibilityRiseSpeed = FractionPerQuarter.FromQuarter(0.05); c.ConvertibilityDropSpeed = FractionPerQuarter.FromQuarter(0.34);
+        c.GoldCoverMin = new Share(0.25); c.GoldRejoinCoverMargin = 1.3; c.GoldCoverCreditRestraint = 0.5;
+        fr.MonetaryLaw = MonetaryStandardLaw.Gold; fr.Bank!.Loans = default; fr.Bank.HouseholdLoans = default;
+        double saved = 0; foreach (var r in fr.Regions) foreach (var p in r.Pops) saved += p.Savings.Value;
+        fr.SetTreasuryRaw(saved);
+        fr.Convertibility = conv; fr.OnGoldStandard = on; fr.GoldStandardSuspendedInCrisis = suspended; fr.GoldParity = fr.ExchangeRate = parity;
+        TrendF.SetValue(fr, HandRatio(fr) * (1 + conv) / 0.70);
+        return (sim, fr);
+    }
+
+    /// <summary>前提：子の国庫が貯蓄の和と同じで、貸しが無い（基礎貨幣が広義の 2 倍）。</summary>
+    static void TwiceCovered(World w)
+    {
+        double saved = 0; foreach (var r in w.Regions) foreach (var p in r.Pops) saved += p.Savings.Value;
+        Assert.True(saved > 1, $"前提：子にお金がある（{saved}）");
+        Near(saved, w.Treasury.Value, "前提：子の国庫"); Assert.Equal(0.0, w.OutstandingLoans.Value);
+    }
+
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(1.25)]   // 通貨改革をした親の平価（写さなければ最初の締めの為替は 1.20）
+    public void A_金本位の親から離れた国は兌換を続け_最初の締めの為替が親の値から跳ばない(double parity)
+    {
+        var (sim, fr) = GoldBoard(1.0, true, parity: parity);
+        var w = Secede(sim, fr, "リヨン").World; TwiceCovered(w);
+        Assert.Equal(1.0, w.Convertibility); Assert.True(w.OnGoldStandard); Assert.False(w.GoldStandardSuspendedInCrisis);
+        w.UpdatePriceLevel(w.Coef);
+        Assert.Equal(1.0, w.Convertibility);
+        Near(NextPrice, w.PriceLevel, "物価");
+        Near(parity, w.ExchangeRate, "為替");   // 度合い 0 から始まれば（平価 1 の盤で）1.0577132486388385
+    }
+
+    [Fact]
+    public void A3_産出の無い州が離れて趨勢を置けない盤でも_兌換は継ぐ()
+    {
+        var (sim, fr) = GoldBoard(1.0, true);
+        foreach (var s in fr.Regions.Find(r => r.Name == "リヨン")!.Producers) s.Output = 0;
+        var w = Secede(sim, fr, "リヨン").World;
+        Assert.Equal(0.0, Trend(w)); Assert.Equal(0.80, w.PriceLevel);   // 前提：早い戻り
+        Assert.Equal(1.0, w.Convertibility); Assert.True(w.OnGoldStandard);
+    }
+
+    [Fact]
+    public void B_対照_不換の親から離れた国は不換のままで_為替は物価の逆数の側へ寄る()
+    {
+        var (sim, fr) = GoldBoard(0.0, false);
+        var w = Secede(sim, fr, "リヨン").World; TwiceCovered(w);
+        Assert.False(w.OnGoldStandard);
+        w.UpdatePriceLevel(w.Coef);
+        Assert.Equal(0.0, w.Convertibility);
+        Near(NextPrice, w.PriceLevel, "物価");
+        Near(1.0577132486388385, w.ExchangeRate, "為替");
+    }
+
+    [Theory]
+    [InlineData(true, false, 0.62, 0.7782256644956874, 1.021658048901857)]     // 加入の後の確立の途中：0.05 で上がる
+    [InlineData(false, true, 0.396, 0.7538854986066528, 1.0394365348892705)]   // 危機の停止の後の崩れの途中：0.34 で下がる
+    public void C_兌換の度合いが途中の親から離れた国は_途中から続ける(bool on, bool suspended, double conv, double price, double fx)
+    {
+        var (sim, fr) = GoldBoard(0.6, on, suspended);
+        var w = Secede(sim, fr, "リヨン").World; TwiceCovered(w);
+        Assert.Equal(0.6, w.Convertibility); Assert.Equal(on, w.OnGoldStandard); Assert.Equal(suspended, w.GoldStandardSuspendedInCrisis);
+        w.UpdatePriceLevel(w.Coef);
+        Near(conv, w.Convertibility, "度合い"); Near(price, w.PriceLevel, "物価"); Near(fx, w.ExchangeRate, "為替");
+    }
+
+    /// <summary>反乱の道（分離と違い、循環の位置を <c>SpawnNation</c> がその場で取る）。</summary>
+    [Theory]
+    [InlineData(false, 1.0577132486388385)] [InlineData(true, 1.0)]
+    public void D_反乱で生まれた国も_親の循環の位置と兌換を継ぐ(bool gold, double fx)
+    {
+        var (sim, fr) = GoldBoard(gold ? 1.0 : 0.0, gold);
+        fr.PendingRebelRegions = [fr.Regions.Find(r => r.Name == "リヨン")!]; fr.PendingRebelPolity = Polity.Republic;
+        sim.SpawnSecededNations();
+        Assert.Equal(3, sim.Nations.Count);   // 前提：国が 1 つ生まれた
+        var w = sim.Nations[^1].World;
+        w.UpdatePriceLevel(w.Coef);
+        Near(NextPrice, w.PriceLevel, "物価"); Near(fx, w.ExchangeRate, "為替");
+    }
+
+    [Fact]
+    public void E_カバーの足りない建国の国は次の財政の歩で兌換を止め_足りれば同じ門で戻る()
+    {
+        var (sim, fr) = GoldBoard(1.0, true);
+        var w = Secede(sim, fr, "リヨン").World; TwiceCovered(w);
+        w.TaxRate = new Share(0); w.LandTax = 0; w.ProgressiveTax = 0; w.PollTax = 0; w.Coef.TitheRate = new Share(0); w.FiscalFundingRatio = new Share(1.0);   // 財政の歩がお金を動かさない盤
+        double saved = w.TotalMoney.Value;
+        w.Bank!.Loans = new MoneyStock(1.8 * saved);                 // カバー＝(1＋1−1.8)＝0.2 ＜ 0.25
+        Fiscal.Step(w, w.Coef);
+        Assert.False(w.OnGoldStandard); Assert.True(w.GoldStandardSuspendedInCrisis);
+        Assert.Equal(1, w.GoldSuspensions); Assert.Equal(1, w.GoldCoverSuspensions);
+        w.Bank.Loans = default;                                      // カバー 2
+        Fiscal.Step(w, w.Coef);
+        Assert.True(w.OnGoldStandard); Assert.False(w.GoldStandardSuspendedInCrisis);
+        Assert.Equal(1, w.GoldSuspensions);
+    }
+
     /// <summary>四半期の末の清算より前に州が移ったら、その四半期の末の清算が新しい配線を読む。港の無い国（スイス）へ移った内陸の州は、外国の港を通り抜けて世界へ出る
     /// ＝清算が <c>LastTransitPortName</c> に使った港を書く（配線の張り直し自体は書かない欄）。</summary>
     [Fact]
