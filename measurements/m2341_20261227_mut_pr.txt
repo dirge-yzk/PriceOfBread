@@ -1,0 +1,12 @@
+# (2341) 突然変異の表（木＝この枝の写し・PressReachTests と AdminServesRuleTests）
+m0 壊さない（対照）	予定 無し	赤 無し	一致	成功!   -失敗:     0、合格:    28、スキップ:     0、合計:    28、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+m1 充足を掛けない	予定 T1 T5 T7 G4	赤 G4 T1 T2 T4 T5 T6 T7 T8	予定は全て赤・ほかにも赤 T2 T4 T6 T8	失敗!   -失敗:    11、合格:    17、スキップ:     0、合計:    28、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+m2 中央の支配を掛けない	予定 T1 T7 G4	赤 G4 T1 T2 T4 T5 T6 T7 T8	予定は全て赤・ほかにも赤 T2 T4 T5 T6 T8	失敗!   -失敗:    11、合格:    17、スキップ:     0、合計:    28、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+m3 検閲の 1− を外す	予定 T2 T3	赤 T2 T3	一致	失敗!   -失敗:     8、合格:    20、スキップ:     0、合計:    28、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+m4 与党でなく保守の族を読む	予定 T2 T3	赤 T2 T3	一致	失敗!   -失敗:     5、合格:    23、スキップ:     0、合計:    28、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+m5 床 0.3 を戻す	予定 T1 T4	赤 T1 T2 T4 T5 T6 T8	予定は全て赤・ほかにも赤 T2 T5 T6 T8	失敗!   -失敗:    13、合格:    15、スキップ:     0、合計:    28、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+m6 国の平均の届きを全ての州に使う	予定 T5	赤 T5	一致	失敗!   -失敗:     1、合格:    27、スキップ:     0、合計:    28、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+m7 四半期の歩で意識へ目標を直に入れる	予定 T6	赤 T1 T2 T4 T5 T6	予定は全て赤・ほかにも赤 T1 T2 T4 T5	失敗!   -失敗:    10、合格:    18、スキップ:     0、合計:    28、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+m8 開幕の置きだけ州の届きを 0 にする	予定 T8	赤 T8	一致	失敗!   -失敗:     1、合格:    27、スキップ:     0、合計:    28、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+m9 検閲を思想の和で割らない	予定 T2	赤 T2	一致	失敗!   -失敗:     1、合格:    27、スキップ:     0、合計:    28、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+m10 着手前の式へ丸ごと戻す（何もしない実装）	予定 T1 T2 T4 T5 T6 T8	赤 T1 T2 T3 T4 T5 T6 T8	予定は全て赤・ほかにも赤 T3	失敗!   -失敗:    19、合格:     9、スキップ:     0、合計:    28、期間: 4 s - PriceOfBread.Tests.dll (net10.0)

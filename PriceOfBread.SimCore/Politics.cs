@@ -21,6 +21,16 @@ public static class Politics
         _ => 0.0,
     };
 
+    /// <summary>(2341) 報道の法が、この層の読む新聞のうち禁じる割合（0〜1）。国営のみ＝全て・検閲＝与党の族でない思想の割合・自由報道＝無し。法は範囲を決めるだけで、実際に消えるのは州の届きの分。
+    /// 思想の和がまだ 0 の層は保守とみなす（得票の式 Parliament.ComputeVotes と同じ）。</summary>
+    internal static double PressBannedShare(CensorshipLaw law, double[] shares, int governingFamily)
+    {
+        if (law != CensorshipLaw.Censorship) return law == CensorshipLaw.FreePress ? 0.0 : 1.0;
+        double own = 0, sum = 0;
+        for (int k = 0; k < shares.Length; k++) { sum += shares[k]; if (PoliticalQuantities.FamilyOf(k) == governingFamily) own += shares[k]; }
+        return sum < 1e-9 ? (governingFamily == 0 ? 0.0 : 1.0) : 1.0 - own / sum;
+    }
+
     public static CensorshipLaw FoundingPress(Polity p) => p switch
     {
         Polity.Republic => CensorshipLaw.FreePress,
@@ -108,14 +118,15 @@ public static class Politics
         return soldiers + commoners > 1e-9 ? soldiers / (soldiers + commoners) : 0;
     }
 
-    /// <summary>意識を目標へ寄せる一歩（力学の書き手はここだけ。Step は k＝寄りの速さ、開幕の置き OpenConsciousness は k＝1＝寄り切った所）。momentum＝便乗の勢い（0〜1）。受けた教育の中身 SchoolingConvStock は読むだけ。</summary>
-    private static void StepConsciousness(World w, Coefficients c, Pop p, double momentum, double k)
+    /// <summary>意識を目標へ寄せる一歩（力学の書き手はここだけ。Step は k＝寄りの速さ、開幕の置き OpenConsciousness は k＝1＝寄り切った所）。momentum＝便乗の勢い（0〜1）。受けた教育の中身 SchoolingConvStock は読むだけ。
+    /// (2341) reach＝その層の州の届き（RegionStateReach）。報道は〈届いた新聞のうち、取り締まりを逃れて読める分〉で効く（法の段の点数は掛けない）。</summary>
+    private static void StepConsciousness(World w, Coefficients c, Pop p, double reach, double momentum, double k)
     {
         double urban = p.IsUrban ? c.UrbanConsciousnessBoost : 1.0;
         double bandwagon = c.BandwagonWeight * momentum * (1.0 - p.Literacy);
-        double newsReach = c.NewsConsciousnessFloor + (1.0 - c.NewsConsciousnessFloor) * p.NewsFill;
-        double press = 0.75 + 0.5 * PressFreedom(w.Censorship) * newsReach;
-        // [PORT:P2] 意識targetへの寄与＝識字×教育変換×都市化＋便乗、×報道（新聞/検閲）。遅い変数＝速い興奮は闘争度(P1)の仕事
+        double readable = p.NewsFill * (1.0 - reach * PressBannedShare(w.Censorship, p.IdeologyShares, w.GoverningParty));
+        double press = 0.75 + 0.5 * readable;
+        // [PORT:P2] 意識targetへの寄与＝識字×教育変換×都市化＋便乗、×報道（読める新聞）。遅い変数＝速い興奮は闘争度(P1)の仕事
         double target = PoliticalQuantities.Clamp01((p.Literacy * p.SchoolingConvStock * urban + bandwagon) * press);
         p.Consciousness = PoliticalQuantities.Toward(p.Consciousness, target, k);
     }
@@ -128,7 +139,7 @@ public static class Politics
         foreach (var w in worlds)
         {
             if (!w.PoliticsEnabled) continue;
-            foreach (var p in w.AllPops()) StepConsciousness(w, w.Coef, p, momentum: 0, k: 1.0);
+            foreach (var r in w.Regions) { double reach = RegionStateReach(r); foreach (var p in r.Pops) StepConsciousness(w, w.Coef, p, reach, momentum: 0, k: 1.0); }   // 与党は初期値の保守・思想の和は 0（議会はまだ開いていない）＝検閲の国は禁じる分 0 から始まる
             Ideologies.UpdateShares(w);
             w.PoliticalCapitalMax = PoliticalQuantities.PoliticalCapitalMax(w);   // 助走の中の Government.Step が意識 0 のまま書いた値を置き直す（開幕の画面と、施行より前に決める AI の門が読む）
         }
@@ -162,12 +173,12 @@ public static class Politics
         foreach (var milReg in w.Regions)
         {
         double inclusionLeft = w.EthnicEnabled ? 1.0 - PoliticalQuantities.Clamp01(RegionAvgSuffrageInclusion(w, milReg)) : 1.0;   // 州ごとに 1 回（州の POP の中核度と規模は環の中で書かれない）
-        double foreignRule = milReg.Rule.Length == 4 ? milReg.Rule[2] : 0, conscriptShare = RegionConscriptShare(milReg, atWarNow);   // (1984) 州ごとに 1 回（環の中で兵と庶民の人数と Rule は書かれない）
+        double foreignRule = milReg.Rule.Length == 4 ? milReg.Rule[2] : 0, conscriptShare = RegionConscriptShare(milReg, atWarNow), reach = RegionStateReach(milReg);   // (1984) 州ごとに 1 回（環の中で兵と庶民の人数と Rule は書かれない）
         foreach (var p in milReg.Pops)
         {
         {
             if (p.MilitiaShare.Value > 0 && !inRevolt) p.MilitiaShare = default;
-            StepConsciousness(w, c, p, momentum, c.ConsciousnessSpeed);
+            StepConsciousness(w, c, p, reach, momentum, c.ConsciousnessSpeed);
         }
         {
             if (p.LivingRef < 0) p.LivingRef = p.NeedFill;
@@ -998,6 +1009,9 @@ public static class Politics
         return !(v > 0 && v <= 1.0) ? 1.0 : v;
     }
 
+    /// <summary>(2341) 州の届き（0〜1）＝中央の支配×行政の充足。法の浸透（下の StateReach）が人口で重みを付けて読み、報道の取り締まり（StepConsciousness）が州ごとに読む。</summary>
+    internal static double RegionStateReach(Region r) => RuleReach(r) * PoliticalQuantities.Clamp01(r.AdminFill);
+
     internal static double StateReach(World w, Coefficients c)
     {
         double num = 0, den = 0;
@@ -1005,7 +1019,7 @@ public static class Politics
         {
             double pop = r.SumPopulation();
             if (!(pop > 0)) continue;
-            num += pop * (RuleReach(r) * PoliticalQuantities.Clamp01(r.AdminFill)); den += pop;
+            num += pop * RegionStateReach(r); den += pop;
         }
         return den > 0 ? num / den : 1.0;
     }
