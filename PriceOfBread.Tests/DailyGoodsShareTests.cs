@@ -278,6 +278,15 @@ public class DailyGoodsShareTests
 
     // ---------------- 食の格と、食でない日用の財
 
+    /// <summary>組で同時に買う財の名簿（財の表の日用の格 24 財から、食の加工肉・干物・缶詰を抜いた 21 財）。食の塊の中の順と、贅沢・役務の順は安い順のまま。</summary>
+    [Fact]
+    public void 組で買う財は食でない日用の21財()
+    {
+        string[] want = ["衣料", "家具", "紙", "酒", "灯油", "煙草", "革製品", "陶磁器", "石鹸", "茶", "コーヒー", "防水布", "医薬品", "キニーネ", "チーズ", "書籍", "ガス", "住居", "自転車", "新聞", "ラジオ"];
+        var got = Catalog.Goods.Select((d, i) => G(i, d.BaseNeed)).Where(EconomyStep.IsDailyShare).Select(g => g.Name);
+        Assert.Equal(want, got);
+    }
+
     /// <summary>加工肉は日用の格の食＝食の塊で先に買い、日用の財の組に入らない：日用の財を盤に足しても引いても、どの手持ちでも加工肉と野菜の量は同じ。
     /// 食の必要 25（どちらも値段 1）＋翌月の食の代金 25 を除いた 10 が日用のお金。</summary>
     [Fact]
