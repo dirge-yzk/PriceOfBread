@@ -413,6 +413,7 @@ public class DormantIdentityTests
         "ElecInfraNeedPerUrban", "ElecInfraBudgetScale", "ElecInfraSanitationWeight",   // (1789) c235el：送電網と電化インフラを財ごと消した（衛生の上乗せ・国の調達の枠・都市の必要＝台帳 A070・番人は ElecInfraRemovalHydroTests と RetiredNameRosterTests）
         "GoldStandardRateDiscount", "BondRateRepresentationDiscount",   // (2232) c345ld：国債の金利に掛けていた兌換の 4 割引と議会の 1 割引（台帳 A150・名簿 98・番人は FiscalTests の〈国債の金利_…〉）
         "InitialWork",   // (2210) c340lb：Pop の欄（層ごとの最初の月の働き手）＝労働の基準を世界の定数へ（台帳 A143・番人は LaborBaseTests）
+        "LaborFatigueExp", "LaborFatiguePenalty",   // (2340) c367hl：国の労働時間で全ての能力を削る倍の係数 2 本（台帳 A145・番人は LawHoursFactoryOnlyTests）
         "InitialFertileShare", "FertileShareFloor",   // (2327) 出生を州の夫婦の数で決める線：開幕に凍らせた〈産める割合〉（Pop の欄）と、その下限の係数（台帳 A171・A152・番人は CoupleBirthTests）
         "LandAnchorCapacityWeight", "LastEducationFill",   // (2265) c351pg：値 1 の耕地の錨の重み（掛け算を外した）と読み手 0 の Pop の欄（前の月の就学の写し）＝名簿 186・487
         "ResearcherPopIndex", "ResearcherFrac",   // (2333) c365rs：研究者の層（割合 ResearcherFrac は同じ線で削除＝(2338) 並びにも載せた・Region の添字の欄・階級番号 13・全て 0 で居なかった。番人は RetiredNameRosterTests）

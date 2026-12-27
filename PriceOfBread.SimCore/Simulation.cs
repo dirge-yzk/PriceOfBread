@@ -1881,6 +1881,7 @@ public sealed class Simulation
         World.FiscalFundingRatio = new Share(payRate);
         if (Instruments.On) { Instruments.Rate(World, claims, payable, payRate, devalued); Instruments.ReliefPaid(World, relief, payRate); }
         Fiscal.PayRelief(World, relief, payRate);   // (2277) 月初の給付：州の月の前に払う＝その月の食に使われる
+        double lawHoursOutput = LaborSupply.LawHoursOutput(World.WorkHours);
         var taxClaims = Fiscal.ClaimsByRegion(World, World.Coef); int taxRi = -1;   // 先月の税の請求（贅沢の割り当てが引く・州の月が稼ぎと地代の欄を書き替える前に全ての州の分を求める）
         foreach (var r in World.Regions)
             {
@@ -1892,9 +1893,8 @@ public sealed class Simulation
                 if (r.SoldierPopIndex >= 0 && r.SoldierPopIndex < r.Pops.Count && r.Pops[r.SoldierPopIndex].IsSoldier)
                     r.Pops[r.SoldierPopIndex].UnemploymentRate = new Share(1.0 - payRate * soldierPayFill);   // 未払い＝国家の支払い率×器の給与の充足の不足（幹部の給与は規定の給与の外＝数えない）
                 r.CompulsoryEduFunding *= payRate; r.InsuranceCoverage *= payRate;
-                double techProd = World.TechProductivity(r);   // techProd〔履歴 Simulation.cs#249〕
                 if (Instruments.On) Instruments.PreEconomy(World, r);   // Instruments〔履歴 Simulation.cs#250〕
-                EconomyStep.Run(r, World.Coef, techProd, World.Bank, World, taxClaims[taxRi]);   // §9-A/B/C（active 地域ごと）
+                EconomyStep.Run(r, World.Coef, lawHoursOutput, World.Bank, World, taxClaims[taxRi]);   // §9-A/B/C（active 地域ごと）〔履歴 Simulation.cs#249〕
                 // 閾値未満の通常循環では工場を壊さない。〔履歴 Simulation.cs#251〕
                 if (World.Coef.WarLivestockRequisition > 0 && r.LastWarIntensity > 0 && !World.WarmupFrozen)
                     foreach (var lpr in r.Producers)
@@ -2208,7 +2208,7 @@ public sealed class Simulation
     };
 
     /// <summary>労働時間→扶養力係数（連続・倍率排除②）：12時間（過重労働の基準）より短い1時間ごとに健康改善で扶養力↑。
-    /// OverworkMortalityWeight（既定 0.015）>0 で12h超の1時間ごとに扶養力↓（超過死亡＝両側に傾く）。出力低下は別途 techProd 側。</summary>
+    /// OverworkMortalityWeight（既定 0.015）>0 で12h超の1時間ごとに扶養力↓（超過死亡＝両側に傾く）。法が工場の労働力を減らす側は LaborSupply.LawHoursOutput。</summary>
     private static double WorkHoursCapacity(double hours, Coefficients c) => 1.0
         + c.OverworkHealthSlope * Math.Max(0.0, WorkHours.Twelve.Hours() - hours)
         - c.OverworkMortalityWeight * Math.Max(0.0, hours - WorkHours.Twelve.Hours());

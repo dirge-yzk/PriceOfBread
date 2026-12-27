@@ -115,7 +115,7 @@ public sealed class World
          | (NationalizeOil ? 1 << (int)NationalizedSector.Oil : 0)
          | (NationalizeElectricity ? 1 << (int)NationalizedSector.Electricity : 0)
          | (NationalizeAll ? 1 << (int)NationalizedSector.All : 0);   // NationalizedSector〔履歴 World.cs#31〕
-    public WorkHours WorkHours { get; internal set; } = WorkHours.Unlimited;   // 労働時間の**法定上限**（現在値・離散）。短縮＝大衆の不満↓だが産出↓（資本が抵抗）。Government で政治ロック越しに漸進（旧：Policy を生で施行＝資本の抵抗ゼロの即施行バグ A-1#2）
+    public WorkHours WorkHours { get; internal set; } = WorkHours.Unlimited;   // 労働時間の**法定上限**（現在値・離散）。短縮＝工場の労働力の供給↓（LaborSupply.LawHoursOutput・資本が抵抗）。Government で政治ロック越しに漸進（旧：Policy を生で施行＝資本の抵抗ゼロの即施行バグ A-1#2）
     public double WorkHoursValue { get; internal set; } = WorkHours.Unlimited.Hours();   // 実労働時間（時間/日・連続）。〔履歴 World.cs#32〕
     public double WomenWageRetention { get; internal set; }       // 賃金保持（0..1・連続・倍率排除④）。女性財産権法（WomenPropertyLaw?1:0）へ毎月収束＝自分の賃金を持てる度合い。女性の労働参加率・女性識字（出生率）の単一ソース
     public bool ChildLaborAllowed { get; internal set; } = true;   // 旧・Policy側boolを直読み＝政治ゲートを通らない無料スイッチだった→現在値/目標に分離しGovernment.StepBoolで漸進〔履歴 World.cs#33〕
@@ -1616,20 +1616,7 @@ public sealed class World
     /// <summary>AI が読む信号（0〜1）＝<see cref="FactoryReturn.Pull"/>（国の工場も含む）。</summary>
     public double FactoryPull() => FactoryReturns(false).Pull;
 
-    /// <summary>
-    /// 純関数（状態を書かない）。〔履歴 World.cs#262〕
-    /// </summary>
-    internal double TechProductivity(Region r)
-    {
-        // (1737) 技術水準の括弧を消した（台帳 A016・作者 2026-10-16 の二重計上の裁定）・(1849) 罷業の乗数を消した（台帳 A079）＝倍は労働時間だけ（0〜1）。
-        // 労働時間→工場出力（連続・倍率排除②）：労働供給は労働時間に比例しつつ疲労で逓減（h=14 は疲労の罰で 0.94・12 時間までは罰なし）。死亡率↓は人口動態で別途。
-        double whOut = DetMath.Pow(WorkHoursValue / WorkHours.Unlimited.Hours(), Coef.LaborFatigueExp)
-                     * Math.Max(0.0, 1.0 - Coef.LaborFatiguePenalty * Math.Max(0.0, WorkHoursValue - WorkHours.Twelve.Hours()));   // Max〔履歴 World.cs#263〕
-        // 〔履歴 World.cs#264〕〔履歴 World.cs#265〕組合の乗数の器と罷業の減産は (1849) で消した（台帳 A079）。
-        // 時短は出力減 whOut・福祉/年金は現金給付（→消費→生活水準）としてのみ残る。〔履歴 World.cs#266〕
-        return whOut;   // (1737) 旗 TechProductivityBracketOff と括弧を消した〔履歴 World.cs#267〕
-    }
-
+    // 国の労働時間で全ての能力を削る倍（TechProductivity）は消した＝法は工場の労働力の財だけに掛かる（LaborSupply.LawHoursOutput・台帳 A145）。〔履歴 World.cs#262〕〔履歴 World.cs#263〕〔履歴 World.cs#264〕〔履歴 World.cs#265〕〔履歴 World.cs#266〕〔履歴 World.cs#267〕
     // (1737) 逓減の定数 2 つ（膝 2.0・傾き 0.3）は括弧と一緒に消した。〔履歴 World.cs#268〕
 
     // (2193) 戦争熱と膨張の意欲（貯める値）を消した＝侵略の門は四半期ごとの陸の余り（Diplomacy.LandSurplusGate）を読む。〔履歴 World.cs#269〕〔履歴 World.cs#270〕

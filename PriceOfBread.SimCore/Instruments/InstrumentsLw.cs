@@ -141,7 +141,7 @@ public static partial class Instruments
             if (real < 1e-3) a.TinyCap += cap;
         }
         a.Cap += cap; a.Demand += m.LastDemand; a.Sold += m.LastSold; a.Bill += m.LastSold * price;
-        if (lp < r.Pops.Count && LwkWorkerCap(r.Pops[lp], prod) is double wc && !double.IsNaN(wc)) { a.WorkerCap += wc; a.DemW += m.LastDemand; }
+        if (lp < r.Pops.Count && LwkWorkerCap(r.Pops[lp], prod, goodId) is double wc && !double.IsNaN(wc)) { a.WorkerCap += wc; a.DemW += m.LastDemand; }
         if (lp < r.Pops.Count) { double sz = r.Pops[lp].Size; a.UnW += sz * r.Pops[lp].UnemploymentRate.Value; a.UnDen += sz; }
     }
 }
