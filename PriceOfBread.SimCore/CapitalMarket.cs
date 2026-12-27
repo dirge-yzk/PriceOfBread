@@ -53,7 +53,7 @@ public static class CapitalMarket
             double bondConf = PoliticalQuantities.Clamp01(1.0 - c.BondYieldFlightWeight * bondSpread);   // 値域の守り〔例外 ⑧ A133〕
             double fxCredit = System.Math.Min(1.0, w[i].ExchangeRate);
             double debtTerm = PoliticalQuantities.Clamp01(1.0 - debtR / c.DebtDistressRatio);
-            double cr = debtTerm * fxCredit * bondConf;   // (2348) 兌換は直には読まない＝不換の弱さは為替が下がった時に fxCredit が拾う（名簿 202）
+            double cr = debtTerm * fxCredit * bondConf;   // (2348) 兌換は直には読まない＝fxCredit が拾うのは為替が 1 を割った分だけ（名簿 202）
             cred[i] = cr;
             w[i].CreditRating = cr;
             w[i].CreditDebtTerm = debtTerm;

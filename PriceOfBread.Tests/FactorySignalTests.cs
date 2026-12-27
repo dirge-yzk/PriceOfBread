@@ -11,7 +11,7 @@ namespace PriceOfBread.Tests;
 public class FactorySignalTests
 {
     /// <summary>工場 1 つ：スロットの数・国の持分・先月の儲け（負は損。単位＝1 スロットの値段）。</summary>
-    private sealed record F(double Slots, double State, double Profit);
+    internal sealed record F(double Slots, double State, double Profit);
     private static readonly F A = new(20, 5, 0.5), B = new(5, 0, -0.1);   // 民間の取り分は甲 0.75・乙 1
 
     private static void Is(double want, double got, string what, double tol = 1e-12) => Assert.True(Math.Abs(want - got) <= tol, $"{what}：手の数 {want}・実際 {got}");
@@ -23,7 +23,7 @@ public class FactorySignalTests
         return Put(w, fs);
     }
 
-    private static (World W, Region R, double P) Put(World w, params F[] fs)
+    internal static (World W, Region R, double P) Put(World w, params F[] fs)
     {
         var r = w.Regions.First(x => x.CapitalEnabled && x.InvestorPopIndex >= 0 && x.Producers.Count(p => FactoryEquipment.Eligible(p) && Discovery.Gate(x, p) > 0) >= 4);
         foreach (var x in w.Regions) foreach (var p in x.Producers) if (FactoryEquipment.Eligible(p)) { p.Bankrupt = true; p.LastRevenue = p.LastCost = 0; }

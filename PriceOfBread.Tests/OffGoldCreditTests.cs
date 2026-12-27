@@ -31,6 +31,8 @@ public class OffGoldCreditTests
         return (sim, a, b);
     }
 
+    /// <summary>民間の工場 20 スロット・先月の儲け 0.5（1 スロットの値段が単位）だけを置く（ほかの工場は倒産）＝工場の手取りの率が 0 でない盤。</summary>
+    private static void Factory(World w) => FactorySignalTests.Put(w, new FactorySignalTests.F(20, 0, 0.5));
     private static void Debt(World w, double yearsOfGdp) => w.GovDebt = new MoneyStock(w.NominalGdpPerMonth.Value * 12 * yearsOfGdp);
     private static void Spread(World w, double perYear) => w.GovBondRatePerYear = new RatePerYear(w.Coef.BondBaseRatePerYear.Value + perYear);
     private static double Return(World w) { var t = w.Explain!.Get("CapitalReturn"); Assert.Equal(2, t.Count); return t.Sum(x => x.Delta); }
@@ -96,14 +98,15 @@ public class OffGoldCreditTests
     [Fact]
     public void T5_国債の金利の上乗せが外資の率に効くのは信用の1か所だけ()
     {
-        var coef = new Coefficients(); var (sim, a, b) = Twins(coef);
+        var coef = new Coefficients(); var (sim, a, b) = Twins(coef); Factory(a); Factory(b);
         CapitalMarket.Step(sim.Nations, coef);
-        double full = Return(a); Is(1.0, a.CreditRating, "上乗せも国債も無い国の信用"); Is(0.4, a.Explain!.Get("CapitalReturn")[1].Delta, "政策金利の分（信用 1）");
-        var (sim2, s, d) = Twins(coef);
+        double full = Return(a); Is(0.264, a.Explain!.Get("CapitalReturn")[0].Delta, "工場の手取りの率（信用 1）＝12×(0.5÷20−0.003)", 1e-9); Is(1.0, a.CreditRating, "上乗せも国債も無い国の信用"); Is(0.4, a.Explain!.Get("CapitalReturn")[1].Delta, "政策金利の分（信用 1）");
+        var (sim2, s, d) = Twins(coef); Factory(s); Factory(d);
         Spread(s, 0.1); Debt(d, 0.45);   // どちらも信用 0.85＝上乗せ 10%×1.5 と 国債 0.45÷3
         CapitalMarket.Step(sim2.Nations, coef);
         Is(0.85, s.CreditRating, "上乗せの国の信用"); Is(0.85, d.CreditRating, "国債の国の信用");
         Is(Return(d), Return(s), "上乗せの国の外資の率＝同じ信用で上乗せの無い国の率（上乗せが別の道でも効けば下がる）");
+        Is(0.2415, s.Explain!.Get("CapitalReturn")[0].Delta, "工場の手取りの率（信用 0.85）＝12×(0.925×0.5÷20−0.003)", 1e-9);
         Is(0.34, s.Explain!.Get("CapitalReturn")[1].Delta, "政策金利の分（信用 0.85）");
         Assert.True(Return(s) < full, $"上乗せで外資の率が下がらない（{full:R}→{Return(s):R}）");
         foreach (var w in new[] { s, d }) { Assert.True(w.ForeignCapitalIn.Value < 1e-6 && w.CapitalAbroad.Value < 1e-6, "率が同じ 2 国の間に新規の流れが立った"); }
