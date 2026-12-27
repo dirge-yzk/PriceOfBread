@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1270) c130rc 招聘の受入先を技師の空席（州の高度労働力の足りない量＝前の清算の LastShortage）の比へ（旗 RecruitDestByVacancy は (1682) で焼いた）。
 /// 盤面は試験の中で置く＝6 国を 1 四半期温め、受け入れる国（ロシア）の州の空席を手で書き、予算を受け入れる国だけに置いて非公開の RecruitSpecialists を 1 回呼ぶ。
-/// 着いた量＝州の技師と研究者の POP の大きさの増え（計器を読まない）。突然変異の表は measurements/m1270_20261121_prereg_rc.txt。</summary>
+/// 着いた量＝州の技師の POP の大きさの増え（計器を読まない）。突然変異の表は measurements/m1270_20261121_prereg_rc.txt。</summary>
 public class RecruitVacancyTests
 {
     static MultiNationSim Board()
@@ -26,7 +26,7 @@ public class RecruitVacancyTests
     static double Spec(Region r)
     {
         double s = 0;
-        foreach (var cls in new[] { PopClass.Engineer, PopClass.Researcher }) { var p = r.PopOf(cls); if (p is not null) s += p.Size; }
+        foreach (var cls in new[] { PopClass.Engineer }) { var p = r.PopOf(cls); if (p is not null) s += p.Size; }
         return s;
     }
 

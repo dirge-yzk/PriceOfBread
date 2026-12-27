@@ -33,7 +33,7 @@ public class MeritRiseRatioTests
         var reg = pick!;
         foreach (var rr in w.Regions)
             for (int i = 0; i < rr.Pops.Count; i++)
-                if (i == rr.MeritToIndex || i == rr.TeacherPopIndex || i == rr.BureaucratPopIndex || i == rr.DoctorPopIndex || i == rr.ResearcherPopIndex
+                if (i == rr.MeritToIndex || i == rr.TeacherPopIndex || i == rr.BureaucratPopIndex || i == rr.DoctorPopIndex
                     || i == rr.ArtisanPopIndex || (i == rr.MerchantPopIndex && !ReferenceEquals(rr, reg)))
                     rr.Pops[i].SetSavings(0);
         var mt = reg.Pops[reg.MerchantPopIndex];
@@ -246,7 +246,7 @@ public class MeritRiseRatioTests
             int idx = -1;
             if (k == 0) idx = r.ArtisanPopIndex;
             else
-                foreach (int i in new[] { r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex, r.ResearcherPopIndex, r.MeritToIndex })
+                foreach (int i in new[] { r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex, r.MeritToIndex })
                     if (i >= 0 && i != r.ArtisanPopIndex && r.Pops[i].Size > 1e-6) { idx = i; break; }
             if (idx < 0 || r.Pops[idx].Size <= 1e-6) continue;
             var t = r.Pops[idx]; var cap = r.Pops[r.InvestorPopIndex];

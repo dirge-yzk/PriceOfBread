@@ -19,7 +19,6 @@ public class CriminalVesselTests
     {
         Assert.Equal(14, PopClass.Criminal);
         Assert.Equal(15, PopClass.Count);
-        Assert.Equal(13, PopClass.Researcher);   // 研究者は動かさない（番号は飛んでよい）
         Assert.Equal(0.0, new Coefficients().CriminalClassEnabled);   // 既定は休眠
         Assert.Equal(-1, new Region().CriminalPopIndex);
     }
@@ -34,7 +33,7 @@ public class CriminalVesselTests
             {
                 regions++;
                 Assert.Equal(-1, r.CriminalPopIndex);
-                Assert.Equal(13, r.Pops.Count);   // 研究者も犯罪者も居ない世界の POP は 13 件（リテラル）
+                Assert.Equal(13, r.Pops.Count);   // 犯罪者の居ない世界の POP は 13 件（リテラル）
                 Assert.DoesNotContain(r.Pops, p => p.ClassId == 14);
                 Assert.DoesNotContain(r.Pops, p => p.IsCriminal);
             }
@@ -60,7 +59,7 @@ public class CriminalVesselTests
                 Assert.Equal(-1, r0.CriminalPopIndex);
                 Assert.Equal(13, r0.Pops.Count);
                 Assert.Equal(14, r1.Pops.Count);
-                Assert.Equal(13, r1.CriminalPopIndex);   // 末尾（研究者の居ない世界の 13 件の次）
+                Assert.Equal(13, r1.CriminalPopIndex);   // 末尾（犯罪者の居ない世界の 13 件の次）
                 Assert.Equal(5, r1.SoldierPopIndex);      // 本土の州の型（兵士は 5）
                 var c = r1.Pops[r1.CriminalPopIndex];
                 Assert.Equal(14, c.ClassId);
@@ -71,7 +70,7 @@ public class CriminalVesselTests
                 Assert.True(c.IsCommoner && c.IsCriminal);
                 // 既存の添字と POP は 1 つも動かない
                 Assert.Equal(r0.InvestorPopIndex, r1.InvestorPopIndex); Assert.Equal(r0.MeritFromIndex, r1.MeritFromIndex); Assert.Equal(r0.MeritToIndex, r1.MeritToIndex);
-                Assert.Equal(r0.SoldierPopIndex, r1.SoldierPopIndex); Assert.Equal(r0.ResearcherPopIndex, r1.ResearcherPopIndex);
+                Assert.Equal(r0.SoldierPopIndex, r1.SoldierPopIndex);
                 for (int j = 0; j < 13; j++) { Assert.Equal(r0.Pops[j].ClassId, r1.Pops[j].ClassId); Assert.Equal(r0.Pops[j].Size, r1.Pops[j].Size); }
             }
         }

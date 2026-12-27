@@ -150,6 +150,7 @@ public class RetiredNameRosterTests
         ("DeletedPc2259", new Regex(@"\b(PowerCenter|CenterFold|CenterClose)\b", RegexOptions.Compiled), "2026-12-25", "名簿 475・台帳 A134・A067・(2259) c350pc（〈AI の推奨・確認待ち〉）：本体の読み手が無い権力の中心の影の計器（純関数 PowerCenter・計器 CenterFold と表 center_s）を消した。作り直し（王権と議会）は ver2.0 の後"),
         ("DeletedPm2280", new Regex(@"\bUniversalConscriptionFactor\b", RegexOptions.Compiled), "2026-12-25", "起票 5-9・名簿 B125・B199・(2280) c354pm（〈AI の推奨・確認待ち〉）：画面の兵の目標だけが読んでいた皆兵の 2.5 倍の係数を、画面が本体の口 Military.SeatsTotal を読む形にして係数ごと消した"),
         ("DeletedPu2305", new Regex(@"\b(FoodOutputAnchorProduction|IndCapitalOutputYears)\b", RegexOptions.Compiled), "2026-12-26", "(2305) c359pu 名簿 158・170（作者 12-06「固定倍率は全て消す予定」）：既定 1.0 で掛けるだけだった食の採れ高の錨の混ぜと工業化度の資本の年数（κ）を係数ごと消した。式は 1.0 倍を外しただけ"),
+        ("DeletedRs2333", new Regex(@"\b(ResearcherFrac|ResearcherPopIndex|PopClass\.Researcher)\b|研究者", RegexOptions.Compiled), "2026-12-27", "(2333) c365rs 休眠の束 1・台帳 A136：研究者の層（割合 ResearcherFrac・州の添字 ResearcherPopIndex・階級番号 13 PopClass.Researcher）を消した。開幕の表でも財の表でも全て 0 で、どの州にも居なかった。発見は技師の層が担う"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

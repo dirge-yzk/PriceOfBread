@@ -278,7 +278,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "ReignitionDemandFrac", typeof(Share)),
         (typeof(Coefficients), "IndInvestmentFrac", typeof(FractionPerMonth)),   // (1392) B05：残りの割合（1−x）に使う＝月あたりの割合の型（Remaining を持つ）へ
         (typeof(Coefficients), "FactoryMaterialFrac", typeof(Share)),
-        (typeof(Coefficients), "ResearcherFrac", typeof(Share)),
         (typeof(Coefficients), "NationalizationStateShare", typeof(Share)),
         (typeof(Coefficients), "PartyDominanceThreshold", typeof(Share)),
         (typeof(Coefficients), "LandReformRentCap", typeof(Share)),
@@ -741,7 +740,7 @@ public class UnitTypeTests
     [Fact]
     public void セーブの往復と名前引きで閾値と取り分と床の係数の欄が残る()
     {
-        string[] names = ["ReignitionDemandFrac", "IndInvestmentFrac", "FactoryMaterialFrac", "ResearcherFrac", "NationalizationStateShare", "PartyDominanceThreshold", "LandReformRentCap", "SerfEmancipationRentCap", "FactoryMothballCap", "DepositGradeKnee", "ManifestoFulfillMove", "FascismCrisisLeftRef", "EpidemicSeverity", "SmugglingMax", "WartimeUpkeepFloor", "FactionMergeCohesionGain", "EngineerInviteToRecruit", "MerchantTradeMargin"];
+        string[] names = ["ReignitionDemandFrac", "IndInvestmentFrac", "FactoryMaterialFrac", "NationalizationStateShare", "PartyDominanceThreshold", "LandReformRentCap", "SerfEmancipationRentCap", "FactoryMothballCap", "DepositGradeKnee", "ManifestoFulfillMove", "FascismCrisisLeftRef", "EpidemicSeverity", "SmugglingMax", "WartimeUpkeepFloor", "FactionMergeCohesionGain", "EngineerInviteToRecruit", "MerchantTradeMargin"];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < names.Length; k++)

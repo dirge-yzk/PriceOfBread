@@ -87,7 +87,7 @@ public class RealPayTests
     static void Invoke(MultiNationSim sim, string name)
         => typeof(MultiNationSim).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(sim, null);
 
-    static double Spec(World w) => w.AllPops().Where(p => p.ClassId is PopClass.Engineer or PopClass.Researcher).Sum(p => p.Size);
+    static double Spec(World w) => w.AllPops().Where(p => p.ClassId is PopClass.Engineer).Sum(p => p.Size);
 
     /// <summary>受け入れる国の物価と予算が同じ倍率で動いても、呼べる人数は同じ（人数＝予算÷1 人の費用で決まる小さな予算）。払う額は予算のまま。
     /// 物価だけ 2 倍なら人数は半分。⚠突然変異「物価を掛けない」「送り出す国の物価を掛ける」で赤。</summary>
