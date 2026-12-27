@@ -6,7 +6,9 @@
 #   [R3] dep_s：属国のリンクを作った件（kindCode 1）・うち宗主の交代（priorSuzerainOfDependent が空でない）・外した件（kindCode 3）を 10 年ごと
 #   [R4] 清の兵K の最大と兵の人口比の最大（nation_s）・全ての国の兵の人口比の最大
 #   [R5] 内戦の件数（wars_s の civilWarFlag=1）
+# (2328) 印：m2326 から後の生（木 5fdb28119 以後）では使えない。equipden_s の列 consumedGotQty・equipFillOldShare・readinessOldShare の意味が〈寄与（必要の量まで）〉へ変わった（(2323) c363af）＝[R1] の旧÷新の比は m2321 までの生と直に比べられない。
 import os, sys, collections, importlib.util
+print('paper_vc.py：m2326 から後の生では使えない＝equipden_s の列の意味が変わった（(2323)・寄与は必要の量まで）。m2321 までの生だけに掛ける', file=sys.stderr)
 sys.stdout.reconfigure(newline='\n')   # 出力を LF に（Windows の文字モードの CRLF を避ける）
 a = sys.argv[1:] + [None] * 4
 B, A = a[0], a[1]; s0 = int(a[2] or 1); ns = int(a[3] or 10)

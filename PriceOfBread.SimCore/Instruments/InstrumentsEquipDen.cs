@@ -4,6 +4,8 @@ namespace PriceOfBread.SimCore;
 // 事前登録 measurements/m1650_20261206_prereg_vc.txt [6]。行＝首都州の MilitaryWarMultLast＞1 の国×四半期（全ての国）。
 // 耐久品の持ち分は計器が武器庫と目標から自分で数える。消耗品の got は月の決済の局所の値で状態に残らない＝エンジンの充足と今の旗の規則から引き出す
 // （充足が 1 で止まった行は引き出しが下へずれる＝fillClampedFlag 1）。四半期の末の断面＝月の中で軍の規模が変わる四半期は月の値とずれる。
+// (2328) 列 consumedGotQty・equipFillOldShare・readinessOldShare の意味：消耗品（弾薬・馬）の納入は〈その財の必要の量まで〉の寄与で数える（(2323) の c363af）。
+//   必要を超えた余りは数えない＝(2323) から後の生の値は m2321 までの生と直に比べない（古い生は余りが銃や大砲の不足を埋めて見せていた）。見出しの字と計算の行は触らない。
 public static partial class Instruments
 {
     sealed class EquipDenSink { public System.IO.StreamWriter? W; public bool Header; }

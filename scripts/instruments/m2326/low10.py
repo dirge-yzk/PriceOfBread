@@ -1,6 +1,6 @@
-# (2326) 合流（波363）：基M＝keep_2321/base_ins・基S11＝keep_2316/a11・腕＝keep_2326（引数で差し替え）。
+# (2328) 基M＝keep_2326/base_ins・基S11＝keep_2326/a11（今の基線）。腕の 2 つの引数は必須で、基線と同じ道なら終了 2。
 # 本土の州で、人口が千人以上のまま工場労働者がピークの 1/10 未満になった州：最初の四半期・前の 8 四半期の持ち主・人口・その後 40 四半期の戻り
-import sys,collections
+import sys,os,collections
 from concurrent.futures import ProcessPoolExecutor
 def fl(x):
     try: v=float(x)
@@ -23,8 +23,16 @@ def one(a):
             i,pk=hit; q,y,n,t,p,w=L[i]; low=sum(1 for x in L[i:] if x[5]<.1*pk); pp=max(x[4] for x in L[:i+1])
             prev=[f'{x[5]:.1f}' for x in L[max(0,i-3):i+1]]; o.append((s,r,y,n,L[max(0,i-1)][2],f'人口{p:.0f}/峰{pp:.0f}',f'労働者 峰{pk:.1f}→'+'→'.join(prev),f'低い四半期 {low}/{len(L)-i}',f'末 {L[-1][5]:.1f}'))
     return o
+def _need(a,base):   # (2328) 腕の 2 つの引数（M の生・S11 の生）は必須。無いか基線と同じ道なら終了 2（自分どうしの比べにしない）
+    import sys
+    n=[x.replace('\\','/').replace('D:/PoB_work/','').rstrip('/') for x in a[:2]]
+    if len(n)<2 or any(x==b for x,b in zip(n,base)):
+        print('使い方：<腕の M の生> <腕の S11 の生>（基線 keep_2326/base_ins・keep_2326/a11 と違う道を 2 つとも）',file=sys.stderr); sys.exit(2)
+    return n
 if __name__=='__main__':
-    for nm,d,ss in (('基準M','keep_2321/base_ins',range(1,11)),('腕M',sys.argv[1].replace('D:/PoB_work/','') if len(sys.argv)>1 else 'keep_2326/base_ins',range(1,11)),('基準S11','keep_2316/a11',range(11,21)),('腕S11',sys.argv[2].replace('D:/PoB_work/','') if len(sys.argv)>2 else 'keep_2326/a11',range(11,21))):
+    M,S11=_need(sys.argv[1:],('keep_2326/base_ins','keep_2326/a11')); OUT=(sys.argv[3] if len(sys.argv)>3 else 'D:/PoB_work/m2326_work').rstrip('/')   # (2328) 引数 3＝出力先（既定 D:/PoB_work/m2326_work）
+    os.makedirs(OUT,exist_ok=True)
+    for nm,d,ss in (('基準M','keep_2326/base_ins',range(1,11)),('腕M',M,range(1,11)),('基準S11','keep_2326/a11',range(11,21)),('腕S11',S11,range(11,21))):
         with ProcessPoolExecutor(4) as ex: R=[x for o in ex.map(one,[('D:/PoB_work/'+d,s) for s in ss]) for x in o]
         c=collections.Counter(x[1] for x in R); print('##',nm,len(R),c.most_common(14)); e=collections.Counter(min(4,(x[2]-1783)//35) for x in R); print('時期(35年刻み)',sorted(e.items()),'持ち主が替わった四半期',sum(x[3]!=x[4] for x in R),'後も低いまま(9割)',sum(int(x[7].split()[1].split('/')[0])>.9*int(x[7].split('/')[1]) for x in R))
-        open(f'D:/PoB_work/m2326_work/low10_{nm}.txt','w',encoding='utf-8').write('\n'.join('\t'.join(map(str,x)) for x in R)+'\n')
+        open(f'{OUT}/low10_{nm}.txt','w',encoding='utf-8').write('\n'.join('\t'.join(map(str,x)) for x in R)+'\n')

@@ -1,9 +1,15 @@
-# (2326) 合流（波363）：基M＝keep_2321/base_ins・基S11＝keep_2316/a11・腕＝keep_2326（引数で差し替え）。
+# (2328) 基M＝keep_2326/base_ins・基S11＝keep_2326/a11（今の基線）。腕の 2 つの引数は必須で、基線と同じ道なら終了 2。
 # (2306) 記録の数：国債の不履行・払える率・助走の後の盤・清と残り 8 国
 import csv,collections,statistics as st
 W='D:/PoB_work/'
-_a=__import__('sys').argv[1:]; M=_a[0] if _a else W+'keep_2326/base_ins'; S11=_a[1] if len(_a)>1 else W+'keep_2326/a11'
-A=[('基M',W+'keep_2321/base_ins',range(1,11)),('腕M',M,range(1,11)),('基S11',W+'keep_2316/a11',range(11,21)),('腕S11',S11,range(11,21))]   # 引数 1＝M の生・2＝S11 の生
+def _need(a,base):   # (2328) 腕の 2 つの引数（M の生・S11 の生）は必須。無いか基線と同じ道なら終了 2（自分どうしの比べにしない）
+    import sys
+    n=[x.replace('\\','/').replace('D:/PoB_work/','').rstrip('/') for x in a[:2]]
+    if len(n)<2 or any(x==b for x,b in zip(n,base)):
+        print('使い方：<腕の M の生> <腕の S11 の生>（基線 keep_2326/base_ins・keep_2326/a11 と違う道を 2 つとも）',file=sys.stderr); sys.exit(2)
+    return n
+M,S11=[W+x for x in _need(__import__('sys').argv[1:],('keep_2326/base_ins','keep_2326/a11'))]
+A=[('基M',W+'keep_2326/base_ins',range(1,11)),('腕M',M,range(1,11)),('基S11',W+'keep_2326/a11',range(11,21)),('腕S11',S11,range(11,21))]   # 引数 1＝M の生・2＝S11 の生
 N8='イギリス フランス オーストリア プロイセン ロシア オスマン 日本 アメリカ'.split()
 F=lambda x: float(x) if x not in('','nan','NaN') else float('nan')
 for nm,d,S in A:

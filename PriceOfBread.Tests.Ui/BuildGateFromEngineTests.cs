@@ -1,3 +1,4 @@
+using PriceOfBread.App;
 using PriceOfBread.App.ViewModels;
 using PriceOfBread.SimCore;
 
@@ -92,12 +93,89 @@ public class BuildGateFromEngineTests
     {
         var (w, ri, _, p, pay, _) = Board();
         w.SetTreasuryRaw(1e9 * pay);
-        Assert.Equal("", GameViewModel.BuildBlockNote(GameViewModel.BuildGateOf(w, ri, p.GoodId).Reason));   // 着工できる・工事は無い＝空（旧は〈建設中〉）
+        int u = w.StateUnitsOf(p), want = u + 1;   // 目標が今の棟数より多い行
+        Assert.Equal("着工待ち", GameViewModel.CounterNoteOf(w, ri, p.GoodId, want, u));   // (2328) 着工できる・工事は無い＝〈着工待ち〉（旧は空）。〈建設中〉とは出さない
+        Assert.DoesNotContain("建設中", GameViewModel.CounterNoteOf(w, ri, p.GoodId, want, u));
         p.ConstructionLeft = 90;
-        Assert.StartsWith("建設中", GameViewModel.BuildBlockNote(GameViewModel.BuildGateOf(w, ri, p.GoodId).Reason));
+        Assert.StartsWith("建設中", GameViewModel.CounterNoteOf(w, ri, p.GoodId, want, u));
         p.ConstructionLeft = 0;
         w.SetTreasuryRaw(0);
-        Assert.Equal("国庫不足", GameViewModel.BuildBlockNote(GameViewModel.BuildGateOf(w, ri, p.GoodId).Reason));   // 本体の理由に額を持たない
+        Assert.Equal("国庫不足", GameViewModel.CounterNoteOf(w, ri, p.GoodId, want, u));   // 本体の理由に額を持たない
+    }
+
+    /// <summary>(2328) 州の行の理由の欄の字（CounterNoteOf）の盤：着工待ち・建設中・国庫不足・技術不足・産地なし・目標＝今（空）・目標＜今（払い下げの字）。
+    /// 突然変異：1 つ目の分岐（目標＞棟数）を空へ戻す→着工待ち・建設中・国庫不足・技術不足・産地なしが赤／着工待ちを目標＝今の月にも出す→目標＝今が赤。</summary>
+    [Fact]
+    public void 理由の欄の字は目標と棟数と着工の可否から1つの関数で決まる()
+    {
+        var (w, ri, rg, p, pay, _) = Board();
+        w.SetTreasuryRaw(1e9 * pay);
+        int g = p.GoodId, u = w.StateUnitsOf(p);
+        Assert.Equal("着工待ち", GameViewModel.CounterNoteOf(w, ri, g, u + 1, u));
+        Assert.Equal("", GameViewModel.CounterNoteOf(w, ri, g, u, u));   // 目標＝今は空（着工できる月でも）
+        p.ConstructionLeft = 180;
+        Assert.Equal("建設中 あと0.5年", GameViewModel.CounterNoteOf(w, ri, g, u + 1, u));
+        p.ConstructionLeft = 0;
+        w.SetTreasuryRaw(0);
+        Assert.Equal("国庫不足", GameViewModel.CounterNoteOf(w, ri, g, u + 1, u));
+        w.SetTreasuryRaw(1e9 * pay);
+        int none = Enumerable.Range(0, Catalog.Goods.Length).First(x => Catalog.Goods[x].Tier != GoodTier.Service && World.FindFactory(rg, x) is null);
+        Assert.Equal("この州に産地なし", GameViewModel.CounterNoteOf(w, ri, none, 1, 0));
+        Assert.Equal("", GameViewModel.CounterNoteOf(w, ri, none, 0, 0));   // 画面の行は産地の無い州では 0・0 を渡す
+        // 目標＜今：払い下げの字（本体の CanSellFactory の読み）
+        p.BuiltScale = 2.0 * w.Coef.FactoryBuildScale;
+        int u2 = w.StateUnitsOf(p);
+        string sell = GameViewModel.CounterNoteOf(w, ri, g, 0, Math.Max(1, u2));
+        var sale = w.CanSellFactory(ri, g);
+        Assert.Equal(sale.Ok ? $"払い下げ 1棟 {PriceOfBread.App.Fmt.Money(sale.Price)}" : sale.Reason.Length > 0 ? sale.Reason : "払い下げ不可", sell);
+        Assert.NotEqual("", sell);
+        foreach (var q in rg.Producers.Where(q => q.GoodId == g)) { q.SiteRow = 0; q.SiteFound = false; }
+        Assert.Equal("技術不足", GameViewModel.CounterNoteOf(w, ri, g, u + 1, u));
+    }
+
+    /// <summary>(2328) 画面の州の行 ProdRegionRow.CounterNote を盤面から直に読む（実際の GameViewModel を作り、生産ページを開いて財を選ぶ。画面は起動しない・未確認）。</summary>
+    [Fact]
+    public void 画面の州の行の理由の欄は着工待ちと建設中と空を出す()
+    {
+        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
+        var w = sim.Nations[0].World;
+        // 試験の組は InvariantGlobalization（csproj）＝ja-JP の並べ替えが作れない。州の行の字には並びは関係しないので、並べ替えの器だけ Ordinal に差し替える（App の本番は触らない）。
+        typeof(GameViewModel).GetField("_jaNameComparer", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.SetValue(null, StringComparer.OrdinalIgnoreCase);
+        var vm = new GameViewModel(sim, 0);
+        try
+        {
+            int ri = -1; Producer? p = null;
+            for (int i = 0; i < w.Regions.Count && p is null; i++)
+            {
+                var rg0 = w.Regions[i];
+                p = rg0.Producers.FirstOrDefault(q => Catalog.Goods[q.GoodId].Tier != GoodTier.Service && !q.Bankrupt && q.ConstructionLeft <= 0 && FactoryEquipment.Eligible(q)
+                                                      && ReferenceEquals(World.FindFactory(rg0, q.GoodId), q) && Discovery.Gate(rg0, q) > 0);
+                if (p is not null) ri = i;
+            }
+            Assert.NotNull(p);
+            var rg = w.Regions[ri];
+            w.SetTreasuryRaw(1e12);
+            int u = w.StateUnitsOf(p!);
+            // 画面の組み立て（RefreshProduction）は Avalonia の描画の基盤が要る＝州の行を作る BuildProdDetail だけを、同じ入力（本体の集計 ProductionStats）で呼ぶ。
+            var T = typeof(GameViewModel); const System.Reflection.BindingFlags NP = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            T.GetMethod("EnsureProdLayout", NP)!.Invoke(vm, []);
+            T.GetField("_prodSelGood", NP)!.SetValue(vm, p!.GoodId);
+            string Note()
+            {
+                var st = PriceOfBread.SimCore.Display.ProductionStats.Collect(w);
+                var detail = (ProdDetail?)T.GetMethod("BuildProdDetail", NP)!.Invoke(vm, [st.Prod, st.Sold, st.SubsRate]);
+                Assert.NotNull(detail);
+                Assert.Equal(p.GoodId, detail!.GoodId);
+                return detail.Regions.Single(r => r.Name == rg.Name).CounterNote;
+            }
+            p.StateTarget = u + 1;
+            Assert.Equal("着工待ち", Note());
+            p.ConstructionLeft = 90;
+            Assert.StartsWith("建設中", Note());
+            p.ConstructionLeft = 0; p.StateTarget = u;
+            Assert.Equal("", Note());
+        }
+        finally { vm.Shutdown(); }
     }
 
     private static string AppDir([System.Runtime.CompilerServices.CallerFilePath] string self = "") => Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(self))!, "PriceOfBread.App");
