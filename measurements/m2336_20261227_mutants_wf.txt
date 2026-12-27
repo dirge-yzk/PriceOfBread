@@ -1,0 +1,31 @@
+写しの元 c24c7a437・組 WelfareNeedTests・WelfareNeedBehaviorTests・WelfareSeamTests・FoodCostSplitTests・FiscalClaimSingleSourceTests・ReliefInstrumentTests
+m0 壊さない｜回した 61・赤 0・終わりの符号 0
+m1 届きを掛けない｜回した 61・赤 2・終わりの符号 1
+    WelfareNeedTests.国が直に治める割合を半分にすると請求も半分
+    WelfareNeedTests.届きを半分にすると請求も半分
+m2 C−S を C に替える｜回した 61・赤 19・終わりの符号 1
+    ReliefInstrumentTests.表の請求と払いの和は本体と同じで_軌道を変えず_見出しと列数が合う
+    WelfareNeedBehaviorTests.国庫が足りない月は給付の請求の分だけ支払い率が下がる(law: Pension)
+    WelfareNeedBehaviorTests.年金の段では社会保障と年金の払いがどちらも請求と支払い率で決まる
+    WelfareNeedBehaviorTests.読み込んだ直後の月の請求が続けて走らせた時と同じ
+    WelfareNeedTests.ReliefOfは足りない分だけで_足りていれば0
+    WelfareNeedTests.一番貧しい層の代金は安い食の分で_ほかの層は残りの高い食の分
+    WelfareNeedTests.手持ちが代金以上の層は全ての段で0円で_請求は代金を超えない(law: Pension)
+    WelfareNeedTests.手持ちが代金以上の層は全ての段で0円で_請求は代金を超えない(law: PoorLaw)
+    WelfareNeedTests.手持ちが代金以上の層は全ての段で0円で_請求は代金を超えない(law: Unemployment)
+    WelfareNeedTests.手持ちが代金以上の層は全ての段で0円で_請求は代金を超えない(law: WorkersComp)
+    WelfareNeedTests.救貧法の段の請求は手持ちゼロで食の代金_足りた層は0
+    WelfareNeedTests.稼ぎで足りている層の不足は稼ぎの残りを引いた手持ちで決まる
+    WelfareNeedTests.稼ぎを抜いた手持ちは税を引いた稼ぎで決まる
+    WelfareNeedTests.足りている層は人が1割出ても1割入っても0円のまま(law: Pension)
+    WelfareNeedTests.足りている層は人が1割出ても1割入っても0円のまま(law: PoorLaw)
+    WelfareNeedTests.足りている層は人が1割出ても1割入っても0円のまま(law: Unemployment)
+    WelfareNeedTests.足りている層は人が1割出ても1割入っても0円のまま(law: WorkersComp)
+    WelfareSeamTests.給付を断つ道具は給付のほかを動かさない
+    WelfareSeamTests.食の値段が1つなら食を残して借りを返した層は給付を受けない
+m3 払いを州の環の後へ｜回した 61・赤 2・終わりの符号 1
+    WelfareNeedBehaviorTests.月初に払った金がその月の食に使われる
+    WelfareNeedBehaviorTests.請求が1月おきに上下しない
+m4 助走の条件を外す｜回した 61・赤 2・終わりの符号 1
+    WelfareNeedBehaviorTests.助走の間は請求も払いも0で_最初の月から請求が立つ
+    WelfareNeedTests.助走の間は請求も払いも0で盤を書かない
