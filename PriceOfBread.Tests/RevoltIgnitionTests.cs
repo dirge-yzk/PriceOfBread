@@ -850,7 +850,7 @@ public class RevoltIgnitionTests
         Assert.True(Held(f) > 0, "武器が1単位も買えていない");
         // 州の帳簿：Σ貯蓄の増減 ＝ 国家の支払い（国庫→売り手＝外からの流入）− 専売（月末に国庫へ）。
         // 反乱勢力の支払いは参加者→売り手＝州の**内側**で閉じる＝この恒等式に新しい項を足さない（足したら金が湧いたか消えたかのどちらか）。
-        double external = r.StateSpent.Sum() + r.StateSpent[(int)TreasuryCat.StateMonopoly];   // 旧 StateSpent−LastStateMonopolyRevenue と同じ量（専売益は区分 StateMonopoly に負で積まれる・2026-09-28）
+        double external = r.StateSpent.Sum();   // (2343) 専売益は区分 StateMonopoly に負で積まれる（EconomyStep.cs:1686・1697）＝Sum() が既に含む。以前は + StateSpent[StateMonopoly] と二重に足していた（この盤は専売 0 で値は同じ）
         Assert.True(Math.Abs((s1 - s0) - external) <= 1e-6 * Math.Max(1.0, Math.Abs(s0)), $"貨幣が湧いたか消えた：Δ貯蓄 {s1 - s0:F6} ≠ 外部 {external:F6}");
         // (2184) 旧は欄の累計と比べた。今は同じ種・同じ盤面で旗 0 の世界の参加者の今月の支払いより多い（武器代が参加者の支払いに載る）で読む。
         var (simZ, _, payerZ) = 武装する運動(enabled: 0);
