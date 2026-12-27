@@ -1,0 +1,8 @@
+rc=1 sec=1068 head=53dcce15ce36e766f1681e5ca00b4d1c540b5e2d files=115
+種 16 {'wld': 168, 'nat': 162, 'cls': 351, 'art': 27, 'evt': 9, 'hand': 36, 'good': 72, 'sol': 221, 'fis': 45, 'dft': 5, 'close': 1, 'arty': 501, 'run': 90, 'hol': 4, 'sfm': 293, 'qing': 168, 'jmp': 357, 'day': 1053, 'sav': 2106, 'und': 378, 'hhg': 156, 'mon': 1049, 'dis': 168} 数でない値 0
+種 17 {'wld': 168, 'nat': 162, 'cls': 351, 'art': 27, 'evt': 9, 'hand': 36, 'good': 72, 'sol': 221, 'fis': 45, 'dft': 5, 'close': 1, 'arty': 501, 'run': 89, 'hol': 8, 'sfm': 285, 'qing': 168, 'jmp': 357, 'day': 1053, 'sav': 2106, 'und': 378, 'hhg': 156, 'mon': 1014, 'dis': 168} 数でない値 0
+種 18 {'wld': 168, 'nat': 162, 'cls': 351, 'art': 27, 'evt': 9, 'hand': 36, 'good': 72, 'sol': 221, 'fis': 45, 'dft': 5, 'close': 1, 'arty': 501, 'run': 89, 'hol': 5, 'sfm': 281, 'qing': 168, 'jmp': 357, 'day': 1053, 'sav': 2106, 'und': 378, 'hhg': 159, 'mon': 1004, 'dis': 168} 数でない値 0
+種 19 {'wld': 168, 'nat': 162, 'cls': 351, 'art': 27, 'evt': 9, 'hand': 36, 'good': 72, 'sol': 221, 'fis': 45, 'dft': 5, 'close': 1, 'arty': 501, 'run': 90, 'hol': 5, 'sfm': 295, 'qing': 168, 'jmp': 357, 'day': 1053, 'sav': 2106, 'und': 378, 'hhg': 156, 'mon': 1054, 'dis': 168} 数でない値 0
+種 20 {'wld': 168, 'nat': 148, 'cls': 351, 'art': 27, 'evt': 9, 'hand': 36, 'good': 72, 'sol': 221, 'fis': 42, 'dft': 5, 'close': 1, 'arty': 501, 'run': 89, 'hol': 3, 'sfm': 285, 'qing': 168, 'jmp': 357, 'day': 1001, 'sav': 1924, 'und': 378, 'hhg': 156, 'mon': 1015, 'dis': 168} 数でない値 0
+5.5G	ins
+/dev/root       145G   66G   79G  46% /

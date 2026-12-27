@@ -1,0 +1,8 @@
+rc=1 sec=700 head=295171d7a0019f61d2041e736e9bd84f939ff01e files=115
+種 6 {'wld': 168, 'nat': 162, 'cls': 351, 'art': 27, 'evt': 9, 'hand': 36, 'good': 72, 'sol': 221, 'fis': 45, 'dft': 5, 'close': 1, 'arty': 501, 'run': 89, 'hol': 6, 'sfm': 278, 'qing': 168, 'jmp': 357, 'day': 1053, 'sav': 2106, 'und': 378, 'hhg': 156, 'mon': 988, 'dis': 168} 数でない値 0
+種 7 {'wld': 168, 'nat': 148, 'cls': 351, 'art': 27, 'evt': 9, 'hand': 36, 'good': 72, 'sol': 221, 'fis': 42, 'dft': 5, 'close': 1, 'arty': 501, 'run': 89, 'hol': 1, 'sfm': 278, 'qing': 168, 'jmp': 357, 'day': 1001, 'sav': 1924, 'und': 378, 'hhg': 156, 'mon': 977, 'dis': 168} 数でない値 0
+種 8 {'wld': 168, 'nat': 148, 'cls': 351, 'art': 27, 'evt': 9, 'hand': 36, 'good': 72, 'sol': 221, 'fis': 42, 'dft': 5, 'close': 1, 'arty': 501, 'run': 89, 'hol': 4, 'sfm': 279, 'qing': 168, 'jmp': 357, 'day': 988, 'sav': 1924, 'und': 378, 'hhg': 156, 'mon': 987, 'dis': 168} 数でない値 0
+種 9 {'wld': 168, 'nat': 149, 'cls': 351, 'art': 27, 'evt': 9, 'hand': 36, 'good': 72, 'sol': 221, 'fis': 42, 'dft': 5, 'close': 1, 'arty': 501, 'run': 89, 'hol': 6, 'sfm': 283, 'qing': 168, 'jmp': 357, 'day': 1014, 'sav': 1937, 'und': 378, 'hhg': 156, 'mon': 1008, 'dis': 168} 数でない値 0
+種 10 {'wld': 168, 'nat': 162, 'cls': 351, 'art': 27, 'evt': 9, 'hand': 36, 'good': 72, 'sol': 221, 'fis': 45, 'dft': 5, 'close': 1, 'arty': 501, 'run': 90, 'hol': 4, 'sfm': 294, 'qing': 168, 'jmp': 357, 'day': 1053, 'sav': 2106, 'und': 378, 'hhg': 158, 'mon': 1052, 'dis': 168} 数でない値 0
+5.5G	ins
+/dev/mapper/cow-root  145G   63G   83G  43% /
