@@ -1,0 +1,121 @@
+名簿の行で、この差分が触った所にある物：120 行（線の報告に 1 行ずつ〈消した〉か〈消さない理由〉を書く）
+4	Industrialization	挙動	root1221_investsignal.md・root1221_slotre	名 UtilityAgent・行 EconomyStep.cs:2333・行 EconomyStep.cs:807・行 Model.cs:653・行 SelfP
+14	Satisfaction	恒等	台帳 B018	名 UtilityAgent・行 SelfPlay.cs:172
+44	AnimalPower	挙動	台帳 A049・root1221_slotrecipe.md（機械化の形 (b)	行 EconomyStep.cs:876・行 Simulation.cs:1071・行 Simulation.cs:430
+45	LandRoomFertility	挙動	k92・root1221_birth.md・root1221_ceilings.	行 Coefficients.p07_wiring_prewarm.cs:31・行 Simulation.cs:2057〜2060
+46	CurrencyReformWait（今の名 CurrencyReformCooldownMonth	挙動	root1221_taxtiming.md	行 Coefficients.p03_debt_money.cs:104・106
+47	PriceLevel・PriceLevel	挙動	root1221_reads2_190.md・root1221_reads2_1	行 Model.cs:645・行 Model.cs:654
+48	CostPriceLevel	挙動	root1221_agrilabor.md	行 EconomyStep.cs:2749
+51	FiatInflationPressure	挙動		行 Simulation.cs:1864
+52	FoodFill・FoodFill	挙動	k92・root1221_urban.md	行 Coefficients.p07_wiring_prewarm.cs:34・行 Model.cs:723・行 Model.cs:732
+53	FoodRatioProductionSmoothed	挙動	k92	行 Simulation.cs:2040〜2045
+55	Convertibility	挙動	root1221_taxtiming.md	行 Simulation.cs:1830
+56	SmoothedMargin	挙動	root1221_window.md・root1221_reads2_190.m	行 EconomyStep.cs:2200-2201
+58	LaborWeight	挙動		行 EconomyStep.cs:793-797
+59	WorkHoursValue	挙動		名 WorkHoursValue・行 Simulation.cs:1626
+60	WomenWageRetention・WomenWageRetention	挙動		行 Model.cs:713・行 Model.cs:723・行 Simulation.cs:1629
+61	ChildLaborLegal・ChildLaborLegal	挙動	root1221_birth.md（児童労働の割合の読みとして参照するだけ）	名 ChildLaborLegal・行 Model.cs:714・行 Model.cs:724・行 Simulation.cs:1632-1635
+62	Pension・SocialSecurity	挙動	root1221_reads2_191.md・root1221_reads2.m	名 Pension・行 Model.cs:728
+63	Confidence	挙動		名 Confidence
+65	FiscalCapacityPerMonth	挙動	root1221_reads2_191.md（税収の還流）	行 Simulation.cs:1762
+69	GdpTrend・GdpPcTrend	挙動		名 GdpTrend
+70	GdpPeak・GdpPcPeak	挙動		名 GdpPeak
+73	UnemploymentEma	挙動	root1221_reads.md（職探し）	行 EconomyStep.cs:2289-2290
+74	WagePremium	挙動	root1221_timing_audit.md B-9・C-9	行 Model.cs:646・行 Model.cs:655・行 Simulation.cs:1500-1501
+77	ReservationWage	挙動		名 StepDay
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRet	挙動	HeadsLastMonth：root1221_reads.md・root122	行 Model.cs:641・行 Model.cs:650
+93	AttentionHostilityFloor	挙動	台帳 A133	行 Coefficients.p07_wiring_prewarm.cs:102・行 Coefficients.p07_wiring_prewarm.cs:84
+94	AttentionTensionHalf	挙動		行 Coefficients.p07_wiring_prewarm.cs:103・行 Coefficients.p07_wiring_prewarm.cs:85
+97	BlockadeStapleBias	挙動		行 Coefficients.p07_wiring_prewarm.cs:114
+99	CapacityFromFoodOutput	挙動	root1221_growthpop.md・k92_1211（扶養力の 9-2）	行 Simulation.cs:2047
+101	CapitalCreditFloor	挙動	root1221_investsignal.md・台帳 A133	行 EconomyStep.cs:1022
+107	CivilWarEconomyDisruption	挙動		行 Coefficients.p07_wiring_prewarm.cs:11・行 Coefficients.p07_wiring_prewarm.cs:14・
+123	CurrencyReformBurnCap	挙動	root1221_taxtiming.md:243・台帳 A133	名 CurrencyReformBurnCap・行 Coefficients.p03_debt_money.cs:104
+124	CurrencyReformBurnShare	挙動	root1221_taxtiming.md:243	行 Coefficients.p03_debt_money.cs:103
+133	DiscriminationLiteracy	挙動		行 Coefficients.p03_debt_money.cs:82・行 Coefficients.p03_debt_money.cs:96
+134	DoctorHealthcareSubstitute	挙動	root1221_growthpop.md:175	行 Simulation.cs:1994
+142	EmigrationMaxPerQuarter	挙動	台帳 A133（裁定の台帳.md:323）	行 Coefficients.p03_debt_money.cs:18・行 Coefficients.p03_debt_money.cs:19
+143	EthnicDraw	挙動		行 Coefficients.p03_debt_money.cs:79・行 Coefficients.p03_debt_money.cs:93
+147	FactoryMothballCap	挙動	台帳 A133（裁定の台帳.md:323）	行 EconomyStep.cs:2184
+151	FertilityFloor	挙動	root1221_birth.md:161・root1221_ceilings.	行 Simulation.cs:2080
+152	FertilityLitOnset	挙動	root1221_birth.md:161	行 Simulation.cs:2080
+153	FertilityLitSlope	挙動	root1221_birth.md:161・root1221_growthpop	行 Simulation.cs:2080
+157	FoodCapacityWeight	挙動	root1221_growthpop.md:176	行 Simulation.cs:2062
+161	HealthCrowdingBoost	挙動	k92_1211/design.md:155	行 Coefficients.p07_wiring_prewarm.cs:39・行 Coefficients.p07_wiring_prewarm.cs:44・
+162	HealthFillCapacityBonus	挙動	root1221_growthpop.md:175	名 HealthFillCapacityBonus・行 Coefficients.p03_debt_money.cs:29・行 Coefficients.p03
+163	HealthcareCapacityBonus	挙動	root1221_growthpop.md:175	名 HealthcareCapacityBonus・行 Simulation.cs:2061
+167	HousingUrbanThreshold	挙動	root1221_urban.md	行 Coefficients.p07_wiring_prewarm.cs:41・行 Coefficients.p07_wiring_prewarm.cs:46
+171	IndDepreciation	挙動	root1221_investsignal.md・root1221_slotre	行 EconomyStep.cs:806
+172	IndInvestmentFrac	挙動	root1221_investsignal.md・root1221_growth	行 EconomyStep.cs:750・1008
+174	IndPerConstruction	挙動	root1221_investsignal.md	行 EconomyStep.cs:992・2436・2441
+183	InvadeSeaControlMin	挙動	戦争の作り直し（作者 12-14・ver2.0 の後）	行 Coefficients.p07_wiring_prewarm.cs:113・行 Coefficients.p07_wiring_prewarm.cs:94
+187	LandRoomFertilityCap	挙動	root1221_ceilings.md・root1221_birth.md・台	行 Coefficients.p07_wiring_prewarm.cs:31・行 Coefficients.p07_wiring_prewarm.cs:36・
+188	LandRoomFertilityWeight	挙動	root1221_birth.md・root1221_ceilings.md・台	行 Simulation.cs:2057-2058
+193	MedicalWelfareBoost	挙動	root1221_medfruit.md・台帳 A079	名 MedicalWelfareBoost・行 Coefficients.p07_wiring_prewarm.cs:38・行 Coefficients.p07
+203	OverworkHealthSlope	挙動	root1221_growthpop.md（扶養力・推測）	行 Coefficients.p03_debt_money.cs:33・行 Coefficients.p03_debt_money.cs:34・行 Simula
+207	PopGrowthRatePerMonth	挙動	root1221_growthpop_gaps.md・k92（扶養力 K を 9	行 Simulation.cs:2082
+221	SanitationCapacityWeight	挙動	root1221_growthpop.md:174	行 Coefficients.p07_wiring_prewarm.cs:33・行 Coefficients.p07_wiring_prewarm.cs:38・
+222	ScaleEconomyGain	挙動	root1221_slotrecipe.md:457（A068・台帳 38 行）	行 EconomyStep.cs:925・929
+223	ScaleEconomyHalf	挙動	root1221_slotrecipe.md:457（A068）	行 EconomyStep.cs:929
+224	ScaleFloor	挙動	root1221_ceilings.md:124・A125	行 EconomyStep.cs:2186・行 SelfPlay.cs:864-865
+225	ScaleMax	挙動	root1221_ceilings.md:123・A125	行 EconomyStep.cs:2175・2186-2189・行 SelfPlay.cs:862
+236	TariffFloor	挙動	root1221_ceilings.md:198	行 FiscalTables.cs:166
+246	UnityMilitaryQuality	挙動		行 Coefficients.p03_debt_money.cs:83・行 Coefficients.p03_debt_money.cs:97
+247	UrbanCapacityPenalty	挙動	root1221_growthpop.md:174	行 Simulation.cs:2062
+250	WageClampMax	挙動	root1221_ceilings.md:54（柔らかい帯は仕分けの外）	名 StepDay
+251	WageClampMin	挙動	root1221_ceilings.md:54	名 StepDay
+261	WarLivestockOutputDamage	挙動		行 EconomyStep.cs:884
+262	WartimeUpkeepFloor	挙動	root1221_ceilings.md:209	行 Coefficients.p07_wiring_prewarm.cs:81・行 Coefficients.p07_wiring_prewarm.cs:99
+270	国営の工場の比例の目標の四捨五入	挙動		行 SelfPlay.cs:1015
+279	ColonialUnrestHomeWeight・ColoniesForFullColonial	挙動	root1221_ceilings.md §3-9（:189）・A093	行 SelfPlay.cs:424-425
+280	ConscriptionPreWar	挙動	戦争の作り直し（A093）	行 SelfPlay.cs:479
+282	Mobilized の機構の書きと軍の直の読み	挙動	戦争の作り直し（A093）	行 Simulation.cs:1456・行 Simulation.cs:1469
+285	疫病の飛び火の UrbanShare	挙動	病の 1 本（A089）	名 UrbanShare
+290	扶養力の医療の項の SocialSecurity×FiscalFundingRatio	挙動	9-2 の線 4（扶養力 K）・k92_1211/design.md	名 SocialSecurity・行 Simulation.cs:1989・行 Simulation.cs:2011・:2083
+299	建設の資材の量に国の支払い率	挙動	スロットの作り直し（A125・root1221_slotrecipe.md）	行 EconomyStep.cs:2155・:2166・行 EconomyStep.cs:2301・:2312
+307	PriceLevelFloor	挙動	root1221_ceilings.md:92（§3-3）	行 Coefficients.p03_debt_money.cs:89
+309	MaxSoldierFraction	挙動	戦争の作り直し（A093）・root1221_ceilings.md:145	行 Simulation.cs:541・:767・行 Simulation.cs:543・:770
+310	ImposedRegimeLegitimacy	挙動	戦争の作り直し（A093）	行 Coefficients.p07_wiring_prewarm.cs:15
+311	PriceFactorMax・DemandElasticityMaxDaily・DemandElas	挙動	root1221_priceband.md（表 7）・root1221_ceil	行 EconomyStep.cs:1392・行 EconomyStep.cs:1478・:2726
+317	RuleStateYears・RuleStateHead・RuleStateLastYear	恒等	⑨ 掃除	行 Model.cs:780-788・行 Model.cs:783-791
+346	AI の関税の緩めとスタンスの決まった目標	挙動	貿易が要る世界（345 と同じ線）	行 SelfPlay.cs:684-689・:911・:939・:319・:1058・:1060・行 SelfPlay.cs:686-687・:319・:106
+349	母港の判定	挙動	軍の予算	行 EconomyStep.cs:411・:424-431・行 EconomyStep.cs:424・:437・:444
+351	植民地の地代を州の格で首都の資本家（不在地主）へ	挙動	支配度の作り直し（A093）	行 EconomyStep.cs:641・:1976・行 EconomyStep.cs:642-654
+355	RuleDelivery・RuleReach	恒等	支配度（表の 65・84 行）	行 Simulation.cs:1735・:2129・行 Simulation.cs:2151
+360	TariffCeil・InterestCeil（つまみの上の端）	恒等	つまみの幅の線・名簿 236	行 FiscalTables.cs:38・:40・:157・:301・行 FiscalTables.cs:38・:40・:166・:309
+363	行政費・社会保障・年金の式の写し	恒等	財政の請求の写しの線（線④の後）	行 FiscalTables.cs:85・:93-97・行 FiscalTables.cs:93-97
+365	王権が議会を押し戻す 2 本（巻き戻しの 4 つの門・王権を推す思想の圧）	挙動	王権と議会の作り直し・root1221_ceilings.md:271-272	行 InstrumentsCrown.cs:109
+370	CumEducationCost・CumStateMonopolyRevenue	恒等	累計 2 本の線	行 EconomyStep.cs:1545・:1587・行 EconomyStep.cs:1642・:1684・行 Model.cs:796-797・行 Mod
+377	_lastEpiYear・_lastWeatherYear・_lastHarvestYear	挙動	疫病の線（名簿 284）	行 Simulation.cs:35・:1602-1604・行 Simulation.cs:35・:1613-1617
+381	政変の土地改革の床	挙動	法の作り直し（A093）	名 ExecuteRegimeChange
+385	装備の予算を要る量で頭打ち	挙動	軍の予算・参照表〈消す物〉	行 Simulation.cs:1700・行 Simulation.cs:1713
+386	食の錨の床 0.3	挙動	9-2（k92・B066）	行 Simulation.cs:2046
+387	食の比の max（上方向専用）	挙動	9-2（k92・B066）	行 Simulation.cs:2044
+389	為替の偏り ±0.2（0.2 は係数ですらない・ExchangeTradeAdjust 3.0）	挙動	束〈市場と財政の天井と床〉・A133	行 Coefficients.p03_debt_money.cs:100
+392	国債の評価損の重み Clamp01(債務÷年の GDP)（BondLossConfWeight 0.	挙動	束〈市場と財政の天井と床〉	行 Coefficients.p03_debt_money.cs:69
+393	過熱の脆さ max(0, 熱−1.0)（OverheatFragility 1.1・閾値 1.0）と	挙動	束〈市場と財政の天井と床〉	行 Coefficients.p03_debt_money.cs:59-60
+399	兵器の傷み Math.Min(0.9, warWear)	挙動	戦争の作り直し（ver2.0 の後）	行 EconomyStep.cs:530
+401	開幕の地主の取り分 Math.Min(FarmLordShare, 1−SerfCashShareF	挙動	天井と床の一掃（下限の形の作り直し）・開幕の値（A059 の段 H）	行 Simulation.cs:697
+426	聖職者への流れ Math.Min(1, attract÷ClergyAttractThreshold	挙動	中流の入りと出（A101）	行 Coefficients.p03_debt_money.cs:13
+431	衛生 Clamp01(インフラ＋SoapSanitationWeight 0.3×石鹸)	挙動	上下水道の錠（sanit_1209/design.md）	行 Coefficients.p07_wiring_prewarm.cs:43・行 Model.cs:693
+432	AI の点数の切り（与信の系列 FinanceCap・財政の苦しさの閾値 MilitaristEsc	挙動	AI の方針の作り直し	行 SelfPlay.cs:155・446・447
+434	AI の減税の下限 OpulenceTaxFloor 0.25＝1 回に動く幅の上限	挙動	国庫の積みの線（dbt・fsc・fsc2 の続き・root1221_growth	行 SelfPlay.cs:653・660
+440	国営の建設を月の支出が緩衝×FacilityBuildOutlayShare 0.10 を超えると止	挙動	国庫の積みの線・段 C の国営の投資	行 SelfPlay.cs:183・928-930
+441	豊かさの線＝(緩衝＋FiscalBufferSoldierPayWeight 0.5×兵の給料)×O	挙動	国庫の積みの線（dbt・fsc・fsc2 の続き）	行 SelfPlay.cs:357・659
+442	専売の段は国庫が緩衝を超えると 1 段下がるが、構えごとの床 1〜3 と開幕の段 OpeningSt	挙動	国庫の積みの線（3-2 の 1 の (d)）	行 SelfPlay.cs:1043-1107・1169-1173
+444	上下水道の予算＝行政費×InfraBudgetScale 0.15×税収×人口の割合	挙動	上下水道の錠（sanit_1209/design.md）	行 Coefficients.p07_wiring_prewarm.cs:45・行 Simulation.cs:1761-1762
+445	外資の配当が固定の率 CapitalDividendRatePerQuarter 0.02。地代から	挙動（旗の旧の道を消す段	root1221_timing_audit.md B-6 の後	名 CapitalDividendRatePerQuarter
+447	薄れの固定の係数 FactionCohesionDecay 0.10・SeizureChillDec	挙動	root1221_timing_audit.md B-4（熟練は ver2.0 	行 Coefficients.p07_wiring_prewarm.cs:79
+480	州への写し（過熱・上乗せ・保険・独占の地代・関税の利害）	恒等	今・恒等（保険の上限は名簿 400・関税の利害の切りは 419）	行 Model.cs:649・:648・:680・:681・:639
+486	扶養力 K の値そのものと錨	挙動	9-2	行 Model.cs:642・行 Simulation.cs:2046〜2063
+497	首都の州が自分で掘った原油が必要の 25% を超えた時だけ軍の燃料を買う（OilViableProd	挙動	陸の荷を船の容量で縛る行の後〈AI の推奨・確認待ち〉	行 EconomyStep.cs:1082-1090・:1126-1133・:1961-1968
+498	車両の燃料は買えても買えなくても軍の力が変わらない（MotorFuelRate 0.05）	挙動	前の行と必ず同じ線（門だけを外すと全ての国が効きの無い買い物をする）	行 EconomyStep.cs:993・:1082-1090・:1113・:1902-1908
+499	工事の進みと材料の採算率が物価を読まない	挙動	単独の線。EconomyStep.cs を触る線と重ねない	行 EconomyStep.cs:2283-2287
+503	金銀の本位を機構が止めて戻す（GoldSuspendMinFundingRatio 0.7・Gold	挙動	通貨制度の束（ver2.0 の後）	行 Coefficients.p03_debt_money.cs:84-86・行 Coefficients.p07_wiring_prewarm.cs:9
+504	切り下げの記憶が 2% を超える間は本位へ戻れない（CapitalFlightDistrustThr	挙動	前の行と同じ線・名簿 342（同じ係数）・46	行 SelfPlay.cs:640
+510	州の値打ちに住居の不足を直に掛ける HousingMigrationFriction 0.5	挙動	移民の作り直し（A090・線 P）	行 Coefficients.p07_wiring_prewarm.cs:42
+511	州の値打ちに土地の逓減を直に掛ける（LandFactor）	挙動	移民の作り直し（A090・線 P）	行 EconomyStep.cs:823
+515	医療の効きの頭打ち HealthcareRealGate 0.5	挙動	9-2（名簿 134・163・290 と同じ束）	行 Coefficients.p07_wiring_prewarm.cs:20・行 Simulation.cs:1989
+521	暴動と譲歩の下駄 RiotMilitancyThreshold 0.5	挙動	法の作り直し（ver2.0 の後）・暴動の項は支配度の側	行 SelfPlay.cs:1124
+534	旗 LaborFloorOffGate（値 2.0・0 より大きいかだけを見る）	恒等	結果を変えない束（violations_1222b.md 束い）	行 EconomyStep.cs:2506
+539	法を下げる向き・目標を置く向きの、プレイヤーと AI の門の差（農奴解放・土地改革ほか 5 法・税と	挙動	画面の束の後の小さい挙動の線	行 SelfPlay.cs:219-230

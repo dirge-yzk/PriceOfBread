@@ -85,7 +85,7 @@ public class ConsumableFillByNeedTests
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
         Assert.Equal(1.0, Multiple(r, 3.0, Catalog.AmmunitionId, Ammo), 9);
         Assert.InRange(r.MilitaryEquipFill, 0.67, 0.72);   // (0.9＋1.4×0.49)÷2.3＝0.690 と、その月の作り手の分
-        Assert.Equal(HandFill(r, 3.0), r.MilitaryEquipFill, 9);
+        Assert.Equal(HandFill(r, 3.0), r.MilitaryEquipFill, 5e-10);   // (2376) 9 桁に丸めてから比べると、差 1.0e-10 が丸めの境をまたいだ木で赤になる＝差で比べる（通る差の最大は 1e-9 未満から 5e-10 へ狭まる・G1c と同じ直し）
     }
 
     [Theory]
