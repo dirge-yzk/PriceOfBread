@@ -134,10 +134,12 @@ public class PhantomProductionTests(ITestOutputHelper output)
         //   前の四半期の終わりにどこかの国の州だった所だけを見る。Assert・閾値・種・四半期の数は前のまま・外した州の数はログに書く。
         var openBefore = new HashSet<Producer>();
         var heldBefore = new HashSet<Region>();
+        var nameBefore = new HashSet<string>();
         foreach (var n in on.Nations)
             foreach (var region in n.World.Regions)
             {
                 heldBefore.Add(region);
+                nameBefore.Add(region.Name);
                 foreach (var s in region.Producers)
                     if (s.GoodId >= 0 && Discovery.Gate(region, s) > 0) openBefore.Add(s);
             }
@@ -149,7 +151,13 @@ public class PhantomProductionTests(ITestOutputHelper output)
         foreach (var n in on.Nations)
             foreach (var region in n.World.Regions)
             {
-                if (!heldBefore.Contains(region)) { fresh.Add($"{n.World.SelfPower?.Name}／{region.Name}"); continue; }   // (2362) この四半期の終わりに組み立てられた州
+                if (!heldBefore.Contains(region))   // (2362) この四半期の終わりに組み立てられた州
+                {
+                    // 外してよいのは植民の標的から来た州だけ＝前からある州が作り直された物を黙って外さない
+                    Assert.True(region.Tier == RegionTier.Colonial && !nameBefore.Contains(region.Name),
+                        $"{n.World.SelfPower?.Name}／{region.Name} は植民の標的から来た州でないのに、前の四半期の終わりの州の一覧に無い（格 {region.Tier}・同じ名の州が前に在った {nameBefore.Contains(region.Name)}）");
+                    fresh.Add($"{n.World.SelfPower?.Name}／{region.Name}"); continue;
+                }
                 foreach (var s in region.Producers)
                 {
                     if (s.GoodId < 0 || s.GoodId >= Catalog.Goods.Length) continue;
