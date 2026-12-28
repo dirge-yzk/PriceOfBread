@@ -171,25 +171,6 @@ public static partial class Instruments
             + "\t" + F(nIn > 0 ? thrIn / nIn : double.NaN) + "\t" + F(nPort > 0 ? thrPort / nPort : double.NaN);
     }
 
-    /// <summary>(1886) c261ot trnation_s の右端 2 列：oldRuleShipTargetIndex（年の終わりの州の値から計器が自分で組む旧の規則の商船の目標＝人口×TransportTargetPerPop×(1＋16.6×脅威比)×(1＋州の (1−LastTradeThrottle) の平均)・
-    /// 脅威の項は自国の量が 1e-9 より大きく比が正で有限の時だけ・混雑の項は州がある時だけ〔旧の守りの写し〕）・targetNewOverOldShare（ShipInsTarget÷それ・旧が 0 以下なら nan）。
-    /// 16.6 と 1.0 は (1881) で消した係数の値・計器だけの写し（エンジンの関数は呼ばない）。国が見つからない行は nan。</summary>
-    internal static string OldRuleShipTargetCols(World? w)
-    {
-        if (w is null) return "nan\tnan";
-        const double OldThreatK = 16.6, OldCongK = 1.0;   // (1881) で消した係数の値・計器だけの写し
-        double old = w.TotalPopulation * w.Coef.TransportTargetPerPop;
-        if (w.SecurityThreatOwnMass > 1e-9)
-        {
-            double ratio = w.SecurityThreat / w.SecurityThreatOwnMass;
-            if (ratio > 0 && double.IsFinite(ratio)) old *= 1.0 + OldThreatK * ratio;
-        }
-        double congSum = 0; int congN = 0;
-        foreach (var r in w.Regions) { congSum += 1.0 - r.LastTradeThrottle; congN++; }
-        if (congN > 0) old *= 1.0 + OldCongK * (congSum / congN);
-        return F(old) + "\t" + F(old > 0 ? ShipInsTarget(w) / old : double.NaN);
-    }
-
     // ---------------------------------------------------------------- 書き出し（Quarter の末尾から） ----------------------------------------------------------------
 
     /// <summary>経路の行と州の断面の行を出す年の間隔（年の数字がこの数の倍数の年の終わり）。既定 10。番人だけが 1 にする。</summary>
@@ -203,7 +184,7 @@ public static partial class Instruments
         + "\trailGateWorldFlag\trailGoodProducedQtyPerYear\tlocoImportQtyPerYear\trailGoodStockEnd\tlocoStockEnd"   // (1477)
         + "\tshipCapacityEnd\tshipFillShare"   // (1716) c212ts 年の終わりの海運の容量・÷計器の目標（RailInsTarget）
         + "\tinlandPotentialShare\ttargetMonthMinMaxShare\tthrottleMeanShare\tportGateOpenCount\tthrottleInlandMeanShare\tthrottlePortMeanShare"   // (1881) c260tt 目標を潜在量の和にした線の機構の 4 列
-        + "\toldRuleShipTargetIndex\ttargetNewOverOldShare"   // (1886) c261ot 旧の規則の商船の目標と、今の目標÷それ
+        + "\tshipTargetIndex\tlandHaulKmIndex"   // 計器の船の目標（海の潜在量の和×(1＋船の負担)）・陸の運び（荷×実の km）の和（÷railTargetIndex＝荷 1 単位の陸の脚）
         + "\tfreightLandInNationMonthShareWeightedGoldPerYear";   // (1924) c270tr 戻る額の突き合わせ先＝清算ごとの受け取りの比で重みづけた国の中の陸脚の運賃
     const string TrStatHeader = "scope\tyear\tnation\tregion\tterrainCode\tlat\tlon\tareaKm2\tareaWithin1000KmKm2\tmeanHaulKm\tmeanHaulWithin1000KmKm\tportFlag\tpopulationK\turbanPopulationK\t"
         + "factoryOutputValuePerMonth\tgatherOutputValuePerMonth\toutputWeightPerMonth\tname\tvalue\trefValue";
@@ -234,7 +215,7 @@ public static partial class Instruments
             foreach (var sn in sim.Nations) if (NameOf(sn.World) == kv.Key) { w = sn.World; break; }
             sk.TrNat.WriteLine(string.Join('\t', TrI(year), kv.Key, w is null ? "nan" : Discovery.RailTransport(w.Discovered) ? "1" : "0", F(n.Paid), F(n.PaidLand), F(n.PaidDomestic), F(n.PaidLandDomestic), F(n.Received), F(n.WKmReal),
                 F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w), RailNatGoodCols(w, n),
-                ShipNatCols(w), TargetNatCols(w), OldRuleShipTargetCols(w), F(n.LandInMonthWeighted)));
+                ShipNatCols(w), TargetNatCols(w), ShipLandCols(w), F(n.LandInMonthWeighted)));
         }
         RailNatClear(sim);   // (1477)
         if (year % TrSnapEveryYears == 0)
@@ -452,14 +433,21 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, RailAcc> RailAccs = new();
     internal static RailAcc RailOf(Region r) => RailAccs.GetValue(r, _ => new RailAcc());
 
-    /// <summary>計器の鉄道の目標（門なし）＝州の潜在量 LastTradePotential（正の物）の和（(1881) c260tt・計器が自分で州を回して足す・船の負担は掛けない）。</summary>
+    /// <summary>計器の鉄道の目標（門なし）＝州の陸の潜在量 LastLandPotential（正の物）の和（計器が自分で州を回して足す・船の負担は掛けない）。</summary>
     static double RailInsTarget(World w)
     {
         double s = 0;
-        foreach (var r in w.Regions) if (r.LastTradePotential > 0) s += r.LastTradePotential;
+        foreach (var r in w.Regions) if (r.LastLandPotential > 0) s += r.LastLandPotential;
         return s;
     }
-    /// <summary>(1881) c260tt 計器の船の目標＝州の潜在量（正の物）の和×(1＋植民地の船の負担)（計器が自分で州を回して足す）。</summary>
+    /// <summary>trnation_s の右端の 2 列（国が見つからない行は nan）。</summary>
+    internal static string ShipLandCols(World? w)
+    {
+        if (w is null) return "nan\tnan";
+        double haul = 0; foreach (var r in w.Regions) if (r.LastLandHaul > 0) haul += r.LastLandHaul;
+        return F(ShipInsTarget(w)) + "\t" + F(haul);
+    }
+    /// <summary>計器の船の目標＝州の海の潜在量（正の物）の和×(1＋植民地の船の負担)（計器が自分で州を回して足す）。</summary>
     static double ShipInsTarget(World w)
     {
         double s = 0;
@@ -468,8 +456,8 @@ public static partial class Instruments
     }
     static double RailInsShare(World w, Region r)
     {
-        double pot = 0; foreach (var x in w.Regions) pot += Math.Max(0, x.LastTradePotential);
-        if (pot > 1e-9) return Math.Max(0, r.LastTradePotential) / pot;
+        double pot = 0; foreach (var x in w.Regions) pot += Math.Max(0, x.LastLandPotential);
+        if (pot > 1e-9) return Math.Max(0, r.LastLandPotential) / pot;
         return w.Regions.Count > 0 ? 1.0 / w.Regions.Count : 1.0;
     }
     /// <summary>(1137) 計器の〈産出の比〉：州ごとに生産者の産出×参照価格（役務の財を外す）を計器が自分で足し、国の和で割る（和≦1e-9 なら均等）。エンジンの関数は呼ばない。</summary>
@@ -730,7 +718,7 @@ public static partial class Instruments
         }
     }
     /// <summary>(1386) region_s の末尾 7 列の見出し（RegionProdHeaderText の後）。</summary>
-    internal const string RegionExtraHeaderText = "transportCapEnd\ttradeThrottleEnd\tregionShareEnd\tworkerSinkShareEnd\tstapleImportPerMonth\tstapleProducedPerMonth\tgdpOutputShareEnd";
+    internal const string RegionExtraHeaderText = "seaCapEnd\ttradeThrottleEnd\tregionShareEnd\tworkerSinkShareEnd\tstapleImportPerMonth\tstapleProducedPerMonth\tgdpOutputShareEnd";
 
     /// <summary>(1392) workerSinkShareEnd の閾＝投入の充足 LastInputFill がこれ未満の生産者を吸い込みと数える（0.05＝c147bb の定義のまま）。</summary>
     internal const double WorkerSinkFillThreshold = 0.05;
@@ -780,17 +768,18 @@ public static partial class Instruments
         return y;
     }
 
-    /// <summary>(1386) region_s の末尾 7 列（州ごとの値を tab で連ねた文字列）。regionShareEnd は国ごとに ShareBasis を 1 回だけ作る。gdpOutputShareEnd は w.GdpPerMonth を呼ばない（台帳と控えを動かさない）。</summary>
+    /// <summary>(1386) region_s の末尾 7 列（州ごとの値を tab で連ねた文字列）。regionShareEnd は国ごとに OpenShareBasis を 1 回だけ作る（港の凍った州は容量も取り分も 0）。gdpOutputShareEnd は w.GdpPerMonth を呼ばない（台帳と控えを動かさない）。</summary>
     internal static Dictionary<Region, string> RegionExtraRows(World w)
     {
         var res = new Dictionary<Region, string>(w.Regions.Count, ReferenceEqualityComparer.Instance);
-        var basis = Transport.ShareBasis(w);
+        var basis = Transport.OpenShareBasis(w);
         double tot = 0; var outs = new double[w.Regions.Count];
         for (int i = 0; i < outs.Length; i++) { outs[i] = RegionOutputRef(w.Regions[i]); tot += outs[i]; }
         for (int i = 0; i < outs.Length; i++)
         {
             var r = w.Regions[i]; var (imp, prod) = StapleFlows(r);
-            res[r] = string.Join('\t', F(r.LastTransportCap), F(r.LastTradeThrottle), F(Transport.RegionShare(basis, r)), F(WorkerSinkShare(r)), F(imp), F(prod), F(tot > 1e-9 ? outs[i] / tot : double.NaN));
+            double sh = r.LastPortFrozen ? 0.0 : Transport.RegionShare(basis, r);
+            res[r] = string.Join('\t', F(r.LastPortFrozen ? 0.0 : Transport.SeaCapacity(w.ShipCapacity / (1.0 + w.ColonialShipBurden), sh, w.Coef.PortCapToThroughput * r.PortCapacity)), F(r.LastTradeThrottle), F(sh), F(WorkerSinkShare(r)), F(imp), F(prod), F(tot > 1e-9 ? outs[i] / tot : double.NaN));
         }
         return res;
     }

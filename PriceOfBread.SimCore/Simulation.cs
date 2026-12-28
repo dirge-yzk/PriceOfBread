@@ -561,13 +561,13 @@ public sealed class Simulation
     }
 
     /// <summary>
-    /// NearestPortDistanceKm は内陸の鉄道の減衰が読む。〔履歴 Simulation.cs#39〕
+    /// 内陸の州の最寄りの港と、そこまでの陸の距離。〔履歴 Simulation.cs#39〕
     /// </summary>
     internal static void WirePortDistances(List<Region> regions, bool rewire = false)
     {
         if (rewire)
             foreach (var r in regions)
-                if (!r.IsPort) { r.NearestPortName = ""; r.NearestPortDistanceKm = 0; r.PortLandKm = 0; }
+                if (!r.IsPort) { r.NearestPortName = ""; r.PortLandKm = 0; }
         var ports = new List<(double Lat, double Lon, string Name)>();
         foreach (var r in regions)
             if (r.IsPort) { var pc = Climate.CityCoord(r.Name); if (pc.Lat != 0 || pc.Lon != 0) { ports.Add((pc.Lat, pc.Lon, r.Name)); r.SeaBasin = SeaGraph.BasinAt(pc.Lat, pc.Lon); } }
@@ -577,8 +577,7 @@ public sealed class Simulation
             if (r.IsPort) continue;
             var cc = Climate.CityCoord(r.Name);
             if (cc.Lat == 0 && cc.Lon == 0) continue;
-            var pick = PortChoice(cc.Lat, cc.Lon, ports);   // pick〔履歴 Simulation.cs#40〕
-            r.NearestPortDistanceKm = pick.LandKm;   // NearestPortDistanceKm〔履歴 Simulation.cs#41〕
+            var pick = PortChoice(cc.Lat, cc.Lon, ports);   // pick〔履歴 Simulation.cs#40〕〔履歴 Simulation.cs#41〕
             r.NearestPortName = pick.Name;   // 03 §12-3：どの港かを記憶（キエフ/ハリコフ→ロストフ＝穀物動線がデータを足さずに出る）
             // 03手順4A：陸脚＝陸グラフの最短路（山脈迂回込み）。孤立成分（別陸塊等）は大圏で退避＝0を残さない（0=港州の意味）
             r.PortLandKm = pick.LandKm;

@@ -132,7 +132,7 @@ public class FreightReadTests
         var ks1 = Bind(b); var ks2 = Bind(b);
         for (int a = 0; a < n; a++) for (int c = 0; c < n; c++) ks1.Read(a, c, out _);   // ks1 だけ外から全部読む
         Assert.Equal(0, ks1.NRaw); Assert.Equal(0, ks1.NComp);
-        Assert.All(ks1.St, s => Assert.Equal(0, s)); Assert.All(ks1.Gen, g => Assert.Equal(0, g)); Assert.All(ks1.Km, k => Assert.Equal(-1.0, k));
+        Assert.All(ks1.St, s => Assert.Equal(0, s)); Assert.All(ks1.Km, k => Assert.Equal(-1.0, k));
         for (int a = 0; a < n; a++) for (int c = 0; c < n; c++) { ks1.Pair(a, c, c * n + a, out _); ks2.Pair(a, c, c * n + a, out _); }
         for (int a = 0; a < n; a++) for (int c = 0; c < n; c++) { ks1.Pair(a, c, c * n + a, out _); ks2.Pair(a, c, c * n + a, out _); }
         Assert.Equal(ks2.NRaw, ks1.NRaw); Assert.Equal(ks2.NComp, ks1.NComp);
@@ -224,11 +224,12 @@ public class FreightReadTests
     }
 
     [Fact]
-    public void 走査の番人_割増の式は関数だけ_呼びは3か所()
+    public void 走査の番人_割増の式は関数だけ_呼びは3か所と陸の見積もり直し()
     {
         string path = Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.SimCore", "BilateralMarket.cs");
         string src = File.ReadAllText(path);
         Assert.DoesNotContain("tMargin * (1.0 +", src);
         Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(src, @"FareFactor\(Surcharge\(tMargin").Count);
+        Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(src, @"FareFactor\(Surcharge\(").Count);   // ＋陸の道で見積もり直す LandFare の 1 か所
     }
 }

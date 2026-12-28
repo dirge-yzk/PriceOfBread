@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>内陸の州が海へ出る港（B8）と、港の無い国の機関車の必要性（B120）。期待の港は地図から手で書く。
 /// 壊し方：港の在る国の州を候補から外す（旧の形）→ 1 本目が赤。借りる港を自国の港より後に読む → 1・2 本目が赤。交戦中も借りる → 2 本目が赤。
-/// 近さを比べない → 3 本目が赤。機関車の費用が自国の港までの距離だけを読む（旧の形）→ 5 本目が赤。壊した形の台本は scripts/instruments/c355il/mut_il.py。</summary>
+/// 近さを比べない → 3 本目が赤。機関車の必要性は陸の運び（清算が使った港までの km）を読む（(2378)・壊し方は SeaLandFreightTests の D2）。壊した形の台本は scripts/instruments/c355il/mut_il.py。</summary>
 public class InlandPortTests
 {
     /// <summary>トスカーナ（港はリヴォルノだけ）が、ポルトガルのクイアバ（ブラジルの奥地）を持つ盤面。</summary>
@@ -35,8 +35,6 @@ public class InlandPortTests
         tw.ShipCapacity = 1e12;
         sim.Market.Step(sim.Nations, sim.Coef);
         Assert.Equal("ブラジル", cuiaba.LastTransitPortName);
-        // 鉄道の容量の減衰も、使う港までの距離で測る（大洋の向こうのリヴォルノまでなら 1÷(1＋約 0.97)）
-        Assert.InRange(cuiaba.LastTransportCap * (1.0 + cuiaba.TransitLandKm / 10_000.0) / 1e6, 0.99, 1.01);
         // 同じ国の、自国の港へ陸で届く州は自国の港のまま
         var florence = tw.Regions.First(r => r.Name == "フィレンツェ");
         Assert.Equal("", florence.TransitPortName);
@@ -92,29 +90,20 @@ public class InlandPortTests
     }
 
     [Fact]
-    public void 港の無い国の機関車の必要性は外国の港までの距離を読む()
+    public void 港の無い国の機関車の必要性は清算が使った外国の港までの陸の荷を読む()
     {
         var sim = new MultiNationSim(WorldData.Nations(), 7UL, _ => new UtilityAgent());
-        sim.StepQuarter();
-        foreach (var r in sim.Nations.SelectMany(n => n.World.Regions)) r.LastTradePotential = 1.0;   // 運びたい量は全ての州に置く＝国の差は港までの距離だけ
-        int loco = Array.FindIndex(Catalog.Discoveries, d => d.Replaces == Catalog.LandFreight);
-        double Need(string nation)
-        {
-            var w = sim.Nations.First(n => n.World.SelfPower!.BaseName == nation).World;
-            var px = new double[Catalog.Goods.Length + 1];
-            for (int g = 0; g < Catalog.Goods.Length; g++) px[g] = Catalog.RefPrices[g];
-            px[^1] = 4.0;   // 陸の輸送の値段＝普通の 4 倍
-            return Discovery.Evaluate(w, new Discovery.WorldView(null, null, Discovery.WorldMarket.Flat(px)), w.Coef, includeKnown: true, realPrice: px)[loco].Need;
-        }
+        sim.StepQuarter(); sim.StepQuarter();
         var bavaria = sim.Nations.First(n => n.World.SelfPower!.BaseName == "バイエルン").World;
         Assert.DoesNotContain(bavaria.Regions, r => r.IsPort);
-        Assert.Contains(bavaria.Regions, r => r.TransitLandKm > 0);
-        double near = Need("バイエルン");
-        Assert.True(near > 0, "内陸国の機関車の必要性が 0");
-        foreach (var r in bavaria.Regions) r.TransitLandKm *= 3;
-        Assert.True(Need("バイエルン") > near, "外国の港が遠いほど、線路の資本の費用は運賃に比べて軽い");
-        Assert.True(Need("フランス") > 0);         // 対照：自国の港へ運ぶ内陸の州を持つ国
-        Assert.Equal(0.0, Need("ジェノヴァ"));     // 港だけの国は陸の運びが無い
+        // 期待は手の式：海の荷は使った外国の港までの km、陸の荷は道の半分 → 運び÷潜在量はその間の値で正
+        var used = bavaria.Regions.Where(r => r.LastTransitPortName.Length > 0 && r.LastTradePotential > 0 && r.LastLandPotential > 0).ToList();
+        Assert.True(used.Count > 0, "前提：外国の港を使った州が無い");
+        foreach (var r in used) Assert.True(r.LastLandHaul > 0, $"{r.Name}：陸の運びが 0");
+        double Need() { var (h, l) = Discovery.LandFreightCosts(bavaria, 6, 6); return h > 0 ? h / l : 0; }
+        double near = Need(); Assert.True(near > 0, "内陸国の陸の荷の費用が 0");
+        foreach (var r in bavaria.Regions) r.LastLandHaul *= 3;
+        Assert.True(Need() > near, "運ぶ道が遠いほど、線路の資本の費用は馬の費用に比べて軽い");
     }
 }
 
@@ -139,7 +128,6 @@ public class InlandPortInstrumentTests
             Assert.Equal("カリャリ", Col("トリノ", "portGc"));
             Assert.Equal("ジェノヴァ", Col("トリノ", "portUsed"));
             Assert.InRange(Num("トリノ", "railUsedKm"), 110, 135);
-            Assert.InRange(Num("トリノ", "railDecayUsedIndex"), 1 / 1.0135, 1 / 1.0110);   // 1÷(1＋km÷1 万 km)。カリャリまでなら 0.94
             Assert.Equal("リヴォルノ", Col("フィレンツェ", "portUsed"));
             var inland = sim.Nations.SelectMany(n => n.World.Regions).Where(r => !r.IsPort).ToList();
             Assert.Contains(inland, r => r.LastTransitPortName.Length > 0);

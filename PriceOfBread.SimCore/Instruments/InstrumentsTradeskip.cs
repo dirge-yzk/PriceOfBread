@@ -206,7 +206,8 @@ public static partial class Instruments
                 bool nan = double.IsNaN(ratio);
                 if (!nan) Add(curBn, curG, TsCol.Bin0 + b); else Add(curBn, curG, TsCol.RNaN);
                 if (left[i] <= 1e-12) { Add(curBn, curG, TsCol.XSold); R(RgCol.XSold); if (!nan) Add(curBn, curG, TsCol.GBin0 + b); continue; }
-                if (capLeft[sn] <= 1e-12 || capLeft[t] <= 1e-12) { Add(curBn, curG, TsCol.XCap); R(capLeft[sn] <= 1e-12 ? RgCol.XCapSeller : RgCol.XCapBuyer);   // 売り手の容量切れを先に判じる（両方切れなら売り手）＝2 列の和は旧の 1 列と同じ
+                if (capLeft[sn] <= 1e-12 || capLeft[t] <= 1e-12) { Add(curBn, curG, TsCol.XCap);   // 海の残りが無い組（陸でつながる組も数える＝組の道は距離の表を呼ばないと分からない）
+                     R(capLeft[sn] <= 1e-12 ? RgCol.XCapSeller : RgCol.XCapBuyer);   // 売り手の容量切れを先に判じる（両方切れなら売り手）＝2 列の和は旧の 1 列と同じ
                      if (!nan) Add(curBn, curG, TsCol.GBin0 + 10 + b); continue; }
                 double wS2 = wedge;
                 bool wedgeD = false;

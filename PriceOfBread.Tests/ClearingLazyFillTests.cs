@@ -21,7 +21,7 @@ public class ClearingLazyFillTests
         {
             var w = n.World;
             A(w.Treasury.Value); A(w.TotalMoney.Value); A(w.GdpPerMonth.Value); A(w.PriceLevel); A(w.TotalPopulation);
-            foreach (var r in w.Regions) { A(r.SumPopulation()); A(r.SumSavings().Value); foreach (var m in r.Markets) { A(m.Price); A(m.Stock); A(m.LastImport); A(m.LastExport); } }
+            foreach (var r in w.Regions) { A(r.SumPopulation()); A(r.SumSavings().Value); A(r.LastTradePotential); A(r.LastTradeThrottle); A(r.LastLandPotential); A(r.LastLandHaul); foreach (var m in r.Markets) { A(m.Price); A(m.Stock); A(m.LastImport); A(m.LastExport); } }
         }
         return d;
     }

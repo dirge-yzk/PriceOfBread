@@ -23,7 +23,7 @@ public class PortRewireTests
         florence.NearestPortName = "架空港";   // 盤面（州集合・港ビット）は不変＝署名は動かない
         sim.Run(1);
         Assert.Equal("リヴォルノ", florence.NearestPortName);
-        Assert.True(florence.NearestPortDistanceKm > 0, "最寄り港距離が張り直されていない");
+        Assert.True(florence.PortLandKm > 0, "最寄り港距離が張り直されていない");
     }
 
     // トスカーナ（フィレンツェ=内陸・リヴォルノ=港）＋ジェノヴァ（港）。リヴォルノをジェノヴァへ割譲すると
@@ -51,7 +51,7 @@ public class PortRewireTests
         sim.Run(1);   // 四半期末に全国を張り直す＝州移転が配線へ反映される
         // S1の是正：失った港を指し続けない（港州0＝自国港の配線は空へ）
         Assert.Equal("", florence.NearestPortName);
-        Assert.Equal(0.0, florence.NearestPortDistanceKm);
+        Assert.Equal(0.0, florence.PortLandKm);
         // 是正3の同時性（doc §1-4）：落ちる先＝通過港が同じ四半期に配線される（hasPort現在判定。最寄り外国港＝旧自国港リヴォルノ）
         Assert.Equal("リヴォルノ", florence.TransitPortName);
         Assert.True(florence.TransitLandKm > 0, "通過港の陸路距離が立っていない");

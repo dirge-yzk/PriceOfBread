@@ -1,64 +1,106 @@
+using TrEntry = (int nation, PriceOfBread.SimCore.Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk);
 namespace PriceOfBread.SimCore;
 
-// (1277) c131pf 計器 capskip_s：清算（四半期の最初の回）で容量が尽きて飛ばした売り手（BilateralMarket.cs の capSkipOn && priced の分岐）の観測。(1244) c126pf の計器の写しに 2 列を足した。
+// 計器 capskip_s：海と陸の荷の突き合わせ（国×四半期の 1 行）。計器が成約の道と重さから自分で足し、海の容量も盤面から自分で組む。本体の残りと潜在量は、清算の終わりに比べる相手として読むだけ。
 // 力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（置き場は計器の ConditionalWeakTable）。
-// 同じ盤面で旧の規則（足さない）と新の規則（足す）を両方数える＝影の量は計器が売り手と買い手の市場から自分で組む（エンジンの式を呼ばない・行の未充足は引かない＝上界）。
-// 列：skips＝飛ばした回数・skipsPricedOut＝そのうちエンジンの値段の門で止まった回数・offerWeight＝飛ばした申し出（在庫−目標）×重さ・
-//     shadowAllWeight＝値段の門を問わない影 min(申し出, X_lp)×重さ・shadowWeight＝値段の門を通った物だけの影・addedWeight＝エンジンが実際に足した重さ（旗 0 は 0）・
-//     dedupWeight＝同じ行の次の売り手の側の未充足から引いた重さ（旗 0 は 0・エンジンの実際の側）・dedupBaseWeight＝その引く前の未充足の重さ（(1322)・重なりの割合＝dedup÷dedupBase）。国＝売り手の国（dedup は成約の売り手の国）。
+// 重さの列（四半期の全ての清算の和・買い手の国）：seaWeight＝海の道の成約・landWeight＝陸の道の成約・seaToLandWeight＝陸のうち、海が使えずに陸の着値で入れ直した成約。
+// 四半期の最初の清算だけの列：seaCapPerMonth＝海の容量の和・seaCutSellerWeight／seaCutBuyerWeight＝海で通らずに潜在量へ立てた重さ（売り手の国／買い手の国・休眠の倍を含む）。
+// 突き合わせの列（その国の州の中の最大・四半期の全ての清算の最大。正しければ 0 か丸めの大きさ）：
+//   seaCapOverMaxShare＝(海の成約の重さ−海の容量)÷海の容量・seaLeftErrMaxShare＝|本体の残り−(容量−海の成約)|÷海の容量・
+//   landPotErrMaxShare／landHaulErrMaxShare＝|本体の陸の潜在量／陸の運び−計器の和|÷計器の和・seaPotShortMaxShare＝(計器の海の成約−本体の海の潜在量)÷計器の海の成約。
+// 数の列：seaDeals・landDeals＝成約の数（買い手の国）・seaDealsNoRoom＝両端のどちらかで、海の容量が 0 か、すでに容量の 1e-9 倍を超えて使い過ぎているのに海の道だった成約（正しければ 0・残りがほぼ 0 の時の成約は数えない＝容量の超えは seaCapOverMaxShare と seaLeftErrMaxShare が主）・landDealsSeaZero＝両端のどちらかの海の残りが無い（容量の 1e-9 倍まで）時の陸の成約。
 public static partial class Instruments
 {
-    internal const string CapskipHeaderText = "quarter\tyear\tnation\tgood\tskips\tskipsPricedOut\tofferWeight\tshadowAllWeight\tshadowWeight\taddedWeight\tdedupWeight\tdedupBaseWeight";
+    internal const string CapskipHeaderText = "quarter\tyear\tnation\tseaCapPerMonth\tseaWeight\tlandWeight\tseaToLandWeight\tseaCutSellerWeight\tseaCutBuyerWeight\t"
+        + "seaCapOverMaxShare\tseaLeftErrMaxShare\tlandPotErrMaxShare\tlandHaulErrMaxShare\tseaPotShortMaxShare\tseaDeals\tlandDeals\tseaDealsNoRoom\tlandDealsSeaZero";
 
-    const int CkSkips = 0, CkPricedOut = 1, CkOffer = 2, CkShadowAll = 3, CkShadow = 4, CkAdded = 5, CkDedup = 6, CkDedupBase = 7, CkLen = 8;
+    internal const int CkSeaCap = 0, CkSeaW = 1, CkLandW = 2, CkToLandW = 3, CkCutSeller = 4, CkCutBuyer = 5, CkCapOver = 6, CkLeftErr = 7, CkLandErr = 8, CkHaulErr = 9, CkSeaShort = 10,
+        CkSeaDeals = 11, CkLandDeals = 12, CkNoRoom = 13, CkLandSeaZero = 14, CkLen = 15;
 
-    sealed class CkWorld { public double[,]? Q; }
+    sealed class CkWorld { public double[]? Q; }
     sealed class CkSink { public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, CkWorld> CkWorlds = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, CkSink> CkSinks = new();
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InternationalMarket, SeaLandAcc> SeaLandAccs = new();
 
-    /// <summary>試験の読み口：国×財の和（無ければ null）。</summary>
-    internal static double[,]? CapskipPeek(World w) => CkWorlds.TryGetValue(w, out var s) ? s.Q : null;
+    /// <summary>試験の読み口：国の列の和（無ければ null）。</summary>
+    internal static double[]? CapskipPeek(World w) => CkWorlds.TryGetValue(w, out var s) ? s.Q : null;
 
-    static double[,] CkOf(World w) { var s = CkWorlds.GetValue(w, _ => new CkWorld()); return s.Q ??= new double[Catalog.Goods.Length, CkLen]; }
-
-    /// <summary>受け口（capSkipOn && priced の分岐・Instruments.On かつ四半期の最初の清算）：<paramref name="sellerWorld"/> は売り手の国・<paramref name="ms"/> は売り手の市場・<paramref name="mb"/> は買い手の市場・
-    /// <paramref name="buyer"/> は買い手の州・<paramref name="priced"/> はエンジンの値段の門・<paramref name="addedW"/> はエンジンが実際に足した重さ（旗 0 は 0）。</summary>
-    internal static void CapSkip(World sellerWorld, int g, Market ms, Market mb, Region buyer, double wg, bool priced, double addedW)
+    /// <summary>清算 1 回の計器の側の台帳（州の番号＝清算の州の並び）。</summary>
+    internal sealed class SeaLandAcc
     {
-        if (!Tg.Capskip) return;   // (1329) 書く表が選ばれていなければ置き場（CkWorlds）を作らない＝入口を閉じる
-        if (sellerWorld.WarmupFrozen || g < 0 || g >= Catalog.Goods.Length) return;
-        var q = CkOf(sellerWorld);
-        double offer = ms.Stock - ms.TargetStock; if (!(offer > 0)) offer = 0;
-        q[g, CkSkips] += 1; q[g, CkOffer] += offer * wg; q[g, CkAdded] += addedW;
-        if (!priced) q[g, CkPricedOut] += 1;
-        // 影＝買い手の X を買い手の自分の値段で読んだ値（rpT÷lp＝参照価格×州の物価水準÷州の値段＝為替は約される）
-        double rp = Catalog.RefPrices[g] * buyer.PriceLevel, p = mb.Price;
-        if (!(rp > 0) || !(p > 0)) return;
-        var cf = sellerWorld.Coef; double eps = cf.PriceElasticity;
-        double d = mb.LastDemand, prod = mb.LastProduced;
-        double xp = mb.TargetStock + d * DetMath.Pow(rp / p, 2.0 * eps) - prod - mb.Stock;   // (1544) エンジンの X_lp の写し
-        double xn = mb.TargetStock + d * DetMath.Pow(rp / p, eps) - prod - mb.Stock;
-        double x = System.Math.Max(0, System.Math.Min(xp, xn));
-        double sh = System.Math.Min(offer, x);
-        if (!(sh > 0)) return;
-        q[g, CkShadowAll] += sh * wg;
-        if (priced) q[g, CkShadow] += sh * wg;
+        IReadOnlyList<Simulation> nations = []; TrEntry[] tr = []; int tc; bool first;
+        double[] cap = [], sea = [], seaMul = [], land = [], haul = [];
+        internal void Begin(IReadOnlyList<Simulation> ns, TrEntry[] t, int n, bool f)
+        {
+            nations = ns; tr = t; tc = n; first = f;
+            if (cap.Length < n) { cap = new double[n]; sea = new double[n]; seaMul = new double[n]; land = new double[n]; haul = new double[n]; }
+            Array.Clear(sea); Array.Clear(seaMul); Array.Clear(land); Array.Clear(haul);
+            for (int i = 0, k = 0; i < ns.Count; i++)
+            {
+                var w = ns[i].World; double pot = 0; int nr = 0;   // 港の凍った州は船を使わない
+                foreach (var r in w.Regions) if (!r.LastPortFrozen) nr++;
+                foreach (var r in w.Regions) if (!r.LastPortFrozen && r.LastTradePotential > 0) pot += r.LastTradePotential;
+                foreach (var r in w.Regions)
+                {
+                    double share = pot > 1e-9 ? (r.LastTradePotential > 0 ? r.LastTradePotential : 0.0) / pot : 1.0 / nr;
+                    cap[k] = r.LastPortFrozen ? 0.0 : w.ShipCapacity / (1.0 + w.ColonialShipBurden) * share + w.Coef.PortCapToThroughput * r.PortCapacity;
+                    if (f) Of(k)[CkSeaCap] += cap[k];
+                    k++;
+                }
+            }
+        }
+        double[] Of(int t) { var s = CkWorlds.GetValue(nations[tr[t].nation].World, _ => new CkWorld()); return s.Q ??= new double[CkLen]; }
+        /// <summary>成約 1 件：<paramref name="rt"/>＝経路の分解（実の km は計器が道の表から引いた物）・<paramref name="wt"/>＝重さ・<paramref name="mult"/>＝休眠の探しの倍・<paramref name="replaced"/>＝海が使えずに陸の着値で入れ直した候補か。</summary>
+        internal void Deal(int buyer, int seller, in TrRoute rt, double wt, double mult, bool replaced)
+        {
+            var q = Of(buyer);
+            if (rt.Sea)
+            {
+                q[CkSeaW] += wt; q[CkSeaDeals]++; if (Over(buyer) || Over(seller)) q[CkNoRoom]++;
+                sea[buyer] += wt; sea[seller] += wt; seaMul[buyer] += wt * mult; seaMul[seller] += wt * mult;
+                if (!tr[buyer].r.IsPort) { land[buyer] += wt * mult; haul[buyer] += wt * mult * rt.RealLandBuyerKm; }
+                if (!tr[seller].r.IsPort) { land[seller] += wt * mult; haul[seller] += wt * mult * rt.RealLandSellerKm; }
+            }
+            else
+            {
+                q[CkLandW] += wt; q[CkLandDeals]++; if (Empty(buyer) || Empty(seller)) q[CkLandSeaZero]++; if (replaced) q[CkToLandW] += wt;
+                land[buyer] += wt * mult; land[seller] += wt * mult; haul[buyer] += wt * mult * rt.RealLandBuyerKm; haul[seller] += wt * mult * rt.RealLandSellerKm;
+            }
+        }
+        bool Empty(int t) => cap[t] - sea[t] <= 1e-9 * cap[t];
+        bool Over(int t) => !(cap[t] > 0) || cap[t] - sea[t] < -1e-9 * cap[t];
+        internal void SellerCut(int t, double wt) => Of(t)[CkCutSeller] += wt;
+        internal void BuyerCut(int t, double wt) => Of(t)[CkCutBuyer] += wt;
+        /// <summary>清算の終わり：本体の海の残り・海と陸の潜在量・陸の運びと突き合わせる（潜在量は四半期の最初の清算だけ）。</summary>
+        internal void End(double[] seaLeft, double[] seaPot, double[] landPot, double[] landHaul)
+        {
+            static void Max(double[] q, int k, double v) { if (!(v <= q[k])) q[k] = v; }   // 否定形＝NaN も残す
+            static double Rel(double a, double b) => Math.Abs(a - b) / Math.Max(Math.Abs(b), 1e-9);
+            for (int t = 0; t < tc; t++)
+            {
+                var q = Of(t); double c0 = Math.Max(cap[t], 1e-9);
+                Max(q, CkCapOver, (sea[t] - cap[t]) / c0);
+                Max(q, CkLeftErr, Math.Abs(seaLeft[t] - (cap[t] - sea[t])) / c0);
+                if (!first) continue;
+                Max(q, CkLandErr, Rel(landPot[t], land[t])); Max(q, CkHaulErr, Rel(landHaul[t], haul[t]));
+                Max(q, CkSeaShort, (seaMul[t] - seaPot[t]) / Math.Max(seaMul[t], 1e-9));
+            }
+            nations = []; tr = [];
+        }
     }
 
-    /// <summary>受け口（newUnmetS の行・Instruments.On かつその行の skipQ が正）：同じ行の次の売り手の側の未充足から引いた重さ（エンジンの実際の側）と、引く前の未充足の重さ（(1322)）。</summary>
-    internal static void CapSkipDedup(World sellerWorld, int g, double dedupW, double baseW)
+    /// <summary>清算の頭：capskip_s を書く走りなら台帳を返す（それ以外・助走の間は null）。</summary>
+    internal static SeaLandAcc? SeaLandBegin(InternationalMarket m, IReadOnlyList<Simulation> nations, TrEntry[] tr, int tc, bool first)
     {
-        if (!Tg.Capskip) return;   // (1329) 同上
-        if (sellerWorld.WarmupFrozen || g < 0 || g >= Catalog.Goods.Length) return;
-        var a = CkOf(sellerWorld);
-        a[g, CkDedup] += dedupW; a[g, CkDedupBase] += baseW;
+        if (!On || !Tg.Capskip || nations.Count == 0 || nations[0].World.WarmupFrozen) return null;
+        var a = SeaLandAccs.GetValue(m, _ => new SeaLandAcc()); a.Begin(nations, tr, tc, first); return a;
     }
 
-    /// <summary>四半期の末：全ての国×その四半期に飛ばしか差し引きが有った財の 1 行。書いたら国の和を 0 へ戻す。</summary>
+    /// <summary>四半期の末：清算に居た国の 1 行。書いたら 0 へ戻す。</summary>
     static void CapskipTable(MultiNationSim sim, ulong seed, int q)
     {
-        if (!Tg.Capskip) return;   // (1329) 同上（CkSinks）
+        if (!Tg.Capskip) return;   // 書く表が選ばれていなければ置き場（CkSinks）を作らない
         var ck = CkSinks.GetValue(sim, _ => new CkSink());
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         foreach (var n in sim.Nations)
@@ -68,13 +110,9 @@ public static partial class Instruments
             if (Wants("capskip_s"))
             {
                 if (ck.W is null) { ck.W = Open("capskip", seed); ck.W.WriteLine(CapskipHeaderText); }
-                for (int g = 0; g < a.GetLength(0); g++)
-                {
-                    if (!(a[g, CkSkips] > 0) && !(a[g, CkDedup] > 0)) continue;
-                    var cols = new List<string>(4 + CkLen) { I(q), I(w.Year), NameOf(w), Catalog.Goods[g].Name };
-                    for (int k = 0; k < CkLen; k++) cols.Add(F(a[g, k]));
-                    ck.W.WriteLine(string.Join('\t', cols));
-                }
+                var cols = new List<string>(3 + CkLen) { I(q), I(w.Year), NameOf(w) };
+                for (int k = 0; k < CkLen; k++) cols.Add(F(a[k]));
+                ck.W.WriteLine(string.Join('\t', cols));
             }
             System.Array.Clear(a);
         }

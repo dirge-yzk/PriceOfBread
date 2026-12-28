@@ -13,16 +13,6 @@ public class TradeThemeTests
     private static NationConfig[] FourNations() =>
         [NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()];
 
-    /// <summary>★(804) 内陸州の鉄道の容量の減衰の純関数 <see cref="InternationalMarket.InlandRailAfterDecay"/>：容量÷（1＋最寄りの港までの距離 km÷1万km）。期待は手で書いた値。
-    /// ⚠突然変異「1.0+ を 0.5+ にする」「÷1万を落とす」で赤（呼び手の門と配線は ident が見る）。</summary>
-    [Theory]
-    [InlineData(100.0, 0.0, 100.0)]
-    [InlineData(100.0, 10000.0, 50.0)]
-    [InlineData(90.0, 20000.0, 30.0)]
-    [InlineData(100.0, 5000.0, 66.66666666666667)]
-    public void 内陸の鉄道の減衰の純関数は手で書いた値を返す(double rail, double km, double expected)
-        => Assert.Equal(expected, InternationalMarket.InlandRailAfterDecay(rail, km), 12);
-
     [Fact]
     public void テーマI_全機能係数有効化でも保存則が保たれる()
     {

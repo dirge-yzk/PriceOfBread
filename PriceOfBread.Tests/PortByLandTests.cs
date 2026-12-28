@@ -75,7 +75,6 @@ public class PortByLandTests
         var r = regions[0];
         Assert.Equal(want.Name, r.NearestPortName);
         Assert.Equal(want.LandKm, r.PortLandKm);
-        Assert.Equal(want.LandKm, r.NearestPortDistanceKm);   // 鉄道の減衰の km は陸路（PortLandKm と同じ値）
         Assert.Equal("天津", r.NearestPortName);          // 期待は PortChoice の外で書く（陸路の最小の天津）
     }
 

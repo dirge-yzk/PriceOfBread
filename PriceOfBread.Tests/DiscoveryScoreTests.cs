@@ -316,8 +316,7 @@ public class DiscoveryScoreTests
     /// 必要性の強度＝ln（代替する物の平滑化した値段×換算の比÷新しいレシピで作る費用〔自己費用×自己費用の物価水準÷物価水準＋Σ投入×平滑化した値段〕）・1以下は0：
     /// ①製法（人絹＝絹織物）＝絹が人絹の費用の2倍なら ln 2・費用と同じなら0・関係の無い財（馬）を高くしても動かない・投入（製材）を高くすると下がる＝参照価格ではなく今の費用と比べる
     /// ②新製品（ガス灯＝灯油）＝換算の比（新しい財1単位が置き換える代替する物の量＝普通の値段で同じ値打ち＝ガスの参照価格÷灯油の参照価格）を掛けた灯油の値段がガスの費用の2倍なら ln 2
-    /// ③機関車＝陸の輸送の値段÷鉄道の輸送の費用（運転の費用＝清算の陸路の費用の鉄道÷馬＋★(169) 線路と機関車の資本の費用÷馬の運賃・内陸の州の潜在量で重み付け）④代替する物の需要が国内に無いと0
-    /// ⑤陸の輸送の値段＝(1÷通した割合)^(1/2ε)・通した割合0 は財の値段の天井（PriceCeilFactor）。
+    /// ③機関車＝国の陸の荷を馬で運ぶ費用の和÷線路で運ぶ費用の和（州の和で取る・港の州も入る・線路と機関車の資本を含む・陸の荷が無ければ 0）
     /// ⚠壊し方＝参照価格と比べる（(159) の形）・代替する物の欄を読まない・換算の比を掛けない・投入の値段を読まない・機関車の比べる相手を1にする・機関車の資本の費用を読まない（★(169)）・
     ///   陸の輸送を使っていない国の機関車を運転の費用で読む（★(169)）・需要の無い財を読む → 赤。
     /// ⚠(167) 反証役の指摘で名前を直した（旧「…_参照価格は読まない」）＝製法・動力・機関車は参照価格を読まないが、新製品は換算の比（参照価格の比）を掛ける
@@ -330,10 +329,9 @@ public class DiscoveryScoreTests
         var w = Nation(sim, "イギリス");
         Assert.NotNull(w.DiscoveryPrice);
         int ng = Catalog.Goods.Length;
-        Assert.Equal(ng + 1, w.DiscoveryPrice!.Length);   // 末尾＝陸の輸送の値段
+        Assert.Equal(ng, w.DiscoveryPrice!.Length);
         var basePx = (double[])w.DiscoveryPrice.Clone();
         for (int i = 0; i < ng; i++) if (!(basePx[i] >= 0)) basePx[i] = Catalog.RefPrices[i];   // 盤面の観測なしを埋める（下の view で世界の値段にも同じ値）
-        basePx[ng] = 1.0;
         double[] Needs(double[] px) => Discovery.Evaluate(w, new Discovery.WorldView(null, null, Discovery.WorldMarket.Flat(px)), w.Coef, includeKnown: true, realPrice: px).Select(x => x.Need).ToArray();
         double NeedOf(int row, double s) => s > 0 ? Discovery.TermMax * s / (s + Discovery.NeedHalf(Catalog.Discoveries[row].Field, w.Coef)) : 0;
         // ①製法＝人絹（代替する物＝絹織物そのもの）
@@ -362,10 +360,9 @@ public class DiscoveryScoreTests
         double cG = CostByHand(w, repG, basePx);
         var pg = (double[])basePx.Clone(); pg[Catalog.LampOilId] = 2.0 * cG / k;
         Assert.Equal(NeedOf(gas, System.Math.Log(2.0)), Needs(pg)[gas], 9);
-        // ③機関車＝陸の輸送の値段÷鉄道の輸送の費用（内陸の州の潜在量で重み付けた 鉄道÷馬 の陸路の運転の費用＋★(169) 線路と機関車の資本の費用÷馬の陸の運賃）
+        // ③機関車＝国の陸の荷を馬で運ぶ費用の和÷線路で運ぶ費用の和（運転の費用＋線路と機関車の資本の費用）
         int loco = Row("機関車");
         Assert.Equal(Catalog.LandFreight, Catalog.Discoveries[loco].Replaces);
-        double e = 1.0 / (2.0 * w.Coef.PriceElasticity);
         var cc = w.Coef;
         var repL = RepOf(w, loco);
         // 線路と機関車の投入の市場を英で生かす（値段の帳が与えた値段をそのまま読む盤面＝死んだ市場の着値と作る費用の安い方の規則は別の番人）
@@ -377,50 +374,37 @@ public class DiscoveryScoreTests
         double pLoco = CostByHand(w, repL, basePx);
         Assert.True(AliveIn(w, Catalog.RailId) && repL.Inputs.All(i => !(i.QtyPerOutput > 0) || AliveIn(w, i.GoodId)), "前提が崩れた（英の線路か機関車の投入の市場）");
         double capital = cc.TransportDecay * (pRail + pLoco) / (2.0 * cc.TransportCapPerUnit);
-        double horseUnit = cc.TransportMargin * cc.LandSeaCostRatio / 10_000.0;   // 運賃革命の前（単独の判定＝市場が無いので1）
-        int inland = 0; double pot = 0, sum = 0, sumRun = 0, f = cc.RailCostFraction;
+        double horseUnit = cc.TransportMargin * cc.LandSeaCostRatio / 10_000.0, f = cc.RailCostFraction;
+        // 国の陸の荷の和：馬＝Σ 率×地形×荷×km・線路＝Σ (線路÷馬×馬の分＋資本×荷)。港の州も入る
+        double horse = 0, run = 0, pot = 0; int nReg = 0;
         foreach (var rg in w.Regions)
         {
-            if (rg.State != RegionState.Active || rg.IsPort) continue;
-            inland++; rg.LastTradePotential = 1.0 + inland; rg.LastTradeThrottle = 0.25;   // 内陸の州の潜在量と律速率を置く（通した割合 0.25）
+            if (rg.State != RegionState.Active) continue;
+            nReg++; rg.LastLandPotential = 1.0 + nReg; rg.LastLandHaul = rg.LastLandPotential * (100.0 + 50.0 * nReg);
             int ti = (int)rg.Terrain;
             bool water = (rg.Terrain == Terrain.WaterMajor && cc.TerrainWaterMajorCost > 0) || (rg.Terrain == Terrain.WaterMinor && cc.TerrainWaterMinorCost > 0);
             double m0 = water ? (rg.Terrain == Terrain.WaterMajor ? cc.TerrainWaterMajorCost : cc.TerrainWaterMinorCost) : cc.TerrainHorseCost[ti];
-            double hm = horseUnit * m0 * rg.PortHaulKm;
-            if (!(hm > 0)) continue;
-            double kk = water ? f : f * cc.TerrainRailCost[ti] / cc.TerrainHorseCost[ti];
-            pot += rg.LastTradePotential; sum += rg.LastTradePotential * (kk + capital / hm); sumRun += rg.LastTradePotential * kk;
+            double hm = horseUnit * m0 * rg.LastLandHaul;
+            horse += hm; run += hm * (water ? f : f * cc.TerrainRailCost[ti] / cc.TerrainHorseCost[ti]); pot += rg.LastLandPotential;
         }
-        Assert.True(inland > 0 && pot > 0, "前提が崩れた（英に陸の脚のある内陸の州が無い）");
-        double rail = sum / pot;
-        Assert.True(rail > sumRun / pot && double.IsFinite(rail), $"前提が崩れた（鉄道の輸送の費用 {rail}・運転だけ {sumRun / pot}）");
-        // 資本の費用を読む＝線路の値段を上げると鉄道の輸送の費用が上がり必要性が下がる（陸の運賃は同じ）
+        Assert.True(nReg > 2 && capital > 0 && horse > run + capital * pot, $"前提が崩れた（馬 {horse}・運転 {run}・資本 {capital * pot}）");
+        Assert.Equal(NeedOf(loco, System.Math.Log(horse / (run + capital * pot))), Needs(basePx)[loco], 9);
+        // 資本の費用を読む＝線路と機関車の値段を上げると必要性が下がる
         {
-            var pr = (double[])basePx.Clone(); pr[ng] = 2.0 * rail;
-            foreach (var inp in repL.Inputs) if (inp.QtyPerOutput > 0 && inp.GoodId != Catalog.LaborId && inp.GoodId != Catalog.AdvLaborId) pr[inp.GoodId] *= 20.0;   // 機関車の資本財の投入を高くする
-            double pLocoDear = CostByHand(w, repL, pr);
-            double railDear = (sum - sumRun) / pot * (cc.TransportDecay * (RailPx(pr) + pLocoDear) / (2.0 * cc.TransportCapPerUnit)) / capital + sumRun / pot;
-            double sD = System.Math.Log(2.0 * rail / railDear);
+            var pr = (double[])basePx.Clone();
+            foreach (var inp in repL.Inputs) if (inp.QtyPerOutput > 0 && inp.GoodId != Catalog.LaborId && inp.GoodId != Catalog.AdvLaborId) pr[inp.GoodId] *= 3.0;
+            double capD = cc.TransportDecay * (RailPx(pr) + CostByHand(w, repL, pr)) / (2.0 * cc.TransportCapPerUnit), sD = System.Math.Log(horse / (run + capD * pot));
             Assert.Equal(sD > 0 ? NeedOf(loco, sD) : 0, Needs(pr)[loco], 9);
-            Assert.True(Needs(pr)[loco] < NeedOf(loco, System.Math.Log(2.0)) - 1e-9, "機関車の比べる相手が線路と機関車の資本の値段を読まない");
+            Assert.True(Needs(pr)[loco] < Needs(basePx)[loco] - 1e-9, "機関車の比べる相手が線路と機関車の資本の値段を読まない");
         }
-        var pl = (double[])basePx.Clone(); pl[ng] = 2.0 * rail;
-        Assert.Equal(NeedOf(loco, System.Math.Log(2.0)), Needs(pl)[loco], 9);
-        pl[ng] = rail * 0.5;   // 鉄道の方が高い＝不足なし
-        Assert.Equal(0.0, Needs(pl)[loco]);
-        // ★(169) 陸の輸送を使っていない国（内陸の州の潜在の交易が0）は必要性0＝代替する物の需要が無ければ0（他の行と同じ規則・旧＝運転の費用だけ＝島国も必要性 54）
+        // 陸の輸送を使っていない国は必要性 0・海の荷の量と詰まりは読まない
         {
-            var keepPot = w.Regions.Select(rg => rg.LastTradePotential).ToArray();
-            foreach (var rg in w.Regions) if (rg.State == RegionState.Active && !rg.IsPort) rg.LastTradePotential = 0;
-            var pz = (double[])basePx.Clone(); pz[ng] = 100.0;   // 陸の運賃がどれほど高くても
-            Assert.Equal(0.0, Needs(pz)[loco]);
-            for (int i = 0; i < w.Regions.Count; i++) w.Regions[i].LastTradePotential = keepPot[i];
+            double n0 = Needs(basePx)[loco];
+            foreach (var rg in w.Regions) { rg.LastTradePotential = 1e9; rg.LastTradeThrottle = 0.001; }
+            Assert.Equal(n0, Needs(basePx)[loco]);
+            foreach (var rg in w.Regions) { rg.LastLandPotential = 0; rg.LastLandHaul = 0; }
+            Assert.Equal(0.0, Needs(basePx)[loco]);
         }
-        // ⑤陸の輸送の値段＝(1÷通した割合)^(1/2ε)・通した割合0 は天井（財の値段の安全網と同じ）
-        //   ★(166) 天井は漸近形（MarketFlow.SoftBandLn＝内側はほぼ恒等＝値段 4 で相対 1.2e-5 だけ下がる）＝下の「陸の運賃は天井へ漸近し超えない」の番人
-        Assert.Equal(System.Math.Pow(1.0 / 0.25, e), Discovery.InstantRealPrices(w)[ng], 3);
-        foreach (var rg in w.Regions) if (rg.State == RegionState.Active && !rg.IsPort) rg.LastTradeThrottle = 0;
-        Assert.Equal(w.Coef.PriceCeilFactor, Discovery.InstantRealPrices(w)[ng], 12);
         // ④代替する物の需要が国内に無い＝値段が費用の2倍でも0
         foreach (var rg in w.Regions) rg.Markets[gs].LastDemand = 0;
         var pd = (double[])basePx.Clone(); pd[gs] = 2.0 * cS;
@@ -518,7 +502,6 @@ public class DiscoveryScoreTests
         int ng = Catalog.Goods.Length, silk = Row("人絹"), gs = Catalog.SilkClothId;
         var px = (double[])w.DiscoveryPrice!.Clone();
         for (int i = 0; i < ng; i++) if (!(px[i] >= 0)) px[i] = Catalog.RefPrices[i];
-        px[ng] = 1.0;
         var repS = RepOf(w, silk);
         Assert.True(Revive(w, repS) >= 2, "対照：調べた財の数");   // (1793) c236sq 盤面の前提（㊴）
         Assert.True(AliveIn(w, gs) && repS.Inputs.All(i => AliveIn(w, i.GoodId)), "前提が崩れた（英の絹織物か人絹の投入の市場）");
@@ -531,29 +514,6 @@ public class DiscoveryScoreTests
         foreach (int g in repS.Inputs.Where(i => i.QtyPerOutput > 0).Select(i => i.GoodId).Append(gs)) { cheap[g] = 0.1 * px[g]; dear[g] = 10.0 * px[g]; }
         Assert.Equal(baseNeed, NeedWith(cheap), 12);
         Assert.Equal(baseNeed, NeedWith(dear), 12);
-    }
-
-    /// <summary>★(166) 陸の運賃（機関車の必要性の入力）の天井は財の値段と同じ漸近形＝内側はほぼ 1÷通した割合（通した割合 0.5 で 2）・天井（PriceCeilFactor）へ漸近して超えない・
-    /// 通した割合が下がるほど高い（単調）・全く通らない（0）は天井。⚠壊し方＝硬い上限（小さい方を取る＝(165) の形）へ戻す → 通した割合 0.1%（1÷通した割合＝1000）が天井ちょうどになって赤。</summary>
-    [Fact]
-    public void 陸の運賃は天井へ漸近し超えない_内側は通した割合の逆数()
-    {
-        var sim = Board();
-        var w = sim.Nations.Select(n => n.World).First(x => x.Regions.Count(r => r.State == RegionState.Active && !r.IsPort) >= 2);
-        double cap = w.Coef.PriceCeilFactor;
-        double Price(double served)
-        {
-            foreach (var r in w.Regions) if (r.State == RegionState.Active && !r.IsPort) { r.LastTradePotential = 1.0; r.LastTradeThrottle = served; }
-            Assert.Equal(served, Discovery.LandFreightServed(w), 12);
-            return Discovery.LandFreightPrice(w);
-        }
-        Assert.Equal(2.0, Price(0.5), 6);           // 内側＝1÷通した割合（PriceElasticity 0.5）
-        Assert.Equal(1.0, Price(1.0), 9);
-        double p1 = Price(0.01), p2 = Price(0.001), p3 = Price(1e-6);
-        Assert.True(p1 < p2 && p2 < p3, $"通した割合が下がっても陸の運賃が上がらない（{p1}・{p2}・{p3}）");
-        Assert.True(p3 < cap && p2 < 0.99 * cap, $"天井に張り付いた（硬い上限の形）＝{p2}・{p3}（天井 {cap}）");
-        Assert.True(p2 > 0.9 * cap, $"天井へ漸近しない（{p2}）");
-        Assert.Equal(cap, Price(0.0), 9);            // 全く通らない＝天井（漸近の極限）
     }
 
     /// <summary>★(165)→(169) 世界の平滑化した値段＝その四半期に国内の市場が生きている国（瞬間の値段の観測がある国）の平滑化した値段を、渡した重み（★(169) 判定の段はその国の産出＝売っている量）で重み付けた平均・
@@ -999,7 +959,7 @@ public class DiscoveryScoreTests
         double Built(double tech, bool known)
         {
             var s = Grown(); var w = s.World; var c = w.Coef;
-            foreach (var r in w.Regions) r.LastTradePotential = w.Coef.TransportTargetPerPop * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝単独の Simulation は清算を回さず潜在量が 0＝RailInfraTransportTests と同じ均等の潜在量を置く
+            foreach (var r in w.Regions) r.LastLandPotential = 0.08 * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝単独の Simulation は清算を回さず潜在量が 0＝RailInfraTransportTests と同じ均等の潜在量を置く
             w.Discovered[Discovery.LocomotiveRow] = known;
             foreach (var r in w.Regions)
             {
@@ -1310,20 +1270,28 @@ public class DiscoveryScoreTests
     [Fact]
     public void 単独の世界の判定の段も平滑化した値段を四半期に1歩進める()
     {
-        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        var w = sim.World; var c = w.Coef;
-        Assert.True(w.StepsDiplomacy, "前提が崩れた（単独の世界が判定の段を通らない）");
-        sim.StepQuarter();
-        Assert.NotNull(w.DiscoveryPrice);   // 最初の判定の段で瞬間の値から始まった（呼び手が無ければ null のまま）
-        int ng = Catalog.Goods.Length;
-        Assert.Equal(ng + 1, w.DiscoveryPrice!.Length);
-        var s0 = w.DiscoveryPrice!.Select(v => 2.0 * v).ToArray();
-        w.DiscoveryPrice = (double[])s0.Clone();
-        double a = Discovery.PriceSmoothingQ(c);
-        sim.StepQuarter();
-        double x = Discovery.InstantRealPrices(w)[ng];   // 陸の輸送の値段（判定の時点と同じ＝州の交易の潜在量と通した割合は四半期末に書かれない）
-        Assert.True(System.Math.Abs(x - s0[ng]) > 1e-6, "前提が崩れた（1歩と2歩が見分けられない）");
-        Assert.Equal(s0[ng] + a * (x - s0[ng]), w.DiscoveryPrice![ng], 12);
+        // 1 歩＝s1＝s0＋a×(x−s0)。同じ種の 2 本に違う s0（2 倍と 4 倍）を置くと x が消えて、差は s1B−s1A＝(1−a)×(s0B−s0A)（2 歩なら (1−a)²・0 歩なら 1）
+        (double[] S0, double[] S1, double A) Run(double mul)
+        {
+            var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+            var w = sim.World;
+            Assert.True(w.StepsDiplomacy, "前提が崩れた（単独の世界が判定の段を通らない）");
+            sim.StepQuarter();
+            Assert.NotNull(w.DiscoveryPrice);   // 最初の判定の段で瞬間の値から始まった（呼び手が無ければ null のまま）
+            Assert.Equal(Catalog.Goods.Length, w.DiscoveryPrice!.Length);
+            var s0 = w.DiscoveryPrice!.Select(v => v >= 0 ? mul * v : v).ToArray();
+            w.DiscoveryPrice = (double[])s0.Clone();
+            sim.StepQuarter();
+            return (s0, w.DiscoveryPrice!, Discovery.PriceSmoothingQ(w.Coef));
+        }
+        var p = Run(2.0); var q = Run(4.0); int moved = 0;
+        Assert.InRange(p.A, 0.01, 0.99);
+        for (int g = 0; g < p.S0.Length; g++)
+        {
+            if (!(p.S0[g] > 1e-6) || p.S1[g] == p.S0[g]) continue;   // 市場の死んだ財は動かない
+            Assert.Equal((1 - p.A) * (q.S0[g] - p.S0[g]), q.S1[g] - p.S1[g], 9); moved++;
+        }
+        Assert.True(moved >= 10, $"前提が崩れた（動いた財 {moved}）");
     }
 
     /// <summary>製法の行の判定も一過性の値段の跳ねでは開かない（作者裁定 Q12・(150) の番人の穴 M6＝製法の行の判定が瞬間の値段を読む変異が緑だった・(159)・(165) で比べる相手を今の費用へ）。
