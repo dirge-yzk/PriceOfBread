@@ -500,7 +500,7 @@ public static class Meritocracy
     internal static void OpenEntryDesk(Region r, World w)
     {
         var d = r.EntryDesk ??= new ProfessionDesk();
-        d.Reset(w); if (Instruments.On) Instruments.LearnOpen(w, r);
+        d.Reset(w); if (Instruments.On) { Instruments.LearnOpen(w, r); Instruments.MmHead(w, r); }
         if (r.MeritFromIndex < 0 || r.MeritToIndex < 0) return;
         var c = w.Coef; var from = r.Pops[r.MeritFromIndex];
         double fromIncome = from.Size > Eps ? EarnedPerHead(from) : 0;
@@ -527,7 +527,7 @@ public static class Meritocracy
             for (int s = 0; s < ProfessionDesk.Sources; s++)
             {
                 double n = JobEntry(hands[s], all, r.Pops[idx].Size, d.Seats[k], x[s], rate);
-                if (Instruments.On) Instruments.LearnX(w, r, s, k, x[s]);
+                if (Instruments.On) { Instruments.LearnX(w, r, s, k, x[s]); Instruments.MmHands(r, s, k, hands[s], n > Eps ? n : 0.0); }
                 d.Plan[s * ProJobs + k] = n > Eps ? n : 0.0;   // 移す下限より小さい人数は、初めから学費も買わない
             }
         }

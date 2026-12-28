@@ -737,13 +737,13 @@ public sealed partial class InternationalMarket
                 var p2 = r2.Pops[k2]; if (!(p2.Debt.Value > 0)) continue;
                 if (!food.Known) food = EconomyStep.NextFoodOf(r2, w2);
                 if (ReferenceEquals(p2, merchPay)) merchRoom = p2.BillDue;
-                double back = p2.BillBack(food.Of(r2, k2)); if (back > 0) { double debt0 = p2.Debt.Value; Bank.Lend(w2, p2, -back); back = debt0 - p2.Debt.Value; p2.EarnedPerMonth -= new MoneyPerMonth(back); if (ReferenceEquals(p2, merchPay)) merchBack = back; if (ins2) Instruments.CearnBillSettle(r2, p2, back); }
+                double back = p2.BillBack(food.Of(r2, k2)); if (back > 0) { double debt0 = p2.Debt.Value; Bank.Lend(w2, p2, -back); back = debt0 - p2.Debt.Value; p2.EarnedPerMonth -= new MoneyPerMonth(back); if (ReferenceEquals(p2, merchPay)) merchBack = back; if (ins2) { Instruments.CearnBillSettle(r2, p2, back); Instruments.MmBack(p2, back); } }
             }
             // (2237) 手形の枠：前の手形を返し切った商人は積荷を担保に上限なし・返し残せば、食の分を残さなければ返せた額（返す前の min(借り, 貯蓄)）まで＝商いは止まらず、借りは 1 か月に食の代金の分まで増えうる。商人の居ない州は、人の居る層が自分の〈貯蓄−借り〉まで引き受ける
             var who = payerOf[t2] = EmptyPopEstate.CargoPayers(r2);
             if (merchPay is not null && EmptyPopEstate.Lives(merchPay)) budget[t2] = merchPay.Debt.Value > 0 ? merchRoom : double.PositiveInfinity;
             else foreach (var p2 in who) budget[t2] += p2.CargoRoom;
-            if (ins2) { Instruments.CearnImportHead(r2, budget[t2]); if (merchPay is not null) Instruments.MbillRepay(w2, r2, merchPay, merchSav, merchBack, budget[t2]); }
+            if (ins2) { Instruments.MmClearStart(r2); Instruments.CearnImportHead(r2, budget[t2]); if (merchPay is not null) Instruments.MbillRepay(w2, r2, merchPay, merchSav, merchBack, budget[t2]); }
         } }
         var payHouse = ClearScratch.FitZero(ref sc.PayHouse, tc);
         var portOwner = ClearScratch.FitZero(ref sc.PortOwner, tc);
@@ -861,15 +861,15 @@ public sealed partial class InternationalMarket
             {
                 if (ts is not null) ts.Row(tr[t].nation, g, tr[t].r, mktOf[t]);
                 var m = mktOf[t];
-                if (thin && !(m.PrevImport > 0) && !(m.LastShortage > 0)) continue;
-                if (thin && !(m.PrevImport > 0) && m.ClearFailLp > 0 && !(lp > m.ClearFailLp)) continue;
+                Instruments.MmRestIfOn(tr[t].r, m, 0); if (thin && !(m.PrevImport > 0) && !(m.LastShortage > 0)) { Instruments.MmRestIfOn(tr[t].r, m, 1); continue; }
+                if (thin && !(m.PrevImport > 0) && m.ClearFailLp > 0 && !(lp > m.ClearFailLp)) { Instruments.MmRestIfOn(tr[t].r, m, 2); continue; }
                 double potW = 1.0;
                 if (idleN > 0 && !thin && !(m.PrevImport > 0) && (!(m.LastShortage > 0) || !stapleG))
                 {
                     uint hh = idleKey[t] ^ (idleGoodKey[g] * 0x9E3779B1u); hh ^= hh >> 15; hh *= 0x2C1B3C6Du; hh ^= hh >> 12;   // (1845) 順番の札の財の項は財の名の鍵（FillIdleGoodKeys）＝財の番号に依らない
                     bool inTurn = (hh + idleQ) % (uint)idleN == 0;
                     bool wakeThr = !(tr[t].r.LastTradeThrottle >= 1.0);
-                    if (!inTurn && !wakeThr) { if (MultiNationSim.TimeOn) CntIdleSkips++; if (ts is not null) ts.Outcome(Instruments.TsOutIdle); m.ClearFailLp = lp; continue; }
+                    if (!inTurn && !wakeThr) { Instruments.MmRestIfOn(tr[t].r, m, 3); if (MultiNationSim.TimeOn) CntIdleSkips++; if (ts is not null) ts.Outcome(Instruments.TsOutIdle); m.ClearFailLp = lp; continue; }
                     if (inTurn && !wakeThr) potW = idleN;
                 }
                 bool restrict = false; int dealtN = 0;
@@ -913,7 +913,7 @@ public sealed partial class InternationalMarket
                 if (rowSkip) { if (ts is not null) { ts.Outcome(Instruments.TsOutNoNeed); ts.SkipNeed(m, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], headS, c.PriceElasticity); } continue; }
                 if (!(RefGold(gd, tr[t].r, exRate[ni]) > 1e-9)) { if (ts is not null) ts.Outcome(Instruments.TsOutNoNeed); continue; }
                 if (!(m.LastDemand > 0) && !(m.LastProduced + m.LastImport < 0)) { if (ts is not null) ts.Outcome(Instruments.TsOutNoNeed); continue; }
-                if (!(budget[t] > 0)) { if (ts is not null) ts.Outcome(Instruments.TsOutBudget0); continue; }
+                if (!(budget[t] > 0)) { Instruments.MmRestIfOn(tr[t].r, m, 4); if (ts is not null) ts.Outcome(Instruments.TsOutBudget0); continue; }
                 if (thin && !(capLeft[t] / Math.Max(1e-9, Wg) > 1e-12)) { m.ClearFailLp = lp; continue; }
                 if (candS.Length < sellers.Count) { int cn0 = Math.Max(64, sellers.Count * 2); candS = sc.CandS = new int[cn0]; candD = sc.CandD = new double[cn0]; candK = sc.CandK = new double[cn0]; candF = sc.CandF = new double[cn0]; pendS = sc.PendS = new int[cn0]; pendLB = sc.PendLB = new double[cn0]; }
                 int rowBase = t * tc; bool hostileRow = natAnyHostile[ni];
@@ -1167,7 +1167,7 @@ public sealed partial class InternationalMarket
                     }
                     else freightPool += frG;
                     if (Instruments.On) { Instruments.TbDeal(this, nations[ni].World, nations[siA].World, tr[t].r, tr[snA].r, g, m, c, lp, unitA, rpT, qA, crossA, exRate[ni]); Instruments.T1Deal(this, nations[ni].World, tr[t].r, g, m, lp, unitA, rpT, qA, crossA, vA, exRate[ni], a1Q); }   // T0b：成約の上界の越え（成約の後の台帳・m.Stock はここまで動かない）・(1144) t1buy_s：U1 と W2(a) の成約
-                    if (Instruments.On) Instruments.TradeDeal(this, nations[ni].World, nations[siA].World, tr[snA].r, tr[t].r, Wg, qA, vA, frG, RouteParts(snA, t, seaA, bestKmA), crossA, shipShare[siA], shipShare[ni], g, crossA ? vA * protect / exRate[ni] : 0.0, crossA ? vA * cornPen / exRate[ni] : 0.0);
+                    if (Instruments.On) { Instruments.MmDeal(tr[snA].r, tr[t].r, g, qA, payA + dutyPay + feePay); Instruments.TradeDeal(this, nations[ni].World, nations[siA].World, tr[snA].r, tr[t].r, Wg, qA, vA, frG, RouteParts(snA, t, seaA, bestKmA), crossA, shipShare[siA], shipShare[ni], g, crossA ? vA * protect / exRate[ni] : 0.0, crossA ? vA * cornPen / exRate[ni] : 0.0); }
                     if (ts is not null) ts.Deal(crossA);
                     if (crossA) { importVal[ni] += vA + frG; impByGood[ni][g] += vA + frG; exportVal[siA] += vA; expByGood[siA][g] += vA; }
                     if (crossA) { partnerBal[ni] += partnerStd[siA] * vA; partnerTot[ni] += vA; partnerBal[siA] += partnerStd[ni] * vA; partnerTot[siA] += vA; }
@@ -1200,9 +1200,9 @@ public sealed partial class InternationalMarket
                 {
                     double due = revX[t] * c.MerchantTradeMargin.Value; var to = new List<Pop>(); var wt = new List<double>();
                     EmptyPopEstate.AddReceiver(to, wt, rS, merchComm, due);
-                    comm = World.Transfer((null, null), (wS, to, wt), due, TreasuryCat.OtherIn, income: true);
+                    Instruments.MmTagIfOn(Instruments.MmTag.Commission); comm = World.Transfer((null, null), (wS, to, wt), due, TreasuryCat.OtherIn, income: true);
                 }
-                PaySales((null, null), rS, g, rev[t] - comm, wS);
+                Instruments.MmTagIfOn(Instruments.MmTag.ExportPay); PaySales((null, null), rS, g, rev[t] - comm, wS); Instruments.MmTagIfOn(Instruments.MmTag.Other);
                 rev[t] = 0; revX[t] = 0;
             }
         }
@@ -1225,7 +1225,7 @@ public sealed partial class InternationalMarket
             double amt = freightPool * shipShare[i] / exRate[i];
             if (Instruments.On) Instruments.TradeFreightReceived(this, nations[i].World, freightPool * shipShare[i]);
             fxIntended += amt;
-            World.Transfer((null, null), (nations[i].World, shipOwners[i], null), amt, TreasuryCat.OtherIn, income: true);
+            Instruments.MmTagIfOn(Instruments.MmTag.Freight); World.Transfer((null, null), (nations[i].World, shipOwners[i], null), amt, TreasuryCat.OtherIn, income: true); Instruments.MmTagIfOn(Instruments.MmTag.Other);
         }
         for (int t = 0; t < tc; t++)
             if (portRecv[t] > 0 && portOwner[t] is { } po) World.Transfer((null, null), (nations[tr[t].nation].World, [po], null), portRecv[t], TreasuryCat.OtherIn, income: true);
@@ -1235,7 +1235,7 @@ public sealed partial class InternationalMarket
             var w0 = nations[tr[t].nation].World; if (Instruments.On) Instruments.CearnImportPayRegion(tr[t].r);
             double due = payTariff[t] + payHouse[t];   // (2237) 荷の代金（関税・運賃・港の料金込み）は全額を手形で払う＝商人（居なければ州の人）の貯蓄は翌月の暮らしに残り、次の清算の頭で返す
             if (!(due > 0) || payerOf[t] is not { Count: > 0 } who) continue;
-            if (Instruments.On && ReferenceEquals(who[0], tr[t].r.MerchantPop)) Instruments.MbillCargo(tr[t].r, due);
+            if (Instruments.On && ReferenceEquals(who[0], tr[t].r.MerchantPop)) { Instruments.MbillCargo(tr[t].r, due); Instruments.MmBillNew(tr[t].r, due); }
             var part = EmptyPopEstate.SplitCargo(who, due);
             for (int k = 0; k < who.Count; k++)
             {
@@ -1285,7 +1285,7 @@ public sealed partial class InternationalMarket
                 World.Transfer((nations[k.U].World, null), (nations[k.O].World, null, null), toll, TreasuryCat.OtherOut, toCat: TreasuryCat.OtherIn);
             }
         }
-        sc.Release(tc, nn, gc);
+        Instruments.MmClearEndIfOn(nations); sc.Release(tc, nn, gc);
     }
 
     // ---- (1643) 清算の前準備の配り方（行の番号を前へずらさないよう、クラスの末に置く＝:799 より後の呼び手の行を鍵にする計器の表の鍵を変えない） ----

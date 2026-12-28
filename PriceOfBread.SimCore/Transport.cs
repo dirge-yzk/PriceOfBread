@@ -361,7 +361,7 @@ public static class Transport
             var carriers = new List<Pop>();
             foreach (var r2 in w.Regions) if (r2.MerchantPop is { } mp) carriers.Add(mp);
             if (carriers.Count == 0) foreach (var r2 in w.Regions) carriers.AddRange(r2.Pops);
-            World.Transfer((w, [investor]), (w, carriers, null), rest, income: true);
+            Instruments.MmTagIfOn(Instruments.MmTag.RailFreight); World.Transfer((w, [investor]), (w, carriers, null), rest, income: true); Instruments.MmTagIfOn(Instruments.MmTag.Other);
         }
         return got;
     }

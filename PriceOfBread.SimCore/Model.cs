@@ -291,7 +291,7 @@ public sealed class Pop
         if (Instruments.On) Instruments.Sav(this, Instruments.SavKind.Rebase, _savings.Value - sav0);
         Debt = -World.CrossFx(from, to, -Debt);
         double k = from.FxRate / to.FxRate;   // 先月と今月の流れ（税・贅沢の割り当て・主食の予算が次の月に読む）も同じ率で＝数字の刻みだけが替わる・お金は動かない＝台帳に積まない
-        LastEarnedPerMonth *= k; EarnedPerMonth *= k; PaidPerMonth *= k; LandRentPerMonth *= k; LandTaxBasisAdjPerMonth *= k; IndustrialRentPerMonth *= k; SubsistenceValuePerMonth *= k;
+        LastEarnedPerMonth *= k; EarnedPerMonth *= k; PaidPerMonth *= k; LandRentPerMonth *= k; LandTaxBasisAdjPerMonth *= k; IndustrialRentPerMonth *= k; SubsistenceValuePerMonth *= k; Instruments.MmRebase(this, k);
     }
 
     public static readonly AgeLayout Layout = AgeLayout.FromEnvironment();

@@ -2123,11 +2123,11 @@ public static class EconomyStep
         for (int gi = 0; gi < ng; gi++)
         {
             var m = region.Markets[gi];
-            m.MixOutput();
+            m.MixOutput(); if (insOn) Instruments.MmSettle(region, gi, m);
             if (!(revenue[gi] > 0) || region.GoodOf(gi) is null) continue;
             double cut = revenue[gi] * (SalesToMerchant(producerCount[gi], scratch.ActSum[gi]) ? 1.0 : m.MerchantShare.Value);
             if (!(cut > 0)) continue;
-            revenue[gi] -= cut;
+            revenue[gi] -= cut; if (insOn) Instruments.MmCut(region, m, cut, revenue[gi]);
             if (region.MerchantPopIndex >= 0) { region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(cut); if (insOn) Instruments.CearnStockSale(region, cut); }
             else if (totalPop > Eps) foreach (var p in region.Pops) p.EarnedPerMonth += new MoneyPerMonth(cut * (p.Size / totalPop));
         }
@@ -2197,7 +2197,7 @@ public static class EconomyStep
             if (insOn && s.IsRgo && world is not null) Instruments.LandshareRgo(world, region, s, rent, lsSf0);   // LandshareRgo〔履歴 EconomyStep.cs#336〕
             double rentOwn = absBill is not null && Colonial.AbsenteeRgo(region, s) ? rent - absBill[pi] : rent;   // (1990) c286pb 不在地主の産地は再点火の請求を引いた地代（請求の無い州は rent のまま）
             PayOwnerRent(world, region, s, rentOwn, coef);   // PayOwnerRent〔履歴 EconomyStep.cs#337〕
-            region.Pops[s.LaborPopIndex].EarnedPerMonth += new MoneyPerMonth(wages);
+            region.Pops[s.LaborPopIndex].EarnedPerMonth += new MoneyPerMonth(wages); if (insOn) Instruments.MmCraft(region, s, producerRevenue, inputCost[pi], wages);
             if (absentee is not null && Colonial.AbsenteeRgo(region, s)) { absentee[s.OwnerPopIndex] += rentOwn; absLand![s.OwnerPopIndex] += Math.Max(0, rentOwn); }   // R1：不在地主の分（精算の後に送る・赤字も）・(1990) c286pb 再点火の請求を引いた正味
             if (!s.IsRgo && rent > 0 && s.OwnerPopIndex == region.InvestorPopIndex
                      && !(s.GoodId >= 0 && s.GoodId < Catalog.Goods.Length && Catalog.Goods[s.GoodId].GrainChain))
@@ -2268,7 +2268,7 @@ public static class EconomyStep
         }
         if (Instruments.On) Instruments.ArtfamSettle(region);   // (2250) artfam_s
         if (Instruments.On && Tg.Pe) Instruments.PeClose(world!, region);   // (2254) pebudget_s
-        if (absentee is not null) Colonial.RemitAbsenteeRent(world!, region, absentee);   // R1：精算の後に不在地主へ（④で積んだ在地の口座ごとの地代）
+        if (insOn) Instruments.MmRunEnd(region); if (absentee is not null) Colonial.RemitAbsenteeRent(world!, region, absentee);   // R1：精算の後に不在地主へ（④で積んだ在地の口座ごとの地代）
 
         // Producers〔履歴 EconomyStep.cs#355〕
 

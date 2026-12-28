@@ -2287,10 +2287,10 @@ public sealed class Simulation
             // 払い手＝造幣局（新しい貨幣＝世界の台帳は鋳造＝移し方の1本の minted）。〔履歴 Simulation.cs#329〕
             double want = qty * price;
             double impPart = want * m.MerchantShare.Value;   // 在庫のうち商人の物の割合
-            double paid = InternationalMarket.PaySales((null, null), r, metal, want - impPart, World, minted: true);
+            Instruments.MmTagIfOn(Instruments.MmTag.Mint); double paid = InternationalMarket.PaySales((null, null), r, metal, want - impPart, World, minted: true);
             if (impPart > 0)
                 paid += World.Transfer((null, null), (World, r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count ? [r.Pops[r.MerchantPopIndex]] : r.Pops, null), impPart, TreasuryCat.OtherIn, income: true, outside: World.Outside.Mint);
-            if (!(paid > 1e-12)) continue;
+            Instruments.MmTagIfOn(Instruments.MmTag.Other); if (!(paid > 1e-12)) continue;
             if (paid < want) qty *= paid / want;   // 受け手のいない分は引き取らない（量を減らす）
             double value = paid;
             if (atMarket) gapLeft -= value;   // 予算を消費（国の準備ギャップは州をまたいで1本）
@@ -2332,7 +2332,7 @@ public sealed class Simulation
         if (b < 0) return 0;
         double sold = World.Transfer((World, [r.Pops[b]]), (null, null, null), qty * price, outside: World.Outside.Mint) / price;   // 払えた額の分だけ（Transfer は貯蓄まで）
         if (!(sold > 1e-12)) return 0;
-        m.ReceiveCargo(sold);
+        m.ReceiveCargo(sold); Instruments.MmReserveIfOn(r, gid, sold, sold * price);
         return sold;
     }
 

@@ -1115,7 +1115,7 @@ public static partial class Instruments
     /// <summary>貯蓄の書き込み1件（<c>Pop</c> の中の書き手の隣から呼ぶ・額は符号つきの増分）。挙げた国の POP だけ記帳する（登録が無ければ何もしない）。</summary>
     internal static void Sav(Pop p, SavKind kind, double delta)
     {
-        CearnSav(p, kind, delta);   // CearnSav〔履歴 Instruments.cs#185〕
+        MmSav(p, kind, delta); CearnSav(p, kind, delta);   // CearnSav〔履歴 Instruments.cs#185〕
         if (!PopOwner.TryGetValue(p, out var st)) return;
         bool routed = kind is SavKind.Give or SavKind.GiveIncome or SavKind.Take or SavKind.CarryOut or SavKind.CarryIn;
         // 相手の側：受け取り（Give・GiveIncome）は払い手の側・払い（Take）は受け手の側。運搬は POP どうし
@@ -1779,6 +1779,7 @@ public static partial class Instruments
         LabelTierTable(sim, seed, q);      // LabelTierTable（(1290) 国の主流の札の格の順の旧新・labeltier_s）
         SoldierVacTable(sim, seed, q);     // SoldierVacTable（(1166) 兵 0 の崖・soldiervac_s）
         JobEntryTable(sim, seed, q);       // jobentry_s（専門職の席と稼ぎの比・州×年）
+        MmTable(sim, seed);                // merchm_s・craftm_s（測りの枝だけ：商人と職人の手取りの内訳・州×月）
         LearnTable(sim, seed, q);          // learn_s（段 0 の計器：専門職の入りと学費・州×四半期）
         ClsflowTable(sim, seed, q);        // ClsflowTable（(1496) 国×階級の出生・死・社会移動の道・移民・clsflow_s）
         SatNeedsTable(sim, seed, q); F2Table(sim, seed, q);       // SatNeedsTable（(1206) 必要の充足の内訳・satneeds_s）・(1714) f2_s
@@ -1837,7 +1838,7 @@ public static partial class Instruments
         LabelTierClose(sim);   // LabelTierClose（(1290)）
         SoldierVacClose(sim);  // SoldierVacClose（(1166)）
         JobEntryClose(sim);
-        LearnClose(sim);
+        LearnClose(sim); MmClose(sim);
         ClsflowClose(sim);     // ClsflowClose（(1496)）
         SatNeedsClose(sim); F2Close(sim);    // SatNeedsClose（(1206)）・(1714) f2_s
         StProcClose(sim);      // StProcClose（(1336)）
