@@ -281,8 +281,14 @@ public class ServicePriceTests
             Assert.Equal(100 + c.SupplyAdjustSpeed * (1000 * 0.8 - 100), EconomyStep.SupplyTargetAt(s, r, c, null, 1.0, out double profit), 9);
             Assert.Equal(1000, EconomyStep.WantedOutput(s, r, profit), 9);
         }
-        var all = new Simulation(NationConfig.Britain().ToScenario(1789), new NullAgent()).World.Regions[0].Producers.Where(EconomyStep.MakesToOrder).Select(p => p.RecipeName).ToArray();
-        Assert.Equal(["水道局"], all);
+        int regions = 0;   // 全ての国の全ての州で、当たる作り手は水道局 1 つだけ（2 つ在れば、それぞれが注文の全量を計画する）
+        foreach (var n in new MultiNationSim(WorldData.Nations(), 1789UL) { DiplomacyFrozen = true }.Nations)
+            foreach (var r in n.World.Regions)
+            {
+                var all = r.Producers.Where(EconomyStep.MakesToOrder).Select(p => p.RecipeName).ToArray();
+                Assert.True(all.Length <= 1 && all.All(x => x == "水道局"), $"{r.Name}：{string.Join("・", all)}"); regions += all.Length;
+            }
+        Assert.True(regions > 300, $"前提が崩れた：水道局の在る州が {regions}");
     }
 
     /// <summary>本体の 1 か月を通す：残っていた水は消え（翌月へ持ち越さない）、計画も作りたい量も先月の国の注文まで。能力はその何倍も在る。</summary>

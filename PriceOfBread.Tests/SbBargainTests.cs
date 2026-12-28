@@ -166,6 +166,39 @@ public class SbBargainTests
         Assert.Equal((80.0 + 50.0) / (4.0 + 1.0), c.AvgVaPerHead, 12);   // 頭数加重＝Σ付加価値÷Σ頭数（単純平均 (20+50)/2 = 35 ではない）
     }
 
+    /// <summary>水道局は交渉に入らない：付加価値も頭数（州の工場労働者の全員）も大きい水道局を足しても、州の平均と工場の移りは 1 ビットも動かず、水道局の移りは無い。壊し方：Prepare と IsEligible を〈労働を買う・産地でない〉へ戻す。</summary>
+    [Fact]
+    public void 水道局が在っても無くても工場の州の平均と移りは同じ()
+    {
+        var sim = Warm(); var w = sim.World; var r = w.Region; w.LaborUnion = LaborUnionLaw.Tolerated; w.Suffrage = Suffrage.Universal; Organize(sim, 0.5, 0.5);
+        int np = r.Producers.Count, water = r.Producers.FindIndex(p => p.GoodId == Catalog.InfrastructureId);
+        Assert.True(water >= 0 && r.Producers[water].BuysLabor && !r.Producers[water].IsRgo, "前提が崩れた：労働を買う水道局が無い");
+        var off = new byte[np]; Array.Fill(off, (byte)1);
+        var made = new double[np]; var sum = new double[Catalog.Goods.Length]; var revenue = new double[Catalog.Goods.Length]; var cost = new double[np];
+        var picks = new List<int>(); var seen = new HashSet<int>();
+        for (int i = 0; i < np && picks.Count < 2; i++) if (r.Producers[i].BuysLabor && !r.Producers[i].IsRgo && i != water && seen.Add(r.Producers[i].GoodId)) picks.Add(i);
+        void Put(int i, double rev, double inputs, double heads)
+        {
+            var p = r.Producers[i]; p.Output = 1; p.HeadsLastMonth = heads; p.SubsidyRate = new Share(0);
+            made[i] = 1; sum[p.GoodId] = 1; revenue[p.GoodId] = rev; cost[i] = inputs; off[i] = 0;
+        }
+        (UnionBargaining.Ctx C, double Move) Read()
+        {
+            var c = UnionBargaining.Prepare(w, r, np, off, made, sum, revenue, cost);
+            return (c, UnionBargaining.Transfer(ref c, w, r, r.Producers[picks[1]], 0, 50, 1e9).Transfer);
+        }
+        Put(picks[0], 100, 20, 4); Put(picks[1], 60, 10, 1);   // 付加価値 80・50、頭数 4・1 → 平均 26
+        var without = Read();
+        Put(water, 200, 30, 1000);   // 水道局を起こす：付加価値 170・頭数 1000（入れれば平均は 0.30）
+        var with = Read();
+        Assert.Equal(26.0, without.C.AvgVaPerHead, 12);
+        Assert.True(without.Move > 0, "前提が崩れた：平均を超える工場から移りが無い");
+        Assert.Equal(BitConverter.DoubleToInt64Bits(without.C.AvgVaPerHead), BitConverter.DoubleToInt64Bits(with.C.AvgVaPerHead));
+        Assert.Equal(BitConverter.DoubleToInt64Bits(without.Move), BitConverter.DoubleToInt64Bits(with.Move));
+        var x = with.C;
+        Assert.False(UnionBargaining.Transfer(ref x, w, r, r.Producers[water], 0, 1e6, 1e9).Eligible);
+    }
+
     [Fact]
     public void 作った量の和が0の財は分けが0で州の平均に入らず有限()   // (2158) c329ub
     {
