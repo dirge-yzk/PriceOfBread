@@ -1,9 +1,9 @@
-# (2367) c373ao 画面だけを壊す突然変異（事前登録 [10] の p1〜p4）。使い方：python -I -X utf8 mut_ui.py <コミット> <使い捨ての写し> <出力>
+# (2367) c373ao 画面だけを壊す突然変異（事前登録 [10] の p1〜p4）。使い方：python -I -X utf8 mut_ui.py <コミット> <使い捨ての写し> <出力> [木]
 import subprocess, sys, os, re, io, tarfile
-rev, M, OUT = sys.argv[1:4]; T = os.path.dirname(os.path.abspath(__file__)) + '/../../..'
+rev, M, OUT = sys.argv[1:4]; T = sys.argv[4] if len(sys.argv) > 4 else os.path.dirname(os.path.abspath(__file__)) + '/../../..'
 PO = 'PriceOfBread.App/ViewModels/GameViewModel.Politics.cs'
 os.makedirs(M, exist_ok=False)
-tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', '-C', T, 'archive', rev, 'PriceOfBread.SimCore', 'PriceOfBread.Display', 'PriceOfBread.App', 'PriceOfBread.Runner', 'PriceOfBread.Tests.Ui', 'PriceOfBread.slnx', *[f for f in subprocess.run(['git', '-C', T, 'ls-tree', '--name-only', rev], capture_output=True, text=True, encoding='utf-8').stdout.split('\n') if f.endswith(('.props', '.targets', '.json', '.config'))]], capture_output=True, check=True).stdout)).extractall(M, filter='data')
+tarfile.open(fileobj=io.BytesIO(subprocess.run(['git', '-C', T, 'archive', rev, 'PriceOfBread.SimCore', 'PriceOfBread.Display', 'PriceOfBread.App', 'PriceOfBread.Runner', 'PriceOfBread.Tests', 'PriceOfBread.Tests.Ui', 'PriceOfBread.slnx', *[f for f in subprocess.run(['git', '-C', T, 'ls-tree', '--name-only', rev], capture_output=True, text=True, encoding='utf-8').stdout.split('\n') if f.endswith(('.props', '.targets', '.json', '.config'))]], capture_output=True, check=True).stdout)).extractall(M, filter='data')
 base = open(f'{M}/{PO}', 'rb').read()
 MUT = {'p0': [], 'p1': [('c.MilitaryQualityGoods, qRates, true, true)', 'c.MilitaryQualityGoods, qRates, true)')], 'p2': [('c.MilitaryTier3Goods, t3Rates, true, true)', 'c.MilitaryTier3Goods, t3Rates, true)')],
        'p3': [('c.MilitaryAirGoods, airRates, false, true)', 'c.MilitaryAirGoods, airRates, false)')], 'p4': [('aCost += airFuelNeed * PriceAfford(Catalog.CrudeOilId) * ', 'aCost += airFuelNeed * ')]}

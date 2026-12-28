@@ -1,0 +1,37 @@
+// (2367) c373ao フルスイートの赤の探り（使い捨ての写しの PriceOfBread.Tests/ に置いて回す・枝の試験には入れない）。入力＝PROBE_OUT と PROBE_SEEDS。
+using System; using System.IO; using System.Linq; using System.Text; using System.Threading.Tasks; using PriceOfBread.SimCore; using Xunit;
+namespace PriceOfBread.Tests;
+public class ProbeAo
+{
+    static readonly string Out = Environment.GetEnvironmentVariable("PROBE_OUT")!;
+    static readonly int[] Seeds = Environment.GetEnvironmentVariable("PROBE_SEEDS")!.Split(',').Select(int.Parse).ToArray();
+    [Fact] public void Wars() => Parallel.ForEach(Seeds, new ParallelOptions { MaxDegreeOfParallelism = 3 }, seed =>
+    {
+        var sb = new StringBuilder(); var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: (ulong)seed); sim.Coef.WarDeclareTension = 1e9;
+        for (int q = 1; q <= 80; q++)
+        {
+            sim.StepQuarter(); bool ok = sim.Diplomacy.Wars.Count == 0 && sim.Nations.Count == 2;
+            sb.Append($"{seed}\tQ{q}\t{(ok ? "静" : "戦")}\t国{sim.Nations.Count}");
+            foreach (var n in sim.Nations) { var w = n.World; var p = w.SelfPower!; sb.Append($"\t[{p.BaseName} 充足{w.Region.MilitaryEquipFill:F3} 力{p.Military:F3}]"); }
+            foreach (var x in sim.Diplomacy.Wars) sb.Append($"\t<{x.A.BaseName}-{x.B.BaseName} 点{x.Score:F2} 月{x.Months}>");
+            sb.Append('\n');
+        }
+        lock (Out) File.AppendAllText(Out + "_wars.txt", sb.ToString());
+    });
+    static double Wage(int seed, WorkHours law)
+    {
+        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: (ulong)seed) { DiplomacyFrozen = true }; sim.StartWarmup();
+        var w = sim.Nations[0].World; double sum = 0;
+        for (int m = 0; m < 24; m++)
+        {
+            w.WorkHours = w.Policy.WorkHours = law; foreach (var r in w.Regions) { r.Rule = [1.0, 0.0, 0.0, 0.0]; r.AdminFill = 1.0; }
+            for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+            if (m < 12) continue; double px = 0, cap = 0;
+            foreach (var r in w.Regions) foreach (var p in r.Producers) if (p.GoodId == Catalog.LaborId && p.Capacity > 0) { px += p.Capacity * r.Markets[Catalog.LaborId].Price; cap += p.Capacity; }
+            sum += px / cap / 12;
+        }
+        return sum;
+    }
+    [Fact] public void Hours() => Parallel.ForEach(Seeds, new ParallelOptions { MaxDegreeOfParallelism = 3 }, seed =>
+    { double a = Wage(seed, WorkHours.Eight), b = Wage(seed, WorkHours.Unlimited); lock (Out) File.AppendAllText(Out + "_hours.txt", $"{seed}\t{a:R}\t{b:R}\t{a / b:F4}\n"); });
+}

@@ -148,3 +148,25 @@
   失敗 PriceOfBread.Tests.WarConsumableOrderTests.G13_高い財だけを控え_安い財の割りは高い財の門で減らない [4 s]
 失敗!   -失敗:     3、合格:    18、スキップ:     0、合計:    21
 
+
+（反証の反映の後・画面だけの突然変異 p0〜p4・scripts/instruments/c373ao/mut_ui.py・事前登録 [10]）
+# 画面だけの突然変異（e3225d6da・WarConsumableScreenTests）
+== p0 rc=0
+成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6
+== p1 rc=1
+  失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5c_上位の段と空軍の行も望む量の費用で割る(q: 1, t: 1, a: 0.5)
+  失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5c_上位の段と空軍の行も望む量の費用で割る(q: 0.5, t: 0, a: 0)
+  失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5c_上位の段と空軍の行も望む量の費用で割る(q: 1, t: 0.5, a: 0)
+  失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5c_上位の段と空軍の行も望む量の費用で割る(q: 1, t: 1, a: 3)
+失敗!   -失敗:     4、合格:     2、スキップ:     0、合計:     6
+== p2 rc=1
+  失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5c_上位の段と空軍の行も望む量の費用で割る(q: 1, t: 1, a: 0.5)
+  失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5c_上位の段と空軍の行も望む量の費用で割る(q: 1, t: 0.5, a: 0)
+  失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5c_上位の段と空軍の行も望む量の費用で割る(q: 1, t: 1, a: 3)
+失敗!   -失敗:     3、合格:     3、スキップ:     0、合計:     6
+== p3 rc=1
+  失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5c_上位の段と空軍の行も望む量の費用で割る(q: 1, t: 1, a: 0.5)
+失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6
+== p4 rc=1
+  失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5c_上位の段と空軍の行も望む量の費用で割る(q: 1, t: 1, a: 0.5)
+失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6
