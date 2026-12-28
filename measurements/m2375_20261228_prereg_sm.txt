@@ -36,3 +36,8 @@
 
 [5] 採否
   腕 Z が〈判定: 恒等〉なら採る（測った種で一致・記録）。試験の赤・ビルドの赤・自己試験の赤は保留。
+
+[6] 結果の後の追記（予言の外れ）
+  ① 項 3 の条件は予言では w.GovDebt.Value > 0 だったが、Display の .Value の数を固定する番人（ValueCountRatchetTests・Display 40）が 41 で赤になった（フルスイート 1 本）。比較演算子を使う w.GovDebt > new MoneyStock(0) へ直した（意味は同じ・番人の値は動かさない）。直した後の赤だったクラスの再走は緑（129 本）。
+  ② 突然変異 M4 は、最初に選んだ resOn=false（家計の順の取り置きを外す）では ServiceMonopolyTests が緑のままだった（食の残し分とは別の道）。EconomyStep.cs:1548 の left = own - FoodKeep を left = own にすると食つきの試験が赤（失敗 1）。後者を採った。
+  ③ 試験の数：Tests 5237→5238（+2 −1）・Tests.Ui 524・FullLength 6・スキップ 6。予言どおり。
