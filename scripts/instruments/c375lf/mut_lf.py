@@ -23,6 +23,11 @@ M=[
 ('16','線路の目標が海の潜在量を読む',[(T,'s += System.Math.Max(0, r.LastLandPotential);','s += System.Math.Max(0, r.LastTradePotential);')],'E'),
 ('17','月の清算でも潜在量を書く（登録の外の追加）',[(B,'            double potential = potNew[t];\n            if (!thin)\n','            double potential = potNew[t];\n            if (tc > 0)\n')],'TradeClearing の月の清算'),
 ('18','海の荷の陸の脚を、使った港でなく自国の港の km で測る（登録の外の追加）',[(B,'landHaulNew[t] += wA * tr[t].landKm;','landHaulNew[t] += wA * tr[t].r.PortLandKm;')],'D2'),
+('19','凍った四半期も海の潜在量を書き換える（追記 [11]）',[(B,'if (!ice || nations[tr[t].nation].World.WarmupFrozen) tr[t].r.LastTradePotential = potential;','tr[t].r.LastTradePotential = potential;')],'H1 H2'),
+('20','船の取り分から凍った州を除かない（追記 [11]）',[(B,'var shareBasis = Transport.OpenShareBasis(W);','var shareBasis = Transport.ShareBasis(W);')],'H1'),
+('21','助走でも凍った港の海の道を閉じる（追記 [11]）',[(B,'(!r.LastPortFrozen || W.WarmupFrozen)','!r.LastPortFrozen')],'H2 H3'),
+('22','売り手の側に立てた量の払いを引かない（追記 [11]）',[(B,'wantSellPay += q * unitP;','')],'C6'),
+('23','買い手の側に立てた量の払いを引かない（追記 [11]）',[(B,'wantBuyPay += q * unitP; ','')],'C6'),
 ]
 F='|'.join('FullyQualifiedName~'+x for x in ('SeaLandFreightTests','CapSkipSellerPotentialTests','ClearingLazyFillTests','TradeClearingTests.月の清算','TradeClearingTests.潜在量'))
 rd=lambda p:open(os.path.join(root,p),'rb').read()

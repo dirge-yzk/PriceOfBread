@@ -686,7 +686,7 @@ public sealed class Region
     public double AdminFill = 1.0;
     public bool LastPortFrozen;
     public double LastTradeThrottle = 1.0;
-    /// <summary>海の潜在量（四半期の最初の清算が書く）＝海の道で通った荷＋海が使えずに通らなかった荷の重さ。船の目標・海の容量の取り分・律速率が読む。</summary>
+    /// <summary>海の潜在量（四半期の最初の清算が書く）＝海の道で通った荷＋海が使えずに通らなかった荷の重さ。港が凍った四半期は前の値を残す。船の目標・海の容量の取り分・律速率が読む。</summary>
     public double LastTradePotential;
     /// <summary>〔例外 ⑩ 台帳番号待ち・名簿 495〕陸の潜在量（四半期の最初の清算が書く）＝陸の道で通った荷＋海の道で通った荷のうちこの内陸の州の分。線路の目標と機関車の必要性が読む。
     /// 今ある欄（輸入と輸出の量・海の潜在量）は道の種類を持たないので導けない。線路の買いと清算の頭の φ が次の清算の前に読むので、成約からその場で作れない。</summary>

@@ -44,9 +44,9 @@ public class SeaLandFreightTests
     }
 
     /// <summary>空の盤。海の容量は全ての州で seaAll（重さ）。</summary>
-    internal static Bd Make(double seaAll = 1e12)
+    internal static Bd Make(double seaAll = 1e12, string first = "イギリス")
     {
-        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789) { DiplomacyFrozen = true };
+        var sim = new MultiNationSim([WorldData.ByName(first), WorldData.ByName("フランス")], seed: 1789) { DiplomacyFrozen = true };
         var c = sim.Coef;
         c.ClearingIdleSearchQuarters = 1; c.TransportMargin = 0; c.FreightRatePer10Mm = 0; c.PortFeeRate = 0; c.PortCapToThroughput = 1.0; c.RiskLambda = 0; c.BlockadeStapleBias = 0; c.TransportWeightMarginScale = 40.0;
         for (int i = 0; i < c.TerrainHorseCost.Length; i++) c.TerrainHorseCost[i] = 1.0;
@@ -273,6 +273,73 @@ public class SeaLandFreightTests
         var b = Make(); var uk = Ports(b, Uk); var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step(); uk[0].PortCapacity = 0; uk[1].PortCapacity = 0;
         b.Sell(uk[0], t, 1.1, 10, false); b.Sell(uk[1], t, 1.15, 40, false); b.Sell(l, t, 1.4, 100, true); b.Buy(t, 2.0, 30); b.Step();
         Eq(30, b.M(l).LastExport, "陸の成約"); Eq(10, b.SeaPot(uk[0]), "1.1 の売り手"); Eq(20, b.SeaPot(uk[1]), "1.15 の売り手"); Eq(0, b.SeaPot(t), "買い手（海は使える）");
+    }
+
+    /// <summary>買い手の予算が 5 単位分しか無ければ、海の使えない売り手が 3 つ居ても、通らなかった量は両側とも 5（同じ予算を売り手の数だけ数えない）。</summary>
+    [Fact]
+    public void C6_同じ予算を売り手の数だけ数えない()
+    {
+        var b = Make(); var uk = Ports(b, Uk).Take(3).ToList(); var t = Ports(b, Fr)[0]; t.PortCapacity = 0; Assert.Equal(3, uk.Count);
+        for (int i = 0; i < 3; i++) { uk[i].PortCapacity = 0; b.Sell(uk[i], t, 1.2 + 0.05 * i, 100, false); }
+        b.Buy(t, 2.0, 100);
+        double unit = b.M(uk[0]).Price * b.Fx(uk[0]) / b.Fx(t); var p = t.MerchantPop!;   // 返し残しのある商人＝予算は貯蓄で払えた分
+        p.SetSavings(5 * unit); p.Debt = new MoneyStock(1e12 * unit);
+        b.Step();
+        Eq(0, b.M(t).LastImport, "成約");
+        Eq(5, uk.Sum(b.SeaPot), "売り手の側の和（15 でない）"); Eq(5, b.SeaPot(uk[0]), "一番安い売り手"); Eq(5, b.SeaPot(t), "買い手の側（15 でない）");
+    }
+
+    // ───────── H 冬に凍る港 ─────────
+
+    /// <summary>海の着値は通り、陸の着値は通らない買い手の値段（売り値の倍）。道の距離は凍らない四半期の道の表から読む。</summary>
+    private static double SeaOnly(Bd b, Region s, Region t) { double sea = b.F(s, t, false), land = b.F(s, t, true); Assert.True(land > sea * 1.1, $"盤の前提：陸の着値 {land}・海の着値 {sea}"); return (sea + land) / 2; }
+    private static void Want(Bd b, Region s, Region t, double x, double mult)
+    {
+        foreach (var r in b.Node) { var m0 = b.M(r); m0.Stock = 0; m0.TargetStock = 0; m0.LastDemand = 0; m0.LastProduced = 0; m0.LastExport = 0; m0.LastImport = 0; m0.PrevImport = 0; }
+        var ms = b.M(s); ms.Price = b.Unit / b.Fx(s); ms.Stock = 1e9; ms.LastProduced = 1e15;
+        var mt = b.M(t); mt.Price = mult * b.Unit / b.Fx(t); mt.TargetStock = x; mt.LastDemand = 1e-13; mt.PrevImport = 1;
+    }
+
+    [Fact]
+    public void H1_凍った港は海の潜在量を残し船の取り分は凍らない港が使い春に戻る()
+    {
+        var b = Make(1e12, "ロシア"); var w = b.Sim.Nations[Uk].World; var t = Ports(b, Fr)[0];
+        ClearingScopeTests.SetCalendar(b.Sim, 1800, 1); b.Step();
+        var ice = Ports(b, Uk).First(r => r.LastPortFrozen); var open = Ports(b, Uk).First(r => !r.LastPortFrozen); Assert.False(t.LastPortFrozen);
+        ClearingScopeTests.SetCalendar(b.Sim, 1800, 2); b.Step(); double pIce = SeaOnly(b, ice, t), pOpen = SeaOnly(b, open, t); ClearingScopeTests.SetCalendar(b.Sim, 1801, 1);
+        foreach (var r in w.Regions) { r.PortCapacity = 0; r.LastTradePotential = 0; }
+        ice.LastTradePotential = 300; open.LastTradePotential = 100; w.ShipCapacity = 80;
+        Want(b, open, t, 100 / b.W, pOpen); b.Step();   // 冬
+        Assert.True(ice.LastPortFrozen); Eq(80 / b.W, b.M(t).LastImport, "冬の海の成約（船 80 が全部、凍らない港へ）");
+        Eq(300, ice.LastTradePotential, "凍った港の海の潜在量（前の値）"); Assert.Equal(1.0, ice.LastTradeThrottle);
+        Eq(100, open.LastTradePotential, "凍らない港の海の潜在量"); Eq(0.8, open.LastTradeThrottle, "凍らない港の律速率");
+        Eq(400, Transport.Target(w, w.Coef), "冬の後の船の目標");
+        ClearingScopeTests.SetCalendar(b.Sim, 1801, 2); Want(b, ice, t, 1000 / b.W, pIce); b.Step();   // 春の最初の清算
+        Assert.False(ice.LastPortFrozen); Eq(60 / b.W, b.M(t).LastImport, "春の海の成約（船 80×300÷400）"); Eq(1000, ice.LastTradePotential, "春の海の潜在量");
+    }
+
+    [Fact]
+    public void H2_助走では凍った港の海の荷が通らなかった荷として立ち_ふだんの冬は前の値が残る()
+    {
+        foreach (bool warm in new[] { true, false })
+        {
+            var b = Make(1e12, "ロシア"); var t = Ports(b, Fr)[0]; var ice = Ports(b, Uk).First(r => r.Name == "サンクトペテルブルク"); double p = SeaOnly(b, ice, t);   // 盤は春で作ってある
+            ClearingScopeTests.SetCalendar(b.Sim, 1801, 1); foreach (var n in b.Sim.Nations) n.World.WarmupFrozen = warm; b.Step();
+            Assert.True(ice.LastPortFrozen); ice.LastTradePotential = 7 * b.W;
+            Want(b, ice, t, 10, p); b.Step();
+            Eq(0, b.M(t).LastImport, "成約"); Eq(warm ? 10 : 7, b.SeaPot(ice), "凍った港の海の潜在量"); Assert.Equal(1.0, ice.LastTradeThrottle);
+            Eq(0, b.SeaPot(t), "買い手の海の潜在量（買い手の海は使える）");
+        }
+    }
+
+    [Fact]
+    public void H3_冬で止めた助走の後の船は凍る港の荷を含む目標で解かれる()
+    {
+        var sim = World5(1789); sim.StartWarmup(null, 2); var w = sim.Nations.First(n => n.World.Regions.Any(r => r.Name == "サンクトペテルブルク")).World;
+        double ice = w.Regions.Where(r => r.LastPortFrozen).Sum(r => r.LastTradePotential), all = w.Regions.Sum(r => Math.Max(0, r.LastTradePotential));
+        Assert.True(ice > 0.01 * all && all > 0, $"凍る港の州の海の潜在量 {ice}・全ての州 {all}");
+        Assert.All(w.Regions.Where(r => r.LastPortFrozen), r => Assert.Equal(0.0, r.LastPortThroughput));
+        Eq(1.0, w.ShipCapacity / (all * (1 + w.ColonialShipBurden)), "開幕の船の容量÷目標");
     }
 
     // ───────── D 陸の潜在量と陸の運び ─────────

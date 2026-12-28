@@ -75,11 +75,19 @@ public static class Transport
         return (evenShare, totalPot);
     }
 
+    /// <summary>清算の海の容量の取り分の基底＝港が凍っていない州（Region.LastPortFrozen を清算の頭が先に書く）だけの和。凍った州は船を使わないので取り分を持たず、残りの州で配り直す（和は 1）。</summary>
+    internal static (double Even, double TotalPot) OpenShareBasis(World w)
+    {
+        int open = 0; double totalPot = 0;
+        foreach (var r in w.Regions) if (!r.LastPortFrozen) { open++; totalPot += System.Math.Max(0, r.LastTradePotential); }
+        return (open > 0 ? 1.0 / open : 0.0, totalPot);
+    }
+
     internal static double RegionShare((double Even, double TotalPot) b, Region r)
         => b.TotalPot > 1e-9 ? System.Math.Max(0, r.LastTradePotential) / b.TotalPot : b.Even;
 
     /// <summary>(1137) 鉄道の need の取り分の基底（敷きと清算の φ だけが読む）。州の産出の比（分母＝GdpPerMonth・分子はその取り直しの控え）。
-    /// 取り分の規則は 2 本：清算の海の容量・割譲の船の移しは海の潜在量の比（ShareBasis・RegionShare）、鉄道の need だけがこの基底（別の量を 1 回ずつ数える）。</summary>
+    /// 取り分の規則は 2 本：清算の海の容量（凍った州を除く OpenShareBasis）・割譲の船の移し（ShareBasis）は海の潜在量の比（RegionShare）、鉄道の need だけがこの基底（別の量を 1 回ずつ数える）。</summary>
     internal static (double Even, double TotalPot) RailNeedBasis(World w, Coefficients c)
         => (w.Regions.Count > 0 ? 1.0 / w.Regions.Count : 1.0, w.GdpPerMonth.Value);
 

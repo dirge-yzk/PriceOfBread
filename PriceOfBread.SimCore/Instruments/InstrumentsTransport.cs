@@ -768,17 +768,18 @@ public static partial class Instruments
         return y;
     }
 
-    /// <summary>(1386) region_s の末尾 7 列（州ごとの値を tab で連ねた文字列）。regionShareEnd は国ごとに ShareBasis を 1 回だけ作る。gdpOutputShareEnd は w.GdpPerMonth を呼ばない（台帳と控えを動かさない）。</summary>
+    /// <summary>(1386) region_s の末尾 7 列（州ごとの値を tab で連ねた文字列）。regionShareEnd は国ごとに OpenShareBasis を 1 回だけ作る（港の凍った州は容量も取り分も 0）。gdpOutputShareEnd は w.GdpPerMonth を呼ばない（台帳と控えを動かさない）。</summary>
     internal static Dictionary<Region, string> RegionExtraRows(World w)
     {
         var res = new Dictionary<Region, string>(w.Regions.Count, ReferenceEqualityComparer.Instance);
-        var basis = Transport.ShareBasis(w);
+        var basis = Transport.OpenShareBasis(w);
         double tot = 0; var outs = new double[w.Regions.Count];
         for (int i = 0; i < outs.Length; i++) { outs[i] = RegionOutputRef(w.Regions[i]); tot += outs[i]; }
         for (int i = 0; i < outs.Length; i++)
         {
             var r = w.Regions[i]; var (imp, prod) = StapleFlows(r);
-            res[r] = string.Join('\t', F(Transport.SeaCapacity(w.ShipCapacity / (1.0 + w.ColonialShipBurden), Transport.RegionShare(basis, r), w.Coef.PortCapToThroughput * r.PortCapacity)), F(r.LastTradeThrottle), F(Transport.RegionShare(basis, r)), F(WorkerSinkShare(r)), F(imp), F(prod), F(tot > 1e-9 ? outs[i] / tot : double.NaN));
+            double sh = r.LastPortFrozen ? 0.0 : Transport.RegionShare(basis, r);
+            res[r] = string.Join('\t', F(r.LastPortFrozen ? 0.0 : Transport.SeaCapacity(w.ShipCapacity / (1.0 + w.ColonialShipBurden), sh, w.Coef.PortCapToThroughput * r.PortCapacity)), F(r.LastTradeThrottle), F(sh), F(WorkerSinkShare(r)), F(imp), F(prod), F(tot > 1e-9 ? outs[i] / tot : double.NaN));
         }
         return res;
     }

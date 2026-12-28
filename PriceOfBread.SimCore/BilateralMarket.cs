@@ -468,12 +468,10 @@ public sealed partial class InternationalMarket
             natHostility[i] = dip is { } dH && W.SelfPower is { } spH ? dH.BasinHostility(spH) : new double[Basins.Count];
             bool any = false; foreach (var hv in natHostility[i]) if (hv > 1e-9) { any = true; break; }
             natAnyHostile[i] = any;
-            var shareBasis = Transport.ShareBasis(W);
-            railTgtN[i] = Transport.RailTarget(W); railEvenN[i] = shareBasis.Even; railPotN[i] = double.NaN;   // (1137) 鉄道の need の産出の和は下の φ で線路のある州が初めて読むときに取る
+            railTgtN[i] = Transport.RailTarget(W); railEvenN[i] = W.Regions.Count > 0 ? 1.0 / W.Regions.Count : 1.0; railPotN[i] = double.NaN;   // (1137) 鉄道の need の産出の和は下の φ で線路のある州が初めて読むときに取る
             double shipCapNat = W.ShipCapacity / (1.0 + W.ColonialShipBurden);
             foreach (var r in W.Regions)
             {
-                double share = Transport.RegionShare(shareBasis, r);
                 if (firstClearingOfQuarter) { r.LastPortThroughput = 0; r.LastLandPartnerName = ""; r.LastLandPartnerFlow = 0; }
                 // (1643) portStart（Dictionary）は PrepJoinRows が tr の順に入れる（糸に分けない）
                 var cc = Climate.CityCoord(r.Name);
@@ -501,14 +499,16 @@ public sealed partial class InternationalMarket
                     break;
                 }
                 if (lat == 0 && lon == 0) linked = false;
-                if (linked && Climate.PortFrozen(lat, lon, clearingQuarter % Calendar.QuartersPerYear)) { linked = false; r.LastPortFrozen = true; }
-                else r.LastPortFrozen = false;
-                double cap = Transport.SeaCapacity(shipCapNat, share, c.PortCapToThroughput * r.PortCapacity);   // 海の容量＝海の道の成約だけが使う
-                bool seaOk = linked;
+                r.LastPortFrozen = linked && Climate.PortFrozen(lat, lon, clearingQuarter % Calendar.QuartersPerYear);
+                // 凍った港は海の道を持たない。助走だけは道を残して容量を 0 にする：暦が冬で止まり季節が来ないので、海で運びたい荷を〈通らなかった量〉として潜在量に立てる（成約は陸だけ）
+                bool seaOk = linked && (!r.LastPortFrozen || W.WarmupFrozen);
                 if (cc.Lat != 0 || cc.Lon != 0) linked = true;
                 // (1643) tr の大きさは PrepRowOffsets が先に整える
-                tr[tcA++] = (i, r, lat, lon, landKm, cap, linked, cc.Lat, cc.Lon, seaOk);
+                tr[tcA++] = (i, r, lat, lon, landKm, 0.0, linked, cc.Lat, cc.Lon, seaOk);
             }
+            var shareBasis = Transport.OpenShareBasis(W);   // 凍結の印を全ての州へ書いた後
+            for (int k = rowOff[i]; k < tcA; k++)   // 海の容量＝海の道の成約だけが使う
+                tr[k].cap = tr[k].r.LastPortFrozen ? 0.0 : Transport.SeaCapacity(shipCapNat, Transport.RegionShare(shareBasis, tr[k].r), c.PortCapToThroughput * tr[k].r.PortCapacity);
         }
         var seaNodeOf = ClearScratch.Fit(ref sc.SeaNodeOf, tc); var seaHalf = ClearScratch.Fit(ref sc.SeaHalf, tc);
         for (int t0 = 0; t0 < tc; t0++)
@@ -941,7 +941,7 @@ public sealed partial class InternationalMarket
                 int rowBase = t * tc; bool hostileRow = natAnyHostile[ni];
                 double tMargin = c.TransportMargin, blockStaple = c.BlockadeStapleBias; bool stapleTier = gd.Tier == GoodTier.Staple;
                 bool buyerSea = SeaOpen(capLeft[t], Wg), seaCut = false;   // buyerSea＝買い手に海の残りがある・seaCut＝海が使えず陸でもつながらない売り手を捨てた（計器の出口の理由だけが読む）
-                int rmN = 0; double wantSellQ = 0, wantBuyQ = 0, powLp1 = double.NaN, powLp2 = double.NaN;   // 外した荷の数・この行で売り手の側と買い手の側に立てた通らなかった量・自分の値段で読む需要の倍率（行で 1 度）
+                int rmN = 0; double wantSellQ = 0, wantBuyQ = 0, wantSellPay = 0, wantBuyPay = 0, powLp1 = double.NaN, powLp2 = double.NaN;   // 外した荷の数・この行で売り手の側と買い手の側に立てた通らなかった量とその払い・自分の値段で読む需要の倍率（行で 1 度）
                 bool insOnC = Instruments.On;
                 double baseMul = 1 + c.TransportMargin;
                 double lbMul = baseMul + Math.Min(wedge, 0.0);
@@ -1079,7 +1079,7 @@ public sealed partial class InternationalMarket
                         bestKmA = bestPos >= 0 ? candK![bestPos] : 0;
                         if (rmN > 0)
                         {   // 海が使えずに通らなかった量（四半期の最初の清算だけ＝rmN が正）：外した荷のうち海の着値が〈選んだ最良の着値と買い手の値段の小さい方〉より安い物を、安い順（同じなら番号の順）に見る。陸の方が安ければ海で運びたかった荷は無い。
-                            // 売り手の側は望まれた量へ足し（財の終わりに出せた量で締める）、買い手の側は買い手の海が使えない時だけ直に書く。どちらも行の和は欲しい量 want を超えない。1 度見た物は見直さない。
+                            // 売り手の側は望まれた量へ足し（財の終わりに出せた量で締める）、買い手の側は買い手の海が使えない時だけ直に書く。どちらも行の和は欲しい量 want を超えず、払いの和は残りの予算を超えない。1 度見た物は見直さない。
                             double lim = Math.Min(bestDelA, lp);
                             if (double.IsNaN(powLp1)) { double q0 = RefGold(gd, tr[t].r, exRate[ni]) / lp; powLp2 = DetMath.Pow(q0, twoEps); powLp1 = DetMath.Pow(q0, c.PriceElasticity); }
                             double want = Math.Max(0, Math.Min(BuyPriceQty(m, powLp2, m.LastProduced), m.TargetStock + m.LastDemand * powLp1 - m.LastProduced - m.Stock));   // 買い手の欲しい量＝自分の値段で読む
@@ -1096,18 +1096,18 @@ public sealed partial class InternationalMarket
                                 int ps = rmS[pick], pn = sellers[ps].Node;
                                 double unitP = sellers[ps].Price * (1 + (tr[pn].nation != ni ? duty : 0.0) + (freightRate > 1e-12 ? freightRate * rmK[pick] / Diplomacy.DistanceNormKm : 0.0)
                                     + (portOwner[t] is not null ? c.PortFeeRate : 0.0) + (portOwner[pn] is not null ? c.PortFeeRate : 0.0)) / exRate[ni];
-                                double room = Math.Min(left[ps], budget[t] / Math.Max(1e-12, unitP));
+                                unitP = Math.Max(1e-12, unitP);
                                 if (needS && (rmSeen[pick] & 1) == 0)
                                 {
                                     rmSeen[pick] |= 1;
-                                    double q = Math.Min(room, want - wantSellQ);
-                                    if (q > 0) { seaWant[ps] += q; seaWantW[ps] += q * potW; wantSellQ += q; }
+                                    double q = Math.Min(Math.Min(left[ps], (budget[t] - wantSellPay) / unitP), want - wantSellQ);
+                                    if (q > 0) { seaWant[ps] += q; seaWantW[ps] += q * potW; wantSellQ += q; wantSellPay += q * unitP; }
                                 }
                                 if (needB && (rmSeen[pick] & 2) == 0)
                                 {
                                     rmSeen[pick] |= 2;
-                                    double q = Math.Min(room, want - wantBuyQ);
-                                    if (q > 0) { potNew[t] += q * Wg * potW; wantBuyQ += q; ls?.BuyerCut(t, q * Wg * potW); }
+                                    double q = Math.Min(Math.Min(left[ps], (budget[t] - wantBuyPay) / unitP), want - wantBuyQ);
+                                    if (q > 0) { potNew[t] += q * Wg * potW; wantBuyQ += q; wantBuyPay += q * unitP; ls?.BuyerCut(t, q * Wg * potW); }
                                 }
                             }
                         }
@@ -1259,7 +1259,7 @@ public sealed partial class InternationalMarket
             }
             if (!thin)
                 for (int s = 0; s < sellers.Count; s++)
-                {   // 売り手の側の締め：同じ在庫を買い手の行の数だけ数えない＝通った量と合わせても、清算の頭に出せた量を超えない
+                {   // 売り手の側の締め：同じ在庫を買い手の行の数だけ数えない＝海で通った量と合わせても、清算の頭に出せた量を超えない（海で通らず陸へ替えた荷は、海と陸の潜在量に 1 度ずつ立つ）
                     if (!(seaWant[s] > 0)) continue;
                     double wS = Math.Min(seaWant[s], Math.Max(0, sellers[s].Stock - seaOut[s])) * Wg * (seaWantW[s] / seaWant[s]);
                     potNew[sellers[s].Node] += wS; ls?.SellerCut(sellers[s].Node, wS);
@@ -1287,8 +1287,11 @@ public sealed partial class InternationalMarket
             double potential = potNew[t];
             if (!thin)
             {
-                tr[t].r.LastTradeThrottle = potential > 1e-9 && cap < double.MaxValue ? Math.Min(1.0, cap / potential) : 1.0;
-                tr[t].r.LastTradePotential = potential;
+                // 港が凍った州は海の荷を測れない＝海の潜在量は前の値を残す（Diplomacy.SyncBasinPresence の凍った海盆と同じ扱い）。0 を書くと春の最初の清算で船の取り分が 0 になり、船の目標も冬ごとに落ちる。
+                // 律速率は 1（容量の詰まりではない）。助走は季節が来ないので、通らなかった量をそのまま書く
+                bool ice = tr[t].r.LastPortFrozen;
+                tr[t].r.LastTradeThrottle = !ice && potential > 1e-9 && cap < double.MaxValue ? Math.Min(1.0, cap / potential) : 1.0;
+                if (!ice || nations[tr[t].nation].World.WarmupFrozen) tr[t].r.LastTradePotential = potential;
                 tr[t].r.LastLandPotential = landPotNew[t]; tr[t].r.LastLandHaul = landHaulNew[t];
             }
         }

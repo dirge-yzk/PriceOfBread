@@ -8,7 +8,7 @@ namespace PriceOfBread.SimCore;
 // 突き合わせの列（その国の州の中の最大・四半期の全ての清算の最大。正しければ 0 か丸めの大きさ）：
 //   seaCapOverMaxShare＝(海の成約の重さ−海の容量)÷海の容量・seaLeftErrMaxShare＝|本体の残り−(容量−海の成約)|÷海の容量・
 //   landPotErrMaxShare／landHaulErrMaxShare＝|本体の陸の潜在量／陸の運び−計器の和|÷計器の和・seaPotShortMaxShare＝(計器の海の成約−本体の海の潜在量)÷計器の海の成約。
-// 数の列：seaDeals・landDeals＝成約の数（買い手の国）・seaDealsNoRoom＝両端のどちらかの海の残りが無いのに海の道だった成約（正しければ 0）・landDealsSeaZero＝両端のどちらかの海の残りが無い時の陸の成約。
+// 数の列：seaDeals・landDeals＝成約の数（買い手の国）・seaDealsNoRoom＝両端のどちらかで、海の容量が 0 か、すでに容量の 1e-9 倍を超えて使い過ぎているのに海の道だった成約（正しければ 0・残りがほぼ 0 の時の成約は数えない＝容量の超えは seaCapOverMaxShare と seaLeftErrMaxShare が主）・landDealsSeaZero＝両端のどちらかの海の残りが無い（容量の 1e-9 倍まで）時の陸の成約。
 public static partial class Instruments
 {
     internal const string CapskipHeaderText = "quarter\tyear\tnation\tseaCapPerMonth\tseaWeight\tlandWeight\tseaToLandWeight\tseaCutSellerWeight\tseaCutBuyerWeight\t"
@@ -38,12 +38,13 @@ public static partial class Instruments
             Array.Clear(sea); Array.Clear(seaMul); Array.Clear(land); Array.Clear(haul);
             for (int i = 0, k = 0; i < ns.Count; i++)
             {
-                var w = ns[i].World; double pot = 0; int nr = w.Regions.Count;
-                foreach (var r in w.Regions) if (r.LastTradePotential > 0) pot += r.LastTradePotential;
+                var w = ns[i].World; double pot = 0; int nr = 0;   // 港の凍った州は船を使わない
+                foreach (var r in w.Regions) if (!r.LastPortFrozen) nr++;
+                foreach (var r in w.Regions) if (!r.LastPortFrozen && r.LastTradePotential > 0) pot += r.LastTradePotential;
                 foreach (var r in w.Regions)
                 {
                     double share = pot > 1e-9 ? (r.LastTradePotential > 0 ? r.LastTradePotential : 0.0) / pot : 1.0 / nr;
-                    cap[k] = w.ShipCapacity / (1.0 + w.ColonialShipBurden) * share + w.Coef.PortCapToThroughput * r.PortCapacity;
+                    cap[k] = r.LastPortFrozen ? 0.0 : w.ShipCapacity / (1.0 + w.ColonialShipBurden) * share + w.Coef.PortCapToThroughput * r.PortCapacity;
                     if (f) Of(k)[CkSeaCap] += cap[k];
                     k++;
                 }
@@ -53,7 +54,7 @@ public static partial class Instruments
         /// <summary>成約 1 件：<paramref name="rt"/>＝経路の分解（実の km は計器が道の表から引いた物）・<paramref name="wt"/>＝重さ・<paramref name="mult"/>＝休眠の探しの倍・<paramref name="replaced"/>＝海が使えずに陸の着値で入れ直した候補か。</summary>
         internal void Deal(int buyer, int seller, in TrRoute rt, double wt, double mult, bool replaced)
         {
-            var q = Of(buyer);   // 容量の 1e-9 倍までの残りは丸めの大きさ＝〈無い〉と読む
+            var q = Of(buyer);
             if (rt.Sea)
             {
                 q[CkSeaW] += wt; q[CkSeaDeals]++; if (Over(buyer) || Over(seller)) q[CkNoRoom]++;
