@@ -132,16 +132,16 @@ public class OverbuyAheadTests
         }
     }
 
-    /// <summary>T8：先読みで止まる行は 1 回の成約で終わる。買った量の足し引きの丸めの分だけ小さな成約が続かない。需要は 1 と 100 万倍・在庫は 25 通り。
+    /// <summary>T8：先読みで止まる行は 1 回の成約で終わる。買った量の足し引きの丸めの分だけ小さな成約が続かない。需要は 1（25 通り）と 150 万（400 通り）の在庫（在庫＋買う量が、丸めで止まる在庫の隣の数へ落ちる組を含む大きさ・数）。
     /// ⚠突然変異：成約の後に止まる在庫を今の在庫へ置き直さない・止まる在庫を成約ごとに求め直す → 赤。</summary>
     [Fact]
     public void T8_先読みで止まる行の成約は1回()
     {
         var (b, s, t) = One(20, 17); var mk = b.Sim.Market;
-        foreach (double d in new[] { 1.0, 1e6 })
-            for (int i = 1; i <= 25; i++)
+        foreach (double d in new[] { 1.0, 1.5e6 })
+            for (int i = 1; i <= (d > 1 ? 400 : 25); i++)
             {
-                Seller(b, s, t, 0.5, 1e12); Buyer(b, t, 20, d, have: 0.0021 * i); long n0 = mk.DealCount, k0 = mk.Cost[CostLedger.ClearingAheadSolves];
+                Seller(b, s, t, 0.5, 1e12); Buyer(b, t, 20, d, have: 0.022 + 0.00003 * 0.7310585786300049 * i); long n0 = mk.DealCount, k0 = mk.Cost[CostLedger.ClearingAheadSolves];
                 b.Step(); Assert.InRange(b.M(t).Stock / d, 0.06, 0.10);
                 Assert.Equal(1, mk.DealCount - n0); Assert.Equal(1, mk.Cost[CostLedger.ClearingAheadSolves] - k0);
             }

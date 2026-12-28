@@ -52,7 +52,7 @@ public class GoodsStepTests
     private static double Pure(in MarketFlow.GoodsK k, double refAbs, Case b, int h) => MarketFlow.GoodsStep(k, b.P * refAbs, b.D, b.Q, b.S, b.X, refAbs, h, out _) / refAbs;
 
     /// <summary>T1：純関数の歩みは、国内の値段の歩み（StepDay）と同じビット＝同じ引数で同じ値・市場の欄の読み落としが無い。
-    /// ⚠突然変異：関数の側の輸出の足しを落とす → 赤（輸出の在る盤と無い盤の値段が同じになる＝下の 2 つ目の確かめ）。</summary>
+    /// 式の中身（輸出の足しなど）を落とす突然変異は T16 が赤になる（StepDay も同じ 1 本を呼ぶので、ここでは見えない）。</summary>
     [Theory]
     [InlineData(30)]
     [InlineData(10)]
