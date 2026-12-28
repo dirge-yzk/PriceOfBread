@@ -54,7 +54,6 @@ public sealed partial class Coefficients
     public double CapacityFromFoodOutput = 0.5;   // 扶養力の食料産出アンカーの重み（実食料産出アンカーと初期人口の基準の混ぜ）
     public double OverworkMortalityWeight = 0.015;   // 短時間側 OverworkHealthSlope=0.015 と対称の初期値＝無制限14hで扶養力−0.03（12 時間を超える分に産出の増えは無い＝労働時間の法の倍 LaborSupply.LawHoursOutput は 12 時間で 1・長い労働時間の産出の増えは法が届いた工場の労働だけ＝lawHoursMul の相手）
     public double EpidemicIntraCountrySpread = 0.5;   // 人14（疫病の州間伝播）：TriggerEpidemicの感染窓中に最過密州から次過密州へ与える二次スパイクの減衰致死率倍率
-    public double PromotionLiteracySelection = 0.5;   // 人1：昇格の識字選抜強度（Meritocracy）
     public double CrossBorderOppGapThreshold = 0.5;   // 州機会gapの発火閾値
     public double MigrationDistanceScale = 10000.0;   // >0で距離を読む＝州の座標の間の距離を読む
     public RatePerQuarter ImmigrationReceiveCapPerQuarter = new(0.012);   // 受け入れの上限の率（/四半期）：国内（÷3 で 1 か月）は 率×行き先の空き×(食×住居)^指数・越境は 率×法の率×行き先の空き×(食×住居)^指数。経緯は実装ログ (1436)(1443)(1455)

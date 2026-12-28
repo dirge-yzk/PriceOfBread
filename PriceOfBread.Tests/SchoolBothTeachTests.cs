@@ -142,7 +142,7 @@ public class SchoolBothTeachTests
         Assert.False(c.Bankrupt);
     }
 
-    // ---- (エ) 教師の入りは教育法を読まない（昇格の道・職探しの道の 2 か所）
+    // ---- (エ) 専門職の入りは教育法を読まない（工場労働者からの入り・職探しの道の 2 か所）
 
     /// <summary>工場労働者と職人の稼ぎを 1、教師と医者の稼ぎを 10、ほかの行き先を 0 に置いた盤で社会移動を 1 回。返り値＝教師と医者の増え分の和。</summary>
     private static (double Teacher, double Doctor) Entry(EducationLaw law, bool promotion)
@@ -151,7 +151,7 @@ public class SchoolBothTeachTests
         sim.Run(8);
         var w = sim.World; var c = w.Coef; SetLaw(w, law);
         Quiet(c);
-        if (promotion) c.PromotionSpeedPerQuarter = new RatePerQuarter(0.04); else c.JobSearchRatePerQuarter = new RatePerQuarter(0.10);
+        if (promotion) c.MiddleExitRatePerQuarter = new RatePerQuarter(0.03); else c.JobSearchRatePerQuarter = new RatePerQuarter(0.10);
         double t0 = 0, d0 = 0, t1 = 0, d1 = 0;
         foreach (var r in w.Regions)
         {
@@ -163,6 +163,7 @@ public class SchoolBothTeachTests
                 p.UnemploymentRate = new Share(0); p.UnemploymentEma = new Share(0);
             }
             var a = r.Pops[r.ArtisanPopIndex]; a.UnemploymentRate = new Share(0.5); a.UnemploymentEma = new Share(0.5); a.Literacy = 0.8;
+            SocialBoards.Open(r, r.TeacherPopIndex, 1000); SocialBoards.Open(r, r.DoctorPopIndex, 1000);
             t0 += r.Pops[r.TeacherPopIndex].Size; d0 += r.Pops[r.DoctorPopIndex].Size;
         }
         Meritocracy.Step(w, c);
@@ -172,21 +173,23 @@ public class SchoolBothTeachTests
 
     private static void Quiet(Coefficients c)
     {
-        c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
+        c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
         c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
     }
 
     [Theory]
-    [InlineData(true)]    // 昇格の道
+    [InlineData(true)]    // 工場労働者からの入り
     [InlineData(false)]   // 職探しの道
-    public void エ_教師の入りはどの法でも公教育と同じ量_医者は宗教教育で20分の1のまま(bool promotion)
+    public void エ_教師と医者の入りはどの法でも公教育と同じ量(bool promotion)
     {
         var pub = Entry(EducationLaw.Public, promotion);
         Assert.True(pub.Teacher > 0.01 && pub.Doctor > 0.01, $"前提：公教育で入りが無い（教師 {pub.Teacher}・医者 {pub.Doctor}）");
         foreach (var law in new[] { EducationLaw.Religious, EducationLaw.None, EducationLaw.Compulsory })
-            Assert.True(Math.Abs(Entry(law, promotion).Teacher / pub.Teacher - 1) < 1e-9, $"{(promotion ? "昇格" : "職探し")}の道：{law} の教師の入り {Entry(law, promotion).Teacher}・公教育 {pub.Teacher}");
-        Assert.Equal(0.05, Entry(EducationLaw.Religious, promotion).Doctor / pub.Doctor, 9);   // 対照：ほかの専門職の水路は残る
+        {
+            var got = Entry(law, promotion);
+            Assert.True(Math.Abs(got.Teacher / pub.Teacher - 1) < 1e-9 && Math.Abs(got.Doctor / pub.Doctor - 1) < 1e-9, $"{(promotion ? "工場労働者から" : "職探し")}：{law} の教師 {got.Teacher}・医者 {got.Doctor}／公教育 {pub.Teacher}・{pub.Doctor}");
+        }
     }
 
     // ---- (オ) 売上の保存

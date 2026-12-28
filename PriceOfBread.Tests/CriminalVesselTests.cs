@@ -232,9 +232,7 @@ public class CriminalVesselTests
             var src = r.Pops[r.Pops.FindIndex(x => x.ClassId == PopClass.Peasant)];
             src.EarnedPerMonth = src.LastEarnedPerMonth = new MoneyPerMonth(1.0);
             double s0 = crim.Size;
-            double vac = 0;
-            object?[] args = [r, w, src, 0, 50.0, 1.0, 0.0, w.Coef, vac, forced];
-            typeof(Meritocracy).GetMethod("RouteViaPool", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, args);
+            SocialBoards.Route(r, w, src, 0, 50.0, forced: forced);
             return crim.Size - s0;
         }
         foreach (double temperature in new[] { 0.15, 0.0 })

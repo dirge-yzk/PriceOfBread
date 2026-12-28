@@ -61,7 +61,7 @@ public class ArtisanEntryTests
         sim.StepQuarter();
         var w = sim.Nations[0].World; var c = w.Coef; var off = new RatePerQuarter(0);
         Assert.Equal(Rate, c.MiddleExitRatePerQuarter.Value); Assert.Equal(1.5, c.PromotionPremium);
-        c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.PromotionSpeedPerQuarter = off; c.JobSearchRatePerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off;
+        c.SoldierMigrationRatePerMonth = new RatePerMonth(0); SocialBoards.NoReaders(w); c.JobSearchRatePerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off;
         c.CapitalRiseRatePerQuarter = off; c.UpperFallRatePerQuarter = off;
         foreach (var x in w.Regions)
             for (int i = 0; i < x.Pops.Count; i++)
