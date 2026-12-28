@@ -113,11 +113,11 @@ public class LawstepInstrumentTests
         {
             var w = b.W;
             Pin(b); Step(b); flush();
-            Instruments.LawstepSideBegin(w); w.WorkHours = (WorkHours)(((int)w.WorkHours + 1) % 4); Instruments.LawstepSideEnd(w, 4);   // 前後で段が変わる→ 4（(2356) 5 は欠番＝今も本体が使う 4 で同じ性質を見る）
+            Instruments.LawstepSideBegin(w); w.WorkHours = (WorkHours)(((int)w.WorkHours + 1) % 4); Instruments.LawstepSideEnd(w);   // 前後で段が変わる→ 4（(2356) 5 は欠番＝今も本体が使う 4 で同じ性質を見る）
             Pin(b); Step(b); flush();
-            Instruments.LawstepSideBegin(w); Instruments.LawstepSideEnd(w, 4);   // 段が変わらない → 行なし
+            Instruments.LawstepSideBegin(w); Instruments.LawstepSideEnd(w);   // 段が変わらない → 行なし
             Pin(b); Step(b); flush();
-            Instruments.LawstepSideBegin(w); w.Suffrage = (Suffrage)(((int)w.Suffrage + 1) % 4); Instruments.LawstepSideEnd(w, 4);   // 譲歩の前後
+            Instruments.LawstepSideBegin(w); w.Suffrage = (Suffrage)(((int)w.Suffrage + 1) % 4); Instruments.LawstepSideEnd(w);   // 譲歩の前後
             Pin(b); Step(b); flush();
         });
         Assert.Single(all[1]); Assert.Equal("4", Col(all[1][0], "writerCode")); Assert.Equal("ShorterHours", Col(all[1][0], "axis"));

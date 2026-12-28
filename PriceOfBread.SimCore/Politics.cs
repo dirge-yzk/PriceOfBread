@@ -682,7 +682,7 @@ public static class Politics
         w.MandateSpent += spend;
         w.MandateSpentNew += spend;
         foreach (var p in f.Region.Pops) if (p.IsCommoner) p.Militancy *= c.ReformMilitancyRelief;
-        Instruments.LawstepSideEnd(w, 4);
+        Instruments.LawstepSideEnd(w);
         w.LogAdd(EventForm.DemandsAccepted, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(f));
     }
 
