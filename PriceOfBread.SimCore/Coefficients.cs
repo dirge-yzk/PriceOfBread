@@ -35,7 +35,7 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
 
     // --- pop 意思決定（§9-D・段1）---
     public double Mobility = 0.02;            // 階級間の再配分速度（緩和）
-    public double MigrationTemperature = 0.15; // softmax 温度（低温＝ほぼ最善へ）
+    public double TownPullGapOverFood = 0.29; // 農村と町の 1 人の現金の差がこれ×1 人の月の食の代金だけ開くと、町を選ぶ人÷村を選ぶ人が e 倍になる（旧の名目の 0.15÷食の代金の世界の平均 0.52＝値段の単位が変わっても人の動きは同じ・〈AI の推奨・確認待ち〉）
 
     // --- 技術・教育（§2.8／§9-H・段2）---
     public double ScoreInertiaRate = 0.02;   // 序列に使う国力を在庫化する1四半期あたりの追従率

@@ -27,7 +27,7 @@ public sealed partial class Coefficients
     public Share ReligiousProfessionShare = new(0.05); // 宗教教育下の技師・医者への昇格係数（教師は読まない・神学校は技師をほぼ再生産できない＝世俗水路。官僚は例外）
     public double PromotionPremium = 1.5;        // 〔例外 ② A101〕入りと出の点の倍率。転職に要る給与倍率（機会費用＋資格取得の壁＝現状維持バイアス。雇用枠は廃止＝職の需給は給与が表現する）
     public RatePerQuarter JobSearchRatePerQuarter = new(0.025);         // 同階級のもっともマシな職へ資格（識字×近代エリートの就学）の按分で転職し、駄目なら1段下の最良職へ降格
-    public double JobPoolTemperature = 0.15;   // MigrationTemperature と同じ値
+    public double JobPoolTemperature = 0.15;   // 職探しの行き先を所得の差（名目）で分ける幅
     // --- 社会移動リアリティ監査 2026-08-15（docs/202608/20260815_社会移動リアリティ監査_部分完了.md・点火状況は各行参照・点火は1本1バッチのA/B）---
     public double JobSearchUsesEma = 0.02;           // プール流入の駆動を瞬間UでなくU多年EMAへ＝循環失業は滞留して闘争度になり（Politics既存）、慢性失業だけが職業転換を駆動（手織工の遅さと恐慌の怒りが同じ係数から分岐）。使用人だけは読まない（暮らしの差で出る＝Meritocracy.ServantShort）
     // --- 作者裁定2026-08-16（同監査 rank7/8/12・点火状況は各行参照・実装は Meritocracy.cs・点火は1本1バッチのA/B）---

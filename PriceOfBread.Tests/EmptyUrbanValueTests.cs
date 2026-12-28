@@ -54,26 +54,26 @@ public class EmptyUrbanValueTests
             // 農村 1,000・都市 0・P_L 3・P_F 1・一人あたりの労働 0.5 → ℓ＝0.5×1000÷1000＝0.5・V_u＝1.5・V_r＝0.5 → g＞0
             var (w, r, rural, urban, c) = Board(1000, 0, pl: 3.0, pf: 1.0, capPerHead: 0.5);
             Assert.Equal(RegionTier.Core, r.Tier);
-            Instruments.UrxPd(w, r, 1.0);
+            Instruments.UrxPd(w, r, new MoneyPerMonth(0.5), 1.0);
             var p = Instruments.UrxMktPeek(w);
             Assert.Equal(1, p.RegionMonths); Assert.Equal(1, p.EmptyHome); Assert.Equal(0, p.EmptyCol);
             Assert.Equal(1, p.EmptyGPos); Assert.Equal(1, p.EmptyGPosA2); Assert.Equal(0, p.Stuck);
             Assert.Equal(1000 * 1.5, p.WVu, 9); Assert.Equal(1000 * 0.5, p.WVr, 9); Assert.Equal(p.WVr, p.WVrA2, 12);
             // 次の月（Tick＋1 か月）も都市 0 のまま＝数える
             w.Tick += Calendar.DaysPerMonth;
-            Instruments.UrxPd(w, r, 1.0);
+            Instruments.UrxPd(w, r, new MoneyPerMonth(0.5), 1.0);
             p = Instruments.UrxMktPeek(w);
             Assert.Equal(1, p.Stuck); Assert.Equal(1, p.StuckA2); Assert.Equal(2, p.EmptyHome);
             // 人が入った（都市 5）＝数えない
             urban.Size = 5; w.Tick += Calendar.DaysPerMonth;
-            Instruments.UrxPd(w, r, 1.0);
+            Instruments.UrxPd(w, r, new MoneyPerMonth(0.5), 1.0);
             p = Instruments.UrxMktPeek(w);
             Assert.Equal(1, p.Stuck); Assert.Equal(2, p.EmptyHome);
             // 値打ちが農村の側（P_L＜P_F）なら前の月に流れを読まない＝次の月も 0 でも数えない
             urban.Size = 0; r.Markets[Catalog.LaborId].Price = 0.2; w.Tick += Calendar.DaysPerMonth;
-            Instruments.UrxPd(w, r, 1.0);
+            Instruments.UrxPd(w, r, new MoneyPerMonth(0.5), 1.0);
             w.Tick += Calendar.DaysPerMonth;
-            Instruments.UrxPd(w, r, 1.0);
+            Instruments.UrxPd(w, r, new MoneyPerMonth(0.5), 1.0);
             p = Instruments.UrxMktPeek(w);
             Assert.Equal(1, p.Stuck); Assert.Equal(4, p.EmptyHome); Assert.Equal(2, p.EmptyGPos);
             Assert.True(G(0.5, 0.1) < 0);
@@ -104,7 +104,7 @@ public class EmptyUrbanValueTests
             double ic = 0; foreach (var inp in rgo!.Inputs) if (inp.GoodId >= 0 && inp.GoodId < r.Markets.Length) ic += r.Markets[inp.GoodId].Price * inp.QtyPerOutput;
             r.Markets[rgo.GoodId].Price = ic + 5.0;
             rgo.RentShare = new Share(0.25); r.FarmRentCap = new Share(0.5); rgo.LaborWeight = 2.0;
-            Instruments.UrxPd(w, r, 1.0);
+            Instruments.UrxPd(w, r, new MoneyPerMonth(0.5), 1.0);
             var p = Instruments.UrxMktPeek(w);
             double rho = 0.75 * 5.0 / qf;                        // 手の算術：(1−RentShare)×(価格−投入の費用)÷農業労働の投入量
             double expectedGap = 1000 * 0.5 * rho * (1.0 - 0.2); // 合計×ℓ×ρ×(1−u_R)
@@ -126,9 +126,9 @@ public class EmptyUrbanValueTests
             try
             {
                 var (w, r, _, _, _) = Board(1000, 0, pl: 3.0, pf: 1.0, capPerHead: 0.5);
-                Instruments.UrxPd(w, r, serfFree);
+                Instruments.UrxPd(w, r, new MoneyPerMonth(0.5), serfFree);
                 w.Tick += Calendar.DaysPerMonth;
-                Instruments.UrxPd(w, r, serfFree);
+                Instruments.UrxPd(w, r, new MoneyPerMonth(0.5), serfFree);
                 var p = Instruments.UrxMktPeek(w);
                 stuckA2 = p.StuckA2; emptyGPos = p.EmptyGPos;
                 return p.Stuck;

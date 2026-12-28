@@ -19,58 +19,39 @@ public static class PopDecision
     internal static bool HousingGateOpen(Coefficients coef, double urbanPop, double totalPop)
         => (totalPop > Eps ? urbanPop / totalPop : 0.0) > coef.HousingUrbanThreshold;
 
-    internal static MigrationValueRow MigrationValues(Region region, Coefficients coef, Pop rural, Pop urban)
+    /// <summary>農村と町の対の 1 か月の流れ（正は農村→町の人数）。来月の町の人数の目標は、行きたい人数と、町の今月の稼ぎで養える人数の足りない側〈AI の推奨・確認待ち〉。
+    /// 行きたい人数＝(農＋町)÷(1＋exp(−1 人の現金の差÷(TownPullGapOverFood×1 人の月の食の代金)))。養える人数＝町の稼ぎの和÷(食の代金×農村の食の充足)＝村の人が今食べているのと同じだけ食べられる人数（凶作の月は村の充足が下がった分だけ町が多く受けられる）。
+    /// 貯えは読まない＝持ち金で 1 か月食べられた町は、稼ぎの無い人を呼ばない。町が 0 人か、村の充足が 0 で町に稼ぎが在る月は、行きたい人数だけで決まる。食の代金が 0 以下の州と、村の充足も町の稼ぎも 0 の月は動かない。</summary>
+    internal static TownFlow MonthlyFlow(Pop rural, Pop urban, Coefficients coef, MoneyPerMonth foodPerHead, double serfFree)
     {
-        double earnedR = rural.Size > Eps ? rural.EarnedPerMonth.Value / rural.Size : 0.0;
-        double earnedU = urban.Size > Eps ? urban.EarnedPerMonth.Value / urban.Size : 0.0;
-        double sub = rural.Size > Eps ? rural.SubsistenceValuePerMonth.Value / rural.Size : 0.0;
-        double housing = 0.0;
-        if (coef.HousingNeedPerUrban > 0 && Catalog.HousingId < region.Markets.Length)
-        {
-            double totalPop = region.SumPopulation();
-            if (HousingGateOpen(coef, region.SumUrbanPopulation(), totalPop)) housing = coef.HousingNeedPerUrban * region.Markets[Catalog.HousingId].Price;
-        }
-        double vr = Meritocracy.LivingIncomePerHead(rural);   // (2114) c317hj 職探しの比べと同じ式（読み手は飢えの月の戻りの枝・InstrumentsUrx・行の欄だけ。農村→町の主な流れは現金だけ＝一本化は 2 の 95）
-        double vuRaw = (earnedU > 0 ? earnedU : 0.0) - housing;
-        double vu = vuRaw > 0 ? vuRaw : 0.0;
-        double sum = vr + vu;
-        double g = sum > Eps ? 2.0 * (vu - vr) / sum : 0.0;
-        if (!(g == g)) g = 0.0;
-        return new MigrationValueRow(vr, vu, sub > 0 ? sub : 0.0, housing, g);
-    }
-
-    internal readonly record struct MigrationValueRow(double VRural, double VUrban, double SubsistenceValue, double HousingCost, double Gsym);
-
-    public static void Run(Region region, Coefficients coef, double serfFree = 1.0)
-    {
-        if (region.Pops.Count < 2) return;
-
-        var (rural, urban) = MigrationPair(region);
-        if (rural is null || urban is null) return;
-
-        double total = rural.Size + urban.Size;
-        if (total <= Eps) return;
-
+        double total = rural.Size + urban.Size, food = foodPerHead.Value;
+        if (!(total > Eps) || !(food > 0)) return default;
         double incRural = rural.Size > Eps ? (rural.EarnedPerMonth / rural.Size).Value : 0.0;
         double incUrban = urban.Size > Eps ? (urban.EarnedPerMonth / urban.Size).Value : 0.0;
-
-        double z = Math.Clamp((incUrban - incRural) / coef.MigrationTemperature, -40, 40);
-        double targetUrban = 1.0 / (1.0 + DetMath.Exp(-z));
-        double curUrban = urban.Size / total;
-
-
-        double flow = coef.Mobility * (targetUrban - curUrban) * total;
-
-        if (flow > 0)
-            flow *= serfFree;
-
-        if (flow > 0 && urban.FoodFill < coef.FamineMigrationFillGate && urban.FoodFill < rural.FoodFill)
+        double z = Math.Clamp((incUrban - incRural) / (coef.TownPullGapOverFood * food), -40, 40);
+        double wanted = total / (1.0 + DetMath.Exp(-z)), fed = wanted;
+        if (urban.Size > Eps)
         {
-            flow = 0;
-            // (1283) 飢えの門が掛かった月に、移る値打ちの g が負なら都市→農村へ（移る値打ちの対称の相対差 g）
-            double g = MigrationValues(region, coef, rural, urban).Gsym;
-            if (g < 0) flow = coef.Mobility * g * urban.Size;
+            double earned = urban.EarnedPerMonth.AtLeastZero, fill = rural.FoodFill;
+            if (fill > 0) fed = earned / (food * fill);
+            else if (!(earned > 0)) return new TownFlow(wanted, 0, z, 0, false, false);
         }
+        bool fedBound = fed < wanted;
+        double flow = coef.Mobility * ((fedBound ? fed : wanted) - urban.Size);
+        bool serf = flow > 0 && serfFree < 1.0;
+        if (flow > 0) flow *= serfFree;
+        return new TownFlow(wanted, fed, z, flow, fedBound, serf);
+    }
+
+    /// <summary><see cref="MonthlyFlow"/> の答え：行きたい人数・養える人数（千人）・現金の差の z・流れ・養える人数で決まったか・農奴の法が入りを絞ったか。</summary>
+    internal readonly record struct TownFlow(double Wanted, double Fed, double Z, double Flow, bool FedBound, bool SerfGated);
+
+    /// <summary>州の中の農村と町の移り。<paramref name="foodPerHead"/>＝この州の 1 人の 1 か月の食の代金（呼び手が今月の決算の後の棚から求める＝<see cref="EconomyStep.FoodCostPerHead"/>）。</summary>
+    public static void Run(Region region, Coefficients coef, MoneyPerMonth foodPerHead, double serfFree = 1.0)
+    {
+        var (rural, urban) = MigrationPair(region);
+        if (rural is null || urban is null) return;
+        double flow = MonthlyFlow(rural, urban, coef, foodPerHead, serfFree).Flow;
         if (flow > 0) Move(rural, urban, flow);
         else if (flow < 0) Move(urban, rural, -flow);
     }

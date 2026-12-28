@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(2114) c317hj 空洞化の根（00一覧 2 の 94・設計 D:/PoB_work/spare_1205/root1220_hollow.md §3-2）：職探しの所得の比べ（出どころ・行き先・兵の席の読み替え）を、
-/// 農村と町の移りと同じ〈現金＋自給の値〉の 1 本の関数 <see cref="Meritocracy.LivingIncomePerHead"/> で読む。事前登録 measurements/m2114_20261220_prereg_hj.txt §2。
+/// 〈現金＋自給の値〉の 1 本の関数 <see cref="Meritocracy.LivingIncomePerHead"/> で読む。事前登録 measurements/m2114_20261220_prereg_hj.txt §2。
 /// 盤面＝英の 1 国（種 41・20 四半期の後）。他の流れの率を 0・全ての層の失業を 0・農民と工場労働者の他の級 0 の層の稼ぎと自給の値を 0 に置き、
 /// 出どころの失業の平滑値だけを 0.5 と 0 にした 2 つの盤の差 d（行き先の層の増え）を読む（平滑値に依らない流れは差から消える）。
 /// 門ごとに〈現金だけの比べで移る〉対照（前提の確かめ）を置く。突然変異の表は measurements/m2114_20261220_mut_hj.tsv。</summary>
@@ -100,15 +100,12 @@ public class LivingIncomeJobSearchTests
     }
 
     [Fact]
-    public void G4_値は稼ぎと自給の値をそれぞれ大きさで割って0以下を0にした和で農村と町の移りも同じ値()
+    public void G4_値は稼ぎと自給の値をそれぞれ大きさで割って0以下を0にした和()
     {
         var b = Make();
         var f = b.R.Pops[b.Farmer]; var w = b.R.Pops[b.Worker];
         Set(f, 0.5, 20);
         AssertRel(0.5 + 20, Meritocracy.LivingIncomePerHead(f), "稼ぎ 0.5・自給の値 20");
-        var (rural, urban) = PopDecision.MigrationPair(b.R);
-        Assert.True(ReferenceEquals(rural, f) && urban is not null, "前提が崩れた：農村と町の組の農村が農民でない");
-        AssertRel(0.5 + 20, PopDecision.MigrationValues(b.R, b.Sim.World.Coef, rural!, urban!).VRural, "農村と町の移りの農村の値");
         Set(f, -5, 20);
         AssertRel(20, Meritocracy.LivingIncomePerHead(f), "稼ぎ −5・自給の値 20");
         f.EarnedPerMonth = f.LastEarnedPerMonth = new MoneyPerMonth(double.NaN);

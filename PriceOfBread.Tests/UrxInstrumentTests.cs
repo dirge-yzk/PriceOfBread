@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 /// <summary>
 /// ★(649) PopDecision の駆動の表（<c>urxpd_s</c>）の番人（読むだけの計器・恒等）。
 /// ①駆動の写し：<see cref="Instruments.UrxPdDrive"/> の flow が、同じ盤面で本物の <see cref="PopDecision.Run"/> を走らせた前後の農村・都市の規模の差と一致する（期待値は本物の Run の前後の差から作る＝計器の式を再利用しない）。
-///   農村→都市・都市→農村・天井で切れる・飢えの門・農奴の門の 5 通りの盤面。
+///   農村→都市・都市→農村・所得の差が大きい・町の稼ぎが足りない・農奴の門の 5 通りの盤面。
 /// ③軌道が計器で変わらないことは InstrumentsTests の全ビット一致の番人が見る（挙げる国は *）。
 /// </summary>
 [Collection("Instruments")]
@@ -32,17 +32,16 @@ public class UrxInstrumentTests
         return (w, r, rural, urban, w.Coef);
     }
 
-    private static void Match(string what, double incRural, double incUrban, double fillRural, double fillUrban, bool capital, double serfFree = 1.0, Action<Coefficients>? tweak = null, bool expectFlowNonZero = true)
+    private static void Match(string what, double incRural, double incUrban, double fillRural, double fillUrban, bool capital, double serfFree = 1.0, double food = 0.1)
     {
         var (r, rural, urban, c) = Board(incRural, incUrban, fillRural, fillUrban, capital);
-        tweak?.Invoke(c);
-        Assert.True(Instruments.UrxPdDrive(c, r, serfFree, out var d), what + "：対が取れない");
+        Assert.True(Instruments.UrxPdDrive(c, r, new MoneyPerMonth(food), serfFree, out var d), what + "：対が取れない");
         double u0 = urban.Size, r0 = rural.Size;
-        PopDecision.Run(r, c, serfFree);
+        PopDecision.Run(r, c, new MoneyPerMonth(food), serfFree);
         double actual = urban.Size - u0;   // 農村→都市が正
         Assert.True(Math.Abs(actual - d.Flow) <= 1e-9 * Math.Max(1, Math.Abs(actual)), $"{what}：計器の flow {d.Flow} と本物の Run の都市の増分 {actual} が違う");
         Assert.True(Math.Abs((r0 - rural.Size) - actual) <= 1e-9 * Math.Max(1, Math.Abs(actual)), $"{what}：農村の減りと都市の増えが合わない（前提）");
-        if (expectFlowNonZero) Assert.True(Math.Abs(actual) > 1e-9, $"{what}：flow が 0＝この盤面は何も検査していない");
+        Assert.True(Math.Abs(actual) > 1e-9, $"{what}：flow が 0＝この盤面は何も検査していない");
     }
 
     [Fact]
@@ -50,26 +49,23 @@ public class UrxInstrumentTests
     {
         Match("農村→都市", 0.1, 0.3, 0.9, 0.9, capital: false);
         Match("都市→農村", 0.3, 0.1, 0.9, 0.9, capital: false);
-        Match("天井なし", 0.1, 0.5, 0.9, 0.9, capital: true);
-        Match("飢えの門が閉じる", 0.1, 0.3, 0.9, 0.2, capital: false, expectFlowNonZero: false);
+        Match("所得の差が大きい", 0.1, 0.5, 0.9, 0.9, capital: true);
+        Match("町の稼ぎが足りない", 0.1, 0.3, 0.9, 0.2, capital: false, food: 1.0);
         Match("農奴の門が絞る", 0.1, 0.3, 0.9, 0.9, capital: false, serfFree: 0.25);
     }
 
     [Fact]
-    public void 駆動の写しは天井と門の印を正しく立てる()
+    public void 駆動の行は養える人数と農奴の法の印を正しく立てる()
     {
-        var (r, _, _, c) = Board(0.1, 0.5, 0.9, 0.9, capital: true);
-        Assert.True(Instruments.UrxPdDrive(c, r, 1.0, out var dOff));
-        Assert.False(dOff.CapBound, "天井の印が立った"); Assert.Equal(dOff.TargetPre, dOff.TargetCapped, 12);   // 天井なし＝印が立たず目標は切られない
         var (r2, _, _, c2) = Board(0.1, 0.3, 0.9, 0.2, capital: false);
-        Assert.True(Instruments.UrxPdDrive(c2, r2, 1.0, out var d2));
-        Assert.True(d2.FamineGated && d2.Flow == 0, "飢えの門の印が立たない");
+        Assert.True(Instruments.UrxPdDrive(c2, r2, new MoneyPerMonth(1.0), 1.0, out var d2));
+        Assert.True(d2.FedBound && !d2.SerfGated && d2.Flow < 0, "養える人数で決まった印が立たない");
         var (r3, _, _, c3) = Board(0.1, 0.3, 0.9, 0.9, capital: false);
-        Assert.True(Instruments.UrxPdDrive(c3, r3, 0.25, out var d3));
+        Assert.True(Instruments.UrxPdDrive(c3, r3, new MoneyPerMonth(0.02), 0.25, out var d3));
         Assert.True(d3.SerfGated, "農奴の門の印が立たない");
         var (r4, _, _, c4) = Board(0.1, 0.3, 0.9, 0.9, capital: false);
-        Assert.True(Instruments.UrxPdDrive(c4, r4, 1.0, out var d4));
-        Assert.False(d4.CapBound || d4.SerfGated || d4.FamineGated, "門の印が立ちすぎ（対照）");
+        Assert.True(Instruments.UrxPdDrive(c4, r4, new MoneyPerMonth(0.02), 1.0, out var d4));
+        Assert.False(d4.SerfGated || d4.FedBound, "門の印が立ちすぎ（対照）");
     }
 
     private static (string[] H, List<string[]> Rows) Table(string path)
@@ -96,7 +92,10 @@ public class UrxInstrumentTests
             finally { Instruments.Close(sim); }
             // urxpd_s：本国の州の月次の行があり、regionMonths が正
             var (ph, prow) = Table(System.IO.Path.Combine(dir, "urxpd_s1789.tsv"));
-            Assert.Equal(47, ph.Length);   // (713) urb4：末尾に wAbsGsym（25→26）・(1312) c136ur：末尾に U0 の 21 列（26→47）
+            Assert.Equal(43, ph.Length);   // 移りの駆動 22 列＋(1312) c136ur の U0 の 21 列
+            Assert.All(prow, x => Assert.Equal(ph.Length, x.Length));
+            int fb = Array.IndexOf(ph, "fedBound"), fc = Array.IndexOf(ph, "wFoodCost"), st = Array.IndexOf(ph, "sumTotal"), wf = Array.IndexOf(ph, "wFed");
+            Assert.True(prow.All(x => D(x[fc]) > 0 && double.IsFinite(D(x[wf])) && D(x[st]) > 0) && prow.Any(x => D(x[fb]) > 0), "食の代金の列が 0 か、養える人数の列が数でないか、養える人数で決まった月が 1 つも無い");
             Assert.True(prow.Count > 0 && prow.Any(r => D(r[3]) > 0), "urxpd の行が無い");
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
@@ -117,7 +116,7 @@ public class UrxInstrumentTests
             var (w, r, _, urban, c) = BoardW(incRural, incUrban, 0.9, 0.9, capital: false);
             Instruments.Begin(w);   // 月初の写し：POP を台帳の持ち主へ登録し Active を立てる
             double u0 = urban.Size;
-            PopDecision.Run(r, c, 1.0);
+            PopDecision.Run(r, c, new MoneyPerMonth(0.1), 1.0);
             double actual = urban.Size - u0;   // 計器の外の読み＝農村→都市が正
             Assert.True(Math.Abs(actual) > 1e-9, "前提：この盤面で人が動いていない");
             var peek = Instruments.UrxRtPeek(w);

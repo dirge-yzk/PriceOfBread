@@ -574,9 +574,9 @@ public class ClsflowInstrumentTests
         Assert.True(urbAbs > 1e-3, $"対照：農民と労働者の行の農村と都市の移りの純 {urbAbs:R}（0 なら列が実走で動いていない）");
     }
 
-    /// <summary>農村と都市の対の盤面（英の最初の対のある州）：1 人・月の現金と自給・食べ物の充足を置き、Simulation.cs と同じ並び（口→PopDecision.Run→口）で 1 回回す。
+    /// <summary>農村と都市の対の盤面（英の最初の対のある州）：1 人・月の現金と食の代金を置き（農村の充足 0.95）、Simulation.cs と同じ並び（口→PopDecision.Run→口）で 1 回回す。
     /// 返すのは（国の階級ごとの前の大きさ・後の大きさ・蓄えの写し・農村の階級・都市の階級・都市の POP の前の大きさ）。</summary>
-    private static (double[] S0, double[] S1, double[] Snap, int RuralCls, int UrbanCls, double Urban0) RunPair(double earnedR, double subR, double earnedU, double urbanFill)
+    private static (double[] S0, double[] S1, double[] Snap, int RuralCls, int UrbanCls, double Urban0) RunPair(double earnedR, double earnedU, double food)
     {
         var sim = Two(1789UL);
         var w = sim.Nations[0].World; var c = w.Coef;
@@ -589,19 +589,17 @@ public class ClsflowInstrumentTests
         }
         Assert.True(r is not null, "前提：農村と都市の対のある州が無い");
         Assert.True(rural!.ClassId != urban!.ClassId, "前提：対の 2 つの POP の階級が同じ");
-        c.HousingNeedPerUrban = 0;
-        Assert.Equal(0.8, c.FamineMigrationFillGate);
-        rural.EarnedPerMonth = rural.LastEarnedPerMonth = new MoneyPerMonth(earnedR * rural.Size); rural.SubsistenceValuePerMonth = new MoneyPerMonth(subR * rural.Size);
+        Assert.Equal(0.02, c.Mobility);
+        rural.EarnedPerMonth = rural.LastEarnedPerMonth = new MoneyPerMonth(earnedR * rural.Size);
         urban.EarnedPerMonth = urban.LastEarnedPerMonth = new MoneyPerMonth(earnedU * urban.Size);
         rural.FoodNeed = 0.8 * rural.Size; rural.FoodMet = 0.95 * rural.FoodNeed;
-        urban.FoodNeed = 0.8 * urban.Size; urban.FoodMet = urbanFill * urban.FoodNeed;
         double u0 = urban.Size;
         var s0 = Sizes(w);
         var snap = WithIns(() =>
         {
             Instruments.ClsflowReset(w);
             Instruments.ClsUrbBegin(r!);
-            PopDecision.Run(r!, c, 1.0);
+            PopDecision.Run(r!, c, new MoneyPerMonth(food), 1.0);
             Instruments.ClsUrbEnd(w);
             return Instruments.ClsflowSnapshot(w);
         });
@@ -609,11 +607,11 @@ public class ClsflowInstrumentTests
         return (s0, Sizes(w), snap!, rural.ClassId, urban.ClassId, u0);
     }
 
-    /// <summary>T15：農村→都市だけ（都市の現金が高い・飢えの門の外）。農村の階級の減り＝その行の ruralUrbanOutK・都市の階級の増え＝その行の ruralUrbanInK・他の升は全て 0。(1506) μ1・μ4 で赤。</summary>
+    /// <summary>T15：農村→都市だけ（都市の現金が高い・町の稼ぎで 2 倍余りを養える）。農村の階級の減り＝その行の ruralUrbanOutK・都市の階級の増え＝その行の ruralUrbanInK・他の升は全て 0。(1506) μ1・μ4 で赤。</summary>
     [Fact]
     public void 農村から都市への移りは農村の行の出と都市の行の入りに入る()
     {
-        var (s0, s1, snap, rc, uc, _) = RunPair(earnedR: 0.10, subR: 0.0, earnedU: 0.60, urbanFill: 0.95);
+        var (s0, s1, snap, rc, uc, _) = RunPair(earnedR: 0.10, earnedU: 0.60, food: 0.3);
         double outK = s0[rc] - s1[rc], inK = s1[uc] - s0[uc];
         Assert.True(outK > 1e-6 && inK > 1e-6, $"対照：農村の減り {outK:R}・都市の増え {inK:R}");
         Assert.True(Math.Abs(V(snap, rc, Instruments.ClsRuralUrbanOut) - outK) <= Tol, $"農村の行の ruralUrbanOutK {V(snap, rc, Instruments.ClsRuralUrbanOut):R} ≠ 減り {outK:R}");
@@ -622,14 +620,14 @@ public class ClsflowInstrumentTests
         Assert.Equal(2, snap.Count(v => v != 0));
     }
 
-    /// <summary>T16：都市→農村（飢えの門の負の枝・旗 FamineGateReturnsRural 1）。動く量は手の算術（g＝2×(0.60−1.10)÷1.70・Mobility×|g|×都市の POP の前の大きさ）。
+    /// <summary>T16：都市→農村（町の稼ぎが食の代金の半分）。動く量は手の算術（Mobility×(1−0.60÷(1.2×0.95))×都市の POP の前の大きさ）。
     /// 都市の階級の行の ruralUrbanOutK と農村の階級の行の ruralUrbanInK だけに入る。(1506) μ1・μ3・μ4 で赤。</summary>
     [Fact]
     public void 都市から農村への戻りは都市の行の出と農村の行の入りに入る()
     {
-        var (s0, s1, snap, rc, uc, u0) = RunPair(earnedR: 0.10, subR: 1.00, earnedU: 0.60, urbanFill: 0.5);
+        var (s0, s1, snap, rc, uc, u0) = RunPair(earnedR: 0.10, earnedU: 0.60, food: 1.2);
         double outK = s0[uc] - s1[uc], inK = s1[rc] - s0[rc];
-        double hand = 0.02 * (2.0 * (1.10 - 0.60) / 1.70) * u0;
+        double hand = 0.02 * (1.0 - 0.60 / (1.2 * 0.95)) * u0;
         Assert.True(hand > 1e-6 && Math.Abs(outK - hand) <= 1e-9 * Math.Max(1.0, hand), $"対照：都市の減り {outK:R} ≠ 手の値 {hand:R}");
         Assert.True(Math.Abs(V(snap, uc, Instruments.ClsRuralUrbanOut) - outK) <= Tol, $"都市の行の ruralUrbanOutK {V(snap, uc, Instruments.ClsRuralUrbanOut):R} ≠ 減り {outK:R}");
         Assert.True(Math.Abs(V(snap, rc, Instruments.ClsRuralUrbanIn) - inK) <= Tol, $"農村の行の ruralUrbanInK {V(snap, rc, Instruments.ClsRuralUrbanIn):R} ≠ 増え {inK:R}");
