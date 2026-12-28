@@ -34,7 +34,7 @@ public class NextFoodKeepTests
     {
         var w = new Simulation(NationConfig.France().ToScenario(41), new NullAgent()).World;
         var r = w.Region;
-        w.Coef.MerchantMargin = 0; w.Coef.PanicBuyWeight = 0; r.StateMonopolyMargins = null; r.SocialSecurity = 0; r.InsuranceCoverage = 0;
+        w.Coef.MerchantMargin = 0; w.Coef.PanicBuyWeight = 0; r.StateMonopolyMargins = null; r.InsuranceCoverage = 0;
         r.HarvestFactor = harvest; r.WeatherBandFactor = 1.0; r.SoldierPayBudget = 0;
         r.Producers.RemoveAll(p => p.OwnerPopIndex >= 0 && p.Inputs.Count > 0 && !Catalog.IsLaborGood(p.GoodId) && p.GoodId != Catalog.HealthcareId && !(farms && p.IsRgo));   // 投入を買う作り手を消す＝持ち主の予算から再開の注文が出ない
         if (farms) foreach (var p in r.Producers) { if (p.IsRgo) p.OwnerPopIndex = 0; } else r.Producers.RemoveAll(p => Foods.Contains(p.GoodId));   // farms＝畑を残す（持ち主は貴族＝農家の予算から注文が出ない）

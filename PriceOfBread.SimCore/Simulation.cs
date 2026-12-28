@@ -1737,7 +1737,6 @@ public sealed class Simulation
                     r.NavalOrder = nq;
                 }
                 equipClaimNat += r.MilitaryBudget + r.NavalBudget;   // NavalBudget〔履歴 Simulation.cs#213〕
-                r.SocialSecurity = World.SocialSecurity;                 // 公共医療＝医薬品消費に使う（EconomyStep）
                 r.InsuranceCoverage = World.Coef.InsuranceCoverageMax.Value * World.SocialSecurity;   // InsuranceCoverage〔履歴 Simulation.cs#214〕
                 r.StateMonopolyMargins = World.StateMonopolyMargins;       // StateMonopolyMargins〔履歴 Simulation.cs#215〕
                 // EconomyStep が monRent に乗算する。〔履歴 Simulation.cs#217〕
@@ -2070,7 +2069,7 @@ public sealed class Simulation
             ? c.LandRoomFertilityWeight * Math.Max(0, arableSum / ruralSum - 1.0) : 0;
         // 無上限だと米は西部解錠後 landRoom≈3.7＝出生倍率4.7倍→年6.4%成長（史実3.09%・生物学的上限約4%）。〔履歴 Simulation.cs#283〕
         landRoom = Math.Min(landRoom, c.LandRoomFertilityCap);
-        double capacity = capacityBaseline * (1 + c.HealthcareCapacityBonus * healthcare + c.HealthFillCapacityBonus * doctorCare
+        double capacity = capacityBaseline * (1 + c.HealthcareCapacityBonus * healthcare
                                         - c.UrbanCapacityPenalty * World.UrbanShare + c.FoodCapacityWeight * (World.FoodFill - 1.0)
                                         + c.SanitationCapacityWeight * World.UrbanShare * (sanitation - 1.0)) * WorkHoursCapacity(World.WorkHoursValue, c);   // WorkHoursCapacity〔履歴 Simulation.cs#285〕
         if (!(capacity > 1e-9)) return;   // 〔履歴 Simulation.cs#347〕門＝錨 0 かつ耕地の無い世界（較正の小世界・扶養力 0）は人口の段を飛ばす（否定形＝NaN も飛ばす側）

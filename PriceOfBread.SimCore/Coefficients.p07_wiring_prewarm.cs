@@ -29,10 +29,9 @@ public sealed partial class Coefficients
     public double LandRoomFertilityCap = 0.6;      // 旧1e9＝実質無上限で、米は西部解錠後 landRoom≈3.7＝出生倍率4.7倍→年6.4%成長（史実3.09%・人類最大の観測値フッター派約4.0%）＝生物学的に不可能だった
     public double SanitationCapacityWeight = 0.4; // 衛生の扶養力連結（近代公衆衛生→死亡率低下）：sanitation=上下水道(InfraFill)+石鹸(SoapFill)の人口加重（(1789) で電化の項を消した）∈[0,1]
     public double FoodFillSmoothing = 0.2;        // FoodFill の移動平均速度（備蓄＝穀倉が月次の振れをならす。餓死は単月でなく数ヶ月の持続的欠乏で起きる＝時定数≒5ヶ月）
-    public int MedicalGoodId = Catalog.MedicineId;                // 医薬品の good.Id（社会保障＝公共医療が消費する資材）
+    public int MedicalGoodId = Catalog.MedicineId;                // 医薬品の good.Id（健康保険が買い値を肩代わりする財）
     public Share InsuranceCoverageMax = new(0.6);     // 健康保険(#3)：国家が医薬品の購入費をこの割合まで肩代わり（実効負担＝社会保障×充足×これ）
     public int SoapGoodId = Catalog.SoapId;                   // 石鹸の good.Id（消費充足が衛生＝公衆衛生を上げる）
-    public double MedicalWelfareBoost = 2.0;      // 医薬品需要 ＝ 基礎 ×(1＋社会保障×これ)
     public double HealthCrowdingBoost = 2.0;      // 疫病圧(都市化×(1−衛生))が医療需要を最大この倍率上乗せ（満額で×3）
     public double HousingNeedPerUrban = 0.03;   // HousingUrbanThreshold超で立つ
     public double HousingUrbanThreshold = 0.25;  // 点火2026-08-31＝0.45→0.25
