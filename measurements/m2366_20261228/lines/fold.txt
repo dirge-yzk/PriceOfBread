@@ -1,0 +1,5 @@
+med M 済み → D:/PoB_work/m2366_work/tab
+med S11 済み → D:/PoB_work/m2366_work/tab
+goods a 畳んだ 3fd3960734ad7885
+goods b 畳んだ 3fd3960734ad7885
+済み goods 6a4b9b2c0 {'3fd3960734ad7885'}
