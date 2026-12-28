@@ -246,6 +246,10 @@ public class WriterRatchetTests
     //   ⚠40四半期では時代とともに育つ費用（従属10倍・成約2.5倍・工事中2倍）が見えない＝全長の件数はバッチの測り（measure.sh の <出力>.cost）で見る。
     //   ⚠件数は診断（セーブに載らない・軌道を変えない）＝下の「セーブに載らない」の番人と対。
     private const double CostSlackUp = 0.02, CostSlackDown = 0.10;
+    /// <summary>(2365) 宣言が 0 の行（今は HouseholdReserveItems）は +2% の許しが 0 件＝1 件でも赤になる。宣言が 0 の行だけに置く小さい絶対数の許し。
+    /// 理由から決めた数：単価 HouseholdReserveItemUnitMicros 0.12241 µs/件 × 800 件＝0.098 ms ＜ 0.1 ms（40 四半期の 1 種）＝この件数の増えは計算量の予算に届かない。
+    /// 前の走査を戻した件数 801,191（約 98 ms）は許しの外＝赤。0 でない行の許し（+2%・−10%）は動かさない。</summary>
+    private const long CostZeroDeclaredAllow = 800;
     private static readonly Lazy<long[]> Cost40 = new(() => SelfPlayMatch.Run(1, 40, null, lean: true).Cost ?? new long[CostLedger.Count]);
 
     [Theory]
@@ -809,8 +813,8 @@ public class WriterRatchetTests
     {
         long n = Cost40.Value[item];
         string name = CostLedger.Names[item];
-        Assert.True(n <= declared * (1 + CostSlackUp),
-            $"計算量「{name}」が {n} 件（宣言 {declared}・許し +{CostSlackUp:P0}）＝**増えている**。" +
+        Assert.True(n <= (declared == 0 ? CostZeroDeclaredAllow : declared * (1 + CostSlackUp)),
+            $"計算量「{name}」が {n} 件（宣言 {declared}・許し {(declared == 0 ? $"{CostZeroDeclaredAllow} 件" : CostSlackUp.ToString("+0%"))}）＝**増えている**。" +
             "増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。" +
             "新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。");
         Assert.True(n >= declared * (1 - CostSlackDown),
