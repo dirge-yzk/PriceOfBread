@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using PriceOfBread.SimCore;
 using Xunit;
@@ -27,7 +28,7 @@ public class ServicePriceTests
         {
             Id = 0, Name = "テスト", Goods = [Real(good)], Markets = markets,
             Pops = [.. makers.Select((k, i) => new Pop { ClassId = 7, ClassName = "作り手" + i, IsUrban = true, Size = k.Heads })],
-            Producers = [.. makers.Select((k, i) => new Producer { GoodId = good, Productivity = k.Each, Capacity = k.Heads * k.Each, MarginalCost = k.Cost, LaborPopIndex = i, OwnerPopIndex = i })],
+            Producers = [.. makers.Select((k, i) => new Producer { GoodId = good, Productivity = k.Each, Capacity = k.Heads * k.Each, MarginalCost = k.Cost, LaborPopIndex = i, OwnerPopIndex = i, BuysLabor = good == Catalog.InfrastructureId })]   // 水道局だけは人を市場で買う工場,
         };
     }
 
@@ -113,8 +114,8 @@ public class ServicePriceTests
         {
             MarketFlow.StepDay(r, c, 30);
             s.Output = EconomyStep.SupplyTargetAt(s, r, c, null, 1.0, out _);
-            double d = Math.Min(need, budget / m.Price), q = Math.Min(d, m.Stock + s.Output);
-            m.Stock += s.Output - q; m.LastDemand = d; m.LastProduced = s.Output;
+            double d = Math.Min(need, budget / m.Price), q = Math.Min(d, s.Output);
+            m.LastDemand = d; m.LastProduced = s.Output;
             if (t < 480) continue;
             lo = Math.Min(lo, m.Price); hi = Math.Max(hi, m.Price); sold += q; want += d; made += s.Output;
         }
@@ -136,15 +137,15 @@ public class ServicePriceTests
             MarketFlow.StepDay(r, c, 30);
             s.Output = EconomyStep.SupplyTargetAt(s, r, c, null, 1.0, out _);
             s.LastInputFill = Math.Min(1, fill(s.Output));
-            double got = s.Output * s.LastInputFill, q = Math.Min(100, m.Stock + got);
-            m.Stock += got - q; m.LastDemand = 100; m.LastProduced = got;
+            double got = s.Output * s.LastInputFill;   // 残った水は翌月に売れない
+            m.LastDemand = 100; m.LastProduced = got;
             if (t >= 480) { made += got / 12000; plan += s.Output / 12000; }
         }
         return (made, plan, m.Price / cost);
     }
 
-    /// <summary>材料が一部しか届かない州でも、手の空いた作り手は欲しい量まで計画する＝作る量は届きの割合だけ減る。届きを売り手の側で読まないと、計画も届きの割合で縮んで 2 乗へ落ちる（届き 0.4 で 0.18）。
-    /// 1.1 は在庫の無い月の計画の上乗せ。値段は採算が満ちる 1.5 倍を超えない。</summary>
+    /// <summary>材料が一部しか届かない州でも、手の空いた作り手は欲しい量まで計画する＝作る量は届きの割合だけ減る。届きを売り手の側で読まないと、計画も届きの割合で縮んで 2 乗へ落ちる（届き 0.4 で 0.18）。計画は注文の量ちょうどで、
+    /// 届かない分を多めに計画して埋める事はしない。値段は採算が満ちる 1.5 倍を超えない。</summary>
     [Theory]
     [InlineData(2, 0.8)]
     [InlineData(2, 0.6)]
@@ -155,8 +156,8 @@ public class ServicePriceTests
     public void 材料が一部しか届かない州の作る量は_届きの割合だけ減る_2乗では減らない(double ratio, double fill)
     {
         var (made, plan, price) = ShortOfMaterial(ratio, _ => fill);
-        Near(1.1, plan, 0.01);
-        Near(1.1 * fill, made, 0.01);
+        Near(1, plan, 1e-6);
+        Near(fill, made, 1e-6);
         Near(1 + 0.5 / (ratio * fill), price, 1e-3);
     }
 
@@ -166,16 +167,143 @@ public class ServicePriceTests
     {
         var (made, _, price) = ShortOfMaterial(2, _ => 0.4);
         Near(1.5, price, 1e-6);
-        Near(2 * 0.4 * 0.4 * 1.1, made, 0.01);
+        Near(2 * 0.4 * 0.4, made, 1e-3);
     }
 
-    /// <summary>届く材料の量が決まっている盤（毎月 40 だけ）：作る量は 40、計画は欲しい量の 1.1 倍のまま。注文が届きの悪さにつられて膨らみ続ける事も無い。</summary>
+    /// <summary>届く材料の量が決まっている盤（毎月 40 だけ）：作る量は 40、計画は欲しい量のまま。注文が届きの悪さにつられて膨らみ続ける事も無い。</summary>
     [Fact]
     public void 材料の量が決まっている州では_注文は膨らまず_届いた分を全部作る()
     {
         var (made, plan, _) = ShortOfMaterial(3000, planned => 40 / Math.Max(planned, 1e-9));
         Near(0.40, made, 0.01);
-        Near(1.1, plan, 0.05);
+        Near(1, plan, 1e-6);
+    }
+
+    /// <summary>水道局の 1 か月（盤の決まりを 1 か所に）：値段の歩→計画→材料の注文→届いた分だけ作る→国が買う。残った水は消える。<paramref name="Order"/>＝国の注文・<paramref name="Asked"/>＝何単位分の材料を注文したか（計画と、止まった時の再開の分）。</summary>
+    private readonly record struct Month(double PriceOverCost, double LastOrder, double Order, double Plan, double Asked, double Sold);
+
+    private static List<Month> Water(double ratio, int months, Func<int, double> cost, Func<int, double> need, Func<int, double> fill, Func<int, double>? budget = null)
+    {
+        int g = Catalog.InfrastructureId; var c = new Coefficients(); var log = new List<Month>();
+        var r = Board(g, new Maker(100 * ratio, 1, cost(0))); var m = r.Markets[g]; var s = r.Producers[0];
+        m.Price = cost(0) * (1 + 0.5 / ratio); m.LastDemand = m.LastProduced = s.Output = need(0); s.LastInputFill = 1;
+        for (int t = 0; t < months; t++)
+        {
+            s.MarginalCost = cost(t);
+            MarketFlow.StepDay(r, c, 30);
+            double last = m.LastDemand;
+            s.Output = EconomyStep.SupplyTargetAt(s, r, c, null, 1.0, out double profit);
+            s.DesiredOutput = EconomyStep.WantedOutput(s, r, profit);
+            double asked = s.Output + Math.Max(0, c.ReignitionDemandFrac.Value * s.DesiredOutput - s.Output);
+            s.LastInputFill = asked > 0 ? fill(t) : 1;
+            double order = Math.Min(need(t), (budget?.Invoke(t) ?? 1e18) / m.Price), made = s.Output * s.LastInputFill;
+            log.Add(new(m.Price / cost(t), last, order, s.Output, asked, Math.Min(order, made)));
+            m.LastDemand = order; m.LastProduced = made;
+        }
+        return log;
+    }
+
+    /// <summary>材料が急に安くなった月：値段は 1 か月に 38% しか下がらないので、能力の余る水道局は全員で作れば儲かる。それでも国が注文した量しか作らず、材料もその分しか注文しない＝値段は費用で止まる。
+    /// 作った量と注文がちょうど同じ月は、最後の 1 日の歩（1.6%）の分だけ費用の下で止まりうる＝その次の月の計画が 1 か月だけ 85% になる。それより下へは落ちない（注文を見ない計画では費用の 1 万分の 1 まで落ちる）。</summary>
+    [Theory]
+    [InlineData(300)]
+    [InlineData(3000)]
+    public void 費用が5分の1へ落ちても_水道局は国の注文より多く計画せず_値段は費用で止まる(double ratio)
+    {
+        var log = Water(ratio, 120, t => t < 12 ? 1.0 : 0.2, _ => 100, _ => 1);
+        Assert.All(log, x => Assert.True(x.Plan <= x.LastOrder * (1 + 1e-9), $"計画 {x.Plan} が先月の注文 {x.LastOrder} を超えた"));
+        Assert.All(log, x => Assert.True(x.Asked <= x.LastOrder * (1 + 1e-9), $"材料の注文 {x.Asked} が先月の注文 {x.LastOrder} を超えた"));
+        Assert.True(log.Min(x => x.PriceOverCost) > 1 - 0.016, $"値段が費用を割った（{log.Min(x => x.PriceOverCost)}）");
+        Assert.True(log[12].PriceOverCost > 2, "前提が崩れた：値段が費用の上に取り残されていない");
+        Near(1, log[^1].PriceOverCost, 0.01);
+        Assert.All(log, x => Assert.InRange(x.Sold, 85 - 1e-6, 100 + 1e-6));
+        Assert.All(log.Skip(24), x => Near(100, x.Sold, 1e-3));
+    }
+
+    /// <summary>止まっている水道局の再開の注文も、国の注文の 3% まで（能力の 3% なら、能力 3,000 倍で必要の 90 倍の鋼を注文する）。材料が届いた次の月には、注文の全量へ戻る。</summary>
+    [Fact]
+    public void 材料が全く届かない間の再開の注文は国の注文の3分まで_届けばすぐ戻る()
+    {
+        var log = Water(3000, 80, _ => 1.0, _ => 100, t => t is >= 12 and < 60 ? 0 : 1);
+        Near(3, log[59].Asked, 1e-6);
+        Assert.Equal(0, log[59].Sold);
+        Assert.True(log[60].Sold > 0 || log[60].Asked > 0);
+        Near(100, log[62].Sold, 1e-3);
+    }
+
+    /// <summary>費用が 5 倍に上がった月：値段が追いつくまで採算は無いが、作る量は月 15% ずつしか減らない＝いちばん悪い月でも注文の 2 割近くは届く（0.85 の 10 乗）。すぐ止める形なら 0 の月が出て赤。</summary>
+    [Fact]
+    public void 費用が5倍に上がっても_水は止まらず_10か月で戻る()
+    {
+        var log = Water(300, 60, t => t < 12 ? 1.0 : 5.0, _ => 100, _ => 1);
+        Assert.True(log.Min(x => x.PriceOverCost) < 0.5, "前提が崩れた：値段が費用を割る月が無い");
+        Assert.True(log.Min(x => x.Sold) > 100 * Math.Pow(0.85, 10) * (1 - 1e-9), $"水が止まった（{log.Min(x => x.Sold)}）");
+        Assert.All(log.Skip(22), x => Assert.True(x.Sold >= 90));
+    }
+
+    /// <summary>国の予算が月 15% ずつ痩せて（黒字 0 の国の予算の動き・基線で最も多い）1 年途切れ、戻る。痩せる間も値段は費用の 0.8 倍を割らず、注文が 0 の間は何も作らない。戻って 2 か月で計画は注文の全量に届く。
+    /// 1 か月で届かないのは、途切れた月に作った水が売れずに値段が 38% 下がったため。上がりを月 15% ずつに戻すと、半年経っても注文に届かず赤。</summary>
+    [Fact]
+    public void 予算が痩せて途切れた後_戻って2か月で計画は注文の全量に届く()
+    {
+        const double full = 120;
+        var log = Water(300, 72, _ => 1.0, _ => 100, _ => 1, t => t < 12 || t >= 48 ? full : t < 36 ? full * Math.Pow(0.85, t - 11) : 0);
+        Assert.InRange(log[35].Order, 1e-9, 10);   // 前提：痩せ切っている
+        Assert.True(log.Take(36).Min(x => x.PriceOverCost) > 0.8, $"痩せる間に値段が費用を割り込んだ（{log.Take(36).Min(x => x.PriceOverCost)}）");
+        Assert.All(log.Skip(36).Take(12), x => Assert.Equal(0, x.Order));
+        Assert.All(log.Skip(37).Take(11), x => Assert.Equal(0, x.Plan));
+        Assert.True(log[48].Order > 50, "前提が崩れた：戻った月に注文が立っていない");
+        Near(log[50].LastOrder, log[50].Plan, 1e-6);
+        Assert.All(log.Skip(52), x => Near(100, x.Sold, 1e-3));
+    }
+
+    /// <summary>都市が 5 倍に育った月の次の月に、計画は新しい注文の全量に届く。5 分の 1 へ縮んだ月の次の月に、計画は新しい注文まで下がる。</summary>
+    [Theory]
+    [InlineData(5.0)]
+    [InlineData(0.2)]
+    public void 注文が変わった次の月に_計画は新しい注文と同じ(double k)
+    {
+        var log = Water(300, 40, _ => 1.0, t => t < 12 ? 100 : 100 * k, _ => 1);
+        Near(100 * k, log[13].Plan, 1e-6);
+        Near(100, log[11].Plan, 1e-6);
+    }
+
+    /// <summary>注文までしか計画しないのは水道局だけ。教師（自分が働く）と発電所（役務でない）は、欲しい量が能力より桁違いに小さくても、計画は能力×届き×採算×在庫の調整へ月 15% ずつ寄る。</summary>
+    [Fact]
+    public void 教師と発電所の計画は_注文で止まらない()
+    {
+        var c = new Coefficients();
+        foreach (var (good, buys) in new[] { (Catalog.EducationId, false), (Catalog.HealthcareId, false), (Catalog.AdminId, false), (Catalog.DomesticServiceId, false), (Catalog.ElectricityId, true) })
+        {
+            var r = Board(good, new Maker(1000, 1, 0.3)); var s = r.Producers[0]; s.BuysLabor = buys; var m = r.Markets[good];
+            m.Price = 10; m.LastDemand = 1; s.LastInputFill = 0.8; s.Output = 100;
+            Assert.False(EconomyStep.MakesToOrder(s));
+            Assert.Equal(100 + c.SupplyAdjustSpeed * (1000 * 0.8 - 100), EconomyStep.SupplyTargetAt(s, r, c, null, 1.0, out double profit), 9);
+            Assert.Equal(1000, EconomyStep.WantedOutput(s, r, profit), 9);
+        }
+        var all = new Simulation(NationConfig.Britain().ToScenario(1789), new NullAgent()).World.Regions[0].Producers.Where(EconomyStep.MakesToOrder).Select(p => p.RecipeName).ToArray();
+        Assert.Equal(["水道局"], all);
+    }
+
+    /// <summary>本体の 1 か月を通す：残っていた水は消え（翌月へ持ち越さない）、計画も作りたい量も先月の国の注文まで。能力はその何倍も在る。</summary>
+    [Fact]
+    public void 本体の1か月でも_残った水は消え_計画は先月の注文まで()
+    {
+        int g = Catalog.InfrastructureId; var sim = new Simulation(NationConfig.Britain().ToScenario(1789), new NullAgent()); var w = sim.World; sim.Run(2);
+        int seen = 0;
+        foreach (var r in w.Regions)
+        {
+            var s = r.Producers.FirstOrDefault(p => p.GoodId == g); if (s is null) continue;
+            var m = r.Markets[g]; m.Price = 100 * (s.MarginalCost * w.CostPriceLevel + s.Inputs.Sum(x => x.QtyPerOutput * r.Markets[x.GoodId].Price));
+            m.LastDemand = 0.01; m.Stock = 500; s.LastInputFill = 1; s.Output = 7;
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            if (!(s.Capacity > 1)) continue;
+            Assert.Equal(0.01, s.Output, 12);
+            Assert.Equal(0.01, s.DesiredOutput, 12);
+            Assert.InRange(m.Stock, 0, 0.01);
+            seen++;
+        }
+        Assert.True(seen > 0, "前提が崩れた：能力の余る水道局が無い");
     }
 
     /// <summary>在庫が欲しい量以上に残る間は値段は動かず、尽きたら上がる（先月の供給は、作った量だけでなく在庫も数える）。</summary>

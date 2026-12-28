@@ -2250,7 +2250,7 @@
     "nonTradeable": true,
     "grainChain": false,
     "nutrition": -1,
-    "wearRatePerMonth": 0.005,
+    "wearRatePerMonth": 1,
     "use": "Consumed",
     "depositLaborMonths": 0,
     "baseRecipeName": ""
