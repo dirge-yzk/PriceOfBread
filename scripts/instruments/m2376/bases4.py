@@ -1,0 +1,31 @@
+# (2376) 9 か国の実質の産出と人口・世界の計を、前々々〜今の 4 つの組（m2361・m2366・m2371・この回の腕）で並べる（種 1〜10／11〜20 の平均・記録だけ）。読むだけ。
+#   python -I -X utf8 bases4.py <腕 M の生> <腕 S11 の生>
+import sys, statistics as st, collections as C
+from concurrent.futures import ProcessPoolExecutor
+N = 'イギリス フランス オーストリア プロイセン ロシア オスマン 日本 アメリカ 清'.split(); Y = (1820, 1850, 1880, 1913, 1949); K = 'D:/PoB_work/keep_'
+
+
+def one(a):
+    d, s = a; o = C.Counter()
+    with open(f'{d}/nation_s{s}.tsv', encoding='utf-8-sig') as f:
+        h = f.readline().rstrip('\r\n').split('\t'); I = [h.index(c) for c in ('quarter', 'year', 'nation', 'realGdpPerYear', 'totalPopulationK')]
+        for l in f:
+            t = l.rstrip('\r\n').split('\t'); y = int(t[I[1]])
+            if y not in Y or int(t[I[0]]) % 4 != 2: continue
+            for n in ({t[I[2]]} & set(N)) | {'世界'}:
+                for k, i in ((0, 3), (1, 4)):
+                    v = float(t[I[i]]) if t[I[i]] else 0.0
+                    if v == v: o[k, n, y] += v
+    return o
+
+
+if __name__ == '__main__':
+    G = [(b, f'{K}{b}/base_ins', f'{K}{b}/a11') for b in ('2361', '2366', '2371')] + [('腕', sys.argv[1], sys.argv[2])]
+    J = [(d, s) for _, m, a in G for d, S in ((m, range(1, 11)), (a, range(11, 21))) for s in S]
+    with ProcessPoolExecutor(5) as ex: R = dict(zip(J, ex.map(one, J)))
+    print('量', '国', '年', *(f'{g[0]} 種1〜10／11〜20' for g in G), '腕÷m2371', '腕÷（3 つの基線の平均）', sep='\t')
+    for k, nm in ((0, '産出'), (1, '人口')):
+        for n in ['世界', '清'] + N[:-1]:
+            for y in Y:
+                v = [[st.mean(R[d, s][k, n, y] for s in S) for d, S in ((m, range(1, 11)), (a, range(11, 21)))] for _, m, a in G]; m = [sum(x) / 2 for x in v]
+                print(nm, n, y, *(f'{x[0]:.4g}／{x[1]:.4g}' for x in v), f'{m[3] / m[2]:.3f}', f'{m[3] / st.mean(m[:3]):.3f}', sep='\t')

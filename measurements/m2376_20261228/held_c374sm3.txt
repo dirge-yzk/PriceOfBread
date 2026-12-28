@@ -1,0 +1,5 @@
+(2376) 保留の札：c374sm の項 3 だけ（国債の残高が 0 の国は債券価格の行を足さない・Display/FiscalTables.cs の 1 行と試験 ReportUnitsTests.国債の表の債券価格の行は残高が正の国にだけ在る・起票 0 の 468）。項 1・2・4 は入れた。
+枝 origin/c374sm の頭 4fad6222a01bdbac2fcf22280e75d5217391563f（中のコミット 18dc0cc0d と 4fad6222a が項 3）。外したコミットは main の da8329dd2。
+当たった物＝機構の番人の赤 1 本：UnitTypeTests.在庫のお金をdoubleから作る所の数は宣言のとおり（SimCore と Display の `new MoneyStock(` が 67・宣言 66。木 c125e6c5f・全試験 1 回目）。
+訳：線は .Value の数の番人（ValueCountRatchetTests・Display 40）の赤を避けて条件を w.GovDebt > new MoneyStock(0) と書き直し、その後に走査の束を回していなかった。どちらの番人の件数も線の予言に無い。形そのもの（残高が正の時だけ行を足す）に赤は無い。
+載せ直しの前提：①在庫のお金の番人の宣言を 66→67 へ上げる事を事前登録に書く（足す 1 件は 0 との比べで、月の流れの決算ではない）か、番人が数えない形を選んで訳を書く ②直した後に走査の束（pob_filter fixed28 scan）を必ず回す ③画面は未確認。門＝試験 1 本（残高 0 と正の両側）。
