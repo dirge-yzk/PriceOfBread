@@ -80,4 +80,9 @@ if __name__ == '__main__':
             o.append(t)
         if k in PRED: o.append(f'予言 {PRED[k][0]}〜{PRED[k][1]}')
         print('\t'.join(o))
+    # 記録だけの行（反証の点検で足した・門ではない・事前登録 [12]）：町が残ったか、死がほかへ移ったか
+    for nm, b, l in G:
+        B, L = ([st.mean(v[i] for v in t.values()) for i in range(len(K))] for t in (b, l)); cut = B[0] - L[0]
+        f = lambda x: '決められない（工場労働者の死が減っていない）' if cut <= 0 else f'{x / cut:+.1%}' + ('＝2 割を超えた：記録の先頭に書く' if x / cut > 0.2 else '')
+        print(f'記録 {nm}\t工場労働者の人数 {L[2] / B[2]:.3f} 倍\t死÷人数 {L[0] / L[2] / (B[0] / B[2]):.3f} 倍\t本国の死の増え÷工場労働者の死の減り {f(L[6] - B[6])}\tほかの階級の死の増え÷同じ減り {f(L[3] - B[3])}')
     print('判定: 狙いの量の門（植民地の工場労働者の飢えの死 1784〜1815 年が両方の組で 0.6 倍以下）', '破れた' if bad else '通る'); sys.exit(bad)
