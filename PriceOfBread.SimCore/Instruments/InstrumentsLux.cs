@@ -3,7 +3,7 @@ namespace PriceOfBread.SimCore;
 // (2242) c347lx 贅沢の割り当ての中身の表 lux_s（読むだけ・四半期×国×階級。挙げた国だけ。同じ階級の層が州に 2 つあった・非有限が出た・欲しい額の和が割り当てと合わない月があった国は、挙げていなくても出す）。
 // お金の列は 3 か月×州の和（自国の通貨）＝3 で割ると月の額。…Months の列は州×月の数。助走の月は数えない。積算は州ごと（州が国を移ると、その四半期の分は移った先の国の行に入る）。
 //   割り当ての側（EconomyStep.ResidualLambda）：earned＝先月の手取り・tax・port・needPaid・construction（発注の見込み）・conGap（建てたいが予算で切られた額）・debtRead（月の頭の借り＝並べるだけ・割り当ては読まない）・allot・cutNegative。
-//   注文の側（消費の周）：luxWanted＝欲しい額・luxCutByCash＝うち手元のお金で切れた額・luxOrdered＝注文した額・luxPaid＝払った額。
+//   注文の側（消費の周）：luxWanted＝欲しい額・luxCutByCash＝うち手元のお金（翌月の食の代金を残した余り）で切れた額・luxOrdered＝注文した額・luxPaid＝払った額。
 //   別の口：billRepaid＝清算の頭で実際に返した額（CearnBillSettle と同じ所）・billLeftMonthSum＝返した後の残高を毎月足した和（CearnImportHead と同じ所）・billLeftEnd＝四半期の末の残高・portPaid＝港へ実際に払った額（MultiNationSim）。
 //   見込みの当たり：needActual＝その月に必需（残りで買う財のほか全部）へ実際に払った額（needPaid＝見込みと並べる）・taxTaken＝先月の徴税が実際に取った額（税＋領主の取り分＋十分の一税・徴税の環の中で控える＝割り当てが引いた tax と同じ月。割り当ての口を通らない）。
 //   allotNoGood＝贅沢の財が 1 つも無い州の割り当て（買う物が無い）・wantGapMonths＝欲しい額の和が割り当てと合わない州×月（贅沢の財が在る州だけ）。

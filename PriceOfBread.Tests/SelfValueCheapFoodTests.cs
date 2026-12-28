@@ -109,8 +109,8 @@ public class SelfValueCheapFoodTests
             r0.Markets[Catalog.VegetableId].Stock = 0.8 * market / (1.0 - 0.2);
             for (int i = 0; i < St.Length; i++) r0.Markets[St[i]].TargetStock = 0;   // 買い占めの倍は 1
         });
-        flow = 0.5 * need + 3.0 * need * f.GenerationalMix(0.0, 1.0, 1);
         double unit = 0.8 * Bp(w, r, PriceOf(Catalog.VegetableId)) + 0.2 * Bp(w, r, PriceOf(Catalog.PotatoId));
+        flow = 0.5 * need + (3.0 * need - market * unit) * f.GenerationalMix(0.0, 1.0, 1);   // 〔線 fx/nextfood〕籠を選ぶ手元＝貯蓄−翌月の食の代金（市場の必要×単価）
         Assert.Equal(0.5, f.FoodNeed > 0 ? r.LastSubsistenceOutput / f.FoodNeed : 0, 6);   // 前提：半分を自給
         Rel(r.LastSubsistenceOutput * unit, f.SubsistenceValuePerMonth.Value, 1e-9, "自給の値");
         double veg = r.Markets[Catalog.VegetableId].LastSold, pot = r.Markets[Catalog.PotatoId].LastSold, bread = r.Markets[Catalog.BreadId].LastSold;
