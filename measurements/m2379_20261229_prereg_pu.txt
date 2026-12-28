@@ -1,0 +1,51 @@
+# (2379) 線 c375pu 事前登録：一掃の名簿の束（信用の格付けの写し 4 欄を消す・政策金利の釦の上の端・債券価格の行・数の番人）
+# 書いた時点：2026-12-29。腕は 1 本も回さない（線は ident も腕 B も成績表の腕もヌル腕も回さない）。書いたモデル Claude Sonnet 5.5。key＝pu（z でも t でもない＝SimCore の欄を消す）。
+# 木：出発 origin/main 45afa72dd（基線 m2376）・枝 c375pu・worktree D:/PoB_work/wt_c375pu。作業フォルダ D:/PoB_work/wt_c375pu（ほかに作った物は無い）。
+# 引用の決まり：「」は作者の原文だけ。AI の線・推奨は〈AI の推奨・確認待ち〉。画面（App）は起動しない＝画面は未確認。
+
+[1] 恒等・予言 0
+  自己対戦の結果は 1 ビットも変えない。変わる物は画面とプレイヤーの釦だけ：
+   ・項 1：画面の外資信用の評点 4 行（財政の国債の表）・年の履歴の外資信用の系列・遊ぶ道具の報告の外資信用は、〈前の清算の時の写し〉から〈今の盤の値〉へ変わる（式は同じ・読む時点だけ違う）。
+   ・項 2：政策金利の 5 段が 0・0.25・0.5・0.75・1.0 になる（旧 0・0.125・0.25・0.375・0.5）。遊ぶ道具の InterestRateTarget の幅も 0〜1.0。
+   ・項 3：国債の表で、国債の残高が 0 の国は〈債券価格〉の行が出ない。
+  セーブ：World の欄が 4 つ減る（CreditRating・CreditDebtTerm・CreditFxTerm・CreditBondTerm）。SaveGame は欄の反射で書く＝新しい書き込みは旧の読みを持たない欄を落とす向きに働く。
+
+[2] 項目・消す物と残す物
+  項 1（名簿 477）消す：World.cs:1225-1228 の CreditRating・CreditDebtTerm・CreditFxTerm・CreditBondTerm（本体の読み 0・書き手は CapitalMarket.cs の 4 行だけ）。
+     足す：CapitalMarket.CreditOf(World, Coefficients)（評点と内訳 3 つを返す純関数・record struct CreditScore）。StepCore・画面・道具が同じ関数を読む。式は旧の行をそのまま移した（足す順・掛ける順は同じ＝debtTerm*fxCredit*bondConf）。
+     読み手の全域 grep（SimCore・Display・App・Runner・Tests・Tests.Ui・scripts・measurements・POB_COEF・SaveGame）：
+       本体＝CapitalMarket.cs:58-61（書き手）／Display＝FiscalTables.cs:378-381／App＝GameViewModel.Header.cs:212／Runner＝PlayHarness.cs:422／
+       Tests＝CapitalCouponWriteDownTests（RunBig と 2 か所）・CapitalReturnPolicyRateTests・DevaluationKeepsSavingsHomeTests（2 か所）・FactorySignalTests・FiscalTests（逃避の額と対外信用の債務の項）・OffGoldCreditTests（T1・T2・T5）・RefactorBundle1Tests の 8 ファイル／
+       scripts＝scripts/instruments/m2348/mut_cg.py（m2348 の記録の台本・消さない）／measurements＝過去の記録の字（消さない）／POB_COEF の名＝無し／SaveGame の名＝反射なので名指しは無し。
+     〈同じ Step の信用の写し〉を期待に使っていた試験は、Step の前の盤で CreditOf を読む形へ替える（Step が国債や為替を動かした後の値と取り違えない）。手の数（0.7×0.94・0.3948・0.658・0.264・0.85 など）と Assert の強さは変えない。
+       RefactorBundle1Tests と FiscalTests の債務の項は Step を通さず盤から CreditOf を読む（Step の中で変わらない物＝同じ値。Step を呼ばない分、試験の主張は 3 項の積のビット一致と債務の物差しのまま）。
+       OffGoldCreditTests と RefactorBundle1Tests の手の数はそのまま残す。
+     置き換える規則を読む行（報告に列挙）：上の Tests 8 ファイルと FiscalTables.cs・GameViewModel.Header.cs・PlayHarness.cs の各 1 か所。
+     重なり：World.cs・CapitalMarket.cs・FiscalTables.cs は pu だけ。App・Runner は src が名指した（本文の項 1）。
+     止める条件：主張を弱めないと書けない試験が 1 本でも出たら、この項だけ外して理由を書く。
+  項 2（名簿 360 の上の端）：FiscalTables.cs の InterestCeil 0.5→1.0。訳：AI の目標は過熱度の直線（SelfPlay.cs・過熱度の幅は 0〜1.5）で約 0.95 まで動き、本体は 0〜1 を受け取る（Government.cs の Clamp01）＝プレイヤーだけ 0.5 で止まる（設計思想⑤）。
+     段の数・名・下の端は変えない（作者の答え待ち）。PlayFacts.cs:307 は同じ定数を読む。SelfPlay.cs と Government.cs には触れない。
+     試験：PlaceBlockedLawTests〈政策金利は画面の最上まで置ける〉の期待を手の数で直す（1.0 は 1.0 へ・0.5 は 0.5）＋1.5 は 1.0 に止まる事・5 段の値を手の数で見る試験を 1 本足す（FiscalTables の政策金利の段）。ゲーム概要の〈政策金利の上限 0.5〉の字も直す。
+  項 3（保留 c374sm3 の載せ直し）：国債の残高が 0 の国は債券価格の行を足さない（FiscalTables.cs の bondPrice の行）。元のコミット 18dc0cc0d・4fad6222a を cherry-pick せず、形だけ移す（元は在庫のお金の番人の宣言 66 が 67 になって赤だった）。
+     決め（本体を書く前に登録）：比べの形は既定の値との比べを先に試す＝ w.GovDebt > default(MoneyStock)（型のまま比べる・在庫のお金を new で作らない・.Value を使わない）＝宣言は 66 のまま。
+     この形が書けない（ビルドが通らない・別の番人が赤）時だけ、宣言を 66→67 へ上げる事と訳（0 との比べで、月の流れの決算ではない）をここへ追記する。
+     試験：ReportUnitsTests に 1 本（残高 0 と正の両側・債券価格の値は手の数 利率 3%÷市場 6%＝0.5）。
+  項 4（数の番人）：ValueCountRatchetTests の SimCore 649 は前の波の実数が 648 という話（未確認）。自分の木で数え、項 1 の増減と分けて実数へ下げる（項 1 の前後と項 4 の前後を報告に書く）。lf も SimCore を動かす＝合流が合わせた木で数え直す。
+  項 5（名簿 361）：コードは変えない。GameViewModel.Refresh.cs:208 が総動員をもう書かない事と、本体の四半期の頭が戻す行を確かめ、〈消えた〉の根拠を報告に書く。
+  入れない物：473・480・483・370・534・318・317・236・女子教育（A079）。画面は起動しない。
+
+[3] 足す試験と突然変異・件数の予言
+  足す試験：PlaceBlockedLawTests（政策金利の 5 段の値）＋ReportUnitsTests（債券価格の行）。純関数 CreditOf は既存の手の数の試験（OffGold T1・T2・T5・RefactorBundle1）が読む。
+  試験の数の予言：+2（Tests 5263→5265）・赤 0。Tests.Ui は 524 のまま（PlaceBlockedLawTests の既存の Theory の行は数が変わらない・足す 1 本は Tests.Ui 側＝525。合計 5787→5789）。
+  数の番人の予言：在庫のお金の宣言 66 のまま・Display の .Value の数は増えない・SimCore の .Value は CreditOf への移し（旧の行を移すだけ）で増減 0 が予言（実数は項 4 で数える）。
+  突然変異（線の使い捨て・木には残さない）：
+    M1 CreditOf から為替の項を抜く（fxCredit を 1 にする）→ OffGoldCreditTests.T2 が赤
+    M2 InterestCeil を 0.5 へ戻す→ 足した 5 段の試験と PlaceBlockedLawTests が赤
+    M3 債券価格の行の条件を外す／逆にする→ ReportUnitsTests の新しい 1 本が赤（残高 0 の側／正の側）
+  走査の束：直した後に pob_filter fixed28 scan を必ず回す。
+
+[4] 合流の腕 Z に渡す宣言
+  宣言なし（旧の経路の消しだけ・世界の結果は同じ）。計器の表は変わらない（信用の写し 4 欄を読む計器は無い）。セーブの欄は 4 つ減る＝savetest の往復を回す（合流）。
+  廃止の名簿へ足す 1 行（RetiredNameRosterTests は lf の持ち主＝合流が足す）：CreditRating・CreditDebtTerm・CreditFxTerm・CreditBondTerm（(2379) 名簿 477）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
