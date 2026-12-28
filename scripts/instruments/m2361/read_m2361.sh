@@ -1,3 +1,4 @@
+# (2361) 採った後に既定を基線 m2361 へ直した（NGB＝ng2361_20261228:m2361M・RMD＝measurements/m2361_20261228〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2361/base_ins・S11 の基準の生は D:/PoB_work/keep_2361/a11・表の名簿は measurements/m2361_20261228/s11_tables.txt＝132）。どちらも同じ木 3536a583d＝次の回は RMD を渡さなくてよい。
 # (2361) 合流（波371）の読み手（m2357/read_m2357.sh の写し・M も S11 も m2357 の既定で回す＝RMD は渡さない）。段の並びは変えない。線の読みは線の読み手 foodgoods/read_fg.py・下見の read_nf42.py と、合流の足し m2361/line_fg.py・extra.py（まとめは m2361/post_arms.sh の lines）。
 # (2357) 採った後に既定を基線 m2357 へ直した（NGB＝ng2357_20261228:m2357M・RMD＝measurements/m2357_20261228〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2357/base_ins・S11 の基準の生は D:/PoB_work/keep_2357/a11・表の名簿は measurements/m2357_20261228/s11_tables.txt＝132）。どちらも同じ木 1aa369d05＝次の回は RMD を渡さなくてよい。
 # (2357) 合流（波370）の読み手（m2349/read_m2349.sh の写し・M も S11 も m2349 の既定で回す＝RMD は渡さない）。段の並びは変えない。線の読みは c367hl・c370hl・c370pw の読み手と、合流の足し m2357/extra.py（まとめは m2357/post_arms.sh の lines）。
@@ -252,8 +253,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2357_20261228:m2357M}
-RMD=${RMD:-measurements/m2357_20261228}   # (2357) M も S11 も同じ木 1aa369d05（readM と readS11）
+NGB=${NGB:-ng2361_20261228:m2361M}
+RMD=${RMD:-measurements/m2361_20261228}   # (2361) M も S11 も同じ木 3536a583d（readM と readS11）
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi

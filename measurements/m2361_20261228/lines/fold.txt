@@ -1,0 +1,3 @@
+goods a 畳んだ e815e5196a01ee23
+goods b 畳んだ e815e5196a01ee23
+済み goods 3536a583d {'e815e5196a01ee23'}
