@@ -1251,7 +1251,7 @@ public static class EconomyStep
                 double estCost = 0;
                 for (int b = 0; b < coef.MilitaryGoods.Length; b++)
                     estCost += scale * rates[b] * region.Markets[coef.MilitaryGoods[b]].Price;
-                double afford = estCost > Eps ? Math.Min(1.0, funds / estCost) : 0.0;   // 予算＝参加者の貯蓄（国軍の afford と同じ形）
+                double afford = estCost > Eps ? Math.Min(1.0, funds / estCost) : 0.0;   // 予算＝参加者の貯蓄。割りの分母は門の前の必要の費用＝国軍は (2367) で二重（割りと値段の門）を外した。反乱は A178 で据え置き
                 double leak = world.CivilianArmsBan ? Contraband.LeakFraction(region.AdminFill, coef) : 1.0;   // 禁止＝取り締まれた分だけ買えない（前月の行政充足を読む＝Simulation の禁制品と同じ）
                 var want = new double[coef.MilitaryGoods.Length];
                 var order = new double[coef.MilitaryGoods.Length];
@@ -1261,7 +1261,7 @@ public static class EconomyStep
                     int g = coef.MilitaryGoods[b];
                     double mul = LandMul(coef, g);
                     want[b] = scale * rates[b] * mul;                                      // 必要量（afford前）＝国軍の equipWant と同じ式
-                    order[b] = scale * rates[b] * afford * mul * PriceAfford(g) * leak;    // 発注＝国軍の militaryDemand と同じ式 × 漏れ
+                    order[b] = scale * rates[b] * afford * mul * PriceAfford(g) * leak;    // 発注＝必要量 × 割り × 値段の門 × 漏れ（国軍の (2367) の形とは違う・A178 で据え置き）
                     rebelDemand[g] += order[b];
                     planned += order[b] * region.Markets[g].Price;
                 }
