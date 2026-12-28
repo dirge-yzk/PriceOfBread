@@ -1,0 +1,112 @@
+(2372) c374mt 結果（事前登録 m2372_20261228_prereg_mt.txt・形と門と読み方は変えていない）
+G1・G2 着手前の本体（SimCore は 31bf8dae3 のまま）で LawHoursFactoryOnlyTests・WarThemeTests・SeatWearOnlyTests＝61 本 緑。
+G3 origin/c373ao c2c7ea2d7 の写しにこの線の 3 ファイルを置いて 61 本 緑（置き換える前の 3 ファイルは origin/main と c373ao で同じ）。
+G4 OneFront・LosingWar の差分は足した 1 行ずつだけ。
+予言の外れ 1 つ：M1・M2 で注文 0 の行も赤（緑の予言）。盤の〈前提：供給〉の確かめが値段より先に当たるため。M3 の注文 0 の行も赤（事前登録は 3 行とだけ書いた）＝供給を読まないと買い手の無い州の値段が下がらない。
+追加の探り（枝の木は変えていない）：〈前提：供給〉の行だけを外した写しで M1p・M2p を回すと、注文のある 3 行が値段で赤・注文 0 の行は緑＝予言のとおり値段の Assert だけで捕まる。
+
+## 突然変異 M4（c373ao の木で足した 1 行を 2 つとも外す）・M1・M2・M3
+PriceOfBread.Tests/LawHoursFactoryOnlyTests.cs | 60 +++++++++++++++-----------
+ PriceOfBread.Tests/SeatWearOnlyTests.cs        |  1 +
+ PriceOfBread.Tests/WarThemeTests.cs            |  1 +
+ 3 files changed, 38 insertions(+), 24 deletions(-)
+== M4_ao rc=1
+     失敗: 13
+     成功: 33
+   前提が崩れた：内戦が終わらない
+  失敗 PriceOfBread.Tests.SeatWearOnlyTests.G3_戦災は工場の席を削り工業化度とRGOを削らない [19 s]
+  失敗 PriceOfBread.Tests.WarThemeTests.兵士の居ない国の厭戦の基礎は0で抽象の相手は旧の値 [10 s]
+  失敗 PriceOfBread.Tests.WarThemeTests.厭戦の基礎は兵士の数を人口で割った割合に比例し総動員の上限で旧の値になる [11 s]
+  失敗 PriceOfBread.Tests.WarThemeTests.厭戦の経済悪化は1人あたりの落ち込みで測り領土を失った総額の落ち込みを数えない [9 s]
+  失敗 PriceOfBread.Tests.WarThemeTests.戦争は独自の戦費を払わず押しは支払い率で割り引かず財政の厭戦は支払い率そのもの [23 s]
+  失敗 PriceOfBread.Tests.WarThemeTests.戦死の率は兵の頭数の単位で全面の接触の月の兵1人の死は率そのもの [10 s]
+  失敗 PriceOfBread.Tests.WarThemeTests.戦死は兵の頭数と接触した割合に比例し月次上限で頭打ちになる [11 s]
+  失敗 PriceOfBread.Tests.WarThemeTests.戦死は損耗の強さを総力戦の上限を1として陸と空に分けて記帳する [10 s]
+  失敗 PriceOfBread.Tests.WarThemeTests.押しは割合で測り戦勝点の月の動きはWarPushSpeedを超えない [11 s]
+  失敗 PriceOfBread.Tests.WarThemeTests.民間人の戦争死が戦争別台帳に入る [10 s]
+  失敗 PriceOfBread.Tests.WarThemeTests.民間人の死は兵士の戦死の台帳へ足し込まない [9 s]
+  失敗 PriceOfBread.Tests.WarThemeTests.民間人の死は戦線数で按分される [10 s]
+  失敗 PriceOfBread.Tests.WarThemeTests.艦隊摩耗は沈んだ割合を摩耗の上限を1として海に記帳する [10 s]
+  成功 PriceOfBread.Tests.WarThemeTests.死の記帳は規模を超えず実際に減った人数を死因の台帳へ書く [5 ms]
+テストの合計数: 46
+d07cd78a6 (2372) 手で 1 本だけ戦線を立てる盤 2 つで、調停の口も止める
+== M1 rc=1
+     失敗: 11
+     成功: 4
+   パリ・労働力・：1 は 0.85685 のはず
+   前提：供給：1500 は 1285.2726 のはず
+   届き 0.9 の州：1 は 0.87116 のはず
+   床÷籠 の比：1 は 1.16707 のはず
+   治める割合 0.5・行政 0.5：1 は 0.96421 のはず
+   治める割合 0.5・行政 1：1 は 0.92842 のはず
+   治める割合 1・行政 0.5：1 は 0.92842 のはず
+   治める割合 1・行政 1：1 は 0.85685 のはず
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は届いた割合だけ工場の労働力の能力を減らす(rule: 0.5, admin: 0.5, want: 0.96421000000000001) [743 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は届いた割合だけ工場の労働力の能力を減らす(rule: 0.5, admin: 1, want: 0.92842000000000002) [92 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は届いた割合だけ工場の労働力の能力を減らす(rule: 1, admin: 0.5, want: 0.92842000000000002) [34 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は届いた割合だけ工場の労働力の能力を減らす(rule: 1, admin: 1, want: 0.85685) [28 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 0, wantEight: 0.44335351607649187, wantNone: 0.44335351607649187) [< 1 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 1350, wantEight: 0.50592857957323301, wantNone: 0.49685172623770557) [14 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 2100, wantEight: 0.56110439608664953, wantNone: 0.54158586410419529) [< 1 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 900, wantEight: 0.48952921253735049, wantNone: 0.48521548363154288) [8 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は畑も鉱山も工場も工房も農業労働も技師も変えない [769 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.届きの違う2つの州では倍が違う [26 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.最低賃金の床は能力が減った分だけ上がる [127 ms]
+テストの合計数: 15
+== M2 rc=1
+     失敗: 11
+     成功: 4
+   パリ・労働力・：1.143151593666406 は 0.85685 のはず
+   前提：供給：1714.7274 は 1285.2726 のはず
+   届き 0.9 の州：1.1288364400000002 は 0.87116 のはず
+   床÷籠 の比：0.8747746143206204 は 1.16707 のはず
+   治める割合 0.5・行政 0.5：1.0357879 は 0.96421 のはず
+   治める割合 0.5・行政 1：1.0715758 は 0.92842 のはず
+   治める割合 1・行政 0.5：1.0715758 は 0.92842 のはず
+   治める割合 1・行政 1：1.1431516 は 0.85685 のはず
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は届いた割合だけ工場の労働力の能力を減らす(rule: 0.5, admin: 0.5, want: 0.96421000000000001) [422 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は届いた割合だけ工場の労働力の能力を減らす(rule: 0.5, admin: 1, want: 0.92842000000000002) [34 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は届いた割合だけ工場の労働力の能力を減らす(rule: 1, admin: 0.5, want: 0.92842000000000002) [27 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は届いた割合だけ工場の労働力の能力を減らす(rule: 1, admin: 1, want: 0.85685) [42 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 0, wantEight: 0.44335351607649187, wantNone: 0.44335351607649187) [< 1 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 1350, wantEight: 0.50592857957323301, wantNone: 0.49685172623770557) [22 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 2100, wantEight: 0.56110439608664953, wantNone: 0.54158586410419529) [< 1 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 900, wantEight: 0.48952921253735049, wantNone: 0.48521548363154288) [1 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は畑も鉱山も工場も工房も農業労働も技師も変えない [263 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.届きの違う2つの州では倍が違う [13 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.最低賃金の床は能力が減った分だけ上がる [8 ms]
+テストの合計数: 15
+== M3 rc=1
+     失敗: 4
+     成功: 11
+   8 時間の値段：0.5 は 0.44335351607649187 のはず
+   8 時間の値段：0.5 は 0.4895292125373505 のはず
+   8 時間の値段：0.5 は 0.505928579573233 のはず
+   8 時間の値段：0.5 は 0.5611043960866495 のはず
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 0, wantEight: 0.44335351607649187, wantNone: 0.44335351607649187) [< 1 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 1350, wantEight: 0.50592857957323301, wantNone: 0.49685172623770557) [26 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 2100, wantEight: 0.56110439608664953, wantNone: 0.54158586410419529) [< 1 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 900, wantEight: 0.48952921253735049, wantNone: 0.48521548363154288) [1 ms]
+テストの合計数: 15
+
+## 追加の探り M1p・M2p
+== M1p rc=1
+     失敗: 3
+     成功: 1
+   8 時間の値段：0.4852154836315493 は 0.4895292125373505 のはず
+   8 時間の値段：0.49685172623770596 は 0.505928579573233 のはず
+   8 時間の値段：0.5415858641041845 は 0.5611043960866495 のはず
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 1350, wantEight: 0.50592857957323301, wantNone: 0.49685172623770557) [920 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 2100, wantEight: 0.56110439608664953, wantNone: 0.54158586410419529) [7 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 900, wantEight: 0.48952921253735049, wantNone: 0.48521548363154288) [1 ms]
+テストの合計数: 4
+== M2p rc=1
+     失敗: 3
+     成功: 1
+   8 時間の値段：0.4816384705668982 は 0.4895292125373505 のはず
+   8 時間の値段：0.4929085824185777 は 0.505928579573233 のはず
+   8 時間の値段：0.5248156725376448 は 0.5611043960866495 のはず
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 1350, wantEight: 0.50592857957323301, wantNone: 0.49685172623770557) [2 s]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 2100, wantEight: 0.56110439608664953, wantNone: 0.54158586410419529) [< 1 ms]
+  失敗 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の法は減った供給の分だけ工場の労働力の値段を上げる(demand: 900, wantEight: 0.48952921253735049, wantNone: 0.48521548363154288) [1 ms]
+テストの合計数: 4
