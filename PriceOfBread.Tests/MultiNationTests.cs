@@ -291,7 +291,7 @@ public class MultiNationTests2
 }
 
 /// <summary>★2026-10-17（開発の高速化）：xUnit はクラスごとに並列＝重い番人をクラスへ分けた（中身は変えない）。</summary>
-public class MultiNationTests3
+public class MultiNationTests3(Xunit.Abstractions.ITestOutputHelper log)
 {
     [Fact]
     public void 緊張は戦争を生み講和で植民地と賠償が動く()
@@ -362,6 +362,7 @@ public class MultiNationTests3
             double init = g < Catalog.RefPrices.Length ? Catalog.RefPrices[g] : 1.0;   // InternationalMarket の初期値と同じ形
             if (Math.Abs(sim.Market.Price[g] / init - 1.0) > 0.05) moved++;
         }
+        log.WriteLine($"動いた財の数 moved＝{moved}（参照の値段から 5% を超えて動いた財・種 1789・200 四半期・門は 10 を超える）");
         Assert.True(moved > 10, $"世界価格がほとんど動いていない（{moved}財）");
     }
 
