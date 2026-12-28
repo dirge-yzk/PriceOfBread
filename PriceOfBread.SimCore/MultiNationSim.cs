@@ -1946,8 +1946,8 @@ public static class CostLedger
     /// <summary>(2277) 1 件＝月初の給付の POP×月。手元の時計で測った値＝種 1・助走の後の 20 四半期の盤・全ての国の Fiscal.Relief を 200 回呼んだ最小÷見た層 3,328（救貧法の段だけの今の世界。全ての国を年金の段に置くと、税の 1 周が載って 0.42）。
     /// ＋0.026＝代金を貧しい層から安い食で割り振る分（同じ盤・温まった後の計画の全体 新 0.219−旧 0.193 µs/層・5,000 回の最小を 8 組・ほかの仕事が走る中の値）。</summary>
     public const double ReliefPopUnitMicros = 0.189;
-    /// <summary>1 件＝農村と町の移りの食の代金の州×月（籠の財の買い値の並べと安い順の詰め＝月初の給付の 1 州分から層の並べを除いた形・単価は紙の見積もり）。</summary>
-    public const double TownFoodCostUnitMicros = 2.5;
+    /// <summary>1 件＝農村と町の移りの食の代金の州×月（籠の財の買い値の並べと安い順の詰め＝月初の給付の 1 州分から層の並べを除いた形・単価は手元の時計＝開いてから 4 四半期の盤の全ての州 309 を 300 回呼んだ最小 3.79・ほかの仕事が走る中の値）。</summary>
+    public const double TownFoodCostUnitMicros = 3.79;
     /// <summary>(2061) c303lb 線 B の 5 行の単価（µs/件）＝D:/PoB_work/root1218/probe6_out/units_table.txt の〈最小〉の列（盤 6 の 1 試合の時間の内訳・5 回の最小）。
     /// 清算の順＝州×月×家計の順の財・輪の集合＝州×月×作り手（索引の 1 周＋不動点の周）・r1＝州×月×作り手・取り置き＝層×まだ清算していない財＋家計の順の前の財の走査・財ごとの作り＝訪れた作り手。</summary>
     public const double ClearOrderGoodUnitMicros = 0.08763, ClearCycleScanUnitMicros = 0.00805, LaborTwoStageScanUnitMicros = 0.00844, HouseholdReserveItemUnitMicros = 0.12241, ProduceAtClearingScanUnitMicros = 0.09225;   // (2129) c321cf ProduceAtClearingScan＝0.10554×（新 106.687÷旧 122.048 ns）。
