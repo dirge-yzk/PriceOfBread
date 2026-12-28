@@ -2024,7 +2024,7 @@ public sealed class Simulation
         double arableSum = 0, ruralSum = 0;   // 人2b 空き土地の扶養力（下のlandRoom）：耕地と農村人口の全国集計。ArableLand≥1e8（未設定＝較正/最小世界）は除外＝厳密恒等
         // FoodAnchorNetImport で輸入を分子へ算入する（適用は下）。〔履歴 Simulation.cs#274〕
         double stapleNetImport = 0;
-        double stapleOutput = 0;   // 人2：全active州の主食(Staple)実産出量の合計（Σ Market[主食].LastProduced）。耕地×農業技術×豊凶を既に内包した「実食料産出量」＝扶養力の食料アンカーの分子。FoodOutputAnchorProduction=0では未使用（読むだけ・挙動非依存）
+        double stapleOutput = 0;   // 人2：全active州の主食(Staple)実産出量の合計（Σ Market[主食].LastProduced）。耕地×農業技術×豊凶を既に内包した「実食料産出量」＝扶養力の食料アンカーの分子
         foreach (var r in World.Regions)
         {
             double rpop = r.SumPopulation();
@@ -2079,7 +2079,7 @@ public sealed class Simulation
         // popprobe が読む。〔履歴 Simulation.cs#286〕
         World.DiagCapacity = capacity; World.DiagCapacityBaseline = capacityBaseline; World.DiagAnchorBaseline = baseline;   // DiagCapacity〔履歴 Simulation.cs#287〕
         World.DiagHealthcare = healthcare; World.DiagDoctorCare = doctorCare;
-        World.DiagFoodRatio = foodRatioRaw; World.DiagLandAnchor = arableSum;
+        World.DiagLandAnchor = arableSum;
         // DiagStapleNetImport〔履歴 Simulation.cs#288〕
         // 出生率＝女性の識字で下がる（人口転換の因果＝女子教育→少子化）。賃金保持の無い社会は女子に教育が届きにくい（係数 FemaleLitFloor＝0.6）。
         // 初等識字（開始点まで）は出生率に効かない（実証準拠）＝無学な社会は従来の較正値のまま。

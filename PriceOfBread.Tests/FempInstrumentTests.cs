@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1351) 計器 femp_s の番人（読むだけ）。盤面を試験の中で置く：州ごとの賃金保持と参加率の欄を直に置き、Instruments.Quarter が書く行を読む。
+/// <summary>(1351) 計器 femp_s の番人（読むだけ）。盤面を試験の中で置く：州ごとの賃金保持の欄を直に置き、Instruments.Quarter が書く行を読む。
 /// 期待は係数の既定値（FemalePartBase 0.4・FemaleNeedWeight 0.5）から手計算のリテラルと、試験が自分で数える人口の重み。</summary>
 [Collection("Instruments")]
 public class FempInstrumentTests
@@ -49,7 +49,6 @@ public class FempInstrumentTests
         {
             Near(retention, Col(h, row, "retention"), "retention");
             Near(0.123, Col(h, row, "newStruct"), "newStruct");   // 係数の側へ置いた 0.123（手の数）
-            Near(0.123, Col(h, row, "actualStruct"), "actualStruct");   // 州の欄は無い＝係数の側の値を人口の重みで足した列
             Near(0.5 * retention, Col(h, row, "distressMax"), "distressMax");
         }
     }

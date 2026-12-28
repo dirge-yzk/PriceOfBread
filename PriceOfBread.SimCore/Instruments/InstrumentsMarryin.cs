@@ -31,7 +31,6 @@ public static partial class Instruments
     static MarryinNat MyNatOf(World w) => MarryinNats.GetValue(w, _ => new MarryinNat());
     /// <summary>番人（テスト）が蓄えを読むための口。</summary>
     internal static MarryinCell[] MarryinCellsOf(Region r) => MyCellsOf(r);
-    internal static MarryinNat MarryinNatOf(World w) => MyNatOf(w);
 
     /// <summary>州の主食 1 人 1 か月の費用 c＝（主食の BaseNeed×Nutrition の和＝データから取る・約 1.1）×min(値段÷Nutrition)。除き方は <see cref="MinimumWageFloor.BasketPerPerson"/> と同じ（主食・BaseNeed＞0・LastDemand＞0・値段＞0）にさらに Nutrition＞0。1 つも無ければ 0。
     /// 読み手はこの表だけ（線 3 で本体の m へ移す）。</summary>

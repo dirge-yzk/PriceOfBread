@@ -24,7 +24,7 @@ public static partial class Instruments
         {
             var a = ReliefAccs.GetValue(r, static _ => new ReliefAcc());
             if (!ReferenceEquals(a.Owner, w)) { a.Owner = w; a.Months = 0; a.Reach = 0; System.Array.Clear(a.V); }
-            double reach = Politics.RuleReach(r) * PoliticalQuantities.Clamp01(r.AdminFill);
+            double reach = Politics.RegionStateReach(r);
             a.Months++; a.Reach += reach;
             if (a.Bill.Length < r.Pops.Count) a.Bill = new double[r.Pops.Count];
             EconomyStep.FoodBills(r, w, w.Coef, a.Bill, out _);

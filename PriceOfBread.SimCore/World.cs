@@ -45,7 +45,7 @@ public sealed class World
     /// 全国工場目標の上限＝1州あたりの上限（Coefficients.StateTargetMax）×州数。〔履歴 World.cs#9〕
     /// </summary>
     public int FactoryTargetMax => Math.Max(0, Coef.StateTargetMax) * Math.Max(1, Regions.Count);
-    /// <summary>財ごとの全国工場目標を置く（プレイヤーのカウンター・AIも同じ入口）。配列は初回に確保＝未使用の世界はメモリも挙動も不変。</summary>
+    /// <summary>財ごとの全国工場目標を置く（プレイヤーのカウンターが置く。AI は州の目標を直に置く）。配列は初回に確保＝未使用の世界はメモリも挙動も不変。</summary>
     public void SetFactoryTarget(int goodId, int target)
     {
         if ((uint)goodId >= (uint)Catalog.Goods.Length) return;
@@ -360,10 +360,10 @@ public sealed class World
     public double FoodFill { get; internal set; } = 1.0;          // 国民の主食充足（消費ベース∈[0,1]）。DemographicStep が扶養力のマルサス項に使う。凶作/過密/高騰で<1＝飢饉
     public double FoodRatioProductionSmoothed { get; internal set; } = -1;   // 主食の生産比（実産出÷必要量）のEMA（FoodFillSmoothing共用・-1=未捕捉→初回直接初期化）。〔履歴 World.cs#73〕
     // 力学は読まない＝挙動非依存）。〔履歴 World.cs#74〕
-    public double DiagCapacity, DiagCapacityBaseline, DiagHealthcare, DiagDoctorCare, DiagFoodRatio, DiagLandAnchor, DiagAnchorBaseline;
+    public double DiagCapacity, DiagCapacityBaseline, DiagHealthcare, DiagDoctorCare, DiagLandAnchor, DiagAnchorBaseline;
     // 戦死は WarDeadCumulative。〔履歴 World.cs#75〕
     public double DiagBirths, DiagDeaths;
-    // 純記帳＝力学は読まない）：   出生率倍率・空き土地ブースト・主食純輸入（生産アンカー分子）・出生死亡の累積＝「英が増えず仏が増える」の因子分解用。〔履歴 World.cs#76〕
+    // 純記帳＝力学は読まない）：   出生率倍率（DiagFertility）＝「英が増えず仏が増える」の因子分解用。〔履歴 World.cs#76〕
     public double DiagFertility;
     public double Tariff { get; internal set; }          // 関税（現在値）
     public double AusterityIntensity { get; internal set; }   // 債務緊縮の強度（0..1・債務/GDP由来）。〔履歴 World.cs#77〕

@@ -90,4 +90,33 @@ public class ReliefInstrumentTests
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { } }
     }
+    /// <summary>(2364) 列 reachSum（届き）は州の届き＝中央の支配（Rule[0]）×行政の充足 AdminFill の月の和。国庫を空にした盤は行政の充足が 1 を割る州が出る＝
+    /// 期待の上限は Rule[0]（0〜1 に収めた手の値）×月数で、行政を掛けなければ上限にちょうど等しくなる。⚠突然変異：届きの関数を RuleReach だけに弱める→和が上限に等しく赤。</summary>
+    [Fact]
+    public void 届きの列は支配だけでなく行政の充足も掛けた月の和()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_relief_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var on = Run("relief_s", dir, drain: true);
+            double bound = 0, got = 0; int rows = 0;
+            Instruments.Quarter(on.Sim, 1789UL, Calendar.QuartersPerYear - 1); Instruments.Close(on.Sim);
+            var f = Assert.Single(System.IO.Directory.GetFiles(dir, "relief_s*.tsv")); var lines = System.IO.File.ReadAllLines(f);
+            var h = lines[0].Split('\t'); int iReg = Array.IndexOf(h, "region"), iNat = Array.IndexOf(h, "nation"), iMon = Array.IndexOf(h, "months"), iReach = Array.IndexOf(h, "reachSum");
+            Assert.True(iReg >= 0 && iNat >= 0 && iMon >= 0 && iReach >= 0);
+            var seen = new System.Collections.Generic.HashSet<string>();
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            foreach (var l in lines.Skip(1))
+            {
+                var c = l.Split('\t'); if (!seen.Add(c[iNat] + "|" + c[iReg])) continue;   // 州ごとに 1 度（階級の行は同じ値）
+                var r = on.Sim.Nations.Where(n => Instruments.NameOf(n.World) == c[iNat]).SelectMany(n => n.World.Regions).First(rg => rg.Name == c[iReg]);
+                double rule = Math.Min(1.0, Math.Max(0.0, r.Rule[0])); int months = int.Parse(c[iMon], inv); double reach = double.Parse(c[iReach], inv);
+                Assert.True(reach <= rule * months + 1e-9, $"{c[iReg]} 届き {reach} は支配 {rule}×月数 {months} を超えない");
+                bound += rule * months; got += reach; rows++;
+            }
+            Assert.True(rows > 2 && bound > 0, $"前提：州 {rows}・上限 {bound}");
+            Assert.True(got < bound - 1e-6, $"行政の充足が 1 を割る州が無い（和 {got}・上限 {bound}）＝行政を掛けていない");
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { } }
+    }
 }
