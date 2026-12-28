@@ -175,7 +175,7 @@ public class FactorySignalTests
         Assert.True(Tariff(0.06) < 0, "工場が増える側＝安売り"); Assert.True(Tariff(0.04) >= 0, "傷みを埋めきれない側＝しない");
         var a = Lone(A, B); a.SetTreasuryRaw(1e12); double fs = UtilityAgent.FiscalStressOf(a); Assert.Equal(0, fs);
         UtilityAgent.Apply(a, UtilityAgent.Stance.Modernize); Is(0.4 / 0.525 * 0.08, a.EngineerInviteFrac, "方針が近代化の時の率", 1e-9);
-        Is(a.EngineerInviteFrac, UtilityAgent.AutoEngineerInviteFrac(a, fs), "決めない国の既定の率も同じ信号");
+        Is(a.EngineerInviteFrac, a.FactoryPull() * (1 - fs) * 0.08, "近代化の率＝信号×(1−逼迫)×0.08", 1e-12);
         UtilityAgent.ChooseStance(a, out var bd); Is(1.2 * 0.4 / 0.525, bd.UInd, "工業の点＝1.2×信号", 1e-9);
         double unrest = UtilityAgent.UnrestOf(a); Is(0.5 * 0.4 / 0.525 + 0.3 * unrest, bd.UMod, "近代化の点", 1e-9);
     }

@@ -305,12 +305,6 @@ public sealed class UtilityAgent : INationAgent
     }
 
 
-    public static double AutoEngineerInviteFrac(World w, double fiscalStress)
-    {
-        double easeInd = 1 - fiscalStress;
-        return System.Math.Max(0, w.FactoryPull() * easeInd * EngineerInviteBaseFrac);
-    }
-
     private const double DumpingExportRatio = 1.3;
     private const double DumpingTariff = -0.10;
     internal const double RecessionDrawdownThreshold = 0.08;
