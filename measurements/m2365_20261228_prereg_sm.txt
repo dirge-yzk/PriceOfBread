@@ -1,0 +1,35 @@
+事前登録 (2365) c372sm 試験と注の束（波372・基線 m2361・木 1d4f82f66 から）
+key＝sm（試験を足す・本体の式は 1 行も変えない）。恒等の線＝線は ident も腕 B も回さない。合流の腕 Z と、最後の木でフルスイートを 1 回。
+
+[1] 恒等・予言 0
+  本体（SimCore の式）は 1 行も変えない。変わるのは試験 4 ファイルと注 3 か所（係数の注・計器の注は無い見込み）。
+  世界の数の予言＝0（動く列なし）。腕 Z は〈判定: 恒等〉の見込み（注だけの SimCore の変更）。
+  試験の数：項 2 の②は G10 の中の行の足しで本数は増えない（Fact は 5727 のまま）＝増減 0 と予言。
+
+[2] 消す物と残す物
+  消す物：無し（名前は消さない）。注の書き換えだけ：
+   (a) Coefficients.p08_audit_soldiers.cs:55 OverworkMortalityWeight の注に〈12 時間を超える分に産出の増えは無い（LaborSupply.LawHoursOutput は 12 時間で 1）〉を足す。値 0.015 は同じ。
+   (b) DerivedValueRatchetTests.cs の頭の注（目標と今の表）と :40〜58 の経緯＝今の表と合わない古い字（段 6 で 39/15 へ戻す・追加の量は後の波・最初の対象は 7 つ）を現状の 3〜4 行へ畳む。経緯は実装ログの番号で指す。InlineData の数は触らない。
+   (c) InstrumentsCrown.cs:17〜18 の注＝(2352) で直っている（符号 6 の注は GovernanceSnapshot の口が消えたと書いてある）＝読んで古い物が無ければ触らない。
+   (d) InstrumentsTests.cs:1646〜の種の選び直しの注（★(405)〜★(613) の 20 行ほど）＝今の種 1820 と今の限界だけを 2〜3 行に残し、経緯は実装ログの番号で指す。
+  読み手の grep（消さないので名前の読み手は無い）：注の字を読む試験・台本は無い見込み（grep 「種の選び直し」「目標 1/3/3」を Tests・scripts で確かめる）。
+  他の線との重なり：WriterRatchetTests.cs は md も写しの値の行を触る（こちらは 計算量の検査の本体 808〜 だけ）。WarConsumableOrderTests・MultiNationTests・LaborPerOutputOfTests・DerivedValueRatchetTests・InstrumentsTests はこの線の持ち物。PhantomProductionTests と写しの値は md の物＝触らない。EconomyStep.cs は sv の物＝触らない（突然変異の時だけ一時的に書き換え、必ず元へ戻す＝コミットに入れない）。
+
+[3] 足す試験と突然変異・件数の予言
+  項 2（WarConsumableOrderTests.G10）
+   ①注〈弾薬と同じ割り〉は誤り＝輜重の燃料の割りは銃と大砲と同じ。EconomyStep.cs の行 motorFuelWant = basePlan.Order(平時の規模×率, (今の規模−平時)×率)。弾薬は BaseArmsWarQty が 0（消耗品＝戦時の上乗せ無し）で平時の必要の 1 倍。燃料は上乗せ分も数えるので 1＋2×0.568218＝2.136436（銃・大砲と同じ）。
+   ②平時 1 倍の行：MilitaryBudgetCeiling だけを 9u（必要の費用 4.892538u より大きい）に置き、MilitaryBudget（払いの予算）は必要の費用ちょうどにして上位の段（機関銃・戦車・空軍の燃料）へ残りを流さない盤＝燃料の注文は必要の 1 倍（期待は手の数 1.0）。作れなければ理由の行を示して外す（走って確かめる）。
+   ③突然変異 2 本（EconomyStep.cs を一時的に書き換えて赤を確かめ、戻す）：m1＝原油の産出の門 produced[原油] > OilViableProductionFrac×mfNeed を外す（門の下の盤で 0 のはずが立つ＝赤の見込み）。m2＝必要の割りを無視（NeedShare を 1 にする＝予算が必要に届かない盤 Fuel(1,3) が 1 になり Need3 から離れる＝赤の見込み）。緑なら Assert を足す。
+  項 4（WriterRatchetTests.計算量の見た件数は宣言した表を超えない）
+   宣言が 0 の行だけに小さい絶対数の許しを置く。理由から決める＝単価（HouseholdReserveItemUnitMicros 0.12241 µs/件）×件数が 40 四半期で 0.1 ms に届かない件数＝100÷0.12241＝816.9 → 800 件（0.098 ms）。走る前の登録＝許し 800 件。0 でない行の許し（+2%・−10%）は動かさない。壊し＝前の走査を戻した件数 801,191 を入れて赤（一時的に検査へ 801191 を通す・戻す）。実測が 800 を超えたら止めて報告（許しを替えて緑にしない）。
+  項 3（MultiNationTests3）動いた財の数 moved をログへ書く。Assert（moved>10）は変えない。突然変異なし。
+  項 5（LaborPerOutputOfTests）[Collection("Instruments")] を付ける。Assert は変えない。突然変異なし。
+  項 6 注だけ。突然変異なし。
+  ソースを走査する番人の件数：影響なし（走査の対象の字は触らない。〔履歴 …〕の印は消さない・動かさない）。
+
+[4] 合流の腕 Z に渡す宣言
+  宣言なし（注と試験だけ・SimCore の式と計器の列は同じ）。ident.sh の旗：なし。
+
+[5] 採る条件
+  腕 Z が〈判定: 恒等〉なら採る。フルスイート（SKIPINS=1 split_suite.sh）が緑（5727 本＋FullLength 6・スキップ 6）。突然変異 3 本が赤。
+  区分：試験の書き換えは README ★(743) の範囲（注の訂正と、検査の許しの足し＝★(749) の宣言が 0 の行の扱い）。
