@@ -1,5 +1,6 @@
 using PriceOfBread.SimCore;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace PriceOfBread.Tests;
 
@@ -19,7 +20,7 @@ namespace PriceOfBread.Tests;
 ///     ＝UI がシェア・価格・廃棄率を「—」に落とす唯一の判定。作れる財（技術ゲートが開いている財）は
 ///     生産が0でも false＝「作れるが今は作っていない」と区別される。
 /// </summary>
-public class PhantomProductionTests
+public class PhantomProductionTests(ITestOutputHelper output)
 {
     private static MultiNationSim RunWorld(int quarters)
     {
@@ -128,18 +129,27 @@ public class PhantomProductionTests
         // ★(420) 合流で見つけた（dt＋ce＋sc を重ねた木で初めて赤）：最後の四半期の終わりに門が替わった生産者は 1 期のずれ（門の判定は四半期の終わり・Scale を 0 にするのは月の操業）＝主張の外。
         //   替わる道は 2 つ＝その四半期の判定での発見・退場と、州の持ち主の交代（Region.Discovered は持ち主の配列への参照＝新しい持ち主の解禁で読む・例＝シュリーランガパトナの鋼と小銃）。
         //   ①は〈前の四半期の終わりにも門が閉じていた〉生産者・②は〈前の四半期の終わりにも門が開いていた〉生産者だけで見る（どちらも門が 1 四半期そろった物）。
+        // (2362) c372md 区分〈軌道に依る前提の試験のバグ〉：最後の四半期に植民の標的から国の物になった州も主張の外（例＝標的ニューギニアのポートモレスビーを清が取った）。
+        //   その州は外交の段（四半期の月の操業の後）で初めて組み立てられ、月の操業を 1 度も回していない＝作り手の操業規模は組み立ての 0.05 のまま。
+        //   前の四半期の終わりにどこかの国の州だった所だけを見る。Assert・閾値・種・四半期の数は前のまま・外した州の数はログに書く。
         var openBefore = new HashSet<Producer>();
+        var heldBefore = new HashSet<Region>();
         foreach (var n in on.Nations)
             foreach (var region in n.World.Regions)
+            {
+                heldBefore.Add(region);
                 foreach (var s in region.Producers)
                     if (s.GoodId >= 0 && Discovery.Gate(region, s) > 0) openBefore.Add(s);
+            }
         on.StepQuarter();
 
         // ①技術ゲートが0の財（役務以外）は操業規模0／②ゲートが開いている財は0にしない
         int zeroed = 0, kept = 0;
+        var fresh = new List<string>();
         foreach (var n in on.Nations)
             foreach (var region in n.World.Regions)
             {
+                if (!heldBefore.Contains(region)) { fresh.Add($"{n.World.SelfPower?.Name}／{region.Name}"); continue; }   // (2362) この四半期の終わりに組み立てられた州
                 foreach (var s in region.Producers)
                 {
                     if (s.GoodId < 0 || s.GoodId >= Catalog.Goods.Length) continue;
@@ -155,6 +165,7 @@ public class PhantomProductionTests
                         $"{n.World.SelfPower?.Name}／{region.Name}／{Catalog.Goods[s.GoodId].Name} は技術ゲート0なのに操業規模 {s.Scale}");
                 }
             }
+        output.WriteLine($"見た州 {heldBefore.Count}・この四半期に組み立てられて外した州 {fresh.Count}（{string.Join("・", fresh)}）・0化 {zeroed}・据置 {kept}");
         Assert.True(zeroed > 100 && kept > 10, $"ハーネスが空回りしている（0化 {zeroed}／据置 {kept}）");
     }
 
