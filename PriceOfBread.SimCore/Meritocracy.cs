@@ -55,7 +55,22 @@ public static class Meritocracy
             double servantShort = ServantShort(r, out double servantMin);   // 人を動かす前に 1 度だけ
             Pop? merchant = r.MerchantPop;
             double merchFlow = merchant is null ? 0 : MerchantFlow(merchant, from, MerchantEarned(r, merchant, c), fromIncome * c.PromotionPremium, midRate);   // 商人の行き来も、人を動かす前に 1 度だけ数える
-            if (ins) Instruments.MidBegin(r, c);
+            if (ins)
+            {
+                Instruments.MidBegin(r, c); Instruments.LearnStep(w, r);
+                for (int i = 0; i < tn; i++)
+                {
+                    double vacant = 0; int k = LnSlot(r, targets[i]);
+                    foreach (var s in r.Producers)
+                    {
+                        if (s.LaborPopIndex != targets[i] || s.Bankrupt || Catalog.Goods[s.GoodId].Tier != GoodTier.Service) continue;
+                        double each = s.Productivity * Discovery.Gate(r, s) * (r.CivilWarActive ? 1.0 - c.CivilWarEconomyDisruption : 1.0), lack = r.Markets[s.GoodId].LastShortage;
+                        if (each > 0 && lack > 0) vacant = lack / each;
+                        break;
+                    }
+                    Instruments.LearnX(w, r, 0, k, xs[i]); Instruments.LearnSeat(w, r, k, xs[i], r.Pops[targets[i]].Size + vacant);
+                }
+            }
 
             Pop? soldierPop = null;
             foreach (var p in r.Pops) if (p.IsSoldier) { soldierPop = p; break; }
@@ -82,7 +97,7 @@ public static class Meritocracy
             {
                 if (!(enter[i] > Eps)) continue;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtPromo);   // (1496) clsflow_s
-                Move(from, r.Pops[targets[i]], enter[i], c, readersOnly: true, genderAccess: GenderAccess(w, r, targets[i], c));
+                double learn0 = r.Pops[targets[i]].Size; Move(from, r.Pops[targets[i]], enter[i], c, readersOnly: true, genderAccess: GenderAccess(w, r, targets[i], c)); if (ins) Instruments.LearnEnter(w, r, 0, LnSlot(r, targets[i]), r.Pops[targets[i]].Size - learn0, 0);
                 TakeSeat(open, r, targets[i], enter[i]);
             }
 
@@ -275,6 +290,8 @@ public static class Meritocracy
         foreach (var g in r.Markets) cover += g.MerchantShare * new MoneyStock(g.Stock * g.Price);
         return merchant.Debt > cover ? merchant.Debt - cover : none;
     }
+
+    private static int LnSlot(Region r, int idx) => idx == r.MeritToIndex ? 0 : idx == r.TeacherPopIndex ? 1 : idx == r.BureaucratPopIndex ? 2 : 3;   // 計器 learn_s の職の番号
 
     internal static int ClassOf(Region r, int i)
     {
