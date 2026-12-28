@@ -1,0 +1,30 @@
+# 木	cbeef0831841db3f941d4b52f0b1dd481aa551fb	出る前の差の行	0
+V0 何も変えない対照	緑（期待どおり）	失敗 0・合格 73	
+m1 養える人数に貯えを足す	赤	失敗 10・合格 7	TownFedGateTests.仕事が2倍なら2倍の人数まで開く／TownFedGateTests.値段が全て10倍になっても動く人数は同じ／TownFedGateTests.本物の移りの人数は計器の流れと同じ／TownFedGateTests.村が町の稼ぎで食べられる割合より飢えていれば町へ逃げる／TownFedGateTests.端の月も数で決まる／TownFedGateTests.貯えで食べられているだけの町へは入らない／TownFedGateTests.農奴の法は町への入りだけを絞る／TownFedGateTests.養える人数へ月に2パーセントずつ寄る
+m2 多い側を取る	赤	失敗 9・合格 8	TownFedGateTests.仕事が2倍なら2倍の人数まで開く／TownFedGateTests.村が町の稼ぎで食べられる割合より飢えていれば町へ逃げる／TownFedGateTests.現金の差が食の代金の0_29倍なら町を選ぶ人は73パーセント／TownFedGateTests.行きたい人数の側が効く時は養える人数を読まない／TownFedGateTests.貯えで食べられているだけの町へは入らない／TownFedGateTests.農奴の法は町への入りだけを絞る／TownFedGateTests.養える人数へ月に2パーセントずつ寄る
+m3 0.02 を外す	赤	失敗 8・合格 9	TownFedGateTests.仕事が2倍なら2倍の人数まで開く／TownFedGateTests.現金の差が食の代金の0_29倍なら町を選ぶ人は73パーセント／TownFedGateTests.端の月も数で決まる／TownFedGateTests.行きたい人数の側が効く時は養える人数を読まない／TownFedGateTests.貯えで食べられているだけの町へは入らない／TownFedGateTests.農奴の法は町への入りだけを絞る／TownFedGateTests.養える人数へ月に2パーセントずつ寄る
+m4 1 人の稼ぎを読む	赤	失敗 8・合格 9	TownFedGateTests.仕事が2倍なら2倍の人数まで開く／TownFedGateTests.村が町の稼ぎで食べられる割合より飢えていれば町へ逃げる／TownFedGateTests.現金の差が食の代金の0_29倍なら町を選ぶ人は73パーセント／TownFedGateTests.行きたい人数の側が効く時は養える人数を読まない／TownFedGateTests.農奴の法は町への入りだけを絞る／TownFedGateTests.養える人数へ月に2パーセントずつ寄る
+m5 2 つの人数を混ぜる	赤	失敗 9・合格 8	TownFedGateTests.仕事が2倍なら2倍の人数まで開く／TownFedGateTests.村が町の稼ぎで食べられる割合より飢えていれば町へ逃げる／TownFedGateTests.現金の差が食の代金の0_29倍なら町を選ぶ人は73パーセント／TownFedGateTests.端の月も数で決まる／TownFedGateTests.行きたい人数の側が効く時は養える人数を読まない／TownFedGateTests.農奴の法は町への入りだけを絞る／TownFedGateTests.養える人数へ月に2パーセントずつ寄る
+m6 名目の 0.15 で割る	赤	失敗 4・合格 13	TownFedGateTests.値段が全て10倍になっても動く人数は同じ／TownFedGateTests.本物の移りの人数は計器の流れと同じ／TownFedGateTests.現金の差が食の代金の0_29倍なら町を選ぶ人は73パーセント／TownFedGateTests.端の月も数で決まる
+m7 村の充足で割らない	赤	失敗 4・合格 13	TownFedGateTests.村が町の稼ぎで食べられる割合より飢えていれば町へ逃げる／TownFedGateTests.養える人数へ月に2パーセントずつ寄る
+m8 食の代金を在る分だけの代金÷人数へ	赤	失敗 2・合格 15	TownFedGateTests.一人の食の代金は棚が足りない月に下がらない／TownFedGateTests.本物の移りの人数は計器の流れと同じ
+m9 町 0 人の扱いを外す	赤	失敗 1・合格 16	TownFedGateTests.端の月も数で決まる
+m10 食の代金 0 の守りを外す	赤	失敗 1・合格 16	TownFedGateTests.端の月も数で決まる
+m11 両方食べられない月の守りを外す	赤	失敗 1・合格 16	TownFedGateTests.端の月も数で決まる
+m12 農奴の割りを出にも掛ける	赤	失敗 1・合格 16	TownFedGateTests.農奴の法は町への入りだけを絞る
+m13 呼び手が決めた額を渡す	赤	失敗 2・合格 15	TownFedGateTests.月の歩は今月の州の食の代金を渡す／TownFedGateTests.本物の移りの人数は計器の流れと同じ
+m14 充足 0.8 の門へ戻す	赤	失敗 8・合格 9	TownFedGateTests.仕事が2倍なら2倍の人数まで開く／TownFedGateTests.本物の移りの人数は計器の流れと同じ／TownFedGateTests.村が町の稼ぎで食べられる割合より飢えていれば町へ逃げる／TownFedGateTests.貯えで食べられているだけの町へは入らない／TownFedGateTests.農奴の法は町への入りだけを絞る／TownFedGateTests.養える人数へ月に2パーセントずつ寄る
+m15 人が湧く	赤	失敗 16・合格 1	TownFedGateTests.一人の食の代金に人口を掛けると層ごとの代金の和になる／TownFedGateTests.一人の食の代金は棚が足りない月に下がらない／TownFedGateTests.仕事が2倍なら2倍の人数まで開く／TownFedGateTests.値段が全て10倍になっても動く人数は同じ／TownFedGateTests.月の歩は今月の州の食の代金を渡す／TownFedGateTests.本物の移りの人数は計器の流れと同じ／TownFedGateTests.村が町の稼ぎで食べられる割合より飢えていれば町へ逃げる／TownFedGateTests.現金の差が食の代金の0_29倍なら町を選ぶ人は73パーセント／TownFedGateTests.端の月も数で決まる／TownFedGateTests.行きたい人数の側が効く時は養える人数を読まない／TownFedGateTests.貯えで食べられているだけの町へは入らない／TownFedGateTests.農奴の法は町への入りだけを絞る／TownFedGateTests.養える人数へ月に2パーセントずつ寄る
+m16 計器が農奴の法を渡さない	赤	失敗 2・合格 13	UrxInstrumentTests.駆動の写しは本物のPopDecisionの前後の差と一致する／UrxInstrumentTests.駆動の行は養える人数と農奴の法の印を正しく立てる
+m17 計算量の台帳に数えない	赤	失敗 1・合格 16	TownFedGateTests.月の歩は今月の州の食の代金を渡す
+m18 廃止した名を戻す	赤	失敗 1・合格 14	RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり
+m19 計器の印を取り違える	赤	失敗 1・合格 22	TownFedGateTests.本物の移りの人数は計器の流れと同じ
+m20 幅 0.29 を 0.36 へ	赤	失敗 13・合格 4	TownFedGateTests.仕事が2倍なら2倍の人数まで開く／TownFedGateTests.値段が全て10倍になっても動く人数は同じ／TownFedGateTests.村が町の稼ぎで食べられる割合より飢えていれば町へ逃げる／TownFedGateTests.現金の差が食の代金の0_29倍なら町を選ぶ人は73パーセント／TownFedGateTests.端の月も数で決まる／TownFedGateTests.行きたい人数の側が効く時は養える人数を読まない／TownFedGateTests.貯えで食べられているだけの町へは入らない／TownFedGateTests.農奴の法は町への入りだけを絞る／TownFedGateTests.養える人数へ月に2パーセントずつ寄る
+v1 食の代金に 1 人の必要を掛けない	赤	失敗 1・合格 16	TownFedGateTests.一人の食の代金に人口を掛けると層ごとの代金の和になる
+v2 どの州にも最初の州の食の代金を渡す	赤	失敗 1・合格 16	TownFedGateTests.月の歩は今月の州の食の代金を渡す
+v3 移りの式だけに 1.5 倍の食の代金を渡す	赤	失敗 1・合格 16	TownFedGateTests.本物の移りの人数は計器の流れと同じ
+v4 町の充足で割る	赤	失敗 5・合格 12	TownFedGateTests.村が町の稼ぎで食べられる割合より飢えていれば町へ逃げる／TownFedGateTests.端の月も数で決まる／TownFedGateTests.養える人数へ月に2パーセントずつ寄る
+v5 先月の稼ぎを読む	赤	失敗 9・合格 8	TownFedGateTests.仕事が2倍なら2倍の人数まで開く／TownFedGateTests.村が町の稼ぎで食べられる割合より飢えていれば町へ逃げる／TownFedGateTests.現金の差が食の代金の0_29倍なら町を選ぶ人は73パーセント／TownFedGateTests.端の月も数で決まる／TownFedGateTests.行きたい人数の側が効く時は養える人数を読まない／TownFedGateTests.農奴の法は町への入りだけを絞る／TownFedGateTests.養える人数へ月に2パーセントずつ寄る
+p1 買い占めの倍を戻す	赤	失敗 2・合格 15	FoodMixTests.T17_棚が空でも欲しい量は増えない／FoodMixTests.T19_棚が目標よりごく少ない月も必要を超えて買わない
+s1 使用人の比べへ兵の席を入れる	赤	失敗 1・合格 8	ServantJobSearchTests.T7_兵の席は比べに入れず行き先には入る
+戻した後の差の行	0	外れ	0

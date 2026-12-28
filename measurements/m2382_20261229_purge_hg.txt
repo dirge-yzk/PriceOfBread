@@ -1,0 +1,118 @@
+(2382) c376hg 一掃の名簿の行（purge_touch.py・木 0fc138393・比べる相手 origin/main＝.cs は 0232a7328 と同じ）：116 行。消した 1・消さない 115
+〈近くの行〉＝この線が同じファイルの近くの行を変えたので道具が拾っただけで、その値の式には触れていない
+4	Industrialization	消さない：挙動・近くの行。乗せる先 root1221_investsignal.md・root1221_slotrecipe.md
+14	Satisfaction	消さない：型は恒等だが、この線の持つ関数の中に無い（当たったのは EconomyTests の消した段だけ）。乗せる先 台帳 B018 の残り（NationalScore・UtilityAgent の名の付け替え）
+24	Cooldown	消さない：挙動・近くの行。乗せる先 台帳 A062
+44	AnimalPower	消さない：挙動・近くの行。乗せる先 台帳 A049・root1221_slotrecipe.md（機械化の形 (b)・A125）
+45	LandRoomFertility	消さない：挙動・近くの行。乗せる先 k92・root1221_birth.md・root1221_ceilings.md
+48	CostPriceLevel	消さない：挙動・近くの行。乗せる先 root1221_agrilabor.md
+51	FiatInflationPressure	消さない：挙動・近くの行。乗せる先 4 値段と費用
+52	FoodFill・FoodFill	消さない：挙動。この線が読むのは層の充足（Pop.FoodFill＝今月の食べた量÷必要の導出）だけで、国と州の平滑の欄は読まない。乗せる先 k92・root1221_urban.md
+53	FoodRatioProductionSmoothed	消さない：挙動・近くの行。乗せる先 k92
+55	Convertibility	消さない：挙動・近くの行。乗せる先 root1221_taxtiming.md
+56	SmoothedMargin	消さない：挙動・近くの行。乗せる先 root1221_window.md・root1221_reads2_190.md・root1221_slotrecip
+58	LaborWeight	消さない：挙動・近くの行。乗せる先 3 工場の器
+59	WorkHoursValue	消さない：挙動・近くの行。乗せる先 未定（名簿の空欄）
+60	WomenWageRetention・WomenWageRetention	消さない：挙動・近くの行。乗せる先 未定（名簿の空欄）
+61	ChildLaborLegal・ChildLaborLegal	消さない：挙動・近くの行。乗せる先 root1221_birth.md（児童労働の割合の読みとして参照するだけ）
+65	FiscalCapacityPerMonth	消さない：挙動・近くの行。乗せる先 root1221_reads2_191.md（税収の還流）
+73	UnemploymentEma	消さない：挙動・近くの行。乗せる先 root1221_reads.md（職探し）
+74	WagePremium	消さない：挙動・近くの行。乗せる先 root1221_timing_audit.md B-9・C-9
+77	ReservationWage	消さない：挙動・近くの行。乗せる先 4 値段と費用
+99	CapacityFromFoodOutput	消さない：挙動・近くの行。乗せる先 root1221_growthpop.md・k92_1211（扶養力の 9-2）
+101	CapitalCreditFloor	消さない：挙動・近くの行。乗せる先 root1221_investsignal.md・台帳 A133
+107	CivilWarEconomyDisruption	消さない：挙動・近くの行。乗せる先 工場の能力の倍率（boost と TechProductivity）
+108	ClergyFloorShare	消さない：挙動・近くの行。乗せる先 台帳 A133
+112	ColonyShipOccupyPerDist	消さない：挙動・近くの行。乗せる先 真の道の無い代用（問10・問11）
+122	CrimeUrbanWeight	消さない：挙動・近くの行。乗せる先 真の道の無い代用（問10・問11）
+127	DebtDistressRatio	消さない：挙動・近くの行。乗せる先 外資の信用と吸収
+133	DiscriminationLiteracy	消さない：挙動・近くの行。乗せる先 移民
+134	DoctorHealthcareSubstitute	消さない：挙動・近くの行。乗せる先 root1221_growthpop.md:175
+142	EmigrationMaxPerQuarter	消さない：挙動・近くの行。乗せる先 台帳 A133（裁定の台帳.md:323）
+143	EthnicDraw	消さない：挙動・近くの行。乗せる先 移民
+147	FactoryMothballCap	消さない：挙動・近くの行。乗せる先 台帳 A133（裁定の台帳.md:323）
+151	FertilityFloor	消さない：挙動・近くの行。乗せる先 root1221_birth.md:161・root1221_ceilings.md:27・台帳 A133
+152	FertilityLitOnset	消さない：挙動・近くの行。乗せる先 root1221_birth.md:161
+153	FertilityLitSlope	消さない：挙動・近くの行。乗せる先 root1221_birth.md:161・root1221_growthpop.md:182
+155	FisherDeflationFloor	消さない：挙動・近くの行。乗せる先 台帳 A133（裁定の台帳.md:323）
+157	FoodCapacityWeight	消さない：挙動・近くの行。乗せる先 root1221_growthpop.md:176
+161	HealthCrowdingBoost	消さない：挙動・近くの行。乗せる先 k92_1211/design.md:155
+163	HealthcareCapacityBonus	消さない：挙動・近くの行。乗せる先 root1221_growthpop.md:175
+167	HousingUrbanThreshold	消さない：挙動。この線で読み手が 1 つ減った（移る値打ちの住居の費用）。残りの読み手は都市住宅の需要と計器 InstrumentsUrx。乗せる先 root1221_urban.md
+168	ImmigrationReceiveCapPerQuarter	消さない：挙動・近くの行。乗せる先 台帳 B036（空洞化の根・受け入れの上限の飽和）・台帳 A133
+171	IndDepreciation	消さない：挙動・近くの行。乗せる先 root1221_investsignal.md・root1221_slotrecipe.md・root1221_slo
+172	IndInvestmentFrac	消さない：挙動・近くの行。乗せる先 root1221_investsignal.md・root1221_growthpop.md
+174	IndPerConstruction	消さない：挙動・近くの行。乗せる先 root1221_investsignal.md
+187	LandRoomFertilityCap	消さない：挙動・近くの行。乗せる先 root1221_ceilings.md・root1221_birth.md・台帳 A133
+188	LandRoomFertilityWeight	消さない：挙動・近くの行。乗せる先 root1221_birth.md・root1221_ceilings.md・台帳 B036
+189	LandSeaCostRatio	消さない：挙動・近くの行。乗せる先 輸送（運賃と投資の目標）
+199	ModernEliteSubCensusVoice	消さない：挙動・近くの行。乗せる先 政治の在庫の内側（A の 5＋α）
+200	ModernizationOldGuardResist	消さない：挙動・近くの行。乗せる先 国家・AI の規則（問7）
+203	OverworkHealthSlope	消さない：挙動・近くの行。乗せる先 root1221_growthpop.md（扶養力・推測）
+207	PopGrowthRatePerMonth	消さない：挙動・近くの行。乗せる先 root1221_growthpop_gaps.md・k92（扶養力 K を 9-2 へ）
+213	RailCostFraction	消さない：挙動・近くの行。乗せる先 輸送（運賃と投資の目標）
+214	RecruitMaxFracOfSource	消さない：挙動・近くの行。乗せる先 台帳 A133
+221	SanitationCapacityWeight	消さない：挙動・近くの行。乗せる先 root1221_growthpop.md:174
+222	ScaleEconomyGain	消さない：挙動・近くの行。乗せる先 root1221_slotrecipe.md:457（A068・台帳 38 行）
+223	ScaleEconomyHalf	消さない：挙動・近くの行。乗せる先 root1221_slotrecipe.md:457（A068）
+224	ScaleFloor	消さない：挙動・近くの行。乗せる先 root1221_ceilings.md:124・A125
+225	ScaleMax	消さない：挙動・近くの行。乗せる先 root1221_ceilings.md:123・A125
+226	ScoreInertiaRate	消さない：挙動・近くの行。乗せる先 政治の在庫の内側（A の 5＋α）
+227	SecessionCultureAdditive	消さない：挙動・近くの行。乗せる先 政治の在庫の内側（A の 5＋α）
+228	SecessionHoldPerPop	消さない：挙動・近くの行。乗せる先 政治の在庫の内側（A の 5＋α）
+246	UnityMilitaryQuality	消さない：挙動・近くの行。乗せる先 真の道の無い代用（問10・問11）
+247	UrbanCapacityPenalty	消さない：挙動・近くの行。乗せる先 root1221_growthpop.md:174
+248	UrbanConsciousnessBoost	消さない：挙動・近くの行。乗せる先 政治の在庫の内側（A の 5＋α）
+250	WageClampMax	消さない：挙動・近くの行。乗せる先 root1221_ceilings.md:54（柔らかい帯は仕分けの外）
+251	WageClampMin	消さない：挙動・近くの行。乗せる先 root1221_ceilings.md:54
+261	WarLivestockOutputDamage	消さない：挙動・近くの行。乗せる先 工場の能力の倍率（boost と TechProductivity）
+271	DefaultCooldownMonths	消さない：挙動・近くの行。乗せる先 D:/PoB_work/spare_1205/fiscal_1211/design.md
+273	BorrowFractionOfGdp	消さない：挙動・近くの行。乗せる先 root1221_ceilings.md:112・fiscal_1211
+274	利払いの門（利払いが歳入の 0.67 に届くと借入を閉じる閾値）	消さない：挙動・近くの行。乗せる先 fiscal_1211/design.md
+282	Mobilized の機構の書きと軍の直の読み	消さない：挙動・近くの行。乗せる先 戦争の作り直し（A093）
+290	扶養力の医療の項の SocialSecurity×FiscalFundingRa	消さない：挙動・近くの行。乗せる先 9-2 の線 4（扶養力 K）・k92_1211/design.md
+299	建設の資材の量に国の支払い率	消さない：挙動・近くの行。乗せる先 スロットの作り直し（A125・root1221_slotrecipe.md）
+300	飢えの項の起点 0.07	消さない：挙動・近くの行。乗せる先 闘争度の 2 項（A103）・root1221_timing_audit.md:41
+307	PriceLevelFloor	消さない：挙動・近くの行。乗せる先 root1221_ceilings.md:92（§3-3）
+309	MaxSoldierFraction	消さない：挙動・近くの行。乗せる先 戦争の作り直し（A093）・root1221_ceilings.md:145
+311	PriceFactorMax・DemandElasticityMaxDaily・	消さない：挙動・近くの行。乗せる先 root1221_priceband.md（表 7）・root1221_ceilings.md:126
+327	MilitarismClout	消さない：挙動・近くの行。乗せる先 戦争の作り直し（A093）
+349	母港の判定	消さない：挙動・近くの行。乗せる先 軍の予算
+351	植民地の地代を州の格で首都の資本家（不在地主）へ	消さない：挙動・近くの行。乗せる先 支配度の作り直し（A093）
+355	RuleDelivery・RuleReach	消さない：コードを動かさない行（持ち主を表で名指すだけ）。乗せる先 支配度の表
+370	CumEducationCost・CumStateMonopolyRevenue	消さない：型は恒等だが、この線の持つ関数の外（消費の売上の足し込みと画面の読み手）。乗せる先 累計 2 本の線
+377	_lastEpiYear・_lastWeatherYear・_lastHarve	消さない：挙動・近くの行。乗せる先 疫病の線（名簿 284）
+382	ReformMilitancyRelief（譲歩の闘争度 0.5 倍）	消さない：挙動・近くの行。乗せる先 闘争度の線 2
+385	装備の予算を要る量で頭打ち	消さない：挙動・近くの行。乗せる先 軍の予算・参照表〈消す物〉
+386	食の錨の床 0.3	消さない：挙動・近くの行。乗せる先 9-2（k92・B066）
+387	食の比の max（上方向専用）	消さない：挙動・近くの行。乗せる先 9-2（k92・B066）
+389	為替の偏り ±0.2（0.2 は係数ですらない・ExchangeTradeAdj	消さない：挙動・近くの行。乗せる先 束〈市場と財政の天井と床〉・A133
+392	国債の評価損の重み Clamp01(債務÷年の GDP)（BondLossCon	消さない：挙動・近くの行。乗せる先 束〈市場と財政の天井と床〉
+393	過熱の脆さ max(0, 熱−1.0)（OverheatFragility 1.	消さない：挙動・近くの行。乗せる先 束〈市場と財政の天井と床〉
+399	兵器の傷み Math.Min(0.9, warWear)	消さない：挙動・近くの行。乗せる先 戦争の作り直し（ver2.0 の後）
+401	開幕の地主の取り分 Math.Min(FarmLordShare, 1−Serf	消さない：挙動・近くの行。乗せる先 天井と床の一掃（下限の形の作り直し）・開幕の値（A059 の段 H）
+415	不満度＝Clamp01(WantWeight 0.8×Pos(差))	消さない：挙動・近くの行。乗せる先 A103（闘争度の 2 項）
+416	便乗の勢い Clamp01((改革派＋急進派)÷強制×BandwagonSens	消さない：挙動・近くの行。乗せる先 王権と議会・A103
+425	昇格・小商人・職人の引き Math.Min(attract−1, 1)（稼ぎ 2	消さない：挙動・近くの行。乗せる先 中流の入りと出（A101）
+426	聖職者への流れ Math.Min(1, attract÷ClergyAttrac	消さない：挙動・近くの行。乗せる先 中流の入りと出（A101）
+438	国庫の余りを戻す率 OpulenceSpendRatePerYear 0.6（7	消さない：挙動・近くの行。乗せる先 国庫の積みの線（dbt・fsc・fsc2 の続き・root1221_growthpop_gaps.md 3-2 の 1）
+439	軍の封筒＝段×MilitaryEnvelopeShare 0.7×使える歳入	消さない：挙動・近くの行。乗せる先 国庫の積みの線（root1221_growthpop_gaps.md 3-2 の 1 の (b)）
+441	豊かさの線＝(緩衝＋FiscalBufferSoldierPayWeight 0	消さない：挙動・近くの行。乗せる先 国庫の積みの線（dbt・fsc・fsc2 の続き）
+443	国債の返済は床の分 BondRepayFracPerMonth（年 1%）だけで	消さない：挙動・近くの行。乗せる先 国庫の積みの線・A133
+444	上下水道の予算＝行政費×InfraBudgetScale 0.15×税収×人口の	消さない：挙動・近くの行。乗せる先 上下水道の錠（sanit_1209/design.md）
+449	町の飢えの門 FamineMigrationFillGate 0.8（閾値で流れ	消した：門 0.8 と係数 FamineMigrationFillGate を消し、町の稼ぎで養える人数（比例の式）へ替えた
+486	扶養力 K の値そのものと錨	消さない：挙動・近くの行。乗せる先 9-2
+490	昇格と転落の門の度合い	消さない：挙動・近くの行。乗せる先 後：A100
+497	首都の州が自分で掘った原油が必要の 25% を超えた時だけ軍の燃料を買う（Oil	消さない：挙動・近くの行。乗せる先 陸の荷を船の容量で縛る行の後〈AI の推奨・確認待ち〉
+498	車両の燃料は買えても買えなくても軍の力が変わらない（MotorFuelRate 	消さない：挙動・近くの行。乗せる先 前の行と必ず同じ線（門だけを外すと全ての国が効きの無い買い物をする）
+499	工事の進みと材料の採算率が物価を読まない	消さない：挙動・近くの行。乗せる先 単独の線。EconomyStep.cs を触る線と重ねない
+503	金銀の本位を機構が止めて戻す（GoldSuspendMinFundingRati	消さない：挙動・近くの行。乗せる先 通貨制度の束（ver2.0 の後）
+509	国をまたぐ移住の下駄 CrossBorderOppGapThreshold 0.	消さない：挙動・近くの行。乗せる先 国をまたぐ移民の作り直し（A090・段 E）
+511	州の値打ちに土地の逓減を直に掛ける（LandFactor）	消さない：挙動・近くの行。乗せる先 移民の作り直し（A090・線 P）
+513	職を移る人の配りで失業を 2 回読む	消さない：挙動。触ったのは LivingIncomePerHead の注だけ。乗せる先 POP の移動の一元化（A100・ver2.0 の後）
+515	医療の効きの頭打ち HealthcareRealGate 0.5	消さない：挙動・近くの行。乗せる先 9-2（名簿 134・163・290 と同じ束）
+520	上からの改革の門 ReformFromAboveLegitThreshold 0	消さない：挙動・近くの行。乗せる先 正統性の設計（root1221_legitimacy.md の後の段）
+521	暴動と譲歩の下駄 RiotMilitancyThreshold 0.5	消さない：挙動・近くの行。乗せる先 法の作り直し（ver2.0 の後）・暴動の項は支配度の側
+522	正統性の削れの線 RepresentationThreshold 0.6・Par	消さない：挙動・近くの行。乗せる先 正統性の設計（root1221_legitimacy.md）
+523	落ち着かない州の数で国の保持力を割る（SecessionThreshold 1.	消さない：挙動・近くの行。乗せる先 支配度の作り直し（A093・ver2.0 の後）
+534	旗 LaborFloorOffGate（値 2.0・0 より大きいかだけを見る）	消さない：型は恒等だが、この線の持つ関数の外（ProfitFactor）。乗せる先 結果を変えない束（i-viol1）

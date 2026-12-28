@@ -157,14 +157,15 @@ public class FamineTests
     }
 
     [Fact]
-    public void 飢饉の線の下で農村より食べられない都市のPOPへは農村から移らない_農村がもっと飢えていれば移る()
+    public void 稼ぎで食べられない都市のPOPへは農村から移らない_農村がもっと飢えていれば移る()
     {
         // ★2026-10-01 (143)（線2 後半・飢えで州が痩せる型の残り）：農村→都市の移動（PopDecision）は貨幣の所得の差で目標の都市の割合を決める。
         //   旧＝都市の POP が飢えていても（植民地の工場労働者＝主食の充足 0.22・失業 60%）目標へ引かれ続け、農民が飢えた都市へ移って飢えの死で消えた（流しの管）。
         //   盤面＝同じ州の農民（農村）と工場労働者（都市）。都市の所得を農村の2倍に置き（旧なら必ず都市へ流れる）、充足だけを振って1回：
-        //   ①都市 0.2・農村 0.9（都市が飢饉の線の下で農村より飢える）＝移らない ②都市 0.9・農村 0.9（都市が線の上）＝移る
-        //   ③都市 0.6・農村 0.4（農村がもっと飢える＝町へ逃げる）＝移る。
-        double Moved(double fillRural, double fillUrban)
+        //   〔線 fx/towngate〕充足 0.8 の門を、町の稼ぎで養える人数（稼ぎの和÷(食の代金×農村の充足)）に替えた。食の代金は、1 人の稼ぎ 0.2 がその充足の分だけ買える額に置く。
+        //   ①都市 0.2・農村 0.9・食の代金 1（養えるのは今の町の 0.22 倍）＝移らない ②都市 0.9・農村 0.9・0.2（1.11 倍）＝移る
+        //   ③都市 0.6・農村 0.4・0.2÷0.6（1.5 倍＝農村がもっと飢える時は町へ逃げる）＝移る。
+        double Moved(double fillRural, double fillUrban, double food)
         {
             var sim = new Simulation(Famine(1), new NullAgent());
             var w = sim.World; var r = w.Regions[0];
@@ -173,13 +174,13 @@ public class FamineTests
             rural.FoodNeed = 0.8 * rural.Size; rural.FoodMet = fillRural * rural.FoodNeed; rural.EarnedPerMonth = new MoneyPerMonth(0.1 * rural.Size);
             urban.FoodNeed = 0.8 * urban.Size; urban.FoodMet = fillUrban * urban.FoodNeed; urban.EarnedPerMonth = new MoneyPerMonth(0.2 * urban.Size);
             double u0 = urban.Size;
-            PopDecision.Run(r, w.Coef);
+            PopDecision.Run(r, w.Coef, new MoneyPerMonth(food));
             return urban.Size - u0;
         }
-        double starving = Moved(0.9, 0.2), fed = Moved(0.9, 0.9), refuge = Moved(0.4, 0.6);
+        double starving = Moved(0.9, 0.2, 1.0), fed = Moved(0.9, 0.9, 0.2), refuge = Moved(0.4, 0.6, 0.2 / 0.6);
         Assert.True(fed > 0, $"前提：都市の所得が高く食べられる時に農村から移らない（{fed:E3}）");
         Assert.True(refuge > 0, $"農村がもっと飢えている時に町へ逃げない（{refuge:E3}）");
-        Assert.True(starving <= 0, $"飢饉の線の下で農村より食べられない都市の POP へ農村から移った（{starving:E3}）");
+        Assert.True(starving <= 0, $"稼ぎで食べられない都市の POP へ農村から移った（{starving:E3}）");
     }
 
     [Fact]

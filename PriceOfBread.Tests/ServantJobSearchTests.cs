@@ -71,16 +71,18 @@ public class ServantJobSearchTests
     [Fact]
     public void T7_兵の席は比べに入れず行き先には入る()
     {
-        static (double Out, double ToSoldier) Run(double farm)
+        static (double Out, double ToSoldier, double Left) Run(double farm)
         {
             var b = Board(1.0, farm, 0, 0.1); var a = b.R.Pops[b.R.SoldierPopIndex];
-            Pop.Blend(a, b.F, a.Size * 0.5); Set(b.F, farm, 0); Set(a, 3.0, 0);   // 兵の席を空ける
-            double a0 = a.Size, s0 = b.S.Size, d = Out(b); return (d, (a.Size - a0) / s0);
+            Pop.Blend(a, b.F, a.Size * 0.9); Set(b.F, farm, 0); Set(a, 3.0, 0);   // 兵の席を空ける
+            double seats = Military.EstablishmentOf(b.W, b.W.Coef, out double men) * (Military.RegionManpower(b.R, b.W.Coef) / men);
+            double a0 = a.Size, s0 = b.S.Size, d = Out(b); return (d, (a.Size - a0) / s0, (seats - a.Size) / seats);
         }
         var low = Run(0.9999); var high = Run(1.2);
         Assert.True(high.ToSoldier > 0, "前提：空いた兵の席が在り、出た人が入れる");
-        Assert.True(Math.Abs(high.Out - Rate * (1 - 1 / 1.2)) <= 1e-9, $"出 {high.Out:R} を兵の席の額で決めている");
         Assert.True(Math.Abs(low.Out) <= 1e-12, $"兵の席だけが良い時に出た {low.Out:R}");
+        Assert.True(high.Left > 0.1, $"前提：出た人が入った後も兵の席が余る（残り {high.Left:R}）＝席が埋まると、入れない人は使用人に残り、出の割合が式より小さく見える");
+        Assert.True(Math.Abs(high.Out - Rate * (1 - 1 / 1.2)) <= 1e-9, $"出 {high.Out:R} を兵の席の額で決めている");
     }
 
     /// <summary>ほかの下の職の暮らしが全部 0 の盤：良い行き先が無いので誰も出ない（0÷0 も、1 を超える割合も出さない）。1 人目の稼ぎが付けば戻れる。</summary>
