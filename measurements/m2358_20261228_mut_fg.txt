@@ -1,0 +1,135 @@
+(2358) c371fg 突然変異の記録（使い捨ての写し D:/PoB_work/c371fg_mut・木 f4b9e52cb の SimCore と試験・回したのは DailyGoodsShareTests 41 と NextFoodKeepTests 30）
+m7 は、試験が名を読む IsDailyShare が着手前の木に無くビルドできないので、その名だけの使われない 1 行を足して回した。
+== m0 対照（何も変えない）｜ → ｜テストの合計数: 71 成功: 71
+== m1 翌月の代金を 2 回引く｜own - scratch.FoodKeep[pIdx]; → own - 2 * scratch.FoodKeep[pIdx];｜テストの合計数: 71 成功: 46 失敗: 25
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 56, health: 0, cloth: 6)
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 60, health: 0, cloth: 10)
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 62, health: 2, cloth: 10)
+   赤 DailyGoodsShareTests.先に清算して満ちた財は後でお金が減っても組から二重に引かない
+   赤 DailyGoodsShareTests.手持ちを増やすと今月の食_翌月の食の代金_日用の順に埋まる
+   赤 DailyGoodsShareTests.日用の格の食は日用の財と分け合わない
+   赤 DailyGoodsShareTests.棚に食が余る月も加工肉と衣料の量は動かない(clothFirst: False)
+   赤 DailyGoodsShareTests.棚に食が余る月も加工肉と衣料の量は動かない(clothFirst: True)
+   赤 DailyGoodsShareTests.買い値が0の月も翌月の食の代金は残る
+   赤 DailyGoodsShareTests.食と保険と日用が重なってもお金は湧かず消えない
+   赤 DailyGoodsShareTests.食の留めた分は日用へ回らない(vegStock: 1000000000, vegGot: 25)
+   赤 DailyGoodsShareTests.食の留めた分は日用へ回らない(vegStock: 12.5, vegGot: 12.5)
+   赤 DailyGoodsShareTests.食より先に清算される日用の財も食の代金を取り置く
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "工場労働者", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "教師", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "職人", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "貴族", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "農民", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.借りの在る商人でも残すのは1か月分
+   赤 NextFoodKeepTests.兵は食の前に受け取る給与の分を残さない(save: 1.6000000000000001, pay: 0.59999999999999998, other: 0.80000000000000004)
+   赤 NextFoodKeepTests.兵は食の前に受け取る給与の分を残さない(save: 2.5, pay: 0, other: 0.5)
+   赤 NextFoodKeepTests.手元0から戻る_先に食べ_1か月分がたまってから食の外を買う
+   赤 NextFoodKeepTests.資本家は投資の枠を除いた手元で同じ式
+   赤 NextFoodKeepTests.食が届かない月も食の外の買いは食が足りる月と同じ(arrive: 0)
+   赤 NextFoodKeepTests.食が届かない月も食の外の買いは食が足りる月と同じ(arrive: 0.5)
+== m2 先に清算される財の取り置きに翌月の代金をもう 1 度足す｜sc.Res[ip] = r; → sc.Res[ip] = r + sc.FoodKeep[ip];｜テストの合計数: 71 成功: 67 失敗: 4
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 62, health: 2, cloth: 10)
+   赤 DailyGoodsShareTests.先に清算して満ちた財は後でお金が減っても組から二重に引かない
+   赤 DailyGoodsShareTests.棚に食が余る月も加工肉と衣料の量は動かない(clothFirst: True)
+   赤 DailyGoodsShareTests.食より先に清算される日用の財も食の代金を取り置く
+== m3 翌月の代金を残さない｜scratch.FoodKeep[k] = next - Math → scratch.FoodKeep[k] = 0 * next - 0 * Math｜テストの合計数: 71 成功: 38 失敗: 33
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 45, health: 0, cloth: 0)
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 56, health: 0, cloth: 6)
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 60, health: 0, cloth: 10)
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 62, health: 2, cloth: 10)
+   赤 DailyGoodsShareTests.先に清算して満ちた財は後でお金が減っても組から二重に引かない
+   赤 DailyGoodsShareTests.手持ちを増やすと今月の食_翌月の食の代金_日用の順に埋まる
+   赤 DailyGoodsShareTests.日用の格の食は日用の財と分け合わない
+   赤 DailyGoodsShareTests.棚に食が余る月も加工肉と衣料の量は動かない(clothFirst: False)
+   赤 DailyGoodsShareTests.棚に食が余る月も加工肉と衣料の量は動かない(clothFirst: True)
+   赤 DailyGoodsShareTests.買い値が0の月も翌月の食の代金は残る
+   赤 DailyGoodsShareTests.食の留めた分は日用へ回らない(vegStock: 1000000000, vegGot: 25)
+   赤 DailyGoodsShareTests.食の留めた分は日用へ回らない(vegStock: 12.5, vegGot: 12.5)
+   赤 DailyGoodsShareTests.食より先に清算される日用の財も食の代金を取り置く
+   赤 NextFoodKeepTests.お金は湧かず消えない
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "工場労働者", hand: 1.5, food: 1, other: 0)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "工場労働者", hand: 2, food: 1, other: 0)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "工場労働者", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "教師", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "職人", hand: 1.5, food: 1, other: 0)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "職人", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "貴族", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "農民", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.借りの在る商人でも残すのは1か月分
+   赤 NextFoodKeepTests.先に清算される石鹸も翌月の代金を残した余りで買う(hand: 1.5, buys: False)
+   赤 NextFoodKeepTests.兵は食の前に受け取る給与の分を残さない(save: 1.6000000000000001, pay: 0.59999999999999998, other: 0.80000000000000004)
+   赤 NextFoodKeepTests.兵は食の前に受け取る給与の分を残さない(save: 2.5, pay: 0, other: 0.5)
+   赤 NextFoodKeepTests.安い食が切れた月は残すはずのお金も使って食べ切る
+   赤 NextFoodKeepTests.手元0から戻る_先に食べ_1か月分がたまってから食の外を買う
+   赤 NextFoodKeepTests.資本家は投資の枠を除いた手元で同じ式
+   赤 NextFoodKeepTests.食が届かない月も食の外の買いは食が足りる月と同じ(arrive: 0)
+   赤 NextFoodKeepTests.食が届かない月も食の外の買いは食が足りる月と同じ(arrive: 0.5)
+   赤 NextFoodKeepTests.高い食は翌月の代金を残した残りで買う(hand: 1.5, most: 1)
+   赤 NextFoodKeepTests.高い食は翌月の代金を残した残りで買う(hand: 3, most: 2)
+== m4 日用の財の取り置きを忘れる｜bool foodOnly = IsDailyShare(consumeOrder.Length > pc ? consumeOrder[pc] : null); → bool foodOnly = true;｜テストの合計数: 71 成功: 61 失敗: 10
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 56, health: 0, cloth: 6)
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 60, health: 0, cloth: 10)
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 62, health: 2, cloth: 10)
+   赤 DailyGoodsShareTests.取り置きは買う所の欲しい量とちょうど同じ(name: "住居")
+   赤 DailyGoodsShareTests.取り置きは買う所の欲しい量とちょうど同じ(name: "医療")
+   赤 DailyGoodsShareTests.取り置きは買う所の欲しい量とちょうど同じ(name: "医薬品")
+   赤 DailyGoodsShareTests.取り置きは買う所の欲しい量とちょうど同じ(name: "授業")
+   赤 DailyGoodsShareTests.取り置きは買う所の欲しい量とちょうど同じ(name: "新聞")
+   赤 DailyGoodsShareTests.取り置きは買う所の欲しい量とちょうど同じ(name: "衣料")
+   赤 DailyGoodsShareTests.石鹸の充足が清算の途中で変わっても医療の必要は変わらない
+== m5 0÷0 の守りを外す｜double affordable = left / buyerPrice; if (!(affordable > 0)) affordable = 0; → double affordable = left / buyerPrice;｜テストの合計数: 71 成功: 69 失敗: 2
+   赤 DailyGoodsShareTests.買い値が0で手持ちも0の月は何も買わない
+   赤 DailyGoodsShareTests.買い値が0の月も翌月の食の代金は残る
+== m6 保険の肩代わりを国庫に書かない｜region.StateSpent[(int)TreasuryCat.Welfare] += subsidy; → region.StateSpent[(int)TreasuryCat.Welfare] += 0 * subsidy;｜テストの合計数: 71 成功: 70 失敗: 1
+   赤 DailyGoodsShareTests.食と保険と日用が重なってもお金は湧かず消えない
+== m7｜テストの合計数: 71 成功: 21 失敗: 50
+   赤 DailyGoodsShareTests.分け前は必要と参照の値段の掛け算の比
+   赤 DailyGoodsShareTests.手持ちが半分の月は払う額を同じ額ずつに分ける(p1: 1, p2: 1000, q1: 5, q2: 0.0050000000000000001)
+   赤 DailyGoodsShareTests.手持ちが半分の月は払う額を同じ額ずつに分ける(p1: 1, p2: 0.5, q1: 5, q2: 10)
+   赤 DailyGoodsShareTests.手持ちが半分の月は払う額を同じ額ずつに分ける(p1: 1.01, p2: 1, q1: 4.9504950494999997, q2: 5)
+   赤 DailyGoodsShareTests.手持ちが半分の月は払う額を同じ額ずつに分ける(p1: 1, p2: 1.01, q1: 5, q2: 4.9504950494999997)
+   赤 DailyGoodsShareTests.手持ちが半分の月は払う額を同じ額ずつに分ける(p1: 1, p2: 1, q1: 5, q2: 5)
+   赤 DailyGoodsShareTests.先に清算して満ちた財は後でお金が減っても組から二重に引かない
+   赤 DailyGoodsShareTests.棚に食が余る月も加工肉と衣料の量は動かない(clothFirst: False)
+   赤 DailyGoodsShareTests.棚に食が余る月も加工肉と衣料の量は動かない(clothFirst: True)
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 60, health: 0, cloth: 10)
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 62, health: 2, cloth: 10)
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 56, health: 0, cloth: 6)
+   赤 DailyGoodsShareTests.先に清算される役務は食と翌月の食と日用を1回ずつだけ取り置く(money: 45, health: 0, cloth: 0)
+   赤 DailyGoodsShareTests.取り置きは買う所の欲しい量とちょうど同じ(name: "住居")
+   赤 DailyGoodsShareTests.取り置きは買う所の欲しい量とちょうど同じ(name: "医療")
+   赤 DailyGoodsShareTests.取り置きは買う所の欲しい量とちょうど同じ(name: "医薬品")
+   赤 DailyGoodsShareTests.食の留めた分は日用へ回らない(vegStock: 1000000000, vegGot: 25)
+   赤 DailyGoodsShareTests.食の留めた分は日用へ回らない(vegStock: 12.5, vegGot: 12.5)
+   赤 DailyGoodsShareTests.日用の格の食は日用の財と分け合わない
+   赤 DailyGoodsShareTests.分け前は財ごとに要る人の数で決まる(money: 7, cloth: 5, news: 2)
+   赤 DailyGoodsShareTests.買い値が0の月も翌月の食の代金は残る
+   赤 DailyGoodsShareTests.届かなかったお金で次の財が満ちる
+   赤 DailyGoodsShareTests.割高な財から清算する
+   赤 DailyGoodsShareTests.石鹸の充足が清算の途中で変わっても医療の必要は変わらない
+   赤 DailyGoodsShareTests.先に清算した財が届かなければお金は残りの財へ同じ比で回り_最後に清算した財なら手元に残る
+   赤 DailyGoodsShareTests.食より先に清算される日用の財も食の代金を取り置く
+   赤 DailyGoodsShareTests.手持ちを増やすと今月の食_翌月の食の代金_日用の順に埋まる
+   赤 DailyGoodsShareTests.棚の足りない盤でも買うたびに解き直した量と同じ
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "教師", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "職人", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "貴族", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "工場労働者", hand: 1.5, food: 1, other: 0)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "職人", hand: 1.5, food: 1, other: 0)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "農民", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "工場労働者", hand: 2, food: 1, other: 0)
+   赤 NextFoodKeepTests.今月の食を買い_翌月の食の代金を残し_余りだけで食の外を買う(who: "工場労働者", hand: 2.5, food: 1, other: 0.5)
+   赤 NextFoodKeepTests.兵は食の前に受け取る給与の分を残さない(save: 1.6000000000000001, pay: 0.59999999999999998, other: 0.80000000000000004)
+   赤 NextFoodKeepTests.兵は食の前に受け取る給与の分を残さない(save: 2.5, pay: 0, other: 0.5)
+   赤 NextFoodKeepTests.先に清算される石鹸も翌月の代金を残した余りで買う(hand: 1.5, buys: False)
+   赤 NextFoodKeepTests.自分の畑で足りる農家は何も残さない
+   赤 NextFoodKeepTests.借りの在る商人でも残すのは1か月分
+   赤 NextFoodKeepTests.計器は翌月の代金を残した手元で籠を数える
+   赤 NextFoodKeepTests.食が届かない月も食の外の買いは食が足りる月と同じ(arrive: 0.5)
+   赤 NextFoodKeepTests.食が届かない月も食の外の買いは食が足りる月と同じ(arrive: 0)
+   赤 NextFoodKeepTests.安い食が切れた月は残すはずのお金も使って食べ切る
+   赤 NextFoodKeepTests.高い食は翌月の代金を残した残りで買う(hand: 3, most: 2)
+   赤 NextFoodKeepTests.高い食は翌月の代金を残した残りで買う(hand: 1.5, most: 1)
+   赤 NextFoodKeepTests.手元0から戻る_先に食べ_1か月分がたまってから食の外を買う
+   赤 NextFoodKeepTests.資本家は投資の枠を除いた手元で同じ式
+   赤 NextFoodKeepTests.お金は湧かず消えない

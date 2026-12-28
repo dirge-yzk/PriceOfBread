@@ -1967,12 +1967,13 @@ public class InstrumentsTests
                 }
                 if (isUk)
                 {
-                    // 反転：fiscal_s の月の並び（隣り合う月の印の違い）から数え直す。列は最初の月から数えるので、行の無い最初の月と四半期の境の分だけ列の合計が多くなりうる
+                    // 反転：fiscal_s の月の並び（隣り合う月の印の違い）から数え直す。列は最初の月から四半期の境もまたいで数え、fiscal_s に行が無いのは最初の 1 か月だけ＝列の合計は並びと同じか、最初の月から次の月への 1 回だけ多い（少なくなる事は無い。前は差の絶対値 2 まで許し、反転が 2 回だけの種 1795 では列が 0 のままでも緑だった）
                     var flags = rowsN.Select(x => Col(fh, x, "interestAtLimitFlag")).ToList();
                     ukRatios = rowsN.Select(x => Col(fh, x, "interestToRevenueShareAtGate")).ToList();
                     int cross = 0; for (int i = 1; i < flags.Count; i++) if (!double.IsNaN(flags[i]) && !double.IsNaN(flags[i - 1]) && flags[i] != flags[i - 1]) cross++;
                     double colCross = nr.Where(r => r[Array.IndexOf(nh, "nation")] == g.Key).Sum(r => Col(nh, r, "interestLimitCrossingsCount"));
-                    Assert.True(Math.Abs(colCross - cross) <= 2, $"反転の合計 {colCross} が月の並びから数えた {cross} に合わない");
+                    Assert.True(flags.All(f => !double.IsNaN(f)), "前提：英の限界の印の無い月が在る＝並びから反転を数えられない");
+                    Assert.True(cross <= colCross && colCross <= cross + 1, $"反転の合計 {colCross} が月の並びから数えた {cross}（最初の月の分だけ +1 まで）に合わない");
                     crossingsTotal = cross;
                 }
             }
