@@ -74,8 +74,8 @@ public class ColonyPettyEntryTests
         {
             var (w, r) = Craft(0, 400, artisanSize: 0, meritToSize: 0);
             foreach (var x in w.Regions) if (!ReferenceEquals(x, r) && x.ArtisanPopIndex >= 0) { var a = x.Pops[x.ArtisanPopIndex]; a.LastEarnedPerMonth = new MoneyPerMonth(20 * a.Size); }   // 国の職人の平均＝1 人 20（商人と同じ魅力）
-            SocialBoards.Open(r, r.MeritToIndex, 0);
-            Meritocracy.Step(w, w.Coef);
+            SocialBoards.Open(r, r.MeritToIndex, 0); w.Coef.UpperFallRatePerQuarter = new RatePerQuarter(0);   // 上の層から落ちる人は、専門職でなく職人へ入る（学識が要る）＝ここでは止める
+            SocialBoards.Quarter(w);
             merit = r.Pops[r.MeritToIndex].Size; merch = r.Pops[r.MerchantPopIndex].Size;
             return r.Pops[r.ArtisanPopIndex].Size;
         }

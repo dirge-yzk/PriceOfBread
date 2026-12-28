@@ -22,6 +22,7 @@ public static partial class Instruments
         public readonly double[] Route = new double[5];
         public double SavPerCap = double.NaN, GateIn = double.NaN;
         public readonly double[] Mid = new double[MidLayers * MidCols];   // (2189) 本国の州の専門職と職人（層×列・見出し MidHeader の順・植民地格の州は nan）
+        public readonly double[] MidMonth = new double[MidLayers * MidCols];   // 前の社会移動の後、月の終わりに専門職へ入った人（InK・OutK の列だけ・次の社会移動の頭で Mid へ足して空にする）
         public readonly double[] Go = new double[MerchGoCols];   // 商人の行き来（全ての格の州・見出し MerchGoHeader の順）
         public MerchStepAcc() { System.Array.Fill(Mid, double.NaN); System.Array.Fill(Go, double.NaN); }
         public void Reset() { System.Array.Clear(Route); SavPerCap = double.NaN; GateIn = double.NaN; System.Array.Fill(Mid, double.NaN); System.Array.Fill(Go, double.NaN); }
@@ -38,8 +39,8 @@ public static partial class Instruments
 
     // ---------------------------------------------------------------- (2189) 中流の出の門と、本国の州の専門職と職人 ----------------------------------------------------------------
     internal const int MidLayers = 5, MidCols = 7, MidK = 0, MidEarn = 1, MidX = 2, MidIn = 3, MidOut = 4, MidExit = 5, MidForced = 6;
-    /// <summary>(2189) merch_s の末尾の 35 列：技師 eng・教師 tea・官僚 bur・医者 doc・職人 art の順に、K＝人数・EarnPc＝1 人あたりの稼ぎ・X＝稼ぎ÷(労働者の稼ぎ×PromotionPremium)（点が 0 なら nan）
-    /// 〔ここまで社会移動の頭・人を動かす前〕・InK／OutK＝社会移動の入りと出の全部・ExitK＝中流の出（x＜1）・ForcedInK＝上流からの押し込みの入り。</summary>
+    /// <summary>(2189) merch_s の末尾の 35 列：技師 eng・教師 tea・官僚 bur・医者 doc・職人 art の順に、K＝人数・EarnPc＝1 人あたりの稼ぎ・X＝稼ぎ÷(労働者の稼ぎ×PromotionPremium)（点が 0 なら nan・専門職は、出が読んだ月の頭の比）
+    /// 〔ここまで社会移動の頭・人を動かす前〕・InK／OutK＝四半期の入りと出の全部（3 か月の専門職への入り〔月の終わり・学費〕＋社会移動）・ExitK＝中流の出（x＜1）・ForcedInK＝上流からの押し込みの入り。</summary>
     internal const string MidHeader = "\tengK\tengEarnPc\tengX\tengInK\tengOutK\tengExitK\tengForcedInK\tteaK\tteaEarnPc\tteaX\tteaInK\tteaOutK\tteaExitK\tteaForcedInK"
         + "\tburK\tburEarnPc\tburX\tburInK\tburOutK\tburExitK\tburForcedInK\tdocK\tdocEarnPc\tdocX\tdocInK\tdocOutK\tdocExitK\tdocForcedInK"
         + "\tartK\tartEarnPc\tartX\tartInK\tartOutK\tartExitK\tartForcedInK";
@@ -89,11 +90,19 @@ public static partial class Instruments
             if (idx < 0) continue;
             var p = r.Pops[idx];
             double e = Earn(p);
-            a.Mid[at + MidK] = p.Size; a.Mid[at + MidEarn] = e; a.Mid[at + MidX] = point > MerchEps ? e / point : double.NaN;
-            for (int j = MidIn; j < MidCols; j++) a.Mid[at + j] = 0;
+            a.Mid[at + MidK] = p.Size; a.Mid[at + MidEarn] = e; a.Mid[at + MidX] = k < 4 && r.EntryDesk is { } d && d.Seats[k] > 0 ? d.X[k] : point > MerchEps ? e / point : double.NaN;   // 専門職は月の頭に数えた比（先月の頭数で割る）＝その頭数はもう今月の値に書き直されていて、ここでは数え直せない
+            for (int j = MidIn; j < MidCols; j++) { a.Mid[at + j] = a.MidMonth[at + j]; a.MidMonth[at + j] = 0; }
         }
         _midRegion = r; _midAcc = a;
     }
+
+    /// <summary>月の終わりの専門職の入り（Meritocracy.EnterProfessions）の頭：この州の移りを、次の社会移動の列へ持ち越す側に数える。</summary>
+    internal static void MidMonthBegin(Region r)
+    {
+        if (!Wants("merch_s") || r.Tier == RegionTier.Colonial) return;
+        _midRegion = r; _midAcc = MerchSteps.GetValue(r, _ => new MerchStepAcc()); _midMonth = true;
+    }
+    [System.ThreadStatic] static bool _midMonth;
 
     /// <summary>(2189) 1 本の移りの後（ClsMoveEnd から）：出し手と受け手が 5 層のどれかなら、実際に移った人数を足す。</summary>
     static void MidMove(Pop from, Pop to, double outK, double inK)
@@ -101,13 +110,14 @@ public static partial class Instruments
         var r = _midRegion; var a = _midAcc;
         if (a is not null && _clsRoute == ClsRtMidFall && ReferenceEquals(from, _merchPop)) a.Go[to.ClassId == PopClass.Worker ? 4 : to.ClassId == PopClass.Peasant ? 5 : 6] += outK;
         if (r is null || a is null) return;
+        var mid = _midMonth ? a.MidMonth : a.Mid;
         for (int k = 0; k < MidLayers; k++)
         {
             int idx = MidIndex(r, k), at = k * MidCols;
             if (idx < 0) continue;
             var p = r.Pops[idx];
-            if (ReferenceEquals(p, from)) { a.Mid[at + MidOut] += outK; if (_clsRoute == ClsRtMidFall) a.Mid[at + MidExit] += outK; }
-            if (ReferenceEquals(p, to)) { a.Mid[at + MidIn] += inK; if (_clsRoute == ClsRtUpperFall && _clsStage == ClsStForced) a.Mid[at + MidForced] += inK; }
+            if (ReferenceEquals(p, from)) { mid[at + MidOut] += outK; if (_clsRoute == ClsRtMidFall) mid[at + MidExit] += outK; }
+            if (ReferenceEquals(p, to)) { mid[at + MidIn] += inK; if (_clsRoute == ClsRtUpperFall && _clsStage == ClsStForced) mid[at + MidForced] += inK; }
         }
     }
 

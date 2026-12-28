@@ -172,7 +172,7 @@ public class ArtisanEntryTests
     {
         var (w, r) = Board(); var eng = r.Pops[r.MeritToIndex]; var art = r.Pops[r.ArtisanPopIndex];
         eng.Size = 10; eng.LastEarnedPerMonth = default;
-        Meritocracy.Step(w, w.Coef);
+        SocialBoards.Quarter(w);
         Is(10 - Rate * 10, eng.Size, "技師（中流の出 3%）", 1e-9);
         Is(10 + 0.250020833 + Rate * 10, art.Size, "職人（工場労働者から＋技師から）", 5e-9);
     }

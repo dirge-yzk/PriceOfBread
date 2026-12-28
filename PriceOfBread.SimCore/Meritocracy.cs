@@ -10,7 +10,7 @@ public static class Meritocracy
         bool ins = Instruments.On;
         if (ins) Instruments.ClsBegin(w);
         Span<int> targets = stackalloc int[5];
-        Span<double> open = stackalloc double[ProJobs], enter = stackalloc double[ProJobs];   // 専門職の空いている席（ProSlot の順・入った人の分だけ減る）と、工場労働者からの入り（targets の順）
+        Span<double> open = stackalloc double[ProJobs];   // 専門職の空いている席（ProSlot の順・入った人の分だけ減る）
         Span<double> xs = stackalloc double[6];   // (2189) 州の処理の頭の x（targets の順・[tn]＝職人）。昇格・小商い・中流の出が同じ値を読む。商人は x でなく merchFlow
         bool fallReform = c.FallAnchorReform > 0;
         var poolMemo = new double[Military.PoolMemoWidth * w.Regions.Count]; var poolHave = new bool[w.Regions.Count];   // (1834) c248wp2 Step の頭の 2 か所（EstablishmentOf と SeatPayRate）が同じ状態で組む州の賃金の和を共有（頭で作り終わりで捨てる）
@@ -44,14 +44,16 @@ public static class Meritocracy
             if (r.DoctorPopIndex >= 0) targets[tn++] = r.DoctorPopIndex;
 
             double fromIncome = from.Size > Eps ? Math.Max(0, SettledEarned(from)) / from.Size : 0;
+            var desk = r.EntryDesk is { } d0 && d0.IsOpenFor(w) ? d0 : null;
             // (2189) x は人を動かす前に 1 度だけ数える：Pop.Blend は EarnedPerMonth を運ばない＝動かした後に数えると入った人で薄まり、入れた人を同じ四半期に出してしまう
             for (int i = 0; i <= tn; i++)
             {
                 int idx = i < tn ? targets[i] : r.ArtisanPopIndex;
-                xs[i] = idx < 0 ? 1.0 : AttractRatio(r.Pops[idx].Size >= OnePerson ? EarnedPerHead(r.Pops[idx]) : i < tn ? VacantJobEarned(r, w, idx) : artisanMean ?? EconomyStep.VacantArtisanEarned(r, w), fromIncome, c);   // 専門職が 1 人もいない州は、その州で 1 人が受ける見込みで比べる。職人が 1 人もいない州は、国の職人の平均の稼ぎで、国にも 1 人もいなければ、その州で工房を開いた時の見込みで比べる
+                xs[i] = idx < 0 ? 1.0 : i < tn ? desk?.X[ProSlot(r, idx)] ?? 1.0
+                    : AttractRatio(r.Pops[idx].Size >= OnePerson ? EarnedPerHead(r.Pops[idx]) : artisanMean ?? EconomyStep.VacantArtisanEarned(r, w), fromIncome, c);   // 専門職は月の頭に数えた比（作業欄が無ければ動かない）。職人が 1 人もいない州は、国の職人の平均の稼ぎで、国にも 1 人もいなければ、その州で工房を開いた時の見込みで比べる
             }
             open.Clear();
-            for (int i = 0; i < tn; i++) open[ProSlot(r, targets[i])] = OpenSeats(r, targets[i], c);   // 空いている席も、人を動かす前に 1 度だけ
+            if (desk is not null) for (int i = 0; i < tn; i++) { int k = ProSlot(r, targets[i]); open[k] = Math.Max(0, desk.Seats[k] - r.Pops[targets[i]].Size); }   // 空いている席＝月の頭の席−今の人数＝学費を払ってその月に入った人は先に引かれている
             double servantShort = ServantShort(r, out double servantMin);   // 人を動かす前に 1 度だけ
             Pop? merchant = r.MerchantPop;
             double merchFlow = merchant is null ? 0 : MerchantFlow(merchant, from, MerchantEarned(r, merchant, c), fromIncome * c.PromotionPremium, midRate);   // 商人の行き来も、人を動かす前に 1 度だけ数える
@@ -74,17 +76,6 @@ public static class Meritocracy
             }
             double soldierVac0 = soldierVac;
             if (ins && soldierPop is not null) Instruments.SoldierVacEnter(w, r, soldierPop, soldierVac0);
-
-            // 専門職の入り（台帳 A155）：条件は読み書きだけ＝出し手は字の読める工場労働者。入る人数は稼ぎの比 x が 1 を超える分だけで、席の数（今の人数＋空いている席）は大きさを決める＝x が 1 に近ければ、席が空いていても入りは 0 に近い。4 職の分を、人を動かす前に数えてから移す
-            double readers = from.Size * from.Literacy;
-            for (int i = 0; i < tn; i++) enter[i] = JobEntry(readers, r.Pops[targets[i]].Size + open[ProSlot(r, targets[i])], xs[i], midRate);
-            for (int i = 0; i < tn; i++)
-            {
-                if (!(enter[i] > Eps)) continue;
-                if (ins) Instruments.ClsRoute(Instruments.ClsRtPromo);   // (1496) clsflow_s
-                Move(from, r.Pops[targets[i]], enter[i], c, readersOnly: true, genderAccess: GenderAccess(w, r, targets[i], c));
-                TakeSeat(open, r, targets[i], enter[i]);
-            }
 
             if (merchant is not null && merchFlow > 0)
             {
@@ -136,9 +127,8 @@ public static class Meritocracy
                     double poverty = 1.0 - Math.Max(0, AssetPerCap(clergyOut)) / avgPerCap;   // 貧しさは 0〜1（借りが貯蓄を超えた人は持ち金 0 と同じ＝平均の側と同じ）
                     if (poverty > 0)
                     {
-                        Pop? dest = r.TeacherPopIndex >= 0 ? r.Pops[r.TeacherPopIndex] : null;
-                        if (dest is null)
-                            foreach (var pp in r.Pops) if (pp.IsCommoner && pp.ClassId == PopClass.Worker) { dest = pp; break; }
+                        Pop? dest = null;   // 教師にはならない（専門職へは学費を払って入る＝台帳 A157）
+                        foreach (var pp in r.Pops) if (pp.IsCommoner && pp.ClassId == PopClass.Worker) { dest = pp; break; }
                         if (ins) Instruments.ClsRoute(Instruments.ClsRtClergyExit);
                         if (dest is not null) Move(clergyOut, dest, c.ClergyExitRatePerQuarter.Value * poverty * clergyOut.Size, c);
                     }
@@ -213,6 +203,7 @@ public static class Meritocracy
             volunteers += Math.Max(0, soldierVac0 - soldierVac);
             if (ins && soldierPop is not null) Instruments.SoldierVacExit(w, r, soldierPop);
         }
+        foreach (var r in w.Regions) r.EntryDesk?.Close();   // 月の頭に出した比と席は、ここで使い終わり
         if (volunteers > Eps) { double sEnd = w.SoldierSizeK(); Military.DiluteSkill(w, sEnd - volunteers, sEnd); }
         if (ins) Instruments.MbillQuarter(w);
         EndUncoveredBills(w, ins);   // 段の最後：破産した人は稼ぎを持たずに工場労働者へ入る＝先に入れると、上の比（工場労働者 1 人の稼ぎ・職探しの所得）がその人数で薄まり、同じ四半期に嘘の入りが出る
@@ -305,13 +296,13 @@ public static class Meritocracy
                 {
                     var t = r.Pops[i];
                     if (ReferenceEquals(t, src) || t.Closed || t.IsSoldier || t.Size <= Eps) continue;
-                    if (i == r.InvestorPopIndex || i == r.MerchantPopIndex || i == r.CriminalPopIndex) continue;
+                    if (i == r.InvestorPopIndex || i == r.MerchantPopIndex || i == r.CriminalPopIndex || ProSlot(r, i) >= 0) continue;   // 専門職へは押し込まない（学識が要る）
                     if (ClassOf(r, i) != cls) continue;
                     double inc = JobIncome(t, src);
                     if (inc > bestInc) { bestInc = inc; best = i; }
                 }
                 if (ins) Instruments.ClsStage(Instruments.ClsStForced, cls);
-                if (best >= 0) { Move(src, r.Pops[best], remaining, c, genderAccess: GenderAccess(w, r, best, c)); TakeSeat(open, r, best, remaining); remaining = 0; }
+                if (best >= 0) { Move(src, r.Pops[best], remaining, c); remaining = 0; }
             }
         if (forced && remaining > Eps)   // 上の輪で全ての階級に候補が 0（住民 0 の州）＝徴募の階級 A の POP（無ければ B）を大きさ 0 でも行き先に（Military の徴募の母数の鏡写し・NaN は旧の形）
         {
@@ -328,14 +319,15 @@ public static class Meritocracy
                 }
             }
             if (ins) Instruments.ClsStage(Instruments.ClsStEmpty);
-            if (to >= 0) Move(src, r.Pops[to], remaining, c, genderAccess: GenderAccess(w, r, to, c));
+            if (to >= 0) Move(src, r.Pops[to], remaining, c);
         }
     }
 
     private static double FillJobs(Region r, World w, Pop src, int jobClass, double amount, double minIncome,
                                    Span<double> open, ref double soldierVac, Coefficients c)
     {
-        double canRead = PoliticalQuantities.Clamp01(src.Literacy);   // 移る前の割合：専門職へは字の読める人だけが行く（工場労働者からの入りと同じ条件）
+        double canRead = PoliticalQuantities.Clamp01(src.Literacy);   // 移る前の割合：専門職へは字の読める人だけが行く
+        bool learned = IsPro(r, src);   // 専門職どうしの移りだけに学識が在る。ほかの層はここから専門職へ入れない（入り口は OpenEntryDesk の 1 本）
         double temperature = c.JobPoolTemperature > Eps ? c.JobPoolTemperature : Eps;   // 否定形のガード（0・負・NaN は Eps へ）
         int n = r.Pops.Count;
         Span<double> share = n <= 64 ? stackalloc double[n] : new double[n];
@@ -346,7 +338,7 @@ public static class Meritocracy
             var t = r.Pops[i];
             if (ReferenceEquals(t, src) || t.Closed || (!(t.Size > Eps) && !t.IsSoldier)) continue;
             if (t.IsSoldier && !(soldierVac > Eps)) continue;
-            if (i == r.InvestorPopIndex || i == r.MerchantPopIndex || i == r.CriminalPopIndex) continue;
+            if (i == r.InvestorPopIndex || i == r.MerchantPopIndex || i == r.CriminalPopIndex || (!learned && ProSlot(r, i) >= 0)) continue;
             if (ClassOf(r, i) != jobClass) continue;
             double inc = t.IsSoldier ? SeatIncome(w, r, t, src, c) : JobIncome(t, src);
             if (inc <= minIncome) continue;
@@ -483,6 +475,83 @@ public static class Meritocracy
     private static int ProSlot(Region r, int idx)
         => idx < 0 ? -1 : idx == r.MeritToIndex ? 0 : idx == r.TeacherPopIndex ? 1 : idx == r.BureaucratPopIndex ? 2 : idx == r.DoctorPopIndex ? 3 : -1;
 
+    private static int ProIndex(Region r, int slot) => slot switch { 0 => r.MeritToIndex, 1 => r.TeacherPopIndex, 2 => r.BureaucratPopIndex, _ => r.DoctorPopIndex };
+
+    private static bool IsPro(Region r, Pop p)
+    {
+        for (int k = 0; k < ProJobs; k++) if (ProIndex(r, k) is >= 0 and var i && ReferenceEquals(r.Pops[i], p)) return true;
+        return false;
+    }
+
+    /// <summary>専門職の出し手 <paramref name="s"/>＝工場労働者・職人・商人（<see cref="ProfessionDesk.Sources"/> の順）。居ない州は null。</summary>
+    internal static Pop? EntrySource(Region r, int s)
+    {
+        int i = s switch { 0 => r.MeritFromIndex, 1 => r.ArtisanPopIndex, _ => r.MerchantPopIndex };
+        return i >= 0 ? r.Pops[i] : null;
+    }
+
+    /// <summary>学費が要るか。職人から技師へだけは要らない＝修業で代える（台帳 A157）。</summary>
+    internal static bool PaysTuition(int source, int job) => !(source == 1 && job == 0);
+
+    /// <summary>月の頭：専門職（技師・教師・官僚・医者）の稼ぎの比 x と席を先月の値から 1 度だけ出し、出し手（工場労働者・職人・商人）ごとに今月入ろうとする人数を数える。人は動かさない。
+    /// 呼ぶ所は EconomyStep.Run の、先月の稼ぎを写した後・先月の不足を 0 に戻す前だけ＝稼ぎ・不足・作り手の頭数の 3 つが同じ先月の値になるのはその間だけ。
+    /// 1 人の稼ぎは、稼いだ月の頭数（<see cref="Producer.HeadsLastMonth"/>）で割る＝月の終わりに入った人で薄めない。席＝その頭数＋足りなかった量で養える人数。
+    /// 条件は読み書きと学識（台帳 A155・A157）。学識は <see cref="PaysTuition"/> の人が教育の市場で買う（EconomyStep.ReserveTuition）。</summary>
+    internal static void OpenEntryDesk(Region r, World w)
+    {
+        var d = r.EntryDesk ??= new ProfessionDesk();
+        d.Reset(w);
+        if (r.MeritFromIndex < 0 || r.MeritToIndex < 0) return;
+        var c = w.Coef; var from = r.Pops[r.MeritFromIndex];
+        double fromIncome = from.Size > Eps ? EarnedPerHead(from) : 0;
+        Span<double> able = stackalloc double[ProfessionDesk.Sources], pay = stackalloc double[ProfessionDesk.Sources], hands = stackalloc double[ProfessionDesk.Sources], x = stackalloc double[ProfessionDesk.Sources];
+        for (int s = 0; s < ProfessionDesk.Sources; s++)
+        {
+            able[s] = pay[s] = 0;
+            if (EntrySource(r, s) is not { } p || !(p.Size > Eps)) continue;
+            able[s] = p.Size * PoliticalQuantities.Clamp01(p.Literacy); pay[s] = EarnedPerHead(p);
+            d.Adults[s] = p.AgeShareSpan(AgeSpan.Work15To65) + p.AgeShareSpan(AgeSpan.Old65Up);
+        }
+        double rate = Calendar.OverSteps(c.MiddleExitRatePerQuarter.Value, 1.0 / Calendar.MonthsPerQuarter);
+        for (int k = 0; k < ProJobs; k++)
+        {
+            int idx = ProIndex(r, k);
+            if (idx < 0) continue;
+            double heads = JobMaker(r, idx)?.HeadsLastMonth ?? 0.0;
+            double own = heads >= OnePerson ? Math.Max(0, SettledEarned(r.Pops[idx])) / heads : VacantJobEarned(r, w, idx);   // 先月 1 人も居なかった職は、その州で 1 人が受ける見込みで比べる
+            d.X[k] = AttractRatio(own, fromIncome, c);
+            d.Seats[k] = heads + OpenSeats(r, idx, c);
+            double all = 0;
+            for (int s = 0; s < ProfessionDesk.Sources; s++) { x[s] = able[s] > Eps ? AttractRatio(own, pay[s], c) : 1.0; all += hands[s] = Hands(able[s], x[s]); }
+            for (int s = 0; s < ProfessionDesk.Sources; s++)
+            {
+                double n = JobEntry(hands[s], all, r.Pops[idx].Size, d.Seats[k], x[s], rate);
+                d.Plan[s * ProJobs + k] = n > Eps ? n : 0.0;   // 移す下限より小さい人数は、初めから学費も買わない
+            }
+        }
+    }
+
+    /// <summary>月の終わり：学費を買えた割合だけ、専門職へ移す（農村と都市の移りの直前）。人数は出し直さない。途中で徴兵が出し手を減らした時は、残った読める人の数まで（学んだ人が兵に取られた＝払いは戻さない）。
+    /// 四半期の末の月は、社会移動が同じ比と席を読むまで作業欄を開けておく。</summary>
+    internal static void EnterProfessions(Region r, World w)
+    {
+        if (r.EntryDesk is not { } d || !d.IsOpenFor(w)) return;
+        var c = w.Coef; bool ins = Instruments.On;
+        if (ins) { Instruments.ClsBegin(w); Instruments.ClsRoute(Instruments.ClsRtPromo); Instruments.MidMonthBegin(r); }
+        for (int s = 0; s < ProfessionDesk.Sources; s++)
+        {
+            if (EntrySource(r, s) is not { } from) continue;
+            double all = 0;
+            for (int k = 0; k < ProJobs; k++) all += d.Heads(s, k);
+            if (!(all > 0)) continue;
+            double readers = from.Size * PoliticalQuantities.Clamp01(from.Literacy), left = all > readers ? readers / all : 1.0;
+            for (int k = 0; k < ProJobs; k++)
+                if (d.Heads(s, k) is > 0 and var n) Move(from, r.Pops[ProIndex(r, k)], n * left, c, readersOnly: true, genderAccess: GenderAccess(w, r, ProIndex(r, k), c), least: 1e-12);
+        }
+        if (ins) Instruments.ClsEnd();
+        if (!w.IsQuarterEndMonth) d.Close();
+    }
+
     private static void TakeSeat(Span<double> open, Region r, int idx, double heads)
     {
         int k = ProSlot(r, idx);
@@ -569,15 +638,26 @@ public static class Meritocracy
         return heads > 0 ? earned / heads : null;
     }
 
-    /// <summary>工場労働者から職人への入り（四半期の人数）。中流の出（率×(1−x)×人数）の裏返し＝今の稼ぎの総額が点の稼ぎで養える人数 x×N へ、出と同じ率で寄る。
-    /// N＝職人の人数＋1 人（0 人の州も 1 人目から開く）・F＝<paramref name="workers"/>。入り＝率×F×N(x−1)÷(F＋xN)：職人が少なければ率×N(x−1)、x がどれだけ大きくても率×F まで（工場労働者の側の人数で決まる）。商人の入り（<see cref="MerchantFlow"/>・荷の借りが無い時）と同じ 1 本の式。
+    /// <summary>工場労働者から職人への入り（四半期の人数）＝<see cref="JobEntry"/> を、席＝今の人数＝職人の人数＋1 人（0 人の州も 1 人目から開く）で読む＝率×F×N(x−1)÷(F＋xN)。
+    /// 職人が少なければ率×N(x−1)＝中流の出（率×(1−x)×人数）の裏返し、x がどれだけ大きくても率×F まで。商人の入り（<see cref="MerchantFlow"/>・荷の借りが無い時）と同じ値。
     /// 〔例外 ② A101〕率は中流の出の 3% を入りにも使う（入りと出の率が違うと、稼ぎの月ごとの揺れだけで人数が片方へ寄る）。</summary>
-    internal static double ArtisanEntry(double workers, double artisans, double x, double rate) => JobEntry(workers, artisans + OnePerson, x, rate);
+    internal static double ArtisanEntry(double workers, double artisans, double x, double rate)
+    {
+        double hands = Hands(workers, x), heads = artisans + OnePerson;
+        return JobEntry(hands, hands, heads, heads, x, rate);
+    }
 
-    /// <summary>工場労働者から職への入りの 1 本の式（四半期の人数）＝率×F×N(x−1)÷(F＋xN)。F＝条件を満たす工場労働者 <paramref name="able"/>（職人＝全員・専門職＝字の読める人）・
-    /// N＝<paramref name="places"/>（職人＝人数＋1 人・専門職＝席＝今の人数＋空いている席 <see cref="OpenSeats"/>）。席が 0 なら 0＝注文の無い職は開かない。</summary>
-    internal static double JobEntry(double able, double places, double x, double rate)
-        => x > 1.0 && able > Eps && places > 0 ? TowardShare(places, places + able, x * places, able, rate) : 0.0;   // 点で割った単位（稼ぎ x×N・点×F）
+    /// <summary>手を挙げる人＝F×(1−1÷x)：条件を満たす出し手 F のうち、移って得になる分（稼ぎが点の 1.05 倍なら 5%・2 倍なら半分）。x が 1 以下（NaN も）は 0。</summary>
+    internal static double Hands(double able, double x) => x > 1.0 && able > Eps ? able * (1.0 - 1.0 / x) : 0.0;
+
+    /// <summary>職への入りの 1 本の式（1 刻みの人数）＝率×A×V÷(ΣA＋V)。A＝この出し手の手を挙げる人 <paramref name="hands"/>・ΣA＝全ての出し手の和 <paramref name="allHands"/>・
+    /// V＝x×席−今の人数＝席の注文で、点の稼ぎで養える人数の残り。少ない方に近い数が、差の率だけ移る。x が 1 をまたぐ所でつながり、出し手が増えて入りの和が減る事は無い（席を、手を挙げる人の比で分ける）。
+    /// 席が 0 なら 0＝注文の無い職は開かない。</summary>
+    internal static double JobEntry(double hands, double allHands, double heads, double seats, double x, double rate)
+    {
+        double room = x * seats - heads;
+        return hands > 0 && room > 0 ? rate * hands / (1.0 + allHands / room) : 0.0;   // 否定形＝NaN は 0。x が限りなく大きい時は率×A
+    }
 
     /// <summary>(2237) 層の純資産＝貯蓄−債務。社会移動の時点の商人の貯蓄には、次の清算の頭で返す荷の代金が乗っている。1 人の資産・州の平均・昇りの相手は全てこれを読む。</summary>
     private static double NetAsset(Pop p) => (p.Savings - p.Debt).Value;
@@ -643,9 +723,10 @@ public static class Meritocracy
     }
 
     /// <param name="readersOnly">移るのは字の読める人だけ（出し手の読める人がその数だけ減る＝州の読める人の和は同じ）。</param>
-    private static void Move(Pop fromPop, Pop toPop, double flow, Coefficients c, bool readersOnly = false, double genderAccess = 1.0)
+    /// <param name="least">これ以下の人数は移さない。学費を払った人は下限を Pop.Blend の下限まで下げる＝払ったのに移らない人を作らない。</param>
+    private static void Move(Pop fromPop, Pop toPop, double flow, Coefficients c, bool readersOnly = false, double genderAccess = 1.0, double least = Eps)
     {
-        if (flow <= Eps || fromPop.Size <= Eps || ReferenceEquals(fromPop, toPop)) return;
+        if (flow <= least || fromPop.Size <= Eps || ReferenceEquals(fromPop, toPop)) return;
         flow = Math.Min(flow, fromPop.Size);
         bool select = fromPop.Size - flow > Eps;
         double moveLit = readersOnly && select ? 1.0 : double.NaN;
@@ -654,5 +735,41 @@ public static class Meritocracy
         if (ins) Instruments.ClsMoveBegin(fromPop, toPop);
         Pop.Blend(fromPop, toPop, flow, femaleAccess: femAccess, literacy: moveLit);
         if (ins) Instruments.ClsMoveEnd(fromPop, toPop);
+    }
+}
+
+/// <summary>州の、専門職の入りの作業欄（その月の中だけ）。出し手×職の人数と、学費を買えた割合。</summary>
+internal sealed class ProfessionDesk
+{
+    /// <summary>出し手の数（工場労働者・職人・商人）。</summary>
+    internal const int Sources = 3;
+    private const int Jobs = 4;
+    /// <summary>職ごとの、工場労働者から見た稼ぎの比 x（1＝動かない）と席（先月の頭数＋足りなかった量で養える人数）。技師・教師・官僚・医者の順。四半期末の出と横の移りが読む。</summary>
+    internal readonly double[] X = new double[Jobs], Seats = new double[Jobs];
+    /// <summary>今月入ろうとする人数（出し手×職・千人）。</summary>
+    internal readonly double[] Plan = new double[Sources * Jobs];
+    /// <summary>出し手ごとの、月の頭の大人（15 歳以上）の割合と、学費を買えた割合。</summary>
+    internal readonly double[] Adults = new double[Sources], Bought = new double[Sources];
+    private World? _of;
+
+    internal void Reset(World w)
+    {
+        _of = w; Array.Fill(X, 1.0); Array.Clear(Seats); Array.Clear(Plan); Array.Clear(Adults); Array.Clear(Bought);
+    }
+
+    internal void Close() => _of = null;
+
+    /// <summary>この国の、この月の値が入っているか。月の途中で持ち主が替わった州の欄は読まない。</summary>
+    internal bool IsOpenFor(World w) => ReferenceEquals(_of, w);
+
+    /// <summary>月の終わりに移す人数＝入ろうとする人数×学費を買えた割合（学費の要らない道は全員）。</summary>
+    internal double Heads(int s, int k) => Plan[s * Jobs + k] * (Meritocracy.PaysTuition(s, k) ? Bought[s] : 1.0);
+
+    /// <summary>学びの量（教育の単位）＝学費の要る人数×大人の割合×大人 1 人の量。子は連れて動くだけで学ばない。</summary>
+    internal double Study(int s, Coefficients c)
+    {
+        double n = 0;
+        for (int k = 0; k < Jobs; k++) if (Meritocracy.PaysTuition(s, k)) n += Plan[s * Jobs + k];
+        return n * Adults[s] * c.EduPerChild * c.LearnedJobStudyMonths;
     }
 }

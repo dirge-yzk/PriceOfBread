@@ -383,7 +383,7 @@ public class FiscalTests
         const double perHead = 1000.0;
         worker.BondHoldings = new MoneyStock(perHead * worker.Size);   // 移動元だけを持ち手にする（和は検査しない＝運搬の向きだけを見る盤面）
         double s0 = worker.Size, h0 = worker.BondHoldings.Value;
-        Meritocracy.Step(w, c);
+        SocialBoards.MonthEnd(w);   // 昇格の移りだけ（四半期末は、稼ぎの比が動いた職人が保有を持たずに戻って来る）
         double moved = s0 - worker.Size;
         Assert.True(moved > 1e-9, "前提が崩れた：昇格が起きていない");
         Assert.True(Math.Abs((worker.BondHoldings / worker.Size).Value - perHead) <= 1e-9 * perHead,

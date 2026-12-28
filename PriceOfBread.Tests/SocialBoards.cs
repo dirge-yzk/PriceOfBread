@@ -26,5 +26,22 @@ internal static class SocialBoards
         return soldierVac;
     }
 
+    /// <summary>先月の作り手の頭数を今の人数に置く（盤の人数を手で置いた後に呼ぶ＝1 人の稼ぎと席は先月の頭数で数える）。</summary>
+    internal static void HeadsNow(Region r)
+    {
+        foreach (int i in Pros(r)) if (i >= 0) foreach (var s in r.Producers) if (s.LaborPopIndex == i && Catalog.Goods[s.GoodId].Tier == GoodTier.Service) s.HeadsLastMonth = r.Pops[i].Size;
+    }
+
+    /// <summary>四半期の末の月の専門職の移りと社会移動を、本番と同じ順で：<see cref="MonthEnd"/>→四半期末。専門職を見る試験はこの口だけを通る（本体に、作業欄が無い時の別の道は無い）。</summary>
+    internal static void Quarter(World w, double bought = 1.0) { MonthEnd(w, bought); Meritocracy.Step(w, w.Coef); }
+
+    /// <summary>月の頭の数え→学費を買えた割合（<paramref name="bought"/>）→月の終わりの移り。</summary>
+    internal static void MonthEnd(World w, double bought = 1.0)
+    {
+        foreach (var r in w.Regions) { HeadsNow(r); Meritocracy.OpenEntryDesk(r, w); System.Array.Fill(r.EntryDesk!.Bought, bought); }
+        w.IsQuarterEndMonth = true;
+        foreach (var r in w.Regions) Meritocracy.EnterProfessions(r, w);
+    }
+
     internal static int[] Pros(Region r) => [r.MeritToIndex, r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex];
 }

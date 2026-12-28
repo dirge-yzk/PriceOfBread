@@ -162,11 +162,11 @@ public class SchoolBothTeachTests
                 p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(e * p.Size); p.SubsistenceValuePerMonth = new MoneyPerMonth(0);
                 p.UnemploymentRate = new Share(0); p.UnemploymentEma = new Share(0);
             }
-            var a = r.Pops[r.ArtisanPopIndex]; a.UnemploymentRate = new Share(0.5); a.UnemploymentEma = new Share(0.5); a.Literacy = 0.8;
+            foreach (int i in new[] { r.ArtisanPopIndex, r.BureaucratPopIndex }) { var a = r.Pops[i]; a.UnemploymentRate = new Share(0.5); a.UnemploymentEma = new Share(0.5); a.Literacy = 0.8; }   // 職探しで教師と医者へ移れるのは専門職（官僚）だけ・職人は学費の入り口から
             SocialBoards.Open(r, r.TeacherPopIndex, 1000); SocialBoards.Open(r, r.DoctorPopIndex, 1000);
             t0 += r.Pops[r.TeacherPopIndex].Size; d0 += r.Pops[r.DoctorPopIndex].Size;
         }
-        Meritocracy.Step(w, c);
+        SocialBoards.Quarter(w);
         foreach (var r in w.Regions) { t1 += r.Pops[r.TeacherPopIndex].Size; d1 += r.Pops[r.DoctorPopIndex].Size; }
         return (t1 - t0, d1 - d0);
     }
@@ -179,8 +179,8 @@ public class SchoolBothTeachTests
     }
 
     [Theory]
-    [InlineData(true)]    // 工場労働者からの入り
-    [InlineData(false)]   // 職探しの道
+    [InlineData(true)]    // 工場労働者と職人からの入り（学費）
+    [InlineData(false)]   // 専門職どうしの職探しの道
     public void エ_教師と医者の入りはどの法でも公教育と同じ量(bool promotion)
     {
         var pub = Entry(EducationLaw.Public, promotion);

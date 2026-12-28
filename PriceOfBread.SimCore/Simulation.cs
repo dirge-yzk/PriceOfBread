@@ -1932,6 +1932,7 @@ public sealed class Simulation
         foreach (var r in World.Regions)
         {
             if (Instruments.On && !World.WarmupFrozen) Instruments.UrxPd(World, r, serfFree);   // WarmupFrozen〔履歴 Simulation.cs#264〕
+            Meritocracy.EnterProfessions(r, World);   // 学費を買えた人が専門職へ移る（人数は月の頭に数えてある）
             bool insPd = Instruments.On; if (insPd) { Instruments.ClsUrbBegin(r); }   // Instruments〔履歴 Simulation.cs#265〕・(1506) clsflow_s の農村と都市の移りの前
             PopDecision.Run(r, World.Coef, serfFree); if (insPd) Instruments.ClsUrbEnd(World);   // §9-D（地域内の階級遷移）・(1506) 移りの後
         }

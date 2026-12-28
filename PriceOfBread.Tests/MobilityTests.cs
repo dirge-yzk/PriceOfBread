@@ -109,7 +109,7 @@ public class MobilityTests
             teacher.EarnedPerMonth = new MoneyPerMonth(0); teacher.LastEarnedPerMonth = new MoneyPerMonth(0); teacher.SetSavings(0);
             worker.EarnedPerMonth = new MoneyPerMonth(1.0 * worker.Size); worker.LastEarnedPerMonth = new MoneyPerMonth(1.0 * worker.Size);
             if (worker.Size > 1e-3 && teacher.EarnedPerMonth.Value / teacher.Size < worker.EarnedPerMonth.Value / worker.Size * 1.5) below++;   // 教師の稼ぎが点の下にある
-            Meritocracy.Step(sim.World, c);
+            SocialBoards.Quarter(sim.World);
         }
         Assert.True(below == steps, $"対照：転落の前提（教師の稼ぎ＜点）が成り立った回 {below}／{steps}");
         Assert.True(r.Pops[r.TeacherPopIndex].Size < teacher0 * 0.7,
@@ -400,7 +400,7 @@ public class MobilityTests
         double engSize0 = eng.Size, teaSize0 = teacher.Size;
         // 保存されるのは女性の人数（年齢の層の女の層×規模・2026-09-30 段4e 後半＝移し方は層×性ごとの人数を足す）
         double femMass0 = 0; foreach (var p in r.Pops) femMass0 += p.AgeShare(0, double.PositiveInfinity, 1) * p.Size;
-        Meritocracy.Step(w, c);
+        SocialBoards.Quarter(w);
         Assert.True(eng.Size > engSize0 + 1e-9, "技師への昇格が起きない（前提が崩れた）");
         Assert.True(teacher.Size > teaSize0 + 1e-9, "教師への昇格が起きない（前提が崩れた）");
         // 技師行きコホートは女性0（access=0）＝技師の女性比は流入で薄まる。教師行き（access=1.0）は従来どおりsrc平均0.6を運ぶ＝教師の女性比は上がる。

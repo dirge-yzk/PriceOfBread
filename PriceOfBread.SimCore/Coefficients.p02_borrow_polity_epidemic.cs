@@ -36,6 +36,7 @@ public sealed partial class Coefficients
     public double FemaleLitFloor = 0.6;           // 賃金保持なし時の女性識字の実効係数（女子が就学を後回しにされる＝人口転換の出生率項。retention=1で1.0＝旧 WomenPropertyLaw?1:0.6 の連続版）
     public double OldLaborFactor = 0.75;   // ①Phase3：老年の労働参加率（0=完全引退〜1=フル稼働）
     public double EduPerChild = 0.06 / Pop.StdShare(5, 15);   // 学齢（5〜14歳）の子供1人あたりの教育の必要量＝人口あたり0.06（旧＝子供比0.3×0.2）÷標準のピラミッドの5〜14歳（0.225）＝約0.267
+    public double LearnedJobStudyMonths = 48;    // 専門職（技師・教師・官僚・医者）になる大人 1 人が学ぶ月数。学ぶ量＝月数×EduPerChild（子 1 人の 1 か月分と同じ教育）を、入る月にまとめて買う。出典は確かめていない（台帳 A157・AI の推奨・確認待ち）
     public double FertilityBase = 1.0;           // 出生率の基礎倍率（無学の社会＝従来の較正値そのまま＝中立）
     public double FertilityLitSlope = 0.55;      // 女性の識字で出生率が下がる幅＝人口転換の因果（女子教育→少子化。多産側の加速は医療＝死亡率低下が担当）
     public double FertilityFloor = 0.5;          // 出生率の下限（先進社会でも人口は緩やかに増える）
