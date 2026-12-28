@@ -1,0 +1,26 @@
+(2383) c376sm 事前登録（波376・試験と注の束・腕を回す前に書く。結果を見た後に書き換えない）
+基点 main 0232a7328a776507728d9cd3fe6b78bfb03ad8fb・作業の木 D:/PoB_work/wt_c376sm（枝 c376sm）・作業フォルダ D:/PoB_work/c376sm_work（この回に作る＝試験の出力と突然変異の記録）
+署名：書いたモデル Claude Sonnet 5.5。作者の裁定の文は引かない（台帳の番号つきの新しい裁定との食い違いは無い）。key＝sm（試験と注と計器の引数 1 つ。ゲームの式は 0 行）。
+
+[1] 恒等・予言 0
+- 本体の式を 0 行も変えない。変わる本体の行は項 4 の計器 1 つの引数（LawstepSideEnd の writer を消して 4 を書く）だけ＝計器の表 lawstep_s の中身は同じ（符号 4 だけが出る口だった）。Politics.cs の行を増減しない（685 行の 1 行の中の引数を 1 つ消すだけ）。
+- 注を除いた本体の差：InstrumentsLawstep.cs の 2 行（宣言 115 行・LsRowOf の呼び 1 行）と Politics.cs:685 の 1 行。注だけの行：InstrumentsCrown.cs:18・BilateralMarket.cs:1262・InstrumentsLawstep.cs:114（口の注）。
+- ゲームの試験は足す 3 本（項 1 の 1 本・項 2 の 1 本・項 3 の 2 本〔番人 1 本＋自己試験 1 本〕）＝計 4 本、書き換える物は項 7 の名と項 8 の数字だけ。
+
+[2] 消す物と残す物
+- 消す物：LawstepSideEnd の引数 writer（InstrumentsLawstep.cs:115）。読み手の grep（origin/main 0232a7328）：呼び手は Politics.cs:685 と LawstepInstrumentTests.cs:116・118・120 の 4 つで全て 4。SimCore・Runner・App・Display・scripts・measurements の台本・POB_COEF・SaveGame に名は無い。符号 5 は欠番のまま詰めない。
+- 残す物：lawstep_s の writer の列と符号の意味（4＝派閥の譲歩の前後の hook・5 は欠番）。
+- 項 7：NavalPortProcurementTests.cs の名〈必要額で割る〉→〈望む量の費用で割る〉（:115・:193 の辺り）。旧の名を指す所を scripts・docs・measurements の台本・腕の名簿で grep し、在れば直すか報告に書く（Assert は変えない）。
+- 項 8：ValueCountRatchetTests.cs:51 の Instruments の表 398→394。実数は origin/main 392・c376hg を合わせた木 394（注と文字列を除いて数える）。線の木で ValueScan の実数を測り、392 でなければ差を足して書く。注に〈c376hg の InstrumentsUrx.cs の 2 か所を先に見込んだ〉と書く（予言どおりの時だけ表を下げる・★(764)）。
+- 他の線との重なり：c376hg の持ち物（EconomyStep.cs・Simulation.cs・InstrumentsUrx.cs ほか）に触れない。持ち主の違う SimCore のファイルは InstrumentsCrown.cs・InstrumentsLawstep.cs・BilateralMarket.cs の注 2 つ・Politics.cs の 1 行だけ。Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs は触れない。
+
+[3] 足す試験と突然変異（期待は手の数・エンジンの関数を呼ばない）
+- 項 1（WarConsumableOrderTests.cs の G11 の隣）：値段が参照の 2.5 倍（門 0.5）・戦時 3 倍の盤（DearSet）で、軍の請求（EstCost＝必要 4.892538＋上乗せ 7.228676＝12.121214 を単位で割った値）が値段の門の前のままである事を、MilitaryAffordRaw（＝予算÷EstCost）で見る＝予算 3.0 なら 0.247500（3÷12.121214）・払いの割り（G11）は 6.060607 を見ている＝両側がそろう。突然変異：EstCost にも値段の門を掛ける（PlanBaseArms の need・war の足しに gate を掛ける）→ 0.495000 で赤。戻して緑。
+- 項 2（SeaLandFreightTests.cs・C 海の通らなかった量の中）：イギリス→フランスの 1 財・買い手の海の残り 0・海の着値は買い手の値段より安い・陸の道なし・買い手の国と売り手の国が交戦中。期待＝四半期の最初の清算の後、売り手と買い手の海の潜在量が両方 0。対照＝同じ盤で戦争だけ外すと両側とも 50（C4 と同じ手の数）。突然変異：BilateralMarket.cs:1024 の敵の組の飛ばしを海の残りの判定（1030 行の seaCut の行）の後ろへ移す→赤。今の順で既に別の試験が赤になる事は無い見込み（EnemyTradeTests は成約だけを見る＝潜在量を見ない）。
+- 項 3（新しいファイル PriceOfBread.Tests/InstrumentsCollectionGuardTests.cs）：計器の全体の口 Instruments.Configure を呼ぶ試験のクラスは、自分か外側のクラスに [Collection("Instruments")] を持つ事を、ソースの走査で見る（注釈と文字列は ValueScan.Strip で消す・波かっこでクラスの入れ子を追う）。母集合は PriceOfBread.Tests（今 174 組＝入れ子の作り物の Rig・Off など外側が札を持つ物を含む）と PriceOfBread.Tests.Ui（1 組）。予言：違反 0・母集合 ≥ 100。札の無い作り物の字で赤になる自己試験 1 本（札あり・入れ子で外側に札・注と文字列の中の呼びは数えない対照を同じ本に）。Tests.Ui は「Instruments」の組の宣言（CollectionDefinition）が無い（名が同じクラスを並べないだけ）＝それでも札の有無は同じ意味なので見る。走査の束（pob_filter fixed28 scan）には入らない（scripts/instruments/suite/filters.sh の SCAN_CLASSES にも FIXED28_CLASSES にも無いクラス・filters.sh は他の線の持ち物なので足さない＝フルスイートの残りの束で回る）。突然変異：既存クラスの札を 1 つ外す→番人が赤・戻して緑。
+- 項 4：突然変異＝書く符号を 4→5 へ→LawstepInstrumentTests の L3・L3b が赤。
+- ソースを走査する番人：走査の束を回し赤 0 の予言。ValueCountRatchetTests の実数は 392（c376hg なしの木）。
+
+[4] 合流の腕 Z に渡す宣言：なし（lawstep_s はバイトで同じ・他の計器の表の鍵は動かない＝Politics.cs の行を増減しない・InstrumentsLawstep.cs は同じ行数）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る（AI の推奨・確認待ち）。ident・腕 B・成績表の腕・ヌル腕は線では回さない。フルスイートは最後の木で 1 回。
