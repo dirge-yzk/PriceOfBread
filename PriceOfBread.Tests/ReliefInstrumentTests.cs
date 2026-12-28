@@ -11,7 +11,7 @@ namespace PriceOfBread.Tests;
 public class ReliefInstrumentTests
 {
     /// <summary>2 国・助走の後に貯蓄を国庫へ移した（手持ち 0）・年金の段・12 か月（1 年ちょうど＝年の末の折りに合わせる）。</summary>
-    private static (double[] Digest, double Claim, double AskedTimesRate, MultiNationSim Sim, int Year, double MinRate) Run(string? tables, string dir, bool drain = false)
+    private static (double[] Digest, double Claim, double AskedTimesRate, MultiNationSim Sim, int Year, double MinRate) Run(string? tables, string dir, bool drain = false, System.Collections.Generic.Dictionary<string, double>? reachExpect = null)
     {
         if (tables is not null) { Instruments.Configure(dir, "*"); Instruments.SelectTables(tables); }
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
@@ -28,6 +28,14 @@ public class ReliefInstrumentTests
         int year = sim.Nations[0].World.Year;
         for (int m = 0; m < Calendar.MonthsPerYear; m++)
         {
+            // (2370) 届きの期待は試験の側で足す：月の初日の前＝月初の給付の折りが読む盤（直前の月の決算が書いた行政の充足）の 支配 Rule[0]（0〜1）×行政の充足 AdminFill（0〜1）。本体の届きの関数は呼ばない
+            if (reachExpect is not null)
+                foreach (var n in sim.Nations) foreach (var r in n.World.Regions)
+                {
+                    string key = Instruments.NameOf(n.World) + "|" + r.Name;
+                    double rule = r.Rule.Length == 4 ? Math.Min(1.0, Math.Max(0.0, r.Rule[0])) : 1.0, fill = Math.Min(1.0, Math.Max(0.0, r.AdminFill));
+                    reachExpect[key] = (reachExpect.TryGetValue(key, out var s0) ? s0 : 0.0) + rule * fill;
+                }
             for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
             foreach (var n in sim.Nations)
             {
@@ -91,14 +99,16 @@ public class ReliefInstrumentTests
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { } }
     }
     /// <summary>(2364) 列 reachSum（届き）は州の届き＝中央の支配（Rule[0]）×行政の充足 AdminFill の月の和。国庫を空にした盤は行政の充足が 1 を割る州が出る＝
-    /// 期待の上限は Rule[0]（0〜1 に収めた手の値）×月数で、行政を掛けなければ上限にちょうど等しくなる。⚠突然変異：届きの関数を RuleReach だけに弱める→和が上限に等しく赤。</summary>
+    /// 期待は試験の側で毎月の Rule[0]（0〜1）×AdminFill（0〜1）を月の初日の前に足した和（本体の届きの関数は呼ばない・月初の給付の折りは前の月の決算が書いた AdminFill を読む）。州ごとに差 1e-9 の両側で比べ、上の線 Rule[0]×月数は残す。
+    /// ⚠突然変異：届きから行政を外す→赤／届きを 0.9 倍にする→赤。</summary>
     [Fact]
     public void 届きの列は支配だけでなく行政の充足も掛けた月の和()
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_relief_" + Guid.NewGuid().ToString("N"));
         try
         {
-            var on = Run("relief_s", dir, drain: true);
+            var expect = new System.Collections.Generic.Dictionary<string, double>();
+            var on = Run("relief_s", dir, drain: true, reachExpect: expect);
             double bound = 0, got = 0; int rows = 0;
             Instruments.Quarter(on.Sim, 1789UL, Calendar.QuartersPerYear - 1); Instruments.Close(on.Sim);
             var f = Assert.Single(System.IO.Directory.GetFiles(dir, "relief_s*.tsv")); var lines = System.IO.File.ReadAllLines(f);
@@ -112,6 +122,8 @@ public class ReliefInstrumentTests
                 var r = on.Sim.Nations.Where(n => Instruments.NameOf(n.World) == c[iNat]).SelectMany(n => n.World.Regions).First(rg => rg.Name == c[iReg]);
                 double rule = Math.Min(1.0, Math.Max(0.0, r.Rule[0])); int months = int.Parse(c[iMon], inv); double reach = double.Parse(c[iReach], inv);
                 Assert.True(reach <= rule * months + 1e-9, $"{c[iReg]} 届き {reach} は支配 {rule}×月数 {months} を超えない");
+                Assert.True(expect.TryGetValue(c[iNat] + "|" + c[iReg], out var exp), $"{c[iReg]} の期待が無い");
+                Assert.True(Math.Abs(reach - exp) <= 1e-9, $"{c[iReg]} 届き {reach}・手の和（支配×行政の充足の月の和）{exp}");   // 両側＝行政を外す・0.9 倍にするのどちらも赤
                 bound += rule * months; got += reach; rows++;
             }
             Assert.True(rows > 2 && bound > 0, $"前提：州 {rows}・上限 {bound}");

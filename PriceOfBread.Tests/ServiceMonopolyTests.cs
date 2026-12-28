@@ -21,12 +21,13 @@ public class ServiceMonopolyTests
     private static int GoodId(string kind) => kind switch { "教育" => Catalog.EducationId, "医療" => Catalog.HealthcareId, "医薬品" => Catalog.MedicineId, _ => Catalog.DomesticServiceId };
 
     /// <summary>財は 1 つ（〈・〉でつなぐと複数・返す市場は先頭の財）・作り手も商人も居ない（在庫の売上は州の人の稼ぎへ入る）・手持ちは厚い。poor＝労働者の手持ちを 0 にする。money＝層ごとの手持ち。</summary>
-    private static (Region R, Market M, Pop[] Pops) Run(string kind, double[]? margins, double eduFunding = 0, double insurance = 0, bool poor = false, double[]? money = null)
+    private static (Region R, Market M, Pop[] Pops) Run(string kind, double[]? margins, double eduFunding = 0, double insurance = 0, bool poor = false, double[]? money = null, bool food = false)
     {
         string[] kinds = kind.Split('・'); int gi = GoodId(kinds[0]);
         var markets = new Market[Catalog.Goods.Length];
         for (int i = 0; i < markets.Length; i++) markets[i] = new Market { Price = 1.0, Stock = 0, TargetStock = 1 };
         var goods = kinds.Select(k => new Good { Id = GoodId(k), Name = k, Tier = k == "医薬品" ? GoodTier.Daily : GoodTier.Service, BaseNeed = 0.05, RefPrice = 1.0, Elasticity = 0.5, WearRatePerMonth = 0.0, NonTradeable = true }).ToList();
+        if (food) goods.Insert(0, new Good { Id = Catalog.BreadId, Name = "パン", Tier = GoodTier.Staple, BaseNeed = 0.05, RefPrice = 1.0, Elasticity = 0.5, WearRatePerMonth = 0.0, NonTradeable = true, Nutrition = 1.0 });   // (2370) 食を役務より先に買う盤（財の並びの先頭＝先に買う）
         Pop[] pops = [new Pop { ClassId = 0, ClassName = "貴族", Size = 40, Closed = true, Literacy = 1.0 }, new Pop { ClassId = 2, ClassName = "労働者", IsUrban = true, Size = 100, Literacy = 0.5 }];
         foreach (var p in pops) { p.SetSavings(1e6); p.EarnedPerMonth = new MoneyPerMonth(p.Size); }
         if (money is not null) for (int i = 0; i < pops.Length; i++) pops[i].SetSavings(money[i]);
@@ -114,6 +115,28 @@ public class ServiceMonopolyTests
             Assert.Equal(money[i], pops[i].PaidPerMonth.Value, 9);   // 足りない月は手持ちを丁度使い切る
         }
         Assert.Equal(Earned(pops) + Taken(r), Paid(pops), 9);
+    }
+
+    /// <summary>(2370) ⑦ の食つき：食（パン）を先に買った後も、教育と医療の払い（上乗せ込み）の和は残りの手持ちを超えない。手の数＝役務の払い＝(教育の買い＋医療の買い)×値段×(1＋率)・食の払い＝層の払いの総額−役務の払い・
+    /// 食と役務の払いの和は手持ちに丁度なる（足りない月は使い切る）。⚠突然変異：予算から上乗せを引き忘れる→赤。</summary>
+    [Fact]
+    public void 食を先に買った後も専売の役務の払いの和は残りの手持ちを超えない()
+    {
+        const string Both = "教育・医療";
+        var rich = Run(Both, On(Both), food: true);   // 手持ちが厚い月
+        var eduR = rich.R.Markets[Catalog.EducationId].PopBought!; var medR = rich.R.Markets[Catalog.HealthcareId].PopBought!;
+        double[] money = [.. rich.Pops.Select(p => { double svcRich = (eduR[p.ClassId] + medR[p.ClassId]) * Price * (1 + Rate); return 2 * (p.PaidPerMonth.Value - svcRich) + 0.75 * svcRich; })];   // 今月の食と翌月の食（食以外の物は翌月の食の代金を残した余りで買う）を除くと、役務の払いは満額の 4 分の 3 しか残らない手持ち
+        var (r, _, pops) = Run(Both, On(Both), money: money, food: true);
+        var edu = r.Markets[Catalog.EducationId].PopBought; var med = r.Markets[Catalog.HealthcareId].PopBought;
+        Assert.True(edu is not null && med is not null, $"前提が崩れた：教育 {edu is not null}・医療 {med is not null}（手持ち {string.Join("・", money)}・食の需要 {r.Markets[Catalog.BreadId].LastDemand}・食の売れ {r.Markets[Catalog.BreadId].LastSold}・払い {string.Join("・", pops.Select(p => p.PaidPerMonth.Value))}）");
+        for (int i = 0; i < pops.Length; i++)
+        {
+            int c = pops[i].ClassId;
+            double svc = (edu![c] + med![c]) * Price * (1 + Rate), foodPay = pops[i].PaidPerMonth.Value - svc;
+            Assert.True(money[i] > 1e-6 && foodPay > 1e-6 && svc > 1e-6, $"前提が崩れた：{pops[i].ClassName} が食か役務を買っていない（手持ち {money[i]}・食 {foodPay}・役務 {svc}）");
+            Assert.True(svc <= money[i] - 2 * foodPay + 1e-9, $"{pops[i].ClassName}：役務の払い {svc} が食の後の残り（翌月の食の分を除く）{money[i] - 2 * foodPay} を超えた（手持ち {money[i]}・食 {foodPay}）");
+            Assert.Equal(money[i] - 2 * foodPay, svc, 9);   // 足りない月は残りを丁度使い切る
+        }
     }
 
     /// <summary>開幕の英の 1 月。梯子の財を全部専売にし、国庫の入りを〈家計が買った量×値段×届く率〉の財ごとの和と照らす＝どの財が抜けても合わない。茶の東インド会社の上乗せは資本家へ入る（投資家の居る州）ので混じらない。</summary>

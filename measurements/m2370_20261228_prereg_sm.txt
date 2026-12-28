@@ -1,0 +1,38 @@
+(2370) c373sm 試験と注の束（給付の計器・専売の盤・産出 0 の試験の穴・古い注）。枝 c373sm（ccabf2e70 から）。key は sm＝試験と注だけ。決めは全て〈AI の推奨・確認待ち〉。
+区分：項 1〜3 は試験の強め・項 4 は軌道に依る前提の直し（Assert と閾値は変えない）・項 5〜7 は注だけ。SimCore は 1 行も変えない。ident・腕 B・成績表の腕・ヌル腕は回さない。
+
+[1] 恒等・予言 0
+  SimCore・Display・App・Runner・scripts の差は 0 行。世界の数（成績表・NG・成績）は動かない。腕 Z の宣言は試験の増減だけ（下の [4]）。
+
+[2] 消す物と残す物
+  消す物：なし（名前も係数も旗も消さない）。
+  触る試験の行（読み手の grep＝PriceOfBread.Tests だけ。ほかの層に読み手なし）：
+   項 1 PriceOfBread.Tests/ReliefInstrumentTests.cs 届きの列は支配だけでなく行政の充足も掛けた月の和（Run の引数 reachExpect を足す・期待は月の初日の前の Rule[0]×AdminFill を試験の側で足す・本体の届きの関数 RuleReach・RegionStateReach は呼ばない）。
+        本体の積む行：Simulation.cs:1792 Instruments.ReliefMonth（月初の給付の請求の直後＝その月の経済の前）→InstrumentsRelief.cs:27 Politics.RegionStateReach(r)＝RuleReach×Clamp01(AdminFill)・:28 a.Reach 加算。AdminFill は前の月の経済の段が書いた値。
+   項 2 PriceOfBread.Tests/ServiceMonopolyTests.cs ⑦ の隣に 食を先に買った後も専売の役務の払いの和は残りの手持ちを超えない を足す（Run に food 引数）。
+   項 3 同ファイル：TakeMonopoly（EconomyStep.cs:1716 の物の道）を外す突然変異を当てる。物の行（梯子に在る全ての財の上乗せの和が国庫の入りに合う・選ぶと国庫に入り…）が赤になるかを確かめ、緑なら試験を足す。本体は戻す。
+   項 4 PriceOfBread.Tests/PhantomProductionTests.cs 技術未解禁の財は産出が厳密に0（heldBefore・nameBefore を足し、前の四半期の終わりに州で無かった州を植民の標的の格だけ許して外す・外した州の数と名を output へ）。同ファイルの操業規模の試験（c372md が入れた形）と同じ字。
+   項 5 PriceOfBread.Tests/RevoltIgnitionTests.cs 853 付近の注：EconomyStep.cs:1686・1697 → 払いの 1 本 EconomyStep.TakeMonopoly。
+   項 6 PriceOfBread.Tests/DerivedValueRatchetTests.cs 要約（8〜19 行）：7 つ→6 つの値（表は 7 行）・満足度は外れた・追加は後の波→足す時の手順・数え直しの注。
+   項 7 PriceOfBread.Tests/InstrumentsTests.cs 1647 の番号の指し先を docs/history/00_一覧_書庫_20261222.md（と 99_実装ログ_書庫）へ・1893 の注は今の種 1794 と限界 0.60 だけを残し、経緯は番号で指す。
+  他の線との重なり：EconomyStep.cs は ao だけ・World.cs と Credit.cs は bp だけ・Simulation.cs と SelfPlay.cs は pu だけ。この線は試験だけ＝重ならない。WarConsumableOrderTests・ConsumableFillByNeedTests・WriterRatchetTests・RetiredNameRosterTests は触らない。
+  EconomyStep.cs:1716 の突然変異は一時の書き換え（git checkout で戻す・コミットしない）。
+
+[3] 足す試験と突然変異・件数の予言
+  足す試験：1 本（ServiceMonopolyTests の食つき）。項 3 は緑なら 1 本足す（緑かどうかは走らせて決める）。強めた物：項 1（既存 1 本の中の比べ）・項 4（既存 1 本の除外）。
+  突然変異と予言：
+   項 1 届きから行政を外す（RegionStateReach の × Clamp01(AdminFill) を外す）→赤／0.9 倍にする→赤（今の上からだけの比べでは 0.9 倍は緑）。
+   項 2 予算から上乗せを引き忘れる（EconomyStep.cs:1636 の p.RemainingBudget -= pay を -= sale）→赤。
+   項 3 物の道の TakeMonopoly を外す→物の行が赤（予言：⑥の〈梯子の全ての財は選ぶと国庫に入り〉と④が赤）。
+   項 4 外しすぎの番人：Tier が植民でない州が新しく現れれば赤（突然変異＝番人の条件を外して確かめるのではなく、条件の字を読んで確かめる）。外した州の数は 0 以上（種 1789・11＋1 四半期。波372 の測りでは操業規模の試験の側が 2 州）。
+  試験の数：Tests は +1（食つき）・項 3 が緑なら +1。ほかは同じ。フルスイートの合計は --list-tests と突き合わせる。
+  ソースを走査する番人（pob_filter fixed28 scan）の件数：試験の追加だけで SimCore の字は動かない＝件数は同じ見込み。
+
+[4] 合流の腕 Z に渡す宣言
+  結果を変えない（SimCore の差 0 行）。腕 Z の宣言は試験の増減だけ：--tests +1（食つき・項 3 が緑なら +2）。列の増減なし。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る（〈AI の推奨・確認待ち〉）。
+
+[6] 追記（結果の後・2026-12-28）
+  突然変異の結果（一時の書き換えは git checkout で戻した・コミットなし）：項 1 行政を外す→赤（ロンドン 届き 10.8・手の和 3.93）／0.9 倍→赤（3.976 対 4.418＝ちょうど 0.9 倍）。項 2 -= pay を -= sale に→食つきの新しい試験が赤（既存の手持ちが足りない月も赤）。項 3 物の道の TakeMonopoly を外す→物の行が赤（家事奉仕・保険の肩代わり・梯子の全ての財の和・選ぶと国庫に入りお金は湧かず消えない）＝緑でなかったので試験は足さない（予言どおり）。
+  項 2 の盤の訂正：食以外の物は〈翌月の食の代金を残した余り〉で買う（EconomyStep.cs:1550 の left＝own−FoodKeep）。予言の〈食の後の残りが手持ち〉では役務が 0 になり、手持ちを 2×食の払い＋役務の満額の 4 分の 3 に置いた。試験は 役務の払い＝手持ち−2×食の払い を丁度で見る。
