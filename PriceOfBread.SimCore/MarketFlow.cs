@@ -247,11 +247,16 @@ public static class MarketFlow
     }
 
     /// <summary>値段 <paramref name="price"/> で売り手が出す量＝先月の供給 <paramref name="read"/> と、Σ能力×採算（作り手の計画と同じ <see cref="EconomyStep.ProfitFactor"/>）の大きい方。
-    /// 材料が届かず作れなかった分も数える＝足りないのが材料の時は、役務の値段でなく材料の値段が上がる（それでも足りない分は、量の足りなさとして残る）。</summary>
+    /// 採算が満ちる手前では、作り手の計画と同じく先月の材料の届きも掛ける＝手の空いた作り手が、届かない分だけ多く計画する所まで値段が上がる（掛けないと、計画も作る量も届きの割合で縮み、足りが届きの 2 乗へ落ちる）。
+    /// 採算が満ちた作り手は、値段が上がっても計画を増やせない＝材料の不足は数えず、居る人の数だけで決まる（薬の無い医者の値段は、医者の数で止まる）。値段について増える向きは保たれる。</summary>
     private static double ServiceSupply(double price, double read, List<ServiceMaker> makers, Coefficients coef)
     {
         double able = 0;
-        foreach (var k in makers) able += k.Capacity * EconomyStep.ProfitFactor(k.Maker, price, k.Cost, coef);
+        foreach (var k in makers)
+        {
+            double profit = EconomyStep.ProfitFactor(k.Maker, price, k.Cost, coef);
+            able += k.Capacity * profit * (profit < 1 ? k.Maker.LastInputFill : 1.0);
+        }
         return System.Math.Max(read, able);
     }
 

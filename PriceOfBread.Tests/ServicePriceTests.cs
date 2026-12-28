@@ -124,6 +124,116 @@ public class ServicePriceTests
         Assert.InRange(made / want, 0.9, 1.1);
     }
 
+    /// <summary>作り手の計画（本体の式）と値段を月ごとに交互に回し、計画の <paramref name="fill"/> 倍しか材料が届かない。欲しい量は 100 のまま。戻り＝終わりの 10 年の、作った量÷欲しい量・計画÷欲しい量・値段÷費用。</summary>
+    private static (double Made, double Plan, double Price) ShortOfMaterial(double ratio, Func<double, double> fill)
+    {
+        const double cost = 1.374;
+        int g = Catalog.InfrastructureId; var c = new Coefficients();
+        var r = Board(g, new Maker(100 * ratio, 1, cost)); var m = r.Markets[g]; var s = r.Producers[0];
+        double made = 0, plan = 0;
+        for (int t = 0; t < 600; t++)
+        {
+            MarketFlow.StepDay(r, c, 30);
+            s.Output = EconomyStep.SupplyTargetAt(s, r, c, null, 1.0, out _);
+            s.LastInputFill = Math.Min(1, fill(s.Output));
+            double got = s.Output * s.LastInputFill, q = Math.Min(100, m.Stock + got);
+            m.Stock += got - q; m.LastDemand = 100; m.LastProduced = got;
+            if (t >= 480) { made += got / 12000; plan += s.Output / 12000; }
+        }
+        return (made, plan, m.Price / cost);
+    }
+
+    /// <summary>材料が一部しか届かない州でも、手の空いた作り手は欲しい量まで計画する＝作る量は届きの割合だけ減る。届きを売り手の側で読まないと、計画も届きの割合で縮んで 2 乗へ落ちる（届き 0.4 で 0.18）。
+    /// 1.1 は在庫の無い月の計画の上乗せ。値段は採算が満ちる 1.5 倍を超えない。</summary>
+    [Theory]
+    [InlineData(2, 0.8)]
+    [InlineData(2, 0.6)]
+    [InlineData(300, 0.8)]
+    [InlineData(300, 0.4)]
+    [InlineData(300, 0.2)]
+    [InlineData(6000, 0.4)]
+    public void 材料が一部しか届かない州の作る量は_届きの割合だけ減る_2乗では減らない(double ratio, double fill)
+    {
+        var (made, plan, price) = ShortOfMaterial(ratio, _ => fill);
+        Near(1.1, plan, 0.01);
+        Near(1.1 * fill, made, 0.01);
+        Near(1 + 0.5 / (ratio * fill), price, 1e-3);
+    }
+
+    /// <summary>手の数が足りない時：能力 200 の全員が計画し（採算が満ちる費用の 1.5 倍）、届いた 4 割だけ作る。値段はそこから上がらない＝足りないのは材料。</summary>
+    [Fact]
+    public void 材料の不足を手の空きで埋め切れない州の値段は_採算が満ちる所で止まる()
+    {
+        var (made, _, price) = ShortOfMaterial(2, _ => 0.4);
+        Near(1.5, price, 1e-6);
+        Near(2 * 0.4 * 0.4 * 1.1, made, 0.01);
+    }
+
+    /// <summary>届く材料の量が決まっている盤（毎月 40 だけ）：作る量は 40、計画は欲しい量の 1.1 倍のまま。注文が届きの悪さにつられて膨らみ続ける事も無い。</summary>
+    [Fact]
+    public void 材料の量が決まっている州では_注文は膨らまず_届いた分を全部作る()
+    {
+        var (made, plan, _) = ShortOfMaterial(3000, planned => 40 / Math.Max(planned, 1e-9));
+        Near(0.40, made, 0.01);
+        Near(1.1, plan, 0.05);
+    }
+
+    /// <summary>在庫が欲しい量以上に残る間は値段は動かず、尽きたら上がる（先月の供給は、作った量だけでなく在庫も数える）。</summary>
+    [Fact]
+    public void 在庫が残る間は値段が動かず_尽きたら上がる()
+    {
+        int g = Catalog.InfrastructureId; const double cost = 1.374; var c = new Coefficients();
+        var r = Board(g, new Maker(1000, 1, cost)); var m = r.Markets[g];
+        m.Price = 0.5 * cost; m.Stock = 200; m.LastDemand = 100; m.LastProduced = 0;
+        for (int t = 0; t < 2; t++) { MarketFlow.StepDay(r, c, 30); Assert.Equal(0.5 * cost, m.Price); m.Stock -= 100; }
+        MarketFlow.StepDay(r, c, 30);
+        Assert.InRange(m.Price, 0.5 * cost * 1.5, cost * 1.1);
+    }
+
+    /// <summary>国が買う役務の値段がどれほど低くても、予算が在れば必要の全量を買う。小さい見積を 0 に落とすと、需要 0・産出 0 の市場は歩が飛ばすので、値段が底で止まったまま戻らない。</summary>
+    [Theory]
+    [InlineData(0.1, 1e-8)]
+    [InlineData(1.0, 1e-10)]
+    [InlineData(100, 1e-8)]
+    public void 値段が底まで落ちた小さな州の国の買いは_予算が戻れば値段も戻る(double need, double start)
+    {
+        int g = Catalog.InfrastructureId; var c = new Coefficients();
+        var r = Board(g, new Maker(1000, 1, 1.0)); var m = r.Markets[g]; var s = r.Producers[0]; m.Price = start;
+        for (int t = 0; t < 60; t++)
+        {
+            m.LastDemand = EconomyStep.StateProcureWant(need, m.Price, 1.0, 1000, out _); m.LastProduced = s.Output;
+            MarketFlow.StepDay(r, c, 30);
+            s.Output = EconomyStep.SupplyTargetAt(s, r, c, null, 1.0, out _);
+        }
+        Assert.InRange(m.Price, 1.0, 1.51);
+    }
+
+    /// <summary>値段の歩が読む費用は、作り手の計画と同じく、遅れて動く物価を掛けた自分の手間賃。国を渡し忘れると費用がずれ、能力の余る作り手の計画が必要の何倍かになるか 0 になる。シミュレーションの日の歩を通して確かめる。</summary>
+    [Fact]
+    public void 物価が動いた国でも_能力の余る役務の計画は必要の量に合う()
+    {
+        var sim = new Simulation(NationConfig.Britain().ToScenario(1789), new NullAgent()); var w = sim.World;
+        sim.Run(2);
+        for (int d = 0; d < 29; d++) sim.StepDay();
+        w.CostPriceLevel = 1.3 * w.PriceLevel;
+        int g = Catalog.InfrastructureId;
+        foreach (var r in w.Regions)
+        {   // 値段が釣り合う所から始める：費用のすぐ上・在庫と先月の産出は無し・能力は必要の 50 倍
+            var m = r.Markets[g]; m.LastDemand = 100; m.LastProduced = 0; m.Stock = 0; m.Price = 0;
+            foreach (var s in r.Producers) if (s.GoodId == g) { s.Capacity = 5000; s.LastInputFill = 1; m.Price = 1.01 * (s.MarginalCost * w.CostPriceLevel + s.Inputs.Sum(x => x.QtyPerOutput * r.Markets[x.GoodId].Price)); }
+        }
+        sim.StepDayOpen(); sim.StepDayDaily();   // 月の末日＝値段の歩まで。締めは回さない
+        int seen = 0;
+        foreach (var r in w.Regions)
+        {
+            var makers = r.Producers.Where(s => s.GoodId == g && s.LaborPopIndex >= 0).ToList(); if (makers.Count != 1) continue;
+            var k = makers[0]; double cost = k.MarginalCost * w.CostPriceLevel + k.Inputs.Sum(x => x.QtyPerOutput * r.Markets[x.GoodId].Price);
+            double plan = 5000 * Math.Clamp((r.Markets[g].Price - cost) / (0.5 * cost), 0, 1);
+            Near(100, plan, 1e-6); seen++;
+        }
+        Assert.True(seen > 0, "前提が崩れた：上下水道の作り手の在る州が無い");
+    }
+
     /// <summary>材料の値段が同じ月に動いても、値段が読む費用は、作り手の計画が読む費用と同じ（役務は投入の財の後に回す）。ずれると、能力の余る作り手の計画が必要の何十倍か 0 になる。</summary>
     [Fact]
     public void 役務の値段は_投入の値段が動いた後の費用で決まる()
