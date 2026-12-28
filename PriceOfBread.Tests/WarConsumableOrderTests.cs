@@ -156,7 +156,7 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
     }
 
     /// <summary>品薄：弾薬と馬の在庫が必要の 0.3 倍（月の頭に弾薬 0.5%・馬 4% が傷む）。届く量 A を、国の注文 o とほかの買い手の注文 D が注文の比で分ける＝o×min(1, A÷(o＋D))。
-    /// o は手の数（必要×0.5）・A と D は国の予算が 0 の双子の市場から。着手前は o が 3 倍近い注文で大きい分け前を取っていた（下の before）。</summary>
+    /// o は手の数（必要×0.5）・A と D は国の予算が 0 の双子の市場から。着手前の値 before はログだけ（分け前の式は注文について増える一方なので hand と before の大小は式から決まる＝Assert にしない）。</summary>
     [Fact]
     public void G9b_品薄の月は必要の量の注文の分だけ配られる()
     {
@@ -171,10 +171,39 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
             Assert.True(r.Markets[g].LastRation.Value < 0.99, $"前提：財 {g} は品薄（配り率 {r.Markets[g].LastRation.Value}）");
             log.WriteLine($"財 {g}：届く量 {a / need}・ほかの買い手 {d / need}・国 {got / need}・着手前 {before / need}（必要＝1）");
             Assert.Equal(hand / need, got / need, 6);
-            Assert.True(hand <= before, $"財 {g}：{hand}・着手前 {before}");
             fill += got;
         }
         Assert.Equal(fill / (S * Sum), r.MilitaryEquipFill, 6);
+    }
+
+    /// <summary>輜重の燃料（原油）：戦時の規模の倍率 war・陸の予算 budget×u・原油の産出が門を越える盤（oil）か門の下の盤で、予算 0 の双子との原油の需要の差÷(S×MotorFuelRate)。
+    /// 本体は basePlan.Order(平時の規模×率, (今の規模−平時)×率)×値段の門＝弾薬と同じ割り（EconomyStep.cs の輜重の燃料の行）。</summary>
+    static double Fuel(double war, double budget, bool oil)
+    {
+        double Demand(double bud)
+        {
+            var w = Nation(); var r = w.Region; var c = w.Coef; Set(r, c, war, bud);
+            var m = r.Markets[Catalog.CrudeOilId];
+            m.Price = 0.01 * Catalog.RefPrices[Catalog.CrudeOilId] * r.PriceLevel; m.Stock = 1e9;   // 値段の門 1・市場は山積み
+            if (oil) foreach (var pr in r.Producers.Where(p => p.GoodId == Catalog.CrudeOilId)) { pr.LaborWeight = 1e6; pr.Scale = 1.0; pr.Productivity *= 20.0; pr.Output = 1000.0; }   // 作り手を足さず、開幕のままの作り手（産出は門の下）と、産出を門の上へ押した盤を比べる
+            EconomyStep.Run(r, c, 1.0, w.Bank, w);
+            double need = S * war * c.MotorFuelRate;   // 門の相手＝戦時の規模の必要
+            if (oil) Assert.True(m.LastProduced > Colonial.OilViableProductionFrac * need, $"前提：原油の産出 {m.LastProduced} が門 {Colonial.OilViableProductionFrac * need} を越える");
+            else Assert.True(m.LastProduced > 0 && m.LastProduced <= Colonial.OilViableProductionFrac * need, $"前提：原油の産出 {m.LastProduced} は門 {Colonial.OilViableProductionFrac * need} の下（0 でない＝作り手は居る）");
+            return m.LastDemand;
+        }
+        double rate = Nation().Coef.MotorFuelRate;
+        Assert.True(rate > 0, "前提：輜重の燃料の率");
+        return (Demand(budget) - Demand(0.0)) / (S * rate);
+    }
+
+    [Fact]
+    public void G10_輜重の燃料は平時の必要に戦時の上乗せを予算の余りの分だけ足して注文する()
+    {
+        double war = Fuel(3.0, 9.0, true);
+        Assert.Equal(1.0 + 2.0 * Extra9, war, 5);      // 2.136436＝弾薬と同じ割り（戦時の倍率 3 をそのまま掛けた 3 でも・平時の必要だけの 1 でもない）
+        Assert.Equal(Need3, Fuel(1.0, 3.0, true), 5);   // 平時：予算が必要に届かない盤は 予算÷必要の費用 の割り（余る盤は上位の段が原油も買うので 1 倍の盤は作れない）
+        Assert.Equal(0.0, Fuel(3.0, 9.0, false), 12);  // 原油の産出が門（必要の 0.25）に届かなければ注文を立てない（供給実在の門）
     }
 
     [Fact]

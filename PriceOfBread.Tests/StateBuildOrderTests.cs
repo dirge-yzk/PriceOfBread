@@ -103,7 +103,7 @@ public class StateBuildOrderTests
 
         FactoryEquipment.WearSlots(rg, w.Coef.IndDepreciation, null);   // 月の傷み（EconomyStep の月の終わりと同じ口）
         Assert.True(Math.Abs(a.BuiltScale / u - (1 - w.Coef.IndDepreciation)) < 1e-12, "傷みの後の国営の席（棟）" + a.BuiltScale / u);
-        w.StepStateSales(); w.StepStateTargets();   // Simulation の月の決済の順（払い下げ StepStateSales は州の環の前〔Simulation.cs:1885〕・着工 StepStateTargets は月の終わり〔:1922〕）を続けて呼ぶ
+        w.StepStateSales(); w.StepStateTargets();   // Simulation の月の決済の順（払い下げ StepStateSales は州の環の前・着工 StepStateTargets は月の終わり〔どちらも Simulation の月の決済の関数（MonthSettle の周り）の中の呼び〕）を続けて呼ぶ
         Assert.True(a.ConstructionLeft > 0, "傷みの補修が着工しない＝盤面が世界の月の順を通っていない");
         double repairPay = a.ConstructionPayPerDay;
         var fs = Catalog.FactorySpec(a.GoodId);
