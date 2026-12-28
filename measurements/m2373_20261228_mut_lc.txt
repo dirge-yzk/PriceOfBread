@@ -1,0 +1,8 @@
+# (2373) 突然変異の表（使い捨ての写し・DailyGoodsShareTests と HealthcareLiteracyGateTests。門の番は事前登録 measurements/m2373_20261228_prereg_lc.txt の [5]・G2 と G3 は試験 T5 の 2 行ずつ・赤の数は行ごと）
+m0 壊さない（対照）	予定 無し	赤 無し	一致	成功!   -失敗:     0、合格:    52、スキップ:     0、合計:    52、期間: 10 s - PriceOfBread.Tests.dll (net10.0)	
+m1 薬の必要へ法の倍を戻す（①の着手前の式＝何もしない実装）	予定 G1	赤 G1×3	一致	失敗!   -失敗:     3、合格:    49、スキップ:     0、合計:    52、期間: 9 s - PriceOfBread.Tests.dll (net10.0)	WorkersComp の国の薬の必要：手の数 0.108・実際 0.18
+m2 括弧へ 0.05×充足を戻す（②の着手前の式＝何もしない実装）	予定 G2 G3	赤 G2×2 G3×2	一致	失敗!   -失敗:     4、合格:    48、スキップ:     0、合計:    52、期間: 10 s - PriceOfBread.Tests.dll (net10.0)	Assert.Equal() Failure: Values are not within tolerance 1.0000000000000001E-09
+m3 重み 1.2 の医療の項も消す	予定 G2 G3 T4	赤 G2×2 G3×2 T4×1	一致	失敗!   -失敗:     5、合格:    47、スキップ:     0、合計:    52、期間: 9 s - PriceOfBread.Tests.dll (net10.0)	Assert.Equal() Failure: Values are not within tolerance 1.0000000000000001E-09
+m4 医療の値から社会保障を外す	予定 G3 T1 T2 T4	赤 G3×2 T1×1 T2×1 T4×1	一致	失敗!   -失敗:     5、合格:    47、スキップ:     0、合計:    52、期間: 12 s - PriceOfBread.Tests.dll (net10.0)	Assert.Equal() Failure: Values are not within tolerance 1.0000000000000001E-09
+m5 薬の必要が法で減る形（1−社会保障÷2）	予定 G1	赤 G1×3	一致	失敗!   -失敗:     3、合格:    49、スキップ:     0、合計:    52、期間: 13 s - PriceOfBread.Tests.dll (net10.0)	WorkersComp の国の薬の必要：手の数 0.108・実際 0.09
+# 写し＝D:/PoB_work/c374lc_mut・木 4dbe52c20（①②の後）・台本 scripts/instruments/c374lc/mut_lc.py・2026-12-28。6 行とも予定と一致。m1 と m2 は着手前の木の式そのもの＝何もしない実装で、狙いの量の門が落ちる。
