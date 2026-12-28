@@ -7,18 +7,17 @@ namespace PriceOfBread.SimCore;
 // 手取り＝流通の取り分＋荷の売り上げ＋…−返した代金。行の resid は、手取り（本体の欄）から、別々の場所で拾った部分の和を引いた残り＝計器が見落とした書き手が在れば 0 でなくなる。
 public static partial class Instruments
 {
-    internal enum MmTag { Other, Commission, ExportPay, Freight, Mint, RailFreight }
-    const int MmTags = 6;
+    internal enum MmTag { Other, Commission, ExportPay, Freight, Mint, RailFreight, Purchase }
     static readonly string[] MmHead0 = ["quarter", "year", "month", "nation", "region", "tier"];
     static readonly string[] MmCols = ["merchK", "readK", "savHead", "debtHead", "priceLevel",
-        "net", "margin", "cutLot", "cutWindfall", "runOther", "otherInc", "comm", "exportPay", "freight", "mint", "railFreight", "back", "resid", "marginCalc",
+        "net", "margin", "cutLot", "cutWindfall", "runOther", "otherInc", "comm", "exportPay", "freight", "mint", "purchase", "railFreight", "back", "resid", "marginCalc",
         "costB", "cargoPrev", "refB", "refCargoPrev", "valB", "valBNow", "spoilCost", "soldCost", "soldAtP0", "soldAtNow", "soldRef", "aftCost", "exportCost", "otherCost", "reserveCost", "cargoNew", "refCargoNew", "billNew", "costEnd", "valEnd", "ledgerGap", "unknownRef",
         "rows", "restThin", "restThinHeld", "restFail", "restIdle", "budget0", "deals", "handsEng", "handsTea", "handsBur", "handsDoc", "planK", "moved", "topLoss", "topCargoPrev"];
     static readonly string[] MmTail = ["topLossGood", "topCargoPrevGood"];   // 値下がりの額が一番大きい財・1 つ前の清算で代金が一番大きい財（無ければ -）
     static readonly string[] CmCols = ["craftK", "readK", "savHead", "debtHead", "priceLevel",
         "net", "wageHome", "runOther", "otherInc", "wageExport", "back", "resid", "salesHome", "salesExport", "inputs", "rentPaid", "madeValue", "stockChange",
         "handsEng", "handsTea", "handsBur", "handsDoc", "planK", "moved"];
-    enum Mc { MerchK, ReadK, SavHead, DebtHead, PriceLevel, Net, Margin, CutLot, CutWindfall, RunOther, OtherInc, Comm, ExportPay, Freight, Mint, RailFreight, Back, Resid, MarginCalc,
+    enum Mc { MerchK, ReadK, SavHead, DebtHead, PriceLevel, Net, Margin, CutLot, CutWindfall, RunOther, OtherInc, Comm, ExportPay, Freight, Mint, Purchase, RailFreight, Back, Resid, MarginCalc,
         CostB, CargoPrev, RefB, RefCargoPrev, ValB, ValBNow, SpoilCost, SoldCost, SoldAtP0, SoldAtNow, SoldRef, AftCost, ExportCost, OtherCost, ReserveCost, CargoNew, RefCargoNew, BillNew, CostEnd, ValEnd, LedgerGap, UnknownRef,
         Rows, RestThin, RestThinHeld, RestFail, RestIdle, Budget0, Deals, HandsEng, HandsTea, HandsBur, HandsDoc, PlanK, Moved, TopLoss, TopCargoPrev, N }
     enum Cc { CraftK, ReadK, SavHead, DebtHead, PriceLevel, Net, WageHome, RunOther, OtherInc, WageExport, Back, Resid, SalesHome, SalesExport, Inputs, RentPaid, MadeValue, StockChange, HandsEng, HandsTea, HandsBur, HandsDoc, PlanK, Moved, N }
@@ -70,7 +69,7 @@ public static partial class Instruments
             if (old.HasM && m is not null)
             {
                 o[(int)Mc.Net] = m.LastEarnedPerMonth.Value;
-                o[(int)Mc.Resid] = o[(int)Mc.Net] - (o[(int)Mc.Margin] + o[(int)Mc.CutLot] + o[(int)Mc.CutWindfall] + o[(int)Mc.RunOther] + o[(int)Mc.OtherInc] + o[(int)Mc.Comm] + o[(int)Mc.ExportPay] + o[(int)Mc.Freight] + o[(int)Mc.Mint] + o[(int)Mc.RailFreight] - o[(int)Mc.Back]);
+                o[(int)Mc.Resid] = o[(int)Mc.Net] - (o[(int)Mc.Margin] + o[(int)Mc.CutLot] + o[(int)Mc.CutWindfall] + o[(int)Mc.RunOther] + o[(int)Mc.OtherInc] + o[(int)Mc.Comm] + o[(int)Mc.ExportPay] + o[(int)Mc.Freight] + o[(int)Mc.Mint] + o[(int)Mc.Purchase] + o[(int)Mc.RailFreight] - o[(int)Mc.Back]);
             }
             if (old.HasC && c is not null)
             {
@@ -157,8 +156,8 @@ public static partial class Instruments
         if (kind is not (SavKind.GiveIncome or SavKind.Rebase or SavKind.RegionIn or SavKind.RegionOut) || !MmRoles.TryGetValue(p, out var x) || x.A.Cur is not { } row) return;
         if (kind != SavKind.GiveIncome) { row.M[(int)Mc.Moved] = row.C[(int)Cc.Moved] = 1; return; }
         if (x.A.InRun) return;   // 月の経済の中の入りは、欄の差で拾う
-        if (x.Craft) { row.C[_mmTag == MmTag.ExportPay ? (int)Cc.WageExport : (int)Cc.OtherInc] += delta; return; }
-        row.M[_mmTag switch { MmTag.Commission => (int)Mc.Comm, MmTag.ExportPay => (int)Mc.ExportPay, MmTag.Freight => (int)Mc.Freight, MmTag.Mint => (int)Mc.Mint, MmTag.RailFreight => (int)Mc.RailFreight, _ => (int)Mc.OtherInc }] += delta;
+        if (x.Craft) { row.C[_mmTag is MmTag.ExportPay or MmTag.Mint or MmTag.Purchase ? (int)Cc.WageExport : (int)Cc.OtherInc] += delta; return; }
+        row.M[_mmTag switch { MmTag.Commission => (int)Mc.Comm, MmTag.ExportPay => (int)Mc.ExportPay, MmTag.Freight => (int)Mc.Freight, MmTag.Mint => (int)Mc.Mint, MmTag.RailFreight => (int)Mc.RailFreight, MmTag.Purchase => (int)Mc.Purchase, _ => (int)Mc.OtherInc }] += delta;
     }
 
     /// <summary>州の持ち主が替わり通貨の刻みが変わった（層ごとに呼ばれる・商人の時だけ 1 度）：仕入れ値の帳を同じ率で直す。</summary>

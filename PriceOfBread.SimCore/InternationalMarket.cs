@@ -135,7 +135,7 @@ public sealed partial class InternationalMarket
         m.Stock -= buy;
         m.LastSold += buy;   // 国家の購入（buyer null）も国内の買い手と同じく LastSold へ（値段の式の需要を 2 回数えない）
         if (buyer is null) Instruments.StProcIfOn(w, want, buy, m.Price);   // stproc_s の受け口（中で Instruments.On を読む）
-        PaySales(buyer is null ? (w, null) : (w, [buyer]), r, g, pay, w, cat, routeFile: routeFile, routeLine: routeLine);
+        Instruments.MmTagIfOn(Instruments.MmTag.Purchase); PaySales(buyer is null ? (w, null) : (w, [buyer]), r, g, pay, w, cat, routeFile: routeFile, routeLine: routeLine); Instruments.MmTagIfOn(Instruments.MmTag.Other);
         return buy;
     }
 
