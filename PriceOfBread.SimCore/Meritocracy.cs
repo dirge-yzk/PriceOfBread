@@ -512,7 +512,7 @@ public static class Meritocracy
             able[s] = p.Size * PoliticalQuantities.Clamp01(p.Literacy); pay[s] = EarnedPerHead(p);
             d.Adults[s] = p.AgeShareSpan(AgeSpan.Work15To65) + p.AgeShareSpan(AgeSpan.Old65Up);
         }
-        double rate = Calendar.OverSteps(c.MiddleExitRatePerQuarter.Value, 1.0 / Calendar.MonthsPerQuarter);
+        double rate = Calendar.FractionPerQuarterToPerMonth(new FractionPerQuarter(c.MiddleExitRatePerQuarter.Value)).Value;   // 3 か月続けて四半期の 3%
         for (int k = 0; k < ProJobs; k++)
         {
             int idx = ProIndex(r, k);
