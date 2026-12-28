@@ -44,7 +44,6 @@ public sealed partial class Coefficients
     public double OverheatFragility = 1.1;        // 過熱(Heat)が閾値を超えた分×これ を信頼目標から減じる（0で無効＝較正中立）
     public double OverheatFragilityThreshold = 1.0; // この与信使用率を超えると過熱が信頼を蝕む（1.0＝枠いっぱい超＝バブル領域。Heat は 0..1.5）
     public FractionPerQuarter GdpPeakDecay = FractionPerQuarter.FromQuarter(0.02);        // GDPピークの忘却係数（四半期）
-    public Share PreTightenHeatFrac = new(0.75);      // 予防的引締めの発動＝過熱閾値のこの割合から（1.0＝予防なし＝素の過熱閾値のみ）
     public double CrisisAusterityRelief = 0.5;    // 恐慌の谷での緊縮反射の緩和（1.0＝緩和なし＝1930年代の緊縮の罠を素通し）
     // === テーマD 貨幣金融（価格・バランスシート層）===
     public double BondLossConfWeight = 0.5;   // 国債二次流通(no-bond-secondary-market)：BondPrice の下落（市場の金利が既往債の平均クーポンを上回った分）の評価損が銀行信頼targetConfを下げる×(国債の全額÷年の名目GDP)
