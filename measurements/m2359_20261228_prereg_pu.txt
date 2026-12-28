@@ -1,0 +1,21 @@
+(2359) c371pu 事前登録（恒等・一掃の名簿の残り 2 項）  基線 aa0b07865・枝 c371pu
+
+[1] 恒等・予言 0。結果の値は 1 ビットも変わらない（既定の係数のとき）。件数の予言＝欄 2 つ減る・関数の中身 1 行・計器の足す 1 行・試験 7 本の式の置き換え・足す試験 1 本（T4）。
+
+[2] 消す物と残す物
+ 消す 項 1（名簿 488）Region.FemaleParticipation（Model.cs:740・初期値 0.4）と、その写しの行 Simulation.cs:1752（毎月 World.Coef.FemalePartBase を写すだけ）。
+   読み手の grep（origin/main aa0b07865）：SimCore＝LaborSupply.cs:10・InstrumentsFemp.cs:21 の 2 か所だけ（EconomyStep.cs:954・Fiscal.cs:415・InstrumentsPricecost.cs:564 は関数 LaborSupply.FemaleParticipation を呼ぶ＝関数の名は残す）。Runner・App・Display・scripts・POB_COEF の名・SaveGame の名前の表＝0 件（measurements と docs は過去の記録だけ）。
+   書き方：LaborSupply.FemaleParticipation は c.FemalePartBase を直に読む（足す順と Clamp01 の形はそのまま）。計器 InstrumentsFemp.cs の列 actualStruct は列の名と数を残し、s*c.FemalePartBase を同じ足し方（act += s * …）で書く。
+   確かめた 3 点：①最初の写しより前に欄を読む道＝無い（写しは MonthSettle の州の写しの輪＝全ての州・EconomyStep.Run より前の同じ月。Fiscal・計器は月の後）。初期値 0.4＝既定の係数と同じ値なので既定では一致。POB_COEF で FemalePartBase を替えた時だけ、旧は最初の月の写しの前の読みが 0.4 だった可能性＝読み手の順から在らず（推測ではなくソースの順）。②建国と割譲で作る州＝毎月の輪が全ての州を写していたので、直読みで同じか広い。③セーブ：SaveGame は欄の名で写す表（MapOf・FieldsOf の名の対応）で、印 POBSIM4 は欄の増減で替えない前例（(2342) などの欄の削除）に従う＝印は替えない。往復の試験（SaveRoundTripTests・SaveVersionTests）で確かめる。
+ 消す 項 2（名簿 537 の残り）World.DiagLandRoom（World.cs:367）と書き手 Simulation.cs:2095。読み手は試験 WomenEduNoBonusTests だけ→試験が盤から手の式（重み×max(0, 耕地÷農村人口−1)・上限）で room を数える形へ替え、欄を消す。DiagFertility・DiagCapacity は残す（IndustrializationReaderTests が読む）。
+ 残す：LaborSupply.FemaleParticipation の関数の名・FemalePartBase の係数。入れない：534・480・473・477・483・536（指示のとおり。536 は消えた）。
+ 他の線との重なり：Coefficients.cs は触らない。EconomyStep.cs・RetiredNameRosterTests.cs・DormantIdentityTests.cs は触らない（fg が持つ）。
+
+[3] 足す試験と突然変異
+ 足す：FemalePartLawFreeTests.T4（反射で Region に FemaleParticipation・World に DiagLandRoom の欄が無い）。書き換え（README ★(743)：同じ値の式への置き換え・係数の側へ置く）：FemalePartLawFreeTests T1・T2・FempInstrumentTests（州へ 0.123 → 係数へ 0.123・期待は手の数）・GenderTests・LaborBaseTests（州へ置く行を削除）・LaborWeightTests・WomenEduNoBonusTests（room を手の式で）。Assert の許し（桁・許容）は変えない。
+ 突然変異：M1 欄の宣言を戻す→T4 赤。M2 LaborSupply の読みを固定の 0.5→T1・T2・T3 が赤。M3 計器の列を 0→FempInstrumentTests が赤。
+ ソースを走査する番人の件数：変わる件数の予言＝0（走査の束 317 本は緑のまま）。
+
+[4] 合流の腕 Z に渡す宣言：計器の台本に触れる（段 2）。列の増減 0（femp_s の列の名と数は同じ）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。計算量 0。ident・腕 B・ヌル腕は回さない。
