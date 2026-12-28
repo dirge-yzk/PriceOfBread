@@ -52,7 +52,22 @@ public static class Meritocracy
             double servantShort = ServantShort(r, out double servantMin);   // 人を動かす前に 1 度だけ
             Pop? merchant = r.MerchantPop;
             double merchFlow = merchant is null ? 0 : MerchantFlow(merchant, from, MerchantEarned(r, merchant, c), fromIncome * c.PromotionPremium, midRate);   // 商人の行き来も、人を動かす前に 1 度だけ数える
-            if (ins) Instruments.MidBegin(r, c);
+            if (ins)
+            {
+                Instruments.MidBegin(r, c); Instruments.LearnStep(w, r);
+                for (int i = 0; i < tn; i++)
+                {
+                    double vacant = 0; int k = LnSlot(r, targets[i]);
+                    foreach (var s in r.Producers)
+                    {
+                        if (s.LaborPopIndex != targets[i] || s.Bankrupt || Catalog.Goods[s.GoodId].Tier != GoodTier.Service) continue;
+                        double each = s.Productivity * Discovery.Gate(r, s) * (r.CivilWarActive ? 1.0 - c.CivilWarEconomyDisruption : 1.0), lack = r.Markets[s.GoodId].LastShortage;
+                        if (each > 0 && lack > 0) vacant = lack / each;
+                        break;
+                    }
+                    Instruments.LearnX(w, r, 0, k, xs[i]); Instruments.LearnSeat(w, r, k, xs[i], r.Pops[targets[i]].Size + vacant);
+                }
+            }
             double secular = w.EducationLaw switch
             {
                 EducationLaw.Public or EducationLaw.Compulsory => 1.0,
@@ -94,7 +109,7 @@ public static class Meritocracy
                 // 〔例外 ⑧ A101〕入りの頭打ち min(x−1, 1)：外すと出し手が一度に動く（measurements/m1943_20261216/held_c274pv.txt）
                 double flow = c.PromotionSpeedPerQuarter.Value * from.Literacy * gateEdu * gate * from.Size * Math.Min(attract - 1.0, 1.0);
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtPromo);   // (1496) clsflow_s
-                Move(from, t, Math.Min(flow, from.Size), c, selectLiteracy: true, genderAccess: GenderAccess(w, r, targets[i], c));
+                double learn0 = r.Pops[targets[i]].Size; Move(from, t, Math.Min(flow, from.Size), c, selectLiteracy: true, genderAccess: GenderAccess(w, r, targets[i], c)); if (ins) Instruments.LearnEnter(w, r, 0, LnSlot(r, targets[i]), r.Pops[targets[i]].Size - learn0, 0);
             }
 
             if (merchant is not null && merchFlow > 0)
@@ -286,6 +301,8 @@ public static class Meritocracy
         foreach (var g in r.Markets) cover += g.MerchantShare * new MoneyStock(g.Stock * g.Price);
         return merchant.Debt > cover ? merchant.Debt - cover : none;
     }
+
+    private static int LnSlot(Region r, int idx) => idx == r.MeritToIndex ? 0 : idx == r.TeacherPopIndex ? 1 : idx == r.BureaucratPopIndex ? 2 : 3;   // 計器 learn_s の職の番号
 
     internal static int ClassOf(Region r, int i)
     {
