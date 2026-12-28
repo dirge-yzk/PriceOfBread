@@ -1,0 +1,28 @@
+(2378) c375lf 突然変異の出力（scripts/instruments/c375lf/mut_lf.py・使い捨ての木 D:/PoB_work/c375lf_mut/mut・対象は SeaLandFreightTests・CapSkipSellerPotentialTests・ClearingLazyFillTests と TradeClearingTests の 2 本）
+| 0 | 対照（何も変えない） | 予定 (全部緑) | 赤 0・緑 33 |  |
+| 1 | 陸の成約でも海の残りを引く | 予定 A3 G2 | 赤 2・緑 31 | SeaLandFreight:A3_間に挟んだ陸の成約は海の残りを減らさない・SeaLandFreight:G2_計器が成約から足した海と陸の荷は本体の残りと潜在量に合う |
+| 2 | 海の成約で海の残りを引き忘れる | 予定 A2 G2 | 赤 6・緑 27 | CapSkipSellerPotential:T5_同じ行の次の売り手の側の未充足は飛ばした売り手へ足した量を引き買い手の側は変えない・CapSkipSellerPotential:T5b_買い手の潜在量に飛ばしの足し分を足さない・SeaLandFreight:A2_海の成約は両端の海の容量で止まり続く財は0・SeaLandFreight:A3_間に挟んだ陸の成約は海の残りを減らさない・SeaLandFreight:B3_途中で買い手の海が尽きると海の候補をまとめて外し残りは陸で成約する・SeaLandFreight:G2_計器が成約から足した海と陸の荷は本体の残りと潜在量に合う |
+| 3 | 船の目標に陸の潜在量を足す | 予定 E | 赤 2・緑 31 | SeaLandFreight:E_船の目標は海の潜在量と負担_線路の目標は陸の潜在量・SeaLandFreight:G2_計器が成約から足した海と陸の荷は本体の残りと潜在量に合う |
+| 4 | 内陸の端の分を陸へ足し忘れる | 予定 D D2 G2 | 赤 3・緑 30 | SeaLandFreight:D2_借りた外国の港を使う州の陸の脚はその港までのkm・SeaLandFreight:D_海の荷の内陸の端は陸を通り港の端は通らない_運びは実のkm・SeaLandFreight:G2_計器が成約から足した海と陸の荷は本体の残りと潜在量に合う |
+| 5 | 買い手の海が尽きた時に海の候補を最良の 1 つだけ外す | 予定 B3 G2 | 赤 4・緑 29 | ClearingLazyFill:L1_需要を上げて最良が尽きる盤面で後回しの有無の軌道が同じで充填は減る・ClearingLazyFill:L2_売り手の値段を揃えた盤面で同点の割りが同じ・ClearingLazyFill:L3_種と値段の揺らぎの多数の盤面で後回しの有無の軌道が同じ・SeaLandFreight:G1_充填の後回しと計器の有無で成約も値段も潜在量もビットで同じ |
+| 6 | 買い手の海 0 で行を終える枝を戻す | 予定 A1 B1 B2 B3 | 赤 15・緑 18 | CapSkipSellerPotential:T5b_買い手の潜在量に飛ばしの足し分を足さない・ClearingLazyFill:L1_需要を上げて最良が尽きる盤面で後回しの有無の軌道が同じで充填は減る・ClearingLazyFill:L2_売り手の値段を揃えた盤面で同点の割りが同じ・ClearingLazyFill:L3_種と値段の揺らぎの多数の盤面で後回しの有無の軌道が同じ・SeaLandFreight:A1_陸の道だけの2州は船の数に依らず同じ量を成約する・SeaLandFreight:A2_海の成約は両端の海の容量で止まり続く財は0・SeaLandFreight:B1_陸が最良で海が二番目_買い手の海が0なら海の着値は値段を下げない・SeaLandFreight:B2_海が最良で買い手の海が0なら陸で成約し海の潜在量は一番安い海の売り手だけ・SeaLandFreight:B3_途中で買い手の海が尽きると海の候補をまとめて外し残りは陸で成約する・SeaLandFreight:C2_後から海で売れた分は通らなかった量から引く・SeaLandFreight:C3_陸の方が安ければ海の潜在量は立たない・SeaLandFreight:C4_両端の海が0なら両端に1度ずつ立つ・SeaLandFreight:G2_計器が成約から足した海と陸の荷は本体の残りと潜在量に合う・TradeClearing:月の清算は潜在量を書かず運べない組を充填せず陸の売り手からは買う・TradeClearing:潜在量は同じ不足を売り手の数だけ重ねない |
+| 7 | 売り手の側の締めを外す | 予定 C1 C2 | 赤 3・緑 30 | SeaLandFreight:C1_同じ在庫を買い手の行の数だけ数えない・SeaLandFreight:C2_後から海で売れた分は通らなかった量から引く・TradeClearing:潜在量は同じ不足を売り手の数だけ重ねない |
+| 8 | 締めで海で出た量を引かない | 予定 C2 | 赤 1・緑 32 | SeaLandFreight:C2_後から海で売れた分は通らなかった量から引く |
+| 9 | 選んだ最良と比べず買い手の値段とだけ比べる | 予定 B1 C3 | 赤 6・緑 27 | ClearingLazyFill:L1_需要を上げて最良が尽きる盤面で後回しの有無の軌道が同じで充填は減る・ClearingLazyFill:L2_売り手の値段を揃えた盤面で同点の割りが同じ・ClearingLazyFill:L3_種と値段の揺らぎの多数の盤面で後回しの有無の軌道が同じ・SeaLandFreight:B1_陸が最良で海が二番目_買い手の海が0なら海の着値は値段を下げない・SeaLandFreight:C3_陸の方が安ければ海の潜在量は立たない・SeaLandFreight:G1_充填の後回しと計器の有無で成約も値段も潜在量もビットで同じ |
+| 10 | 買い手の海がある行でも買い手の側へ書く | 予定 B4 B5 | 赤 4・緑 29 | CapSkipSellerPotential:T3_計器の通らなかった重さは売り手の潜在量と一致する・SeaLandFreight:B4_売り手だけ海が0なら使える海の着値が値段を決め買い手の海の潜在量には立たない・SeaLandFreight:B5_海が使えなくても陸でつながる相手とは陸の着値で成約する・SeaLandFreight:C5_薄い在庫は安い順に欲しい量まで積む |
+| 11 | 陸の候補へ作り直さない | 予定 B5 | 赤 2・緑 31 | SeaLandFreight:B5_海が使えなくても陸でつながる相手とは陸の着値で成約する・SeaLandFreight:G2_計器が成約から足した海と陸の荷は本体の残りと潜在量に合う |
+| 12 | 作り直した候補を海の道として払う | 予定 B5 G2 | 赤 2・緑 31 | SeaLandFreight:B5_海が使えなくても陸でつながる相手とは陸の着値で成約する・SeaLandFreight:G2_計器が成約から足した海と陸の荷は本体の残りと潜在量に合う |
+| 13 | 州ごとの比を平均する | 予定 F | 赤 1・緑 32 | SeaLandFreight:F_必要性は馬の費用の和と線路の費用の和の比_短い脚の州が国を決めない |
+| 14 | 港の州を抜く | 予定 F | 赤 1・緑 32 | SeaLandFreight:F_必要性は馬の費用の和と線路の費用の和の比_短い脚の州が国を決めない |
+| 15 | 後回しの列を選び直しで見ない | 予定 G1 ClearingLazyFill | 赤 4・緑 29 | ClearingLazyFill:L1_需要を上げて最良が尽きる盤面で後回しの有無の軌道が同じで充填は減る・ClearingLazyFill:L2_売り手の値段を揃えた盤面で同点の割りが同じ・ClearingLazyFill:L3_種と値段の揺らぎの多数の盤面で後回しの有無の軌道が同じ・SeaLandFreight:G1_充填の後回しと計器の有無で成約も値段も潜在量もビットで同じ |
+| 16 | 線路の目標が海の潜在量を読む | 予定 E | 赤 3・緑 30 | SeaLandFreight:E_船の目標は海の潜在量と負担_線路の目標は陸の潜在量・SeaLandFreight:G2_計器が成約から足した海と陸の荷は本体の残りと潜在量に合う・SeaLandFreight:G3_新しい2欄はセーブに載り割譲と建国で州と一緒に移る |
+| 17 | 月の清算でも潜在量を書く（登録の外の追加） | 予定 TradeClearing の月の清算 | 赤 1・緑 32 | TradeClearing:月の清算は潜在量を書かず運べない組を充填せず陸の売り手からは買う |
+| 18 | 海の荷の陸の脚を、使った港でなく自国の港の km で測る（登録の外の追加） | 予定 D2 | 赤 1・緑 32 | SeaLandFreight:D2_借りた外国の港を使う州の陸の脚はその港までのkm |
+終わり 2026-12-29T03:37:11
+
+試験 B3b と計器の丸めの物差しを足した後の木で、関係する 3 件と対照だけを回し直した物
+| 0 | 対照（何も変えない） | 予定 (全部緑) | 赤 0・緑 34 |  |
+| 1 | 陸の成約でも海の残りを引く | 予定 A3 G2 | 赤 2・緑 32 | SeaLandFreight:A3_間に挟んだ陸の成約は海の残りを減らさない・SeaLandFreight:G2_計器が成約から足した海と陸の荷は本体の残りと潜在量に合う |
+| 2 | 海の成約で海の残りを引き忘れる | 予定 A2 G2 | 赤 7・緑 27 | CapSkipSellerPotential:T5_同じ行の次の売り手の側の未充足は飛ばした売り手へ足した量を引き買い手の側は変えない・CapSkipSellerPotential:T5b_買い手の潜在量に飛ばしの足し分を足さない・SeaLandFreight:A2_海の成約は両端の海の容量で止まり続く財は0・SeaLandFreight:A3_間に挟んだ陸の成約は海の残りを減らさない・SeaLandFreight:B3_途中で買い手の海が尽きると海の候補をまとめて外し残りは陸で成約する・SeaLandFreight:B3b_買い手の海が尽きた後は残りの海の候補が陸の値段を下げない・SeaLandFreight:G2_計器が成約から足した海と陸の荷は本体の残りと潜在量に合う |
+| 5 | 買い手の海が尽きた時に海の候補を最良の 1 つだけ外す | 予定 B3 G2 | 赤 5・緑 29 | ClearingLazyFill:L1_需要を上げて最良が尽きる盤面で後回しの有無の軌道が同じで充填は減る・ClearingLazyFill:L2_売り手の値段を揃えた盤面で同点の割りが同じ・ClearingLazyFill:L3_種と値段の揺らぎの多数の盤面で後回しの有無の軌道が同じ・SeaLandFreight:B3b_買い手の海が尽きた後は残りの海の候補が陸の値段を下げない・SeaLandFreight:G1_充填の後回しと計器の有無で成約も値段も潜在量もビットで同じ |
+終わり 2026-12-29T03:47:02

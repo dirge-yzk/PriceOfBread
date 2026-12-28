@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>内陸の州が海へ出る港（B8）と、港の無い国の機関車の必要性（B120）。期待の港は地図から手で書く。
 /// 壊し方：港の在る国の州を候補から外す（旧の形）→ 1 本目が赤。借りる港を自国の港より後に読む → 1・2 本目が赤。交戦中も借りる → 2 本目が赤。
-/// 近さを比べない → 3 本目が赤。機関車の費用が自国の港までの距離だけを読む（旧の形）→ 5 本目が赤。壊した形の台本は scripts/instruments/c355il/mut_il.py。</summary>
+/// 近さを比べない → 3 本目が赤。機関車の必要性は陸の運び（清算が使った港までの km）を読む（(2378)・壊し方は SeaLandFreightTests の D2）。壊した形の台本は scripts/instruments/c355il/mut_il.py。</summary>
 public class InlandPortTests
 {
     /// <summary>トスカーナ（港はリヴォルノだけ）が、ポルトガルのクイアバ（ブラジルの奥地）を持つ盤面。</summary>
