@@ -2558,4 +2558,23 @@ public sealed class Simulation
         }
         if (ins) Instruments.TeAfter(World);
     }
+
+    /// <summary>〔測りのためだけの枝・main へは入れない〕環境変数 POB_R2：無い・空＝何もしない（元とビットで同じ）／staple＝主食の格の財だけ／all＝全ての財の在庫を、
+    /// SolveOpeningStockCredit と同じ式（需要×覆う月数）に助走の終わりでもう 1 度置く。呼び手＝MultiNationSim.WarmupEconomy の最後の四半期の後・SolveOpeningTransport の前（船の財は海運の解きが上書きする）・RebaselineInvariants の前。
+    /// お金は動かさない。財の収支は前在庫を同じだけ動かして閉じる。</summary>
+    internal void ProbeOpeningStock()
+    {
+        string k = System.Environment.GetEnvironmentVariable("POB_R2") ?? "";
+        if (k.Length == 0) return;
+        if (k != "staple" && k != "all") throw new System.InvalidOperationException($"POB_R2 の値が違う：{k}");
+        foreach (var r in World.Regions)
+            foreach (var g in r.Goods)
+            {
+                if (g.Id >= r.Markets.Length || (k == "staple" && g.Tier != GoodTier.Staple)) continue;
+                var m = r.Markets[g.Id];
+                double t = MarketFlow.TargetStockOf(World.Coef, m.LastDemand);
+                m.PrevStock += t - m.Stock;
+                m.Stock = t; m.TargetStock = t;
+            }
+    }
 }
