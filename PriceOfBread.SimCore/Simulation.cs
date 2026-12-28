@@ -2529,8 +2529,9 @@ public sealed class Simulation
     }
 
     /// <summary>(1725) c215te 開幕の海運の容量と船の財の市場の在庫を助走の終わりに解く（呼び手＝MultiNationSim.WarmupEconomy の最後の四半期の後・RebaselineInvariants の前・PlaceSlots の前）。
-    /// 容量＝Transport.ShipFixedPoint（今の買いの規則の不動点）。投資家の居る州ごとに、月の歩と同じ純関数で選んだ船の財（Transport.ShipPick）の市場の在庫を MarketFlow.TargetStockOf(保ちの買い) に置く。
-    /// 保ちの買い＝Transport.ShipWantPerRegion(目標, 解いた容量〔減耗の前〕)÷倍率＝この容量で月の歩（BuyToward）が次の月に出す買い（月の歩と解きが同じ 3 本の純関数を読む・(1885) 不動点＝目標で、沈んだ分 d×目標を埋める買い）。
+    /// 容量＝Transport.ShipFixedPoint（今の買いの規則の不動点）。投資家の居る州ごとに、月の歩と同じ純関数で選んだ船の財（Transport.ShipGoodWanted）の市場の在庫を MarketFlow.TargetStockOf(保ちの買い) に置く。
+    /// 海へ出る港の無い州の在庫は月の歩の売り手に入らない（Transport.SeaPortKm）＝その州には置かず、国の合計を残りの州へ均等に置く。
+    /// 保ちの買い＝Transport.ShipWantPerRegion(目標, 解いた容量〔減耗の前〕)÷倍率＝この容量で月の歩（Transport.BuyShips）が次の月に出す買い（月の歩と解きが同じ 3 本の純関数を読む・(1885) 不動点＝目標で、沈んだ分 d×目標を埋める買い）。
     /// 在庫の差は前在庫を同じだけ動かして財収支を閉じる（os と同じ外からの置き）。お金は動かさない。他の市場は触らない。新しい状態・倍率・上限と床・持つ表は無い。国の名を読まない＝プレイヤーと AI は同じ。
     /// </summary>
     internal void SolveOpeningTransport()
@@ -2541,13 +2542,17 @@ public sealed class Simulation
         double cap = Transport.ShipFixedPoint(World, c);
         World.ShipCapacity = cap;
         double perGood = Transport.ShipWantPerRegion(World, c, Transport.Target(World, c), cap);   // (1885) c261sr 月の歩と同じく減耗の前の容量を渡す
+        var view = Transport.ViewShips(World, c);
+        int buyers = 0, seats = 0;
+        foreach (var r in World.Regions) if (r.InvestorPopIndex >= 0) { buyers++; if (double.IsFinite(Transport.SeaPortKm(r))) seats++; }
+        double perSeat = seats > 0 ? perGood * ((double)buyers / seats) : 0.0;
         foreach (var r in World.Regions)
         {
-            if (r.InvestorPopIndex < 0) continue;
-            var (pick, steamMult) = Transport.ShipPick(r, c, c.ShipGoodIds);
+            if (r.InvestorPopIndex < 0 || !double.IsFinite(Transport.SeaPortKm(r))) continue;
+            int pick = Transport.ShipGoodWanted(r, c, view);
             if (pick < 0) continue;
             var m = r.Markets[pick];
-            double t = MarketFlow.TargetStockOf(c, perGood / (pick == c.ShipTier2GoodId ? steamMult : 1.0));
+            double t = MarketFlow.TargetStockOf(c, perSeat * (c.TransportCapPerUnit / view.Cap(c, pick)));
             m.PrevStock += t - m.Stock;
             m.Stock = t;
         }
