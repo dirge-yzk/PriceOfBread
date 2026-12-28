@@ -104,6 +104,24 @@ public class TownFedGateTests
         }
     }
 
+    /// <summary>T7b 食の代金の大きさ：棚が十分で自給が 0 の月は、1 人の食の代金×州の人口＝月初の給付が使う層ごとの代金（<see cref="EconomyStep.FoodBills"/>）の和。同じ棚を別の道で数えた合計と突き合わせる。変異＝1 人の必要を掛けず単価だけを渡す→赤。</summary>
+    [Fact]
+    public void 一人の食の代金に人口を掛けると層ごとの代金の和になる()
+    {
+        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+        for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+        var w = sim.World;
+        foreach (var r in w.Regions)
+        {
+            r.LastSubsistenceOutput = 0;
+            foreach (var m in r.Markets) m.Stock = 1e9;
+            var bill = new double[r.Pops.Count]; EconomyStep.FoodBills(r, w, w.Coef, bill, out double need);
+            Assert.True(Math.Abs(need - 1) > 0.05, $"前提：1 人の必要が {need:R}＝単価だけでも合ってしまう");
+            Assert.True(bill.Sum() > 0, "前提：代金の和が 0");
+            Rel(bill.Sum(), EconomyStep.FoodCostPerHead(r, w.Coef, w).Value * r.Pops.Sum(p => p.Size), $"{r.Name} の食の代金");
+        }
+    }
+
     /// <summary>T8 端：町が 0 人なら行きたい人数だけで開く（農 1000・現金の差 0 → 500 の 2%＝10）・食の代金 0 と、村の充足 0 で町の稼ぎも 0 の月は動かない・村の充足 0 で町に稼ぎが在れば行きたい人数へ寄る。</summary>
     [Fact]
     public void 端の月も数で決まる()
@@ -142,6 +160,28 @@ public class TownFedGateTests
             double want = 0;
             foreach (var r in w.Regions) { var (a, b) = PopDecision.MigrationPair(r); want += (a!.Size + b!.Size) * EconomyStep.FoodCostPerHead(r, w.Coef, w).Value; }
             Rel(want, p.WFoodCost, "渡した食の代金（対の人数の重みの和）", 0.01);
+        }
+        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>T12 本物の移りと計器の駆動の行が同じ流れ：1 か月回した国で、農村の層から出た人の実の減り（clsflow＝移りの前後の人数の差）＝urxpd の農村→町の流れ、町の層から出た人＝町→農村の流れ。変異＝移りの式だけに 1.5 倍の食の代金を渡す→赤。</summary>
+    [Fact]
+    public void 本物の移りの人数は計器の流れと同じ()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_townfed_" + Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*");
+        try
+        {
+            var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+            var w = sim.World; var (rural, urban) = PopDecision.MigrationPair(w.Region);
+            foreach (var r in w.Regions) foreach (var g in Catalog.Goods) if (g.Nutrition > 0) r.Markets[g.Id].Price *= 20;   // 食が町の稼ぎより高い盤＝養える人数の側が効く（行きたい側だけだと、差が大きい月は食の代金を変えても流れが動かない）
+            for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+            var p = Instruments.UrxPdPeek(w); var moved = Instruments.ClsflowSnapshot(w);
+            Assert.NotNull(moved); Assert.True(p.FlowPos + p.FlowNeg > 1e-3, "前提：移りが 0");
+            Assert.Equal(w.Regions.Count, p.FedBound);   // 前提：どの州も養える人数の側で決まる
+            double Out(int cls) => moved![cls * Instruments.ClsCols + Instruments.ClsRuralUrbanOut];
+            Assert.True(Math.Abs(Out(rural!.ClassId) - p.FlowPos) <= 1e-6, $"農村→町：本物 {Out(rural.ClassId):R}・計器 {p.FlowPos:R}");
+            Assert.True(Math.Abs(Out(urban!.ClassId) - p.FlowNeg) <= 1e-6, $"町→農村：本物 {Out(urban.ClassId):R}・計器 {p.FlowNeg:R}");
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }

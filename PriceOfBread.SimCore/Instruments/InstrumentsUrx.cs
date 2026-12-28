@@ -61,10 +61,10 @@ public static partial class Instruments
     /// <summary>
     /// 番人用：今の四半期の urxpd_s の積みの写し（積みは消さない）。〔履歴 InstrumentsUrx.cs#10〕
     /// </summary>
-    internal static (long RegionMonths, long FlipRegionMonths, double WSubV, double SumTotal, double WFed, double WFoodCost, long FedBound) UrxPdPeek(World w)
+    internal static (long RegionMonths, long FlipRegionMonths, double WSubV, double SumTotal, double WFed, double WFoodCost, long FedBound, double FlowPos, double FlowNeg) UrxPdPeek(World w)
     {
         var ux = Ux(w);
-        return (ux.PdRegionMonths, ux.PdFlipRegionMonths, ux.PdWSubV, ux.PdTotal, ux.PdWFed, ux.PdWFoodCost, ux.PdFedBound);
+        return (ux.PdRegionMonths, ux.PdFlipRegionMonths, ux.PdWSubV, ux.PdTotal, ux.PdWFed, ux.PdWFoodCost, ux.PdFedBound, ux.PdFlowPos, ux.PdFlowNeg);
     }
 
     /// <summary>(1312) 番人用：今の四半期の U0 の積みの写し（積みは消さない）。</summary>
