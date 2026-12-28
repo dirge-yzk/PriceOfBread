@@ -15,6 +15,7 @@ public class Dq1612FastPathTests
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789);
         sim.Coef.WarDeclareTension = 1e9;
+        sim.Coef.InterventionMotiveRatio = 1e9;   // 調停も止める（断られた調停は開戦になる＝宣戦の線の外の口）
         sim.Run(20);
         return sim;
     }

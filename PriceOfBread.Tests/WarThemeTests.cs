@@ -452,6 +452,7 @@ public class WarThemeTests
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
         var c = sim.Coef;
         c.WarDeclareTension = 1e9;   // 自発的な宣戦を止める（戦線は手で立てる）
+        c.InterventionMotiveRatio = 1e9;   // 調停も止める（断られた調停は開戦になる＝宣戦の線の外の口）
         sim.Run(20);                 // 兵士POP・国庫・海軍が立つまで
         // ★盤面の直し（2026-10-02 (155)・主張は同じ）：20四半期の後に3国のどれかが内戦の最中（戦死の計器が内戦の側でも呼ばれる＝4回）か他の戦争があると、
         //   戦死の計器の呼び出しの数（交戦国ごとに1回＝3回）が偶然に乗る＝内戦と戦争が終わり3国に戻るまで四半期を足す（上限20・OneFront と同じ作法）。

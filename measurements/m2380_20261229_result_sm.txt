@@ -1,0 +1,7 @@
+(2380) c375sm 結果（事前登録 m2380_20261229_prereg_sm.txt の後）
+- 項 1：3 クラス（WarThemeTests・RevoltIgnitionTests・Dq1612FastPathTests）着手前 合格 94・失敗 0／後 合格 94・失敗 0。赤になった盤は無く、戻した行は無い。突然変異は示せない（今の木で緑のはず）。
+- 項 2：⑦ の 3 通りの突然変異（M1 倍を掛けない・M2 倍の向きを逆に・M3 値段が供給を読まない）を 1 つずつ入れて LawHoursFactoryOnlyTests を回した。⑦ は 3 通りとも 4 行とも赤（注文 0 の行は M1・M2 が供給の前提の Assert「前提：供給」で赤・M3 が値段で赤）＝事前登録 m2372 の〈0 の行は M1・M2 で緑のまま〉は外れた。注を〈4 行とも赤〉へ直した。突然変異は戻した（EconomyStep.cs・MarketFlow.cs の差 0）。
+- 項 3：呼び所の grep の結果どおり、符号 1＝Politics.cs:430（ExecuteRegimeChange の中・政変 421 と反乱の決着 487 からも通る）・符号 3＝Politics.cs:487（SettleRevolt の反乱が勝った時）。InstrumentsCrown.cs の行数は 253 のまま。
+- 項 4：removed_cols_selftest.py 20 本（足したのは 8 本）＝突然変異なしで赤 0・--mutant 1/2/3/4/5 はそれぞれ赤 3/1/4/3/1。盤が道具の誤りを見つけた事は無い（ident_check.py は変えていない）。
+- 走査の束（pob_filter fixed28 scan）：合格 318・失敗 0（最後の木）。フルスイートは key z のため回さない。試験の本数の増減 0。
+- 一掃の名簿：1 行（518 勢力の内乱の門・名 FactionOverwhelmFactor）＝RevoltIgnitionTests の既存の係数の行に隣接しただけで、消す線はこの線の外（支配度と戦争の作り直し＝ver2.0 の後）。
