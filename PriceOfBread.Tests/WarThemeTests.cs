@@ -118,6 +118,7 @@ public class WarThemeTests
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789);
         sim.Coef.WarDeclareTension = 1e9;   // 自発的な宣戦を止める（戦線は手で1本だけ立てる）
+        sim.Coef.InterventionMotiveRatio = 1e9;   // 調停も止める（断られた調停は開戦になる＝宣戦の線の外の口）
         sim.Run(20);                        // 兵士POP・国庫・海軍が立つまで（構築直後は軍も金も無い）
         // ★盤面の直し（2026-10-01 (151)・主張は同じ）：この2国の世界は英が1786〜88 に内戦を起こす（旧の木も Q15〜Q19・(151) の木は Q14〜Q20）＝
         //   「20四半期後に他の戦争が無い」は内戦の終わる四半期の偶然に乗っていた。内戦が終わり2国に戻るまで四半期を足す（上限20）＝戦線は手で立てる1本だけ。

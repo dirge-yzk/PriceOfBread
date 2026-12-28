@@ -81,6 +81,7 @@ public class SeatWearOnlyTests
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789);
         sim.Coef.WarDeclareTension = 1e9;
+        sim.Coef.InterventionMotiveRatio = 1e9;   // 調停も止める（断られた調停は開戦になる）
         sim.Run(20);
         for (int extra = 0; extra < 20 && (sim.Diplomacy.Wars.Count > 0 || sim.Nations.Count != 2); extra++) sim.StepQuarter();
         Assert.True(sim.Diplomacy.Wars.Count == 0 && sim.Nations.Count == 2, "前提が崩れた：内戦が終わらない");
