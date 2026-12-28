@@ -27,7 +27,7 @@ Tests.Ui rc=0 成功!   -失敗:     0、合格:   529、スキップ:     0、�
 FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 5 m 34 s - PriceOfBread.Tests.dll (net10.0) 壁 341 秒
 savetest・leakhunt 壁 471 秒
 savetest: savetest OK：12四半期後も全54カ国が継続系列と一致（最大相対差 0.0E+000）
-leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
 trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
 trx tests_H2.trx：合計 97・合格 96・失敗 0・スキップ 1
 trx tests_I1.trx：合計 325・合格 325・失敗 0・スキップ 0
@@ -38,7 +38,7 @@ trx tests_R.trx：合計 3409・合格 3390・失敗 14・スキップ 5
 trx ui.trx：合計 529・合格 529・失敗 0・スキップ 0
 和：合計 5765・合格 5745・失敗 14・スキップ 6
 重複（同じ名が 2 度以上）0
-赤の名 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の国では工場の労働力の値段が上がる;PriceOfBread.Tests.SeatWearOnlyTests.G3_戦災は工場の席を削り工業化度とRGOを削らない;PriceOfBread.Tests.WarThemeTests.兵士の居ない国の厭戦の基礎は0で抽象の相手は旧の値;PriceOfBread.Tests.WarThemeTests.厭戦の基礎は兵士の数を人口で割った割合に比例し総動員の上限で旧の値になる;PriceOfBread.Tests.WarThemeTests.厭戦の経済悪化は1人あたりの落ち込みで測り領土を失った総額の落ち込みを数えない;PriceOfBread.Tests.WarThemeTests.戦争は独自の戦費を払わず押しは支払い率で割り引かず財政の厭戦は支払い率そのもの;PriceOfBread.Tests.WarThemeTests.戦死の率は兵の頭数の単位で全面の接触の月の兵1人の死は率そのもの;PriceOfBread.Tests.WarThemeTests.戦死は兵の頭数と接触した割合に比例し月次上限で頭打ちになる;PriceOfBread.Tests.WarThemeTests.戦死は損耗の強さを総力戦の上限を1として陸と空に分けて記帳する;PriceOfBread.Tests.WarThemeTests.押しは割合で測り�
+赤の名 PriceOfBread.Tests.LawHoursFactoryOnlyTests.八時間の国では工場の労働力の値段が上がる;PriceOfBread.Tests.SeatWearOnlyTests.G3_戦災は工場の席を削り工業化度とRGOを削らない;PriceOfBread.Tests.WarThemeTests.兵士の居ない国の厭戦の基礎は0で抽象の相手は旧の値;PriceOfBread.Tests.WarThemeTests.厭戦の基礎は兵士の数を人口で割った割合に比例し総動員の上限で旧の値になる;PriceOfBread.Tests.WarThemeTests.厭戦の経済悪化は1人あたりの落ち込みで測り領土を失った総額の落ち込みを数えない;PriceOfBread.Tests.WarThemeTests.戦争は独自の戦費を払わず押しは支払い率で割り引かず財政の厭戦は支払い率そのもの;PriceOfBread.Tests.WarThemeTests.戦死の率は兵の頭数の単位で全面の接触の月の兵1人の死は率そのもの;PriceOfBread.Tests.WarThemeTests.戦死は兵の頭数と接触した割合に比例し月次上限で頭打ちになる;PriceOfBread.Tests.WarThemeTests.戦死は損耗の強さを総力戦の上限を1として陸と空に分けて記帳する;PriceOfBread.Tests.WarThemeTests.押しは割合で測り戦勝点の月の動きはWarPushSpeedを超えない;PriceOfBread.Tests.WarThemeTests.民間人の戦争死が戦争別台帳に入る;PriceOfBread.Tests.WarThemeTests.民間人の死は兵士の戦死の台帳へ足し込まない;PriceOfBread.Tests.WarThemeTests.民間人の死は戦線数で按分される;PriceOfBread.Tests.WarThemeTests.艦隊摩耗は沈んだ割合を摩耗の上限を1として海に記帳する
 スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.MobilityTests.十分の一税が3割と0の双子は聖職者が国教の側より順に少なく開幕も割るが人は残る;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い;PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない
 --list-tests の数 5765・欠け（list−和）0・一致
 trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
