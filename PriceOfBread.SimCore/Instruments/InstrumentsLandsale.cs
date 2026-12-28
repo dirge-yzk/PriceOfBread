@@ -7,7 +7,6 @@ public static partial class Instruments
     const int LdNC = 5;
     /// <summary>私の枠の数（k＜4）。5 個目（国家の枠）は国庫へ入った後の持ち分で売買の対象外。</summary>
     internal const int LdPrivateSlots = 4;
-    internal const double LandsaleGateTol = 1e-9;
 
     internal const string LandsaleHeaderText = "quarter\tyear\tnation\tmonthsInQuarter\tscanMonths\tpopsScanned\trp1NationMonths\tlowRpNationMonths\t"
         + "unpaidLandPerQuarter\tunpaidLandNoblePerQuarter\tunpaidLandClergyPerQuarter\tunpaidLandPeasantPerQuarter\tunpaidLandCapitalistPerQuarter\tunpaidLandOtherPerQuarter\tunpaidHolderCount\t"

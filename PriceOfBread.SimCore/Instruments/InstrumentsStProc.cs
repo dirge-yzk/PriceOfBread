@@ -13,7 +13,7 @@ public static partial class Instruments
         + "\tsettleTickMatchFlag\tsettleBuyValueNow\texportValueNow\texportValueOldRuleNow\texportValueNewRuleNow\tstateShareOldRuleNow";
 
     sealed class SpWorld { public int Count; public double WantQ, BuyQ, Settle; public long Tick = long.MinValue; }
-    sealed class SpSink { public System.IO.StreamWriter? W; public readonly List<string> Peek = new(); }
+    sealed class SpSink { public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, SpWorld> SpWorlds = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, SpSink> SpSinks = new();
 
@@ -42,15 +42,11 @@ public static partial class Instruments
         return row;
     }
 
-    /// <summary>試験の読み口：直前の四半期に書いた行（quarter の列から）。</summary>
-    internal static IReadOnlyList<string> StProcPeek(MultiNationSim sim) => SpSinks.GetValue(sim, _ => new SpSink()).Peek;
-
     /// <summary>四半期の末：全ての国の行を書く。</summary>
     static void StProcTable(MultiNationSim sim, ulong seed, int q)
     {
         if (!Wants("stproc_s")) return;
         var sk = SpSinks.GetValue(sim, _ => new SpSink());
-        sk.Peek.Clear();
         string qs = q.ToString(System.Globalization.CultureInfo.InvariantCulture);
         for (int i = 0; i < sim.Nations.Count; i++)
         {
@@ -58,7 +54,7 @@ public static partial class Instruments
             if (w.Regions.Count == 0) continue;
             if (sk.W is null) { sk.W = Open("stproc", seed); sk.W.WriteLine(StProcHeaderText); }
             string line = qs + "\t" + StProcRow(w, i);
-            sk.W.WriteLine(line); sk.Peek.Add(line);
+            sk.W.WriteLine(line);
         }
     }
 

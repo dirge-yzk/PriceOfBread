@@ -54,7 +54,7 @@ public static partial class Instruments
     /// <summary>(1946) 助走中（World.WarmupFrozen）の蓄え。本番の蓄え ClsAccs へ混ぜない（最初の本番の四半期へ持ち越さない）。最初の本番の表の頭で phase=1 の行として書き、空にする。</summary>
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, ClsAcc> ClsWarm = new();
     static ClsAcc ClsAccFor(World w) => w.WarmupFrozen ? ClsWarm.GetValue(w, _ => new ClsAcc()) : ClsAccs.GetValue(w, _ => new ClsAcc());
-    sealed class ClsSink { public System.IO.StreamWriter? W; public readonly System.Collections.Generic.List<string> Peek = new(); }
+    sealed class ClsSink { public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, ClsSink> ClsSinks = new();
 
     [System.ThreadStatic] static ClsAcc? _clsCur;                 // 社会移動の区間の国の蓄え（区間の外・助走中・表を選んでいない時は null）
@@ -267,8 +267,6 @@ public static partial class Instruments
     internal static void ClsflowReset(World w) { ClsAccs.Remove(w); ClsWarm.Remove(w); }
     /// <summary>(1946) 試験の読み口：この国の助走の蓄えの写し（無ければ null）。</summary>
     internal static double[]? ClsflowWarmSnapshot(World w) => ClsWarm.TryGetValue(w, out var a) ? (double[])a.V.Clone() : null;
-    /// <summary>試験の読み口：直前の四半期に書いた行。</summary>
-    internal static System.Collections.Generic.IReadOnlyList<string> ClsflowPeek(MultiNationSim sim) => ClsSinks.GetValue(sim, _ => new ClsSink()).Peek;
 
     static string ClsText(int col, double v) => col >= ClsEstDead && double.IsFinite(v) ? v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture) : F(v);
 
@@ -276,7 +274,6 @@ public static partial class Instruments
     {
         if (!Wants("clsflow_s") || sim.Nations.Count == 0 || sim.Nations[0].World.WarmupFrozen) return;
         var sk = ClsSinks.GetValue(sim, _ => new ClsSink());
-        sk.Peek.Clear();
         if (sk.W is null) { sk.W = Open("clsflow", seed); sk.W.WriteLine(ClsflowHeaderText); }
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         string qs = q.ToString(inv), ys = sim.Nations[0].World.Year.ToString(inv);
@@ -320,7 +317,7 @@ public static partial class Instruments
                 for (int k = 0; k < ClsCols; k++) sb.Append('\t').Append(ClsText(k, a is null ? 0 : a.V[c * ClsCols + k]));
                 sb.Append("\t0");
                 string line = sb.ToString();
-                sk.W.WriteLine(line); sk.Peek.Add(line);
+                sk.W.WriteLine(line);
             }
             if (a is not null) System.Array.Clear(a.V);
         }
