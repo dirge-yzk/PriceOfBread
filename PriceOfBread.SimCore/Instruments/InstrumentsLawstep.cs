@@ -104,14 +104,14 @@ public static partial class Instruments
         st.Rows.Add(r);
     }
 
-    /// <summary>派閥の譲歩（ConcedeToFaction）・符号 4 の前：（5 は欠番）全ての軸の段と大衆の闘争度を置く。</summary>
+    /// <summary>派閥の譲歩（ConcedeToFaction）・符号 4 の前：全ての軸の段と大衆の闘争度を置く。</summary>
     internal static void LawstepSideBegin(World w)
     {
         if (!LsLive()) return;
         var st = LsOf(w); st.Side = LsStages(w); st.SideMil = LsMil(w); st.SideSpent = w.MandateSpent;
     }
 
-    /// <summary>同じ後：前後で変わった軸を writer（今の口は 4・5 は欠番）の行にする。</summary>
+    /// <summary>同じ後：前後で変わった軸を writer（書く口は Politics.cs の 4 だけ・5 は欠番）の行にする。</summary>
     internal static void LawstepSideEnd(World w, int writer)
     {
         if (!LsLive()) return;
