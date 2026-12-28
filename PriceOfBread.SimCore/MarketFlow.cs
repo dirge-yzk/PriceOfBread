@@ -40,7 +40,6 @@ public static class MarketFlow
         double effWageMax = coef.WageClampMax;
         double lnCeilWage = DetMath.Log(effWageMax);
         double lnFloorWage = -DetMath.Log(coef.WageClampMin);
-        bool closedGoods = h > 1 && lnFloorGoods > Eps && lnCeilGoods > Eps;
         long nSteps = 0, nClosedL = 0, nClosedG = 0, nClosedS = 0, nClosedP = 0, nStart = 0, nStartHi = 0, nStartSvc = 0, nPred = 0, nLabor = 0, nHard = 0, nNaN = 0, nStep1 = 0, nRun = 0, nSkip = 0;
         long kLabor = 0, kSvcD = 0, kGoodsD = 0, kRunL = 0, kRunS = 0, kRunG = 0;
         bool insOn = Instruments.On;
@@ -64,18 +63,12 @@ public static class MarketFlow
             nSteps++;
 
             m.TargetStock = TargetStockOf(coef, totalDemand);   // (1510) 目標＝需要×覆う月数（床を外した）・(1712) 開幕の解き（Simulation.SolveOpeningStockCredit）と同じ関数
-            double gap = (m.TargetStock - m.Stock) / (m.TargetStock + System.Math.Sqrt(m.TargetStock * System.Math.Max(m.Stock, 0)) + Eps);   // (1793) c236sq 在庫の差＝1−√(在庫÷目標)（上は在庫 0 で 1・下は飽和しない＝在庫の山の大きさが値段に効き続ける）・√ の中の max(在庫,0) は丸めの −ε で NaN を出さない守り
-            double flowIn = m.LastProduced;   // (1902) c265pr 届いた輸入は Stock に入っている＝流れの側では読まず stockSide の側で 1 度だけ（不足を 1 回で埋めた量を〈毎月来る流れ〉に見ない）
-            double stockSide = m.LastProduced + m.Stock;   // (1479) c160im 着いた輸入は Stock に入っている＝min の側は産出＋備蓄（輸入を 1 度だけ）
-            stockSide += m.LastExport;   // (1576) c178im 出た輸出は需要の側（demandRaw）で数える＝備蓄の項は清算で引かれる前へ戻す（輸出を 1 度だけ）
-            double capD = totalDemand;
-            if (good.Tier != GoodTier.Service) capD += m.LastExport;   // (1592) c181im 上限は需要の側（財の枝の demandRaw＝D＋X）と同じ量・役務は需要の側が D＝上限も D（役務は NonTradeable で清算が飛ばす＝LastExport は立たない）
-            double supply = System.Math.Max(flowIn, System.Math.Min(stockSide, capD));
             if (insOn && monthStart) Instruments.ImcapCount(region, good);   // (1592) c181im 計器 imcap_s・(1902) c265pr 旧と新の供給（流れに輸入を読む・読まない）を計器が自分で数える
 
             double pl = region.PriceLevel;
             if (good.Tier == GoodTier.Service)
             {
+                double supply = SupplyOf(m.LastProduced, m.Stock, m.LastExport, totalDemand);   // (1592) c181im 役務は需要の側が D＝上限も D（役務は NonTradeable で清算が飛ばす＝LastExport は立たない）
                 double flow = (totalDemand - supply) / (totalDemand + supply + Eps);
                 double adj = coef.FlowAdjustSpeed * flow / div;
                 double wrp = good.RefPrice * pl;
@@ -169,58 +162,20 @@ public static class MarketFlow
             }
             else
             {
-                double rp = System.Math.Max(good.RefPrice * pl, Eps);
-                double demandRaw = totalDemand + m.LastExport;   // 輸出も値段に映る（需給差の需要の側に前の月の輸出を足す・在庫の目標には入れない）
-                double P0 = m.Price;
-                bool pinned = !(supply > Eps * demandRaw) && P0 > rp;
-                if (closedGoods)
+                m.Price = GoodsStep(coef, lnFloorGoods, lnCeilGoods, m.Price, totalDemand, m.LastProduced, m.Stock, m.LastExport, System.Math.Max(good.RefPrice * pl, Eps), h, out var walk);
+                if (walk.AtRest) m.FlowAsleep = true;
+                switch (walk.Path)
                 {
-                    double t0 = BandT(P0, rp, lnFloorGoods, lnCeilGoods, out _, out double u0);
-                    if (System.Math.Abs(t0) < InnerT)
-                    {
-                        int hs = SubStep(h, u0, coef, div, out double amp0);
-                        double Ps = P0, us = u0; bool inner = true;
-                        for (int dn = 0; dn < h; dn += hs)
-                        {
-                            if (dn > 0 && !(System.Math.Abs(BandT(Ps, rp, lnFloorGoods, lnCeilGoods, out _, out us)) < InnerT)) { inner = false; break; }
-                            double g1 = 1 + (dn == 0 && Ps >= Eps ? GoodsYAmp(Ps, rp, demandRaw, supply, gap, coef, div, amp0) : GoodsY(Ps, rp, demandRaw, supply, gap, coef, div, Ps >= Eps ? us : DetMath.Log(Ps / rp)));
-                            double tp = BandT(Ps * DetMath.Pow(g1, hs), rp, lnFloorGoods, lnCeilGoods, out double lp, out _);
-                            if (!(g1 > 0 && System.Math.Abs(tp) < InnerT)) { inner = false; break; }
-                            Ps = rp * DetMath.Exp(lp * SoftT(tp, k, hs));
-                        }
-                        if (inner)
-                        {
-                            m.Price = Ps;
-                            nClosedG++;
-                            continue;
-                        }
-                        nPred++;
-                    }
-                    else if (MultiNationSim.TimeOn && double.IsNaN(t0)) nNaN++;
-                    else if (pinned && PinnedClosed(P0, rp, u0, demandRaw, supply, gap, coef, div, lnCeilGoods, k, h, out double pc, out bool atRest))
-                    {
-                        m.Price = pc;
-                        if (atRest) m.FlowAsleep = true;
-                        nClosedP++;
-                        continue;
-                    }
-                    else { nStart++; if (MultiNationSim.TimeOn && t0 > 0) nStartHi++; }
+                    case GoodsPath.Closed: nClosedG++; continue;
+                    case GoodsPath.Pinned: nClosedP++; continue;
+                    case GoodsPath.Step1: nStep1++; break;
+                    case GoodsPath.Hard: nHard++; break;
+                    case GoodsPath.Pred: nPred++; break;
+                    case GoodsPath.NaN: nNaN++; break;
+                    case GoodsPath.High: nStart++; nStartHi++; break;
+                    default: nStart++; break;
                 }
-                else if (h == 1) nStep1++;
-                else nHard++;
-                double P = P0;
-                int run = 0;
-                while (run < h)
-                {
-                    run++;
-                    double p1 = P * (1 + GoodsY(P, rp, demandRaw, supply, gap, coef, div, DetMath.Log(P / rp)));
-                    p1 = SoftBandLn(p1, rp, lnFloorGoods, lnCeilGoods, k);
-                    bool still = Same(p1, P) || (pinned && System.Math.Abs(p1 - P) <= PinnedTol * P);
-                    P = p1;
-                    if (still) { if (pinned) m.FlowAsleep = true; break; }
-                }
-                m.Price = P;
-                nRun += run; nSkip += h - run; kGoodsD++; kRunG += run;
+                nRun += walk.Run; nSkip += h - walk.Run; kGoodsD++; kRunG += walk.Run;
             }
         }
         if (insOn) Instruments.PxStep(region, live.Length, nSteps, nAsleep, kLabor, nClosedS, kSvcD, nClosedG, nClosedP, kGoodsD, kRunL, kRunS, kRunG);
@@ -244,6 +199,69 @@ public static class MarketFlow
             System.Threading.Interlocked.Add(ref CntDailyDaysRun, nRun);
             System.Threading.Interlocked.Add(ref CntDailyDaysSkipped, nSkip);
         }
+    }
+
+    internal enum GoodsPath : byte { Closed, Pinned, Step1, Hard, Pred, NaN, Low, High }
+
+    /// <summary>財の値段の歩みの道の記録（値段そのものではない）：Path＝通った道・Run＝1 日ずつ歩いた日数・AtRest＝供給の無い財が止まる値段に着いた。</summary>
+    internal struct GoodsWalk { public GoodsPath Path; public int Run; public bool AtRest; }
+
+    /// <summary>供給の読み＝max（産出, min（産出＋在庫＋出た輸出, 需要の側 cap））。
+    /// (1902) c265pr 届いた輸入は在庫に入っている＝流れの側では読まない・(1479) c160im 輸入は在庫の側で 1 度だけ・(1576) c178im 出た輸出は在庫の側へ戻す。cap は財なら需要＋輸出（(1592) c181im）・役務なら需要。</summary>
+    private static double SupplyOf(double produced, double stock, double export, double cap)
+        => System.Math.Max(produced, System.Math.Min(produced + stock + export, cap));
+
+    /// <summary>1 つの州の 1 つの財の値段を h 日進めた値段（純関数＝市場を書かない）。国内の値段（StepDay）と、清算の買い手の先読みが同じこの 1 本を呼ぶ。
+    /// 引数＝今の値段・前の月の需要・産出・在庫・輸出・基準の値段（参照×物価）・日数。在庫の目標は中で作る（TargetStockOf）。</summary>
+    internal static double GoodsStep(Coefficients coef, double lnFloorGoods, double lnCeilGoods, double P0, double demand, double produced, double stock, double export, double rp, int h, out GoodsWalk walk)
+    {
+        walk = default;
+        double div = Calendar.DaysPerMonth, k = coef.SoftBandSharpness;
+        double target = TargetStockOf(coef, demand);
+        double gap = (target - stock) / (target + System.Math.Sqrt(target * System.Math.Max(stock, 0)) + Eps);   // (1793) c236sq 在庫の差＝1−√(在庫÷目標)（上は在庫 0 で 1・下は飽和しない＝在庫の山の大きさが値段に効き続ける）・√ の中の max(在庫,0) は丸めの −ε で NaN を出さない守り
+        double demandRaw = demand + export;   // 輸出も値段に映る（需給差の需要の側に前の月の輸出を足す・在庫の目標には入れない）
+        double supply = SupplyOf(produced, stock, export, demandRaw);
+        bool pinned = !(supply > Eps * demandRaw) && P0 > rp;
+        if (h > 1 && lnFloorGoods > Eps && lnCeilGoods > Eps)
+        {
+            double t0 = BandT(P0, rp, lnFloorGoods, lnCeilGoods, out _, out double u0);
+            if (System.Math.Abs(t0) < InnerT)
+            {
+                int hs = SubStep(h, u0, coef, div, out double amp0);
+                double Ps = P0, us = u0; bool inner = true;
+                for (int dn = 0; dn < h; dn += hs)
+                {
+                    if (dn > 0 && !(System.Math.Abs(BandT(Ps, rp, lnFloorGoods, lnCeilGoods, out _, out us)) < InnerT)) { inner = false; break; }
+                    double g1 = 1 + (dn == 0 && Ps >= Eps ? GoodsYAmp(Ps, rp, demandRaw, supply, gap, coef, div, amp0) : GoodsY(Ps, rp, demandRaw, supply, gap, coef, div, Ps >= Eps ? us : DetMath.Log(Ps / rp)));
+                    double tp = BandT(Ps * DetMath.Pow(g1, hs), rp, lnFloorGoods, lnCeilGoods, out double lp, out _);
+                    if (!(g1 > 0 && System.Math.Abs(tp) < InnerT)) { inner = false; break; }
+                    Ps = rp * DetMath.Exp(lp * SoftT(tp, k, hs));
+                }
+                if (inner) return Ps;   // walk.Path＝Closed
+                walk.Path = GoodsPath.Pred;
+            }
+            else if (double.IsNaN(t0)) walk.Path = GoodsPath.NaN;
+            else if (pinned && PinnedClosed(P0, rp, u0, demandRaw, supply, gap, coef, div, lnCeilGoods, k, h, out double pc, out bool atRest))
+            {
+                walk.Path = GoodsPath.Pinned; walk.AtRest = atRest;
+                return pc;
+            }
+            else walk.Path = t0 > 0 ? GoodsPath.High : GoodsPath.Low;
+        }
+        else walk.Path = h == 1 ? GoodsPath.Step1 : GoodsPath.Hard;
+        double P = P0;
+        int run = 0;
+        while (run < h)
+        {
+            run++;
+            double p1 = P * (1 + GoodsY(P, rp, demandRaw, supply, gap, coef, div, DetMath.Log(P / rp)));
+            p1 = SoftBandLn(p1, rp, lnFloorGoods, lnCeilGoods, k);
+            bool still = Same(p1, P) || (pinned && System.Math.Abs(p1 - P) <= PinnedTol * P);
+            P = p1;
+            if (still) { walk.AtRest = pinned; break; }
+        }
+        walk.Run = run;
+        return P;
     }
 
     private static double GoodsY(double price, double rp, double demandRaw, double supply, double gap, Coefficients coef, double div, double lnDev)
