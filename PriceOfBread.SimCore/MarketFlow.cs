@@ -209,6 +209,10 @@ public static class MarketFlow
     /// <summary>財の値段の歩みの道の記録（値段そのものではない）：Path＝通った道・Run＝1 日ずつ歩いた日数・Steps＝計算した刻みの数・Unmoved＝1 日目で動かなかった・AtRest＝供給の無い財が止まる値段に着いた。</summary>
     internal struct GoodsWalk { public GoodsPath Path; public int Run, Steps; public bool AtRest, Unmoved; }
 
+    /// <summary>(1793) c236sq 在庫の差＝1−√(在庫÷目標)（上は在庫 0 で 1・下は飽和しない＝在庫の山の大きさが値段に効き続ける）。√ の中の max(在庫,0) は丸めの −ε で NaN を出さない守り。</summary>
+    private static double StockGap(double target, double stock)
+        => (target - stock) / (target + System.Math.Sqrt(target * System.Math.Max(stock, 0)) + Eps);
+
     /// <summary>供給の読み＝max（産出, min（産出＋在庫＋出た輸出, 需要の側 cap））。
     /// (1902) c265pr 届いた輸入は在庫に入っている＝流れの側では読まない・(1479) c160im 輸入は在庫の側で 1 度だけ・(1576) c178im 出た輸出は在庫の側へ戻す。cap は財なら需要＋輸出（(1592) c181im）・役務なら需要。</summary>
     private static double SupplyOf(double produced, double stock, double export, double cap)
@@ -256,8 +260,7 @@ public static class MarketFlow
     private static double GoodsLn(in GoodsK c, double u0, double demand, double produced, double stock, double export, double rp, int h, out GoodsWalk walk)
     {
         walk = default;
-        double target = TargetStockOf(c.Coef, demand);
-        double gap = (target - stock) / (target + System.Math.Sqrt(target * System.Math.Max(stock, 0)) + Eps);   // (1793) c236sq 在庫の差＝1−√(在庫÷目標)（上は在庫 0 で 1・下は飽和しない＝在庫の山の大きさが値段に効き続ける）・√ の中の max(在庫,0) は丸めの −ε で NaN を出さない守り
+        double gap = StockGap(TargetStockOf(c.Coef, demand), stock);
         double demandRaw = demand + export;   // 輸出も値段に映る（需給差の需要の側に前の月の輸出を足す・在庫の目標には入れない）
         double supply = SupplyOf(produced, stock, export, demandRaw);
         bool pinned = !(supply > Eps * demandRaw) && u0 > 0;
@@ -305,6 +308,129 @@ public static class MarketFlow
         }
         walk.Run = run; walk.Steps += run;
         return u;
+    }
+
+    /// <summary>清算の買い手 1 行（州×財）の先読み：荷が着いた後、次の月末に売る時の値段を、国内の値段の歩みと同じ 1 本（GoodsLn）で求める。
+    /// 同じ行の中では値段・需要・産出・輸出が動かない＝先の値段は在庫だけの関数で、在庫が増えれば下がる。求めた組（在庫・先の値段）は払いに依らないので、行の間は使い回す。
+    /// 市場を書かない。覚えは計算を減らすためだけの物で、答えは必ず本物の歩みで確かめる。</summary>
+    internal sealed class Ahead
+    {
+        /// <summary>止まる所の値段の許しの幅（対数）と、本物の歩みで確かめる回数の上の数（使い切ったら、払いを割らないと確かめた一番多い在庫）。</summary>
+        internal const double LnTol = 0.03;
+        internal const int MaxTry = 6;
+        private const int Bisect = 12;
+
+        private GoodsK _k; private int _h; private double _u0, _d, _q, _x, _rp;
+        private readonly double[] _memS = new double[16], _memU = new double[16]; private int _memN;
+        /// <summary>計算量の台帳の件数：歩みの刻み（Steps）・止まる在庫を解いた回（Solves）。Calls＝先の値段を求めた回（試験と計器が読む）。</summary>
+        internal long Steps, Solves, Calls;
+
+        /// <summary>行の始め：買い手の州の市場 m と基準の値段 rp（参照×物価）。</summary>
+        internal void Begin(in GoodsK k, Market m, double rp)
+        {
+            _k = k; _h = k.Coef.PriceOnlyStepDays > 0 ? k.Coef.PriceOnlyStepDays : k.Coef.PriceFlowStepDays;   // 国内の値段の刻み（Simulation.StepDayDaily と同じ読み）
+            _rp = System.Math.Max(rp, Eps); _u0 = DetMath.Log(System.Math.Max(m.Price, Eps) / _rp);
+            _d = m.LastDemand; _q = m.LastProduced; _x = m.LastExport; _memN = 0;
+        }
+
+        /// <summary>在庫を stock と置いて、国内の値段の歩みを 1 か月ぶん進めた値段。</summary>
+        internal double PriceAt(double stock) => _rp * DetMath.Exp(LnAt(stock));
+
+        private double LnAt(double stock)
+        {
+            double u = _u0; Calls++;
+            if (_d < Eps && _q < Eps) return u;   // 死んだ財は歩まない（StepDay と同じ判定）
+            for (int left = Calendar.DaysPerMonth; left > 0; left -= _h)
+            {
+                u = GoodsLn(_k, u, _d, _q, stock, _x, _rp, _h, out var walk); Steps += walk.Steps;
+                if (walk.AtRest) break;   // 止まった財は月の残りを眠る
+            }
+            int at = _memN++ % _memS.Length; _memS[at] = stock; _memU[at] = u;
+            return u;
+        }
+
+        /// <summary>先の値段が払い pay を割らない一番多い在庫（今の在庫 have 〜 必要の側の在庫 need の間）。have を返せば買わない。</summary>
+        internal double StockAt(double have, double need, double pay)
+        {
+            if (!(need > have)) return need;
+            Solves++;
+            double up = DetMath.Log(pay / _rp);
+            if (_d < Eps && _q < Eps) return _u0 >= up ? need : have;
+            double dr = _d + _x;
+            // 1 必要の側の在庫で、払いの値段の所の 1 日の動きが上向き（帯の引き戻しも足して）なら、そこより下へは下がらない＝歩まずに終わり
+            if (_u0 >= up)
+            {
+                double y = GoodsY(_k, up, dr, SupplyOf(_q, need, _x, dr), _k.Gap * GapOf(need));
+                if (y > 0) { double uf = up + DetMath.Log(1 + y); if ((uf >= 0 ? _k.LnCeil : _k.LnFloor) * _k.Soft(BandT(uf, _k), 1) >= up) return need; }
+            }
+            // 2 覚えた組で決まるなら終わり
+            for (int i = System.Math.Min(_memN, _memS.Length) - 1; i >= 0; i--)
+            {
+                if (_memS[i] >= need && _memU[i] >= up) return need;
+                if (_memS[i] <= have && _memU[i] <= up) return have;
+            }
+            // 3 見当：今の値段から払いまで下がる日数を 3 点（払い・対数の真ん中・今の値段）の速さから手の式で出し、ちょうど 1 か月になる在庫を二分で解く
+            double span = _u0 - up;
+            Pt p0 = default, p1 = default, p2 = default;
+            if (span > 0) { p0 = new Pt(_k, up, span / 6); p1 = new Pt(_k, 0.5 * (up + _u0), span * 4 / 6); p2 = new Pt(_k, _u0, span / 6); }
+            double days = Calendar.DaysPerMonth, lo = double.NaN, hi = double.NaN;
+            for (int it = 0; it < MaxTry; it++)
+            {
+                double s = double.NaN;
+                if (span > 0 && it < 2)
+                {
+                    if (DaysTo(need, dr, p0, p1, p2) >= days) s = need;
+                    else if (DaysTo(have, dr, p0, p1, p2) <= days) s = have;
+                    else
+                    {
+                        double a = have, b = need;
+                        for (int n = 0; n < Bisect; n++) { double mid = 0.5 * (a + b); if (DaysTo(mid, dr, p0, p1, p2) >= days) a = mid; else b = mid; }
+                        s = a;
+                    }
+                }
+                if (double.IsNaN(s) || s <= lo || s >= hi)
+                {   // 見当が使えない：挟んだ間の、在庫の平方根の真ん中（値段の動きは在庫の平方根で効く）
+                    double r = 0.5 * (System.Math.Sqrt(System.Math.Max(double.IsNaN(lo) ? have : lo, 0)) + System.Math.Sqrt(double.IsNaN(hi) ? need : hi)); s = System.Math.Clamp(r * r, have, need);
+                }
+                double u = LnAt(s), f = u - up;
+                if (s >= need && f >= 0) return need;
+                if (s <= have && f <= 0) return have;
+                if (System.Math.Abs(f) <= LnTol) return s;
+                if (f > 0) lo = s; else hi = s;
+                days *= u < _u0 && span > 0 ? System.Math.Clamp((_u0 - u) / span, 0.2, 5.0) : 0.2;   // 下がりすぎたら長く・下がり足りなければ短く見直す
+            }
+            return double.IsNaN(lo) ? have : lo;
+        }
+
+        private double GapOf(double stock) { double t = TargetStockOf(_k.Coef, _d); return StockGap(t, stock); }
+
+        /// <summary>見当の 1 点：その値段での需要と供給の倍（指数は 1 回だけ先に求める）・増幅・帯の引き戻し・その点が受け持つ対数の幅。</summary>
+        private readonly struct Pt
+        {
+            public readonly double A, A2, Amp, Pull, W;
+            public Pt(in GoodsK k, double u, double w)
+            {
+                A = DetMath.Exp(k.Elast * u); A2 = A * A; Amp = k.Amp(u); W = w;
+                double t = System.Math.Abs(BandT(u, k)), x;
+                if (k.Sharp == 8.0) { x = t * t; x *= x; x *= x; } else x = DetMath.Pow(t, k.Sharp);
+                Pull = -x * u / k.Sharp;
+            }
+        }
+
+        private double DaysTo(double stock, double dr, in Pt a, in Pt b, in Pt c)
+        {
+            double pull = _k.Gap * GapOf(stock), sup = SupplyOf(_q, stock, _x, dr), z = 0;
+            if (!Leg(a, dr, sup, pull, ref z) || !Leg(b, dr, sup, pull, ref z) || !Leg(c, dr, sup, pull, ref z)) return double.MaxValue;   // 途中で下がらなくなる
+            return z;
+        }
+
+        private bool Leg(in Pt p, double dr, double sup, double pull, ref double z)
+        {
+            double eS = sup * p.A2, v = (pull + _k.Flow * ((dr - eS) / (dr + eS + Eps * p.A))) * p.Amp;
+            v = (v > -1 ? v - 0.5 * v * v + v * v * v / 3 : -9.0) + p.Pull;   // 1 日の動きの対数は 3 次までの式（見当だけ＝答えは本物の歩みで確かめる）
+            if (v >= -1e-12) return false;
+            z -= p.W / v; return true;
+        }
     }
 
     /// <summary>1 日の動き（値段の割合）＝（在庫の差の分 pull＋需給の差の分）×増幅。需要は値段の −弾力 乗・供給は ＋弾力 乗で、分子と分母に（倍）^弾力 を掛けて指数を 1 回にしてある。</summary>

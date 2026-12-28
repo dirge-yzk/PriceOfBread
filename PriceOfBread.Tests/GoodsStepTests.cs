@@ -27,12 +27,12 @@ public class GoodsStepTests
     /// <summary>1 国の盤に財を並べ（ほかの財は死んだ財）、step を回した後の値段（基準の倍）を返す。</summary>
     internal static double[] OnBoard(IReadOnlyList<Case> cases, Action<Simulation, Region> step, Action<Coefficients>? coef = null)
     {
-        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        var r = sim.World.Region; coef?.Invoke(sim.World.Coef);
-        var goods = r.Goods.Where(g => g.Tier != GoodTier.Service && g.RefPrice > 0).ToArray();
         var res = new double[cases.Count];
-        for (int o = 0; o < cases.Count; o += goods.Length)
+        for (int o = 0; o < cases.Count;)
         {
+            var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());   // 束ごとに新しい国＝いつも月の初めから
+            var r = sim.World.Region; coef?.Invoke(sim.World.Coef);
+            var goods = r.Goods.Where(g => g.Tier != GoodTier.Service && g.RefPrice > 0).ToArray();
             foreach (var m in r.Markets) { m.LastDemand = 0; m.LastProduced = 0; m.Stock = 0; m.LastExport = 0; m.LastImport = 0; m.FlowAsleep = false; }
             int n = Math.Min(goods.Length, cases.Count - o);
             for (int i = 0; i < n; i++)
@@ -43,6 +43,7 @@ public class GoodsStepTests
             r.LiveDirty = true;
             step(sim, r);
             for (int i = 0; i < n; i++) res[o + i] = r.Markets[goods[i].Id].Price / (goods[i].RefPrice * r.PriceLevel);
+            o += n;
         }
         return res;
     }

@@ -38,80 +38,77 @@ public class TradeBuyFillsStockGapTests
 
     private static void Clear(Bd b) => b.Sim.Market.Step(b.Sim.Nations, b.Sim.Coef, firstClearingOfQuarter: true);
 
-    /// <summary>L1a：売り手 1 つ（厚い）・買い手は産出 0・在庫 0・目標＝TargetStockBuffer×需要（500）・需要 500・値段は参照の約 8 倍。1 回の清算の輸入＝入手率×(目標−前の在庫＋需要×(rpT÷lp)^2ε)。
-    /// 旧の式（旗は (1577) で焼き込み済み）は 入手率×需要×(rpT÷lp)^2ε だけ（目標の分 500×入手率 が欠ける）で赤。</summary>
+    /// <summary>買い手の払い（1 単位・基準の倍）＝手形÷着いた量。値段の先は本物の 1 か月の歩み（OverbuyAheadTests.Star）で、期待の在庫は〈売る月の値段が払いを割らない所〉。</summary>
+    private static (double lo, double hi) Stop(Bd b, double lp, double have, double need)
+    {
+        var m = b.Buyer.Markets[b.G]; double rp = b.Bw.Region.GoodOf(b.G)!.RefPrice * b.Buyer.PriceLevel, d = m.LastDemand, pay = b.Buyer.MerchantPop!.Debt.Value / m.LastImport / rp;
+        return (d * OverbuyAheadTests.Star(lp / rp, pay * 1.031, have / d, need / d), d * OverbuyAheadTests.Star(lp / rp, pay * 0.97, have / d, need / d));
+    }
+
+    /// <summary>L1a：売り手 1 つ（厚い）・買い手は産出 0・在庫 0・目標＝需要 500・値段は参照の約 8 倍。1 回の清算で、売る月の値段が払いを割らない在庫まで買う（目標まで埋めない）。
+    /// 前の式（目標＋需要×(参照÷値段)^2ε）は目標を必ず超えて買い、売る月の値段が払いを割った。</summary>
     [Fact]
-    public void L1a_1回の清算で在庫の目標まで買う()
+    public void L1a_1回の清算で売る月の値段が払いを割らない所まで買う()
     {
         var b = Make(1);
         var m = b.Buyer.Markets[b.G];
-        m.TargetStock = b.Sim.Coef.TargetStockBuffer * m.LastDemand;   // (1516) m1515 の盤面＝目標は需要に比例（Board の 50 は旧の床の盤面の字）
-        double eps = b.Sim.Coef.PriceElasticity, r = Ratio(b);
-        double ts = m.TargetStock, s0 = m.Stock, d = m.LastDemand;
-        Assert.True(m.LastProduced == 0 && s0 == 0 && ts > 0 && d > 0, "盤面の前提の破れ（産出 0・在庫 0・目標と需要が正）");
-        Assert.True(r > 0 && r < 1, $"盤面の前提の破れ：値段が参照より高くない r={r}（xNeed が xPrice より大きい側＝新の xPrice が効く側）");
-        double expect = ts - s0 + d * Math.Pow(r, 2 * eps);   // 産出の見込み Q＝min(P, P̂)＝0
-        double old = d * Math.Pow(r, 2 * eps);
-        Assert.True(expect - old > 1e-6 * expect, "前提：新と旧の期待値が分かれない盤面");
-        Clear(b);
-        Assert.True(Math.Abs(m.LastImport / expect - 1) < 1e-9, $"輸入 {m.LastImport} が 目標−在庫＋需要×(rpT÷lp)^2ε の {expect} と違う（旧の式なら {old}）");
-        Assert.True(m.Stock >= ts * (1 - 1e-9), $"清算の後の在庫 {m.Stock} が目標 {ts} に届かない");
+        m.TargetStock = b.Sim.Coef.TargetStockBuffer * m.LastDemand; b.Buyer.MerchantPop!.Debt = default;
+        double eps = b.Sim.Coef.PriceElasticity, r = Ratio(b), lp = m.Price, ts = m.TargetStock, d = m.LastDemand, need = ts + d * Math.Pow(r, eps);
+        Assert.True(m.LastProduced == 0 && m.Stock == 0 && ts > 0 && d > 0 && r < 1, $"盤面の前提の破れ（産出 0・在庫 0・目標と需要が正・値段が参照より高い）r={r}");
+        Clear(b); var (lo, hi) = Stop(b, lp, 0, need);
+        Assert.True(hi < ts, $"前提：先読みが目標より下で止まらない盤面 {hi} {ts}");
+        Assert.InRange(m.Stock, lo * (1 - 1e-9), hi * (1 + 1e-9)); Assert.Equal(m.Stock, m.LastImport, 9);
     }
 
-    /// <summary>L1b：売り手 2 つ（各 7 だけ売れる）・需要 10・目標＝TargetStockBuffer×需要・在庫 0。1 つ目の成約の後の X は〈目標＋需要×(rpT÷lp)^2ε−着いた後の在庫〉。
-    /// 期待＝q1＋q2（q1＝min(7, 目標＋需要の項)・q2＝min(7, 目標＋需要の項−q1)）。輸入を 2 度引く誤り（μ2）は q2 が 0 になって赤。旧の式は需要の分しか買わず赤。</summary>
+    /// <summary>L1b：売り手 2 つ。1 つ目の荷は在庫に 1 度だけ数える＝2 つ目は〈止まる在庫−着いた後の在庫〉だけ買う。1 つ目を止まる所の半分だけ売れる薄い売り手にする。
+    /// 輸入を 2 度引く誤りは 2 つ目が 0 か少なすぎて赤・1 度も引かない誤りは止まる所を超えて赤。</summary>
     [Fact]
     public void L1b_売り手2つで着いた量を1度だけ引く()
     {
+        var one = Make(1); { var m1 = one.Buyer.Markets[one.G]; m1.TargetStock = m1.LastDemand; Clear(one); }
+        double half = one.Buyer.Markets[one.G].LastImport / 2; Assert.True(half > 1, $"前提：止まる在庫の半分 {half}");
         var b = Make(2);
-        var m = b.Buyer.Markets[b.G];
-        m.LastDemand = 10; m.TargetStock = b.Sim.Coef.TargetStockBuffer * m.LastDemand; m.Stock = 0;   // (1516) m1515 の盤面＝目標は需要に比例（1 回目は需要 1e-6・目標 10＝旧の床の盤面）
-        double eps = b.Sim.Coef.PriceElasticity, r = Ratio(b), ts = m.TargetStock, dP = m.LastDemand * Math.Pow(r, 2 * eps);   // 値段の量の需要の項（買い手の値段 lp で読む）
-        foreach (var sr in b.Sellers) { var ms = sr.Markets[b.G]; ms.Stock = ms.TargetStock + 7; }
-        double q1 = Math.Min(7, ts + dP), q2 = Math.Min(7, ts + dP - q1);   // 2 つ目の X＝目標＋需要の項−着いた後の在庫 q1（輸入は在庫の側で 1 度だけ引く）
-        Assert.True(q2 > 0.5, $"前提：2 つ目の成約が無い盤面 q2={q2}");
+        var m = b.Buyer.Markets[b.G]; m.TargetStock = m.LastDemand; m.Stock = 0; b.Buyer.MerchantPop!.Debt = default; double lp = m.Price, need = m.TargetStock + m.LastDemand * Math.Pow(Ratio(b), b.Sim.Coef.PriceElasticity);
+        var near = b.Sellers.OrderBy(x => x.Markets[b.G].Price).First(); foreach (var sr in b.Sellers) { var ms = sr.Markets[b.G]; ms.Stock = ms.TargetStock + (ReferenceEquals(sr, near) ? half : 1e6); }
         Clear(b);
-        double sold = b.Sellers.Sum(sr => sr.Markets[b.G].LastExport);
+        double sold = b.Sellers.Sum(sr => sr.Markets[b.G].LastExport); var (lo, hi) = Stop(b, lp, 0, need);
         Assert.True(Math.Abs(m.LastImport - sold) < 1e-9, "対照：買い手の輸入と売り手の輸出の和が合わない（他の買い手が居る）");
         Assert.True(b.Sellers.All(sr => sr.Markets[b.G].LastExport > 1e-9), "2 つの売り手の両方で成約していない");
-        Assert.True(Math.Abs(m.LastImport - (q1 + q2)) < 1e-5, $"輸入 {m.LastImport} が q1＋q2＝{q1 + q2} と違う");
+        Assert.InRange(m.Stock, 0.9 * lo, 1.1 * hi);   // 払いは 2 人の成約の平均で読む＝幅を足す
     }
 
-    /// <summary>L2：作り手の居ない州・家計の需要（値の効き＝需要0×(rpT÷値段)^ε）・売り手 1 つ（厚い・値段は固定）で、値の式（MarketFlow.StepDay を 10 日×3）→締め（需要の分を使う・輸入の記帳を 0）→清算 を 24 か月回す。
-    /// 期待：どの月も清算の後の在庫≧目標（買いが目標まで届く）・どの月も清算の後の在庫≦締めの後の在庫＋max(0, 目標＋需要×(rpT÷lp)^2ε−締めの後の在庫)（値段の量の上界＝μ1 のように xNeed まで買い進む形を拾う・事前登録の追記 A）・24 か月目の締めの後の在庫÷目標が [0.5, 2]。
-    /// 旧の式は 1 か月目の清算の後の在庫が 需要×(rpT÷lp)＝目標の約 1/8 で赤。今の盤面に月の輪を回す道具は無い（TradeClearingBoardTests.RunIns は世界を丸ごと回す）＝最小の輪をここで組む。</summary>
+    /// <summary>L2：作り手の居ない州・家計の需要（値の効き＝需要0×(rpT÷値段)^ε）・売り手 1 つ（厚い・値段は固定）で、値の式（1 か月）→締め（需要の分を使う・輸入を 0 へ）→清算（買う）を 24 か月回す。
+    /// 期待：荷を買った月の次の月末の値段は、どの月も払いの 0.96 倍を割らない（先読みが当たる）・清算の後の在庫は必要の側（目標＋需要×(参照÷値段)^ε）を超えない・品薄で始まった州の値段は払いの近くまで下がって落ち着く。</summary>
     [Fact]
-    public void L2_月の輪で在庫が目標へ寄る()
+    public void L2_月の輪で売る月の値段は払いを割らない()
     {
-        var (fills, over, endRatio, firstAfter) = Loop();
-        Assert.Equal(0, over);   // 値段の量の上界を超えた月の数
-        Assert.True(fills == 24, $"清算の後の在庫が目標に届かない月がある（届いた月 {fills}/24・1 か月目の清算の後の在庫÷目標 {firstAfter:F3}）");
-        Assert.InRange(endRatio, 0.5, 2.0);
+        var (bought, bad, over, first, last) = Loop();
+        Assert.True(bought >= 20, $"荷を買った月 {bought}/24"); Assert.Equal(0, bad); Assert.Equal(0, over);
+        Assert.True(first > 5 && last < 0.5 * first, $"値段が落ち着かない（1 か月目 {first:F2}・24 か月目 {last:F2} 倍）");
     }
 
-    /// <summary>L2 の輪。返す値＝清算の後の在庫が下界に届いた月の数・上界を超えた月の数・24 か月目の締めの後の在庫÷目標・1 か月目の清算の後の在庫÷目標。</summary>
-    internal static (int fills, int over, double endRatio, double firstAfter) Loop()
+    /// <summary>L2 の輪。返す値＝荷を買った月・売る月の値段が払いの 0.96 倍を割った月・必要の側を超えた月・1 か月目と 24 か月目の値段（基準の倍）。</summary>
+    internal static (int bought, int bad, int over, double first, double last) Loop()
     {
         var b = Make(1);
-        var m = b.Buyer.Markets[b.G]; var ms = b.Sellers[0].Markets[b.G];
-        double eps = b.Sim.Coef.PriceElasticity, d0 = m.LastDemand;
+        var m = b.Buyer.Markets[b.G]; var ms = b.Sellers[0].Markets[b.G]; var mer = b.Buyer.MerchantPop!;
+        double eps = b.Sim.Coef.PriceElasticity, d0 = m.LastDemand, pay = double.NaN, first = double.NaN;
         double rp = b.Bw.Region.GoodOf(b.G)!.RefPrice * b.Buyer.PriceLevel;
-        int fills = 0, over = 0; double endRatio = double.NaN, firstAfter = double.NaN;
+        int bought = 0, bad = 0, over = 0;
         for (int k = 1; k <= 24; k++)
         {
-            for (int j = 0; j < 3; j++) MarketFlow.StepDay(b.Buyer, b.Sim.Coef, 10, null, monthStart: j == 0);
+            MarketFlow.StepDay(b.Buyer, b.Sim.Coef, Calendar.DaysPerMonth);
+            if (k == 1) first = m.Price / rp;
+            if (m.Price < 0.96 * pay) bad++;
             m.Stock -= Math.Min(m.Stock, m.LastDemand);   // 締め：家計が需要の分を使う
             m.LastImport = 0; m.LastProduced = 0;
-            m.LastDemand = d0 * Math.Pow(rp / m.Price, eps);   // 値の効き
-            ms.Stock = 1e6; ms.LastExport = 0; ms.LastImport = 0;
-            endRatio = m.Stock / m.TargetStock;
-            double s = m.Stock, ts = m.TargetStock;
-            double ub = s + Math.Max(0, ts + m.LastDemand * Math.Pow(Ratio(b), 2 * eps) - s);   // 売り手 1 つ＝unitA＝lp・産出 0＝見込み 0
+            m.LastDemand = d0 * Math.Pow(rp / m.Price, eps); m.TargetStock = m.LastDemand;   // 値の効き・目標は今の需要（先読みと必要の側が同じ目標）
+            ms.Stock = 1e6; ms.LastExport = 0; ms.LastImport = 0; mer.Debt = default; mer.SetSavings(1e9);
+            double s = m.Stock, need = m.TargetStock + m.LastDemand * Math.Pow(Ratio(b), eps);
             Clear(b);
-            if (k == 1) firstAfter = m.Stock / ts;
-            if (m.Stock >= ts * (1 - 1e-9)) fills++;
-            if (m.Stock > ub * (1 + 1e-9) + 1e-12) over++;
+            pay = double.NaN; if (m.LastImport > 1e-9) { bought++; pay = mer.Debt.Value / m.LastImport; }
+            if (m.Stock > Math.Max(s, need) * (1 + 1e-9) + 1e-12) over++;
         }
-        return (fills, over, endRatio, firstAfter);
+        return (bought, bad, over, first, m.Price / rp);
     }
 }

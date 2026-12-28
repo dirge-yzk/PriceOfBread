@@ -197,7 +197,7 @@ public class SeaLandFreightTests
     }
 
     /// <summary>海の道が選ばれ、陸でもつながるフランスの港の組（海の着値＜陸の着値）。</summary>
-    private static (Region S, Region T) SeaPairWithLand(Bd b)
+    internal static (Region S, Region T) SeaPairWithLand(Bd b)
     {
         var ps = Ports(b, Fr);
         foreach (var s in ps) foreach (var t in ps)
