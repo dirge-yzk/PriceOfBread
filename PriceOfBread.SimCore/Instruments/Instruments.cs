@@ -1778,6 +1778,7 @@ public static partial class Instruments
         MigcapTable(sim, seed, q);         // MigcapTable（(1349) 移民の計画の流入と受け入れの上限の旧新・migcap_s）
         LabelTierTable(sim, seed, q);      // LabelTierTable（(1290) 国の主流の札の格の順の旧新・labeltier_s）
         SoldierVacTable(sim, seed, q);     // SoldierVacTable（(1166) 兵 0 の崖・soldiervac_s）
+        SvcPriceTable(sim, seed, q);       // svcprice_s・losswho_s（段 0 の計器：役務の値段と費用・損の持ち主）
         JobEntryTable(sim, seed, q);       // jobentry_s（専門職の席と稼ぎの比・州×年）
         ClsflowTable(sim, seed, q);        // ClsflowTable（(1496) 国×階級の出生・死・社会移動の道・移民・clsflow_s）
         SatNeedsTable(sim, seed, q); F2Table(sim, seed, q);       // SatNeedsTable（(1206) 必要の充足の内訳・satneeds_s）・(1714) f2_s
@@ -1835,6 +1836,7 @@ public static partial class Instruments
         MigcapClose(sim);      // MigcapClose（(1349)）
         LabelTierClose(sim);   // LabelTierClose（(1290)）
         SoldierVacClose(sim);  // SoldierVacClose（(1166)）
+        SvcPriceClose(sim);
         JobEntryClose(sim);
         ClsflowClose(sim);     // ClsflowClose（(1496)）
         SatNeedsClose(sim); F2Close(sim);    // SatNeedsClose（(1206)）・(1714) f2_s
