@@ -76,6 +76,8 @@ public class AiTaxTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.True(w.StateMonopolyTier < 2 && !On(w).Zip(Mono(w)).Any(x => x.First && x.Second.Income > 0), "国庫の山が在るのに専売が残る");
     }
 
+    /// <summary>往復しない＝専売の入りの向き（増やす・減らす）が替わるのは 25 年で 2 回まで（余る時は 1 度減らし、足りなくなれば 1 度増やし、国庫が備えまで溜まれば 1 度減らす）。
+    /// 前は〈40 四半期の終わりの 10 四半期に 1 つも動かない〉で見ていた。新しい土台（main aa0b07865＋食と日用の組ほか）の盤では、足した後に国庫が備えへ届くのが 29〜35 四半期目になり、最後の 1 度の減らしがその窓に当たった＝往復でないのに赤。</summary>
     [Theory]
     [InlineData(0, 0.6)]
     [InlineData(1, 0.6)]   // 人頭税 1 段・専売半分から
@@ -85,10 +87,14 @@ public class AiTaxTests(Xunit.Abstractions.ITestOutputHelper output)
         var w = Board(); double all = AllGoods(w), spend = share * all;
         if (poll > 0) { SetTaxes(w, 0, 0, poll, 0); int i = 0; foreach (int g in AiTax.Goods) if (i++ % 2 == 0) w.SetStateMonopolyOn(g, true); }
         w.SetTreasuryRaw((poll > 0 ? 12 : 2) * spend);
-        int first = 0, last = 0;
-        for (int q = 0; q < 40; q++) { int n = Quarter(w, spend); if (q < 20) first += n; else if (q >= 30) last += n; }
+        int first = 0, turns = 0, way = 0; double Taxed() => Mono(w).Zip(On(w), (m, on) => on ? m.Income : 0).Sum();
+        for (int q = 0; q < 100; q++)
+        {
+            double was = Taxed(); int n = Quarter(w, spend); if (q < 20) first += n;
+            int to = n == 0 ? way : Math.Sign(Taxed() - was); if (way != 0 && to != way) turns++; way = to;
+        }
         Assert.True(first > 0, "前提が崩れた：初めから何も動かない");
-        Assert.Equal(0, last);
+        Assert.True(turns <= 2, $"専売の入りの向きが 25 年で {turns} 回替わった＝財が往復する");
         Assert.InRange(w.Treasury.Value / spend, -1.0, 40.0);
     }
 
