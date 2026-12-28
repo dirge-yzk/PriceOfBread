@@ -9,6 +9,7 @@ namespace PriceOfBread.Tests;
 /// <summary>(1565) S2a の器：労働の量を財ごとの口 LaborPerOutputOf・FarmLaborPerOutputOf へ、主食 5 財に Nutrition 1.0（腹の口）。
 /// (1569) S2a のデータ：粉ひき 0.05・パン焼き 0.25・挽きの歩留まり（小麦粉 1 に麦 1.3・(2161) c330r2 で 1.25）・米の農の労働 0.88（腹は 1.0 のまま）。
 /// 期待値は手書き（measurements/m1569_20261203_prereg_s2.txt の表・紙の台本 scripts/instruments/c177s2/refprice_paper.py で goods.json から独立に組んだ値）＝Catalog の式を写さない。</summary>
+[Collection("Instruments")]   // (2365) 並んで走る別の試験が計器の札を立てている間に、計器の締め PeClose が国の状態の無い盤で落ちる取り合いを止める（T3 の Simulation は計器の札を読む）
 public class LaborPerOutputOfTests
 {
     [Fact]
