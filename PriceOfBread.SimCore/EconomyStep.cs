@@ -3334,6 +3334,10 @@ public static class EconomyStep
         return !HasLastMonth(region) ? 0 : unit > 0 ? unit : pMin;
     }
 
+    /// <summary>この州の 1 人の 1 か月の食の代金＝1 人の主食の必要×<see cref="CheapFoodUnit"/>（農村と町の移りが読む）。必要は棚が足りない月も縮めない＝足りない月は高い食まで入って上がる。</summary>
+    internal static MoneyPerMonth FoodCostPerHead(Region region, Coefficients coef, World world)
+        => new(CheapFoodUnit(region, coef, world, out double need) * need);
+
     /// <summary>(1718) 2 回目の配りの割合（2 回目の最初の財で 1 回）：POP ごとの 2 回目の初めの残り F2Q（R が Eps×M を超える POP だけ）と州の和 Rc を、
     /// 籠の財の 1 回目の残りの在庫 S へ買い値の安い順に詰める（q＝min(S, 詰めの残り)）。最も安い財は F2W＝1（残りの必要を全て記す＝届かない分はその財の超過の需要に 1 度だけ立つ・旧と同じ）。
     /// 2 番目より後の財は F2W＝q÷Rc（その財の残りの在庫で届く量だけを記す＝同じ飢えを次の財にもう一度記さない）。Rc＝0 なら 0。

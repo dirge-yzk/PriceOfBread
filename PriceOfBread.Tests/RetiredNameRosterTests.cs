@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedTownGate", new Regex(@"\b(FamineMigrationFillGate|MigrationTemperature|MigrationValues|MigrationValueRow)\b", RegexOptions.Compiled), "2026-12-28", "線 fx/towngate（〈AI の推奨・確認待ち〉・設計 root1228_towngate.md）：農村→町の移りの、食の充足 0.8 の門と、門の月に町から村へ戻す値打ちの式（現金＋自給−家賃）と、所得の差を割る名目の 0.15 を消した。町の人数の目標は、行きたい人数と、町の今月の稼ぎで養える人数の足りない側（PopDecision.MonthlyFlow）。"),
         ("DeletedCg2348", new Regex(@"\b(OffGoldCapitalPenalty|CreditGoldTerm|goldTerm|creditGold)\b", RegexOptions.Compiled), "2026-12-27", "台帳 A150（作者 12-23「報道の自由が工業投資 →消す。似たようなものが他にもあれば消す。」）・名簿 202・(2348) c368cg：兌換していない国の、外国からの信用に掛けていた手置きの 0.5 倍を、係数・World の欄・画面の行〈兌換評点〉ごと消した＝信用が下がるのは為替が 1 を割った分だけ"),
         ("DeletedPr2341", new Regex(@"\bNewsConsciousnessFloor\b", RegexOptions.Compiled), "2026-12-27", "名簿 201（(2341) c367pr・作者 12-06「固定倍率は全て消す予定」・台帳 A149）：新聞が無くても法の段だけで意識を上げていた床 0.3。報道の法の効きは、届いた新聞のうち州の取り締まりを逃れて読める分から出す（Politics.PressBannedShare・RegionStateReach）。"),
         ("DeletedWelfareNeed2277", new Regex(@"\b(WelfareRevenueShare|WelfareCostRatePerMonth|PensionCostRatePerMonth|DiagSfPensionToSoldiersCum|pensionToSoldiersCum|BenefitClaim|OnWelfare|PensionerShare)\b", RegexOptions.Compiled), "2026-12-25", "(2277) fx/welfareneed・設計 root1225_welfareneed 版 3 §4-3：社会保障と年金の額を足りない分（食の代金−手持ち）から決める＝歳入の余りの 8 割で配る形と固定の月額の係数・兵士への年金の計器を消した（作者のセッション 12-25 の決め〈AI の推奨・確認待ち〉）"),

@@ -46,7 +46,6 @@ public sealed partial class Coefficients
     public double FamineExcessMortality = 0.9;          // 2026-10-01 (143) 飢えの超過死亡の絶対の率（年率・飢えの深さ1＝充足0 のとき）＝飢えた POP の月の超過死亡＝これ÷12×深さ^FamineExcessMortalityExponent×規模
     public double FamineExcessMortalityExponent = 4.0; // 2026-10-01 (143) 飢えの超過死亡の凸さ（飢えの深さの指数）＝史実の飢饉の死は栄養の不足に強く凸（浅い慢性の不足は病気との相乗で少し・深い不足は数か月で死ぬ）
     public double FamineDeathFillFloor = 0.8;   // 飢饉の超過死亡を配る食の充足の床
-    public double FamineMigrationFillGate = 0.8;       // 飢えの超過死亡の門 FamineDeathFillFloor と値は同じ 0.8 だが別の係数＝片方を較正し直してももう片方は動かない（旧は1本が2つの意味を持っていた）
     public double WeatherBandVariation = 0.12;     // 緯度帯天候の振幅（±12%＝帯全体の豊凶）
     public double WeatherBandSize = 15.0;          // 15度ごとに同じ気候帯＝近い緯度の国が一緒に不作
     public double EpidemicChance = 0.18;         // 疫病の年次発生確率の基礎（×脆弱度）

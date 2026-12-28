@@ -3,17 +3,16 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・シミュの状態を足さない・係数を足さない・CostLedger を触らない。〔履歴 InstrumentsUrx.cs#1〕
 public static partial class Instruments
 {
-    internal const string UrxPdHeaderText = "quarter	year	nation	regionMonths	noPair	capBound	serfGated	famineGated	sumFlowPos	sumFlowNeg	sumTotal	sumPairUrban	sumRegionPop	sumRegionUrban	wTargetPre	wTargetCapped	wCur	wCap	wIncU	wIncR	wZ	wSubV	wHousU	wGsym	flowFlipRegionMonths	wAbsGsym	emptyUrbanColRegionMonths	emptyUrbanHomeRegionMonths	emptyUrbanGPosRegionMonths	emptyUrbanGPosA2RegionMonths	emptyUrbanStuckRegionMonths	emptyUrbanStuckA2RegionMonths	mktRegionMonths	mktTotal	gPosMarketRegionMonths	gPosMarketA2RegionMonths	wVuMarket	wVrMarket	wVrMarketA2	farmLaborSalesSum	rgoResidualSum	farmEarnedSum	laborSalesSum	urbanEarnedSum	ppRegionQuarters	ppOppRegionQuarters	ppCancelK";
+    internal const string UrxPdHeaderText = "quarter	year	nation	regionMonths	noPair	serfGated	fedBound	sumFlowPos	sumFlowNeg	sumTotal	sumPairUrban	sumRegionPop	sumRegionUrban	wTargetPre	wCur	wIncU	wIncR	wZ	wSubV	flowFlipRegionMonths	wFed	wFoodCost	emptyUrbanColRegionMonths	emptyUrbanHomeRegionMonths	emptyUrbanGPosRegionMonths	emptyUrbanGPosA2RegionMonths	emptyUrbanStuckRegionMonths	emptyUrbanStuckA2RegionMonths	mktRegionMonths	mktTotal	gPosMarketRegionMonths	gPosMarketA2RegionMonths	wVuMarket	wVrMarket	wVrMarketA2	farmLaborSalesSum	rgoResidualSum	farmEarnedSum	laborSalesSum	urbanEarnedSum	ppRegionQuarters	ppOppRegionQuarters	ppCancelK";
 
     sealed class UrxState
     {
         public bool Armed;
         // urxpd_s の累積
-        public long PdRegionMonths, PdNoPair, PdCapBound, PdSerfGated, PdFamineGated;
-        public double PdFlowPos, PdFlowNeg, PdTotal, PdPairUrban, PdRegionPop, PdRegionUrban, PdWTargetPre, PdWTargetCapped, PdWCur, PdWCap, PdWIncU, PdWIncR, PdWZ;
-        public double PdWSubV, PdWHousU, PdWGsym;                                     // PdWGsym〔履歴 InstrumentsUrx.cs#2〕
+        public long PdRegionMonths, PdNoPair, PdSerfGated, PdFedBound;
+        public double PdFlowPos, PdFlowNeg, PdTotal, PdPairUrban, PdRegionPop, PdRegionUrban, PdWTargetPre, PdWCur, PdWIncU, PdWIncR, PdWZ;
+        public double PdWSubV, PdWFed, PdWFoodCost;
         public long PdFlipRegionMonths;                                               // PdFlipRegionMonths〔履歴 InstrumentsUrx.cs#3〕
-        public double PdWAbsGsym;                                                     // PdWAbsGsym〔履歴 InstrumentsUrx.cs#4〕
         public readonly Dictionary<Region, int> PdPrevSign = new(ReferenceEqualityComparer.Instance);   // 四半期をまたいで持つ（累積と違い Fold で消さない）〔履歴 InstrumentsUrx.cs#5〕
         // (1312) U0：全ての格の州×月（Core に限らない）。案 A／A′ の値打ちは計器が州の市場から自分で組む（エンジンの関数を呼ばない）
         public long MkEmptyCol, MkEmptyHome, MkEmptyGPos, MkEmptyGPosA2, MkStuck, MkStuckA2, MkRegionMonths, MkGPos, MkGPosA2;
@@ -35,27 +34,25 @@ public static partial class Instruments
     }
 
     /// <summary>
-    /// PopDecision.Run の直前：本国の州の駆動を PopDecision.Run と同じ式で組み直して累積する（読むだけ）。〔履歴 InstrumentsUrx.cs#6〕
+    /// PopDecision.Run の直前：本国の州の駆動を PopDecision.Run と同じ関数から取って累積する（読むだけ）。〔履歴 InstrumentsUrx.cs#6〕
     /// </summary>
-    internal static void UrxPd(World w, Region region, double serfFree)
+    internal static void UrxPd(World w, Region region, MoneyPerMonth foodPerHead, double serfFree)
     {
         if (!On || w.WarmupFrozen) return;
         var st = S(w); if (!IsPicked(w, st)) return;
         var ux = Ux(w);
         UrxMkt(w, st, ux, region, serfFree);   // (1312) U0：全ての格
         if (region.Tier != RegionTier.Core) return;
-        if (!UrxPdDrive(w.Coef, region, serfFree, out var d)) { ux.PdNoPair++; ux.PdPrevSign[region] = 0; return; }
+        if (!UrxPdDrive(w.Coef, region, foodPerHead, serfFree, out var d)) { ux.PdNoPair++; ux.PdPrevSign[region] = 0; return; }
         ux.PdRegionMonths++;
-        if (d.CapBound) ux.PdCapBound++;
         if (d.SerfGated) ux.PdSerfGated++;
-        if (d.FamineGated) ux.PdFamineGated++;
+        if (d.FedBound) ux.PdFedBound++;
         if (d.Flow > 0) ux.PdFlowPos += d.Flow; else if (d.Flow < 0) ux.PdFlowNeg += -d.Flow;
         ux.PdTotal += d.Total; ux.PdPairUrban += d.UrbanSize;
         ux.PdRegionPop += region.SumPopulation(); ux.PdRegionUrban += region.SumUrbanPopulation();
-        ux.PdWTargetPre += d.Total * d.TargetPre; ux.PdWTargetCapped += d.Total * d.TargetCapped; ux.PdWCur += d.Total * d.Cur; ux.PdWCap += d.Total * d.Cap;
+        ux.PdWTargetPre += d.Total * d.TargetPre; ux.PdWCur += d.Total * d.Cur;
         ux.PdWIncU += d.Total * d.IncUrban; ux.PdWIncR += d.Total * d.IncRural; ux.PdWZ += d.Total * d.Z;
-        ux.PdWSubV += d.Total * d.SubsistenceValue; ux.PdWHousU += d.Total * d.HousingCost; ux.PdWGsym += d.Total * d.Gsym;   // SubsistenceValue〔履歴 InstrumentsUrx.cs#7〕
-        ux.PdWAbsGsym += d.Total * Math.Abs(d.Gsym);   // Abs〔履歴 InstrumentsUrx.cs#8〕
+        ux.PdWSubV += d.Total * d.SubsistenceValue; ux.PdWFed += d.Total * d.Fed; ux.PdWFoodCost += d.Total * foodPerHead.Value;   // SubsistenceValue〔履歴 InstrumentsUrx.cs#7〕
         int sgn = d.Flow > 0 ? 1 : d.Flow < 0 ? -1 : 0;   // sgn〔履歴 InstrumentsUrx.cs#9〕
         if (ux.PdPrevSign.TryGetValue(region, out int prevSgn) && prevSgn != 0 && sgn != 0 && prevSgn != sgn) ux.PdFlipRegionMonths++;
         ux.PdPrevSign[region] = sgn;
@@ -64,10 +61,10 @@ public static partial class Instruments
     /// <summary>
     /// 番人用：今の四半期の urxpd_s の積みの写し（積みは消さない）。〔履歴 InstrumentsUrx.cs#10〕
     /// </summary>
-    internal static (long RegionMonths, long FlipRegionMonths, double WSubV, double WHousU, double WGsym, double SumTotal, double WAbsGsym) UrxPdPeek(World w)
+    internal static (long RegionMonths, long FlipRegionMonths, double WSubV, double SumTotal, double WFed, double WFoodCost, long FedBound) UrxPdPeek(World w)
     {
         var ux = Ux(w);
-        return (ux.PdRegionMonths, ux.PdFlipRegionMonths, ux.PdWSubV, ux.PdWHousU, ux.PdWGsym, ux.PdTotal, ux.PdWAbsGsym);
+        return (ux.PdRegionMonths, ux.PdFlipRegionMonths, ux.PdWSubV, ux.PdTotal, ux.PdWFed, ux.PdWFoodCost, ux.PdFedBound);
     }
 
     /// <summary>(1312) 番人用：今の四半期の U0 の積みの写し（積みは消さない）。</summary>
@@ -77,39 +74,22 @@ public static partial class Instruments
         return (ux.MkEmptyCol, ux.MkEmptyHome, ux.MkEmptyGPos, ux.MkEmptyGPosA2, ux.MkStuck, ux.MkStuckA2, ux.MkRegionMonths, ux.MkWVu, ux.MkWVr, ux.MkWVrA2, ux.MkTotal);
     }
 
-    internal readonly record struct UrxPdDriveRow(double Total, double UrbanSize, double IncUrban, double IncRural, double Z, double TargetPre, double TargetCapped, double Cur, double Cap, bool CapBound, bool SerfGated, bool FamineGated, double Flow, double SubsistenceValue, double HousingCost, double Gsym);
+    internal readonly record struct UrxPdDriveRow(double Total, double UrbanSize, double IncUrban, double IncRural, double Z, double TargetPre, double Cur, double Fed, bool SerfGated, bool FedBound, double Flow, double SubsistenceValue);
 
-    /// <summary>PopDecision.Run の式の写し（読むだけ）。農村と都市の対が無い・規模が 0 なら false。流れ＝正は農村→都市の人数（千人）。番人（UrxInstrumentTests）が本物の Run の前後の差と突き合わせる。</summary>
-    internal static bool UrxPdDrive(Coefficients coef, Region region, double serfFree, out UrxPdDriveRow d)
+    /// <summary>移りの駆動の 1 行（読むだけ）：流れの式は <see cref="PopDecision.MonthlyFlow"/> を呼ぶ＝写しを持たない。農村と都市の対が無い・規模が 0 なら false。
+    /// 流れ＝正は農村→都市の人数（千人）。TargetPre・Fed・Cur＝行きたい人数・町の稼ぎで養える人数・今の町の人数を対の人数で割った物（Fed は 1 を超えうる）。</summary>
+    internal static bool UrxPdDrive(Coefficients coef, Region region, MoneyPerMonth foodPerHead, double serfFree, out UrxPdDriveRow d)
     {
         d = default;
-        if (region.Pops.Count < 2) return false;
         var (rural, urban) = PopDecision.MigrationPair(region);
         if (rural is null || urban is null) return false;
-        double incRural = rural.Size > 1e-9 ? (rural.EarnedPerMonth / rural.Size).Value : 0.0;
-        double incUrban = urban.Size > 1e-9 ? (urban.EarnedPerMonth / urban.Size).Value : 0.0;
         double total = rural.Size + urban.Size;
         if (total <= 1e-9) return false;
-        double z = Math.Clamp((incUrban - incRural) / coef.MigrationTemperature, -40, 40);
-        double targetPre = 1.0 / (1.0 + DetMath.Exp(-z));
-        double target = targetPre, cur = urban.Size / total, cap = 1.0;
-        bool capBound = false;
-        // 流れは Run と同じ式〔履歴 InstrumentsUrx.cs#11〕
-        var mv = PopDecision.MigrationValues(region, coef, rural, urban);
-        double flow = coef.Mobility * (target - cur) * total;
-        bool serf = false, famine = false;
-        if (flow > 0)
-        {
-            double f = serfFree;
-            if (f < 1.0) serf = true;
-            flow *= f;
-        }
-        if (flow > 0 && urban.FoodFill < coef.FamineMigrationFillGate && urban.FoodFill < rural.FoodFill)
-        {
-            flow = 0; famine = true;
-            if (mv.Gsym < 0) flow = coef.Mobility * mv.Gsym * urban.Size;   // (1283) 門で都市→農村へ戻す（Run と同じ式）
-        }
-        d = new UrxPdDriveRow(total, urban.Size, incUrban, incRural, z, targetPre, target, cur, cap, capBound, serf, famine, flow, mv.SubsistenceValue, mv.HousingCost, mv.Gsym);
+        double incRural = rural.Size > 1e-9 ? (rural.EarnedPerMonth / rural.Size).Value : 0.0;
+        double incUrban = urban.Size > 1e-9 ? (urban.EarnedPerMonth / urban.Size).Value : 0.0;
+        double sub = rural.Size > 1e-9 ? rural.SubsistenceValuePerMonth.Value / rural.Size : 0.0;
+        var f = PopDecision.MonthlyFlow(rural, urban, coef, foodPerHead, serfFree);
+        d = new UrxPdDriveRow(total, urban.Size, incUrban, incRural, f.Z, f.Wanted / total, urban.Size / total, f.Fed / total, f.SerfGated, f.FedBound, f.Flow, sub > 0 ? sub : 0.0);
         return true;
     }
 
@@ -166,7 +146,6 @@ public static partial class Instruments
         {
             double f = g > 0 ? w.Coef.Mobility * g * rural.Size : w.Coef.Mobility * g * urban.Size;
             if (f > 0) f *= serfFree;
-            if (f > 0 && urban.FoodFill < w.Coef.FamineMigrationFillGate && urban.FoodFill < rural.FoodFill) f = 0;
             return f;
         }
         long tick = w.Tick;
@@ -277,17 +256,16 @@ public static partial class Instruments
             sk.UrxPdW ??= Open("urxpd", seed);
             if (!sk.UrxPdHeader) { sk.UrxPdW.WriteLine(UrxPdHeaderText); sk.UrxPdHeader = true; }
             sk.UrxPdW.WriteLine(string.Join('	', qs, year, nm, ux.PdRegionMonths.ToString(System.Globalization.CultureInfo.InvariantCulture), ux.PdNoPair.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                ux.PdCapBound.ToString(System.Globalization.CultureInfo.InvariantCulture), ux.PdSerfGated.ToString(System.Globalization.CultureInfo.InvariantCulture), ux.PdFamineGated.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ux.PdSerfGated.ToString(System.Globalization.CultureInfo.InvariantCulture), ux.PdFedBound.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 F(ux.PdFlowPos), F(ux.PdFlowNeg), F(ux.PdTotal), F(ux.PdPairUrban), F(ux.PdRegionPop), F(ux.PdRegionUrban),
-                F(ux.PdWTargetPre), F(ux.PdWTargetCapped), F(ux.PdWCur), F(ux.PdWCap), F(ux.PdWIncU), F(ux.PdWIncR), F(ux.PdWZ),
-                F(ux.PdWSubV), F(ux.PdWHousU), F(ux.PdWGsym), ux.PdFlipRegionMonths.ToString(System.Globalization.CultureInfo.InvariantCulture), F(ux.PdWAbsGsym),
+                F(ux.PdWTargetPre), F(ux.PdWCur), F(ux.PdWIncU), F(ux.PdWIncR), F(ux.PdWZ),
+                F(ux.PdWSubV), ux.PdFlipRegionMonths.ToString(System.Globalization.CultureInfo.InvariantCulture), F(ux.PdWFed), F(ux.PdWFoodCost),
                 L(ux.MkEmptyCol), L(ux.MkEmptyHome), L(ux.MkEmptyGPos), L(ux.MkEmptyGPosA2), L(ux.MkStuck), L(ux.MkStuckA2), L(ux.MkRegionMonths), F(ux.MkTotal), L(ux.MkGPos), L(ux.MkGPosA2),
                 F(ux.MkWVu), F(ux.MkWVr), F(ux.MkWVrA2), F(ux.MkFarmSales), F(ux.MkRgoResid), F(ux.MkFarmEarned), F(ux.MkLaborSales), F(ux.MkUrbanEarned), L(ppN), L(ppOpp), F(ppCancel)));
-            ux.PdRegionMonths = ux.PdNoPair = ux.PdCapBound = ux.PdSerfGated = ux.PdFamineGated = 0;
+            ux.PdRegionMonths = ux.PdNoPair = ux.PdSerfGated = ux.PdFedBound = 0;
             ux.PdFlowPos = ux.PdFlowNeg = ux.PdTotal = ux.PdPairUrban = ux.PdRegionPop = ux.PdRegionUrban = 0;
-            ux.PdWTargetPre = ux.PdWTargetCapped = ux.PdWCur = ux.PdWCap = ux.PdWIncU = ux.PdWIncR = ux.PdWZ = 0;
-            ux.PdWSubV = ux.PdWHousU = ux.PdWGsym = 0; ux.PdFlipRegionMonths = 0;   // PdWSubV〔履歴 InstrumentsUrx.cs#14〕
-            ux.PdWAbsGsym = 0;   // PdWAbsGsym〔履歴 InstrumentsUrx.cs#15〕
+            ux.PdWTargetPre = ux.PdWCur = ux.PdWIncU = ux.PdWIncR = ux.PdWZ = 0;
+            ux.PdWSubV = ux.PdWFed = ux.PdWFoodCost = 0; ux.PdFlipRegionMonths = 0;   // PdWSubV〔履歴 InstrumentsUrx.cs#14〕
         }
         ux.MkEmptyCol = ux.MkEmptyHome = ux.MkEmptyGPos = ux.MkEmptyGPosA2 = ux.MkStuck = ux.MkStuckA2 = ux.MkRegionMonths = ux.MkGPos = ux.MkGPosA2 = 0;
         ux.MkTotal = ux.MkWVu = ux.MkWVr = ux.MkWVrA2 = ux.MkFarmSales = ux.MkRgoResid = ux.MkFarmEarned = ux.MkLaborSales = ux.MkUrbanEarned = 0;
