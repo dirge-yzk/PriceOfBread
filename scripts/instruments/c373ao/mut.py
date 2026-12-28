@@ -1,9 +1,9 @@
-# (2367) c373ao 突然変異：使い捨ての写し D:/PoB_work/c373ao_mut/src を 1 つずつ壊して、表の試験のクラスだけを回す
+# (2367) c373ao 突然変異：使い捨ての写し <写しの親>/src を 1 つずつ壊して、表の試験のクラスだけを回す
+# (2377) 使い方：python -I -X utf8 mut.py <木> <写しの親> <出力> <この線のコミット> <着手前のコミット> <名…>（写しの src は git archive でこの線のコミットから先に作る・台本の頭の定数は引数へ移した）
 import subprocess, sys, os, re, shutil
-W = 'D:/PoB_work/c373ao_work'; M = 'D:/PoB_work/c373ao_mut/src'; T = 'D:/PoB_work/wt_c373ao'
+T, P, OUT, HEAD, OLD = sys.argv[1:6]; M = P + '/src'
 ES = 'PriceOfBread.SimCore/EconomyStep.cs'; IA = 'PriceOfBread.SimCore/Instruments/InstrumentsArms.cs'; PO = 'PriceOfBread.App/ViewModels/GameViewModel.Politics.cs'
 git = lambda rev, f: subprocess.run(['git', '-C', T, 'show', f'{rev}:{f}'], capture_output=True, check=True).stdout
-HEAD = '1d93344ce'; OLD = 'ccabf2e70'
 pris = {f: git(HEAD, f) for f in (ES, IA, PO)}
 WC, AO, NP = 'WarConsumableOrderTests', 'ArmsOrderOnceTests', 'NavalPortProcurementTests'
 RET = 'BudgetShare(budget, needWant), BudgetShare(Math.Max(0, budget - needWant), warWant));'
@@ -26,8 +26,8 @@ MUT = {
 }
 for _n, (_e, _, _) in MUT.items():
     for _f, _a, _ in _e or []: assert pris[_f].count(_a.encode()) == 1, (_n, pris[_f].count(_a.encode()), _a[:60])
-out = open(f'{W}/mut_{sys.argv[1]}.txt', 'a', encoding='utf-8', newline='\n')
-for name in sys.argv[2:]:
+out = open(OUT, 'a', encoding='utf-8', newline='\n')
+for name in sys.argv[6:]:
     ed, cls, ui = MUT[name]
     src = dict(pris) if ed is not None else {f: git(OLD, f) for f in pris}
     for f, a, b in ed or []:
@@ -35,10 +35,10 @@ for name in sys.argv[2:]:
     for f, d in src.items():
         if open(f'{M}/{f}', 'rb').read() != d: open(f'{M}/{f}', 'wb').write(d)
     flt = '|'.join('FullyQualifiedName~' + c for c in cls)
-    p = subprocess.run(['C:/Program Files/Git/bin/bash.exe', f'{W}/t.sh', M, 'D:/PoB_work/c373ao_mut/art', f'D:/PoB_work/c373ao_mut/{name}', flt, 'FullyQualifiedName~WarConsumableScreenTests' if ui else ''], capture_output=True)
+    p = subprocess.run(['C:/Program Files/Git/bin/bash.exe', os.path.dirname(os.path.abspath(__file__)).replace('\\', '/') + '/t.sh', M, P + '/art', f'{P}/{name}', flt, 'FullyQualifiedName~WarConsumableScreenTests' if ui else ''], capture_output=True)
     txt = p.stdout.decode('utf-8', 'replace')
     out.write(f'== {name}（{"・".join(cls)}{"・WarConsumableScreenTests" if ui else ""}）rc={p.returncode}\n' + re.sub(r'、期間.*', '', txt) + '\n')
     if name in ('m12', 'old'):   # 落ちた行の番号
-        log = open(f'D:/PoB_work/c373ao_mut/{name}.t.txt', encoding='utf-8', errors='replace').read()
+        log = open(f'{P}/{name}.t.txt', encoding='utf-8', errors='replace').read()
         for l in re.findall(r'(\w+Tests\.cs:line \d+|\w+Tests\.cs:行 \d+)', log): out.write('   ' + l + '\n')
     out.flush()
