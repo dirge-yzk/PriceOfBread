@@ -25,3 +25,9 @@
  セーブ：往復の試験と savetest（DiagFoodRatio の欄が 1 つ減る）。
 
 [5] 腕 Z が〈判定: 恒等〉なら採る（〈測った種で一致〉と書く）。線は ident・腕 B・成績表の腕・ヌル腕を回さない。フルスイートは最後の木で 1 回（SKIPINS=1 split_suite.sh）。
+
+[結果の追記・結果の後に書いた]
+ ・予言の外れ：試験の本数は 0 増と書いたが、項 5 の突然変異が緑になる見込みで 1 本足した（ReliefInstrumentTests.届きの列は支配だけでなく行政の充足も掛けた月の和）＝ list-tests 5728（Tests 5204＋Tests.Ui 524）。
+ ・フルスイート（SKIPINS=1・最後の木 b3caf5239）：合計 5728・合格 5722・失敗 0・スキップ 6（前の基線と同じ 6）・FullLength 6 緑・list との欠け 0。作業フォルダ D:/PoB_work/c372pu_suite。
+ ・突然変異（3 つ同時に当てて 1 回ビルド）：DiagFoodRatio の宣言を戻す→名簿の番人が赤（World.cs 1 行）／actualStruct を見出しに戻す→名簿の番人が赤（InstrumentsFemp.cs 1 行）／届きを RuleReach だけに弱める→新しい試験が赤（マンチェスターの届き 10.80＞支配×月数）。戻して緑。
+ ・走査の件数：名簿の許可表の増減 0。
