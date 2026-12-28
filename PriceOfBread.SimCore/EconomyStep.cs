@@ -1656,7 +1656,7 @@ public static class EconomyStep
                         if (costL is not null) costL[CostLedger.ConsumePopGoods] += region.Pops.Count;   // 計算量の台帳（診断）：尽きた月の POP の 1 周
                     }
                     // 財源率（教育費スライダー：満額1.0＝全民就学・半分＝半数就学）も行政の届きも**天井にだけ**効く。〔履歴 EconomyStep.cs#246〕
-                    double want = unmet * region.CompulsoryEduFunding;   // 国庫の買いたい分（旧の take の式から Math.Min(remaining, …) を外した中身）
+                    double want = StateProcureWant(unmet * region.CompulsoryEduFunding, m.Price, 1.0, region.EduBudget, out _);   // 国庫の買いたい分。行政・上下水道と同じく、値段が上がれば予算で買える量まで減る
                     double take = Math.Min(remaining, want);
                     double boughtQty = 0;
                     if (take > 1e-12)

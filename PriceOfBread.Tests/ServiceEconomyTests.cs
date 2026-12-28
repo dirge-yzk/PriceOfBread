@@ -34,7 +34,7 @@ public class ServiceEconomyTests
             Pops = [teacher, worker, engineer, noble],
             Producers = [producer],
             Markets = markets,
-            CompulsoryEduFunding = compulsoryFunding,
+            CompulsoryEduFunding = compulsoryFunding, EduBudget = 1e12,   // 予算は縛らない盤
         };
         return (r, worker, engineer, noble);
     }

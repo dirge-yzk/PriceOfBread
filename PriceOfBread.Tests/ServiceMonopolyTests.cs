@@ -32,7 +32,7 @@ public class ServiceMonopolyTests
         foreach (var p in pops) { p.SetSavings(1e6); p.EarnedPerMonth = new MoneyPerMonth(p.Size); }
         if (money is not null) for (int i = 0; i < pops.Length; i++) pops[i].SetSavings(money[i]);
         if (poor) { pops[1].SetSavings(0); pops[1].EarnedPerMonth = new MoneyPerMonth(0); }
-        var r = new Region { Id = 0, Name = "テスト", Discovered = Enumerable.Repeat(true, 4096).ToArray(), Goods = goods, Pops = [.. pops], Producers = [], Markets = markets, AdminFill = 0.5, CompulsoryEduFunding = eduFunding, InsuranceCoverage = insurance };
+        var r = new Region { Id = 0, Name = "テスト", Discovered = Enumerable.Repeat(true, 4096).ToArray(), Goods = goods, Pops = [.. pops], Producers = [], Markets = markets, AdminFill = 0.5, CompulsoryEduFunding = eduFunding, EduBudget = 1e12, InsuranceCoverage = insurance };
         r.StateMonopolyMargins = margins;
         foreach (var g in goods) { markets[g.Id].Price = Price; markets[g.Id].Stock = 1e3; }
         EconomyStep.Run(r, new Coefficients { EduPerChild = 0.3 });

@@ -251,8 +251,8 @@ public class ReformPathTests
     public void D2_Religiousは国庫が教育を買う_教育費0なら買わない()
     {
         double Cum(Simulation s) { double t = 0; foreach (var r in s.World.Regions) t += r.CumEducationCost; return t; }
-        // ⚠買えるのは学校の産出のうち私人が買い残した分だけ。買い残しが出る国で見る：(2213) 教師も教えるようになり、日本は聖職者の学校が値段で絞られて売り切れる＝買い残しの出る英へ替えた（Assert は同じ）。
-        Assert.True(Cum(EduBoard(EducationLaw.Religious, NationConfig.Britain(), 12)) > 0, "Religious で国庫が教育を 1 銭も買っていない");
+        // ⚠買えるのは学校の産出のうち私人が買い残した分だけ。買い残しが出る国で見る（fx/serviceprice：役務の値段の帯を外してからは仏＝英は家が学校を買い切る）：(2213) 教師も教えるようになり、日本は聖職者の学校が値段で絞られて売り切れる＝買い残しの出る英へ替えた（Assert は同じ）。
+        Assert.True(Cum(EduBoard(EducationLaw.Religious, NationConfig.France(), 12)) > 0, "Religious で国庫が教育を 1 銭も買っていない");
         var zero = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
         zero.World.EducationLaw = EducationLaw.Religious; zero.World.Policy.EducationLaw = EducationLaw.Religious; zero.World.EducationSpending = 0; zero.World.Policy.EducationSpendingTarget = 0;
         zero.Run(2);
@@ -465,7 +465,7 @@ public class ReformPathTests
     [Fact]
     public void D2_国庫の購入は保存量Dを動かさない()
     {
-        var sim = new Simulation(NationConfig.Britain().ToScenario(1789), new NullAgent());   // (2213) 買い残しの出る国（日本→英・上の試験と同じ理由）
+        var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());   // 買い残しの出る国（日本→英→仏・上の試験と同じ理由）
         var w = sim.World;
         w.EducationLaw = EducationLaw.Religious; w.Policy.EducationLaw = EducationLaw.Religious; w.EducationSpending = 0.6; w.Policy.EducationSpendingTarget = 0.6;
         double D() => w.BaseMoney.Value - w.CumulativeTradeFlow.Value - w.CumulativeGoldMinted.Value - w.CumulativeFiatIssued.Value;
