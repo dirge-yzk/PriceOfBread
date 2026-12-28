@@ -67,7 +67,6 @@ public sealed partial class Coefficients
     public double ReservationWageRisePerDay = 1.0;     // 留保賃金が上方の目標へ追従する 1 日あたりの速度（賃上げ＝新しい生活水準へすぐ慣れる）
     public int PriceFlowStepDays = 10;   // 式の中の速度は 1 日あたりのまま
     public int PriceOnlyStepDays = 30;   // (1400) 既定 15→30＝国内価格は月 1 回（日 29・月の締めの直前）。0＝国内価格も PriceFlowStepDays・15＝旧の既定
-    public double ServiceClosedMaxCurv = 0.01;
 
     // --- 転職（昇格・転落）。閾値＝国民平均の1人あたり貯蓄に対する倍率＝経済規模で自動スケール ---
     public Share ClergyFloorShare = new(0.002);      // 聖職者の下限（地域人口比0.2%）
