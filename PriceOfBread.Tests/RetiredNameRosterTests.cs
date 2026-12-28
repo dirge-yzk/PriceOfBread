@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedPu2369", new Regex(@"\b(AutoEngineerInviteFrac|EstateRepay|EstDebtSettled|EstSettledSnap|_estRepay)\b|(?:\\t|\b)estateDebtSettledPerQuarter\b", RegexOptions.Compiled), "2026-12-28", "名簿 536（(2369) c373pu・〈AI の推奨・確認待ち〉）：近代化投資の率の先書き（AI の国は直後の DecideQuarter が書き直す）と、呼び手 0 の相続の返しの印と列 estateDebtSettledPerQuarter"),
         ("DeletedPu2364", new Regex(@"\b(DiagFoodRatio|DiagLandRoom|LandsaleGateTol|StProcPeek|ClsflowPeek|MarryinNatOf)\b|(?:\\t|\b)activeRegionsN\b|\\tactualStruct\b", RegexOptions.Compiled), "2026-12-28", "(2364) c372pu 一掃の束・名簿 488・537・読み手の無い診断の欄 DiagFoodRatio・DiagLandRoom（(2359) で消えた）・計器の列 activeRegionsN（regionsN と同じ）・actualStruct（newStruct と同じ・タブの後に続く見出しの字）・呼び手 0 の計器の口（〈AI の推奨・確認待ち〉）"),
         ("DeletedCg2348", new Regex(@"\b(OffGoldCapitalPenalty|CreditGoldTerm|goldTerm|creditGold)\b", RegexOptions.Compiled), "2026-12-27", "台帳 A150（作者 12-23「報道の自由が工業投資 →消す。似たようなものが他にもあれば消す。」）・名簿 202・(2348) c368cg：兌換していない国の、外国からの信用に掛けていた手置きの 0.5 倍を、係数・World の欄・画面の行〈兌換評点〉ごと消した＝信用が下がるのは為替が 1 を割った分だけ"),
         ("DeletedPr2341", new Regex(@"\bNewsConsciousnessFloor\b", RegexOptions.Compiled), "2026-12-27", "名簿 201（(2341) c367pr・作者 12-06「固定倍率は全て消す予定」・台帳 A149）：新聞が無くても法の段だけで意識を上げていた床 0.3。報道の法の効きは、届いた新聞のうち州の取り締まりを逃れて読める分から出す（Politics.PressBannedShare・RegionStateReach）。"),
