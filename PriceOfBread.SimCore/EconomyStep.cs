@@ -2262,7 +2262,7 @@ public static class EconomyStep
             // ⚠**必要なものをどれだけ買えているかだけ**で決まる。〔履歴 EconomyStep.cs#354〕（(1746) 比は Pop.NeedFill が NeedMet÷NeedTotal から読む＝欄に写さない）
         }
         if (Instruments.On) Instruments.ArtfamSettle(region);   // (2250) artfam_s
-        if (Instruments.On && Tg.Pe) Instruments.PeClose(world!, region);   // (2254) pebudget_s
+        if (Instruments.On && Tg.Pe && world is not null) Instruments.PeClose(world, region);   // (2254) pebudget_s
         if (absentee is not null) Colonial.RemitAbsenteeRent(world!, region, absentee);   // R1：精算の後に不在地主へ（④で積んだ在地の口座ごとの地代）
 
         // Producers〔履歴 EconomyStep.cs#355〕

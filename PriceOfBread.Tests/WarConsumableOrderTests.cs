@@ -11,6 +11,7 @@ namespace PriceOfBread.Tests;
 /// 事前登録 measurements/m2347_20261227_prereg_mh.txt [4]（G1〜G4・G6〜G8・反証の後の G9 と G9b。G5 は Tests.Ui の WarConsumableScreenTests）。
 /// 期待は手の数：参照の値段 小銃 1.9834・弾薬 1.486・火砲 4.077345・馬 0.894、比 1.0・0.8・0.4・0.1、戦時 3 倍。
 /// 必要の費用 N＝4.892538u・上乗せの費用 X＝7.228676u（u＝0.01×物価の水準×S）。</summary>
+[Collection("Instruments")]   // (2367) G8 が計器の全体の口（Instruments.Configure）を開く＝同じ口を使う試験と並べて走らせない
 public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
 {
     const double X = 7.228676;        // 2×(1.9834＋0.4×4.077345)
