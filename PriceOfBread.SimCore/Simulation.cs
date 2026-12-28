@@ -1932,7 +1932,7 @@ public sealed class Simulation
         double serfFree = 1.0 - Privileges.SeigneurialDegree(World);
         foreach (var r in World.Regions)
         {
-            if (Instruments.On && !World.WarmupFrozen) Instruments.UrxPd(World, r, serfFree);   // WarmupFrozen〔履歴 Simulation.cs#264〕
+            if (Instruments.On && !World.WarmupFrozen) { Instruments.UrxPd(World, r, serfFree); Instruments.SvcMonth(World, r); }   // WarmupFrozen〔履歴 Simulation.cs#264〕
             bool insPd = Instruments.On; if (insPd) { Instruments.ClsUrbBegin(r); }   // Instruments〔履歴 Simulation.cs#265〕・(1506) clsflow_s の農村と都市の移りの前
             PopDecision.Run(r, World.Coef, serfFree); if (insPd) Instruments.ClsUrbEnd(World);   // §9-D（地域内の階級遷移）・(1506) 移りの後
         }
@@ -2350,7 +2350,7 @@ public sealed class Simulation
                 {
                     double need = -p.Savings.Value;
                     // 受け手は重み1（頭数0の POP でも受ける＝旧と同じ）。〔履歴 Simulation.cs#337〕
-                    if (Instruments.On) Instruments.InvfinBackstop(World, p);   // (1472) invfin_s
+                    if (Instruments.On) { Instruments.InvfinBackstop(World, p); Instruments.LossWho(World, r, p, need); }   // (1472) invfin_s
                     (one ??= new List<Pop>(1)).Clear(); one.Add(p);
                     World.Transfer((null, null), (World, one, unit ??= [1.0]), need, outside: World.Outside.Credit);
                     World.LossFinanced += need; // 可視化：損失の負債化を累積記録

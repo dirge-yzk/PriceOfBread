@@ -1677,6 +1677,7 @@ public static class EconomyStep
                         sold += take;
                         m.LastDemand += take;             // 国家購入も需要として記録（次期の労働配分の重み）
                     }
+                    if (insOn) Instruments.SvcEdu(world!, region, unmet * region.CompulsoryEduFunding * m.Price, region.EduBudget, boughtQty * m.Price);
                     if (want > boughtQty) m.LastDemand += want - boughtQty;   // 供給が足りる月は want == boughtQty で 0 を足さない）〔履歴 EconomyStep.cs#247〕
                 }
                 ration[gi] = totalDemand > 1e-12 ? Math.Min(1.0, sold / totalDemand) : (available > 1e-12 ? 1.0 : 0);   // (2007) c289dz 需要 0 の月は極限の向き（:1463 と同じ）
