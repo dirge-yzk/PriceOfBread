@@ -38,18 +38,18 @@ public class FempInstrumentTests
         Assert.True(Math.Abs(expect - actual) <= 1e-9, $"{what} 期待 {expect}・実際 {actual}");
 
     [Theory]
-    [InlineData(0.5, 0.4)]
-    [InlineData(1.0, 0.4)]
-    [InlineData(0.0, 0.4)]
-    public void 賃金保持が一様なら新の構造値は基礎(double retention, double newExpect)
+    [InlineData(0.5)]
+    [InlineData(1.0)]
+    [InlineData(0.0)]
+    public void 賃金保持が一様なら新の構造値は基礎(double retention)
     {
-        var (h, rows) = Write(sim => { foreach (var n in sim.Nations) foreach (var r in n.World.Regions) { r.WomenWageRetention = retention; r.FemaleParticipation = 0.123; } });
+        var (h, rows) = Write(sim => { foreach (var n in sim.Nations) { foreach (var r in n.World.Regions) r.WomenWageRetention = retention; n.World.Coef.FemalePartBase = 0.123; } });
         Assert.Equal(2, rows.Count);   // 対照：2 国の行
         foreach (var row in rows)
         {
             Near(retention, Col(h, row, "retention"), "retention");
-            Near(newExpect, Col(h, row, "newStruct"), "newStruct");
-            Near(0.123, Col(h, row, "actualStruct"), "actualStruct");
+            Near(0.123, Col(h, row, "newStruct"), "newStruct");   // 係数の側へ置いた 0.123（手の数）
+            Near(0.123, Col(h, row, "actualStruct"), "actualStruct");   // 州の欄は無い＝係数の側の値を人口の重みで足した列
             Near(0.5 * retention, Col(h, row, "distressMax"), "distressMax");
         }
     }

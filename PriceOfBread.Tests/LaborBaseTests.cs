@@ -20,7 +20,7 @@ public class LaborBaseTests
     /// <summary>1 か月：動力の割合（人力 1 に対する蒸気機関の産出で置く）と子の労働（0 か 1）を置いて回す。</summary>
     private static void Month(World w, Region r, double power = 0.0, double kids = 0.0)
     {
-        r.WomenWageRetention = 0.0; r.FemaleParticipation = w.Coef.FemalePartBase; r.ChildLaborLegal = kids;
+        r.WomenWageRetention = 0.0; r.ChildLaborLegal = kids;
         foreach (var p in r.Pops) { p.EducationFill = 0.0; p.MilitiaShare = default; }
         foreach (var s in r.Producers)
         {

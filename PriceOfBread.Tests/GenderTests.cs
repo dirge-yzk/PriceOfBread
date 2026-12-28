@@ -42,9 +42,9 @@ public class GenderTests
         // ★(1356) c143k59・(1379) 旗を焼いた後：構造の参加率は法の段に依らず FemalePartBase の 1 本（財産権法の段の項を消した・旧は InRange(0.5, 0.7)）。法→賃金保持の配線（困窮の項と母の識字が読む）は残る。
         // (1951) 旗 FactorySlots の焼き込み：助走を旗 0 で回す盤面は作れない。席の道の単独の国では 120 四半期の時点で行政の充足が 0（国の届き 0＝浸透の速さに掛かる enforce が 0）で賃金保持は 0.345 で止まる（旗 0 の盤面では 0.5 を超えていた）。
         //   法の段に届いた世界の賃金保持が、法の無い対照より上がっていること（法→賃金保持の配線）を読む＝閾値は 0.5 から 対照＋0.1 へ書き換えた。
-        Assert.Equal(0.4, reformed.World.Region.FemaleParticipation, 2);
+        Assert.Equal(0.4, LaborSupply.FemaleParticipation(reformed.World.Region, reformed.World.Coef, 1.0), 2);
         Assert.True(reformed.World.WomenWageRetention > baseline.World.WomenWageRetention + 0.1, $"法の段に届いたのに賃金保持が上がらない（{reformed.World.WomenWageRetention:F3}・対照 {baseline.World.WomenWageRetention:F3}）");
-        Assert.Equal(0.4, baseline.World.Region.FemaleParticipation, 2);
+        Assert.Equal(0.4, LaborSupply.FemaleParticipation(baseline.World.Region, baseline.World.Coef, 1.0), 2);
     }
 
     [Fact]

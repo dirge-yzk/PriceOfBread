@@ -187,7 +187,7 @@ public class LaborWeightTests
         var ra = a.World.Regions[best]; var rbb = b.World.Regions[best];
         double Cap(Region r, int good) { foreach (var s in r.Producers) if (s.GoodId == good && s.Capacity > 0) return s.Capacity; return double.NaN; }
         Assert.Equal(0.0, EconomyStep.PowerShare(ra));   // (1521) 対照の前提：a の州は動力の割合 0＝手の重み（女 1・子 0.5）がそのまま効く
-        double part = rbb.FemaleParticipation;
+        double part = LaborSupply.FemaleParticipation(rbb, b.World.Coef, 1.0);   // 充足率 1＝困窮の項 0＝構造の値
         // 工員：b＝[新(m)÷新の基準]÷[旧÷旧の基準]（基準はそれぞれの世界の重みで数えた標準の人口の働き手＝手の数）
         int wi = PopOf(rbb, Catalog.LaborId); var pw = rbb.Pops[wi]; var pwa = ra.Pops[wi];
         double expW = (Paper(pw, part, 0.6 + 0.4 * bestM, 0.35 + 0.65 * bestM) / HandBase) / (Paper(pwa, part, 1.0, 0.5) / EvenBase);
