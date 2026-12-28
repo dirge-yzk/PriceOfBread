@@ -1,0 +1,41 @@
+名簿の行で、この差分が触った所にある物：35 行（線の報告に 1 行ずつ〈消した〉か〈消さない理由〉を書く）
+共通の訳：この差分が触った行は、SelfPlay.cs の金利の決め（定数と 4 行）・Coefficients.p03_debt_money.cs の 1 行・試験の盤だけ。下の行は同じファイルの近くの別の値で、どれも挙動なのでこの線の外。
+4	Industrialization	消さない：別の値・挙動。乗せる先＝root1221_investsignal.md・root1221_slotre
+14	Satisfaction	消さない：別の値・挙動。乗せる先＝台帳 B018
+46	CurrencyReformWait（今の名 CurrencyReformCooldownMonth	消さない：別の値・挙動。乗せる先＝root1221_taxtiming.md
+63	Confidence	消さない：試験の盤が置くだけ・乗せる先〈投資と信用の残り〉
+69	GdpTrend・GdpPcTrend	消さない：試験の盤が読むだけ
+70	GdpPeak・GdpPcPeak	消さない：試験の盤が落ち込みを置くために書くだけ
+123	CurrencyReformBurnCap	消さない：型の表の試験で隣の名が当たっただけ・乗せる先は通貨の線
+124	CurrencyReformBurnShare	消さない：別の値・挙動。乗せる先＝root1221_taxtiming.md:243
+133	DiscriminationLiteracy	消さない：別の値・挙動。乗せる先＝名簿の束のまま
+142	EmigrationMaxPerQuarter	消さない：別の値・挙動。乗せる先＝台帳 A133（裁定の台帳.md:323）
+143	EthnicDraw	消さない：別の値・挙動。乗せる先＝名簿の束のまま
+162	HealthFillCapacityBonus	消さない：同じ波の線 c374lc が持つ
+203	OverworkHealthSlope	消さない：別の値・挙動。乗せる先＝root1221_growthpop.md（扶養力・推測）
+224	ScaleFloor	消さない：別の値・挙動。乗せる先＝root1221_ceilings.md:124・A125
+225	ScaleMax	消さない：別の値・挙動。乗せる先＝root1221_ceilings.md:123・A125
+246	UnityMilitaryQuality	消さない：別の値・挙動。乗せる先＝名簿の束のまま
+270	国営の工場の比例の目標の四捨五入	消さない：別の値・挙動。乗せる先＝名簿の束のまま
+279	ColonialUnrestHomeWeight・ColoniesForFullColonial	消さない：別の値・挙動。乗せる先＝root1221_ceilings.md §3-9（:189）・A093
+280	ConscriptionPreWar	消さない：別の値・挙動。乗せる先＝戦争の作り直し（A093）
+307	PriceLevelFloor	消さない：別の値・挙動。乗せる先＝root1221_ceilings.md:92（§3-3）
+346	AI の関税の緩めとスタンスの決まった目標	消さない：別の値・挙動。乗せる先＝貿易が要る世界（345 と同じ線）
+389	為替の偏り ±0.2（0.2 は係数ですらない・ExchangeTradeAdjust 3.0）	消さない：別の値・挙動。乗せる先＝束〈市場と財政の天井と床〉・A133
+392	国債の評価損の重み Clamp01(債務÷年の GDP)（BondLossConfWeight 0.	消さない：別の値・挙動。乗せる先＝束〈市場と財政の天井と床〉
+393	過熱の脆さ max(0, 熱−1.0)（OverheatFragility 1.1・閾値 1.0）と	消さない：信頼の側の閾値で、金利の目標とは別の式・乗せる先〈市場と財政の天井と床〉
+426	聖職者への流れ Math.Min(1, attract÷ClergyAttractThreshold	消さない：別の値・挙動。乗せる先＝中流の入りと出（A101）
+432	AI の点数の切り（与信の系列 FinanceCap・財政の苦しさの閾値 MilitaristEsc	消さない：別の値・挙動。乗せる先＝AI の方針の作り直し
+434	AI の減税の下限 OpulenceTaxFloor 0.25＝1 回に動く幅の上限	消さない：別の値・挙動。乗せる先＝国庫の積みの線（dbt・fsc・fsc2 の続き・root1221_growth
+440	国営の建設を月の支出が緩衝×FacilityBuildOutlayShare 0.10 を超えると止	消さない：別の値・挙動。乗せる先＝国庫の積みの線・段 C の国営の投資
+441	豊かさの線＝(緩衝＋FiscalBufferSoldierPayWeight 0.5×兵の給料)×O	消さない：別の値・挙動。乗せる先＝国庫の積みの線（dbt・fsc・fsc2 の続き）
+442	専売の段は国庫が緩衝を超えると 1 段下がるが、構えごとの床 1〜3 と開幕の段 OpeningSt	消さない：別の値・挙動。乗せる先＝国庫の積みの線（3-2 の 1 の (d)）
+445	外資の配当が固定の率 CapitalDividendRatePerQuarter 0.02。地代から	消さない：型の表の試験で隣の名が当たっただけ
+503	金銀の本位を機構が止めて戻す（GoldSuspendMinFundingRatio 0.7・Gold	消さない：別の値・挙動。乗せる先＝通貨制度の束（ver2.0 の後）
+504	切り下げの記憶が 2% を超える間は本位へ戻れない（CapitalFlightDistrustThr	消さない：別の値・挙動。乗せる先＝前の行と同じ線・名簿 342（同じ係数）・46
+521	暴動と譲歩の下駄 RiotMilitancyThreshold 0.5	消さない：別の値・挙動。乗せる先＝法の作り直し（ver2.0 の後）・暴動の項は支配度の側
+539	法を下げる向き・目標を置く向きの、プレイヤーと AI の門の差（農奴解放・土地改革ほか 5 法・税と	消さない：別の値・挙動。乗せる先＝画面の束の後の小さい挙動の線
+（差分は当たらないが席が名指した行）
+478	金融の過熱度 Bank.Heat	消さない：読み手の式を替えただけで欄は残る。貸し÷上限で盤面から出る値なので、欄を消す線が同じ比を渡せばよい（Bank.cs・World.cs は持ち物の外）
+479	貸しの意欲 Credit.cs:67	消さない：乗せる先〈投資と信用の核〉。同時に替えると金利と貸しのどちらの効きか読めない
+359	金本位の金利の差の切り Government.cs:167	消さない：乗せる先〈通貨制度〉。AI の目標を使わない国の式
