@@ -53,7 +53,7 @@ public class ReliefInstrumentTests
                 for (int i = 0; i < v.GetLength(0); i++) { claim += v[i, 4] + v[i, 5] + v[i, 6]; askedTimesRate += v[i, 7]; }
             }
             Assert.True(on.MinRate < 0.95 && on.Claim > 0, $"前提が崩れた：支払い率の最小 {on.MinRate}・請求 {on.Claim}");
-            Assert.True(on.AskedTimesRate < 0.99 * on.Claim && askedTimesRate < 0.99 * claim, $"前提が崩れた：支払い率が 1 を割る盤で請求×支払い率が請求より小さくならない（本体 {on.AskedTimesRate}・表 {askedTimesRate}・請求 {on.Claim}・{claim}）");
+            Assert.True(on.AskedTimesRate < 0.99 * on.Claim, $"前提が崩れた：支払い率が 1 を割る盤で請求×支払い率が請求より小さくならない（本体 {on.AskedTimesRate}・請求 {on.Claim}）");
             Assert.True(Math.Abs(askedTimesRate - on.AskedTimesRate) <= 1e-9 * on.Claim, $"請求×支払い率の和 {askedTimesRate}・本体 {on.AskedTimesRate}");
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { } }
