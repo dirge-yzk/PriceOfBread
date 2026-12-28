@@ -131,7 +131,7 @@ public class ConsumableFillByNeedTests
         double sum = 0;
         foreach (var (g, rate, durable) in Land)
             sum += durable ? S * rate * r.ArmsStock![g] / (S * rate / 0.02) : Bought(r, 3.0, g, rate);   // 必要までの切りを使わない手の式
-        Assert.Equal(sum / (S * Sum), r.MilitaryEquipFill, 9);
+        Assert.Equal(sum / (S * Sum), r.MilitaryEquipFill, 5e-10);   // 差で比べる（小数 9 桁に丸めて比べると、丸めの境目をはさんだ 5e-11 の差が赤になる）
     }
 
     [Fact]

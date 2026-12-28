@@ -259,11 +259,11 @@ public static class MarketFlow
     /// （日をいくら細かく割っても着く所。能力が需要の何千倍も在る上下水道では、またいだまま月を終えると作り手の計画が 0 か桁違いの作り過ぎになる）。</summary>
     private static double ServicePrice(double price, double demand, double read, List<ServiceMaker> makers, Coefficients coef, int days, out int run)
     {
-        double supply = ServiceSupply(price, read, makers, coef);
+        double supply = ServiceSupply(price, read, makers, coef), div = Calendar.DaysPerMonth;
         for (run = 0; run < days;)
         {
             run++;
-            double next = price * (1 + coef.FlowAdjustSpeed * ((demand - supply) / (demand + supply + Eps)) / Calendar.DaysPerMonth);
+            double next = price * (1 + coef.FlowAdjustSpeed * ((demand - supply) / (demand + supply + Eps)) / div);
             if (Same(next, price)) break;
             double there = ServiceSupply(next, read, makers, coef);
             if ((demand - supply) * (demand - there) < 0)
