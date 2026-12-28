@@ -1,0 +1,60 @@
+(2362) c372md 突然変異の記録（使い捨ての写し D:/PoB_work/c372md_mut・SimCore と試験は木 HEAD〔数の写しの取り直しの後〕・2026-12-28）
+m1〜m4 は DoctorMaterialTests（6）と BreakDetectionTests（2）、m5 は PhantomProductionTests（7）、m0 はその全部。どれも登録 [7] の表のとおり赤。
+| 名 | 壊し方 | 赤 |
+| m0 | 何も変えない | 0／15 |
+| m1 | Catalog.cs と goods.json へ石鹸 0.05 を戻す（着手前の表） | 3／8（盤1・盤3・盤4） |
+| m2 | 薬も消す | 6／8（盤1〜盤4 の全部） |
+| m3 | goods.json だけ石鹸を戻す | 4／8（盤1・盤3・盤4・表の一致の番人） |
+| m4 | EconomyStep.cs の〔f = Math.Min(f, r)〕→Max（材料の届きの一番小さい比を読まない） | 3／8（盤2 の 3 点） |
+| m5 | EconomyStep.cs の、発見の門が閉じたら操業規模を 0 にする行を外す | 1／7（技術ゲートが0の財は操業規模も0になる） |
+--- 出力
+== m0 rc=0
+     成功: 15
+テストの合計数: 15
+== m1 rc=1
+     失敗: 3
+     成功: 5
+   診た量：手の数 68.5・実際 0
+  失敗 DoctorMaterialTests.盤1_石鹸の棚が空でも薬が在れば計画の満額を診る
+  失敗 DoctorMaterialTests.盤3_財の表の医療の材料は薬0_1だけ
+  失敗 DoctorMaterialTests.盤4_開幕の全ての国と州の医者の材料は薬0_1だけ
+テストの合計数: 8
+== m2 rc=1
+     失敗: 6
+     成功: 2
+   薬の届き：手の数 0.1・実際 1
+   薬の届き：手の数 0.5・実際 1
+   薬の届き：手の数 0・実際 1
+   薬の注文：手の数 6.8500000000000005・実際 0
+  失敗 DoctorMaterialTests.盤1_石鹸の棚が空でも薬が在れば計画の満額を診る
+  失敗 DoctorMaterialTests.盤2_薬の棚が足りない分だけ診る量が減る(share: 0)
+  失敗 DoctorMaterialTests.盤2_薬の棚が足りない分だけ診る量が減る(share: 0.10000000000000001)
+  失敗 DoctorMaterialTests.盤2_薬の棚が足りない分だけ診る量が減る(share: 0.5)
+  失敗 DoctorMaterialTests.盤3_財の表の医療の材料は薬0_1だけ
+  失敗 DoctorMaterialTests.盤4_開幕の全ての国と州の医者の材料は薬0_1だけ
+テストの合計数: 8
+== m3 rc=1
+     失敗: 4
+     成功: 4
+   診た量：手の数 68.5・実際 0
+  失敗 BreakDetectionTests.埋め込みgoodsJsonはBuiltinGoodsと内容一致する
+  失敗 DoctorMaterialTests.盤1_石鹸の棚が空でも薬が在れば計画の満額を診る
+  失敗 DoctorMaterialTests.盤3_財の表の医療の材料は薬0_1だけ
+  失敗 DoctorMaterialTests.盤4_開幕の全ての国と州の医者の材料は薬0_1だけ
+テストの合計数: 8
+== m4 rc=1
+     失敗: 3
+     成功: 5
+   薬の届き：手の数 0.1・実際 1
+   薬の届き：手の数 0.5・実際 1
+   薬の届き：手の数 0・実際 1
+  失敗 DoctorMaterialTests.盤2_薬の棚が足りない分だけ診る量が減る(share: 0)
+  失敗 DoctorMaterialTests.盤2_薬の棚が足りない分だけ診る量が減る(share: 0.10000000000000001)
+  失敗 DoctorMaterialTests.盤2_薬の棚が足りない分だけ診る量が減る(share: 0.5)
+テストの合計数: 8
+== m5 rc=1
+     失敗: 1
+     成功: 6
+   日本／北九州／硫黄 は技術ゲート0なのに操業規模 0.7826129773999946
+  失敗 PhantomProductionTests.技術ゲートが0の財は操業規模も0になる
+テストの合計数: 7
