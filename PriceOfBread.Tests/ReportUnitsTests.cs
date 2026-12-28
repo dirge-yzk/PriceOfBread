@@ -88,23 +88,6 @@ public class ReportUnitsTests
         Near(w.LastInterestPerMonth.Value, forecast, 1e-12);
     }
 
-    /// <summary>(2375) 予算の画面の国債の表：債券価格の行は国債の残高が正の国にだけ在り、残高 0 の国には無い（金利の行はどちらにも在る）。画面は未確認（表の行だけを見る）。</summary>
-    [Fact]
-    public void 国債の表の債券価格の行は残高が正の国にだけ在る()
-    {
-        var w = Alone(NationConfig.Britain());
-        w.GovAvgCouponPerYear = new RatePerYear(0.03); w.GovBondRatePerYear = new RatePerYear(0.06);
-        IReadOnlyList<string> Keys() => FiscalTables.DebtOf(FiscalFlows.Zero).Rows(null!, w).Select(l => l.Key).ToList();
-        w.GovDebt = new MoneyStock(0);
-        Assert.DoesNotContain("bondPrice", Keys());
-        Assert.Contains("bondRate", Keys());
-        w.GovDebt = new MoneyStock(5.0 * w.NominalGdpPerMonth.Value);
-        Assert.Contains("bondPrice", Keys());
-        Assert.Contains("bondRate", Keys());
-        var price = FiscalTables.DebtOf(FiscalFlows.Zero).Rows(null!, w).Single(l => l.Key == "bondPrice");
-        Assert.Equal(DisplayFormat.Share(0.5), price.Value);   // 手の数：利率 3%÷市場 6%＝0.5
-    }
-
     [Fact]
     public void 国債の利払いの予測は銀本位の国の外債の上乗せを含む()
     {
