@@ -86,7 +86,7 @@ public class InstrumentsCollectionGuardTests
     public void M1_札の無い作り物の字は赤で_札のある字と入れ子の作り物と注は緑()
     {
         var none = Scan("public class A\n{\n    void F() { Instruments.Configure(d, null); }\n}\n");
-        Assert.Equal(1, none.Types); Assert.Equal([(3, "A")], none.Bad);
+        Assert.Equal(1, none.Types); var one = Assert.Single(none.Bad); Assert.Equal(3, one.Line); Assert.Equal("A", one.Type);
 
         var tagged = Scan("[Collection(\"Instruments\")]   // 札\npublic class A\n{\n    void F() { Instruments.Configure(d, null); }\n}\n");
         Assert.Equal(1, tagged.Types); Assert.Empty(tagged.Bad);
@@ -98,7 +98,7 @@ public class InstrumentsCollectionGuardTests
         Assert.Equal(1, nestedHelper.Types); Assert.Empty(nestedHelper.Bad);
 
         var nestedUntagged = Scan("public class A\n{\n    sealed class Rig\n    {\n        public Rig() { Instruments.Configure(d, null); }\n    }\n}\n");
-        Assert.Equal([(5, "Rig")], nestedUntagged.Bad);
+        var two = Assert.Single(nestedUntagged.Bad); Assert.Equal(5, two.Line); Assert.Equal("Rig", two.Type);
 
         var nestedOwnTag = Scan("public class A\n{\n    [Collection(\"Instruments\")]\n    public class B\n    {\n        void F() { Instruments.Configure(d, null); }\n    }\n}\n");
         Assert.Empty(nestedOwnTag.Bad);
