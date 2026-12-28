@@ -474,28 +474,28 @@ public partial class GameViewModel
             if (EconomyStep.AllPresent(c.MilitaryQualityGoods, ng))
             {
                 double remaining = Math.Max(0, r.MilitaryBudget - basePlan.PaidCost);
-                double qCost = EconomyStep.TierCost(r, c, c.MilitaryQualityGoods, qRates, true);   // ★(474) 上位段の見積（エンジンの OrderTier と同じ1本）
-                double qAfford = qCost > Eps ? Math.Min(1.0, remaining / qCost) : 0.0;
+                double qCost = EconomyStep.TierCost(r, c, c.MilitaryQualityGoods, qRates, true, true);   // ★(474)(2367) 上位段の望む量の費用（エンジンの OrderTier と同じ1本）
+                double qAfford = EconomyStep.BudgetShare(remaining, qCost);
                 AddGroup(rows, "上位装備", TierRows("上位", c.MilitaryQualityGoods, qRates, qAfford));
 
                 if (EconomyStep.AllPresent(c.MilitaryTier3Goods, ng))
                 {
                     double remaining3 = Math.Max(0, remaining - qCost * qAfford);
-                    double t3Cost = EconomyStep.TierCost(r, c, c.MilitaryTier3Goods, t3Rates, true);   // ★(474) 最上位段の見積（同上）
-                    double t3Afford = t3Cost > Eps ? Math.Min(1.0, remaining3 / t3Cost) : 0.0;
+                    double t3Cost = EconomyStep.TierCost(r, c, c.MilitaryTier3Goods, t3Rates, true, true);   // ★(474)(2367) 最上位段の望む量の費用（同上）
+                    double t3Afford = EconomyStep.BudgetShare(remaining3, t3Cost);
                     AddGroup(rows, "最上位装備", TierRows("最上位", c.MilitaryTier3Goods, t3Rates, t3Afford));
 
                     if (EconomyStep.AllPresent(c.MilitaryAirGoods, ng))
                     {
                         double remainingA = Math.Max(0, remaining3 - t3Cost * t3Afford);
-                        double aCost = EconomyStep.TierCost(r, c, c.MilitaryAirGoods, airRates, false), airFuelNeed = 0;   // ★(474) 空軍段の見積（エンジンの aCost と同じ1本）
+                        double aCost = EconomyStep.TierCost(r, c, c.MilitaryAirGoods, airRates, false, true), airFuelNeed = 0;   // ★(474)(2367) 空軍段の望む量の費用（エンジンの aCost と同じ1本）
                         if (c.AirFuelRate > 0 && Catalog.CrudeOilId < ng)   // 空軍の燃料（EconomyStep・★2026-08-29点火＝既定0.045。=0なら行なし）
                         {
                             double afNeed = r.MilitaryScale * c.AirFuelRate;
                             if (r.Markets[Catalog.CrudeOilId].LastProduced > Colonial.OilViableProductionFrac * afNeed)
-                            { airFuelNeed = afNeed; aCost += airFuelNeed * Price(Catalog.CrudeOilId); }
+                            { airFuelNeed = afNeed; aCost += airFuelNeed * PriceAfford(Catalog.CrudeOilId) * Price(Catalog.CrudeOilId); }
                         }
-                        double aAfford = aCost > Eps ? Math.Min(1.0, remainingA / aCost) : 0.0;
+                        double aAfford = EconomyStep.BudgetShare(remainingA, aCost);
                         var air = new List<ArmyNeedRow>();
                         for (int b = 0; b < c.MilitaryAirGoods.Length; b++)
                         {
@@ -519,7 +519,7 @@ public partial class GameViewModel
                 var fleetT = EconomyStep.FleetTargetUnits(r, c, _player);
                 var fleetH = EconomyStep.FleetHeldUnits(_player, c);
                 var fleetQ = EconomyStep.FleetOrder(r, c, _player, out double fleetCost);
-                double fAfford = EconomyStep.FleetAfford(_player, c, r, fleetCost);   // ★(688) 充足の式は SimCore の1本（国の Σ州の予算 ÷ 各州が自分の値段で買う額の和・(679) の直しと同じ式・旗 NavalPortProcurement は (824) で焼き込み）
+                double fAfford = EconomyStep.FleetAfford(_player, c, r, fleetCost);   // ★(688) 充足の式は SimCore の1本（国の Σ州の予算 ÷ 各州が自分の値段で望む量の費用の和〔(2367)〕・(679) の直しと同じ式・旗 NavalPortProcurement は (824) で焼き込み）
                 var fleetRows = new List<ArmyNeedRow>();
                 for (int k = 0; k < c.FleetGoodIds.Length; k++)
                 {

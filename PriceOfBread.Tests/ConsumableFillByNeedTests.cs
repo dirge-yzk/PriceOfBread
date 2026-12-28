@@ -74,7 +74,7 @@ public class ConsumableFillByNeedTests
         Assert.Equal(1.0, Multiple(r, 3.0, Catalog.HorseId, Horse), 9);
         double arms = Land.Where(x => x.Durable).Sum(x => x.Rate * r.ArmsStock![x.Id] / (S * x.Rate / 0.02)) / Sum;
         Assert.InRange(arms, 0.0, 0.02);   // 前提：銃と大砲はほぼ 0（その月の作り手の分だけ）
-        Assert.Equal(0.9 / 2.3 + arms, r.MilitaryEquipFill, 9);   // 0.391
+        Assert.Equal(0.9 / 2.3 + arms, r.MilitaryEquipFill, 5e-10);   // 0.391・(2377) 差で比べる（G1b と同じ直し・丸めの境をまたぐ試験のバグ）
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public class ConsumableFillByNeedTests
         foreach (var (g, rate, durable) in Land) if (durable) r.Markets[g].Stock = S * rate * 1000.0;   // 減った分（目標×0.02＝必要）を買い足せる
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
         Assert.Equal(1.0, Multiple(r, 1.0, Catalog.AmmunitionId, Ammo), 9);
-        Assert.Equal(1.0, r.MilitaryEquipFill, 9);
+        Assert.Equal(1.0, r.MilitaryEquipFill, 5e-10);   // (2377) 差で比べる（G1b と同じ直し・丸めの境をまたぐ試験のバグ）
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public class ConsumableFillByNeedTests
         double sum = 0;
         foreach (var (g, rate, durable) in Land)
             sum += durable ? S * rate * r.ArmsStock![g] / (S * rate / 0.02) : Bought(r, 3.0, g, rate);   // 必要までの切りを使わない手の式
-        Assert.Equal(sum / (S * Sum), r.MilitaryEquipFill, 9);
+        Assert.Equal(sum / (S * Sum), r.MilitaryEquipFill, 5e-10);   // (2377) 差で比べる（G1b と同じ直し・丸めの境をまたぐ試験のバグ）
     }
 
     [Fact]
@@ -178,7 +178,7 @@ public class ConsumableFillByNeedTests
         var w = Nation(); var r = w.Region;
         Arm(r, w.Coef, war: 3.0, supply: 0.0, held: 0.0);
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-        Assert.Equal(HandFill(r, 3.0), r.MilitaryEquipFill, 9);
+        Assert.Equal(HandFill(r, 3.0), r.MilitaryEquipFill, 5e-10);   // (2377) 差で比べる（G1b と同じ直し・丸めの境をまたぐ試験のバグ）
         Assert.InRange(r.MilitaryEquipFill, 0.0, 0.15);   // 前提：ほぼ 0（その月の作り手の分だけ）
         Arm(r, w.Coef, war: 3.0, supply: 1000.0, held: 0.0);
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);

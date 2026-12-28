@@ -13,7 +13,7 @@ public class NavalPortProcurementTests
 
     /// <summary>配りの割合＝**本国格の**港の取扱高の比（国の港建設の請求が州に割る比から植民地格を外した1本・分子と分母は同じ述語）。盤面＝英仏（外交は止める）を60日→英の州1・2 を港（取扱高 3 と 1）・他は港でない（取扱高が立っていても数えない）。
     /// 期待値は独立に 3/4・1/4（実装の式を写さない）。取扱高が全て0なら首都が全部（旧の1本）。
-    /// ★追記 1：国の必要額＝各州が自分の値段で買う額の和（港の州に値段を手で置き、期待値は価格×発注量を直に足して作る）・予算の割合＝発注額の比（全ての州で 予算÷発注額 が同じ）。
+    /// ★追記 1：国の必要額＝各州が自分の値段で買う額の和（港の州に値段を手で置き、期待値は価格×発注量を直に足して作る）・予算の割合＝望む量（発注×値段の門）の費用の比（全ての州で 予算÷望む量の費用 が同じ・(2367)）。
     /// 突然変異で赤になる物（記録＝`measurements/navf669_20261030_mutation.txt`）：M1 分母だけ Tier を外す・M2 分子だけ Tier を外す・M3 分母を2倍・M5 首都へ落とさない・M6 上限を首都の値段に戻す・M7 予算の割合を取扱高の比に戻す・M8 州の予算の書き込みが割合を掛けない。</summary>
     [Fact]
     public void 艦の発注は港の州へ取扱高の比で配られ合計は1で港でない州は0()
@@ -42,7 +42,12 @@ public class NavalPortProcurementTests
         for (int k = 0; k < q.Length; k++) { c1 += q[k] * 10; c2 += q[k] * 30; }
         Assert.Equal(0.75 * c1 + 0.25 * c2, need, 9);
         Assert.Equal(0.75, share[1], 12); Assert.Equal(0.25, share[2], 12);
-        Assert.Equal(0.75 * c1 / need, bshare[1], 12); Assert.Equal(0.25 * c2 / need, bshare[2], 12);   // 予算の割合＝発注額の比
+        // (2367) 予算の割合＝望む量の費用（発注×値段の門×値段）の比。門＝1÷(1＋(値段÷(参照×州の物価)÷2.5)^4) を手で組む
+        double w1 = 0, w2 = 0;
+        for (int k = 0; k < q.Length; k++) { w1 += q[k] * 10 * Gate(w.Regions[1], c.FleetGoodIds[k], 10); w2 += q[k] * 30 * Gate(w.Regions[2], c.FleetGoodIds[k], 30); }
+        double wsum = 0.75 * w1 + 0.25 * w2;
+        Assert.True(Math.Abs(w1 / c1 - w2 / c2) > 0.01, $"前提が崩れた：2 つの港の門が同じ（{w1 / c1}・{w2 / c2}）＝発注額の比と見分けられない");
+        Assert.Equal(0.75 * w1 / wsum, bshare[1], 12); Assert.Equal(0.25 * w2 / wsum, bshare[2], 12);
         double bsum = 0; foreach (double x in bshare) bsum += x;
         Assert.Equal(1.0, bsum, 12);
         // 州ごとの予算の書き込み（Simulation が通る1本）＝国の予算 1000 の和が 1000・植民地格と港でない州は 0
@@ -72,6 +77,9 @@ public class NavalPortProcurementTests
         for (int i = 0; i < share.Length; i++) Assert.Equal(i == cap ? 1.0 : 0.0, share[i]);
     }
 
+    /// <summary>(2367) 値段の門の手の式（参照の 2.5 倍で 0.5・4 乗で下がる）。</summary>
+    static double Gate(Region r, int g, double price) => 1.0 / (1.0 + Math.Pow(price / (Catalog.RefPrices[g] * r.PriceLevel) / 2.5, 4));
+
     /// <summary>予算の置き場：海軍の予算は本国格の港の州だけに立ち、発注は予算のある州だけに立つ。
     /// 盤面＝英仏。60日（艦の目標が無い間）→海の必要量を置いて月次の予算が書かれる最初の日に比べる（(824) で旗 NavalPortProcurement の焼き込みに伴い旗 0 の盤面を外した）。
     /// 州ごとに：発注があるのは予算が正の州だけ（予算なしで需要だけ立てない）。
@@ -92,7 +100,7 @@ public class NavalPortProcurementTests
             if (bsum1 > 0) got = true;
         }
         Assert.True(got, "前提が崩れた：海軍の予算が立たない");
-        // 発注があるのは予算が正の州だけ・植民地格の州と港でない州の予算は0（予算÷発注額が全ての州で等しいことは配りの番人が手で置いた値段で見る＝ここは月末の支払い率と値段の動きの後なので見ない）
+        // 発注があるのは予算が正の州だけ・植民地格の州と港でない州の予算は0（予算÷望む量の費用〔発注×値段の門×値段〕が全ての州で等しいことは配りの番人が手で置いた値段で見る＝ここは月末の支払い率と値段の動きの後なので見ない）
         foreach (var r in w1.Regions)
         {
             Assert.Equal(r.NavalBudget > 0, r.NavalOrder is not null);
@@ -197,7 +205,11 @@ public class NavalPortProcurementTests
         var share = new double[w.Regions.Count]; var bshare = new double[w.Regions.Count];
         Assert.NotNull(EconomyStep.NavalPortSplit(w, c, share, bshare, out double need)); Assert.True(need > 0, "前提が崩れた：必要額0");
         EconomyStep.FleetOrder(cap, c, w, out double capCost);
-        for (int i = 0; i < w.Regions.Count; i++) w.Regions[i].NavalBudget = EconomyStep.NavalPortBudget(need * 0.5, share[i], bshare[i]);
+        // (2367) 分母＝望む量の費用（発注×割合×値段の門×値段）を手で組む。発注は国の発注（FleetOrder）＝必要額 need はこれより大きい（値段の門の前）
+        double want = 0; var q = EconomyStep.FleetOrder(cap, c, w, out _)!;
+        for (int k = 0; k < q.Length; k++) want += q[k] * (0.75 * 10 * Gate(ports[0], c.FleetGoodIds[k], 10) + 0.25 * 30 * Gate(ports[1], c.FleetGoodIds[k], 30));
+        Assert.True(want < 0.99 * need, $"前提が崩れた：望む量の費用 {want} が必要額 {need} と見分けられない");
+        for (int i = 0; i < w.Regions.Count; i++) w.Regions[i].NavalBudget = EconomyStep.NavalPortBudget(want * 0.5, share[i], bshare[i]);
         Assert.Equal(0.5, EconomyStep.FleetAfford(w, c, cap, capCost), 9);
         for (int i = 0; i < w.Regions.Count; i++) w.Regions[i].NavalBudget = EconomyStep.NavalPortBudget(need * 3.0, share[i], bshare[i]);
         Assert.Equal(1.0, EconomyStep.FleetAfford(w, c, cap, capCost), 12);
