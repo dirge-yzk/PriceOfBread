@@ -53,20 +53,22 @@ public static partial class Instruments
         /// <summary>成約 1 件：<paramref name="rt"/>＝経路の分解（実の km は計器が道の表から引いた物）・<paramref name="wt"/>＝重さ・<paramref name="mult"/>＝休眠の探しの倍・<paramref name="replaced"/>＝海が使えずに陸の着値で入れ直した候補か。</summary>
         internal void Deal(int buyer, int seller, in TrRoute rt, double wt, double mult, bool replaced)
         {
-            var q = Of(buyer); bool noRoom = cap[buyer] - sea[buyer] <= 0 || cap[seller] - sea[seller] <= 0;
+            var q = Of(buyer);   // 容量の 1e-9 倍までの残りは丸めの大きさ＝〈無い〉と読む
             if (rt.Sea)
             {
-                q[CkSeaW] += wt; q[CkSeaDeals]++; if (noRoom) q[CkNoRoom]++;
+                q[CkSeaW] += wt; q[CkSeaDeals]++; if (Over(buyer) || Over(seller)) q[CkNoRoom]++;
                 sea[buyer] += wt; sea[seller] += wt; seaMul[buyer] += wt * mult; seaMul[seller] += wt * mult;
                 if (!tr[buyer].r.IsPort) { land[buyer] += wt * mult; haul[buyer] += wt * mult * rt.RealLandBuyerKm; }
                 if (!tr[seller].r.IsPort) { land[seller] += wt * mult; haul[seller] += wt * mult * rt.RealLandSellerKm; }
             }
             else
             {
-                q[CkLandW] += wt; q[CkLandDeals]++; if (noRoom) q[CkLandSeaZero]++; if (replaced) q[CkToLandW] += wt;
+                q[CkLandW] += wt; q[CkLandDeals]++; if (Empty(buyer) || Empty(seller)) q[CkLandSeaZero]++; if (replaced) q[CkToLandW] += wt;
                 land[buyer] += wt * mult; land[seller] += wt * mult; haul[buyer] += wt * mult * rt.RealLandBuyerKm; haul[seller] += wt * mult * rt.RealLandSellerKm;
             }
         }
+        bool Empty(int t) => cap[t] - sea[t] <= 1e-9 * cap[t];
+        bool Over(int t) => !(cap[t] > 0) || cap[t] - sea[t] < -1e-9 * cap[t];
         internal void SellerCut(int t, double wt) => Of(t)[CkCutSeller] += wt;
         internal void BuyerCut(int t, double wt) => Of(t)[CkCutBuyer] += wt;
         /// <summary>清算の終わり：本体の海の残り・海と陸の潜在量・陸の運びと突き合わせる（潜在量は四半期の最初の清算だけ）。</summary>

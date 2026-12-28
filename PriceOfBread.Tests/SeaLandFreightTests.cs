@@ -176,6 +176,17 @@ public class SeaLandFreightTests
         Eq(6, b.LandPot(t), "買い手の陸の潜在量（港の州＝海の荷は陸を通らない）");
     }
 
+    /// <summary>B3 の続き：尽きた後に残る海の候補は、陸が最良になった時の二番目にもならない（海 1.2・陸 1.22・海 1.25）。最良の 1 つだけを外す実装なら、陸の値段が使えない海の 1.25 に下がる。</summary>
+    [Fact]
+    public void B3b_買い手の海が尽きた後は残りの海の候補が陸の値段を下げない()
+    {
+        var b = Make(); var uk = Ports(b, Uk); var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step(); t.PortCapacity = 4 * b.W;
+        double f1 = b.Sell(uk[0], t, 1.2, 100, false); b.Sell(uk[1], t, 1.25, 100, false); double f2 = b.Sell(l, t, 1.22, 100, true); b.Buy(t, 2.0, 10); b.Step();
+        Eq(4, b.M(uk[0]).LastExport, "海の成約"); Eq(6, b.M(l).LastExport, "陸の成約");
+        Eq(4 * 1.22 / f1 + 6 * 2.0 / f2, t.MerchantPop!.Debt.Value * b.Fx(t) / b.Unit, "払い（海 4 単位は二番目の陸 1.22・陸 6 単位は買い手の値段 2.0）");
+        Eq(10, b.SeaPot(uk[0]), "一番安い海の売り手"); Eq(0, b.SeaPot(uk[1]), "陸より高い海の売り手");
+    }
+
     [Fact]
     public void B4_売り手だけ海が0なら使える海の着値が値段を決め買い手の海の潜在量には立たない()
     {
