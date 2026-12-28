@@ -1,0 +1,150 @@
+(2367) c373ao 突然変異の出力（写し＝1d93344ce のソース・台本 scripts/instruments/c373ao/mut.py。old＝着手前 ccabf2e70 のエンジン・計器・画面に新しい試験）
+== m0（WarConsumableOrderTests・ArmsOrderOnceTests・NavalPortProcurementTests・WarConsumableScreenTests）rc=0
+成功!   -失敗:     0、合格:    35、スキップ:     0、合計:    35
+成功!   -失敗:     0、合格:     2、スキップ:     0、合計:     2
+
+== old（WarConsumableOrderTests・ArmsOrderOnceTests・NavalPortProcurementTests・WarConsumableScreenTests）rc=2
+  失敗 PriceOfBread.Tests.NavalPortProcurementTests.艦の発注は港の州へ取扱高の比で配られ合計は1で港でない州は0 [454 ms]
+  失敗 PriceOfBread.Tests.NavalPortProcurementTests.艦隊の充足の関数は国のΣ州の予算を各州の値段の必要額で割る [452 ms]
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T2_艦も望む量の費用で割る(share: 1, ships: 1) [2 s]
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T2_艦も望む量の費用で割る(share: 0.5, ships: 0.5) [1 s]
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T1_上位の段と空軍も望む量の費用で割る(q: 1, t: 0.5, a: 0, gun: 0.5, tank: 0.25, air: 0) [2 s]
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T1_上位の段と空軍も望む量の費用で割る(q: 1, t: 1, a: 3, gun: 0.5, tank: 0.5, air: 0.5) [914 ms]
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T1_上位の段と空軍も望む量の費用で割る(q: 1, t: 1, a: 0.5, gun: 0.5, tank: 0.5, air: 0.25) [817 ms]
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T1_上位の段と空軍も望む量の費用で割る(q: 0.5, t: 0, a: 0, gun: 0.25, tank: 0, air: 0) [787 ms]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 2.446269, consumable: 0.5, arms: 0.5) [811 ms]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 1.2231345, consumable: 0.25, arms: 0.25) [771 ms]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 4.2534380000000001, consumable: 0.5, arms: 1) [774 ms]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 9, consumable: 0.5, arms: 1.5) [1 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G9b_品薄の月は必要の量の注文の分だけ配られる [1 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G3_平時の見積もりは着手前とビットまで同じで_発注と払いは望む量の費用で割った式(budget: 1000000) [634 ms]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G3_平時の見積もりは着手前とビットまで同じで_発注と払いは望む量の費用で割った式(budget: 3) [459 ms]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G9_予算が足りても値段が高い月は弾薬を必要の半分しか買わない [1 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数(price: 2.5, budget: 4.2534380000000001, gate: 0.5, arms: 1, consumable: 0.5) [952 ms]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G13_高い財だけを控え_安い財の割りは高い財の門で減らない [847 ms]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G12_予算0の月は注文0で_予算が戻れば注文も戻る [831 ms]
+失敗!   -失敗:    19、合格:    16、スキップ:     0、合計:    35
+  失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5b_値段が高い月の割りと発注もエンジンと同じ [3 s]
+失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2
+
+   NavalPortProcurementTests.cs:line 50
+   NavalPortProcurementTests.cs:line 213
+   ArmsOrderOnceTests.cs:line 85
+   ArmsOrderOnceTests.cs:line 85
+   ArmsOrderOnceTests.cs:line 66
+   ArmsOrderOnceTests.cs:line 66
+   ArmsOrderOnceTests.cs:line 66
+   ArmsOrderOnceTests.cs:line 66
+   WarConsumableOrderTests.cs:line 176
+   WarConsumableOrderTests.cs:line 176
+   WarConsumableOrderTests.cs:line 176
+   WarConsumableOrderTests.cs:line 176
+   WarConsumableOrderTests.cs:line 235
+   WarConsumableOrderTests.cs:line 122
+   WarConsumableOrderTests.cs:line 113
+   WarConsumableOrderTests.cs:line 122
+   WarConsumableOrderTests.cs:line 117
+   WarConsumableOrderTests.cs:line 221
+   WarConsumableOrderTests.cs:line 331
+   WarConsumableOrderTests.cs:line 208
+   WarConsumableOrderTests.cs:line 190
+== m1（WarConsumableOrderTests・WarConsumableScreenTests）rc=2
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 2.446269, consumable: 0.5, arms: 0.5) [12 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 1.2231345, consumable: 0.25, arms: 0.25) [6 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 4.2534380000000001, consumable: 0.5, arms: 1) [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 9, consumable: 0.5, arms: 1.5) [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G9b_品薄の月は必要の量の注文の分だけ配られる [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G3_平時の見積もりは着手前とビットまで同じで_発注と払いは望む量の費用で割った式(budget: 3) [1 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G9_予算が足りても値段が高い月は弾薬を必要の半分しか買わない [1 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数(price: 2.5, budget: 4.2534380000000001, gate: 0.5, arms: 1, consumable: 0.5) [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G13_高い財だけを控え_安い財の割りは高い財の門で減らない [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G12_予算0の月は注文0で_予算が戻れば注文も戻る [828 ms]
+失敗!   -失敗:    10、合格:    11、スキップ:     0、合計:    21
+  失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5b_値段が高い月の割りと発注もエンジンと同じ [12 s]
+失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2
+
+== m2（WarConsumableOrderTests）rc=1
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 2.446269, consumable: 0.5, arms: 0.5) [17 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 1.2231345, consumable: 0.25, arms: 0.25) [5 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 4.2534380000000001, consumable: 0.5, arms: 1) [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 9, consumable: 0.5, arms: 1.5) [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G9b_品薄の月は必要の量の注文の分だけ配られる [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G9_予算が足りても値段が高い月は弾薬を必要の半分しか買わない [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数(price: 2.5, budget: 4.2534380000000001, gate: 0.5, arms: 1, consumable: 0.5) [4 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G13_高い財だけを控え_安い財の割りは高い財の門で減らない [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G12_予算0の月は注文0で_予算が戻れば注文も戻る [2 s]
+失敗!   -失敗:     9、合格:    12、スキップ:     0、合計:    21
+
+== m3（WarConsumableOrderTests）rc=1
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 2.446269, consumable: 0.5, arms: 0.5) [18 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 1.2231345, consumable: 0.25, arms: 0.25) [4 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 4.2534380000000001, consumable: 0.5, arms: 1) [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 9, consumable: 0.5, arms: 1.5) [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G9b_品薄の月は必要の量の注文の分だけ配られる [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G3_平時の見積もりは着手前とビットまで同じで_発注と払いは望む量の費用で割った式(budget: 3) [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G2_予算が足りない戦時は浮いた分が銃と大砲へ行く [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G2b_予算が足りれば銃と大砲は戦時の倍率だけ買う(war: 3) [4 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G2b_予算が足りれば銃と大砲は戦時の倍率だけ買う(war: 1) [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G9_予算が足りても値段が高い月は弾薬を必要の半分しか買わない [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G4_必要に届かない予算では戦時も平時と同じだけ弾薬を買う [6 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数(price: 2.5, budget: 4.2534380000000001, gate: 0.5, arms: 1, consumable: 0.5) [4 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数(price: 0.01, budget: 9, gate: 1, arms: 2.1364359999999998, consumable: 1) [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G1_戦時でも弾薬と馬は必要ちょうどを買う(budget: 9) [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G1_戦時でも弾薬と馬は必要ちょうどを買う(budget: 1000000) [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G6_国庫の払いは予算ちょうどで_州の貯蓄へ全部届く [1 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G13_高い財だけを控え_安い財の割りは高い財の門で減らない [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G10_輜重の燃料は平時の必要に戦時の上乗せを予算の余りの分だけ足して注文する [5 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G12_予算0の月は注文0で_予算が戻れば注文も戻る [1 s]
+失敗!   -失敗:    19、合格:     2、スキップ:     0、合計:    21
+
+== m4（WarConsumableOrderTests）rc=1
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数(price: 2.5, budget: 4.2534380000000001, gate: 0.5, arms: 1, consumable: 0.5) [4 s]
+失敗!   -失敗:     1、合格:    20、スキップ:     0、合計:    21
+
+== m5（WarConsumableOrderTests）rc=1
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 4.2534380000000001, consumable: 0.5, arms: 1) [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数(price: 2.5, budget: 4.2534380000000001, gate: 0.5, arms: 1, consumable: 0.5) [4 s]
+失敗!   -失敗:     2、合格:    19、スキップ:     0、合計:    21
+
+== m6（ArmsOrderOnceTests）rc=1
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T1_上位の段と空軍も望む量の費用で割る(q: 1, t: 0.5, a: 0, gun: 0.5, tank: 0.25, air: 0) [1 s]
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T1_上位の段と空軍も望む量の費用で割る(q: 1, t: 1, a: 3, gun: 0.5, tank: 0.5, air: 0.5) [2 s]
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T1_上位の段と空軍も望む量の費用で割る(q: 1, t: 1, a: 0.5, gun: 0.5, tank: 0.5, air: 0.25) [1 s]
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T1_上位の段と空軍も望む量の費用で割る(q: 0.5, t: 0, a: 0, gun: 0.25, tank: 0, air: 0) [2 s]
+失敗!   -失敗:     4、合格:     4、スキップ:     0、合計:     8
+
+== m7（ArmsOrderOnceTests）rc=1
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T1_上位の段と空軍も望む量の費用で割る(q: 1, t: 0.5, a: 0, gun: 0.5, tank: 0.25, air: 0) [5 s]
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T1_上位の段と空軍も望む量の費用で割る(q: 1, t: 1, a: 3, gun: 0.5, tank: 0.5, air: 0.5) [5 s]
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T1_上位の段と空軍も望む量の費用で割る(q: 1, t: 1, a: 0.5, gun: 0.5, tank: 0.5, air: 0.25) [4 s]
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T1_上位の段と空軍も望む量の費用で割る(q: 0.5, t: 0, a: 0, gun: 0.25, tank: 0, air: 0) [9 s]
+失敗!   -失敗:     4、合格:     4、スキップ:     0、合計:     8
+
+== m8（ArmsOrderOnceTests）rc=1
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T1_上位の段と空軍も望む量の費用で割る(q: 1, t: 1, a: 0.5, gun: 0.5, tank: 0.5, air: 0.25) [5 s]
+失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8
+
+== m9（ArmsOrderOnceTests）rc=1
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T2_艦も望む量の費用で割る(share: 1, ships: 1) [4 s]
+  失敗 PriceOfBread.Tests.ArmsOrderOnceTests.T2_艦も望む量の費用で割る(share: 0.5, ships: 0.5) [4 s]
+失敗!   -失敗:     2、合格:     6、スキップ:     0、合計:     8
+
+== m10（NavalPortProcurementTests）rc=1
+  失敗 PriceOfBread.Tests.NavalPortProcurementTests.艦の発注は港の州へ取扱高の比で配られ合計は1で港でない州は0 [812 ms]
+失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6
+
+== m11（NavalPortProcurementTests）rc=1
+  失敗 PriceOfBread.Tests.NavalPortProcurementTests.艦隊の充足の関数は国のΣ州の予算を各州の値段の必要額で割る [515 ms]
+失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6
+
+== m12（WarConsumableOrderTests）rc=1
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G10_輜重の燃料は平時の必要に戦時の上乗せを予算の余りの分だけ足して注文する [10 s]
+失敗!   -失敗:     1、合格:    20、スキップ:     0、合計:    21
+
+   WarConsumableOrderTests.cs:line 276
+== m13（WarConsumableOrderTests）rc=1
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G3_平時の見積もりは着手前とビットまで同じで_発注と払いは望む量の費用で割った式(budget: 1000000) [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G3_平時の見積もりは着手前とビットまで同じで_発注と払いは望む量の費用で割った式(budget: 3) [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G13_高い財だけを控え_安い財の割りは高い財の門で減らない [4 s]
+失敗!   -失敗:     3、合格:    18、スキップ:     0、合計:    21
+
