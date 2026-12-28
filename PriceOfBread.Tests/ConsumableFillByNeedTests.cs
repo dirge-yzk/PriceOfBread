@@ -98,7 +98,7 @@ public class ConsumableFillByNeedTests
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
         double m = Multiple(r, 3.0, Catalog.AmmunitionId, Ammo);
         Assert.InRange(m, Math.Min(1.0, supply) - 0.4, supply < 1.0 ? 0.999 : 1.0);   // 前提：0.6 の盤は必要に届かず、2.4 の盤は必要まで
-        Assert.Equal(HandFill(r, 3.0), r.MilitaryEquipFill, 9);
+        Assert.Equal(HandFill(r, 3.0), r.MilitaryEquipFill, 1e-9);   // 差で比べる：9 桁に丸めてから比べると、差が 6e-11 でも丸めの境をまたいだ盤で赤になる（医療の材料を変えた木で起きた・差そのものは前と同じ）
     }
 
     [Fact]
