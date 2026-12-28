@@ -308,11 +308,10 @@ public sealed class UtilityAgent : INationAgent
     private const double DumpingExportRatio = 1.3;
     private const double DumpingTariff = -0.10;
     internal const double RecessionDrawdownThreshold = 0.08;
-    private const double PreTighteningInterestRate = 0.32;
     private const double EasingInterestRate = 0.05;
-    private const double OverheatHeatThreshold = 0.7;
-    private const double TighteningInterestRate = 0.45;
-    private const double NeutralInterestRate = 0.22;
+    // (2374) 政策金利の目標の直線が通る 2 点（過熱度・目標）。旧の段で実際に効いていた目標 0.20・0.30・0.45（5% 刻み）の、隣どうしの真ん中（〈AI の推奨・確認待ち〉）。
+    private const double PolicyRateHeatLow = 0.525, PolicyRateAtHeatLow = 0.25;
+    private const double PolicyRateHeatHigh = 0.7, PolicyRateAtHeatHigh = 0.375;
     private const double EducationEaseFloor = 0.3;
     private const double EducationEaseSpan = 0.7;
     private const double FiscalTaxStressMult = 0.4;
@@ -1102,9 +1101,7 @@ public sealed class UtilityAgent : INationAgent
         double drawdown = w.GdpDrawdown.Value;
         double heat = w.FinancialHeat;
         if (drawdown > RecessionDrawdownThreshold) p.InterestRateTarget = EasingInterestRate;
-        else if (heat > OverheatHeatThreshold) p.InterestRateTarget = TighteningInterestRate;
-        else if (heat > OverheatHeatThreshold * w.Coef.PreTightenHeatFrac.Value) p.InterestRateTarget = PreTighteningInterestRate;
-        else p.InterestRateTarget = NeutralInterestRate;
+        else p.InterestRateTarget = PolicyRateAtHeatLow + (heat - PolicyRateHeatLow) * (PolicyRateAtHeatHigh - PolicyRateAtHeatLow) / (PolicyRateHeatHigh - PolicyRateHeatLow);   // (2374) 過熱度に比例（値域 0〜1 は Government.Step が守る）
 
         double fiscalStress = FiscalStressOf(w);
         if (Instruments.On) Instruments.FiscalStress(w, fiscalStress);
