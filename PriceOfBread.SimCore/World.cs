@@ -226,7 +226,7 @@ public sealed class World
     /// <summary>梯子の**家計の購入額**（＝pop が実際に買った量×参照価格）を1回の走査で集計する唯一の場所。
     /// 戻り値＝(専売中の財の合計, 梯子の全体, 専売中の財数, 梯子の財数)。
     /// ★ベース＝<see cref="Market.PopBought"/>＝EconomyStep が**専売を取るのと同じ行・同じ数量**で記帳している既存の台帳
-    ///   （EconomyStep.cs の pop 消費ループ：<c>popBought[...] += qty</c> と <c>StateSpent[StateMonopoly] -= qty*price*stateMonop</c> が隣り合う）。
+    ///   （EconomyStep.cs の pop 消費ループ：<c>popBought[...] += qty</c> と、専売の上乗せを国庫へ積む <c>TakeMonopoly</c> が隣り合う。役務の道も同じ）。
     ///   ⚠<see cref="Market.LastSold"/> を使ってはいけない＝工場投入・投資・軍需を含む合算で、それらは専売を1ポンドも払わない
     ///     ＝課税されない量を分母に入れることになる（この改修が潰している非対称そのもの）。梯子に入っているのに pop が一度も買わない
     ///     6財（労働力・行政・兵力・高度労働力・農業労働力・上下水道＝baseNeed=0 の役務・(1789) 電化インフラは財ごと消した）は自動的に重み0
