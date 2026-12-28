@@ -2412,12 +2412,12 @@ public static class EconomyStep
         return false;
     }
 
-    /// <summary>国家が買いたい量＝必要×払える割合（予算÷見積）（(1789) c235el 価格の門は電化インフラだけが使っていた＝財ごと消した）。見積＝必要×max(価格, Eps)×mul（<paramref name="est"/> に返す）。予算は据え置き＝買い控えた分の国庫は残る。</summary>
+    /// <summary>国家が買いたい量＝必要×払える割合（予算÷見積）（(1789) c235el 価格の門は電化インフラだけが使っていた＝財ごと消した）。見積＝必要×max(価格, Eps)×mul（<paramref name="est"/> に返す）。予算が見積に足りる月は必要の全量＝値段がどれほど低くても買う（小さい見積を 0 に落とすと、下の端の無い役務の値段が底で錠になる）。予算は据え置き＝買い控えた分の国庫は残る。</summary>
     internal static double StateProcureWant(double need, double price, double mul, double budget, out double est)
     {
         est = need * Math.Max(price, Eps) * mul;
-        double afford = est > Eps ? Math.Min(1.0, budget / est) : 0.0;
-        return need * afford;
+        // 予算が足りれば全量・足りなければ予算÷見積・見積が数でなければ 0
+        return need * (est <= budget ? 1.0 : est > 0 ? budget / est : 0.0);
     }
 
     /// <summary>決済：買えた量＝買いたい量×配給率。支払い＝買えた量×清算価格×mul を財の売上と国庫の行政費の支出に積む。戻り値＝買えた量。</summary>
