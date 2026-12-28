@@ -178,7 +178,7 @@ public class ConsumableFillByNeedTests
         var w = Nation(); var r = w.Region;
         Arm(r, w.Coef, war: 3.0, supply: 0.0, held: 0.0);
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-        Assert.Equal(HandFill(r, 3.0), r.MilitaryEquipFill, 9);
+        Assert.Equal(HandFill(r, 3.0), r.MilitaryEquipFill, 1e-9);   // 差で比べる（G1c と同じ訳）
         Assert.InRange(r.MilitaryEquipFill, 0.0, 0.15);   // 前提：ほぼ 0（その月の作り手の分だけ）
         Arm(r, w.Coef, war: 3.0, supply: 1000.0, held: 0.0);
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);

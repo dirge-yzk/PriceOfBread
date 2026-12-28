@@ -1,0 +1,81 @@
+# (2367) c373ao フルスイートの赤の探り（使い捨ての写し・着手前 ccabf2e70＝old・線 e3225d6da＝new・種 1789 と 1〜25・フランスとイギリスの 2 国・探り scripts/instruments/c373ao/ProbeAo.cs.txt）
+## A 賃金の比（LawHoursFactoryOnlyTests の ⑦ と同じ盤・種だけを替えた。試験の範囲は 1.02〜1.30）
+1:1.0421 2:1.0542 3:1.0975 4:1.0089 5:1.0467 6:1.0191 7:1.0372 8:1.0414 9:1.0387 10:1.0453 11:1.0269 12:1.0330 13:1.0290 14:1.0582 15:1.0331 16:1.0288 17:1.0133 18:1.0280 19:1.0656 20:1.0424 21:1.0518 22:1.0537 23:1.0424 24:1.0489 25:1.0178 1789:1.0353 
+old 平均 1.0400・種 26・1.02 未満 4・1 以下 0
+1:1.0409 2:1.0379 3:1.0462 4:1.0217 5:1.0309 6:1.0168 7:1.0109 8:1.0329 9:1.0178 10:1.0515 11:1.0232 12:1.0238 13:1.0098 14:1.0336 15:1.0256 16:1.0090 17:1.0318 18:1.0247 19:1.0456 20:1.0532 21:1.0476 22:1.0331 23:1.0498 24:1.0458 25:1.0338 1789:1.0093 
+new 平均 1.0310・種 26・1.02 未満 6・1 以下 0
+## B 戦争の盤（OneFront・LosingWar と同じ 2 国・WarDeclareTension＝1e9）。x＝戦争が在るか国の数が 2 でない四半期・.＝静か（Q1〜Q80・右は種）
+[old]
+xxxxxxxxxxx..................................................................... 1
+xxxxxxxxxxx..................................................................... 2
+xxxxxxxxxxx..................................................................... 3
+xxxxxxxxxxx..................................................................... 4
+xxxxxxxxxxx..................................................................... 5
+xxxxxxxxxxx..................................................................... 6
+xxxxxxxxxxx..................................................................... 7
+xxxxxxxxxxx..................................................................... 8
+xxxxxxxxxxx..................................................................... 9
+xxxxxxxxxxx..................................................................... 10
+xxxxxxxxxxx..................................................................... 11
+xxxxxxxxxxx..................................................................... 12
+xxxxxxxxxxx..................................................................... 13
+xxxxxxxxxxx..................................................................... 14
+xxxxxxxxxxx..................................................................... 15
+xxxxxxxxxxx..................................................................... 16
+xxxxxxxxxxx..................................................................... 17
+xxxxxxxxxxx..................................................................... 18
+xxxxxxxxxxx..................................................................... 19
+xxxxxxxxxxx..................................................................... 20
+xxxxxxxxxxx..................................................................... 21
+xxxxxxxxxxx..................................................................... 22
+xxxxxxxxxxx..................................................................... 23
+xxxxxxxxxxx..................................................................... 24
+xxxxxxxxxxx..................................................................... 25
+xxxxxxxxxxx..................................................................... 1789
+英仏の戦争がある種 0／26・Q40 で静かでない種 0／26・英仏の戦争の月数の最大（種ごと） 
+[new]
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.................................... 1
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..................... 2
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx........................ 3
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx................. 4
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..................................... 5
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx................................ 6
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx............................................ 7
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx............................................... 8
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx................. 9
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx........................... 10
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.................. 11
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx........................... 12
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.................................... 13
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx................................. 14
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx............................................. 15
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.................................. 16
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx................................... 17
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..................... 18
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.......................................... 19
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..................... 20
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx............................ 21
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..................................... 22
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx............................... 23
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx................. 24
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.............................. 25
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.............................. 1789
+英仏の戦争がある種 26／26・Q40 で静かでない種 22／26・英仏の戦争の月数の最大（種ごと） 87 93 96 102 117 117 120 120 123 126 129 132 135 138 138 144 147 147 156 165 165 165 174 177 177 177 
+## C 種 1789 の Q3〜Q5 の月末の戦力と記録
+[old]
+    1783 フランスと琉球が開戦した
+    1783 琉球がフランスの侵略に抗して開戦
+Q3m3 仏0.3718 英0.2135 緊張86.80 投射英→仏0.437 仏→英0.530 厭戦 仏0.02 英0.00 戦フランス-琉球 琉球の宗主なし 英琉同盟False 緊張英琉0.0
+Q4m3 仏0.4120 英0.2130 緊張111.17 投射英→仏0.436 仏→英0.531 厭戦 仏0.03 英0.00 戦フランス-琉球 琉球の宗主なし 英琉同盟False 緊張英琉0.0
+Q5m3 仏0.3886 英0.2560 緊張135.52 投射英→仏0.440 仏→英0.527 厭戦 仏0.03 英0.00 戦フランス-琉球 琉球の宗主なし 英琉同盟False 緊張英琉0.0
+[new]
+    1783 フランスと琉球が開戦した
+    1783 琉球がフランスの侵略に抗して開戦
+Q3m3 仏0.5201 英0.2131 緊張86.80 投射英→仏0.437 仏→英0.530 厭戦 仏0.02 英0.00 戦フランス-琉球 琉球の宗主なし 英琉同盟False 緊張英琉0.0
+Q4m3 仏0.4380 英0.2455 緊張111.15 投射英→仏0.434 仏→英0.533 厭戦 仏0.03 英0.00 戦フランス-琉球 琉球の宗主なし 英琉同盟False 緊張英琉0.0
+Q5m3 仏0.3623 英0.2524 緊張157.10 投射英→仏0.436 仏→英0.530 厭戦 仏0.03 英0.00 戦フランス-琉球,イギリス-フランス 琉球の宗主なし 英琉同盟False 緊張英琉0.0
+    1784 イギリスとフランスが開戦した
+    1784 フランスがイギリスの調停を拒んだ
+## D 直しの案（枝には入れていない）：OneFront と LosingWar の `sim.Coef.WarDeclareTension = 1e9;` の後ろへ ` sim.Coef.InterventionMotiveRatio = 1e9;` を足す（調停の口も止める・Assert と種はそのまま）
+[new] WarThemeTests＋SeatWearOnlyTests 成功!   -失敗:     0、合格:    46、スキップ:     0、合計:    46
+[old] WarThemeTests＋SeatWearOnlyTests 成功!   -失敗:     0、合格:    46、スキップ:     0、合計:    46
