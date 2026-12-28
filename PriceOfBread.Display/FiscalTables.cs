@@ -36,8 +36,8 @@ public static class FiscalTables
 {
     /// <summary>関税の上限（下限は <see cref="Coefficients.TariffFloor"/>・負＝ダンピング）。</summary>
     public const double TariffCeil = 0.75;
-    /// <summary>政策金利の上限。</summary>
-    public const double InterestCeil = 0.5;
+    /// <summary>政策金利の上限（(2379) 名簿 360：0.5→1.0＝AI の目標は 0〜約 0.95 まで動き本体は 0〜1 を受ける＝プレイヤーだけ 0.5 で止めない）。</summary>
+    public const double InterestCeil = 1.0;
     private const int LeverStages = 4;   // レバーの段の区間数（ボタンは 5 個）
 
     // ===== レバーの 5 段（法ではない 4 本＝行政費・技師の招聘・関税・政策金利）=====
@@ -369,7 +369,7 @@ public static class FiscalTables
         double gdpYear = w.NominalGdpPerMonth.Value > 1e-9 ? Math.Min(9.99, Calendar.ToGdpYear(w.GovDebt, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth)).Value) : 0;
         rows.Add(new("debtGdp", "国債", "対年GDP", $"{DisplayFormat.Share(gdpYear)}"));
         rows.Add(new("bondRate", "国債", "金利", $"{DisplayFormat.Share(w.GovBondRatePerYear)}"));
-        rows.Add(new("bondPrice", "国債", "債券価格", $"{DisplayFormat.Share(w.BondPrice)}"));
+        if (w.GovDebt > default(MoneyStock)) rows.Add(new("bondPrice", "国債", "債券価格", $"{DisplayFormat.Share(w.BondPrice)}"));   // (2379) 国債の残高が 0 の国は価格を持つ物が無い＝行を足さない（金利の行は残す）
         if (w.ForeignDebt.Value > 1) rows.Add(new("foreignDebt", "国債", "うち対外", DisplayFormat.Money(w.ForeignDebt.Value)));
         if (w.AusterityIntensity > 0) rows.Add(new("austerity", "国債", "債務緊縮の強度", $"{DisplayFormat.Share(w.AusterityIntensity)}"));
         if (w.CumulativeDevaluation > 1) rows.Add(new("devaluation", "国債", "切下げ累計", DisplayFormat.Money(w.CumulativeDevaluation)));

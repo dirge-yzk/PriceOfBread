@@ -304,7 +304,8 @@ public class PlaceBlockedLawTests
 
     [Theory]
     [InlineData("0.5", 0.5)]
-    [InlineData("1.0", 0.5)]
+    [InlineData("1.0", 1.0)]
+    [InlineData("1e30", 1.0)]
     public void 政策金利は画面の最上まで置ける(string raw, double expect)
     {
         var w = NewWorld(NationConfig.Britain);
