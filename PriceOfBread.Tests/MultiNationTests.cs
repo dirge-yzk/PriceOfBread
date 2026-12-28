@@ -446,9 +446,8 @@ public class MultiNationTests4
     }
 
     // ===== 近代化投資の裁量（2026-08-10 是正の番人）=====
-    // 背景：Simulation.QuarterStart が**プレイヤー国を含む全国**へ毎四半期 AutoEngineerInviteFrac を代入していた。
-    //       AI国は直後の DecideQuarter が自分の値で上書きするので無害だったが、NullAgent のプレイヤー国には上書きが来ない＝
-    //       財政タブのスライダーで動かしても次の四半期に必ず自動値へ戻る＝レバーが構造的に効かなかった。
+    // 背景：Simulation.QuarterStart が以前は全国へ毎四半期 近代化投資の率の先書きをしていた（消した）。
+    //       AI国は直後の DecideQuarter が自分の値で上書きする。NullAgent の国には上書きが来ない＝置いた率が残る。
     // 判定は Power.IsPlayer（UI と Runner の warmtest だけが立てる）＝自己対戦・較正・テストは一度も立てない＝AI挙動はビット不変。
     [Fact]
     public void 近代化投資はプレイヤー国だけ毎期の自動値に上書きされない()
@@ -472,10 +471,24 @@ public class MultiNationTests4
     }
 
     [Fact]
-    public void プレイヤー印の無い世界では近代化投資が全国自動のまま()
+    public void プレイヤー国の四半期首は陸海の維持費の比を置き直す()
     {
-        // AI挙動不変の直接確認：IsPlayer を**一度も立てない**（＝自己対戦・較正と同じ条件）なら、
-        // NullAgent の国も含めて従来どおり毎期 AutoEngineerInviteFrac に上書きされる。
+        // 先書きを消した後も、プレイヤー国（何もしない担い手）には四半期首の SetNavalUpkeepShare だけが効く（AI は DecideQuarter の中で同じ関数を通る）。
+        var sim = new MultiNationSim(FourNations(), 1789UL, cfg => new NullAgent()) { DiplomacyFrozen = true };
+        sim.Diplomacy.Powers[0].IsPlayer = true;
+        var w = sim.Nations[0].World; var sp = w.SelfPower!; var p = w.Policy;
+        double pot = ArmyShape.ForcePotential(sp);
+        Assert.True(pot > 0, "前提が崩れた：自国の軍の大きさが0");
+        sp.NeedSea = 3 * pot; sp.NeedLand = 2 * pot; sp.NeedInternal = 1 * pot;
+        p.ArmyUpkeepTarget = 0.45; p.NavyUpkeepTarget = 0.30;   // 比 0.4 → 必要量の比 0.5 へ置き直される
+        sim.Run(1);
+        Assert.Equal(0.5, p.NavyUpkeepTarget / (p.ArmyUpkeepTarget + p.NavyUpkeepTarget), 9);
+    }
+
+    [Fact]
+    public void 印の無い何もしない担い手の国で置いた率が残る()
+    {
+        // 先書きを消した後の形：IsPlayer の印が無くても、何もしない担い手（NullAgent）の国には上書きが来ない。
         var cfgs = FourNations();
         var nullCfg = cfgs[0];
         var sim = new MultiNationSim(cfgs, 1789UL, cfg => ReferenceEquals(cfg, nullCfg) ? new NullAgent() : new UtilityAgent());
@@ -486,6 +499,6 @@ public class MultiNationTests4
 
         sim.Run(8);
 
-        Assert.NotEqual(Lever, nullAgentNation.EngineerInviteFrac, 9);   // 印が無い＝除外されない＝旧挙動のまま
+        Assert.Equal(Lever, nullAgentNation.EngineerInviteFrac, 9);   // 8 四半期の後も置いた率が残る
     }
 }

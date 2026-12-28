@@ -1471,11 +1471,9 @@ public sealed class Simulation
         // 後ろに置くと**AIの判断を上書きしてしまう**（AIはスタンス別の率を使うのに、   ここは一律の近代化率）＝AI挙動を変えない原則に反する。〔履歴 Simulation.cs#165〕
         if (World.SelfPower is { } self)
         {
-            double fs = UtilityAgent.FiscalStressOf(World);
-            // AI国は直後の DecideQuarter が自分の値で上書きするので無害。NullAgent のプレイヤー国には上書きが来ない。〔履歴 Simulation.cs#166〕
-            if (!self.IsPlayer) World.EngineerInviteFrac = UtilityAgent.AutoEngineerInviteFrac(World, fs);
+            // 近代化投資の率の先書きは消した（AI の国は直後の DecideQuarter→Apply が必ず書き直す・プレイヤーの国には上書きが来ない）。〔履歴 Simulation.cs#166〕
             // AI は DecideQuarter の中で同じ関数を通る＝ここは同じ関数を同じ引数で呼ぶだけ（割り振りの式はどこにも書き写さない）。〔履歴 Simulation.cs#167〕
-            else UtilityAgent.SetNavalUpkeepShare(World);
+            if (self.IsPlayer) UtilityAgent.SetNavalUpkeepShare(World);
         }
         if (Instruments.On) Instruments.MonAiBefore(World); if (World.SelfPower is { } mobSelf && World.Diplomacy is { } mobDip && !mobDip.AtWarAny(mobSelf)) World.Mobilized = false; /* (1674) T17 平和なら総動員を戻す＝AI の SelfPlay.cs:642 と同じ述語・プレイヤーの国にも効く */ _agent.DecideQuarter(World); if (Instruments.On) Instruments.MonAiAfter(World);   // DecideQuarter〔履歴 Simulation.cs#168〕
         World.RefreshSubsidies(); UpdateWagePremiums();           // 補助の率の置き直し（AI は上の決めで書いた後＝同じ式）・州の労働価格プレミアム（1 人あたり月次所得の対国平均比・四半期 EMA）を四半期ごとに更新

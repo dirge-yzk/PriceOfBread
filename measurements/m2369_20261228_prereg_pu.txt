@@ -1,0 +1,28 @@
+事前登録 (2369) 線 c373pu（波373・恒等の束・名簿 536 と 呼び手 0 の相続の返しの印）〈AI の推奨・確認待ち〉
+木：ccabf2e70（基線 m2366）から枝 c373pu。
+
+[1] 恒等・予言 0。成績表の腕は回さない（合流の腕 Z が判定）。
+  項 1（名簿 536）：Simulation.QuarterStart の AI の近代化投資の率の先書き（AutoEngineerInviteFrac）を消す。
+     根拠＝AI の国（SelfPower と Diplomacy が在る）は直後の DecideQuarter→Apply（SelfPlay.cs の EngineerInviteFrac の代入）が必ず書き直す。
+     Apply の頭からその代入までに return は無い。先書きと DecideQuarter の間に EngineerInviteFrac を読む行は無い（MonAiBefore は NationPolicy の欄だけを読む）。
+     FiscalStressOf は純関数（先書きのためだけの fs を消す）。
+     変わる所（推測ではなく読んだ範囲）：FactoryPull→FactoryEquipment.Earnings が計算量の台帳 RecipeEquipmentScans を 1 国・1 四半期あたり 1 回ぶん減らす（診断の件数のみ・状態は動かない）。
+  項 2：InstrumentsCearn.cs の EstateRepay（呼び手 0）・_estRepay・EstDebtSettled・EstSettledSnap・列 estateDebtSettledPerQuarter を消す。値はいつも 0。EstDebtMoved は「前−後−(0−0)」→「前−後」（0.0 を引く形＝同じビット）。
+
+[2] 消す物と残す物
+  消す：Simulation.cs QuarterStart の fs と先書き・SelfPlay.cs の AutoEngineerInviteFrac・InstrumentsCearn.cs の EstateRepay/_estRepay/EstDebtSettled/EstSettledSnap・見出しと列 estateDebtSettledPerQuarter。
+  残す：EstDebtMoved・HeirDebtSettled・〔履歴 …〕の印・PlayHarness の EngineerInviteFrac（別の名）・World.EngineerInviteFrac。
+  読み手の grep（SimCore・Runner・App・Display・Tests・scripts・POB_COEF・SaveGame）：AutoEngineerInviteFrac は SelfPlay.cs と Simulation.cs と試験 2 本（FactorySignalTests・MultiNationTests の注）だけ。
+     estateDebtSettledPerQuarter は scripts/instruments/c80eb/read920_carry.py（名で読む・終わった線）と ident.cfg の注・過去の measurements だけ。列の番号読みの読み手は無し（2 桁の番号読みを grep）。EstateRepay の呼び手 0。
+  他の線との重なり：EconomyStep.cs・World.cs・Credit.cs には触れない。WriterRatchetTests の計算量の表は RecipeEquipmentScans が動きうる＝合流が合わせる。
+
+[3] 試験
+  書き換え：FactorySignalTests.cs の 1 本（率＝信号×(1−逼迫)×0.08）・MultiNationTests の〈プレイヤー印の無い世界では〜全国自動のまま〉を〈印の無い何もしない担い手の国で置いた率が残る〉へ（旧の消す・新の 1 本・増減 0）・BillBlockedColumnsTests（EstDebtSettled の Assert と見出し）・CearnTradeColumnsTests（見出し）。
+  番人：RetiredNameRosterTests に DeletedPu2369 の 1 行。
+  突然変異：①先書きを戻す→MultiNationTests の新しい試験が赤 ②プレイヤーの SetNavalUpkeepShare の条件を常に偽→赤が無ければ 1 本足す ③EstateRepay の宣言を戻す→名簿の番人が赤。
+  止める線：何もしない担い手の盤で赤が 5 本を超えたら項 1 を外す。
+
+[4] 合流の腕 Z へ渡す宣言
+  --removed-cols cearn_s:estateDebtSettledPerQuarter・試験の増減 0（名簿の番人は既存の本の中の 1 行）・行の番号を鍵に持つ計器の既知の揺れ。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。

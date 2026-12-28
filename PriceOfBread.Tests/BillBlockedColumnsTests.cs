@@ -112,7 +112,7 @@ public class BillBlockedColumnsTests
                 e2.Size = 0; e2.Debt = new MoneyStock(1e-13); e2.SetSavings(0);
                 var a = Instruments.CearnAccOf(r)!; a.Clear();
                 EmptyPopEstate.Step(w);
-                Assert.Equal(0, a.EmptyDebtAfter); Assert.Equal(0.0, a.EstDebtSettled);   // 旧の主張〈債務は相続の段で動かず空の層に残る〉を替えた：借りは人の居る層が継ぐ＝空の債務者は残らない（線 1）
+                Assert.Equal(0, a.EmptyDebtAfter);   // 旧の主張〈債務は相続の段で動かず空の層に残る〉を替えた：借りは人の居る層が継ぐ＝空の債務者は残らない（線 1）
                 Assert.Equal(7.0, a.EstDebtMoved, 9);   // 返しでなく移った債務
             }
             // 返し以外で債務が減る（債務を相続人へ移す案が入ったときの形）：頭と直後の間に手で 7 → 4 にする
@@ -142,7 +142,7 @@ public class BillBlockedColumnsTests
             sim.StepQuarter(); Instruments.Quarter(sim, 5UL, 0); Instruments.Close(sim);
             var cf = System.IO.Directory.GetFiles(dir, "cearn_s*").Single();
             var ch = HeaderOf(cf);
-            Assert.Contains("\tmerchantDebt\testateDebtSettledPerQuarter\tbillBlockedClearings\tbillBlockedDustClearings\temptyDebtAfterEstate\testateDebtMovedPerQuarter\theirDebtSettledPerQuarter", Instruments.CearnHeaderText);   // 二重の番人として残す：Contains は 7 列の並び（途中の順）・次の EndsWith は末尾の位置（後ろに列が足されたら赤）を別々に守る
+            Assert.Contains("\tmerchantDebt\tbillBlockedClearings\tbillBlockedDustClearings\temptyDebtAfterEstate\testateDebtMovedPerQuarter\theirDebtSettledPerQuarter", Instruments.CearnHeaderText);   // 二重の番人として残す：Contains は 7 列の並び（途中の順）・次の EndsWith は末尾の位置（後ろに列が足されたら赤）を別々に守る
             Assert.EndsWith("\theirDebtSettledPerQuarter\theirDebtAfterSettleSum\tbillWithHeirDebtClearings\tmerchantStockSalesPerQuarter\tnoMerchantClearings\tnoMerchantFrameSpentClearings\tnoMerchantDebtOverHalfClearings", Instruments.CearnHeaderText);
             foreach (var l in System.IO.File.ReadAllLines(cf).Skip(1)) Assert.Equal(ch.Length, l.Split('\t').Length);
             var pf = System.IO.Directory.GetFiles(dir, "cpop_s*").Single();
