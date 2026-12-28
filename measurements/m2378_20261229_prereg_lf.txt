@@ -166,3 +166,5 @@
    OnDoubleReadScanTests：清算の関数が計器の切り替え Instruments.On を読む数が 9→11。台帳と道の分解が別々に読んでいた＝表を上げず、読みを 9 へ戻した（切り替えの判定を計器の中へ移し、成約の所は 1 回の読みを使い回す）。力学の値は変えていない。
    ScalarDeletionTests：試験 SeaLandFreightTests の盤が州の稼働の印を既定と同じ値へ書いていた 1 か所を消した。Assert は同じ。
    直しの後の走査の束（pob_filter fixed28 scan）＋この線の 2 クラス＝351 本 緑。SimCore が変わったので全試験を回し直す。
+ g 全試験（木 77029b2da）：5802（Tests 5278＋Tests.Ui 524）＋FullLength 6・赤 0・スキップ 6・--list-tests と一致。この後の SimCore の差は 0 行。
+   --tests-delta は ＋15（前半の ＋11 と、H1・H2・H3・C6 の 4）。基線 5787→5802。
