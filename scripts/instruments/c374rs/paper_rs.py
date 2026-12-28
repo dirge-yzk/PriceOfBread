@@ -13,7 +13,7 @@ def rd(p,cols):
         except (ValueError,IndexError): pass
 def pct(a,q): a=sorted(a); return a[min(len(a)-1,int(q*len(a)))]
 def q5(x): x=min(1,max(0,x)); return math.floor(x/0.05+0.5)*0.05
-F={'段':lambda h:0.45 if h>0.7 else 0.32 if h>0.525 else 0.22,'甲':lambda h:0.32+(h-0.525)*(0.13/0.175),'丙':lambda h:0.27+(h-0.525)*(0.115/0.175),'丁':lambda h:h*0.45/0.7,'乙':lambda h:0.22+h*(0.23/0.7)}
+F={'段':lambda h:0.45 if h>0.7 else 0.32 if h>0.525 else 0.22,'甲':lambda h:0.32+(h-0.525)*(0.13/0.175),'丙':lambda h:0.27+(h-0.525)*(0.115/0.175),'丁':lambda h:h*0.45/0.7,'乙':lambda h:0.22+h*(0.23/0.7),'戊':lambda h:0.25+(h-0.525)*(0.125/0.175)}
 agg=collections.defaultdict(list);tc=collections.Counter();ty=collections.defaultdict(collections.Counter);natq=collections.Counter();natall=collections.Counter()
 heats=[];capmv=[];real=[];sw=[0,0];jump=collections.Counter();seas=collections.defaultdict(list);corr=[];nseg=0;natr=collections.defaultdict(list);bigd=0
 for s in range(1,11):

@@ -309,9 +309,9 @@ public sealed class UtilityAgent : INationAgent
     private const double DumpingTariff = -0.10;
     internal const double RecessionDrawdownThreshold = 0.08;
     private const double EasingInterestRate = 0.05;
-    // (2374) 政策金利の目標の直線が通る 2 点（過熱度・目標）。旧の段 0.22・0.32・0.45 の、隣どうしの真ん中（〈AI の推奨・確認待ち〉）。
-    private const double PolicyRateHeatLow = 0.525, PolicyRateAtHeatLow = 0.27;
-    private const double PolicyRateHeatHigh = 0.7, PolicyRateAtHeatHigh = 0.385;
+    // (2374) 政策金利の目標の直線が通る 2 点（過熱度・目標）。旧の段で実際に効いていた目標 0.20・0.30・0.45（5% 刻み）の、隣どうしの真ん中（〈AI の推奨・確認待ち〉）。
+    private const double PolicyRateHeatLow = 0.525, PolicyRateAtHeatLow = 0.25;
+    private const double PolicyRateHeatHigh = 0.7, PolicyRateAtHeatHigh = 0.375;
     private const double EducationEaseFloor = 0.3;
     private const double EducationEaseSpan = 0.7;
     private const double FiscalTaxStressMult = 0.4;

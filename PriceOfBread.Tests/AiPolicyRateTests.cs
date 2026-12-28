@@ -8,7 +8,7 @@ using Xunit.Abstractions;
 namespace PriceOfBread.Tests;
 
 /// <summary>(2374) c374rs AI の政策金利の目標は、金融の過熱度の境で跳ばず、過熱度に比例して動く（事前登録 measurements/m2374_20261228_prereg_rs.txt の G1〜G4）。
-/// 期待は全て手の数。直線は（過熱度 0.525・目標 0.27）と（0.7・0.385）を通る＝傾き 0.6571428…・過熱度 0 で −0.075。
+/// 期待は全て手の数。直線は（過熱度 0.525・目標 0.25）と（0.7・0.375）を通る＝傾き 0.7142857…・過熱度 0 で −0.125。
 /// 盤＝英を 1 四半期走らせた世界に、落ち込み・過熱度・貸しの残高・金利だけを置く。</summary>
 public class AiPolicyRateTests(ITestOutputHelper output)
 {
@@ -36,12 +36,12 @@ public class AiPolicyRateTests(ITestOutputHelper output)
     /// <summary>G1：目標は手の数と一致する。貸しの残高が 1 でも 1e9 でも同じ（読むのは上限に対する比）。
     /// ⚠突然変異：段の式へ戻す・傾きを半分にする・過熱度の代わりに貸し残高を読む・0.5 で切る で赤。</summary>
     [Theory]
-    [InlineData(0.3, 0.1221429)]
-    [InlineData(0.525, 0.27)]
-    [InlineData(0.6, 0.3192857)]
-    [InlineData(0.7, 0.385)]
-    [InlineData(0.9, 0.5164286)]
-    [InlineData(1.1, 0.6478571)]
+    [InlineData(0.3, 0.0892857)]
+    [InlineData(0.525, 0.25)]
+    [InlineData(0.6, 0.3035714)]
+    [InlineData(0.7, 0.375)]
+    [InlineData(0.9, 0.5178571)]
+    [InlineData(1.1, 0.6607143)]
     public void 目標は過熱度に比例し貸しの額は読まない(double heat, double expect)
     {
         foreach (double loans in new[] { 1.0, 1e9 })
@@ -81,8 +81,8 @@ public class AiPolicyRateTests(ITestOutputHelper output)
     [Theory]
     [InlineData(0.09, 0.3, 0.05)]
     [InlineData(0.09, 0.9, 0.05)]
-    [InlineData(0.07, 0.3, 0.1221429)]
-    [InlineData(0.07, 0.9, 0.5164286)]
+    [InlineData(0.07, 0.3, 0.0892857)]
+    [InlineData(0.07, 0.9, 0.5178571)]
     public void 不況の間は緩和の金利で不況でなければ過熱度の式(double drawdown, double heat, double expect)
     {
         double t = Target(Board(heat, drawdown));
@@ -90,13 +90,13 @@ public class AiPolicyRateTests(ITestOutputHelper output)
     }
 
     /// <summary>G4：輪の番。信頼と貸しの上限を止めた銀行で、AI の決め→政策の寄り→貸しの 90 日を 40 四半期回す。後ろの 20 四半期の効く目標（5% 刻み）の動きは 1 刻み以内で、
-    /// 金利の平均は手の釣り合い〈過熱度＝信頼×(1−1.5×金利)・金利＝−0.075＋0.6571428×過熱度〉の ±0.03（信頼 0.9 で 0.2737・0.8 で 0.2520）。
+    /// 金利の平均は手の釣り合い〈過熱度＝信頼×(1−1.5×金利)・金利＝−0.125＋0.7142857×過熱度〉の ±0.03（信頼 0.9 で 0.2636・0.8 で 0.2404）。
     /// 段の式は信頼 0.9 と 0.8 で釣り合いを持たず、0.20 と 0.30 の間を行き来する。⚠突然変異：段の式へ戻す・貸し残高を読む で赤。</summary>
     [Theory]
-    [InlineData(0.9, 1.0, 0.0, 0.2737)]
-    [InlineData(0.9, 0.3, 0.45, 0.2737)]
-    [InlineData(0.8, 1.0, 0.0, 0.2520)]
-    [InlineData(0.8, 0.3, 0.45, 0.2520)]
+    [InlineData(0.9, 1.0, 0.0, 0.2636)]
+    [InlineData(0.9, 0.3, 0.45, 0.2636)]
+    [InlineData(0.8, 1.0, 0.0, 0.2404)]
+    [InlineData(0.8, 0.3, 0.45, 0.2404)]
     public void 信頼と上限が動かない銀行では金利の目標が1刻みの内に収まる(double conf, double heat0, double rate0, double balance)
     {
         var w = Board(heat0, rate: rate0);

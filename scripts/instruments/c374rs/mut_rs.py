@@ -8,10 +8,10 @@ HEAT=b'        double heat = w.FinancialHeat;\n'; assert src.count(HEAT)==1
 r=lambda a,b:src.replace(a,b)
 MUT=[('m0','壊さない（対照）','',src),
 ('m1','段の式へ戻す（着手前の式＝何もしない実装）','G1 G1g G2 G3 G4',r(LINE,b'        else p.InterestRateTarget = heat > 0.7 ? 0.45 : heat > 0.7 * 0.75 ? 0.32 : 0.22;')),
-('m2','傾きを半分にする（0.525 の点は同じ）','G1',r(b'(heat - PolicyRateHeatLow) *',b'0.5 * (heat - PolicyRateHeatLow) *')),
-('m3','過熱度の代わりに貸し残高を読む','G1 G2 G3 G4',r(HEAT,b'        double heat = w.Bank?.Loans.Value ?? 0;\n')),
+('m2','傾きを半分にする（0.525 の点は同じ）','G1 G1g G3',r(b'(heat - PolicyRateHeatLow) *',b'0.5 * (heat - PolicyRateHeatLow) *')),
+('m3','過熱度の代わりに貸し残高を読む','G1 G1g G2 G3 G4',r(HEAT,b'        double heat = w.Bank?.Loans.Value ?? 0;\n')),
 ('m4','不況の枝を外す','G3',r(REC,b'        if (false) p.InterestRateTarget = EasingInterestRate;\n')),
-('m5','目標を 0.5 で切る','G1 G2',r(FULL,b'Math.Min(0.5, '+FULL+b')'))]
+('m5','目標を 0.5 で切る','G1 G2 G3',r(FULL,b'Math.Min(0.5, '+FULL+b')'))]
 G=[('目標は過熱度に比例し','G1'),('貸しがほとんど無い国','G1g'),('境の両側で','G2'),('不況の間は','G3'),('信頼と上限が','G4')]
 with open(OUT,'w',encoding='utf-8',newline='\n') as o:
     o.write('# (2374) 突然変異の表（使い捨ての写し・AiPolicyRateTests。門の番は事前登録 measurements/m2374_20261228_prereg_rs.txt の [5]）\n')
