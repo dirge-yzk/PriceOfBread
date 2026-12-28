@@ -121,11 +121,12 @@ public class DevaluationKeepsSavingsHomeTests
         }
         double[] fci = w.Select(x => x.ForeignCapitalIn.Value).ToArray(), sav = w.Select(Savings).ToArray(), ab = w.Select(x => x.CapitalAbroad.Value).ToArray(), bm = w.Select(x => x.BaseMoney.Value).ToArray();
         var guards = Array.ConvertAll(w, x => new MoneyConservation(x));
+        double[] cr = w.Select(x => CapitalMarket.CreditOf(x, coef).Rating).ToArray();   // (2379) Step の前の盤で読む
         CapitalMarket.Step(sim.Nations, coef);
         double total = fci.Sum(), scale = sav.Sum();
         for (int i = 0; i < 3; i++)
         {
-            Assert.True(Math.Abs(w[i].CreditRating - 0.9) < 1e-12, $"前提が崩れた：{Names[i]} の信用 {w[i].CreditRating:R}");
+            Assert.True(Math.Abs(cr[i] - 0.9) < 1e-12, $"前提が崩れた：{Names[i]} の信用 {cr[i]:R}");
             Near(fci[i] * (1 - 0.015), w[i].ForeignCapitalIn.Value, scale, $"{Names[i]} の外資の残高");
             Near(ab[i] * (1 - 0.015), w[i].CapitalAbroad.Value, scale, $"{Names[i]} の対外資産");
             Near(sav[i] - 0.015 * fci[i] + 0.015 * total / 3, Savings(w[i]), scale, $"{Names[i]} の投資家の貯蓄");
@@ -150,13 +151,14 @@ public class DevaluationKeepsSavingsHomeTests
         var coef = Coef(FlightRate, DivRate, 0);
         var (sim, w) = Board(coef, fx, [0.2, 100.0, 0.3], [a, b, c]);
         double[] sav = w.Select(Savings).ToArray(), fci = w.Select(x => x.ForeignCapitalIn.Value).ToArray(), ab = w.Select(x => x.CapitalAbroad.Value).ToArray();
+        double[] cr = w.Select(x => CapitalMarket.CreditOf(x, coef).Rating).ToArray();   // (2379) Step の前の盤で読む
         CapitalMarket.Step(sim.Nations, coef);
 
         double[] drop = new double[3], paid = new double[3];
         double dropGold = 0, paidGold = 0, abGold = 0;
         for (int i = 0; i < 3; i++)
         {
-            double back = FlightRate * (1 - w[i].CreditRating) * fci[i], div = DivRate * (fci[i] - back);
+            double back = FlightRate * (1 - cr[i]) * fci[i], div = DivRate * (fci[i] - back);
             paid[i] = Math.Min(sav[i], back + div);
             drop[i] = back + (div - (paid[i] - Math.Min(sav[i], back)));   // 引き揚げの全額＋払えなかった配当の分だけ請求権が落ちる
             Assert.True(i == 1 ? back + div > 1.5 * sav[i] : back + div < 0.5 * sav[i], $"前提が崩れた：{Names[i]} の請求 {back + div:R}・貯蓄 {sav[i]:R}");

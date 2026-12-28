@@ -36,6 +36,7 @@ public class OffGoldCreditTests
     private static void Debt(World w, double yearsOfGdp) => w.GovDebt = new MoneyStock(w.NominalGdpPerMonth.Value * 12 * yearsOfGdp);
     private static void Spread(World w, double perYear) => w.GovBondRatePerYear = new RatePerYear(w.Coef.BondBaseRatePerYear.Value + perYear);
     private static double Return(World w) { var t = w.Explain!.Get("CapitalReturn"); Assert.Equal(2, t.Count); return t.Sum(x => x.Delta); }
+    private static double Cr(World w, Coefficients c) => CapitalMarket.CreditOf(w, c).Rating;   // (2379) 名簿 477
     private static void Is(double hand, double got, string what, double tol = Near) => Assert.True(Math.Abs(hand - got) <= tol, $"{what}：手の数 {hand:R}・実際 {got:R}");
 
     [Fact]
@@ -44,9 +45,10 @@ public class OffGoldCreditTests
         var coef = new Coefficients(); var (sim, a, b) = Twins(coef);
         foreach (var w in new[] { a, b }) { Debt(w, 0.9); Spread(w, 0.04); }
         a.Convertibility = 0.0; b.Convertibility = 1.0;
+        double crA = Cr(a, coef), crB = Cr(b, coef);   // (2379) Step の前の盤で純関数を読む（Step が国債や為替を動かした後の値と取り違えない）
         CapitalMarket.Step(sim.Nations, coef);
-        Is(0.7 * 0.94, a.CreditRating, "兌換 0 の国の信用"); Is(0.7 * 0.94, b.CreditRating, "兌換 1 の国の信用");
-        Assert.Equal(BitConverter.DoubleToInt64Bits(b.CreditRating), BitConverter.DoubleToInt64Bits(a.CreditRating));
+        Is(0.7 * 0.94, crA, "兌換 0 の国の信用"); Is(0.7 * 0.94, crB, "兌換 1 の国の信用");
+        Assert.Equal(BitConverter.DoubleToInt64Bits(crB), BitConverter.DoubleToInt64Bits(crA));
         Assert.Equal(Return(b), Return(a));
         foreach (var w in new[] { a, b }) { Assert.Equal(0.0, w.ForeignCapitalIn.Value); Assert.Equal(0.0, w.CapitalAbroad.Value); }   // 率が同じ＝新規の流れは立たない
     }
@@ -57,8 +59,9 @@ public class OffGoldCreditTests
         var coef = new Coefficients(); var (sim, a, b) = Twins(coef);
         foreach (var w in new[] { a, b }) { Debt(w, 0.9); Spread(w, 0.04); w.Convertibility = 0.0; }
         a.ExchangeRate = 0.6;
+        double crA = Cr(a, coef), crB = Cr(b, coef);
         CapitalMarket.Step(sim.Nations, coef);
-        Is(0.3948, a.CreditRating, "為替 0.6 の国の信用"); Is(0.658, b.CreditRating, "為替 1.0 の国の信用");
+        Is(0.3948, crA, "為替 0.6 の国の信用"); Is(0.658, crB, "為替 1.0 の国の信用");
         Assert.True(Return(a) < Return(b), $"信用の低い国の外資の率が低くない（{Return(a):R}・{Return(b):R}）");
     }
 
@@ -99,12 +102,14 @@ public class OffGoldCreditTests
     public void T5_国債の金利の上乗せが外資の率に効くのは信用の1か所だけ()
     {
         var coef = new Coefficients(); var (sim, a, b) = Twins(coef); Factory(a); Factory(b);
+        double crFull = Cr(a, coef);
         CapitalMarket.Step(sim.Nations, coef);
-        double full = Return(a); Is(0.264, a.Explain!.Get("CapitalReturn")[0].Delta, "工場の手取りの率（信用 1）＝12×(0.5÷20−0.003)", 1e-9); Is(1.0, a.CreditRating, "上乗せも国債も無い国の信用"); Is(0.4, a.Explain!.Get("CapitalReturn")[1].Delta, "政策金利の分（信用 1）");
+        double full = Return(a); Is(0.264, a.Explain!.Get("CapitalReturn")[0].Delta, "工場の手取りの率（信用 1）＝12×(0.5÷20−0.003)", 1e-9); Is(1.0, crFull, "上乗せも国債も無い国の信用"); Is(0.4, a.Explain!.Get("CapitalReturn")[1].Delta, "政策金利の分（信用 1）");
         var (sim2, s, d) = Twins(coef); Factory(s); Factory(d);
         Spread(s, 0.1); Debt(d, 0.45);   // どちらも信用 0.85＝上乗せ 10%×1.5 と 国債 0.45÷3
+        double crS = Cr(s, coef), crD = Cr(d, coef);
         CapitalMarket.Step(sim2.Nations, coef);
-        Is(0.85, s.CreditRating, "上乗せの国の信用"); Is(0.85, d.CreditRating, "国債の国の信用");
+        Is(0.85, crS, "上乗せの国の信用"); Is(0.85, crD, "国債の国の信用");
         Is(Return(d), Return(s), "上乗せの国の外資の率＝同じ信用で上乗せの無い国の率（上乗せが別の道でも効けば下がる）");
         Is(0.2415, s.Explain!.Get("CapitalReturn")[0].Delta, "工場の手取りの率（信用 0.85）＝12×(0.925×0.5÷20−0.003)", 1e-9);
         Is(0.34, s.Explain!.Get("CapitalReturn")[1].Delta, "政策金利の分（信用 0.85）");

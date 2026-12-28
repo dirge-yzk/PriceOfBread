@@ -605,6 +605,7 @@ public class FiscalTests
         var fcis0 = Array.ConvertAll(all, w => w.ForeignCapitalIn.Value);
         var cas0 = Array.ConvertAll(all, w => w.CapitalAbroad.Value);
 
+        double crFr = CapitalMarket.CreditOf(fr, coef).Rating;   // (2379) Step の前の盤で読む
         CapitalMarket.Step(sim.Nations, coef);
 
         // (a) 投資家でない人の貯蓄は1ビットも動かない
@@ -615,9 +616,9 @@ public class FiscalTests
         double paid = base0 - fr.BaseMoney.Value, tol = 1e-9 * Math.Max(1.0, inv0);
         Assert.True(paid <= inv0 + tol, $"仏が払った額 {paid} が投資家の貯蓄 {inv0} を超えた");
         Assert.True(paid >= inv0 - tol, $"前提が崩れた：投資家が払い切っていない（{paid} / {inv0}）");
-        // (c) 払えない逃避は債権ごと消える＝仏の負債は払えた額でなく逃避の額だけ減る（CreditRating＝同じ Step の信用の写し）。
+        // (c) 払えない逃避は債権ごと消える＝仏の負債は払えた額でなく逃避の額だけ減る（crFr＝Step の前の盤の信用）。
         //     払えない配当は積まない＝負債の減りは逃避の額ちょうど。持ち主の対外資産も同じ額だけ減る（請求権の両側を同時に）。
-        double flight = Math.Min(fci0, fci0 * coef.CapitalFlightRatePerQuarter.Value * (1.0 - fr.CreditRating)), tolC = 1e-9 * Math.Max(1.0, fci0);
+        double flight = Math.Min(fci0, fci0 * coef.CapitalFlightRatePerQuarter.Value * (1.0 - crFr)), tolC = 1e-9 * Math.Max(1.0, fci0);
         Assert.True(flight > 2 * paid, $"前提が崩れた：逃避 {flight} の大半が払える（払えた額 {paid}）");
         // ★(819) c65fl（規則 C の拡張）：逃避だけで投資家が払い切る（上の前提）＝利札は 1 も払えない＝未払いの利札＝率×逃避の後の外資の負債（試験が係数から書く・エンジンの局所の値を読まない）。
         //   その分だけ請求権も落ちる（外資の負債で頭打ち）。落とさない旧の道（期待＝逃避の額ちょうど）は (1517) で旗ごと消えた。
@@ -931,8 +932,7 @@ public class FiscalTests
                 Assert.True(Math.Abs(br.NominalGdpPerMonth.Value - 2 * n0) <= 1e-12 * n0, $"前提が崩れた：名目GDPが2倍にならない（{n0}→{br.NominalGdpPerMonth}）");
             }
             br.GovDebt = new MoneyStock(Calendar.PerMonthToPerYear(years * br.NominalGdpPerMonth).Value); br.ForeignDebt = new MoneyStock(0);
-            CapitalMarket.Step(sim.Nations, new Coefficients());
-            return br.CreditDebtTerm;
+            return CapitalMarket.CreditOf(br, new Coefficients()).DebtTerm;   // (2379) Step を通さず盤から純関数で読む（Step の前後で債務の項の物差しは同じ）
         }
         double c = new Coefficients().DebtDistressRatio.Value;
         double one = Term(1.0, false);

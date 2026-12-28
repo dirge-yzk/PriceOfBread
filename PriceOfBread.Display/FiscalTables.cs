@@ -375,10 +375,11 @@ public static class FiscalTables
         if (w.CumulativeDevaluation > 1) rows.Add(new("devaluation", "国債", "切下げ累計", DisplayFormat.Money(w.CumulativeDevaluation)));
         if (w.FiscalFundingRatio.Value < 1) rows.Add(new("funding", "国債", "支払い率", $"{DisplayFormat.Share(w.FiscalFundingRatio)}"));
         if (w.InsolvencyMonths > 0) rows.Add(new("arrears", "国債", "未払いの累計", $"月の請求の{w.InsolvencyMonths:F1}か月分"));
-        rows.Add(new("credit", "外資信用", "総合評点", $"{DisplayFormat.Share(w.CreditRating)}"));
-        rows.Add(new("creditDebt", "外資信用", "国債残高評点", $"{DisplayFormat.Share(w.CreditDebtTerm)}"));
-        rows.Add(new("creditFx", "外資信用", "為替評点", $"{DisplayFormat.Share(w.CreditFxTerm)}"));
-        rows.Add(new("creditBond", "外資信用", "国債利回り評点", $"{DisplayFormat.Share(w.CreditBondTerm)}"));
+        var credit = CapitalMarket.CreditOf(w, w.Coef);   // (2379) 今の盤の値（前の清算の時の写しは持たない）
+        rows.Add(new("credit", "外資信用", "総合評点", $"{DisplayFormat.Share(credit.Rating)}"));
+        rows.Add(new("creditDebt", "外資信用", "国債残高評点", $"{DisplayFormat.Share(credit.DebtTerm)}"));
+        rows.Add(new("creditFx", "外資信用", "為替評点", $"{DisplayFormat.Share(credit.FxTerm)}"));
+        rows.Add(new("creditBond", "外資信用", "国債利回り評点", $"{DisplayFormat.Share(credit.BondTerm)}"));
         // 民間の外資の流れは国庫に入らない＝支出・収入の表でなくここに置く（V1）。流入と流出は片方が £0
         rows.Add(new("foreignIn", "外資信用", "民間外資流入", DisplayFormat.Money(f.ForeignInMonthly) + "/月"));
         rows.Add(new("foreignOut", "外資信用", "民間外資流出", DisplayFormat.Money(f.ForeignOutMonthly) + "/月"));

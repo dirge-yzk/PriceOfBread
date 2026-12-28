@@ -87,20 +87,20 @@ public class CapitalCouponWriteDownTests
     // ★(828) 線 c66dw：旗 CapitalClaimCancelFromLedger（消えた請求権の額を外資の負債の台帳の差で書く）の番人＝機構と不変条件（両側が同じ数）。
     // 盤面：仏の外資の負債 F＝1e17（double の刻み＝16）・英の対外資産 A＝100（刻みが細かい）＝落とす額の端数は仏の側だけで丸められる。
     // 期待は試験が置いた盤面の数から作る：未払い＝率×F−払い（払い＝仏の投資家の貯蓄の減り）・仏の側の減り＝F−落とした後の負債（試験が読む台帳）・
-    // 逃避の額＝min(F, F×逃避の率×(1−CreditRating))（CreditRating＝同じ Step の信用の写し・FiscalTests と同じ読み方）。エンジンの局所の値を読まない。
+    // 逃避の額＝min(F, F×逃避の率×(1−信用の評点))（信用＝Step の前の盤で CapitalMarket.CreditOf が出す値）。エンジンの局所の値を読まない。
     // 突然変異（使い捨ての木・measurements/m828_20261104/）：旗 1 でも落とした額を足す（下の旗 1 の行が赤）・逃避の行だけ直す（利札の 2 本の旗 1 が赤）・利札の行だけ直す（逃避の 1 本の旗 1 が赤）・
     // 持ち主の側へ足さない（利札の端数の旗 1 と 払えない時は… が赤）。
     // =====================================================================================================
     private const double BigF = 1e17;   // 2^56 と 2^57 の間＝double の刻み 16
     private const double SmallA = 100.0;
 
-    /// <summary>仏の外資の負債を BigF・英の対外資産を SmallA に置いて Step を 1 回。返り値＝(仏の投資家の払い, 仏の外資の負債の減り, 英の対外資産の減り, 仏の CreditRating)。</summary>
+    /// <summary>仏の外資の負債を BigF・英の対外資産を SmallA に置いて Step を 1 回。返り値＝(仏の投資家の払い, 仏の外資の負債の減り, 英の対外資産の減り, Step の前の盤の仏の信用)。</summary>
     private static (double Paid, double DropF, double DropA, double Cred) RunBig(Coefficients coef, MultiNationSim sim, World uk, World fr)
     {
         fr.ForeignCapitalIn = new MoneyStock(BigF); uk.CapitalAbroad = new MoneyStock(SmallA);
-        double before = CapitalMarket.InvestorSavings(fr);
+        double before = CapitalMarket.InvestorSavings(fr), cred = CapitalMarket.CreditOf(fr, coef).Rating;   // (2379) Step の前の盤で読む
         CapitalMarket.Step(sim.Nations, coef);
-        return (before - CapitalMarket.InvestorSavings(fr), BigF - fr.ForeignCapitalIn.Value, SmallA - uk.CapitalAbroad.Value, fr.CreditRating);
+        return (before - CapitalMarket.InvestorSavings(fr), BigF - fr.ForeignCapitalIn.Value, SmallA - uk.CapitalAbroad.Value, cred);
     }
 
     [Fact]
@@ -141,7 +141,7 @@ public class CapitalCouponWriteDownTests
         // 利札 0・逃避の額≈50.3（刻み 16 の倍数でない）。英の減り＝仏の外資の負債の減り（旧の規則は逃避の額）。
         var coef = Quiet(0.0);
         var (sim, uk, fr) = Setup(coef, 0.04);
-        double cr0 = fr.CreditRating;
+        double cr0 = CapitalMarket.CreditOf(fr, coef).Rating;
         Assert.True(cr0 < 0.999, $"前提が崩れた：仏の信用 {cr0} が 1 に近い（逃避が起きない）");
         coef.CapitalFlightRatePerQuarter = new RatePerQuarter(50.3 / (BigF * (1.0 - cr0)));
         var (_, dF, dA, cr) = RunBig(coef, sim, uk, fr);
@@ -171,7 +171,7 @@ public class CapitalCouponWriteDownTests
         // 逃避：逃避の額≈50.3（旧の規則の額＝min(F, F×率×(1−信用))）
         var coef2 = Quiet(0.0);
         var (sim2, uk2, fr2) = Setup(coef2, 0.04);
-        double cr0 = fr2.CreditRating;
+        double cr0 = CapitalMarket.CreditOf(fr2, coef2).Rating;
         Assert.True(cr0 < 0.999, $"前提が崩れた：仏の信用 {cr0} が 1 に近い（逃避が起きない）");
         coef2.CapitalFlightRatePerQuarter = new RatePerQuarter(50.3 / (BigF * (1.0 - cr0)));
         var (_, dF2, _, cr) = RunBig(coef2, sim2, uk2, fr2);
