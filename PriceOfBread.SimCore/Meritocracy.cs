@@ -497,7 +497,7 @@ public static class Meritocracy
 
     /// <summary>1 人が 1 か月に作る役務の量（人数の単位は千人）。家事奉仕は Run の能力と同じく 1 人の出来を掛ける。値段の歩が、作り手の 1 人も居ない役務に読む。</summary>
     internal static double OnePersonOutput(Region r, Producer s, Coefficients c)
-        => 0.001 * s.Productivity * Discovery.Gate(r, s) * (c.CivilWarEconomyDisruption > 0 && r.CivilWarActive ? 1.0 - c.CivilWarEconomyDisruption : 1.0) * (s.GoodId == Catalog.DomesticServiceId ? c.DomesticServiceProductivity : 1.0);
+        => OnePerson * s.Productivity * Discovery.Gate(r, s) * (c.CivilWarEconomyDisruption > 0 && r.CivilWarActive ? 1.0 - c.CivilWarEconomyDisruption : 1.0) * (s.GoodId == Catalog.DomesticServiceId ? c.DomesticServiceProductivity : 1.0);
 
     // (1578) c178dl S08-037：2 か所ずつ書いていた式を各 1 本へ（掛ける順・足す順は元の行のまま）
     private static double ProGateEdu(Coefficients c, double eliteEducationFill, double ownEducationFill)
