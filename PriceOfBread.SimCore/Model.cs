@@ -742,7 +742,6 @@ public sealed class Region
     public int[] Resources = [];
     public string Culture = "", Religion = "";
     public double[]? ConstructionCarryover;
-    public double SocialSecurity;
     public double HarvestFactor = 1.0;
     public double LastSubsistenceOutput;
     public double WeatherBandFactor = 1.0;

@@ -32,7 +32,6 @@ public sealed partial class Coefficients
     public int MedicalGoodId = Catalog.MedicineId;                // 医薬品の good.Id（社会保障＝公共医療が消費する資材）
     public Share InsuranceCoverageMax = new(0.6);     // 健康保険(#3)：国家が医薬品の購入費をこの割合まで肩代わり（実効負担＝社会保障×充足×これ）
     public int SoapGoodId = Catalog.SoapId;                   // 石鹸の good.Id（消費充足が衛生＝公衆衛生を上げる）
-    public double MedicalWelfareBoost = 2.0;      // 医薬品需要 ＝ 基礎 ×(1＋社会保障×これ)
     public double HealthCrowdingBoost = 2.0;      // 疫病圧(都市化×(1−衛生))が医療需要を最大この倍率上乗せ（満額で×3）
     public double HousingNeedPerUrban = 0.03;   // HousingUrbanThreshold超で立つ
     public double HousingUrbanThreshold = 0.25;  // 点火2026-08-31＝0.45→0.25

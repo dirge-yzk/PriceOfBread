@@ -371,10 +371,9 @@ public class DailyGoodsShareTests
         var p = P(PopClass.Noble, 1000, 0, urban: true); p.Literacy = 0.4;
         double perHead = good == House ? 0 : 0.1;
         var r = Board([G(good, perHead), G(first, 0.1, 0.8)], p);
-        r.SocialSecurity = 0.5; r.InfraFill = 0; r.SoapFill = 0;
+        r.InfraFill = 0; r.SoapFill = 0;
         r.Markets[good].Price = 0.5; r.Markets[first].Price = 4;
-        double need = good == Med ? 100 * (1 + 0.5 * c.MedicalWelfareBoost)
-            : good == House ? 1000 * c.HousingNeedPerUrban
+        double need = good == House ? 1000 * c.HousingNeedPerUrban
             : good == News ? 100 * 0.4
             : good == Health ? 100 * (1 + c.HealthCrowdingBoost)      // 全員が都市・衛生 0＝疫病圧 1
             : good == Edu ? c.EduPerChild * p.AgeShareSpan(AgeSpan.School5To15) * 1000 : 100;
@@ -410,6 +409,33 @@ public class DailyGoodsShareTests
         Near(10 * c.DemandElasticityMaxDaily, Got(r, Med, PopClass.Capitalist), "医薬品"); Near(10, Got(r, Cloth, PopClass.Capitalist), "衣料");
         Near(10 * c.DemandElasticityMaxDaily, r.Markets[Med].LastDemand, "医薬品の注文"); Near(0, r.Pops[0].PaidPerMonth.Value, "手持ち 0 の層の払い"); Near(10, r.Pops[1].PaidPerMonth.Value, "手持ち 40 の層の払い");
         Assert.All(r.Pops, p => Assert.True(double.IsFinite(p.Savings.Value) && double.IsFinite(p.RemainingBudget)));
+    }
+
+    /// <summary>(2373) 薬の 1 人あたりの必要は社会保障の法を読まない（法から薬への道は保険の肩代わりの買い値だけ）。フランスを 29 日進めた同じ盤で、法だけを変えて月の締めを通す＝法を州へ配る本体の道ごと見る。
+    /// 保険の最大は 0・全ての層の貯蓄は食の代金よりずっと多い（月初の給付 0）・薬の在庫は余る。必要は手の数＝財の必要 0.108×需要の門 1。突然変異：必要に法の倍を掛け直す→赤。</summary>
+    [Theory]
+    [InlineData(SocialSecurityLaw.WorkersComp)]
+    [InlineData(SocialSecurityLaw.Unemployment)]
+    [InlineData(SocialSecurityLaw.Pension)]
+    public void 薬の必要は社会保障の法で変わらない(SocialSecurityLaw law)
+    {
+        (double Need, double Bought) Month(SocialSecurityLaw l)
+        {
+            var sim = new Simulation(NationConfig.France().ToScenario(41), new NullAgent()); var w = sim.World; var r = w.Region;
+            for (int d = 0; d < Calendar.DaysPerMonth - 1; d++) sim.StepDay();
+            w.SocialSecurityLaw = l; w.SocialSecurity = w.Policy.SocialSecurityTarget = (int)l / 3.0; w.Coef.InsuranceCoverageMax = new Share(0);
+            var had = w.BaseMoney; foreach (var p in w.AllPops()) p.SetSavings(1e4 * p.Size);
+            w.CumulativeFiatIssued += w.BaseMoney - had;   // 盤で足したお金を発行の台帳へ載せる（月の締めの保存の確かめを通す・2 つの盤で同じ額）
+            r.Markets[Med].Stock = 1e9;
+            sim.StepDay();
+            Assert.True(w.LastWelfareCostPerMonth.Value == 0 && w.LastPensionCostPerMonth.Value == 0 && r.InsuranceCoverage == 0, "前提が崩れた：給付か保険が立った＝手持ちか買い値が法で変わる");
+            const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+            object sc = typeof(EconomyStep).GetField("_scratch", all)!.GetValue(null)!;   // 月の買い物の前に書かれた表（買う所と取り置きが読む 1 本）
+            return (((double[])sc.GetType().GetField("NeedUnit", all)!.GetValue(sc)!)[Med], r.Markets[Med].PopBought!.Sum());
+        }
+        var poor = Month(SocialSecurityLaw.PoorLaw); var with = Month(law);
+        Near(0.108, poor.Need, "救貧法の国の薬の必要"); Near(0.108, with.Need, law + " の国の薬の必要");
+        Assert.True(poor.Bought > 1, $"前提が崩れた：薬の買い {poor.Bought:R}"); Near(poor.Bought, with.Bought, law + " の国の薬の買い");
     }
 
     // ---------------- 翌月の食の代金の取り置きと重なる所（食の線と 1 組にした時・fx/foodgoods）

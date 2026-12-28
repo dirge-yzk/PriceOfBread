@@ -2807,7 +2807,7 @@ public static class EconomyStep
     }
 
     /// <summary>家計の買い物の表を、月の買い物の前に 1 回だけ書く（買う所と取り置きが同じ値を読む）。清算の途中で動く量（石鹸の充足＝衛生）は先月の値で決まる＝清算の順で必要が変わらない。
-    /// 1 人あたりの必要＝財の必要×門（医薬品は社会保障・医療は疫病の倍も）・住居＝都市の門の先で都市の人だけ。買い値＝値段×（1＋専売＋商人の取り分＋独占の上乗せ）×（1−保険）・
+    /// 1 人あたりの必要＝財の必要×門（医療は疫病の倍も）・住居＝都市の門の先で都市の人だけ。買い値＝値段×（1＋専売＋商人の取り分＋独占の上乗せ）×（1−保険）・
     /// 値段の因子＝NonFoodPriceFactor（食の財は 1＝量は頭の食の混ざりで決まる）。</summary>
     private static void HouseholdTable(Region region, Coefficients coef, Scratch sc, double[] demandGate, bool[] isService, double urbanPop, double totalPop, int ng)
     {
@@ -2816,8 +2816,6 @@ public static class EconomyStep
         {
             int id = g.Id;
             double unit = g.BaseNeed;   // 〔履歴 EconomyStep.cs#203〕〔履歴 EconomyStep.cs#234〕〔履歴 EconomyStep.cs#235〕阿片の依存の在庫と更新・困窮の門は (1849) で消した（台帳 A079）＝阿片は普通の奢侈品の式
-            // 公共医療（社会保障）は医薬品の消費を増やす＝資材を消費（pop が予算内で買う＝保存則安全）。
-            if (id == coef.MedicalGoodId) unit *= 1.0 + region.SocialSecurity * coef.MedicalWelfareBoost;
             // 過密/スラムの疫病：都市化が**衛生（上下水道の充足率）**を上回ると疫病圧が立ち、医療(医者の役務)の需要が跳ねる。
             // 満たせねば HealthFill↓→扶養力↓(死亡)＋不満。＝#4施設化で「衛生＝工業化proxy」を**実財(上下水道)の充足率**に置換（市場問題として emergent）。
             if (id == Catalog.HealthcareId)

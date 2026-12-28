@@ -1737,7 +1737,6 @@ public sealed class Simulation
                     r.NavalOrder = nq;
                 }
                 equipClaimNat += r.MilitaryBudget + r.NavalBudget;   // NavalBudget〔履歴 Simulation.cs#213〕
-                r.SocialSecurity = World.SocialSecurity;                 // 公共医療＝医薬品消費に使う（EconomyStep）
                 r.InsuranceCoverage = World.Coef.InsuranceCoverageMax.Value * World.SocialSecurity;   // InsuranceCoverage〔履歴 Simulation.cs#214〕
                 r.StateMonopolyMargins = World.StateMonopolyMargins;       // StateMonopolyMargins〔履歴 Simulation.cs#215〕
                 // EconomyStep が monRent に乗算する。〔履歴 Simulation.cs#217〕
