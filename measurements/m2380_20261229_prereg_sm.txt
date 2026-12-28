@@ -1,0 +1,31 @@
+(2380) c375sm 事前登録（波375・試験と注と道具の小物の束・腕を回す前に書く。結果を見た後に書き換えない）
+基点 main 45afa72ddff4330f43cdf39408498e7cb190fa93・作業の木 D:/PoB_work/wt_c375sm（枝 c375sm）・作業フォルダ D:/PoB_work/c375sm_work（この回に作った）
+署名：書いたモデル Claude Sonnet 5.5。作者の裁定の文は引かない（台帳の番号つきの新しい裁定との食い違いは無い）。key＝z（注・試験の盤・道具の自己試験だけ。SimCore の式は 0 行）。ident もフルスイートも回さず、ビルドと走査の束だけ（項 1 は 3 クラスの着手前後、項 4 は道具の自己試験）。
+
+[1] 恒等・予言 0
+- 本体の式を 0 行も変えない。計器の注は 1 行の中の字だけ（行の数を変えない＝計器の鍵の行番号は動かない）。
+- 試験の本数の増減は 0（項 1 は行を足すだけ・項 4 は python の自己試験でゲームの試験の数に入らない）。
+- 項 1 は区分〈軌道に依る前提の直し〉。Assert・閾値・種は変えない。3 クラス（WarThemeTests・RevoltIgnitionTests・Dq1612FastPathTests）の着手前の結果＝合格 94・失敗 0（本木 45afa72dd・Release）。後も合格 94・失敗 0 の予言。
+- 項 1 の突然変異：行を外しても今の木では緑のはず（将来の軌道への備え）なので、突然変異では示せない（示せないと書く）。
+
+[2] 消す物と残す物
+- 消す物：なし。
+- 項 1（足す 1 行ずつ・手本は WarThemeTests.cs:121 と SeatWearOnlyTests.cs:84）：
+  - PriceOfBread.Tests/WarThemeTests.cs〈押しは戦線ごとに1回だけ計算され接触と戦勝点が同じ値を読む〉の WarDeclareTension の行の隣に c.InterventionMotiveRatio = 1e9;
+  - PriceOfBread.Tests/RevoltIgnitionTests.cs〈段3_親で選定を1回回す〉の係数の作り（new Coefficients { ... }）に InterventionMotiveRatio = 1e9
+  - PriceOfBread.Tests/Dq1612FastPathTests.cs の TwoNations（WarDeclareTension の行の隣）に sim.Coef.InterventionMotiveRatio = 1e9;
+  - 読み手の grep：InterventionMotiveRatio は Coefficients.p06_rank_discovery.cs:61（定義）・Diplomacy.cs:2021（読み手 1）・WarThemeTests.cs:121・SeatWearOnlyTests.cs:84（手本）。係数は POB_COEF で書ける名のまま（新しい名は作らない）。
+  - 赤になる盤が出たら、その行だけ戻して報告に書く。
+- 項 2：PriceOfBread.Tests/LawHoursFactoryOnlyTests.cs:121 の注〈注文のある 3 行が赤〉を、実際に回して数えた行の数へ（注だけ）。数え方＝⑦ の突然変異 3 通りを 1 つずつ入れて本木を回し、赤になる InlineData の行を数える（入れた突然変異は戻す）。
+- 項 3：PriceOfBread.SimCore/Instruments/InstrumentsCrown.cs:18 の注（1 行の中の字だけ）。呼び所の grep：CrownSource(w, 1)＝Politics.cs:430（ExecuteRegimeChange の中・政変 Politics.cs:421 と SettleRevolt の 487 からも通る）・CrownSource(w, 3)＝Politics.cs:487（SettleRevolt の rebelWon で目標の政体へ移る時）・0＝Simulation.cs:175・2＝InstrumentsImpose.cs:33・4・5＝CrownParliament.cs:116・130。→ 符号 3＝反乱が勝った時の移行・符号 1＝政体の変更の実行（政変を含む全て）。
+- 項 4：scripts/instruments/ident/removed_cols_selftest.py に盤を足す（腕に消えたはずの列 estGone が残る盤＝写しの本体 cearn_same_but_location で 3 本・突き合わせの本体 cmp_ins を通す盤 5 本）。突然変異 4（腕に残る列まで抜く）と 5（cmp_ins が宣言を写しの本体へ渡さない）を加える。ident_check.py は変えない。盤が道具の誤りを見つけたら、直さず報告する。
+- 他の線との重なり：RetiredNameRosterTests.cs・ValueCountRatchetTests・UnitTypeTests・ConsumableFillByNeedTests は触れない。持ち主の違う SimCore のファイルは InstrumentsCrown.cs の注だけ（計器の注 1 か所＝この線の持ち物）。
+
+[3] 足す試験と突然変異
+- 足すゲームの試験：0 本（項 1 は既存の盤の係数 1 行）。
+- 道具の自己試験 removed_cols_selftest.py：突然変異なしで緑（GATEOK 相当・終了 0）・--mutant 4 と 5 で赤（終了 1）。既存の 1・2・3 も赤のまま。
+- ソースを走査する番人：走査の束（pob_filter fixed28 scan）を回し赤 0 の予言。項 3 は行の数が変わらないので計器の鍵は動かない。
+
+[4] 合流の腕 Z に渡す宣言：なし（本体の式・計器の行は動かない）。
+
+[5] 腕 Z は回さない線。ビルドと走査の束が緑なら採る（AI の推奨・確認待ち）。
