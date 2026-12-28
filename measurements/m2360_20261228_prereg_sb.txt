@@ -1,0 +1,25 @@
+(2360) c371sb 試験の束（0 の 433 の②③④・447）と古い注（448）の事前登録（key=sb）。枝 c371sb・出発 origin/main aa0b07865。AI の推奨・確認待ち。
+署名の行：環境の注意書きのとおり Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>（指示書の字と違う＝環境の指示を優先した）。
+
+[1] 恒等・予言 0。力学の行は 0 行。SimCore は注だけ（Coefficients.p08_audit_soldiers.cs の注 1 行・InstrumentsLawstep.cs の注 2 行）。EconomyStep.cs・Politics.cs・PolicyPoliticsTests.cs・InstrumentsTests.cs は触らない（線 fg の持ち物・次の波）。
+
+[2] 変える物・残す物（読み手の grep は SimCore・Runner・App・Display・Tests・Tests.Ui・scripts で済み＝消す名は無い。試験と注の直しだけ）
+ 項 1（433 の②）ReliefInstrumentTests.cs〈支払い率が1を割る盤では…〉の前提の Assert：条件の後半（表の側 askedTimesRate < 0.99×claim）を外し、本体の側（on.AskedTimesRate < 0.99×on.Claim）だけにする。等式（1e-9）と許しは変えない。メッセージは本体の数だけにする。
+ 項 2（433 の③）WarConsumableOrderTests.cs に 1 本足す：戦時 3 倍・予算 9u・原油ありの盤で輜重の燃料の注文を手の数で固定。手の数＝1＋2×0.568218＝2.136436 倍（平時の必要＝規模 S×MotorFuelRate）。読み方＝予算 9u の盤と予算 0 の双子の原油の LastDemand の差÷(S×MotorFuelRate)。両側＝原油の作り手の産出が門（OilViableProductionFrac×必要）に届かない盤では 0・平時は 1 倍。前提の Assert＝門を越える（原油の見込み産出）と値段の門が 1。
+   本体 EconomyStep.cs:1137〜1145 は写しの上でだけ壊す（枝へ入れない）。
+ 項 3（433 の④）同 G9b の末尾 Assert.True(hand <= before) を消し、注を〈着手前の値はログだけ〉へ直す。before の変数はログが使うので残す。hand÷need の等式（6 桁）は残す。
+ 項 4（447）MultiNationTests.cs〈国際市場で交易が成立し世界価格が初期値から動く〉：比べる相手を 1.0 から Catalog.RefPrices[g]（InternationalMarket の初期値と同じ形：g が表の内なら参照・外なら 1.0）の比へ。〈5% を超えて動いた財が 10 より多い〉の数は変えない。
+ 項 5（448）①Coefficients.p08_audit_soldiers.cs:55 の注〈=+19%産出 whOut の対価〉を今の形へ（産出の増えは法が届いた工場の労働だけ＝lawHoursMul）。②InstrumentsLawstep.cs:107・114 の崩れた注だけを直す（引数 writer は残す＝Politics.cs と LawstepInstrumentTests.cs を広げない・AI の推奨）。③StateBuildOrderTests.cs:106 の行番号 Simulation.cs:1885・:1922 を関数の名で指す。
+ 他の線との重なり：なし（持ち主のファイルのみ。Coefficients.cs ではなく p08 の注 1 行）。
+
+[3] 足す試験と突然変異
+ 試験の数の予言：Tests 5129→5130（項 2 の Fact 1 本）・Tests.Ui 524・計 5654。走査の番人の件数・表は動かない（注と試験だけ・新しい財の名は直書きしない＝Catalog の名で引く）。
+ 項 1 突然変異（写し）：Instruments の relief の askedTimesRate の列から支払い率を外す→前提は緑のまま、等式の行が赤（予言）。今の形（前提に表の側）では前提の行が赤になる事も記録。
+ 項 2 突然変異（写し）：燃料を平時の必要だけで注文する→赤／戦時の倍率 3 をそのまま掛ける→赤（予言 両方）。
+ 項 3：試験の削りだけ＝突然変異なし（Assert の削除は G9b の他の Assert を弱めない事を、等式の行が残る事で示す）。
+ 項 4 突然変異（写し）：世界の値段を初期値のまま止める→新の形で赤（予言）。今の形では緑のまま残るかを記録（予言：緑＝初期値が参照で 1.0 から 5% 外の財が 10 を超えるから）。新の形で赤なら数を緩めずに止めて報告する。
+ 項 4 の見込みの数：新の形で動いた財の数は 10 より多い（見込み 20〜60 財・推測）。結果を見る前の置き。
+ 試験の結果の予言：変えた 4 クラスは緑・全試験の赤 0・GoodIdGuardTests 緑。
+
+[4] 合流の腕 Z に渡す宣言：--tests-delta +1（Tests 5129→5130）。計器の台本・列の増減 0。段 2 の見込みは SimCore に力学の変更が無いので不要（注だけ）＝ただし指示書のとおり計器のファイルに触れるので段 2 を宣言。
+[5] 腕 Z が〈判定: 恒等〉なら採る。
