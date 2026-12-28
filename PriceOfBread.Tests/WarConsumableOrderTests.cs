@@ -156,7 +156,7 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
     }
 
     /// <summary>品薄：弾薬と馬の在庫が必要の 0.3 倍（月の頭に弾薬 0.5%・馬 4% が傷む）。届く量 A を、国の注文 o とほかの買い手の注文 D が注文の比で分ける＝o×min(1, A÷(o＋D))。
-    /// o は手の数（必要×0.5）・A と D は国の予算が 0 の双子の市場から。着手前は o が 3 倍近い注文で大きい分け前を取っていた（下の before）。</summary>
+    /// o は手の数（必要×0.5）・A と D は国の予算が 0 の双子の市場から。着手前の値 before はログだけ（分け前の式は注文について増える一方なので hand と before の大小は式から決まる＝Assert にしない）。</summary>
     [Fact]
     public void G9b_品薄の月は必要の量の注文の分だけ配られる()
     {
@@ -171,7 +171,6 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
             Assert.True(r.Markets[g].LastRation.Value < 0.99, $"前提：財 {g} は品薄（配り率 {r.Markets[g].LastRation.Value}）");
             log.WriteLine($"財 {g}：届く量 {a / need}・ほかの買い手 {d / need}・国 {got / need}・着手前 {before / need}（必要＝1）");
             Assert.Equal(hand / need, got / need, 6);
-            Assert.True(hand <= before, $"財 {g}：{hand}・着手前 {before}");
             fill += got;
         }
         Assert.Equal(fill / (S * Sum), r.MilitaryEquipFill, 6);
