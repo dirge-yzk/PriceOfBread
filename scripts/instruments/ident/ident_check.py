@@ -3,7 +3,7 @@
 # 判定の規則：宣言の無い違いは全て〈不一致〉。基準の生が無い・出力が無いなど突き合わせられない所は〈未了〉（恒等とは言わない）。
 import sys, os, re, csv, hashlib, shutil, subprocess, datetime, difflib, glob
 from collections import Counter
-from itertools import zip_longest
+from itertools import zip_longest, chain
 from concurrent.futures import ThreadPoolExecutor
 
 sys.stdout.reconfigure(encoding='utf-8')
@@ -693,7 +693,47 @@ def cearn_same_but_location(pa, pb, allow_grown=False, route_cols=CEARN_ROUTE_CO
         return False, 0, []
     kmap = CEARN.get('known') or {}
     with open(pa, encoding='utf-8', newline='') as fa, open(pb, encoding='utf-8', newline='') as fb:   # (963) 行を並べて読む（cpop_s は 350MB 級＝2 本を list にしない）
-        return _cearn_same_rows(csv.reader(fa, delimiter='\t'), csv.reader(fb, delimiter='\t'), allow_grown, route_cols, kmap)
+        ra, rb = csv.reader(fa, delimiter='\t'), csv.reader(fb, delimiter='\t')
+        gone = CEARN.get('gone') or ()   # (2375) --removed-cols の宣言の列＝基準の側から抜いてから写す（呼び出しの引数にしない理由は上の (934) と同じ）
+        CEARN['stripped'] = []
+        if gone:
+            hb = next(rb, None)
+            if hb is None:
+                return False, 0, []
+            rb = chain([hb], rb)
+            ra = _strip_gone(ra, hb, gone)
+        try:
+            return _cearn_same_rows(ra, rb, allow_grown, route_cols, kmap)
+        except _GoneNotEmpty:
+            return False, 0, []
+
+
+class _GoneNotEmpty(Exception):
+    pass
+
+
+_GONE_EMPTY = ('0', '-0', '', 'NaN', 'nan')   # (2375) 消えた列の基準の値がこれだけの時だけ抜いてよい（m2371/cearn_shift.py と同じ条件）
+
+
+def _strip_gone(ra, hb, gone):   # (2375) 基準の行 ra から、宣言された列（gone）のうち腕の見出し hb に無い物だけを抜いて渡す。値が 0・空・NaN 以外なら _GoneNotEmpty。欄の数が見出しと違う行は抜かずに渡す（呼び先の欄数の確かめが落とす）
+    ha = next(ra, None)
+    if not ha:
+        return
+    idx = [i for i, c in enumerate(ha) if c in gone and c not in hb]
+    CEARN['stripped'] = [ha[i] for i in idx]
+    if not idx:
+        yield ha
+        yield from ra
+        return
+    s = set(idx)
+    yield [c for i, c in enumerate(ha) if i not in s]
+    for r in ra:
+        if len(r) != len(ha):
+            yield r
+            continue
+        if any(r[i] not in _GONE_EMPTY for i in idx):
+            raise _GoneNotEmpty()
+        yield [x for i, x in enumerate(r) if i not in s]
 
 
 def _cearn_same_rows(ra, rb, allow_grown, route_cols, kmap):
@@ -752,6 +792,11 @@ def _cearn_same_rows(ra, rb, allow_grown, route_cols, kmap):
     CEARN['sameline'] = nsl
     CEARN['actual'] = sorted(act)
     return True, moved, extra
+
+
+def _gone_note():   # (2375) 直前の写しで基準の側から抜いた（宣言された消えた列・値が全て 0 か空か NaN）列があれば札に併記する（無ければ空）
+    g = CEARN.get('stripped') or []
+    return '（消えた列 ' + ','.join(g) + ' は全て 0 か空）' if g else ''
 
 
 def _actual():   # (963) 直前の cearn_same_but_location で実際に違った宣言の列（無ければ空）。(1527) 同じ行の中の直しを許した欄があればその数も併記する（無ければ今までの札と同じ字）
@@ -859,27 +904,33 @@ def cmp_ins(new, base, known, removed, added, grown, rows_grown=(), removed_cols
             real.append((f, [f'検算の台本が非 0（rc={rc}）：{msg}'])); continue
         if t == 'flow_s' and flow_same_but_location(J(base, f), J(new, f)):
             known_hit.append((f, ['呼び出し位置だけ' + _decl(known, 'flow_s')])); continue
+        rcs = [x.split(':', 1)[1] for x in removed_cols if ':' in x and f.startswith(x.split(':', 1)[0])]
         if t == 'cearn_s':
-            okc, nmv, ext = cearn_same_but_location(J(base, f), J(new, f), allow_grown=pref(f, grown))
+            CEARN['gone'] = rcs   # (2375) 消した列の宣言と経路の写しを重ねる
+            try:
+                okc, nmv, ext = cearn_same_but_location(J(base, f), J(new, f), allow_grown=pref(f, grown))
+            finally:
+                CEARN['gone'] = ()
             if okc and not ext:
-                known_hit.append((f, [f'経路の行番号だけ（写して一致 {nmv} 欄）' + _decl(known, 'cearn_s') + _actual()])); continue
+                known_hit.append((f, [f'経路の行番号だけ（写して一致 {nmv} 欄）' + _decl(known, 'cearn_s') + _gone_note() + _actual()])); continue
             if okc and ext:   # (852) 基準の列は経路を写して一致・末尾に増えた列は --grown-ok の宣言（宣言の増減と既知の揺れの両方に名乗る）
-                grown_hit.append((f, ext)); known_hit.append((f, [f'経路の行番号だけ（写して一致 {nmv} 欄・列が増えた表）' + _decl(known, 'cearn_s') + _actual()])); continue
+                grown_hit.append((f, ext)); known_hit.append((f, [f'経路の行番号だけ（写して一致 {nmv} 欄・列が増えた表）' + _decl(known, 'cearn_s') + _gone_note() + _actual()])); continue
             if route_masked_same(J(base, f), J(new, f), CEARN_ROUTE_COLS):   # (1851) 写せない行は行番号を伏せて比べる
                 known_hit.append((f, ['既知の揺れ（行番号を伏せて一致）' + _decl(known, 'cearn_s')])); continue
         if t == 'cpop_s':   # (963) cpop_s も経路の行番号の移動を写す（宣言の列は known['cpop_s']・cearn_s の宣言とは別）
             CEARN['known'] = known.get('cpop_s', {})
+            CEARN['gone'] = rcs   # (2375)
             try:
                 okc, nmv, ext = cearn_same_but_location(J(base, f), J(new, f), allow_grown=pref(f, grown), route_cols=CPOP_ROUTE_COLS)
             finally:
                 CEARN['known'] = known.get('cearn_s', {})
+                CEARN['gone'] = ()
             if okc and not ext:
-                known_hit.append((f, [f'経路の行番号だけ（写して一致 {nmv} 欄）' + _decl(known, 'cpop_s') + _actual()])); continue
+                known_hit.append((f, [f'経路の行番号だけ（写して一致 {nmv} 欄）' + _decl(known, 'cpop_s') + _gone_note() + _actual()])); continue
             if okc and ext:
-                grown_hit.append((f, ext)); known_hit.append((f, [f'経路の行番号だけ（写して一致 {nmv} 欄・列が増えた表）' + _decl(known, 'cpop_s') + _actual()])); continue
+                grown_hit.append((f, ext)); known_hit.append((f, [f'経路の行番号だけ（写して一致 {nmv} 欄・列が増えた表）' + _decl(known, 'cpop_s') + _gone_note() + _actual()])); continue
             if route_masked_same(J(base, f), J(new, f), CPOP_ROUTE_COLS):   # (1851)
                 known_hit.append((f, ['既知の揺れ（行番号を伏せて一致）' + _decl(known, 'cpop_s')])); continue
-        rcs = [x.split(':', 1)[1] for x in removed_cols if ':' in x and f.startswith(x.split(':', 1)[0])]
         kn, d, extra = cols_diff(J(base, f), J(new, f), known.get(t, {}), rows_grown=pref(f, rows_grown), removed_cols=rcs)
         if J(base, f) in COLS_REMOVED and not d and not extra and not kn and not (pref(f, rows_grown) and ROWS_ADDED.get(J(base, f), 0) > 0):
             cols_hit.append((f, COLS_REMOVED[J(base, f)])); continue

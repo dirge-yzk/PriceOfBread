@@ -15,7 +15,7 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, CrownSink> CrownSinks = new();
 
     // ⚠限界：①符号は呼び口が付ける印＝口が増えても印が無ければ前の符号のまま。〔履歴 InstrumentsCrown.cs#2〕
-    // 符号 6＝不明＝計器が切れている間に作った World（(2352) で消した GovernanceSnapshot の復元の口はもう無い）。番号は詰めない（表の意味を変えない）。
+    // 符号 6＝不明＝計器が切れている間に作った World（(2352) で消した GovernanceSnapshot の復元の口はもう無い）。番号は詰めない（表の意味を変えない）。符号の呼び口〔(2375)・数は 0〜5 の全て使用中〕＝0 開幕の政体の適用（Simulation.cs）・1 政体の変更の実行（Politics.ExecuteRegimeChange）・2 矯正講和（InstrumentsImpose）・3 政変の目標への移行（Politics.cs）・4 王冠の廃止・5 幕府の終わり（どちらも CrownParliament.cs）。lawstep_s の符号 5 の欠番（(2356)）とは別の表の符号。
     internal const int CrownSrcUnknown = 6;
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, System.Runtime.CompilerServices.StrongBox<int>> CrownSrcs = new();
     internal static void CrownSource(World w, int code)

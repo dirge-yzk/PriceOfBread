@@ -450,24 +450,28 @@ public class MultiNationTests4
     //       AI国は直後の DecideQuarter が自分の値で上書きする。NullAgent の国には上書きが来ない＝置いた率が残る。
     // 判定は Power.IsPlayer（UI と Runner の warmtest だけが立てる）＝自己対戦・較正・テストは一度も立てない＝AI挙動はビット不変。
     [Fact]
-    public void 近代化投資はプレイヤー国だけ毎期の自動値に上書きされない()
+    public void 近代化投資は何もしない担い手の国では置いた率が残りAIの国では毎期書き直される()
     {
+        // (2375) 旧の 2 本（プレイヤー国だけ上書きされない／印の無い何もしない担い手の国で率が残る）を 1 本へ畳んだ。主張は 3 つ全部残す。
         var cfgs = FourNations();
-        var playerCfg = cfgs[0];
-        var sim = new MultiNationSim(cfgs, 1789UL, cfg => ReferenceEquals(cfg, playerCfg) ? new NullAgent() : new UtilityAgent());
-        sim.Diplomacy.Powers[0].IsPlayer = true;   // UI（GameViewModel）と同じ印
+        var playerCfg = cfgs[0]; var nullCfg = cfgs[1];
+        var sim = new MultiNationSim(cfgs, 1789UL, cfg => ReferenceEquals(cfg, playerCfg) || ReferenceEquals(cfg, nullCfg) ? new NullAgent() : new UtilityAgent());
+        sim.Diplomacy.Powers[0].IsPlayer = true;   // UI（GameViewModel）と同じ印（nullCfg の国には付けない）
 
         var player = sim.Nations[0].World;
-        var ai = sim.Nations[1].World;
+        var nullNation = sim.Nations[1].World;
+        var ai = sim.Nations[2].World;
         const double Lever = 0.4242;   // UIのスライダーで置いた値。AIが取りうる範囲（≤0.15）と衝突しない目印
         player.EngineerInviteFrac = Lever;
+        nullNation.EngineerInviteFrac = Lever;
         ai.EngineerInviteFrac = Lever;
 
         sim.Run(8);   // QuarterStart を8回通る
 
-        Assert.Equal(Lever, player.EngineerInviteFrac, 9);    // プレイヤーの裁量が残る（是正の本体）
-        Assert.NotEqual(Lever, ai.EngineerInviteFrac, 9);     // AI国は従来どおり毎期自分の値で上書きされる
-        Assert.InRange(ai.EngineerInviteFrac, 0.0, 0.15);     // 上書き先はAIのスタンス別の率（0.08/0.15）の範囲＝自動設定が生きている
+        Assert.Equal(Lever, player.EngineerInviteFrac, 9);        // プレイヤーの裁量が残る（是正の本体）
+        Assert.Equal(Lever, nullNation.EngineerInviteFrac, 9);    // 印の無い何もしない担い手の国も、8 四半期の後に置いた率が残る（上書きは AI の DecideQuarter だけ）
+        Assert.NotEqual(Lever, ai.EngineerInviteFrac, 9);         // AI国は従来どおり毎期自分の値で上書きされる
+        Assert.InRange(ai.EngineerInviteFrac, 0.0, 0.15);         // 上書き先はAIのスタンス別の率（0.08/0.15）の範囲＝自動設定が生きている
     }
 
     [Fact]
@@ -483,22 +487,5 @@ public class MultiNationTests4
         p.ArmyUpkeepTarget = 0.45; p.NavyUpkeepTarget = 0.30;   // 比 0.4 → 必要量の比 0.5 へ置き直される
         sim.Run(1);
         Assert.Equal(0.5, p.NavyUpkeepTarget / (p.ArmyUpkeepTarget + p.NavyUpkeepTarget), 9);
-    }
-
-    [Fact]
-    public void 印の無い何もしない担い手の国で置いた率が残る()
-    {
-        // 先書きを消した後の形：IsPlayer の印が無くても、何もしない担い手（NullAgent）の国には上書きが来ない。
-        var cfgs = FourNations();
-        var nullCfg = cfgs[0];
-        var sim = new MultiNationSim(cfgs, 1789UL, cfg => ReferenceEquals(cfg, nullCfg) ? new NullAgent() : new UtilityAgent());
-
-        var nullAgentNation = sim.Nations[0].World;
-        const double Lever = 0.4242;
-        nullAgentNation.EngineerInviteFrac = Lever;
-
-        sim.Run(8);
-
-        Assert.Equal(Lever, nullAgentNation.EngineerInviteFrac, 9);   // 8 四半期の後も置いた率が残る
     }
 }
