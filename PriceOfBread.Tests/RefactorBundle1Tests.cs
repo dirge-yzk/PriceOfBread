@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1380) c146rf 束 1 の番人（恒等の整理の足場）：①正貨の覆い率 World.SpecieCoverRatio（A2-09）の床 1e-9 ②与信の評価 CreditRating が 3 項の積と
+/// <summary>(1380) c146rf 束 1 の番人（恒等の整理の足場）：①正貨の覆い率 World.SpecieCoverRatio（A2-09）の床 1e-9 ②与信の評価 CapitalMarket.CreditOf の評点が 3 項の積と
 /// ビットまで同じ（V01・左からの順・(2348) で兌換の項を消して 4 項→3 項）③段の対応の表（A1-07：年金＝CornFactor・領主制＝LandReformDegreeFor）④Clamp01 の NaN の扱い（A2-18）。
 /// 期待は試験が手で置いた数（リテラル）と、独立に書いた式から作る。突然変異＝M1 床を 0.0 へ・M3 掛ける順の入れ替えで赤
 /// （measurements/m1380_20261126/mutation.txt）。AI とプレイヤーの区別は無い（どれも World だけを読む）。</summary>
@@ -41,16 +41,16 @@ public class RefactorBundle1Tests
         uk.ExchangeRate = 0.83; fr.ExchangeRate = 0.61;
         uk.GovDebt = new MoneyStock(uk.NominalGdpPerMonth.Value * 12 * 0.37); fr.GovDebt = new MoneyStock(fr.NominalGdpPerMonth.Value * 12 * 0.53);
         uk.GovBondRatePerYear = new RatePerYear(coef.BondBaseRatePerYear.Value + 0.04); fr.GovBondRatePerYear = new RatePerYear(coef.BondBaseRatePerYear.Value + 0.06);   // 国債の項も 0〜1 の間に置く（1 だと 3 項の順の違いが丸めに出ない）
-        CapitalMarket.Step(sim.Nations, coef);
         int differ = 0;
         foreach (var w in new[] { uk, fr })
         {
+            var cs = CapitalMarket.CreditOf(w, coef);   // (2379) 名簿 477：World の写しは無い＝今の盤から純関数で読む
             // 手で左から掛ける（(債務×為替)×債券）。兌換の度合い（0.37 と 0.81）は積に入らない。
-            double hand = w.CreditDebtTerm * w.CreditFxTerm * w.CreditBondTerm;
-            Assert.Equal(System.BitConverter.DoubleToInt64Bits(hand), System.BitConverter.DoubleToInt64Bits(w.CreditRating));
-            Assert.True(w.CreditDebtTerm > 0 && w.CreditDebtTerm < 1 && w.CreditFxTerm > 0 && w.CreditFxTerm < 1 && w.CreditBondTerm > 0 && w.CreditBondTerm < 1);
+            double hand = cs.DebtTerm * cs.FxTerm * cs.BondTerm;
+            Assert.Equal(System.BitConverter.DoubleToInt64Bits(hand), System.BitConverter.DoubleToInt64Bits(cs.Rating));
+            Assert.True(cs.DebtTerm > 0 && cs.DebtTerm < 1 && cs.FxTerm > 0 && cs.FxTerm < 1 && cs.BondTerm > 0 && cs.BondTerm < 1);
             // 掛け方を替えた積（債務×(為替×債券)）と丸めが違う国があること＝この試験が順の取り違えを見分けられる前提。
-            if (w.CreditDebtTerm * (w.CreditFxTerm * w.CreditBondTerm) != hand) differ++;
+            if (cs.DebtTerm * (cs.FxTerm * cs.BondTerm) != hand) differ++;
         }
         Assert.True(differ >= 1, "盤面の値では掛ける順の違いが丸めに出ない");
     }

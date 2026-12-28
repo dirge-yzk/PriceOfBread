@@ -1221,11 +1221,7 @@ public sealed class World
     // GoldSuspensions〔履歴 World.cs#212〕
     public int GoldSuspensions { get; internal set; }        // 加入中に信用ゲート割れで強制離脱した累計回数（自発離脱は数えない）
     public int GoldCoverSuspensions { get; internal set; }   // うちカバー率割れ（coverage<GoldCoverMin＝投機アタック型）が引き金に含まれた回数
-    // CapitalMarket.Step のローカル cred を外へ出したもの。〔履歴 World.cs#213〕
-    public double CreditRating { get; internal set; } = 1.0;
-    public double CreditDebtTerm { get; internal set; } = 1.0;    // 内訳①国債残高／名目GDP
-    public double CreditFxTerm { get; internal set; } = 1.0;      // 内訳②為替（減価＝対外信用の低下）
-    public double CreditBondTerm { get; internal set; } = 1.0;    // 内訳③国債の利回りスプレッド
+    // 外資の信用の評点と内訳 3 つは World に写しを持たない（(2379) 名簿 477）＝CapitalMarket.CreditOf(w, c) が今の盤から出す。〔履歴 World.cs#213〕
     public double Convertibility { get; internal set; }   // 兌換可能性 0..1（倍率排除②）。1=完全兌換(金)・0=不換。OnGoldStandard(資格)を非対称速度で滑らかに追従し、通貨レジームの効果(money集計/為替/切下げ)を連続lerpで出す
 
     private double _moTrend; internal double MoTrendForInstruments => _moTrend;   // 広義マネー/実質産出 のゆっくりなトレンド（secular な産出成長を吸収＝残りが信用循環の成分）。〔履歴 World.cs#214〕

@@ -220,6 +220,23 @@ public class FiscalPopDiscoveryTablesTests
     }
 
     [Fact]
+    public void 政策金利の5段は上の端1から下の端0まで4等分に置く()
+    {
+        // (2379) 名簿 360：上の端 0.5→1.0。手の数＝0〜1 を 4 等分（大幅引締が左＝最も高い）。
+        var (sim, w) = Board(2);
+        w.OnGoldStandard = false;
+        double[] hand = [1.0, 0.75, 0.5, 0.25, 0.0];
+        for (int k = 0; k < 5; k++)
+        {
+            var st = (StageCell)FiscalTables.FinancePolicy.Read(sim, w).Rows.First(r => r.Key == "policyRate").Cells[1]!;
+            Assert.True(st.CanSelect(k));
+            st.Select(k);
+            Assert.Equal(hand[k], w.Policy.InterestRateTarget, 12);
+        }
+        Assert.Equal(1.0, FiscalTables.InterestCeil);
+    }
+
+    [Fact]
     public void 通貨改革の2択は現在の段を持たず_押すと改革が予約される()
     {
         var (_, w) = Board(2);

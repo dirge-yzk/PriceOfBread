@@ -60,8 +60,9 @@ public class CapitalReturnPolicyRateTests
         hi.InterestRate = RateHigh; lo.InterestRate = RateLow;
         double sHi = CapitalMarket.InvestorSavings(hi), sLo = CapitalMarket.InvestorSavings(lo);
         double fHi = hi.CumulativeTradeFlow.Value, fLo = lo.CumulativeTradeFlow.Value;
+        double crHi = CapitalMarket.CreditOf(hi, hi.Coef).Rating, crLo = CapitalMarket.CreditOf(lo, lo.Coef).Rating;   // (2379) Step の前の盤で読む
         CapitalMarket.Step(sim.Nations, hi.Coef);
-        Assert.True(hi.CreditRating > 0 && hi.CreditRating == lo.CreditRating, $"前提が崩れた：信用が 0 か、双子で違う（{hi.CreditRating}・{lo.CreditRating}）");
+        Assert.True(crHi > 0 && crHi == crLo, $"前提が崩れた：信用が 0 か、双子で違う（{crHi}・{crLo}）");
         double rHi = Return(hi), rLo = Return(lo);
         Assert.True(rHi > rLo, $"金利の高い国の収益が高くない（金利 {RateHigh}→{rHi:R}・{RateLow}→{rLo:R}）＝収益の金利の項が無いか逆");
         // 流れ：高い国は受け手（外資の負債が立ち、投資家の貯蓄と対外の収支の累積が増える）・低い国は出し手（対外の資産が立ち、貯蓄と累積が減る）

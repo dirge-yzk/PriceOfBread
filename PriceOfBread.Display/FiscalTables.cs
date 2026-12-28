@@ -36,8 +36,8 @@ public static class FiscalTables
 {
     /// <summary>関税の上限（下限は <see cref="Coefficients.TariffFloor"/>・負＝ダンピング）。</summary>
     public const double TariffCeil = 0.75;
-    /// <summary>政策金利の上限。</summary>
-    public const double InterestCeil = 0.5;
+    /// <summary>政策金利の上限（(2379) 名簿 360：0.5→1.0＝AI の目標は 0〜約 0.95 まで動き本体は 0〜1 を受ける＝プレイヤーだけ 0.5 で止めない）。</summary>
+    public const double InterestCeil = 1.0;
     private const int LeverStages = 4;   // レバーの段の区間数（ボタンは 5 個）
 
     // ===== レバーの 5 段（法ではない 4 本＝行政費・技師の招聘・関税・政策金利）=====
@@ -369,16 +369,17 @@ public static class FiscalTables
         double gdpYear = w.NominalGdpPerMonth.Value > 1e-9 ? Math.Min(9.99, Calendar.ToGdpYear(w.GovDebt, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth)).Value) : 0;
         rows.Add(new("debtGdp", "国債", "対年GDP", $"{DisplayFormat.Share(gdpYear)}"));
         rows.Add(new("bondRate", "国債", "金利", $"{DisplayFormat.Share(w.GovBondRatePerYear)}"));
-        rows.Add(new("bondPrice", "国債", "債券価格", $"{DisplayFormat.Share(w.BondPrice)}"));
+        if (w.GovDebt > default(MoneyStock)) rows.Add(new("bondPrice", "国債", "債券価格", $"{DisplayFormat.Share(w.BondPrice)}"));   // (2379) 国債の残高が 0 の国は価格を持つ物が無い＝行を足さない（金利の行は残す）
         if (w.ForeignDebt.Value > 1) rows.Add(new("foreignDebt", "国債", "うち対外", DisplayFormat.Money(w.ForeignDebt.Value)));
         if (w.AusterityIntensity > 0) rows.Add(new("austerity", "国債", "債務緊縮の強度", $"{DisplayFormat.Share(w.AusterityIntensity)}"));
         if (w.CumulativeDevaluation > 1) rows.Add(new("devaluation", "国債", "切下げ累計", DisplayFormat.Money(w.CumulativeDevaluation)));
         if (w.FiscalFundingRatio.Value < 1) rows.Add(new("funding", "国債", "支払い率", $"{DisplayFormat.Share(w.FiscalFundingRatio)}"));
         if (w.InsolvencyMonths > 0) rows.Add(new("arrears", "国債", "未払いの累計", $"月の請求の{w.InsolvencyMonths:F1}か月分"));
-        rows.Add(new("credit", "外資信用", "総合評点", $"{DisplayFormat.Share(w.CreditRating)}"));
-        rows.Add(new("creditDebt", "外資信用", "国債残高評点", $"{DisplayFormat.Share(w.CreditDebtTerm)}"));
-        rows.Add(new("creditFx", "外資信用", "為替評点", $"{DisplayFormat.Share(w.CreditFxTerm)}"));
-        rows.Add(new("creditBond", "外資信用", "国債利回り評点", $"{DisplayFormat.Share(w.CreditBondTerm)}"));
+        var credit = CapitalMarket.CreditOf(w, w.Coef);   // (2379) 今の盤の値（前の清算の時の写しは持たない）
+        rows.Add(new("credit", "外資信用", "総合評点", $"{DisplayFormat.Share(credit.Rating)}"));
+        rows.Add(new("creditDebt", "外資信用", "国債残高評点", $"{DisplayFormat.Share(credit.DebtTerm)}"));
+        rows.Add(new("creditFx", "外資信用", "為替評点", $"{DisplayFormat.Share(credit.FxTerm)}"));
+        rows.Add(new("creditBond", "外資信用", "国債利回り評点", $"{DisplayFormat.Share(credit.BondTerm)}"));
         // 民間の外資の流れは国庫に入らない＝支出・収入の表でなくここに置く（V1）。流入と流出は片方が £0
         rows.Add(new("foreignIn", "外資信用", "民間外資流入", DisplayFormat.Money(f.ForeignInMonthly) + "/月"));
         rows.Add(new("foreignOut", "外資信用", "民間外資流出", DisplayFormat.Money(f.ForeignOutMonthly) + "/月"));

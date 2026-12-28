@@ -209,7 +209,7 @@ public partial class GameViewModel
         //   満足度の系列は画面から外した（台帳 B018・作者指摘 (6)(15)）。
         _histDis.Add(Politics.AvgMassDiscontent(_player));
         _histInd.Add(_player.MeanIndustrialization);
-        _histCredit.Add(_player.CreditRating);
+        _histCredit.Add(CapitalMarket.CreditOf(_player, _player.Coef).Rating);
         _histFin.Add(NationalScore.Finance(_player));
         _histFood.Add(_player.FoodFill);
         _histLeg.Add(_player.Legitimacy);

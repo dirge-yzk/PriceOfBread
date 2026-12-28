@@ -15,6 +15,23 @@ public static class CapitalMarket
         StepCore(nations, c);
     }
 
+    /// <summary>(2379) 信用の評点の内訳（名簿 477）。<see cref="Rating"/>＝<see cref="DebtTerm"/>×<see cref="FxTerm"/>×<see cref="BondTerm"/>。いずれも 0〜1。</summary>
+    public readonly record struct CreditScore(double Rating, double DebtTerm, double FxTerm, double BondTerm);
+
+    /// <summary>(2379) 国 1 つの外資の信用＝今の盤の国債残高・為替・国債の利回りから出す純関数（盤は読むだけ）。<see cref="StepCore"/> と画面・道具が同じ関数を読む。</summary>
+    public static CreditScore CreditOf(World w, Coefficients c)
+    {
+        MoneyPerMonth gdp = w.NominalGdpPerMonth;
+        RatioToGdpYear debtR = gdp.Value > 1e-9 ? Calendar.ToGdpYear(w.GovDebt, Calendar.PerMonthToPerYear(gdp)) : (w.GovDebt.Value > 0 ? NoGdpDistressDebtRatio : default);
+        if (!(debtR <= NoGdpDistressDebtRatio)) debtR = NoGdpDistressDebtRatio;
+        double bondSpread = System.Math.Max(0, (w.GovBondRatePerYear - c.BondBaseRatePerYear).Value);
+        double bondConf = PoliticalQuantities.Clamp01(1.0 - c.BondYieldFlightWeight * bondSpread);   // 値域の守り〔例外 ⑧ A133〕
+        double fxCredit = System.Math.Min(1.0, w.ExchangeRate);
+        double debtTerm = PoliticalQuantities.Clamp01(1.0 - debtR / c.DebtDistressRatio);
+        double cr = debtTerm * fxCredit * bondConf;   // (2348) 兌換は直には読まない＝fxCredit が拾うのは為替が 1 を割った分だけ（名簿 202）
+        return new CreditScore(cr, debtTerm, fxCredit, bondConf);
+    }
+
     private static void StepCore(IReadOnlyList<Simulation> nations, Coefficients c)
     {
         int n = nations.Count;
@@ -47,18 +64,8 @@ public static class CapitalMarket
             w[i] = nations[i].World;
             e[i] = w[i].FxRate;
             ngdp[i] = w[i].NominalGdpPerMonth.Value;
-            RatioToGdpYear debtR = ngdp[i] > 1e-9 ? Calendar.ToGdpYear(w[i].GovDebt, Calendar.PerMonthToPerYear(new MoneyPerMonth(ngdp[i]))) : (w[i].GovDebt.Value > 0 ? NoGdpDistressDebtRatio : default);
-            if (!(debtR <= NoGdpDistressDebtRatio)) debtR = NoGdpDistressDebtRatio;
-            double bondSpread = System.Math.Max(0, (w[i].GovBondRatePerYear - c.BondBaseRatePerYear).Value);
-            double bondConf = PoliticalQuantities.Clamp01(1.0 - c.BondYieldFlightWeight * bondSpread);   // 値域の守り〔例外 ⑧ A133〕
-            double fxCredit = System.Math.Min(1.0, w[i].ExchangeRate);
-            double debtTerm = PoliticalQuantities.Clamp01(1.0 - debtR / c.DebtDistressRatio);
-            double cr = debtTerm * fxCredit * bondConf;   // (2348) 兌換は直には読まない＝fxCredit が拾うのは為替が 1 を割った分だけ（名簿 202）
+            double cr = CreditOf(w[i], c).Rating;   // (2379) 国 1 つの信用の評点＝画面と道具も同じ関数を読む（World に写しを持たない）
             cred[i] = cr;
-            w[i].CreditRating = cr;
-            w[i].CreditDebtTerm = debtTerm;
-            w[i].CreditFxTerm = fxCredit;
-            w[i].CreditBondTerm = bondConf;
             // 外国の資本が比べる率（1 年あたり）＝民間の工場に置いたお金の手取りの率（儲けだけを信用で割り引き、損と傷みは全部かぶる）＋政策金利の分。識字は技師の数と作った量を通って儲けに出る（直に掛けると二重）。
             double credit = c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr, draw = c.PolicyRateCapitalDraw * w[i].InterestRate * cr;
             var fac = w[i].FactoryReturns(true);
