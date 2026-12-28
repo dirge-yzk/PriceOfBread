@@ -1416,6 +1416,7 @@ public static class EconomyStep
         int ngoods = region.Goods.Count;
         HouseholdTable(region, coef, scratch, demandGate, isService, urbanPop, totalPop, ng);
         double study = ReserveTuition(region, coef, world, scratch, foodUnit, luxCon);   // 専門職へ入る人の学びの量（食の次・日用の財より先に、予算から取り分ける）
+        if (insOn) Instruments.LearnOrder(world!, region, study);
         if (scratch.ConsumeOrder.Length < ngoods) scratch.ConsumeOrder = new Good[ngoods];
         var consumeOrder = scratch.ConsumeOrder;
         for (int ci = 0; ci < ngoods; ci++) consumeOrder[ci] = region.Goods[ci];
@@ -1632,7 +1633,7 @@ public static class EconomyStep
                     if (groupDemand <= 1e-12) continue;
                     double take = Math.Min(remaining, groupDemand);
                     double gr = take / groupDemand;
-                    if (learning) PayTuition(region, scratch, rank, gr, m.Price, stateMonop, revenue, insSpend);
+                    if (learning) PayTuition(region, scratch, rank, gr, m.Price, stateMonop, revenue, insSpend, insOn ? world : null);
                     foreach (var p in region.Pops)
                     {
                         if (ServiceRank(p) != rank) continue;
@@ -2886,7 +2887,7 @@ public static class EconomyStep
     }
 
     /// <summary>届いた割合 <paramref name="fill"/> の学費を払い、買えた割合を作業欄へ書く。子の就学 EducationFill と PopBought には数えない。</summary>
-    private static void PayTuition(Region region, Scratch sc, int rank, double fill, double price, double stateMonop, double[] revenue, double[]? insSpend)
+    private static void PayTuition(Region region, Scratch sc, int rank, double fill, double price, double stateMonop, double[] revenue, double[]? insSpend, World? ins)
     {
         for (int s = 0; s < ProfessionDesk.Sources; s++)
         {
@@ -2894,7 +2895,9 @@ public static class EconomyStep
             var p = Meritocracy.EntrySource(region, s)!;
             if (ServiceRank(p) != rank) continue;
             double qty = sc.Study[s] * fill;
+            double paid0 = p.PaidPerMonth.Value, sales0 = revenue[Catalog.EducationId];
             double pay = PayService(region, p, Catalog.EducationId, qty, price, stateMonop, revenue, insSpend); if (Instruments.On) Instruments.LuxNeed(region, p, pay);
+            if (ins is not null) Instruments.LearnPaid(ins, region, s, qty, price, stateMonop, p.PaidPerMonth.Value - paid0, revenue[Catalog.EducationId] - sales0);
             region.EntryDesk!.Bought[s] = qty / sc.StudyWant[s];
         }
     }

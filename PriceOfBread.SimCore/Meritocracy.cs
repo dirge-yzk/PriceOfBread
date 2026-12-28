@@ -57,7 +57,7 @@ public static class Meritocracy
             double servantShort = ServantShort(r, out double servantMin);   // 人を動かす前に 1 度だけ
             Pop? merchant = r.MerchantPop;
             double merchFlow = merchant is null ? 0 : MerchantFlow(merchant, from, MerchantEarned(r, merchant, c), fromIncome * c.PromotionPremium, midRate);   // 商人の行き来も、人を動かす前に 1 度だけ数える
-            if (ins) Instruments.MidBegin(r, c);
+            if (ins) { Instruments.MidBegin(r, c); Instruments.LearnStep(w, r); }
 
             Pop? soldierPop = null;
             foreach (var p in r.Pops) if (p.IsSoldier) { soldierPop = p; break; }
@@ -501,7 +501,7 @@ public static class Meritocracy
     internal static void OpenEntryDesk(Region r, World w)
     {
         var d = r.EntryDesk ??= new ProfessionDesk();
-        d.Reset(w);
+        d.Reset(w); if (Instruments.On) Instruments.LearnOpen(w, r);
         if (r.MeritFromIndex < 0 || r.MeritToIndex < 0) return;
         var c = w.Coef; var from = r.Pops[r.MeritFromIndex];
         double fromIncome = from.Size > Eps ? EarnedPerHead(from) : 0;
@@ -523,6 +523,7 @@ public static class Meritocracy
             own[k] = heads >= OnePerson ? Math.Max(0, SettledEarned(r.Pops[idx])) / heads : VacantJobEarned(r, w, idx);   // 先月 1 人も居なかった職は、その州で 1 人が受ける見込みで比べる
             d.X[k] = AttractRatio(own[k], fromIncome, c);
             d.Seats[k] = heads + OpenSeats(r, idx, c);
+            if (Instruments.On) Instruments.LearnSeat(w, r, k, d.X[k], d.Seats[k]);
         }
         double learned = c.LearnedJobStudyMonths == 0 ? 1.0 : r.Markets[Catalog.EducationId].LastRation.Value;   // 学費の要る職で学べる見込み＝先月の教育の届いた割合（学ぶ月数 0 は学費の無い世界）
         for (int s = 0; s < ProfessionDesk.Sources; s++)
@@ -545,9 +546,11 @@ public static class Meritocracy
             for (int s = 0; s < ProfessionDesk.Sources; s++)
             {
                 int at = s * ProJobs + k; double n = JobEntry(hands[at], all, r.Pops[idx].Size, d.Seats[k], x[at], rate);
+                if (Instruments.On) Instruments.LearnX(w, r, s, k, x[at]);
                 d.Plan[at] = n > Eps ? n : 0.0;   // 移す下限より小さい人数は、初めから学費も買わない
             }
         }
+        if (Instruments.On) Instruments.LearnVotes(w, r, able, pay, own, d.Plan, rate, from.Size > Eps && !(fromIncome > 0), r.Markets[Catalog.EducationId].LastRation.Value);
     }
 
     /// <summary>1 つの出し手の読める人 <paramref name="able"/> の手挙げを、4 職へ 1 人 1 票で分ける（<paramref name="hands"/>＝職ごとの票）。
@@ -586,12 +589,19 @@ public static class Meritocracy
             if (EntrySource(r, s) is not { } from) continue;
             double all = 0;
             for (int k = 0; k < ProJobs; k++) all += d.Heads(s, k);
+            double unit = d.Adults[s] * c.EduPerChild * c.LearnedJobStudyMonths;
+            if (ins) { double paying = 0; for (int k = 0; k < ProJobs; k++) if (PaysTuition(s, k)) paying += d.Heads(s, k); Instruments.LearnSource(w, r, s, d.Study(s, c), paying, all, unit); }
             if (!(all > 0)) continue;
             double readers = from.Size * PoliticalQuantities.Clamp01(from.Literacy), left = all > readers ? readers / all : 1.0;
             for (int k = 0; k < ProJobs; k++)
-                if (d.Heads(s, k) is > 0 and var n) Move(from, r.Pops[ProIndex(r, k)], n * left, c, readersOnly: true, genderAccess: GenderAccess(w, r, ProIndex(r, k), c), least: 1e-12);
+                if (d.Heads(s, k) is > 0 and var n)
+                {
+                    double size0 = r.Pops[ProIndex(r, k)].Size;
+                    Move(from, r.Pops[ProIndex(r, k)], n * left, c, readersOnly: true, genderAccess: GenderAccess(w, r, ProIndex(r, k), c), least: 1e-12);
+                    if (ins) Instruments.LearnEnter(w, r, s, k, r.Pops[ProIndex(r, k)].Size - size0, PaysTuition(s, k) ? unit : 0);
+                }
         }
-        if (ins) Instruments.ClsEnd();
+        if (ins) { Instruments.LearnMonthEnd(w, r); Instruments.ClsEnd(); }
         if (!w.IsQuarterEndMonth) d.Close();
     }
 
