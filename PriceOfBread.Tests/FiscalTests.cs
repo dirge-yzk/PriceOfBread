@@ -983,7 +983,7 @@ public class FiscalTests
         static double Confidence(double years)
         {
             var w = Board(years, false);
-            w.GovBondRatePerYear = 2 * w.Coef.BondBaseRatePerYear;   // 国債の価格＝基礎金利÷国債の金利＝0.5
+            w.GovAvgCouponPerYear = w.Coef.BondBaseRatePerYear; w.GovBondRatePerYear = 2 * w.Coef.BondBaseRatePerYear;   // 国債の価格＝平均クーポン÷市場の金利＝0.5
             // 月の写し＝名目 GDP（国債の評価損の分母）。(1663) 不穏の 2 つ目は信頼が読まなくなったので消した
             Credit.Step(w, w.Coef, w.NominalGdpPerMonth.Value);
             return w.Bank!.Confidence;
