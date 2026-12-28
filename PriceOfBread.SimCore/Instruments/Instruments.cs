@@ -1779,6 +1779,7 @@ public static partial class Instruments
         LabelTierTable(sim, seed, q);      // LabelTierTable（(1290) 国の主流の札の格の順の旧新・labeltier_s）
         SoldierVacTable(sim, seed, q);     // SoldierVacTable（(1166) 兵 0 の崖・soldiervac_s）
         JobEntryTable(sim, seed, q);       // jobentry_s（専門職の席と稼ぎの比・州×年）
+        LearnTable(sim, seed, q);          // learn_s（段 0 の計器：専門職の入りと学費・州×四半期）
         ClsflowTable(sim, seed, q);        // ClsflowTable（(1496) 国×階級の出生・死・社会移動の道・移民・clsflow_s）
         SatNeedsTable(sim, seed, q); F2Table(sim, seed, q);       // SatNeedsTable（(1206) 必要の充足の内訳・satneeds_s）・(1714) f2_s
         StProcTable(sim, seed, q);         // StProcTable（(1336) 国家の購入の台帳の旧新・stproc_s）
@@ -1836,6 +1837,7 @@ public static partial class Instruments
         LabelTierClose(sim);   // LabelTierClose（(1290)）
         SoldierVacClose(sim);  // SoldierVacClose（(1166)）
         JobEntryClose(sim);
+        LearnClose(sim);
         ClsflowClose(sim);     // ClsflowClose（(1496)）
         SatNeedsClose(sim); F2Close(sim);    // SatNeedsClose（(1206)）・(1714) f2_s
         StProcClose(sim);      // StProcClose（(1336)）
