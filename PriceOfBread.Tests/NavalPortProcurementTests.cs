@@ -186,11 +186,11 @@ public class NavalPortProcurementTests
         Assert.Null(r.NavalOrder);
     }
 
-    /// <summary>★(688) 線 navf5 (a)：App の艦隊の行の充足の式を移した SimCore の関数 <see cref="EconomyStep.FleetAfford"/> の番人。式＝国の Σ州の予算 ÷ <see cref="EconomyStep.NavalPortSplit"/> の必要額（上限 1・必要額 0 は 0）。盤面は上の画面の番人と同じ（首都が港でない・港の州 2 つに手で置いた値段）。
-    /// 期待値は国の予算を必要額の半分にして独立に作る（0.5）・予算が必要額を超えれば 1・値段が全て 0 で必要額が立たなければ 0。突然変異で赤：分母を首都の必要額にする。
+    /// <summary>★(688) 線 navf5 (a)：App の艦隊の行の充足の式を移した SimCore の関数 <see cref="EconomyStep.FleetAfford"/> の番人。式＝国の Σ州の予算 ÷ 望む量の費用＝Σ州 発注×割合×値段の門×値段（(2377) から。<see cref="EconomyStep.NavalPortSplit"/> の必要額は門の前の費用で、割りの分母ではない・上限 1・費用 0 は 0）。盤面は上の画面の番人と同じ（首都が港でない・港の州 2 つに手で置いた値段）。
+    /// 期待値は国の予算を望む量の費用の半分にして独立に作る（0.5）・予算が望む量の費用を超えれば 1・値段が全て 0 で費用が立たなければ 0。突然変異で赤：分母を首都の必要額にする。
     /// （旗 NavalPortProcurement の焼き込み〔(824)〕で、旧の枝〈首都の州の予算 ÷ 首都の値段の必要額〉を確かめる試験を消した。）</summary>
     [Fact]
-    public void 艦隊の充足の関数は国のΣ州の予算を各州の値段の必要額で割る()
+    public void 艦隊の充足の関数は国のΣ州の予算を各州の値段の望む量の費用で割る()
     {
         var sim = Frozen("イギリス", "フランス");
         var w = sim.Nations[1].World; var c = w.Coef;
