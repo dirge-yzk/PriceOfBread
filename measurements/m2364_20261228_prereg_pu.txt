@@ -1,0 +1,27 @@
+(2364) c372pu 一掃の束の事前登録（key=pu）。枝 c372pu・出発 origin/main 1d4f82f66。AI の推奨・確認待ち。
+署名の行：環境の注意書きのとおり Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>（指示書の字と違う＝環境の指示を優先した）。
+
+[1] 恒等・予言 0。力学の行は 0 行。変わるのは計器の表 2 本の列（femp_s の actualStruct・anchor_s の activeRegionsN）と、World の診断の欄 1 つ（DiagFoodRatio＝セーブの欄が 1 つ減る見込み）だけ。式の順・和の順・乱数・テレメトリの = と += は触らない。
+ 項 5（届きの積の写し）は同じ式の置き換え：Politics.RuleReach(r) * PoliticalQuantities.Clamp01(r.AdminFill) → Politics.RegionStateReach(r)（Politics.cs:1013 の本体が同じ式・同じ順）。
+
+[2] 消す物と残す物（読み手の grep＝git grep・origin/main・SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・POB_COEF・SaveGame。measurements と docs の出る所は過去の記録の字で読み手ではない）
+ 項 1 World.DiagFoodRatio：宣言 World.cs:363・書き Simulation.cs:2082 の前半。読み手 0（出るのはこの 2 行と docs・過去の記録だけ）。局所 foodRatioRaw は foodAnchor が読むので残す。DiagLandAnchor は書きの後半で残す。
+ 項 2 femp_s の actualStruct：InstrumentsFemp.cs の見出し・act の積み・書く行、FempInstrumentTests.cs:52 の前提の Assert（消す欄を名指す Assert の削除＝★(743)）。newStruct と必ず同じ値。scripts の読み手 0（ident.cfg:511 は注）。頭の注〈旧と新の規則〉と FempInstrumentTests の頭の〈参加率の欄〉の古い注を今の形へ。
+ 項 3 anchor_s の activeRegionsN：InstrumentsAnchor.cs の見出しと I(w.Regions.Count) の 2 度書きの片方。regionsN と同じ。scripts は c319md/gate_md.py:124 と c322mf/gate_mf.py:57 が anchor_s を開く＝列を名で引くかを確かめる。CapacityAnchorTests は AnchorHeader と見出しを比べる＝直し不要の見込み。
+ 項 4 呼ばれない計器の口：LandsaleGateTol（InstrumentsLandsale.cs）・StProcPeek（InstrumentsStProc.cs）・ClsflowPeek（InstrumentsClsflow.cs）・MarryinNatOf（InstrumentsMarryin.cs）。宣言の外に 0 件。Peek の一覧（SpSink.Peek・ClsSink.Peek）の Clear と Add は読み手が 0 になるので一緒に消す（書く行は残す）。他の *Peek（CapColPeek・ArrearsPeek・CapskipPeek・ImcapPeek）は別の口で触らない。
+ 項 5 InstrumentsRelief.cs:27 の積を Politics.RegionStateReach(r) へ（0 の 431⑦）。
+ 項 6 注だけ：World.cs:366・World.cs:48・Simulation.cs:2027 の古い字。
+ 項 7 名簿 RetiredNameRosterTests に 1 行（DeletedPu2364）：DiagFoodRatio・DiagLandRoom・activeRegionsN・LandsaleGateTol・StProcPeek・ClsflowPeek・MarryinNatOf・\tactualStruct。走査は SimCore・Runner・App・Display の本体だけで Tests は数えない＝DiagLandRoom の対照 FemalePartLawFreeTests.cs:73 は当たらない（許可に入れる必要なし）。
+ 残す物：DiagFertility（試験が読む）・EstateRepay（呼び手 0 だが cearn の EstDebtSettled が常に 0 の件ごと別・00一覧へ起票）・EconomyStep.cs・Catalog.cs・画面・i-dorm3 の 2 欄・DiagHealthcare・DiagDoctorCare。
+ 他の線との重なり：World.cs・Simulation.cs は欄 1 つと注だけ。計器 7 ファイル（Femp・Anchor・Landsale・StProc・Clsflow・Marryin・Relief）は消すだけ。
+
+[3] 足す試験と突然変異
+ ・名簿の番人 DeletedPu2364（上）：突然変異＝DiagFoodRatio の宣言を戻す→RetiredNameRosterTests が赤／actualStruct を見出しに戻す→赤。
+ ・計器の試験：FempInstrumentTests は actualStruct の Assert を外す（列が無いこと自体は名簿が守る）。
+ ・ReliefInstrumentTests：届きの関数を RuleReach だけに弱める（RegionStateReach 本体から AdminFill の積を外す写し）→赤を見る。緑なら盤面（AdminFill<1）の 1 行を足す。
+ ・走査の番人の件数の予言：名簿の Allowed の増減は 0（消す名は許可表に載っていない）。試験の本数は 0 増（名簿は 1 行足すだけで本数は変わらない）＝5727 のまま。
+
+[4] 合流の腕 Z に渡す宣言：--removed-cols femp_s:actualStruct,anchor_s:activeRegionsN
+ セーブ：往復の試験と savetest（DiagFoodRatio の欄が 1 つ減る）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る（〈測った種で一致〉と書く）。線は ident・腕 B・成績表の腕・ヌル腕を回さない。フルスイートは最後の木で 1 回（SKIPINS=1 split_suite.sh）。
