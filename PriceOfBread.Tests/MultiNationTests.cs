@@ -471,6 +471,21 @@ public class MultiNationTests4
     }
 
     [Fact]
+    public void プレイヤー国の四半期首は陸海の維持費の比を置き直す()
+    {
+        // 先書きを消した後も、プレイヤー国（何もしない担い手）には四半期首の SetNavalUpkeepShare だけが効く（AI は DecideQuarter の中で同じ関数を通る）。
+        var sim = new MultiNationSim(FourNations(), 1789UL, cfg => new NullAgent()) { DiplomacyFrozen = true };
+        sim.Diplomacy.Powers[0].IsPlayer = true;
+        var w = sim.Nations[0].World; var sp = w.SelfPower!; var p = w.Policy;
+        double pot = ArmyShape.ForcePotential(sp);
+        Assert.True(pot > 0, "前提が崩れた：自国の軍の大きさが0");
+        sp.NeedSea = 3 * pot; sp.NeedLand = 2 * pot; sp.NeedInternal = 1 * pot;
+        p.ArmyUpkeepTarget = 0.45; p.NavyUpkeepTarget = 0.30;   // 比 0.4 → 必要量の比 0.5 へ置き直される
+        sim.Run(1);
+        Assert.Equal(0.5, p.NavyUpkeepTarget / (p.ArmyUpkeepTarget + p.NavyUpkeepTarget), 9);
+    }
+
+    [Fact]
     public void 印の無い何もしない担い手の国で置いた率が残る()
     {
         // 先書きを消した後の形：IsPlayer の印が無くても、何もしない担い手（NullAgent）の国には上書きが来ない。
