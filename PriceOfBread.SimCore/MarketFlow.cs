@@ -8,6 +8,8 @@ public static class MarketFlow
 
     private const double PinnedTol = 1e-8;
 
+    private const double StillTol = 1e-15;   // 1 日の動きが丸めの大きさ＝止まった（基準の倍の対数・30 日続いても 3e-14）
+
     private const double PinnedClosedMaxDev = 0.1;
 
     private const double PinnedClosedMaxDeficit = 1e-3;
@@ -37,6 +39,7 @@ public static class MarketFlow
         double k = coef.SoftBandSharpness;
         double lnCeilGoods = DetMath.Log(coef.PriceCeilFactor);
         double lnFloorGoods = -DetMath.Log(coef.PriceFloorFactor);
+        var gk = new GoodsK(coef);   // 財の歩みの係数の写し（州ごとに 1 度）
         double effWageMax = coef.WageClampMax;
         double lnCeilWage = DetMath.Log(effWageMax);
         double lnFloorWage = -DetMath.Log(coef.WageClampMin);
@@ -162,7 +165,7 @@ public static class MarketFlow
             }
             else
             {
-                m.Price = GoodsStep(coef, lnFloorGoods, lnCeilGoods, m.Price, totalDemand, m.LastProduced, m.Stock, m.LastExport, System.Math.Max(good.RefPrice * pl, Eps), h, out var walk);
+                m.Price = GoodsStep(gk, m.Price, totalDemand, m.LastProduced, m.Stock, m.LastExport, System.Math.Max(good.RefPrice * pl, Eps), h, out var walk);
                 if (walk.AtRest) m.FlowAsleep = true;
                 switch (walk.Path)
                 {
@@ -180,7 +183,7 @@ public static class MarketFlow
         }
         if (insOn) Instruments.PxStep(region, live.Length, nSteps, nAsleep, kLabor, nClosedS, kSvcD, nClosedG, nClosedP, kGoodsD, kRunL, kRunS, kRunG);
         if (cost is not null) cost[CostLedger.PriceGoods] += live.Length - nAsleep;
-        if (cost is not null) cost[CostLedger.PriceDailyRuns] += nRun;
+        if (cost is not null) { cost[CostLedger.PriceDailyRuns] += kRunG; cost[CostLedger.PriceDailyRunsSvc] += kRunL + kRunS; }   // 財と、役務・労働は 1 日の時間が違う＝2 行
         if (MultiNationSim.TimeOn)
         {
             System.Threading.Interlocked.Add(ref CntGoodSteps, nSteps);
@@ -203,88 +206,119 @@ public static class MarketFlow
 
     internal enum GoodsPath : byte { Closed, Pinned, Step1, Hard, Pred, NaN, Low, High }
 
-    /// <summary>財の値段の歩みの道の記録（値段そのものではない）：Path＝通った道・Run＝1 日ずつ歩いた日数・AtRest＝供給の無い財が止まる値段に着いた。</summary>
-    internal struct GoodsWalk { public GoodsPath Path; public int Run; public bool AtRest; }
+    /// <summary>財の値段の歩みの道の記録（値段そのものではない）：Path＝通った道・Run＝1 日ずつ歩いた日数・Steps＝計算した刻みの数・Unmoved＝1 日目で動かなかった・AtRest＝供給の無い財が止まる値段に着いた。</summary>
+    internal struct GoodsWalk { public GoodsPath Path; public int Run, Steps; public bool AtRest, Unmoved; }
 
     /// <summary>供給の読み＝max（産出, min（産出＋在庫＋出た輸出, 需要の側 cap））。
     /// (1902) c265pr 届いた輸入は在庫に入っている＝流れの側では読まない・(1479) c160im 輸入は在庫の側で 1 度だけ・(1576) c178im 出た輸出は在庫の側へ戻す。cap は財なら需要＋輸出（(1592) c181im）・役務なら需要。</summary>
     private static double SupplyOf(double produced, double stock, double export, double cap)
         => System.Math.Max(produced, System.Math.Min(produced + stock + export, cap));
 
+    /// <summary>財の値段の歩みの係数の写し（1 日の速さは日数で割ってある）。値は全て係数から作る＝新しい係数は無い。</summary>
+    internal readonly struct GoodsK
+    {
+        public readonly Coefficients Coef;
+        public readonly double LnFloor, LnCeil, Gap, Flow, Elast, AmpLo, AmpSpan, AmpLn, AmpPow, Sharp, Speed;
+        public GoodsK(Coefficients c)
+        {
+            double div = Calendar.DaysPerMonth;
+            Coef = c; LnFloor = -DetMath.Log(c.PriceFloorFactor); LnCeil = DetMath.Log(c.PriceCeilFactor);
+            Gap = c.PriceAdjustSpeed / div; Flow = c.FlowAdjustSpeed / div; Elast = c.PriceElasticity;
+            AmpLo = c.PriceAmpCenter; AmpSpan = c.PriceAmpEdge - c.PriceAmpCenter; AmpLn = c.PriceAmpLnScale; AmpPow = c.PriceAmpPower;
+            Sharp = c.SoftBandSharpness; Speed = c.FlowAdjustSpeed * c.PriceElasticity / div;
+        }
+
+        /// <summary>増幅の倍率＝中央〜端・対数の距離の AmpPow 乗（既定の 3 乗は掛け算・違えば冪）。</summary>
+        public double Amp(double u)
+        {
+            double n = System.Math.Min(1.0, System.Math.Abs(u) / AmpLn);
+            return AmpLo + AmpSpan * (AmpPow == 3.0 ? n * n * n : DetMath.Pow(n, AmpPow));
+        }
+
+        /// <summary>軟らかい帯の h 刻みぶん t÷(1＋h·|t|^k)^(1/k)（既定の k＝8 は掛け算 3 回と平方根 3 回・違えば冪）。</summary>
+        public double Soft(double t, int h)
+        {
+            if (Sharp != 8.0) return SoftT(t, Sharp, h);
+            double x = t * t; x *= x; x *= x;
+            return t / System.Math.Sqrt(System.Math.Sqrt(System.Math.Sqrt(1 + h * x)));
+        }
+    }
+
     /// <summary>1 つの州の 1 つの財の値段を h 日進めた値段（純関数＝市場を書かない）。国内の値段（StepDay）と、清算の買い手の先読みが同じこの 1 本を呼ぶ。
     /// 引数＝今の値段・前の月の需要・産出・在庫・輸出・基準の値段（参照×物価）・日数。在庫の目標は中で作る（TargetStockOf）。</summary>
-    internal static double GoodsStep(Coefficients coef, double lnFloorGoods, double lnCeilGoods, double P0, double demand, double produced, double stock, double export, double rp, int h, out GoodsWalk walk)
+    internal static double GoodsStep(in GoodsK c, double P0, double demand, double produced, double stock, double export, double rp, int h, out GoodsWalk walk)
+    {
+        double u = GoodsLn(c, DetMath.Log(System.Math.Max(P0, Eps) / rp), demand, produced, stock, export, rp, h, out walk);
+        return walk.Unmoved ? P0 : rp * DetMath.Exp(u);   // 1 日目で動かない値段は元の値のまま（対数へ行って戻すと最後の桁がずれる）
+    }
+
+    /// <summary>歩みの本体：値段を〈基準の何倍か〉の対数 u で持ち、刻みの間は対数のまま回す（1 刻み＝指数 1 回・対数 1 回・平方根 3 回）。返すのは h 日後の u。</summary>
+    private static double GoodsLn(in GoodsK c, double u0, double demand, double produced, double stock, double export, double rp, int h, out GoodsWalk walk)
     {
         walk = default;
-        double div = Calendar.DaysPerMonth, k = coef.SoftBandSharpness;
-        double target = TargetStockOf(coef, demand);
+        double target = TargetStockOf(c.Coef, demand);
         double gap = (target - stock) / (target + System.Math.Sqrt(target * System.Math.Max(stock, 0)) + Eps);   // (1793) c236sq 在庫の差＝1−√(在庫÷目標)（上は在庫 0 で 1・下は飽和しない＝在庫の山の大きさが値段に効き続ける）・√ の中の max(在庫,0) は丸めの −ε で NaN を出さない守り
         double demandRaw = demand + export;   // 輸出も値段に映る（需給差の需要の側に前の月の輸出を足す・在庫の目標には入れない）
         double supply = SupplyOf(produced, stock, export, demandRaw);
-        bool pinned = !(supply > Eps * demandRaw) && P0 > rp;
-        if (h > 1 && lnFloorGoods > Eps && lnCeilGoods > Eps)
+        bool pinned = !(supply > Eps * demandRaw) && u0 > 0;
+        double pull = c.Gap * gap;
+        if (h > 1 && c.LnFloor > Eps && c.LnCeil > Eps)
         {
-            double t0 = BandT(P0, rp, lnFloorGoods, lnCeilGoods, out _, out double u0);
-            if (System.Math.Abs(t0) < InnerT)
+            if (System.Math.Abs(BandT(u0, c)) < InnerT)
             {
-                int hs = SubStep(h, u0, coef, div, out double amp0);
-                double Ps = P0, us = u0; bool inner = true;
+                int hs = SubStep(h, u0, c);
+                double us = u0; bool inner = true;
                 for (int dn = 0; dn < h; dn += hs)
                 {
-                    if (dn > 0 && !(System.Math.Abs(BandT(Ps, rp, lnFloorGoods, lnCeilGoods, out _, out us)) < InnerT)) { inner = false; break; }
-                    double g1 = 1 + (dn == 0 && Ps >= Eps ? GoodsYAmp(Ps, rp, demandRaw, supply, gap, coef, div, amp0) : GoodsY(Ps, rp, demandRaw, supply, gap, coef, div, Ps >= Eps ? us : DetMath.Log(Ps / rp)));
-                    double tp = BandT(Ps * DetMath.Pow(g1, hs), rp, lnFloorGoods, lnCeilGoods, out double lp, out _);
-                    if (!(g1 > 0 && System.Math.Abs(tp) < InnerT)) { inner = false; break; }
-                    Ps = rp * DetMath.Exp(lp * SoftT(tp, k, hs));
+                    if (dn > 0 && !(System.Math.Abs(BandT(us, c)) < InnerT)) { inner = false; break; }
+                    double g1 = 1 + GoodsY(c, us, demandRaw, supply, pull);
+                    if (!(g1 > 0)) { inner = false; break; }
+                    double uf = AboveEps(us + hs * DetMath.Log(g1), rp), tp = BandT(uf, c);
+                    if (!(System.Math.Abs(tp) < InnerT)) { inner = false; break; }
+                    us = (uf >= 0 ? c.LnCeil : c.LnFloor) * c.Soft(tp, hs);
+                    walk.Steps++;
                 }
-                if (inner) return Ps;   // walk.Path＝Closed
+                if (inner) return us;   // walk.Path＝Closed
                 walk.Path = GoodsPath.Pred;
             }
-            else if (double.IsNaN(t0)) walk.Path = GoodsPath.NaN;
-            else if (pinned && PinnedClosed(P0, rp, u0, demandRaw, supply, gap, coef, div, lnCeilGoods, k, h, out double pc, out bool atRest))
+            else if (double.IsNaN(u0)) walk.Path = GoodsPath.NaN;
+            else if (pinned && PinnedClosed(c, u0, demandRaw, supply, pull, rp, h, out double pc, out bool atRest))
             {
                 walk.Path = GoodsPath.Pinned; walk.AtRest = atRest;
                 return pc;
             }
-            else walk.Path = t0 > 0 ? GoodsPath.High : GoodsPath.Low;
+            else walk.Path = u0 > 0 ? GoodsPath.High : GoodsPath.Low;
         }
         else walk.Path = h == 1 ? GoodsPath.Step1 : GoodsPath.Hard;
-        double P = P0;
+        double u = u0;
         int run = 0;
         while (run < h)
         {
             run++;
-            double p1 = P * (1 + GoodsY(P, rp, demandRaw, supply, gap, coef, div, DetMath.Log(P / rp)));
-            p1 = SoftBandLn(p1, rp, lnFloorGoods, lnCeilGoods, k);
-            bool still = Same(p1, P) || (pinned && System.Math.Abs(p1 - P) <= PinnedTol * P);
-            P = p1;
+            double g1 = 1 + GoodsY(c, u, demandRaw, supply, pull);
+            double uf = AboveEps(g1 <= 0 ? double.NegativeInfinity : u + DetMath.Log(g1), rp);   // 1 日の動きが −1 以下（在庫の大きな山）＝値段の下の端 Eps へ落とす
+            double L = uf >= 0 ? c.LnCeil : c.LnFloor, u1 = L <= Eps ? 0.0 : L * c.Soft(uf / L, 1);
+            double move = System.Math.Abs(u1 - u); bool same = move <= StillTol, still = same || (pinned && move <= PinnedTol);
+            if (same && run == 1) walk.Unmoved = true;
+            u = u1;
             if (still) { walk.AtRest = pinned; break; }
         }
-        walk.Run = run;
-        return P;
+        walk.Run = run; walk.Steps += run;
+        return u;
     }
 
-    private static double GoodsY(double price, double rp, double demandRaw, double supply, double gap, Coefficients coef, double div, double lnDev)
+    /// <summary>1 日の動き（値段の割合）＝（在庫の差の分 pull＋需給の差の分）×増幅。需要は値段の −弾力 乗・供給は ＋弾力 乗で、分子と分母に（倍）^弾力 を掛けて指数を 1 回にしてある。</summary>
+    private static double GoodsY(in GoodsK c, double u, double demandRaw, double supply, double pull)
     {
-        return GoodsYAmp(price, rp, demandRaw, supply, gap, coef, div, AmpOf(lnDev, coef));
+        double a = DetMath.Exp(c.Elast * u), eS = supply * (a * a);
+        return (pull + c.Flow * ((demandRaw - eS) / (demandRaw + eS + Eps * a))) * c.Amp(u);
     }
 
-    private static double AmpOf(double lnDev, Coefficients coef)
-    {
-        double lnRef = coef.PriceAmpLnScale;
-        double ndist = System.Math.Min(1.0, System.Math.Abs(lnDev) / lnRef);
-        return coef.PriceAmpCenter + (coef.PriceAmpEdge - coef.PriceAmpCenter) * (ndist == 1.0 ? 1.0 : DetMath.Pow(ndist, coef.PriceAmpPower));
-    }
+    /// <summary>値段の下の端 Eps（絶対の値段）より下へ行かない対数。基準の値段 rp が 1e-4 以上で u が −11.5 以上なら必ず Eps より上なので、対数を引かない。</summary>
+    private static double AboveEps(double u, double rp)
+        => u >= -11.5 && rp >= 1e-4 ? u : System.Math.Max(u, DetMath.Log(Eps / rp));
 
-    private static double GoodsYAmp(double price, double rp, double demandRaw, double supply, double gap, Coefficients coef, double div, double amp)
-    {
-        double dev = price / rp;
-        double e = coef.PriceElasticity;
-        double eD = demandRaw * DetMath.Pow(dev, -e);
-        double eS = supply == 0 && dev > 0 && dev <= double.MaxValue && e >= 0 && e <= 1 ? supply : supply * DetMath.Pow(dev, e);
-        double flow = (eD - eS) / (eD + eS + Eps);
-        return (coef.PriceAdjustSpeed * gap + coef.FlowAdjustSpeed * flow) / div * amp;
-    }
+    private static double BandT(double u, in GoodsK c) => u / (u >= 0 ? c.LnCeil : c.LnFloor);
 
     private static bool Same(double a, double b) => System.BitConverter.DoubleToInt64Bits(a) == System.BitConverter.DoubleToInt64Bits(b);
 
@@ -354,14 +388,14 @@ public static class MarketFlow
     }
 
 
-    private static bool PinnedClosed(double P0, double rp, double u0, double demandRaw, double supply, double gap, Coefficients coef, double div, double L, double k, int h,
-                                     out double P, out bool atRest)
+    private static bool PinnedClosed(in GoodsK gk, double u0, double demandRaw, double supply, double pull, double rp, int h, out double u, out bool atRest)
     {
-        P = P0; atRest = false;
-        if (!(u0 >= coef.PriceAmpLnScale) || !(L > Eps)) return false;
-        double eD = demandRaw * DetMath.Pow(P0 / rp, -coef.PriceElasticity);
+        double L = gk.LnCeil, k = gk.Sharp;
+        u = u0; atRest = false;
+        if (!(u0 >= gk.AmpLn) || !(L > Eps)) return false;
+        double eD = demandRaw * DetMath.Exp(-gk.Elast * u0);
         if (!(Eps < PinnedClosedMaxDeficit * (eD + Eps))) return false;
-        double y = GoodsY(P0, rp, demandRaw, supply, gap, coef, div, u0);
+        double y = GoodsY(gk, u0, demandRaw, supply, pull);
         if (!(y > -1)) return false;
         double c = DetMath.Log(1 + y) / L;
         double t0 = u0 / L, t = t0, xk = 0, b = 0, root = 0, x = 0;
@@ -375,22 +409,21 @@ public static class MarketFlow
             t -= dt;
             if (!(System.Math.Abs(dt) > 1e-15)) { conv = !double.IsNaN(t); break; }
         }
-        if (!conv || !(t * L >= coef.PriceAmpLnScale)) return false;
+        if (!conv || !(t * L >= gk.AmpLn)) return false;
         double e0 = t0 - t;
         if (!(System.Math.Abs(e0) * L < PinnedClosedMaxDev)) return false;
         SecondOrderCoef(t, c, k, out double rho, out double a);
         double eh = SecondOrderEh(rho, a, e0, h);
-        double p = rp * DetMath.Exp(L * (t + eh));
+        double ue = L * (t + eh), p = rp * DetMath.Exp(ue);
         if (!(p > 0) || double.IsInfinity(p)) return false;
-        P = p;
+        u = ue;
         atRest = !(L * (1 - rho) * System.Math.Abs(eh) > PinnedTol);
         return true;
     }
 
-    private static int SubStep(int h, double lnDev, Coefficients coef, double div, out double amp)
+    private static int SubStep(int h, double u, in GoodsK c)
     {
-        amp = AmpOf(lnDev, coef);
-        double g = coef.FlowAdjustSpeed * coef.PriceElasticity / div * amp;
+        double g = c.Speed * c.Amp(u);
         int hs = h;
         while (hs > 1 && hs * g > StepPerTau) { hs--; while (hs > 1 && h % hs != 0) hs--; }
         return hs;

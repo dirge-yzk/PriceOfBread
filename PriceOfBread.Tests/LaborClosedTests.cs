@@ -39,7 +39,7 @@ public class LaborClosedTests
         var cost = new long[CostLedger.Count];
         if (closedStep) MarketFlow.StepDay(r, c, Days, cost, !frozen, law);
         else for (int d = 0; d < Days; d++) MarketFlow.StepDay(r, c, 1, cost, !frozen, law);
-        return (m.Price / wrp, m.ReservationWage / wrp, cost[CostLedger.PriceDailyRuns]);
+        return (m.Price / wrp, m.ReservationWage / wrp, cost[CostLedger.PriceDailyRunsSvc]);
     }
 
     [Theory]

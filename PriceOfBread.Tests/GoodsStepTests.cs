@@ -48,8 +48,7 @@ public class GoodsStepTests
     }
 
     /// <summary>T1 と同じ引数の口：市場の欄をそのまま純関数へ渡す（値段は基準の倍）。</summary>
-    private static double Pure(Coefficients c, double refAbs, Case k, int h, double lnFloor, double lnCeil)
-        => MarketFlow.GoodsStep(c, lnFloor, lnCeil, k.P * refAbs, k.D, k.Q, k.S, k.X, refAbs, h, out _) / refAbs;
+    private static double Pure(in MarketFlow.GoodsK k, double refAbs, Case b, int h) => MarketFlow.GoodsStep(k, b.P * refAbs, b.D, b.Q, b.S, b.X, refAbs, h, out _) / refAbs;
 
     /// <summary>T1：純関数の歩みは、国内の値段の歩み（StepDay）と同じビット＝同じ引数で同じ値・市場の欄の読み落としが無い。
     /// ⚠突然変異：関数の側の輸出の足しを落とす → 赤（輸出の在る盤と無い盤の値段が同じになる＝下の 2 つ目の確かめ）。</summary>
@@ -60,17 +59,62 @@ public class GoodsStepTests
     public void T1_純関数の歩みは国内の値段の歩みとビットで同じで輸出を読む(int h)
     {
         var grid = Grid();
-        var c = new Coefficients(); double lnF = -DetMath.Log(c.PriceFloorFactor), lnC = DetMath.Log(c.PriceCeilFactor);
+        var k = new MarketFlow.GoodsK(new Coefficients());
         var refs = new List<double>();
         var got = OnBoard(grid, (sim, r) => { foreach (var g in r.Goods.Where(g => g.Tier != GoodTier.Service && g.RefPrice > 0)) refs.Add(g.RefPrice * r.PriceLevel); MarketFlow.StepDay(r, sim.World.Coef, h); });
         int moved = 0, exp = 0;
         for (int i = 0; i < grid.Count; i++)
         {
-            double want = Pure(c, refs[i], grid[i], h, lnF, lnC);
+            double want = Pure(k, refs[i], grid[i], h);
             Assert.True(BitConverter.DoubleToInt64Bits(want) == BitConverter.DoubleToInt64Bits(got[i]), $"h={h} {grid[i]}：純関数 {want:R} ≠ StepDay {got[i]:R}");
             if (want != grid[i].P) moved++;
-            if (grid[i].X > 0 && Math.Abs(want / Pure(c, refs[i], grid[i] with { X = 0 }, h, lnF, lnC) - 1) > 1e-3) exp++;
+            if (grid[i].X > 0 && Math.Abs(want / Pure(k, refs[i], grid[i] with { X = 0 }, h) - 1) > 1e-3) exp++;
         }
         Assert.True(moved > grid.Count * 0.9 && exp > 50, $"盤が空の比べになっている（動いた {moved}・輸出で変わった {exp}）");
+    }
+
+    private static double Old(Coefficients c, Case b, double refAbs, int h)
+        => OldGoodsWalk.GoodsStep(c, -DetMath.Log(c.PriceFloorFactor), DetMath.Log(c.PriceCeilFactor), b.P * refAbs, b.D, b.Q, b.S, b.X, refAbs, h, out _) / refAbs;
+
+    /// <summary>T16：歩みの書き直し（冪を平方根と掛け算へ・値段を対数のまま回す）は、書き直す前の式の写し（OldGoodsWalk）と 1e-12 倍以内で同じ。
+    /// 値段 0.011〜99 倍・在庫 0〜16 万か月分・産出と輸出の有り無し・需要の大小の乱数の盤。係数が既定の時と、弾力 0.4・鋭さ 6・増幅 2.5 乗の時（冪の側の道）。
+    /// 盤には、1 日の動きが −1 以下になる在庫の山（値段の下の端 Eps へ落とす守り）を必ず含める。
+    /// ⚠突然変異：守りを外す（非数になる）・帯の 1/8 乗の平方根を 1 回減らす → 赤。</summary>
+    [Theory]
+    [InlineData(30, false)]
+    [InlineData(10, false)]
+    [InlineData(1, false)]
+    [InlineData(30, true)]
+    [InlineData(1, true)]
+    public void T16_書き直した歩みは前の式と同じ値段を返す(int h, bool other)
+    {
+        var c = new Coefficients(); if (other) { c.PriceElasticity = 0.4; c.SoftBandSharpness = 6; c.PriceAmpPower = 2.5; }
+        var k = new MarketFlow.GoodsK(c); var rnd = new Random(7);
+        double U(double a, double b) => a + (b - a) * rnd.NextDouble(); double E(double a, double b) => Math.Exp(U(Math.Log(a), Math.Log(b)));
+        double worst = 0; Case at = default; int fall = 0;
+        for (int i = 0; i < 40_000; i++)
+        {
+            double d = E(1e-3, 1e4);
+            var b = new Case(E(0.011, 99), d, d * rnd.Next(3) switch { 0 => 0.0, 1 => U(0, 2), _ => E(1, 150) }, d * rnd.Next(3) switch { 0 => 0.0, 1 => U(0, 4), _ => E(1, 160_000) }, d * rnd.Next(2) * U(0, 2));
+            double refAbs = E(0.05, 200), want = Old(c, b, refAbs, h), got = Pure(k, refAbs, b, h);
+            Assert.True(got > 0 && double.IsFinite(got), $"{b}：{got}");
+            double e = Math.Abs(got / want - 1); if (e > worst) { worst = e; at = b; }
+            if (b.S > 1000 * d && b.P > 10) fall++;
+        }
+        Assert.True(fall > 100, $"在庫の山の盤が {fall}");
+        Assert.True(worst <= 1e-12, $"最大の差 {worst:E2}（{at}）");
+    }
+
+    /// <summary>T16 の 2 つ目：需給が釣り合い値段が基準に在る市場は、元の値段とビットで同じ（対数へ行って戻す丸めを出さない）。</summary>
+    [Fact]
+    public void T16_動かない値段は元の値とビットで同じ()
+    {
+        var k = new MarketFlow.GoodsK(new Coefficients()); var rnd = new Random(3);
+        for (int i = 0; i < 2000; i++)
+        {
+            double refAbs = Math.Exp(rnd.NextDouble() * 8 - 3), d = Math.Exp(rnd.NextDouble() * 8);
+            double got = MarketFlow.GoodsStep(k, refAbs, d, d, d, 0, refAbs, 1, out var walk);
+            Assert.True(walk.Unmoved && BitConverter.DoubleToInt64Bits(got) == BitConverter.DoubleToInt64Bits(refAbs), $"{refAbs:R} → {got:R}");
+        }
     }
 }
