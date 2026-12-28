@@ -35,16 +35,31 @@ public class PhantomProductionTests(ITestOutputHelper output)
     {
         var sim = RunWorld(11);
         // ★(420) 反証役 dt〔bv〕低：退場の除外は〈最後の四半期の判定で後継が見つかった行〉だけ（1 期のずれ）。それより前に退場した行が産出を続ければ赤。
+        // (2370) 試験の穴：最後の四半期に国の無い土地（植民の標的）から取られた州は、外交の段（四半期の月の操業の後）で組み立てられ、月の操業を 1 度も回していない＝作り手の産出は組み立ての 0.5 のまま（Simulation.cs の種火）。
+        //   前の四半期の終わりにどこかの国の州だった所だけを見る（操業規模の試験〔技術ゲートが0の財は操業規模も0になる〕と同じ形）。Assert・閾値・種・四半期の数は前のまま・外した州の数と名はログに書く。
         var knownBefore = new HashSet<(Region, int)>();
-        foreach (var n in sim.Nations)
-            foreach (var region in n.World.Regions)
-                for (int row = 0; row < Catalog.Discoveries.Length; row++)
-                    if (Discovery.Known(region.Discovered, row)) knownBefore.Add((region, row));
-        sim.StepQuarter();
-        int gated = 0;
+        var heldBefore = new HashSet<Region>();
+        var nameBefore = new HashSet<string>();
         foreach (var n in sim.Nations)
             foreach (var region in n.World.Regions)
             {
+                heldBefore.Add(region); nameBefore.Add(region.Name);
+                for (int row = 0; row < Catalog.Discoveries.Length; row++)
+                    if (Discovery.Known(region.Discovered, row)) knownBefore.Add((region, row));
+            }
+        sim.StepQuarter();
+        int gated = 0;
+        var fresh = new List<string>();
+        foreach (var n in sim.Nations)
+            foreach (var region in n.World.Regions)
+            {
+                if (!heldBefore.Contains(region))   // この四半期の終わりに組み立てられた州
+                {
+                    // 外してよいのは植民の標的から来た州だけ＝前からある州が作り直された物を黙って外さない
+                    Assert.True(region.Tier == RegionTier.Colonial && !nameBefore.Contains(region.Name),
+                        $"{n.World.SelfPower?.Name}／{region.Name} は植民の標的から来た州でないのに、前の四半期の終わりの州の一覧に無い（格 {region.Tier}・同じ名の州が前に在った {nameBefore.Contains(region.Name)}）");
+                    fresh.Add($"{n.World.SelfPower?.Name}／{region.Name}"); continue;
+                }
                 foreach (var s in region.Producers)
                 {
                     if (s.GoodId < 0 || s.GoodId >= Catalog.Goods.Length) continue;
@@ -59,6 +74,7 @@ public class PhantomProductionTests(ITestOutputHelper output)
                         + $"（{(s.RecipeName.Length > 0 ? s.RecipeName : "既定")}）は技術ゲート0なのに産出 {s.Output}");
                 }
             }
+        output.WriteLine($"見た州 {heldBefore.Count}・この四半期に組み立てられて外した州 {fresh.Count}（{string.Join("・", fresh)}）・技術ゲート0の生産者 {gated}");
         Assert.True(gated > 100, $"技術ゲート0の生産者が少なすぎる（{gated}）＝ハーネスが空回りしている");
     }
 
