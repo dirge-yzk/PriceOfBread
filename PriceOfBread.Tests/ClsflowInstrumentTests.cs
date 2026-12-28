@@ -284,6 +284,7 @@ public class ClsflowInstrumentTests
             for (int i = 0; i < r.Pops.Count; i++)
                 if (Meritocracy.ClassOf(r, i) == 1) r.Pops[i].EarnedPerMonth = r.Pops[i].LastEarnedPerMonth = new MoneyPerMonth((i == r.DoctorPopIndex ? 0.3 : 0.75) * r.Pops[i].Size);
         }
+        SocialBoards.MonthEnd(w, bought: 0);   // 専門職の出と横の移りは、月の頭に数えた比と席を読む
     }
 
     private static readonly int[] OtherRouteCols =
