@@ -212,7 +212,7 @@ public class DormantIdentityTests
     /// ★それでも今この検査に価値があるのは、捕まえたい失敗が「**新しく器を入れて休眠表に載せ忘れる**」だからで、
     /// それはこの台帳にも載っていない新しい名前として必ず現れる（＝赤になる）。
     /// ⚠点火して既定が0でなくなった係数はここから外すこと（残っていても赤にはならないが、台帳が嘘になる）。
-    /// ★2026-09-26（fis-27・dorm-52）：点火済みの DevelopmentMemory（0.4）・PanicBuyWeight（0.5）・ScarceMineralGate（1.0）が残っていた＝外した。
+    /// ★2026-09-26（fis-27・dorm-52）：点火済みの DevelopmentMemory（0.4）・PanicBuyWeight（0.5・線 fx/towngate3 で係数ごと削除）・ScarceMineralGate（1.0）が残っていた＝外した。
     /// ★2026-09-27（回4-3 の再挑戦）：ShipFuelRate を点火（0.0016）＝外した。
     /// ★2026-10-01 (151)：SeaEscortPerTradeValue を係数ごと削除（通商保護は割合の形＝ArmyShape.SeaTradeShare・2026-10-03 (183) に割合の形の項も関数ごと削除）＝外した。</summary>
     private static readonly string[] ZeroDefaultLedger =
@@ -233,6 +233,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "PanicBuyWeight",   // 線 fx/towngate3：棚が目標の 1/4 を切ると主食の欲しい量を最大 1.5 倍にする固定の倍を消した（番人は FoodMixTests の T17・T19 と RetiredNameRosterTests）
         "MeritGroupWeight", "MinorityPenaltyModernBlend", "MinorityPromotionPenalty",   // (2263) c351lc：昇格の流れと職探しの門から、政体の表に依る度合いと少数派の割引を消した（番人は PromotionPolityFreeTests）
         "CapitalDomesticFlightRatePerQuarter",   // 国内の資本の逃避の仕組みを消した＝切り下げの累計は投資家の貯蓄を国の外へ動かさない（番人は DevaluationKeepsSavingsHomeTests）
         "CapitalFlightDistrustThreshold",   // 同じ変更で改名：逃避の読みが消え、通貨改革の線だけが残った＝CurrencyMemoryLineOfMonthlyGdp

@@ -29,7 +29,7 @@ public class BankruptReentryShortageTests
         return (r.Producers[0].Bankrupt, r.Markets[0]);
     }
 
-    /// <summary>需要の量を在庫のたっぷりある盤面で量る（買い占めの希望が在庫に依るので、盤面ごとに清算の欄で前提を確かめ直す）。</summary>
+    /// <summary>需要の量を在庫のたっぷりある盤面で量る（盤面ごとに清算の欄で前提を確かめ直す）。</summary>
     static double DemandAtPlenty() => Month(1e7).m.LastDemand;
 
     static bool OldRule(Market m) => m.LastDemand > m.LastProduced + m.Stock;

@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1935) c273ff 食の線 F〈食の混ざり〉の機構の試験（事前登録 measurements/m1935_20261216_prereg_ff.txt §10）。
 /// 割合の式 s_j＝e_j×exp(−(p_j−p_min)÷P)÷Σ（台帳 A095 ③）は EconomyStep.FoodMixAt を反射で呼び、期待は試験の側で手で書いた式（Math.Exp）で別に解く。
-/// 頭（StapleTwoTierHead）の試験は英国の開幕の首都の州に、食の 8 財の値・在庫と POP の手元の額・稼ぎ・自給率を置いて 1 回だけ呼ぶ（商人の取り分・専売・買い占めは 0）。</summary>
+/// 頭（StapleTwoTierHead）の試験は英国の開幕の首都の州に、食の 8 財の値・在庫と POP の手元の額・稼ぎ・自給率を置いて 1 回だけ呼ぶ（商人の取り分・専売は 0）。</summary>
 [Collection("Instruments")]
 public class FoodMixTests
 {
@@ -51,13 +51,13 @@ public class FoodMixTests
 
     static World? _w;
     /// <summary>頭を 1 回呼ぶ。pops＝(POP の番号, 手元の額 b, 稼ぎ, 自給率) を置く（他の POP は手元の額 0）。返り値＝州・作業欄・計算量の台帳・籠の財の数。</summary>
-    static (Region R, object Sc, long[] Cost, int N) Head((int I, double B, double Earned, double Sub)[] pops, double[]? px = null, bool canned = true, double panic = 0)
+    static (Region R, object Sc, long[] Cost, int N) Head((int I, double B, double Earned, double Sub)[] pops, double[]? px = null, bool canned = true, double stock = 1e9)
     {
         var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
-        w.Coef.MerchantMargin = 0; w.Coef.PanicBuyWeight = panic;
+        w.Coef.MerchantMargin = 0;
         var r = w.Region; r.StateMonopolyMargins = null;
         px ??= Px;
-        for (int j = 0; j < Foods.Length; j++) { r.Markets[Foods[j]].Price = px[j]; r.Markets[Foods[j]].Stock = panic > 0 ? 0 : 1e9; r.Markets[Foods[j]].TargetStock = 100; }   // panic＞0＝在庫 0 で不足 1＝買い占めの倍 1＋panic
+        for (int j = 0; j < Foods.Length; j++) { r.Markets[Foods[j]].Price = px[j]; r.Markets[Foods[j]].Stock = stock; r.Markets[Foods[j]].TargetStock = 100; }
         foreach (var p in r.Pops) { p.RemainingBudget = 0; p.LastEarnedPerMonth = new MoneyPerMonth(0); }
         foreach (var (i, b, earned, sub) in pops) { r.Pops[i].RemainingBudget = b; r.Pops[i].LastEarnedPerMonth = new MoneyPerMonth(earned); r.Pops[i].SubsistenceShare = sub; }
         int ng = r.Markets.Length;
@@ -68,7 +68,7 @@ public class FoodMixTests
         SetF(sc, "SsHh", 1.0);   // (2104) c315ss 食べる分の収穫係数 ĥ（平年 1・旧＝自給の印の配列 1 を引数で渡した）
         object?[] bill = [r, w.Coef, sc, gate, new double[ng], order.Length, ng, 0.0, 0.0];   // (2313) 前半（籠と代金）は StapleBill
         int bn = (int)BillM.Invoke(null, bill)!;
-        object?[] args = [r, w.Coef, sc, bn, bill[7], bill[8], order, order.Length, cost, 0];
+        object?[] args = [r, sc, bn, bill[7], bill[8], order, order.Length, cost, 0];
         int n = (int)HeadM.Invoke(null, args)!;
         var bpv = F<double[]>(sc, "F2Bp");
         for (int j = 0; j < Foods.Length; j++) if (canned || Foods[j] != Catalog.CannedFoodId) Assert.Equal(px[j], bpv[Foods[j]]);   // 対照：買い値＝試験が置いた値（楔 0）
@@ -194,7 +194,7 @@ public class FoodMixTests
         var fw = F<double[]>(sc, "F2W");
         Assert.Equal(0.0, fw[0], 12); Assert.Equal(0.75, fw[1], 12); Assert.Equal(0.25, fw[2], 12);   // 最も安い 1 財にも、混ざりの比にも集めない
 
-        // 1 か月を回す：品薄の月に家計の記した食の需要の和が市場の必要＋買い占めの分を超えない（2 度記さない）・買えた量以上
+        // 1 か月を回す：品薄の月に家計の記した食の需要の和が市場の必要の和を超えない（2 度記さない）・買えた量以上
         bool saved = Instruments.On; Instruments.On = false;
         try
         {
@@ -207,7 +207,7 @@ public class FoodMixTests
             double rec = (double)ScratchT.GetField("F2HhRec")!.GetValue(sc2)!, mt = (double)ScratchT.GetField("F2MTot")!.GetValue(sc2)!;
             double bought = 0; foreach (var id in Foods) if (r2.Markets[id].PopBought is { } pb) bought += pb.Sum();
             Assert.True(mt > 100, $"市場の必要の和 {mt:R}（盤面が品薄を作る）");
-            Assert.True(rec <= mt + 1e-9, $"記した需要の和 {rec:R} ＞ 市場の必要＋買い占め {mt:R}");
+            Assert.True(rec <= mt + 1e-9, $"記した需要の和 {rec:R} ＞ 市場の必要 {mt:R}");
             Assert.True(rec >= bought - 1e-9, $"記した需要の和 {rec:R} ＜ 買えた量 {bought:R}");
             Assert.True(rec > bought + 1, $"届かない残り X が記されていない（{rec:R}・{bought:R}）");
         }
@@ -275,18 +275,18 @@ public class FoodMixTests
     }
 
     [Fact]
-    public void T17_買い占めは主食の格の財だけ_肉3財には掛けない()
+    public void T17_棚が空でも欲しい量は増えない()
     {
+        // 線 fx/towngate3：棚が目標の 1/4 を切ると主食の欲しい量を最大 1.5 倍にする買い占めの倍は消した＝欲しい量は人数の必要だけから決まり、棚の量で動かない。
+        // 突然変異＝頭で〈棚÷目標〉から倍を掛け直す → 主食 5 財が赤。
         var w0 = Head([]);
         int i = Judged(w0.R)[0]; double m = MarketNeed(w0.R, i);
-        var (_, s0, _, n) = Head([(i, 100.0 * m, 100.0 * m, 0.0)], panic: 0.0);
-        var (_, s1, _, _) = Head([(i, 100.0 * m, 100.0 * m, 0.0)], panic: 0.5);
+        var (_, s0, _, n) = Head([(i, 100.0 * m, 100.0 * m, 0.0)], stock: 1e9);
+        var (r1, s1, _, _) = Head([(i, 100.0 * m, 100.0 * m, 0.0)], stock: 0);
+        Assert.All(Foods, id => Assert.True(r1.Markets[id].Stock == 0 && r1.Markets[id].TargetStock > 0, "対照：棚は空・目標は正"));
         var q0 = Q(s0, i, n); var q1 = Q(s1, i, n);
         for (int j = 0; j < Foods.Length; j++)
-        {
-            double expect = Meat[j] ? q0[j] : q0[j] * 1.5;   // 不足 1：1＋0.5×(1−0.75)×4＝1.5（主食の格だけ）
-            Assert.True(Math.Abs(q1[j] - expect) <= 1e-9 * Math.Max(1e-12, expect), $"財 {j}：{q1[j]:R}／期待 {expect:R}");
-        }
+            Assert.True(Math.Abs(q1[j] - q0[j]) <= 1e-9 * Math.Max(1e-12, q0[j]), $"財 {j}：棚が空 {q1[j]:R}／棚が十分 {q0[j]:R}");
         Assert.True(q0[5] > 0 && q0[0] > 0, "対照：肉とパンの欲しい量が正");
     }
 
@@ -294,13 +294,12 @@ public class FoodMixTests
     public void T18_必要がEps以下の層も含めて記した需要の和は市場の必要の和を超えない()
     {
         // (1944) c275ff：1 か月を回す。人数のごく小さい層（主食の必要 e×人数が Eps＝1e−9 以下）が 1 回目に買った量も残り R から引かれ、2 回目に同じ量をもう一度記さない。
-        // 盤面：英の開幕・食の 8 財の作り手を除き在庫は野菜だけ少し（2 回目に届かない残りが立つ）・買い占めの重み 0（許しは ΣM だけ）・全ての層の人数を小さく（和の丸めが超えより十分小さい）。
+        // 盤面：英の開幕・食の 8 財の作り手を除き在庫は野菜だけ少し（2 回目に届かない残りが立つ）・許しは ΣM・全ての層の人数を小さく（和の丸めが超えより十分小さい）。
         bool saved = Instruments.On; Instruments.On = false;
         try
         {
             var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
             var r = w.Region;
-            w.Coef.PanicBuyWeight = 0;
             foreach (var id in Foods) { r.Markets[id].Stock = 0; r.Producers.RemoveAll(s => s.GoodId == id); }
             int tiny = Judged(r)[0];
             foreach (var p in r.Pops) { p.Size = p.Size > 0 ? 1e-6 : 0; p.SetSavings(1e6); }
@@ -316,7 +315,7 @@ public class FoodMixTests
             Assert.True(mTiny > 0 && mTiny < 1e-9, $"対照：小さい層の市場の必要 {mTiny:R}（0 より大きく Eps より小さい）");
             Assert.True(Math.Abs(handM - sumM) <= 1e-12 * sumM, $"対照：手の式の ΣM {handM:R}＝エンジンの ΣM {sumM:R}");
             Assert.True(Math.Abs(handRec - rec) <= 1e-12 * Math.Max(rec, 1e-300), $"対照：手の数えの記した和 {handRec:R}＝エンジンの数え {rec:R}");
-            Assert.Equal(sumM, mt, 15);   // 対照：買い占めの重み 0＝許しは ΣM だけ
+            Assert.Equal(sumM, mt, 15);   // 対照：許しは ΣM
             Assert.True(bought > 0 && handRec > bought * 1.5, $"対照：1 回目に買い、2 回目に届かない残りを記した（記した {handRec:R}・買えた {bought:R}）");
             Assert.True(handRec <= handM * (1 + 1e-12), $"記した需要の和 {handRec:R} ＞ 市場の必要の和 {handM:R}（超え {(handRec - handM) / handM:R}）");
         }
@@ -324,32 +323,29 @@ public class FoodMixTests
     }
 
     [Fact]
-    public void T19_買い占めで必要を超えて買った分は許しの内()
+    public void T19_棚が目標よりごく少ない月も必要を超えて買わない()
     {
-        // (1944) c275ff：籠を野菜 1 財にした品薄の 1 か月（目標在庫に対し在庫がごく少ない＝買い占めの倍 1.5 近く・在庫は買い占めの分まで足りる）。
-        // 層は野菜を必要の約 1.5 倍買う＝記した需要の和は ΣM を超えるが、許し（ΣM＋買い占めの分）の内。許しから買い占めの分を外すと赤（突然変異 MU3）。
+        // 籠を野菜 1 財にした品薄の 1 か月（在庫は目標のごく一部・必要には十分足りる）。線 fx/towngate3：買い占めの倍は消した＝記した需要の和は市場の必要の和 ΣM ちょうど。
+        // 突然変異＝頭で〈棚÷目標〉から倍を掛け直す → 記した和が ΣM の約 1.5 倍で赤。
         bool saved = Instruments.On; Instruments.On = false;
         try
         {
             var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
             var r = w.Region;
-            w.Coef.PanicBuyWeight = 0.5;
             foreach (var g in r.Goods) if (g.Nutrition > 0 && g.Id != Catalog.VegetableId) g.BaseNeed = 0;   // 籠は野菜だけ
             foreach (var id in Foods) { r.Markets[id].Stock = 0; r.Producers.RemoveAll(s => s.GoodId == id); }
             foreach (var p in r.Pops) { p.Size = p.Size > 0 ? 1e-6 : 0; p.SetSavings(1e6); }
-            r.Markets[Catalog.VegetableId].TargetStock = 1e9; r.Markets[Catalog.VegetableId].Stock = 1.0;   // 不足の度合い 1−1e−9 の近く（月の初めの傷みで在庫が少し減っても）＝倍 1＋0.5×(不足−0.75)×4 は 1.5 の 1e−9 の内
+            r.Markets[Catalog.VegetableId].TargetStock = 1e9; r.Markets[Catalog.VegetableId].Stock = 1.0;   // 在庫÷目標＝1e−9・必要の和（人数 1e−6 の層の和）よりずっと多い
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             var sc = ScratchF.GetValue(null)!;
             double rec = (double)ScratchT.GetField("F2HhRec")!.GetValue(sc)!, mt = (double)ScratchT.GetField("F2MTot")!.GetValue(sc)!;
-            var fm = F<double[]>(sc, "F2M"); double sumM = 0, handM = 0; for (int i = 0; i < r.Pops.Count; i++) { sumM += fm[i]; handM += HandM(r, sc, i); }
-            // (1944) 反証役の中：許し（ΣM＋買い占めの分）と記した量を試験の手で数える（エンジンの作業欄 F2MTot・F2HhRec は対照だけ）。
-            double pan = 1.0 + 0.5 * (1.0 - 0.75) * 4.0;   // 手の式の倍の上の端（不足≦1・重み 0.5）＝1.5（予算は十分＝籠の量は M のまま・置いた不足は 1 の 1e−9 の内）
-            double handRec = HandRec(r, sc), allow = handM * pan;
+            double handM = 0; for (int i = 0; i < r.Pops.Count; i++) handM += HandM(r, sc, i);
+            double handRec = HandRec(r, sc);   // 記した量も必要も試験の手で数える（エンジンの作業欄 F2MTot・F2HhRec は対照だけ）
             Assert.True(handM > 0, "対照：市場の必要の和が正");
-            Assert.True(Math.Abs(handM - sumM) <= 1e-12 * sumM, $"対照：手の式の ΣM {handM:R}＝エンジンの ΣM {sumM:R}");
+            Assert.True(Math.Abs(handM - mt) <= 1e-12 * mt, $"対照：手の式の ΣM {handM:R}＝エンジンの ΣM {mt:R}");
             Assert.True(Math.Abs(handRec - rec) <= 1e-12 * rec, $"対照：手の数えの記した和 {handRec:R}＝エンジンの数え {rec:R}");
-            Assert.True(handRec > handM * 1.4, $"対照：買い占めで必要を超えて買った（記した {handRec:R}・ΣM {handM:R}）");
-            Assert.True(handRec <= allow * (1 + 1e-12), $"記した需要の和 {handRec:R} ＞ ΣM＋買い占めの分（手の式）{allow:R}（エンジンの許し {mt:R}）");
+            Assert.True(r.Markets[Catalog.VegetableId].Stock > 100 * handM, "対照：必要を超えて買えるだけの在庫がある");
+            Assert.True(Math.Abs(handRec - handM) <= 1e-9 * handM, $"記した需要の和 {handRec:R}／市場の必要の和 {handM:R}");
         }
         finally { Instruments.On = saved; }
     }
@@ -357,14 +353,13 @@ public class FoodMixTests
     [Fact]
     public void T20_計器の自分の数えは手の式と一致し記す行の崩れで鳴る()
     {
-        // (1959) c279dr：T18 と同じ盤面を計器 on で 1 か月回す。計器 f2_s の自分の数え（F2SelfCount＝Market.LastDemand−家計の外の需要・許し＝ΣM×買い占めの倍の上の端）が
+        // (1959) c279dr：T18 と同じ盤面を計器 on で 1 か月回す。計器 f2_s の自分の数え（F2SelfCount＝Market.LastDemand−家計の外の需要・許し＝ΣM）が
         // 試験の手の式（HandRec・HandM）に一致し、基線の盤面では dblSelfN・dblSelfExcess が 0。食の財の LastDemand（totalDemand の行の結果）を 2 倍に崩すと数えが超えを返す＝エンジンの F2HhRec・F2MTot は読まない。
         bool saved = Instruments.On; Instruments.On = true;
         try
         {
             var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
             var r = w.Region;
-            w.Coef.PanicBuyWeight = 0;
             foreach (var id in Foods) { r.Markets[id].Stock = 0; r.Producers.RemoveAll(s => s.GoodId == id); }
             foreach (var p in r.Pops) { p.Size = p.Size > 0 ? 1e-6 : 0; p.SetSavings(1e6); }
             r.Markets[Catalog.VegetableId].Stock = 2e-6;
@@ -373,55 +368,19 @@ public class FoodMixTests
             var acc = Instruments.F2Of(w)!;
             double handM = 0; for (int i = 0; i < r.Pops.Count; i++) handM += HandM(r, sc, i);
             double handRec = HandRec(r, sc);
-            var (rec, allow) = Instruments.F2SelfCount(r, acc.SelfPanMax, sc);
+            var (rec, allow) = Instruments.F2SelfCount(r, sc);
             Assert.True(handRec > 0 && handM > 0, "対照：記した量・必要が正");
             Assert.True(Math.Abs(rec - handRec) <= 1e-12 * handRec, $"計器の記した量 {rec:R}＝手の式 {handRec:R}");
-            Assert.True(Math.Abs(allow - handM) <= 1e-12 * handM, $"計器の許し {allow:R}＝手の式 {handM:R}（買い占めの重み 0＝倍 1）");
+            Assert.True(Math.Abs(allow - handM) <= 1e-12 * handM, $"計器の許し {allow:R}＝手の式 {handM:R}");
             Assert.True(acc.SelfN == 0 && acc.SelfExc == 0, $"基線の盤面では鳴らない（SelfN {acc.SelfN}・SelfExc {acc.SelfExc:R}・エンジンの数え DblRealN {acc.DblRealN}）");   // 基線の盤面では鳴らない
             foreach (var id in Foods) r.Markets[id].LastDemand *= 2.0;   // totalDemand の記す行だけが崩れた形
-            var (rec2, allow2) = Instruments.F2SelfCount(r, acc.SelfPanMax, sc);
+            var (rec2, allow2) = Instruments.F2SelfCount(r, sc);
             Assert.True(rec2 > allow2 * (1 + 1e-6), $"崩れた盤面で数えが超えを返す（記した {rec2:R}・許し {allow2:R}）");
             // (1963) c280t20：F2Tail を通した数え（F2Self の呼びと閾値）＝計器の側の配線が壊れると鳴らない
-            Assert.True(acc.SelfPanMax == 1.0, $"重み 0 の盤面の買い占めの倍の上の端は 1（{acc.SelfPanMax:R}）");
             double n0 = acc.SelfN;
             Instruments.F2Tail(w, r, null);
             Assert.True(acc.SelfN == n0 + 1, $"崩れた盤面で F2Tail を通すと SelfN が 1 増える（前 {n0:R}・後 {acc.SelfN:R}）");
             Assert.True(acc.SelfExc > 0, $"超えた量が正（{acc.SelfExc:R}）");
-        }
-        finally { Instruments.On = saved; }
-    }
-
-    [Fact]
-    public void T21_計器の買い占めの倍の上の端は品薄の盤面で手の式と一致する()
-    {
-        // (1963) c280t20：目標在庫 1e9 の主食の格の財を、野菜の不足 0.95（倍 1.4）・パンの不足 0.8（倍 1.1）・他は不足 0.4（買い占め無し）に置いて 1 か月回す。
-        // 計器 f2_s の SelfPanMax（F2Head が自分で Stock・TargetStock・PanicBuyWeight から数える）が手の式の最大（1.4）に一致。1e9 に固定すると赤（突然変異 c）。
-        bool saved = Instruments.On; Instruments.On = true;
-        try
-        {
-            var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
-            var r = w.Region;
-            w.Coef.PanicBuyWeight = 0.5;
-            foreach (var id in Foods) r.Producers.RemoveAll(s => s.GoodId == id);
-            foreach (var p in r.Pops) { p.Size = p.Size > 0 ? 1e-6 : 0; p.SetSavings(1e6); }
-            foreach (var g in r.Goods)
-            {
-                if (g.Tier != GoodTier.Staple || g.Id >= r.Markets.Length) continue;
-                var m = r.Markets[g.Id]; m.TargetStock = 1e9;
-                m.Stock = g.Id == Catalog.VegetableId ? 0.05e9 : g.Id == Catalog.BreadId ? 0.2e9 : 0.6e9;
-            }
-            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-            var acc = Instruments.F2Of(w)!;
-            double hand = 1.0; int panicN = 0;
-            foreach (var g in r.Goods)
-            {
-                if (g.Tier != GoodTier.Staple || g.Id >= r.Markets.Length) continue;
-                var m = r.Markets[g.Id]; double sc = 1.0 - Math.Min(1.0, Math.Max(0, m.Stock) / m.TargetStock);
-                if (sc > 0.75) { panicN++; hand = Math.Max(hand, 1.0 + w.Coef.PanicBuyWeight * (sc - 0.75) * 4.0); }
-            }
-            Assert.True(panicN == 2, $"対照：買い占めが掛かる主食の財は野菜とパンの 2 財（{panicN}）");
-            Assert.True(Math.Abs(hand - 1.4) <= 0.05, $"対照：手の式の最大 {hand:R}≒1.4（不足 0.95・月の傷みで少し上がる）");
-            Assert.True(Math.Abs(acc.SelfPanMax - hand) <= 1e-9 * hand, $"計器の買い占めの倍の上の端 {acc.SelfPanMax:R}＝手の式 {hand:R}");
         }
         finally { Instruments.On = saved; }
     }

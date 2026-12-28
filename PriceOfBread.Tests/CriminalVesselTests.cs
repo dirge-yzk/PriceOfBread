@@ -193,7 +193,7 @@ public class CriminalVesselTests
             var urban = new Pop { ClassId = PopClass.Worker, ClassName = "工", IsUrban = true, Size = 100, Savings = new MoneyStock(1000) };
             rural.EarnedPerMonth = new MoneyPerMonth(100); urban.EarnedPerMonth = new MoneyPerMonth(100_000);   // 都市の賃金が圧倒的＝農村から流れる
             var region = new Region { Pops = [rural, urban], CapitalEnabled = false };
-            PopDecision.Run(region, coef);
+            PopDecision.Run(region, coef, new MoneyPerMonth(1.0));
             return 100 - rural.Size;
         }
         Assert.True(Moved(PopClass.Peasant) > 1e-6, "前提が崩れた：通常の農民が都市へ動かない");

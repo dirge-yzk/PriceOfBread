@@ -435,7 +435,7 @@ public class ProduceAtClearingTests
         }
         var a = Call(2.0, 5.0, 3.0, false, 0);    // 1 回目の届かなかった量が縛る：2×3＝6
         var b = Call(5.0, 2.0, 3.0, false, 0);    // 残りの必要が縛る：2×3＝6
-        var c = Call(2.0, -1.0, 3.0, false, 0);   // 残りの必要が負（買い占め）＝取り置かない
+        var c = Call(2.0, -1.0, 3.0, false, 0);   // 残りの必要が負（買った量の丸め）＝取り置かない
         var d = Call(2.0, 5.0, 3.0, true, 0);     // 食の 2 回目が済んだ＝未清算の財も無い＝取り置かない
         var e = Call(2.0, 5.0, 3.0, false, 1);    // 食の 2 回目は家計の順で後ろ＝取り置かない
         _out.WriteLine($"a {a}・b {b}・c {c}・d {d}・e {e}");

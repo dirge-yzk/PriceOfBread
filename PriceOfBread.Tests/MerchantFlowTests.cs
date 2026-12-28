@@ -183,7 +183,7 @@ public class MerchantFlowTests
         var (rural, urban) = PopDecision.MigrationPair(r);
         Assert.Same(worker, urban); Assert.NotNull(rural);
         rural!.EarnedPerMonth = default;   // 現金の稼ぎの無い自給の農民
-        PopDecision.Run(r, w.Coef, serfFree);
+        PopDecision.Run(r, w.Coef, new MoneyPerMonth(0.5), serfFree);
         Assert.Equal(opens, worker.Size > 1e-9);
         worker.LastEarnedPerMonth = new MoneyPerMonth(2 * worker.Size);
         Meritocracy.Step(w, w.Coef);

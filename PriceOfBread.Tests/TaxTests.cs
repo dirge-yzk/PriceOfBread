@@ -143,9 +143,6 @@ public class TaxTests
             s.World.Region.Markets[Catalog.Goods.First(g => g.Name == "書籍").Id].Stock = 1e9;   // 教育の投入（識字→官僚の補充）も同じ閉世界の栓
             s.World.Policy.LandTaxTarget = 1.0;
             s.World.Policy.AdminSpendingTarget = 0.8;
-            // ★2026-09-07（PanicBuyWeight 点火 0.5・切り分け＝群11本の各1本戻しでこれだけが赤→緑）：交易の無い密閉単国世界は主食が慢性的に欠乏し（scarcity>0.75）
-            //   買占めが常時発火して行政の成熟が0.50で止まる（多国世界では交易が欠乏を埋め硬性緑）。所得税の歳入・保存の検証と直交なので隔離（紙・書籍の栓と同じ作法）。
-            s.World.Coef.PanicBuyWeight = 0;
         }
         baseline.World.Policy.IncomeTaxTarget = 0;
         taxed.World.Policy.IncomeTaxTarget = 1.0;

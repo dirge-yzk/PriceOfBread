@@ -314,7 +314,7 @@ public class StapleTwoTierTests
     /// <summary>州の市場の必要の和（較正の月の計器 f2_s の marketNeedQty＝計器の自分の式・エンジンの関数を呼ばない）。盤面は Plenty・予算 0・野菜の作り手を外す。</summary>
     static double MarketNeedOf(NationConfig? nation = null, INationAgent? agent = null)
     {
-        var (w, _, _) = Month(Plenty, 0, c => c.PanicBuyWeight = 0, nation, agent, ins: true, board: rg => rg.Producers.RemoveAll(s => s.GoodId == Catalog.VegetableId));
+        var (w, _, _) = Month(Plenty, 0, null, nation, agent, ins: true, board: rg => rg.Producers.RemoveAll(s => s.GoodId == Catalog.VegetableId));
         return Instruments.F2Of(w)!.MarketNeed;
     }
 
@@ -325,9 +325,9 @@ public class StapleTwoTierTests
         return s;
     }
 
-    /// <summary>野菜（最も安い 0.5）の頭で見える在庫を vegQty に置き（置く量＝vegQty÷(1−傷み)）、野菜の作り手を外す。ほかの主食は Plenty（次に安いジャガイモ 0.6）。買い占めは 0。</summary>
+    /// <summary>野菜（最も安い 0.5）の頭で見える在庫を vegQty に置き（置く量＝vegQty÷(1−傷み)）、野菜の作り手を外す。ほかの主食は Plenty（次に安いジャガイモ 0.6）。</summary>
     static (World W, Region R, double[] B) VegMonth(double budgetPerHead, double vegQty, bool ins = false, double keep = 0)
-        => Month(Plenty, budgetPerHead, c => c.PanicBuyWeight = 0, ins: ins, keep: keep,
+        => Month(Plenty, budgetPerHead, ins: ins, keep: keep,
             board: rg => { rg.Producers.RemoveAll(s => s.GoodId == Catalog.VegetableId); rg.Markets[Catalog.VegetableId].Stock = vegQty / (1 - Wear(rg, Catalog.VegetableId)); });
 
     /// <summary>T9（(1935) c273ff ㉜ の改め・旧：λ は在庫で詰めた安い食の費用で解く）：1 回目の混ざりは買い値と P＝L÷M だけで決まり、最も安い財の在庫の細りで動かない。
@@ -351,23 +351,22 @@ public class StapleTwoTierTests
         }
     }
 
-    /// <summary>2 回目の配りの盤面：パン・米・トウモロコシの在庫 0（作り手も外す）・野菜とジャガイモの作り手を外す・予算は全て 1e12（λ＝1）・買い占め 0。
+    /// <summary>2 回目の配りの盤面：パン・米・トウモロコシの在庫 0（作り手も外す）・野菜とジャガイモの作り手を外す・予算は全て 1e12（λ＝1）。
     /// 較正の月（野菜とジャガイモの在庫 1e9）で 1 回目に売れた量 p1 と 2 回目の残りの必要の和 Rc0（2 回目に野菜で売れた量）を読み、
     /// 野菜を p1＋0.1×Rc0・ジャガイモを p1＋0.3×Rc0 に置いた月を回す（2 回目の初めの残りの在庫が 1:3・和 0.4×Rc0＜Rc0＝州の全体が足りない）。
     /// 2 回目の需要＝その月の LastDemand−較正の月の 1 回目の需要（LastDemand−2 回目に売れた量）。</summary>
     static (double Rc0, double D2Veg, double D2Pot, double Sold2Veg, double Sold2Pot, double ShVeg, double ShPot, double Rest2Veg, double Rest2Pot, double ShBread, double ShRice, double ShMaize) Share2Board(NationConfig nation, INationAgent agent)
     {
         int veg = Catalog.VegetableId, pot = Catalog.PotatoId;
-        Action<Coefficients> cf = c => c.PanicBuyWeight = 0;
         Action<Region> noMaker = rg => rg.Producers.RemoveAll(s => s.GoodId == veg || s.GoodId == pot);
-        var (wc, rc, _) = Month([0, 0, 1e9, 1e9, 0], 1e12, cf, nation, agent, ins: true, board: noMaker);
+        var (wc, rc, _) = Month([0, 0, 1e9, 1e9, 0], 1e12, null, nation, agent, ins: true, board: noMaker);
         var ac = Instruments.F2Of(wc)!;
         double rc0 = ac.Got2Good[2];
         double p1v = rc.Markets[veg].LastSold - ac.Got2Good[2], p1p = rc.Markets[pot].LastSold - ac.Got2Good[3];
         double d1v = rc.Markets[veg].LastDemand - ac.Got2Good[2], d1p = rc.Markets[pot].LastDemand - ac.Got2Good[3];
         Assert.True(rc0 > 0 && ac.Got2Good[3] == 0, $"較正の月が立たない（2 回目の野菜 {rc0}・ジャガイモ {ac.Got2Good[3]}）");
         double kv = 1 - Wear(rc, veg), kp = 1 - Wear(rc, pot);
-        var (w, r, _) = Month([0, 0, (p1v + 0.1 * rc0) / kv, (p1p + 0.3 * rc0) / kp, 0], 1e12, cf, nation, agent, ins: true, board: noMaker);
+        var (w, r, _) = Month([0, 0, (p1v + 0.1 * rc0) / kv, (p1p + 0.3 * rc0) / kp, 0], 1e12, null, nation, agent, ins: true, board: noMaker);
         var a = Instruments.F2Of(w)!;
         return (rc0, r.Markets[veg].LastDemand - d1v, r.Markets[pot].LastDemand - d1p, a.Got2Good[2], a.Got2Good[3],
             r.Markets[veg].LastShortage, r.Markets[pot].LastShortage, a.Rest2Good[2], a.Rest2Good[3],
@@ -406,15 +405,14 @@ public class StapleTwoTierTests
     public void T10b_旗Stock_州の全体が足りる時_各財は詰めた量だけ記す_足りない量は0()
     {
         int veg = Catalog.VegetableId, pot = Catalog.PotatoId, mz = Catalog.MaizeId;
-        Action<Coefficients> cf = c => c.PanicBuyWeight = 0;
         Action<Region> noMaker = rg => rg.Producers.RemoveAll(s => s.GoodId == veg || s.GoodId == pot);
-        var (wc, rc, _) = Month([0, 0, 1e9, 1e9, 1e9], 1e12, cf, ins: true, board: noMaker);
+        var (wc, rc, _) = Month([0, 0, 1e9, 1e9, 1e9], 1e12, ins: true, board: noMaker);
         var ac = Instruments.F2Of(wc)!;
         double rc0 = ac.Got2Good[2];
         Assert.True(rc0 > 0 && ac.Got2Good[3] == 0 && ac.Got2Good[4] == 0, $"較正の月が立たない（2 回目の野菜 {rc0}・ジャガイモ {ac.Got2Good[3]}・トウモロコシ {ac.Got2Good[4]}）");
         double p1v = rc.Markets[veg].LastSold - rc0, p1p = rc.Markets[pot].LastSold;
         double d1v = rc.Markets[veg].LastDemand - rc0, d1p = rc.Markets[pot].LastDemand, d1m = rc.Markets[mz].LastDemand;
-        var (w, r, _) = Month([0, 0, (p1v + 0.2 * rc0) / (1 - Wear(rc, veg)), (p1p + 0.3 * rc0) / (1 - Wear(rc, pot)), 1e9], 1e12, cf, ins: true, board: noMaker);
+        var (w, r, _) = Month([0, 0, (p1v + 0.2 * rc0) / (1 - Wear(rc, veg)), (p1p + 0.3 * rc0) / (1 - Wear(rc, pot)), 1e9], 1e12, ins: true, board: noMaker);
         var a = Instruments.F2Of(w)!;
         Rel(0.2 * rc0, a.Rest2Good[2], 1e-6, "対照 2 回目の初めの野菜の残り（置いた 0.2×Rc0）");
         Rel(0.3 * rc0, a.Rest2Good[3], 1e-6, "対照 2 回目の初めのジャガイモの残り（置いた 0.3×Rc0）");
@@ -502,7 +500,7 @@ public class StapleTwoTierTests
         foreach (double frac in new[] { 0.1, 0.2 })
         {
             double k = frac * mAll;
-            (World, Region, double[]) Run(double budget, double keep = 0) => Month([0, 0, 1, 1, 0], budget, c => c.PanicBuyWeight = 0, ins: true, keep: keep,
+            (World, Region, double[]) Run(double budget, double keep = 0) => Month([0, 0, 1, 1, 0], budget, ins: true, keep: keep,
                 board: rg =>
                 {
                     rg.Producers.RemoveAll(s => s.GoodId == veg || s.GoodId == pot);
@@ -526,7 +524,7 @@ public class StapleTwoTierTests
     {
         int veg = Catalog.VegetableId, pot = Catalog.PotatoId;
         double k = 0.1 * mAll;
-        return Month([0, 0, 1, 1, 0], budgetPerHead, c => c.PanicBuyWeight = 0, nation, agent, ins: true,
+        return Month([0, 0, 1, 1, 0], budgetPerHead, null, nation, agent, ins: true,
             board: rg =>
             {
                 rg.Producers.RemoveAll(s => s.GoodId == veg || s.GoodId == pot);
@@ -540,7 +538,7 @@ public class StapleTwoTierTests
     static void AssertFamineHold(string where, double budgetPerHead, NationConfig? nation = null, INationAgent? agent = null)
     {
         double mAll = MarketNeedOf(nation, agent);
-        var (_, rf, _) = Month(Plenty, budgetPerHead, c => c.PanicBuyWeight = 0, nation, agent);
+        var (_, rf, _) = Month(Plenty, budgetPerHead, null, nation, agent);
         var (_, rs, _) = FamineMonth(budgetPerHead, mAll, nation, agent);
         int n = 0;
         for (int i = 0; i < rs.Pops.Count; i++)
@@ -573,14 +571,13 @@ public class StapleTwoTierTests
     public void U2_旗Stock_予算の縛られたPOPと混ざる州で縛られないPOPは2回目に残りの必要を超えて買わない()
     {
         int veg = Catalog.VegetableId, pot = Catalog.PotatoId;
-        Action<Coefficients> cf = c => c.PanicBuyWeight = 0;
         Action<Region> noMaker = rg => rg.Producers.RemoveAll(s => s.GoodId == veg || s.GoodId == pot);
-        var (wc, rc, _) = Month([0, 0, 1e9, 1e9, 0], 0, cf, ins: true, board: noMaker);
+        var (wc, rc, _) = Month([0, 0, 1e9, 1e9, 0], 0, ins: true, board: noMaker);
         var ac = Instruments.F2Of(wc)!;
         double rc0 = ac.Got2Good[2];
         Assert.True(rc0 > 0 && ac.Got2Good[3] == 0 && ac.Unmet > 1e-3 * rc0, $"較正の月が立たない（2 回目の野菜 {rc0}・ジャガイモ {ac.Got2Good[3]}・縛られた層の不足 {ac.Unmet}）");
         double p1v = rc.Markets[veg].LastSold - rc0;
-        var (w, _, _) = Month([0, 0, (p1v + 0.5 * rc0) / (1 - Wear(rc, veg)), 1e9, 0], 0, cf, ins: true, board: noMaker);
+        var (w, _, _) = Month([0, 0, (p1v + 0.5 * rc0) / (1 - Wear(rc, veg)), 1e9, 0], 0, ins: true, board: noMaker);
         var a = Instruments.F2Of(w)!;
         Rel(0.5 * rc0, a.Rest2Good[2], 1e-6, "対照 2 回目の初めの野菜の残り（置いた 0.5×rc0）");
         Rel(0.5 * rc0, a.Got2Good[3], 1e-6, "2 回目のジャガイモ（縛られない層の残りの必要まで）");
@@ -630,9 +627,8 @@ public class StapleTwoTierTests
         double budget = 50 * cPref, pLast = Px[0];
         double mAll = MarketNeedOf();
         {
-            Action<Coefficients> cf = c => c.PanicBuyWeight = 0;
-            var (_, rp, bp) = Month(Plenty, budget, cf);
-            var (_, ra, ba) = Month([0, 0, 0, 0, 0], budget, cf);
+            var (_, rp, bp) = Month(Plenty, budget);
+            var (_, ra, ba) = Month([0, 0, 0, 0, 0], budget);
             var (_, rb, bb) = FamineMonth(budget, mAll);
             var hp = HeldOf(rp, bp); var ha = HeldOf(ra, ba); var hb = HeldOf(rb, bb);
             int n = 0; double perHeadB = double.NaN;
@@ -675,9 +671,8 @@ public class StapleTwoTierTests
             if (stock == 0) rg.Producers.RemoveAll(s => Array.IndexOf(Staples, s.GoodId) >= 0);
             foreach (var g in rg.Goods) if (g.Id == Catalog.CannedFoodId) g.BaseNeed = 0;   // 缶詰は籠の外（発見の門に依らない盤面）
         };
-        Action<Coefficients> cf = c => c.PanicBuyWeight = 0;
-        var (_, rp, bp) = Month(Plenty, budget, cf, board: meatBoard(1e9), meat: true);
-        var (_, ra, ba) = Month([0, 0, 0, 0, 0], budget, cf, board: meatBoard(0), meat: true);
+        var (_, rp, bp) = Month(Plenty, budget, board: meatBoard(1e9), meat: true);
+        var (_, ra, ba) = Month([0, 0, 0, 0, 0], budget, board: meatBoard(0), meat: true);
         var hp = HeldOf(rp, bp); var ha = HeldOf(ra, ba);
         int n = 0;
         for (int i = 0; i < ra.Pops.Count; i++)

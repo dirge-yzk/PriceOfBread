@@ -44,7 +44,7 @@ public class FoodFirstTests
     {
         var w = new Simulation(NationConfig.France().ToScenario(41), new NullAgent()).World;
         var r = w.Region;
-        w.Coef.MerchantMargin = 0; w.Coef.PanicBuyWeight = 0; r.StateMonopolyMargins = null;
+        w.Coef.MerchantMargin = 0; r.StateMonopolyMargins = null;
         r.HarvestFactor = 0.6;   // 不作＝農民は自分の畑だけでは足りず、残りを市場で買う
         int fi = r.Pops.FindIndex(p => p.ClassName == "農民");
         var mine = r.Producers.First(p => p.OwnerPopIndex == fi && p.Inputs.Count > 1 && Catalog.Goods[p.GoodId].Name == "革製品");

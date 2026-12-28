@@ -66,13 +66,13 @@ public class MigrationPairTests
         Assert.Same(rural, got.Rural); Assert.Same(urban, got.Urban);
 
         // 計器：対の規模は独立のループの農村と都市の規模の和
-        Assert.True(Instruments.UrxPdDrive(c, r, 1.0, out var d));
+        Assert.True(Instruments.UrxPdDrive(c, r, new MoneyPerMonth(0.5), 1.0, out var d));
         Assert.Equal(rural!.Size + urban!.Size, d.Total, 9);
         Assert.Equal(urban.Size, d.UrbanSize, 9);
 
 
         // 人口の移動：犯罪者の規模は動かない（0 のまま）
-        PopDecision.Run(r, c);
+        PopDecision.Run(r, c, new MoneyPerMonth(0.5));
         Assert.Equal(0.0, crim.Size);
     }
 }

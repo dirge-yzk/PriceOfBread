@@ -581,12 +581,11 @@ public class EconomyTests
         // ★番人(d)（作者裁定2026-09-20 2'）：主食が**在庫切れで**買えない月、浮いたパン代が同じ月に日用品へ流れて満足度を押し上げてはならない
         //   （隔離プローブで飢饉の月に 0.20→1.00＝飢饉が不満の台帳を良くする符号反転）。その金は払われずに Savings に残る。
         //   予算が拘束する家計を置く：貯蓄1000＝主食800を買うと日用品へ200しか残らない（価格＝参照価格1.0・楔なし）。
-        //   ①機構の算術：買占め（PanicBuyWeight＝在庫が目標の1/4未満で主食の希望量そのものを増やす**別の機構**）を外して、備蓄だけを測る（計器の隔離）。
-        var iso = new Coefficients { PanicBuyWeight = 0 };
+        var c = new Coefficients();
         var fed = ThreeTierRegion(4000, 4000, 4000, savings: 1000);
         var outOfBread = ThreeTierRegion(0, 4000, 4000, savings: 1000);    // 主食の在庫切れ（配給0）
         var halfBread = ThreeTierRegion(400, 4000, 4000, savings: 1000);   // 半分だけ在庫（配給0.5）
-        EconomyStep.Run(fed, iso); EconomyStep.Run(outOfBread, iso); EconomyStep.Run(halfBread, iso);
+        EconomyStep.Run(fed, c); EconomyStep.Run(outOfBread, c); EconomyStep.Run(halfBread, c);
         // 前提：予算は拘束している（主食が買えた月に日用品は満たされていない）＝この主張が空洞でない。
         Assert.True(fed.Pops[0].Satisfaction < 1.0 - 1e-9, $"前提が崩れた：予算が拘束していない（満足度 {fed.Pops[0].Satisfaction}）");
         Assert.True(outOfBread.Pops[0].FoodMet < 1e-9 && halfBread.Pops[0].FoodMet < fed.Pops[0].FoodMet - 1e-9, "前提が崩れた：在庫切れになっていない");
@@ -600,18 +599,6 @@ public class EconomyTests
             //   ⚠この小世界は売上の受け手が居ない（売上が pop へ戻る）ので Savings の残高では測れない＝支払い Paid で測る。
             Assert.Equal(fed.Pops[0].PaidPerMonth.Value - (fed.Pops[0].FoodMet - r.Pops[0].FoodMet), r.Pops[0].PaidPerMonth.Value, 6);
         }
-
-        // ②既定の係数（買占めあり）でも符号反転は起きない：在庫切れの月に下の階層の買い物は**増えない**（買占めの希望量ぶんまで備蓄される）。
-        var c = new Coefficients();
-        var fedD = ThreeTierRegion(4000, 4000, 4000, savings: 1000);
-        var outD = ThreeTierRegion(0, 4000, 4000, savings: 1000);
-        EconomyStep.Run(fedD, c); EconomyStep.Run(outD, c);
-        Assert.True(outD.Pops[0].NeedMet <= fedD.Pops[0].NeedMet + 1e-9,
-            $"在庫切れの月に浮いたパン代が日用品へ流れた（主食あり {fedD.Pops[0].NeedMet} → 在庫切れ {outD.Pops[0].NeedMet}）");
-        Assert.True(outD.Pops[0].Satisfaction <= fedD.Pops[0].Satisfaction + 1e-9,
-            $"飢饉の月に満足度が上がった（主食あり {fedD.Pops[0].Satisfaction} → 在庫切れ {outD.Pops[0].Satisfaction}）＝符号反転");
-        Assert.True(outD.Pops[0].PaidPerMonth.Value <= fedD.Pops[0].PaidPerMonth.Value - fedD.Pops[0].FoodMet + 1e-6,
-            $"買えなかった主食の代金が別の財に払われた（主食あり {fedD.Pops[0].PaidPerMonth} → 在庫切れ {outD.Pops[0].PaidPerMonth}）");
     }
 
     /// <summary>主食/日用品/嗜好品の3財だけの小世界（階層3分割の台帳検査用）。
