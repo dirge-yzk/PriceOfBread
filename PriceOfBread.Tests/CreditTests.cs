@@ -306,7 +306,7 @@ public class CreditTests
                 w.Explain = null;
                 w.Coef.OverheatFragility = 0; w.Coef.HoardPanicWeight = 0;
                 // (1663) 目標＝1−評価損 0.5×(1−国債の価格 0.5)×1＝0.75（旬の中で動かない）＝1.0 は崩れる側・0.05 は育つ側。旧は不穏の項（ConfidencePivot・PanicSensitivity）で 0.75 を置いた＝その項を消したので国債の評価損で置く（前提の盤面だけの直し）
-                w.GovBondRatePerYear = 2 * w.Coef.BondBaseRatePerYear;   // 国債の価格＝基礎金利÷国債の金利＝0.5
+                w.GovAvgCouponPerYear = w.Coef.BondBaseRatePerYear; w.GovBondRatePerYear = 2 * w.Coef.BondBaseRatePerYear;   // 国債の価格＝平均クーポン÷市場の金利＝0.5
                 w.GovDebt = new MoneyStock(Calendar.PerMonthToPerYear(3 * w.NominalGdpPerMonth).Value);   // 国債÷年の名目 GDP＝3＝評価損の比は 1 で切る
                 w.Bank!.Confidence = conf0;
                 return w;
@@ -368,7 +368,7 @@ public class CreditTests
     }
 
     /// <summary>G2：信頼の目標は過熱の脆さと国債の評価損では今どおり下がる（手計算のリテラル・1 日＝崩れる速さ 0.20÷30）。
-    /// (a) 過熱度 1.3・国債の価格 1 → 目標 1−1.1×(1.3−1)＝0.67 (b) 過熱度 0・国債の金利＝基礎×2（価格 0.5）・国債＝年の名目 GDP の 3 倍（比は 1 で切る）→ 目標 1−0.5×0.5×1＝0.75。
+    /// (a) 過熱度 1.3・国債の価格 1 → 目標 1−1.1×(1.3−1)＝0.67 (b) 過熱度 0・市場の金利＝平均クーポン×2（価格 0.5）・国債＝年の名目 GDP の 3 倍（比は 1 で切る）→ 目標 1−0.5×0.5×1＝0.75。
     /// ⚠突然変異 μ5（過熱の脆さを消す）で (a) が赤。</summary>
     [Fact]
     public void 過熱の脆さと国債の評価損では信頼の目標が今どおり下がる()
@@ -377,16 +377,42 @@ public class CreditTests
         Assert.Equal(1.1, c.OverheatFragility); Assert.Equal(1.0, c.OverheatFragilityThreshold); Assert.Equal(0.5, c.BondLossConfWeight); Assert.Equal(0.20, c.PanicSpeed);   // 手計算のリテラルの前提
         var wa = Board(Rich, 0);
         wa.Bank!.Heat = 1.3; wa.Bank.Confidence = 1.0;
-        wa.GovBondRatePerYear = wa.Coef.BondBaseRatePerYear;   // 国債の価格 1＝評価損 0
+        wa.GovAvgCouponPerYear = wa.GovBondRatePerYear = wa.Coef.BondBaseRatePerYear;   // 国債の価格 1＝評価損 0
         PriceOfBread.SimCore.Credit.Step(wa, wa.Coef);
         double expectA = 1.0 + (0.20 / 30) * ((1.0 - 1.1 * (1.3 - 1.0)) - 1.0);
         Assert.True(Math.Abs(wa.Bank.Confidence - expectA) <= 1e-12, $"過熱の脆さで信頼が手計算どおりに下がらない（{wa.Bank.Confidence} 対 {expectA}）");
         var wb = Board(Rich, 0);
         wb.Bank!.Heat = 0; wb.Bank.Confidence = 1.0;
-        wb.GovBondRatePerYear = 2 * wb.Coef.BondBaseRatePerYear;
+        wb.GovAvgCouponPerYear = wb.Coef.BondBaseRatePerYear; wb.GovBondRatePerYear = 2 * wb.Coef.BondBaseRatePerYear;
         wb.GovDebt = new MoneyStock(Calendar.PerMonthToPerYear(3 * wb.NominalGdpPerMonth).Value);
         PriceOfBread.SimCore.Credit.Step(wb, wb.Coef);
         double expectB = 1.0 + (0.20 / 30) * ((1.0 - 0.5 * 0.5 * 1.0) - 1.0);
         Assert.True(Math.Abs(wb.Bank.Confidence - expectB) <= 1e-12, $"国債の評価損で信頼が手計算どおりに下がらない（{wb.Bank.Confidence} 対 {expectB}）");
+    }
+
+    /// <summary>★(2368) 国債の評価損が見るのは、市場の金利がクーポンより上がった分だけ（門 G3・期待は手の数）。目標 target へ、信頼 1.0 と 0.5 の両方から 1 日だけ寄る（下がる側 0.20÷30・上がる側 0.02÷30）。
+    /// 金利が高くてもクーポンが同じなら損 0。クーポンの方が高い国は損 0 のまま（値上がりは過熱の下げを打ち消さない）。損は国債の残高÷年の名目 GDP に比例し、残高 0 なら 0。
+    /// ⚠突然変異：価格の分子を基礎金利へ戻す・分子と分母を入れ替える・評価損の max(0, ·) を外す（過熱 1.3 の盤だけが捕まえる）で赤。</summary>
+    [Theory]
+    [InlineData(0.048, 0.048, 3.0, 0.0, 1.0)]
+    [InlineData(0.03, 0.06, 3.0, 0.0, 0.75)]
+    [InlineData(0.024, 0.048, 3.0, 0.0, 0.75)]
+    [InlineData(0.06, 0.03, 3.0, 1.3, 0.67)]
+    [InlineData(0.048, 0.048, 3.0, 1.3, 0.67)]
+    [InlineData(0.03, 0.06, 0.5, 0.0, 0.875)]
+    [InlineData(0.03, 0.06, 0.0, 0.0, 1.0)]
+    public void 国債の評価損はクーポンより市場の金利が上がった分だけ信頼の目標を下げる(double coupon, double market, double debtYears, double heat, double target)
+    {
+        foreach (double conf0 in new[] { 1.0, 0.5 })
+        {
+            var w = Board(Rich, 0);
+            Assert.True(w.FiscalEnabled && w.Coef.PanicSpeed == 0.20 && w.Coef.ConfidenceSpeed == 0.02, "前提が崩れた：財政が切れているか、信頼の動く速さが手の数と違う");
+            w.Bank!.Heat = heat; w.Bank.Confidence = conf0;
+            w.GovAvgCouponPerYear = new RatePerYear(coupon); w.GovBondRatePerYear = new RatePerYear(market);
+            w.GovDebt = new MoneyStock(debtYears * 12.0 * w.NominalGdpPerMonth.Value);
+            PriceOfBread.SimCore.Credit.Step(w, w.Coef);
+            double expect = conf0 + (target < conf0 ? 0.20 : 0.02) / 30 * (target - conf0);
+            Assert.True(Math.Abs(w.Bank.Confidence - expect) <= 1e-12, $"始め {conf0}：信頼 {w.Bank.Confidence} が手の数 {expect}（目標 {target}）と違う");
+        }
     }
 }

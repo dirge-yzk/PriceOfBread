@@ -226,7 +226,7 @@ public sealed class World
     /// <summary>梯子の**家計の購入額**（＝pop が実際に買った量×参照価格）を1回の走査で集計する唯一の場所。
     /// 戻り値＝(専売中の財の合計, 梯子の全体, 専売中の財数, 梯子の財数)。
     /// ★ベース＝<see cref="Market.PopBought"/>＝EconomyStep が**専売を取るのと同じ行・同じ数量**で記帳している既存の台帳
-    ///   （EconomyStep.cs の pop 消費ループ：<c>popBought[...] += qty</c> と <c>StateSpent[StateMonopoly] -= qty*price*stateMonop</c> が隣り合う）。
+    ///   （EconomyStep.cs の pop 消費ループ：<c>popBought[...] += qty</c> と、専売の上乗せを国庫へ積む <c>TakeMonopoly</c> が隣り合う。役務の道も同じ）。
     ///   ⚠<see cref="Market.LastSold"/> を使ってはいけない＝工場投入・投資・軍需を含む合算で、それらは専売を1ポンドも払わない
     ///     ＝課税されない量を分母に入れることになる（この改修が潰している非対称そのもの）。梯子に入っているのに pop が一度も買わない
     ///     6財（労働力・行政・兵力・高度労働力・農業労働力・上下水道＝baseNeed=0 の役務・(1789) 電化インフラは財ごと消した）は自動的に重み0
@@ -792,9 +792,9 @@ public sealed class World
     public RatePerYear GovBondRatePerYear { get; internal set; }   // 国債金利（債務/GDP＋買い手希少で上昇）＝毎月再計算の「市場利回り」
     public RatePerYear GovAvgCouponPerYear { get; internal set; }   // R9：既往債の残高加重平均クーポン（発行時金利で固定）。利払いはこれで計算。BondRolloverFracPerMonth=1で毎月GovBondRatePerYearへ乗換＝浮動永久債（現行と厳密一致）・<1で満期ラグ＝金利変動が既存ストックへ即時波及しない（英1815高債務→1821金本位復帰の史実）。貨幣に触れない名目ヴェール＝保存則非算入
     /// <summary>
-    /// クーポン固定の永久債は価格∝1/利回り＝**利回り上昇で価格暴落**＝信認シグナル。〔履歴 World.cs#160〕
+    /// 国債の値段（額面 1）＝既往債の平均クーポン÷今の市場の金利（永久の国債）。市場の金利だけが上がると下がり、借り換えでクーポンが追いつくと 1 へ戻る。〔履歴 World.cs#160〕
     /// </summary>
-    public double BondPrice => GovBondRatePerYear.Value > 1e-9 ? Coef.BondBaseRatePerYear / GovBondRatePerYear : 1.0;
+    public double BondPrice => GovBondRatePerYear.Value > 1e-9 ? GovAvgCouponPerYear / GovBondRatePerYear : 1.0;
     public MoneyStock ForeignDebt { get; internal set; }   // うち海外保有分（対外債務＝利払い/不履行が対外）
     public double CumulativeDevaluation { get; internal set; }   // 累積の通貨切り下げ額（債務不履行で全popの貯蓄を希薄化＝インフレ税）。〔履歴 World.cs#161〕
     public MoneyStock CumulativeFiatIssued { get; internal set; }    // 累積の不換新規発行（fiat-expansion-as-haircut-not-issue）。基礎貨幣の正当な増加源＝貨幣保存の基準に算入（鋳造CumulativeGoldMintedと同型）。FiatIssueFrac=0で常に0＝較正中立

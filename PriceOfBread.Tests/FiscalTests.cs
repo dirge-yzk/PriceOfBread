@@ -804,6 +804,42 @@ public class FiscalTests
         Assert.Equal(1.0, w.BondPrice);
     }
 
+    /// <summary>★(2368) 国債の価格＝平均クーポン÷市場の金利（門 G1・期待は手の数）。金利が高い水準にあるだけでは下がらず（0.048÷0.048＝1）、市場だけが 2 倍になれば半値。市場の金利が 0 なら 1（割り算の守り）。
+    /// 突然変異：分子を基礎金利へ戻す・分子と分母を入れ替える・分母をクーポンにする→赤。</summary>
+    [Theory]
+    [InlineData(0.048, 0.048, 1.0)]
+    [InlineData(0.024, 0.048, 0.5)]
+    [InlineData(0.03, 0.06, 0.5)]
+    [InlineData(0.06, 0.04, 1.5)]
+    [InlineData(0.03, 0.0, 1.0)]
+    [InlineData(0.0, 0.048, 0.0)]
+    public void 国債の価格_平均クーポンを市場の金利で割った値(double coupon, double market, double price)
+    {
+        var w = new World([], new Coefficients()) { GovAvgCouponPerYear = new RatePerYear(coupon), GovBondRatePerYear = new RatePerYear(market) };
+        Assert.Equal(price, w.BondPrice, 12);
+    }
+
+    /// <summary>★(2368) 市場の金利がクーポンの 2 倍のまま動かない国では、借り換え（月 1%）でクーポンが追いつき、価格が半値から月ごとに 1 へ戻る（門 G2）。期待は手の漸化式〈0.99×クーポン＋0.01×市場〉。
+    /// 突然変異：分子を基礎金利へ戻す（動かない）・分子と分母を入れ替える・分母をクーポンにする→赤。</summary>
+    [Fact]
+    public void 国債の価格_市場の金利が高いまま借り換えを続けると1へ戻る()
+    {
+        const double market = 0.024 + 0.0108 * 1.5;   // 債務が年の名目 GDP の 1.5 倍・期待インフレと切り下げと政策金利が 0 の市場の金利
+        var w = BondMonth(1.0, 0.0, 1.5);
+        double debt = w.GovDebt.Value, coupon = market / 2, prev = 0;
+        w.GovAvgCouponPerYear = new RatePerYear(coupon);
+        for (int m = 0; m <= 36; m++)
+        {
+            Assert.True(Math.Abs(w.GovBondRatePerYear.Value - market) <= 1e-12 && Math.Abs(w.GovDebt.Value - debt) <= 1e-9 * debt, $"前提が崩れた：{m} か月目に市場の金利 {w.GovBondRatePerYear.Value} か国債の残高が動いた");
+            Assert.True(Math.Abs(w.BondPrice - coupon / market) <= 1e-9, $"{m} か月目：価格 {w.BondPrice} が手の数 {coupon / market} と違う");
+            Assert.True(w.BondPrice > prev, $"{m} か月目：価格 {w.BondPrice} が前の月 {prev} から上がらない");
+            prev = w.BondPrice;
+            coupon = 0.99 * coupon + 0.01 * market;
+            Fiscal.Step(w, w.Coef);
+        }
+        Assert.Equal(0.6518, prev, 4);
+    }
+
     /// <summary>★(2232) 助走の後（本編の始まり）の既往債の平均クーポン（門 G8）＝置いた残高の、物価が動かず切り下げも無い時の市場の金利
     /// ＝0.024＋0.0108×（国債÷年名目GDP）＋0.012×政策金利（手の数）。助走の長さ（1・6 四半期）に依らず、構築の値（基礎 0.024）も助走の間の期待インフレも残らない。
     /// 突然変異：RebaseOpeningFiscal のクーポンの行を外す→赤／その月の市場の金利を写す→赤（期待インフレが混じる）。</summary>
@@ -947,7 +983,7 @@ public class FiscalTests
         static double Confidence(double years)
         {
             var w = Board(years, false);
-            w.GovBondRatePerYear = 2 * w.Coef.BondBaseRatePerYear;   // 国債の価格＝基礎金利÷国債の金利＝0.5
+            w.GovAvgCouponPerYear = w.Coef.BondBaseRatePerYear; w.GovBondRatePerYear = 2 * w.Coef.BondBaseRatePerYear;   // 国債の価格＝平均クーポン÷市場の金利＝0.5
             // 月の写し＝名目 GDP（国債の評価損の分母）。(1663) 不穏の 2 つ目は信頼が読まなくなったので消した
             Credit.Step(w, w.Coef, w.NominalGdpPerMonth.Value);
             return w.Bank!.Confidence;
