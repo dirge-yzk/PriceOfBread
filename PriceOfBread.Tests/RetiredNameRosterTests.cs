@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedPanicBuy", new Regex(@"\b(PanicBuyWeight|SelfPanMax)\b", RegexOptions.Compiled), "2026-12-29", "線 fx/towngate3（〈AI の推奨・確認待ち〉・設計 root1228_towngate.md §14・腕 arms56）：棚が目標の 1/4 を切ると主食の欲しい量を最大 1.5 倍にする固定の倍（買い占め）を、係数・食の混ざりの頭の配列・計器の写しごと消した＝欲しい量は人数の必要だけから決まる。"),
         ("DeletedTownGate", new Regex(@"\b(FamineMigrationFillGate|MigrationTemperature|MigrationValues|MigrationValueRow)\b", RegexOptions.Compiled), "2026-12-28", "線 fx/towngate（〈AI の推奨・確認待ち〉・設計 root1228_towngate.md）：農村→町の移りの、食の充足 0.8 の門と、門の月に町から村へ戻す値打ちの式（現金＋自給−家賃）と、所得の差を割る名目の 0.15 を消した。町の人数の目標は、行きたい人数と、町の今月の稼ぎで養える人数の足りない側（PopDecision.MonthlyFlow）。"),
         ("DeletedPu2369", new Regex(@"\b(AutoEngineerInviteFrac|EstateRepay|EstDebtSettled|EstSettledSnap|_estRepay)\b|(?:\\t|\b)estateDebtSettledPerQuarter\b", RegexOptions.Compiled), "2026-12-28", "名簿 536（(2369) c373pu・〈AI の推奨・確認待ち〉）：近代化投資の率の先書き（AI の国は直後の DecideQuarter が書き直す）と、呼び手 0 の相続の返しの印と列 estateDebtSettledPerQuarter"),
         ("DeletedPu2364", new Regex(@"\b(DiagFoodRatio|DiagLandRoom|LandsaleGateTol|StProcPeek|ClsflowPeek|MarryinNatOf)\b|(?:\\t|\b)activeRegionsN\b|\\tactualStruct\b", RegexOptions.Compiled), "2026-12-28", "(2364) c372pu 一掃の束・名簿 488・537・読み手の無い診断の欄 DiagFoodRatio・DiagLandRoom（(2359) で消えた）・計器の列 activeRegionsN（regionsN と同じ）・actualStruct（newStruct と同じ・タブの後に続く見出しの字）・呼び手 0 の計器の口（〈AI の推奨・確認待ち〉）"),

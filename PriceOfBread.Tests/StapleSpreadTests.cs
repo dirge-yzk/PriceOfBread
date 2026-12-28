@@ -5,7 +5,7 @@ using Xunit.Abstractions;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1734) c218so 食の 2 段の段 1 の 2 回目の配り（旗 StapleTwoTierSpread）の機構の試験 T1〜T6。事前登録 measurements/m1734_20261209_prereg_so.txt。
-/// 盤面は英国（T6 は仏と日）の開幕の首都の州（単一の州）に、主食 5 財の値・在庫・POP の貯蓄を置いた 1 か月（EconomyStep.Run）。商人の取り分・専売・買い占めを 0 にした＝買い値は m.Price。
+/// 盤面は英国（T6 は仏と日）の開幕の首都の州（単一の州）に、主食 5 財の値・在庫・POP の貯蓄を置いた 1 か月（EconomyStep.Run）。商人の取り分・専売を 0 にした＝買い値は m.Price。
 /// 期待はエンジンの関数を呼ばず、試験が置いた在庫と、試験が回した較正の月の記帳（計器 f2_s の 2 回目に売れた量・LastDemand・LastSold）から書き下す。</summary>
 [Collection("Instruments")]
 public class StapleSpreadTests
@@ -29,7 +29,7 @@ public class StapleSpreadTests
 
     static void Board(World w, Action<Coefficients>? coef)
     {
-        w.Coef.MerchantMargin = 0; w.Coef.PanicBuyWeight = 0;
+        w.Coef.MerchantMargin = 0;
         coef?.Invoke(w.Coef);
         var r = w.Region;
         r.ArableLand = 1e9; r.HarvestFactor = 1.0; r.WeatherBandFactor = 1.0; r.StateMonopolyMargins = null;
