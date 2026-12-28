@@ -426,13 +426,13 @@ public static class EconomyStep
     /// <summary>
     /// 〔履歴 EconomyStep.cs#36〕
     /// </summary>
-    internal static double FleetOrderCost(Region region, Coefficients coef, double[] q)
+    internal static double FleetOrderCost(Region region, Coefficients coef, double[] q, bool atWant = false)   // atWant＝(2367) 値段の門を通した望む量の費用（予算の割りの分母）
     {
         double cost = 0;
         for (int k = 0; k < q.Length; k++)
         {
             if (!(q[k] > 0)) continue;
-            cost += q[k] * region.Markets[coef.FleetGoodIds[k]].Price;
+            cost += q[k] * (atWant ? StatePriceAfford(region, coef, coef.FleetGoodIds[k]) : 1.0) * region.Markets[coef.FleetGoodIds[k]].Price;
         }
         return cost;
     }
@@ -455,16 +455,16 @@ public static class EconomyStep
         double tot = 0;
         foreach (var r in world.Regions) if (NavalHomePort(r)) tot += r.LastPortThroughput;
         if (!(tot > 1e-9)) { share[cap] = 1.0; budgetShare[cap] = 1.0; needCost = capCost; return q; }   // 否定形＝NaN も旧の経路（首都1本・首都の値段）
-        // 予算の割合は発注額の比（各州の予算＝国の予算×その州の発注額÷国の必要額）＝全ての州で 予算÷発注額 が同じ（高い港が買い足りず安い港が使い残す形を作らない・Σ割合＝1）。〔履歴 EconomyStep.cs#39〕
-        double need = 0;
+        // 予算の割合は望む量の費用の比（(2367) 発注×値段の門×値段）＝全ての州で 予算÷望む量の費用 が同じ（高い港が買い足りず安い港が使い残す形を作らない・Σ割合＝1）。needCost は値段の門の前の発注額の和（予算の請求）。〔履歴 EconomyStep.cs#39〕
+        double need = 0, want = 0;
         for (int i = 0; i < world.Regions.Count; i++)
         {
             var r = world.Regions[i];
             share[i] = NavalHomePort(r) ? r.LastPortThroughput / tot : 0.0;
-            if (share[i] > 0) { budgetShare[i] = share[i] * FleetOrderCost(r, coef, q); need += budgetShare[i]; }
+            if (share[i] > 0) { need += share[i] * FleetOrderCost(r, coef, q); budgetShare[i] = share[i] * FleetOrderCost(r, coef, q, true); want += budgetShare[i]; }
         }
         needCost = need;
-        if (need > Eps) { for (int i = 0; i < budgetShare.Length; i++) budgetShare[i] /= need; }
+        if (want > Eps) { for (int i = 0; i < budgetShare.Length; i++) budgetShare[i] /= want; }
         else System.Array.Copy(share, budgetShare, share.Length);   // 値段が全て0（発注の必要額が立たない）＝取扱高の比のまま
         return q;
     }
@@ -475,9 +475,10 @@ public static class EconomyStep
     internal static double FleetAfford(World world, Coefficients coef, Region capital, double fleetCost)
     {
         var navShare = new double[world.Regions.Count]; var navBudShare = new double[world.Regions.Count];
-        NavalPortSplit(world, coef, navShare, navBudShare, out double navNeed);
-        double navBudget = 0; foreach (var pr in world.Regions) navBudget += pr.NavalBudget;
-        return navNeed > 1e-9 ? Math.Min(1.0, navBudget / navNeed) : 0.0;
+        if (NavalPortSplit(world, coef, navShare, navBudShare, out _) is not { } q) return 0.0;
+        double navBudget = 0, navWant = 0;   // (2367) 分母＝Σ州 発注×割合×値段の門×値段
+        for (int i = 0; i < world.Regions.Count; i++) { navBudget += world.Regions[i].NavalBudget; if (navShare[i] > 0) navWant += navShare[i] * FleetOrderCost(world.Regions[i], coef, q, true); }
+        return BudgetShare(navBudget, navWant);
     }
 
     /// <summary>
@@ -556,13 +557,13 @@ public static class EconomyStep
     internal static double EquipFill(double equipWant, double equipGot)
         => equipWant > Eps ? PoliticalQuantities.Clamp01(equipGot / equipWant) : 1.0;
 
-    /// <summary>装備の 1 段（goods×rates）を買う費用＝Σ TierQty×値段（durable＝ストック基準）。〔履歴 EconomyStep.cs#50〕</summary>
-    internal static double TierCost(Region region, Coefficients coef, int[] goods, double[] rates, bool durable)   // TierCost〔履歴 EconomyStep.cs#51〕
+    /// <summary>装備の 1 段（goods×rates）を買う費用＝Σ TierQty×値段（durable＝ストック基準）。atWant＝(2367) 値段の門を通した望む量の費用（予算の割りの分母）。〔履歴 EconomyStep.cs#50〕</summary>
+    internal static double TierCost(Region region, Coefficients coef, int[] goods, double[] rates, bool durable, bool atWant = false)   // TierCost〔履歴 EconomyStep.cs#51〕
     {
         double cost = 0;
         bool stock = durable;
         for (int b = 0; b < goods.Length; b++)
-            cost += TierQty(region, coef, goods[b], rates[b], stock, LandMul(coef, goods[b])) * region.Markets[goods[b]].Price;
+            cost += TierQty(region, coef, goods[b], rates[b], stock, LandMul(coef, goods[b])) * (atWant ? StatePriceAfford(region, coef, goods[b]) : 1.0) * region.Markets[goods[b]].Price;
         return cost;
     }
 
@@ -587,28 +588,31 @@ public static class EconomyStep
     internal static double BaseArmsWarQty(Region region, Coefficients coef, int b, double rate, double mul)
         => BaseArmsWear(coef, b) < 1.0 ? (region.MilitaryScale - region.MilitaryScalePeace) * rate * mul : 0.0;
 
-    /// <summary>(2347) 基本段の予算の割り：必要の費用を先に賄い、戦時の上乗せは残りの予算で買う（平時は上乗せ 0＝割りは 1 つ）。</summary>
-    internal readonly record struct BaseArmsPlan(double NeedCost, double WarCost, double NeedShare, double WarShare)
+    /// <summary>(2367) 予算の割り＝min(1, 予算÷望む量の費用)。望む量＝必要×値段の門（<see cref="StatePriceAfford"/>）＝値段の買い控えを 1 度だけ通した量。陸の全ての段・空軍・艦・軍事タブが同じ 1 本を読む。</summary>
+    internal static double BudgetShare(double budget, double wantCost) => wantCost > Eps ? Math.Min(1.0, budget / wantCost) : 0.0;
+
+    /// <summary>(2347)(2367) 基本段の予算の割り：平時の必要のうち値段を見て望む量の費用を先に賄い、戦時の上乗せの望む量は残りの予算で買う（平時は上乗せ 0＝割りは 1 つ）。
+    /// NeedCost・WarCost は値段の門の前の必要の費用（予算の請求と MilitaryAffordRaw の物差し）、NeedWantCost・WarWantCost は望む量の費用（割りの分母）。</summary>
+    internal readonly record struct BaseArmsPlan(double NeedCost, double WarCost, double NeedWantCost, double WarWantCost, double NeedShare, double WarShare)
     {
         internal double EstCost => NeedCost + WarCost;
-        internal double PaidCost => NeedCost * NeedShare + WarCost * WarShare;
+        internal double PaidCost => NeedWantCost * NeedShare + WarWantCost * WarShare;
         internal double Order(double needQty, double warQty) => needQty * NeedShare + warQty * WarShare;
     }
 
     /// <summary>(2347) 基本段の見積もりと割り。rates は発見の解禁度を通した表。発注・軍需の必要額・軍事タブが同じ 1 本を読む。</summary>
     internal static BaseArmsPlan PlanBaseArms(Region region, Coefficients coef, double[] rates, double budget)
     {
-        double need = 0, war = 0;
+        double need = 0, war = 0, needWant = 0, warWant = 0;
         for (int b = 0; b < coef.MilitaryGoods.Length; b++)
         {
             int g = coef.MilitaryGoods[b];
-            double mul = LandMul(coef, g), price = region.Markets[g].Price;
-            need += BaseArmsNeedQty(region, rates[b], mul) * price;
-            war += BaseArmsWarQty(region, coef, b, rates[b], mul) * price;
+            double mul = LandMul(coef, g), price = region.Markets[g].Price, gate = StatePriceAfford(region, coef, g);
+            double needCost = BaseArmsNeedQty(region, rates[b], mul) * price, warCost = BaseArmsWarQty(region, coef, b, rates[b], mul) * price;
+            need += needCost; needWant += needCost * gate;
+            war += warCost; warWant += warCost * gate;
         }
-        return new BaseArmsPlan(need, war,
-            need > Eps ? Math.Min(1.0, budget / need) : 0.0,
-            war > Eps ? Math.Min(1.0, Math.Max(0, budget - need) / war) : 0.0);
+        return new BaseArmsPlan(need, war, needWant, warWant, BudgetShare(budget, needWant), BudgetShare(Math.Max(0, budget - needWant), warWant));
     }
 
     /// <summary>
@@ -1161,13 +1165,13 @@ public static class EconomyStep
                 double cost = 0;
                 for (int b = 0; b < goods.Length; b++)
                 {
-                    tierQ[b] = TierQty(region, coef, goods[b], rates[b], true, LandMul(coef, goods[b]));
-                    cost += tierQ[b] * region.Markets[goods[b]].Price;   // TierCost と同じ和・同じ順
+                    tierQ[b] = TierQty(region, coef, goods[b], rates[b], true, LandMul(coef, goods[b])) * PriceAfford(goods[b]);   // (2367) 望む量＝不足分×値段の門
+                    cost += tierQ[b] * region.Markets[goods[b]].Price;   // TierCost（atWant）と同じ和・同じ順
                 }
-                double tAfford = cost > Eps ? Math.Min(1.0, remainingBudget / cost) : 0.0;
+                double tAfford = BudgetShare(remainingBudget, cost);
                 // Length〔履歴 EconomyStep.cs#171〕
                 for (int b = 0; b < goods.Length; b++)
-                    militaryDemand[goods[b]] += tierQ[b] * tAfford * PriceAfford(goods[b]);
+                    militaryDemand[goods[b]] += tierQ[b] * tAfford;
                 return cost * tAfford;
             }
 
@@ -1185,7 +1189,7 @@ public static class EconomyStep
                     // MilitaryAirGoods〔履歴 EconomyStep.cs#172〕
                     if (AllPresent(coef.MilitaryAirGoods, ng))
                     {
-                        double aCost = TierCost(region, coef, coef.MilitaryAirGoods, airRates, false);   // aCost〔履歴 EconomyStep.cs#173〕
+                        double aCost = TierCost(region, coef, coef.MilitaryAirGoods, airRates, false, true);   // (2367) 望む量の費用 aCost〔履歴 EconomyStep.cs#173〕
                         // 供給実在ガード＝原油の継続生産があるときだけ（#4bと同じ規律・produced[]を読む＝LastProducedはRun冒頭でリセット済み）。〔履歴 EconomyStep.cs#174〕
                         if (coef.AirFuelRate > 0 && Catalog.CrudeOilId < ng)
                         {
@@ -1193,10 +1197,10 @@ public static class EconomyStep
                             if (produced[Catalog.CrudeOilId] > Colonial.OilViableProductionFrac * afNeed)
                             {
                                 airFuelNeed = afNeed;
-                                aCost += airFuelNeed * region.Markets[Catalog.CrudeOilId].Price;
+                                aCost += airFuelNeed * PriceAfford(Catalog.CrudeOilId) * region.Markets[Catalog.CrudeOilId].Price;
                             }
                         }
-                        double aAfford = aCost > Eps ? Math.Min(1.0, remainingA / aCost) : 0.0;
+                        double aAfford = BudgetShare(remainingA, aCost);
                         for (int b = 0; b < coef.MilitaryAirGoods.Length; b++)
                             militaryDemand[coef.MilitaryAirGoods[b]] += region.MilitaryScale * airRates[b] * aAfford * PriceAfford(coef.MilitaryAirGoods[b]);
                         if (airFuelNeed > 0)
@@ -1212,10 +1216,10 @@ public static class EconomyStep
         // afford と価格の門は陸の装備と同じ形。〔履歴 EconomyStep.cs#175〕
         double fleetCost = 0;
         double[]? fleetQ = (milProc || navPort) ? region.NavalOrder : null;
-        if (fleetQ is not null) fleetCost = FleetOrderCost(region, coef, fleetQ);
+        if (fleetQ is not null) fleetCost = FleetOrderCost(region, coef, fleetQ, true);   // (2367) 望む量の費用
         if (fleetQ is not null)
         {
-            double fAfford = fleetCost > Eps ? Math.Min(1.0, region.NavalBudget / fleetCost) : 0.0;
+            double fAfford = BudgetShare(region.NavalBudget, fleetCost);
             for (int k = 0; k < fleetQ.Length; k++)
                 if (fleetQ[k] > 0) { int fg = coef.FleetGoodIds[k]; militaryDemand[fg] += fleetQ[k] * fAfford * PriceAfford(fg); }
         }

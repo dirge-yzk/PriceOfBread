@@ -55,14 +55,23 @@ public static partial class Instruments
             land[b] = System.Array.IndexOf(c.FleetGoodIds, gid) < 0 && gid >= 0 && gid < ng;
             rate[b] = land[b] ? c.MilitaryRates[b] * Discovery.GoodGate(cap, gid) : 0.0;
         }
-        // 支払能力（(2347) 平時の必要の費用を先に賄い、武器庫の財の戦時の上乗せは残りで買う＝式の写し）
+        // 支払能力（(2347)(2367) 平時の必要のうち値段の門を通した望む量の費用を先に賄い、武器庫の財の戦時の上乗せの望む量は残りで買う＝式の写し）
         double needCost = 0, warCost = 0;
+        var gates = new double[nb];
         for (int b = 0; b < nb; b++)
         {
             if (!land[b]) continue;
-            double p = cap.Markets[c.MilitaryGoods[b]].Price;
-            needCost += scalePeace * rate[b] * p;
-            if (b < c.MilitaryWearRatesPerMonth.Length && c.MilitaryWearRatesPerMonth[b] < 1.0) warCost += (scale - scalePeace) * rate[b] * p;
+            int gid = c.MilitaryGoods[b];
+            double p = cap.Markets[gid].Price, rp = gid < Catalog.RefPrices.Length ? Catalog.RefPrices[gid] * priceLevel : 0.0;
+            // 値段の門（式の写し）
+            gates[b] = 1.0;
+            if (rp > eps)
+            {
+                double a = c.FactoryBuildAfford(System.Math.Max(p, eps), rp);
+                gates[b] = a > 0 && a <= 1 ? 1.0 - 1.0 * (1.0 - a) : 1.0;
+            }
+            needCost += scalePeace * rate[b] * p * gates[b];
+            if (b < c.MilitaryWearRatesPerMonth.Length && c.MilitaryWearRatesPerMonth[b] < 1.0) warCost += (scale - scalePeace) * rate[b] * p * gates[b];
         }
         double needShare = needCost > eps ? System.Math.Min(1.0, cap.MilitaryBudgetCeiling / needCost) : 0.0;
         double warShare = warCost > eps ? System.Math.Min(1.0, System.Math.Max(0.0, cap.MilitaryBudgetCeiling - needCost) / warCost) : 0.0;
@@ -80,14 +89,7 @@ public static partial class Instruments
             double target = scalePeace * rate[b] / System.Math.Max(1e-6, wear);
             bool durable = wear < 1.0;
             double held = cap.ArmsStock.TryGetValue(gid, out double hv) ? hv : double.NaN;
-            // 値段の門（式の写し）
-            double rp = gid < Catalog.RefPrices.Length ? Catalog.RefPrices[gid] * priceLevel : 0.0;
-            double gate = 1.0;
-            if (rp > eps)
-            {
-                double a = c.FactoryBuildAfford(System.Math.Max(mk.Price, eps), rp);
-                gate = a > 0 && a <= 1 ? 1.0 - 1.0 * (1.0 - a) : 1.0;
-            }
+            double rp = gid < Catalog.RefPrices.Length ? Catalog.RefPrices[gid] * priceLevel : 0.0, gate = gates[b];
             double plan = wantPeace * needShare + (durable ? (scale - scalePeace) * rate[b] * warShare : 0.0);
             double afford = want > eps ? plan / want : needShare;
             double order = plan * gate, ration = mk.LastRation.Value, got = order * ration;
