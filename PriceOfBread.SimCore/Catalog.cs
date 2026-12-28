@@ -119,7 +119,7 @@ public static class Catalog
 
         new(LaborId, "労働力",   GoodTier.Service,      0.0,  0.5, 1.0, [],          NonTradeable: true, WearRatePerMonth: 1.0, BaseRecipeName: "人力"),
         new(EducationId, "教育",     GoodTier.Service,      0.06, 0.8, 2.0, [I(PaperId,0.05)], NonTradeable: true, WearRatePerMonth: 1.0),
-        new(HealthcareId, "医療",     GoodTier.Service,      0.05, 0.8, 3.0, [I(MedicineId,0.10), I(SoapId,0.05)], NonTradeable: true, WearRatePerMonth: 1.0),
+        new(HealthcareId, "医療",     GoodTier.Service,      0.05, 0.8, 3.0, [I(MedicineId,0.10)], NonTradeable: true, WearRatePerMonth: 1.0),   // 石鹸は要らない＝消毒の前の診療に石鹸は無い（石鹸の棚が空だと薬が在っても診療が止まっていた）
         new(AdminId, "行政",     GoodTier.Service,      0.0,  0.5, 3.0, [I(PaperId,0.10)], NonTradeable: true, WearRatePerMonth: 1.0),
 
         new(SodaAshId, "ソーダ灰", GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(TimberId,2.0)], WearRatePerMonth: 0.03, BaseRecipeName: "草木灰"),

@@ -79,7 +79,7 @@ public class HouseholdBuyBaseTests
         Near(1.0, full.SoapFill, "全員が必要を買えた月");
     }
 
-    /// <summary>家計の必要が 0 で、医療の投入だけが石鹸を買う月。衣料を先に清算する＝層の作業欄には衣料の必要が残っている。</summary>
+    /// <summary>家計の必要が 0 で、作り手の投入だけが石鹸を買う月（盤の中だけの作り手＝今の財の表に石鹸を買う作り手は無い）。衣料を先に清算する＝層の作業欄には衣料の必要が残っている。</summary>
     [Fact]
     public void 家計の必要が0の月は0で前の財の値を読まない()
     {
@@ -88,7 +88,7 @@ public class HouseholdBuyBaseTests
         AddProducer(r, Health, Soap, 0.05);
         EconomyStep.Run(r, new Coefficients());
         Assert.True(r.Markets[Cloth].LastSold > 0, "前提が崩れた：衣料が売れていない");
-        Assert.True(r.Markets[Soap].LastSold > 0, "前提が崩れた：医療が石鹸を買っていない");
+        Assert.True(r.Markets[Soap].LastSold > 0, "前提が崩れた：作り手が石鹸を買っていない");
         Assert.Equal(0.0, r.SoapFill);
     }
 
