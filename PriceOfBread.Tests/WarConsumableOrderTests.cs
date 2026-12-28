@@ -176,6 +176,36 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
         Assert.Equal(fill / (S * Sum), r.MilitaryEquipFill, 6);
     }
 
+    /// <summary>輜重の燃料（原油）：戦時の規模の倍率 war・陸の予算 budget×u・原油の産出が門を越える盤（oil）か門の下の盤で、予算 0 の双子との原油の需要の差÷(S×MotorFuelRate)。
+    /// 本体は basePlan.Order(平時の規模×率, (今の規模−平時)×率)×値段の門＝弾薬と同じ割り（EconomyStep.cs の輜重の燃料の行）。</summary>
+    static double Fuel(double war, double budget, bool oil)
+    {
+        double Demand(double bud)
+        {
+            var w = Nation(); var r = w.Region; var c = w.Coef; Set(r, c, war, bud);
+            var m = r.Markets[Catalog.CrudeOilId];
+            m.Price = 0.01 * Catalog.RefPrices[Catalog.CrudeOilId] * r.PriceLevel; m.Stock = 1e9;   // 値段の門 1・市場は山積み
+            if (oil) foreach (var pr in r.Producers.Where(p => p.GoodId == Catalog.CrudeOilId)) { pr.LaborWeight = 1e6; pr.Scale = 1.0; pr.Productivity *= 20.0; pr.Output = 1000.0; }   // 作り手を足さず、開幕のままの作り手（産出は門の下）と、産出を門の上へ押した盤を比べる
+            EconomyStep.Run(r, c, 1.0, w.Bank, w);
+            double need = S * war * c.MotorFuelRate;   // 門の相手＝戦時の規模の必要
+            if (oil) Assert.True(m.LastProduced > Colonial.OilViableProductionFrac * need, $"前提：原油の産出 {m.LastProduced} が門 {Colonial.OilViableProductionFrac * need} を越える");
+            else Assert.True(m.LastProduced > 0 && m.LastProduced <= Colonial.OilViableProductionFrac * need, $"前提：原油の産出 {m.LastProduced} は門 {Colonial.OilViableProductionFrac * need} の下（0 でない＝作り手は居る）");
+            return m.LastDemand;
+        }
+        double rate = Nation().Coef.MotorFuelRate;
+        Assert.True(rate > 0, "前提：輜重の燃料の率");
+        return (Demand(budget) - Demand(0.0)) / (S * rate);
+    }
+
+    [Fact]
+    public void G10_輜重の燃料は平時の必要に戦時の上乗せを予算の余りの分だけ足して注文する()
+    {
+        double war = Fuel(3.0, 9.0, true);
+        Assert.Equal(1.0 + 2.0 * Extra9, war, 5);      // 2.136436＝弾薬と同じ割り（戦時の倍率 3 をそのまま掛けた 3 でも・平時の必要だけの 1 でもない）
+        Assert.Equal(Need3, Fuel(1.0, 3.0, true), 5);   // 平時：予算が必要に届かない盤は 予算÷必要の費用 の割り（余る盤は上位の段が原油も買うので 1 倍の盤は作れない）
+        Assert.Equal(0.0, Fuel(3.0, 9.0, false), 12);  // 原油の産出が門（必要の 0.25）に届かなければ注文を立てない（供給実在の門）
+    }
+
     [Fact]
     public void G6_国庫の払いは予算ちょうどで_州の貯蓄へ全部届く()
     {
