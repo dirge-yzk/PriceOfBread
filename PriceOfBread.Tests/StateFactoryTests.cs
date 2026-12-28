@@ -147,7 +147,7 @@ public class StateFactoryTests
     //   Seize が走ると（take は 0 でも）StateTarget が持分へ引き上げられる＝0 のままであることが〈走っていない〉の観測量。
     public void 係数0では接収が走らない()
     {
-        var sim = Warm(2030);   // (2007) c289dz ㊴ 軌道に依る前提：種 2029 は奪える持分の隙間が 1.0015 倍（旧）→0.9943 倍（案 B）で前提が崩れた＝規則の検査を変えずに前提が成り立つ種へ（2030 は旧 1.0515 倍・新 1.0557 倍）
+        var sim = Warm(2030);
         var w = sim.World;
         w.Coef.NationalizationSeizureRate = 0.0;
         w.Coef.SeizureResistanceWeight = 0.0;                    // 抵抗なし＝走れば押し切れる盤面
@@ -156,6 +156,7 @@ public class StateFactoryTests
         r.NationalizedMask = w.NationalizedMask();
         var p = r.Producers.Find(x => x.GoodId == Catalog.CoalId)!;
         p.BuiltScale = 2 * w.Coef.FactoryBuildScale;             // 2棟の国営持分を直に置く
+        p.Scale = 2 * p.BuiltScale;                              // 規模も置く＝奪える持分（国有化の割合×規模−国営の持分）が必ず 2 棟分在る（暖機の道すじで決まる規模に頼らない）
         p.StateTarget = 0;
         double built0 = p.BuiltScale;
         Assert.True(w.Coef.NationalizationStateShare.Value * p.Scale > built0, "盤面の前提：奪える持分の隙間が無い（番人が空振りする）");
