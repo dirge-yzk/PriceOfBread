@@ -32,7 +32,7 @@ public class RailPairedBuyTests
         var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         sim.StepQuarter();
         var w = sim.Nations[0].World; var c = w.Coef;
-        foreach (var r in w.Regions) r.LastTradePotential = w.Coef.TransportTargetPerPop * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝RailInfraTransportTests と同じ均等の潜在量を置く
+        foreach (var r in w.Regions) r.LastLandPotential = 0.08 * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝RailInfraTransportTests と同じ均等の潜在量を置く
         c.ShipFuelRate = 0;
         w.ShipCapacity = 1e18;
         Assert.NotNull(w.WorldDiscovered);
@@ -390,7 +390,7 @@ public class RailPairedBuyTests
         var bd = DemandBoard(0); var w = bd.W; var c = bd.C; var a = bd.A;
         w.WorldDiscovered![LocoRow] = false; w.ShipCapacity = 0; w.ShipSteamShare = new Share(0);
         foreach (int g in c.ShipGoodIds) foreach (var r in w.Regions) { var m = r.Markets[g]; m.Stock = 0; m.LastProduced = 0; m.LastImport = 0; m.Price = 4; }
-        double target = 0; foreach (var r in w.Regions) target += r.LastTradePotential;
+        double target = 0; foreach (var r in w.Regions) { r.LastTradePotential = r.LastLandPotential; target += r.LastTradePotential; }   // 船の目標は海の潜在量
         c.TransportBuildRate = 50 * c.TransportCapPerUnit / (target * (1 + w.ColonialShipBurden));
         a.Markets[Catalog.SailingShipId].Stock = stock;
         a.Pops[a.MerchantPopIndex].SetSavings(savings);

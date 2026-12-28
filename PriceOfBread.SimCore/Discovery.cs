@@ -452,7 +452,7 @@ public static class Discovery
         double plv = w.NominalOf(1.0);
         double selfScale = plv > 0 ? w.CostPriceLevel / plv : 1.0;
         if (!(selfScale > 0)) selfScale = 1.0;
-        double railCost = double.NaN;
+        (double Horse, double Rail)? freight = null;
         double duty = market is null ? 0 : System.Math.Max(0, InternationalMarket.TariffRate(w, w.Coef));
         var book = new PriceBook(real, alive, market, recipes, selfScale, w, duty);
         bookOut = book; demOut = dem;
@@ -530,8 +530,8 @@ public static class Discovery
             {
                 case DiscoveryField.Process:
                 case DiscoveryField.Product:
-                    if (d.Replaces == Catalog.LandFreight && double.IsNaN(railCost)) railCost = RailCostIndex(w, book, rp!);
-                    s = ReplacedStrength(row, rp!, book, dem, railCost, out double vRep, out double vCost);
+                    if (d.Replaces == Catalog.LandFreight) freight ??= LandFreightCosts(w, book.Of(w.Coef.RailGoodId), book.Cost(rp!));
+                    s = ReplacedStrength(row, rp!, book, dem, freight ?? (NoPrice, NoPrice), out double vRep, out double vCost);
                     if (ratioOut is not null && row < ratioOut.Length) ratioOut[row] = (vRep, vCost);
                     half = NeedHalf(d.Field, c);
                     break;
@@ -582,13 +582,12 @@ public static class Discovery
     private static double[] InstantReal(World w, int ng, double[] prod, double[] imp, double[] dem, double[] pxd)
     {
         double pl = w.NominalOf(1.0);
-        var x = new double[ng + 1];
+        var x = new double[ng];
         for (int g = 0; g < ng; g++)
         {
             double v = pl > 0 && Alive(dem[g], prod[g], imp[g]) ? pxd[g] / dem[g] / pl : NoPrice;
             x[g] = v >= 0 ? v : NoPrice;
         }
-        x[ng] = LandFreightPrice(w);
         return x;
     }
 
@@ -638,11 +637,10 @@ public static class Discovery
         double plv = w.NominalOf(1.0);
         double selfScale = plv > 0 ? w.CostPriceLevel / plv : 1.0;
         if (!(selfScale > 0)) selfScale = 1.0;
-        var none = new double[ng + 1]; System.Array.Fill(none, NoPrice);
+        var none = new double[ng]; System.Array.Fill(none, NoPrice);
         var book = new PriceBook(none, new bool[ng], null, recipes, selfScale, w, 0);
-        var res = new double[ng + 1];
+        var res = new double[ng];
         for (int g = 0; g < ng; g++) { double v = book.Of(g); res[g] = v >= 0 ? v : NoPrice; }
-        res[ng] = NoPrice;
         return res;
     }
 
@@ -656,16 +654,13 @@ public static class Discovery
 
     private static double Saturate(double s, double half) => s > 0 && half > 0 ? TermMax * s / (s + half) : 0;
 
-    private static double ReplacedStrength(int row, Producer rep, PriceBook book, double[] dem, double railCost, out double v, out double cost)
+    private static double ReplacedStrength(int row, Producer rep, PriceBook book, double[] dem, (double Horse, double Rail) freight, out double v, out double cost)
     {
         var d = Catalog.Discoveries[row];
         int ng = Catalog.Goods.Length;
         v = NoPrice; cost = NoPrice;
         if (d.Replaces == Catalog.LandFreight)
-        {
-            v = book.LandFreight;
-            cost = railCost;
-        }
+            (v, cost) = freight;
         else
         {
             int g = d.Replaces == Catalog.ReplacesOwn ? d.Good : d.Replaces;
@@ -684,7 +679,6 @@ public static class Discovery
         private readonly double[] _memo = new double[alive.Length];
         private double[]? _km;
         private readonly byte[] _state = new byte[alive.Length];
-        public double LandFreight => alive.Length < real.Length ? real[alive.Length] : NoPrice;
 
         public double Of(int g)
         {
@@ -729,58 +723,31 @@ public static class Discovery
         d.Field == DiscoveryField.Product && d.Replaces >= 0 && d.Good >= 0 && Catalog.RefPrices[d.Replaces] > 0
             ? Catalog.RefPrices[d.Good] / Catalog.RefPrices[d.Replaces] : 1.0).ToArray();
 
-    private static double RailCostIndex(World w, PriceBook book, Producer loco)
+    /// <summary>機関車が替える費用と替わりの費用＝国の陸の荷の全部を〈馬で運ぶ費用の和, 線路で運ぶ費用の和〉（前の四半期の最初の清算の陸の荷・値段は実質）。
+    /// 馬＝Σ h、線路＝Σ (線路の費用の比×h＋線路と機関車の資本の減り×陸の潜在量)、h＝陸の費用の率×地形の馬の費用×陸の運び（荷×実の km）。港の州も陸の荷があれば入る。
+    /// 州ごとの比を平均しない＝短い脚の州が 1 つあっても国の答えを決めない。陸の荷が無いか、線路か機関車の費用が作れない国は (NoPrice, NoPrice)＝必要性 0。</summary>
+    internal static (double Horse, double Rail) LandFreightCosts(World w, double pRail, double pLoco)
     {
         var c = w.Coef;
         double f = PoliticalQuantities.Clamp01(c.RailCostFraction);
-        double pRail = book.Of(c.RailGoodId), pLoco = book.Cost(loco);
-        if (!(pRail >= 0) || !(pLoco >= 0) || !(c.TransportCapPerUnit > 0)) return NoPrice;
+        if (!(pRail >= 0) || !(pLoco >= 0) || !(c.TransportCapPerUnit > 0)) return (NoPrice, NoPrice);
         double capital = c.TransportDecay * (pRail + pLoco) / (2.0 * c.TransportCapPerUnit);
         double horseUnit = c.TransportMargin * c.LandSeaCostRatio / Diplomacy.DistanceNormKm;
-        double pot = 0, sum = 0;
+        double horseSum = 0, railSum = 0;
         foreach (var r in w.Regions)
         {
-            if (r.State != RegionState.Active || r.IsPort) continue;
-            double p = r.LastTradePotential;
-            if (!(p > 0)) continue;
+            if (r.State != RegionState.Active) continue;
             int ti = (int)r.Terrain;
             bool water = (r.Terrain == Terrain.WaterMajor && c.TerrainWaterMajorCost > 0) || (r.Terrain == Terrain.WaterMinor && c.TerrainWaterMinorCost > 0);
             double horse = ti < c.TerrainHorseCost.Length ? c.TerrainHorseCost[ti] : 1.0;
             double rail = ti < c.TerrainRailCost.Length ? c.TerrainRailCost[ti] : 1.0;
             double m0 = water ? (r.Terrain == Terrain.WaterMajor ? c.TerrainWaterMajorCost : c.TerrainWaterMinorCost) : horse;
-            double horseMoney = horseUnit * m0 * r.PortHaulKm;   // 港の無い国は、清算が運ぶ外国の港までの距離
-            if (!(horseMoney > 0)) continue;
-            double k = (water || !(horse > 0) ? f : f * rail / horse) + capital / horseMoney;
-            pot += p; sum += p * k;
+            double h = horseUnit * m0 * r.LastLandHaul;
+            if (!(h > 0) || !(r.LastLandPotential > 0)) continue;
+            horseSum += h;
+            railSum += (water || !(horse > 0) ? f : f * rail / horse) * h + capital * r.LastLandPotential;
         }
-        return pot > 1e-12 ? sum / pot : NoPrice;
-    }
-
-    internal static double LandFreightPrice(World w)
-    {
-        var c = w.Coef;
-        double cap = c.PriceCeilFactor > 1.0 ? c.PriceCeilFactor : 1.0;
-        double e = c.PriceElasticity > 0 ? 1.0 / (2.0 * c.PriceElasticity) : 1.0;
-        double served = LandFreightServed(w);
-        if (!(served > 0)) return cap;
-        double p = DetMath.Pow(1.0 / served, e);
-        double lnCap = DetMath.Log(cap);
-        return MarketFlow.SoftBandLn(p, 1.0, lnCap, lnCap, c.SoftBandSharpness);
-    }
-
-    internal static double LandFreightServed(World w)
-    {
-        double pot = 0, served = 0;
-        foreach (var r in w.Regions)
-        {
-            if (r.State != RegionState.Active || r.IsPort) continue;
-            double p = r.LastTradePotential;
-            if (!(p > 0)) continue;
-            double t = r.LastTradeThrottle;
-            t = PoliticalQuantities.Clamp01(t);
-            pot += p; served += p * t;
-        }
-        return pot > 1e-12 ? served / pot : 1.0;
+        return horseSum > 0 ? (horseSum, railSum) : (NoPrice, NoPrice);
     }
 
     internal static void Step(World w, WorldView? view, Coefficients c)

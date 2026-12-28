@@ -16,7 +16,7 @@ public class RailProcureNationalTests
         sim.StepQuarter();   // 産出と値段が載った盤面
         foreach (var n in sim.Nations)
         {
-            { var nw = n.World; foreach (var r in nw.Regions) r.LastTradePotential = nw.Coef.TransportTargetPerPop * nw.TotalPopulation / System.Math.Max(1, nw.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝RailInfraTransportTests と同じ均等の潜在量を置く
+            { var nw = n.World; foreach (var r in nw.Regions) r.LastLandPotential = 0.08 * nw.TotalPopulation / System.Math.Max(1, nw.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝RailInfraTransportTests と同じ均等の潜在量を置く
             }
             var c = n.World.Coef;
             n.World.Discovered[Discovery.LocomotiveRow] = true;

@@ -15,8 +15,8 @@ public class TransportTargetTests
     {
         var w = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true }.Nations[0].World;
         int k = 0;
-        foreach (var r in w.Regions) { r.LastTradePotential = 10.0 * ++k; r.LastTradeThrottle = 0.5; }
-        w.Regions[1].LastTradePotential = -5.0;   // 負の潜在量の州は 0 で数える
+        foreach (var r in w.Regions) { r.LastTradePotential = 10.0 * ++k; r.LastLandPotential = 7.0 * k + 3.0; r.LastTradeThrottle = 0.5; }   // 海と陸は違う値＝取り違えれば赤
+        w.Regions[1].LastTradePotential = -5.0; w.Regions[1].LastLandPotential = -2.0;   // 負の潜在量の州は 0 で数える
         w.SecurityThreatOwnMass = 100.0; w.SecurityThreat = 300.0;
         w.ColonialShipBurden = 1.5;
         Assert.True(w.Regions.Count >= 3, "前提：州が 3 つ以上");
@@ -68,20 +68,6 @@ public class TransportTargetTests
     }
 
     [Fact]
-    public void C_清算の陸の容量の基は目標の替えで変わらない()
-    {
-        var w = Board(); var c = w.Coef;
-        double want = w.TotalPopulation * c.TransportTargetPerPop;
-        double p0 = Transport.PreRailCapacity(w, c);
-        foreach (var r in w.Regions) { r.LastTradePotential *= 7.0; r.LastTradeThrottle = 0.1; }
-        w.SecurityThreat = 0.0; w.ColonialShipBurden = 4.0;
-        double p1 = Transport.PreRailCapacity(w, c);
-        Assert.Equal(Bits(want), Bits(p0));
-        Assert.Equal(Bits(p0), Bits(p1));
-        Assert.NotEqual(Bits(p0), Bits(Transport.Target(w, c)));   // 対照：目標と陸の容量は別の量
-    }
-
-    [Fact]
     public void D_律速率を1と0にしても目標はビットで同じ()
     {
         var w = Board(); var c = w.Coef;
@@ -107,7 +93,7 @@ public class TransportTargetTests
     public void F_鉄道の目標は船の負担を掛けない()
     {
         var w = Board();
-        double sumPos = 0; foreach (var r in w.Regions) if (r.LastTradePotential > 0) sumPos += r.LastTradePotential;
+        double sumPos = 0; foreach (var r in w.Regions) if (r.LastLandPotential > 0) sumPos += r.LastLandPotential;
         w.ColonialShipBurden = 0.0;
         double r0 = Transport.RailTarget(w);
         w.ColonialShipBurden = 15.0;
@@ -127,7 +113,7 @@ public class TransportTargetTests
             var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
             sim.StepQuarter();
             var w = sim.Nations[0].World; var c = w.Coef;
-            foreach (var r in w.Regions) r.LastTradePotential = w.Coef.TransportTargetPerPop * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝RailInfraTransportTests と同じ均等の潜在量を置く
+            foreach (var r in w.Regions) r.LastLandPotential = 0.08 * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝RailInfraTransportTests と同じ均等の潜在量を置く
             c.ShipFuelRate = 0; w.ShipCapacity = 1e18;
             w.Discovered[Discovery.LocomotiveRow] = true;
             Assert.NotNull(w.WorldDiscovered);
@@ -167,7 +153,7 @@ public class TransportTargetTests
             w.ColonialShipBurden = burden;
             sim.Market.Step(sim.Nations, c, firstClearingOfQuarter: true);
             var xs = new System.Collections.Generic.List<double>();
-            foreach (var r in w.Regions) { xs.Add(r.LastTradePotential); xs.Add(r.LastTradeThrottle); foreach (var m in r.Markets) xs.Add(m.LastImport); }
+            foreach (var r in w.Regions) { xs.Add(r.LastTradePotential); xs.Add(r.LastLandPotential); xs.Add(r.LastLandHaul); xs.Add(r.LastTradeThrottle); foreach (var m in r.Markets) xs.Add(m.LastImport); }
             return xs.ToArray();
         }
         double[] a = Run(0.0), b = Run(15.0);

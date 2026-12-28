@@ -377,45 +377,14 @@ public class TradeClearingTests
         }
     }
 
-    /// <summary>★(166) 鉄道以前の陸の容量は人口×基礎の目標（Transport.PreRailCapacity＝人口×TransportTargetPerPop）＝国ごとの定数ではない・清算の内陸の州の容量はこの1本を読む（呼び手の側）：
-    /// 英の1国・鉄道0・船は十分（内陸の州の容量は陸で決まる）・港の容量の上乗せ0 → 内陸の州の容量（LastTransportCap）は基礎の目標を2倍にすると2倍・関数は人口×基礎の目標と同じ値。
-    /// ⚠壊し方＝清算が国ごとの定数を足す（旧 TransportBaseline の形）・関数が人口を読まない → 赤。</summary>
-    [Fact]
-    public void 鉄道以前の陸の容量は人口に比例し清算の内陸の州の容量はそれを読む()
-    {
-        double[] InlandCaps(double perPop)
-        {
-            var (sim, _, _, _, _) = Make(WorldData.ByName("イギリス"));
-            var w = sim.Nations[0].World;
-            sim.Coef.TransportTargetPerPop = perPop; sim.Coef.PortCapToThroughput = 0; foreach (var rgT in w.Regions) rgT.RailTrack = 0; w.ShipCapacity = 1e12;   // (1097) 鉄道は州の線路＝準備に州の線路の行を足した（旗 RailByRegion は (1702) で焼き込み済み・国の線路の容量は州の線路の和＝欄への代入は無い）
-            Assert.Equal(w.TotalPopulation * perPop, Transport.PreRailCapacity(w, sim.Coef), 9);
-            sim.Market.Step(sim.Nations, sim.Coef);
-            return w.Regions.Where(r => !r.IsPort).Select(r => r.LastTransportCap).ToArray();
-        }
-        var a = InlandCaps(0.08); var b = InlandCaps(0.16);
-        Assert.True(a.Length > 0, "英に内陸の州が無い（テスト前提の破れ）");
-        Assert.True(a.All(x => x > 0), "内陸の州の容量が0（鉄道以前の陸の容量が清算に届いていない）");
-        for (int i = 0; i < a.Length; i++) Assert.Equal(2.0, b[i] / a[i], 9);
-    }
-
     /// <summary>潜在量は組ごとに1回：買い手の容量が尽きた行でも、同じ不足を次善の売り手ごとに数え直さない（作者裁定 2026-09-29 の2）＝行の潜在量は不足（X）を超えない。</summary>
     [Fact]
     public void 潜在量は同じ不足を売り手の数だけ重ねない()
     {
-        // 盤面＝英の1国：鉄道と基礎の陸の容量を0にすると内陸の州は運べない（港の州は船で運べる）。売り手は港の2州（どちらも出す量が厚い）。
-        //   内陸の買い手の行＝有効な売り手が2人・量は容量で0に切られる＝旧は同じ不足（X）を2人の売り手で2回数えた。
-        //   ★(166) 鉄道以前の陸の容量＝人口×TransportTargetPerPop（Transport.PreRailCapacity・旧＝TransportBaseline）＝その係数を0にする。
-        var (sim, g, seller, seller2, _) = Make(WorldData.ByName("イギリス"));
-        var w = sim.Nations[0].World;
-        sim.Coef.TransportTargetPerPop = 0; sim.Coef.PortCapToThroughput = 0; foreach (var rgT in w.Regions) rgT.RailTrack = 0;   // (1097) 鉄道は州の線路＝準備に州の線路の行を足した（旗 RailByRegion は (1702) で焼き込み済み・国の線路の容量は州の線路の和＝欄への代入は無い）
-        foreach (var r in w.Regions) foreach (var m in r.Markets)   // ほかの財は欲しがらない（潜在量を財 g だけにする）
-            if (!ReferenceEquals(m, r.Markets[g])) { m.LastDemand = 0; m.TargetStock = 0; m.LastProduced = 0; }
-        foreach (var sr in new[] { seller, seller2 }) { var m = sr.Markets[g]; m.Stock = 5000; m.TargetStock = 10; m.LastDemand = 10; m.LastProduced = 5000; }
-        seller.Markets[g].Stock = 110;   // 最安の売り手は薄い（出せる量100＜不足）＝次善の売り手へ回る＝旧は次善でも同じ不足を丸ごと数え直した
-        foreach (var r in w.Regions) if (r.MerchantPopIndex >= 0) r.Pops[r.MerchantPopIndex].SetSavings(1e9);   // 捌き手の支払能力で量が切られない（切るのは容量だけ）
-        foreach (var r in w.Regions)   // 買い手は内陸の州だけ（港の州は欲しがらない＝最安の売り手の在庫を先に取らない）・量は価格の量 D×(rpT÷lp)^(2ε)（買い手の自分の値段 lp で読む）と不足の小さい方で決まる（(1181) 旧の注〈物理の不足 550〉は誤り＝この盤面の X は価格の量で決まり、不足は旗 1 で TS＋D×(rpT÷lp)^ε−S＝3585・旗 0 で 5050）
-            if (!ReferenceEquals(r, seller) && !ReferenceEquals(r, seller2))
-            { var m = r.Markets[g]; if (r.IsPort) { m.LastDemand = 0; m.TargetStock = 0; m.Stock = 0; } else { m.LastDemand = 5000; m.TargetStock = 50; m.Stock = 0; } }   // (1172) 在庫 4500→0（盤面の前提＝旧の need も A-1 の need〔需要×(rpT÷u′)^ε〕も正で行が開く・事前登録 m1172 [A2] (i)）
+        // 盤面＝英の港の 2 州が売り手・仏の全ての州が買い手・買い手の国の船 0・港の上乗せ 0（海峡は陸の道でつながらない＝陸の着値で入れ直せない）。
+        //   買い手の行＝有効な売り手が2人・量は海の容量で0＝重ねる誤りは同じ不足（X）を売り手の数だけ数える。
+        var (sim, g, seller, seller2, w, fr) = SeaBlocked();
+        seller.Markets[g].Stock = 110;   // 最安の売り手は薄い（出せる量100＜不足）＝次善の売り手へ回る
         double wg = Catalog.TransportWeight(g);
         // (1181) 買い手の量 X の上界（作者裁定 2026-09-29 の 2）＝入手率×min(価格の量, 不足)を、買い手の自分の値段 lp（＝最後に残る売り手を数える単価 u′）で読む。
         //   旧の上界 acc×不足(5050)×wg は X（価格の量 2500）より緩く、同じ不足を売り手ごとに重ねる誤り（M1＝BilateralMarket の `- unmetQ` を外す＝合計 2600）を通した（旗 1 の盤面・★(1178)）。
@@ -423,17 +392,15 @@ public class TradeClearingTests
         //   緩めた量＝旧の上界 5050−X(2500)＝2550（A-1 の不足 3585 でも 1085 緩い＝価格の量の項が効く盤面）。数は旧の式（目標の項なし）の時の字（今は X＝2500＋TS 50＝2550）。
         var need = new Dictionary<Region, double>();
         double eps = sim.Coef.PriceElasticity;   // (1516) 価格の量は TS＋D×(rpT÷lp)^(2ε)−Q−S（エンジンの xPrice の写し・(1577) 旗 TradeBuyFillsStockGap は焼き込み済み）
-        foreach (var r in w.Regions)
-            if (!r.IsPort && !ReferenceEquals(r, seller) && !ReferenceEquals(r, seller2))
+        foreach (var r in fr)
             {
                 var m = r.Markets[g]; double q = m.LastProduced;   // 買い手の産出 P＝0＝Q＝min(P, P̂)
-                double rpT = w.Region.GoodOf(g)!.RefPrice * r.PriceLevel * w.FxRate, lp = m.Price;
+                double rpT = w.Region.GoodOf(g)!.RefPrice * r.PriceLevel, lp = m.Price;   // 為替は両方に掛かって約される
                 double xPrice = m.TargetStock + m.LastDemand * Math.Pow(rpT / lp, 2 * eps) - q - m.Stock;
                 double xNeed = m.TargetStock + m.LastDemand * Math.Pow(rpT / lp, eps) - q - m.Stock;
                 need[r] = Math.Max(0, Math.Min(xPrice, xNeed));
             }
-        Assert.True(need.Count >= 2, "調べた内陸の買い手の州が少ない " + need.Count);   // (1172) 対照の件数
-        Assert.True(need.Count > 0, "英に内陸の買い手の州が無い（テスト前提の破れ）");
+        Assert.True(need.Count >= 2, "調べた買い手の州が少ない " + need.Count);   // (1172) 対照の件数
         sim.Market.Step(sim.Nations, sim.Coef);
         double pot = 0, got = 0, maxRatio = 0;
         foreach (var (r, x) in need)
@@ -444,6 +411,29 @@ public class TradeClearingTests
         Assert.True(maxRatio >= 0.99, $"(1181) 対照：どの行の潜在量も上界の 99% に届かない（最大 {maxRatio:F3}）＝上界が緩く、数え直しの誤りを拾えない");
         Assert.True(pot > 1e-9, "運べない買い手の潜在量が0（行を飛ばしている＝翌月の容量の配分に不足が届かない）");
         Assert.Equal(0.0, got);
+        // 売り手の側：同じ在庫を買い手の行の数だけ数えない（出せる量×重さを超えない）
+        foreach (var (sr, avail) in new[] { (seller, 100.0), (seller2, 4990.0) })
+            Assert.True(sr.LastTradePotential <= avail * wg * (1 + 1e-9), $"{sr.Name}：売り手の潜在量 {sr.LastTradePotential} が出せる量×重さ {avail * wg} を超えた");
+        Assert.Equal(100.0 * wg, seller.LastTradePotential, 6);
+    }
+
+    /// <summary>海の運べない盤：英の港の 2 州が売り手（在庫は厚い）・仏の全ての州が買い手・仏の船 0・港の上乗せ 0・ほかの財は動かない。</summary>
+    private static (MultiNationSim Sim, int G, Region Seller, Region Seller2, World Buyer, List<Region> Fr) SeaBlocked()
+    {
+        var (sim, g, seller, seller2, _) = Make(WorldData.ByName("イギリス"), WorldData.ByName("フランス"));
+        var uk = sim.Nations[0].World; var w = sim.Nations[1].World;
+        Assert.True(uk.Regions.Contains(seller) && uk.Regions.Contains(seller2), "売り手が英の州でない（テスト前提の破れ）");
+        sim.Coef.PortCapToThroughput = 0; w.ShipCapacity = 0;
+        foreach (var n in sim.Nations) foreach (var r in n.World.Regions)
+            {
+                foreach (var m in r.Markets) if (!ReferenceEquals(m, r.Markets[g])) { m.LastDemand = 0; m.TargetStock = 0; m.LastProduced = 0; }
+                foreach (var p in r.Pops) if (p.Size > 1e-12) p.SetSavings(1e9);   // 払う力で量が切られない
+            }
+        foreach (var sr in new[] { seller, seller2 }) { var m = sr.Markets[g]; m.Stock = 5000; m.TargetStock = 10; m.LastDemand = 10; m.LastProduced = 5000; }
+        foreach (var r in uk.Regions) if (!ReferenceEquals(r, seller) && !ReferenceEquals(r, seller2)) { var m = r.Markets[g]; m.LastDemand = 0; m.TargetStock = 0; m.Stock = 0; }
+        var fr = w.Regions.Where(r => r.Tier != RegionTier.Colonial).ToList();
+        foreach (var r in w.Regions) { var m = r.Markets[g]; bool on = fr.Contains(r); m.LastDemand = on ? 5000 : 0; m.TargetStock = on ? 50 : 0; m.Stock = 0; }
+        return (sim, g, seller, seller2, w, fr);
     }
 
     /// <summary>国際市場の間引き（作者裁定 2026-09-29 の3）：前の清算で成約の無かった行は、四半期の最初の清算でないと回らない。
@@ -472,57 +462,40 @@ public class TradeClearingTests
         Assert.True(Imported(c, gc) > 1e-9, "四半期の最初の清算で眠っている行が起きなかった");
     }
 
-    /// <summary>★月の清算は潜在量を書かず、買い手の容量が尽きた行を回さない（2026-09-30 (130) 計算量の予算・清算の眠りの切り分け）：
-    /// 潜在量と律速率（州の輸送の容量の取り分・混雑の信号）は四半期の最初の清算（眠る行が無い）だけが書く。月の清算で、買い手の州の容量が尽きている行は
-    /// 成約できない＝売り手を回らない（着値の充填が0）・印は走査して成約しなかった行と同じ（その時の自州価格）。
-    /// ⚠突然変異「月の清算も潜在量を書く」「容量の尽きた行も回す」「回さない行に印を付けない」で赤。</summary>
+    /// <summary>★月の清算は潜在量を書かず、運べない組の着値を計算しない（2026-09-30 (130) 計算量の予算・(2378) c375lf で書き直し）：
+    /// 潜在量（海・陸・陸の運び）と律速率は四半期の最初の清算だけが書く。月の清算で、海が使えず陸でもつながらない売り手しか居ない行は成約 0・着値の充填 0・印は今の自州価格。
+    /// 陸でつながる売り手が 1 州あれば、買い手の海が 0 でも月の清算で成約する（買い手の海 0 で行を終えない）。
+    /// ⚠突然変異「月の清算も潜在量を書く」「買い手の海 0 で行を終える」「運べない組も充填する」「回さない行に印を付けない」で赤。</summary>
     [Fact]
-    public void 月の清算は潜在量を書かず容量の尽きた行を回さない()
+    public void 月の清算は潜在量を書かず運べない組を充填せず陸の売り手からは買う()
     {
-        // 盤面＝英の1国：鉄道と基礎の陸の容量を0にすると内陸の州は運べない（容量が尽きた行）。売り手は港の2州・内陸の州だけが欲しがる（潜在量の番人と同じ盤面）。
-        //   ★(166) 鉄道以前の陸の容量＝人口×TransportTargetPerPop（Transport.PreRailCapacity）＝その係数を0にする。
-        var (sim, g, seller, seller2, _) = Make(WorldData.ByName("イギリス"));
-        var w = sim.Nations[0].World;
-        sim.Coef.TransportTargetPerPop = 0; sim.Coef.PortCapToThroughput = 0; foreach (var rgT in w.Regions) rgT.RailTrack = 0;   // (1097) 鉄道は州の線路＝準備に州の線路の行を足した（旗 RailByRegion は (1702) で焼き込み済み・国の線路の容量は州の線路の和＝欄への代入は無い）
-        foreach (var r in w.Regions) foreach (var m in r.Markets)
-            if (!ReferenceEquals(m, r.Markets[g])) { m.LastDemand = 0; m.TargetStock = 0; m.LastProduced = 0; }
-        foreach (var sr in new[] { seller, seller2 }) { var m = sr.Markets[g]; m.Stock = 5000; m.TargetStock = 10; m.LastDemand = 10; m.LastProduced = 5000; }
-        foreach (var r in w.Regions) if (r.MerchantPopIndex >= 0) r.Pops[r.MerchantPopIndex].SetSavings(1e9);
-        foreach (var r in w.Regions) foreach (var p in r.Pops) if (p.Size > 1e-12) p.SetSavings(1e9);   // (868) 人の居る POP にも在庫（旗 ImportPayerLive〔(1570) で消えた〕の 1 は人の居ない商人を払い手にしない＝商人の在庫だけの盤面は旧の規則に頼っていた）
-        var inland = new List<Region>();
-        foreach (var r in w.Regions)
-            if (!ReferenceEquals(r, seller) && !ReferenceEquals(r, seller2))
-            {
-                var m = r.Markets[g];
-                if (r.IsPort) { m.LastDemand = 0; m.TargetStock = 0; m.Stock = 0; }
-                else { m.LastDemand = 5000; m.TargetStock = 50; m.Stock = 0; inland.Add(r); }   // (1172) 在庫 4500→0（盤面の前提・事前登録 m1172 [A2] (i)）
-            }
-        Assert.True(inland.Count >= 2, "調べた内陸の買い手の州が少ない " + inland.Count);   // (1172) 対照の件数
-        Assert.True(inland.Count > 0, "英に内陸の買い手の州が無い（テスト前提の破れ）");
+        var (sim, g, seller, seller2, w, fr) = SeaBlocked();
         long Fills() => sim.CostTotals()[CostLedger.ClearingFills];
         long f0 = Fills();
         sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
-        Assert.True(Fills() > f0, "四半期の最初の清算で容量の尽きた行が回っていない（テスト前提の破れ）");
-        var pot = inland.ToDictionary(r => r, r => (r.LastTradePotential, r.LastTradeThrottle));
-        Assert.True(inland.Any(r => r.LastTradePotential > 1e-9), "運べない買い手の潜在量が0（テスト前提の破れ）");
-        foreach (var r in inland)
-        {   // 月の清算で起きる行（前の月に輸入が無く不足だけ・自州価格が印を超えて上がった）・欲しい量も増やす（書けば潜在量が変わる）
-            var m = r.Markets[g];
-            Assert.Equal(0.0, m.LastImport);
-            m.PrevImport = 0; m.LastShortage = 100; m.Price *= 1.01; m.LastDemand = 6000;
-        }
-        long f1 = Fills();
+        Assert.True(Fills() > f0, "四半期の最初の清算で運べない行が回っていない（テスト前提の破れ）");
+        var pot = fr.ToDictionary(r => r, r => (r.LastTradePotential, r.LastTradeThrottle, r.LastLandPotential, r.LastLandHaul));
+        Assert.True(fr.Any(r => r.LastTradePotential > 1e-9), "運べない買い手の潜在量が0（テスト前提の破れ）");
+        void Wake() { foreach (var r in fr) { var m = r.Markets[g]; m.PrevImport = 0; m.LastShortage = 100; m.Price *= 1.01; m.LastDemand = 6000; } }   // 月の清算で起きる行・欲しい量も増やす（書けば潜在量が変わる）
+        foreach (var r in fr) Assert.Equal(0.0, r.Markets[g].LastImport);
+        Wake(); long f1 = Fills();
         sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
-        Assert.Equal(f1, Fills());   // 容量の尽きた行は売り手を回らない（着値の充填が0）
-        foreach (var r in inland)
+        Assert.Equal(f1, Fills());   // 運べない組の着値の充填が0
+        foreach (var r in fr)
         {
-            Assert.Equal(pot[r].LastTradePotential, r.LastTradePotential);   // 月の清算は潜在量を書かない
-            Assert.Equal(pot[r].LastTradeThrottle, r.LastTradeThrottle);
-            Assert.Equal(r.Markets[g].Price * w.FxRate, r.Markets[g].ClearFailLp);   // 印＝走査して成約しなかった行と同じ（今の自州価格）
+            Assert.Equal(pot[r], (r.LastTradePotential, r.LastTradeThrottle, r.LastLandPotential, r.LastLandHaul));   // 月の清算は潜在量を書かない
+            Assert.Equal(r.Markets[g].Price * w.FxRate, r.Markets[g].ClearFailLp);   // 印＝今の自州価格
             Assert.Equal(0.0, r.Markets[g].LastImport);
         }
+        // 陸でつながる売り手（仏の 1 州）を足す
+        var land = fr[0]; { var m = land.Markets[g]; m.Price = 0.3 * sim.Market.Price[g] / w.FxRate; m.Stock = 1e5; m.TargetStock = 0; m.LastDemand = 1; m.LastProduced = 1e6; }
+        Wake(); { var m = land.Markets[g]; m.Price = 0.3 * sim.Market.Price[g] / w.FxRate; m.LastDemand = 1; m.LastShortage = 0; }
+        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+        Assert.True(fr.Skip(1).Count(r => r.Markets[g].LastImport > 1.0) >= 2, "買い手の海が 0 だと、陸でつながる売り手からも買えない");
+        foreach (var r in fr) Assert.Equal(pot[r].LastTradePotential, r.LastTradePotential);
+        foreach (var r in fr.Skip(1)) r.Markets[g].Stock = 0;   // 着いた荷を空にして、もう 1 度欲しがらせる
         sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
-        Assert.Contains(inland, r => r.LastTradePotential != pot[r].LastTradePotential);   // 四半期の最初の清算は書く（欲しい量が増えた分）
+        Assert.Contains(fr, r => r.LastLandPotential > 0); Assert.Contains(fr, r => r.LastTradePotential != pot[r].LastTradePotential);   // 四半期の最初の清算は書く
     }
 
     /// <summary>★不足で起きたが成約しない行を眠らせる（2026-09-30 計算量の予算 第2回・近似）：月の清算（四半期の2・3回目）で、不足だけで起きた行

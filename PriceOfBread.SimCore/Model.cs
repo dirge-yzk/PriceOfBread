@@ -646,7 +646,6 @@ public sealed class Region
     public double LastPortThroughput;
     public string LastLandPartnerName = "";
     public double LastLandPartnerFlow;
-    public double NearestPortDistanceKm;
     public string NearestPortName = "";
     public double PortLandKm;
     public string TransitPortName = "";
@@ -656,8 +655,6 @@ public sealed class Region
     public string LastTransitPortName = "";
     /// <summary>州が海へ出る港の候補と、そこまでの陸の距離（km）。0・1＝借りる外国の港（近い順）、2＝自国の港。清算がこの順に使える物を選ぶ。</summary>
     internal (string Name, double LandKm) PortLink(int k) => k switch { 0 => (TransitPortName, TransitLandKm), 1 => (TransitPort2Name, TransitLand2Km), _ => (NearestPortName, PortLandKm) };
-    /// <summary>最初の候補の港までの陸の距離（km）。港の州と、どの港へも道の無い州は 0。</summary>
-    internal double PortHaulKm => PortLink(TransitPortName.Length > 0 ? 0 : 2).LandKm;
     public Basin SeaBasin;
     public double LastWarIntensity;
     public double TariffInterest;
@@ -689,8 +686,13 @@ public sealed class Region
     public double AdminFill = 1.0;
     public bool LastPortFrozen;
     public double LastTradeThrottle = 1.0;
+    /// <summary>海の潜在量（四半期の最初の清算が書く）＝海の道で通った荷＋海が使えずに通らなかった荷の重さ。船の目標・海の容量の取り分・律速率が読む。</summary>
     public double LastTradePotential;
-    public double LastTransportCap;
+    /// <summary>〔例外 ⑩ 台帳番号待ち・名簿 495〕陸の潜在量（四半期の最初の清算が書く）＝陸の道で通った荷＋海の道で通った荷のうちこの内陸の州の分。線路の目標と機関車の必要性が読む。
+    /// 今ある欄（輸入と輸出の量・海の潜在量）は道の種類を持たないので導けない。線路の買いと清算の頭の φ が次の清算の前に読むので、成約からその場で作れない。</summary>
+    public double LastLandPotential;
+    /// <summary>〔例外 ⑩ 台帳番号待ち・名簿 495〕陸の運び＝陸の潜在量と同じ荷×この州の側で陸を運んだ実の km。機関車の必要性（馬で運ぶ費用）が読む。導けない理由は LastLandPotential と同じ。</summary>
+    public double LastLandHaul;
     public bool CivilWarActive;
     public double AdminBudget;
     public double InfraFill = 1.0;

@@ -3,7 +3,7 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を作らない（世界を書かない）。〔履歴 InstrumentsPortch.cs#1〕
 public static partial class Instruments
 {
-    internal const string PortchHeaderText = "year\tnation\tregion\tportGc\tportUsed\tgcKm\tlandKmOld\tlandKmNew\trailUsedKm\trailDecayOldIndex\trailDecayUsedIndex\tbasinOld\tbasinNew\tfareLandOldIndex\tfareLandNewIndex";
+    internal const string PortchHeaderText = "year\tnation\tregion\tportGc\tportUsed\tgcKm\tlandKmOld\tlandKmNew\trailUsedKm\tbasinOld\tbasinNew\tfareLandOldIndex\tfareLandNewIndex";
 
     sealed class PortchSink { public System.IO.StreamWriter? W; public bool Header; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, PortchSink> PortchSinks = new();
@@ -42,7 +42,6 @@ public static partial class Instruments
                 if (r.IsPort) { var pc = Climate.CityCoord(r.Name); if (pc.Lat != 0 || pc.Lon != 0) ports.Add((pc.Lat, pc.Lon, r.Name)); }
             if (ports.Count == 0) continue;
             var c = w.Coef;
-            double norm = Diplomacy.DistanceNormKm;
             // (1485) 陸の倍率（terrCost×landRatio）：清算と同じ純関数 Transport.LandMul（州の線路の率 φ・発見の門は読まない）を読む。
             double railTarget = Transport.RailTarget(w);
             var railBasis = RailBasisNoScan(w, c);
@@ -56,15 +55,11 @@ public static partial class Instruments
                 var pOld = Climate.CityCoord(gcPickName); var used = r.PortLink(r.TransitPortName.Length > 0 ? 0 : 2); var pUsed = Climate.CityCoord(used.Name);   // 清算と同じ並び（平時）
                 var (gcKm, landKmOld) = PortchEff((cc.Lat, cc.Lon), (pOld.Lat, pOld.Lon));
                 var (_, landKmNew) = PortchEff((cc.Lat, cc.Lon), (pUsed.Lat, pUsed.Lon));
-                // BilateralMarket.StepBilateral の内陸の鉄道の門（港の在る国の内陸の州だけ、使う港までの陸の距離で InlandRailAfterDecay を掛ける）の写し（距離が 0 に近い州は減衰なし＝1）
-                double decayOld = gcKm > 1e-9 ? 1.0 / (1.0 + gcKm / norm) : 1.0;
-                double decayUsed = used.LandKm > 1e-9 ? 1.0 / (1.0 + used.LandKm / norm) : 1.0;
                 double landMulReg = Transport.LandMul(w, c, r, railTarget, railBasis).K;   // (1485)
                 sk.W ??= Open("portch", seed);
                 if (!sk.Header) { sk.W.WriteLine(PortchHeaderText); sk.Header = true; }
                 sk.W.WriteLine(string.Join('\t', w.Year.ToString(inv), nat, r.Name, gcPickName, used.Name,
                     PortchR(gcKm), PortchR(landKmOld), PortchR(landKmNew), PortchR(used.LandKm),
-                    PortchR(decayOld), PortchR(decayUsed),
                     SeaGraph.BasinAt(pOld.Lat, pOld.Lon).ToString(), r.SeaBasin.ToString(),
                     PortchR(landKmOld * landMulReg), PortchR(landKmNew * landMulReg)));
             }
