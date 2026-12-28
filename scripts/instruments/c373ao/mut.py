@@ -23,6 +23,8 @@ MUT = {
  'm11': ([(ES, 'FleetOrderCost(world.Regions[i], coef, q, true)', 'FleetOrderCost(world.Regions[i], coef, q)')], [NP], False),
  'm12': ([(ES, 'motorFuelWant = basePlan.Order(region.MilitaryScalePeace * coef.MotorFuelRate, (region.MilitaryScale - region.MilitaryScalePeace) * coef.MotorFuelRate) * ', 'motorFuelWant = (region.MilitaryScale > region.MilitaryScalePeace ? basePlan.Order(region.MilitaryScalePeace * coef.MotorFuelRate, (region.MilitaryScale - region.MilitaryScalePeace) * coef.MotorFuelRate) : mfNeed * signalBudget / basePlan.NeedWantCost) * ')], [WC], False),
  'm13': ([(ES, '        return new BaseArmsPlan(need, war, needWant', '        double gs = 0; int gn = 0; for (int b = 0; b < rates.Length; b++) if (rates[b] * LandMul(coef, coef.MilitaryGoods[b]) > 0) { gs += StatePriceAfford(region, coef, coef.MilitaryGoods[b]); gn++; }\n        if (gn > 0) { needWant = need * gs / gn; warWant = war * gs / gn; }\n        return new BaseArmsPlan(need, war, needWant')], [WC], False),
+ 'm14': ([(ES, 'BaseArmsWarQty(region, coef, b, milRates[b], bMul)) * PriceAfford(bg);', 'BaseArmsWarQty(region, coef, b, milRates[b], bMul)) * PriceAfford(bg) * PriceAfford(bg);')], [WC], False),   # (2377) 値段の門をもう 1 度
+ 'm15': ([(ES, RET, 'BudgetShare(budget, needWant + warWant), BudgetShare(budget, needWant + warWant));')], [WC], False),   # (2377) 平時の分を先に賄わない
 }
 for _n, (_e, _, _) in MUT.items():
     for _f, _a, _ in _e or []: assert pris[_f].count(_a.encode()) == 1, (_n, pris[_f].count(_a.encode()), _a[:60])
