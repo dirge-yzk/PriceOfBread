@@ -1,0 +1,28 @@
+# (2374) c374rs 読み手：政策金利の目標を nation_s の政策金利の項（0.012×金利）から逆に解く（目標＝(今期−0.88×前期)÷0.12 が 5% 刻みに乗る四半期＝AI の目標が効いた四半期。0 は金本位の床と区別できないので外す）。
+# 使い方：python -I -X utf8 read_rate.py <生のフォルダ> <種の始め> <種の終わり>。monai_s の changedQuarters は 5% 刻みに丸める前の値を数える＝連続の式では毎期変わるので使わない。
+import sys,statistics as st,collections
+P,a,b=sys.argv[1],int(sys.argv[2]),int(sys.argv[3])
+print('種\t効いた四半期\t金利の平均\t金利の動き\t刻みが変わる率\t0.10以上跳ぶ率\t変わった時の幅\t目標0.5超の率\tロシアの金利\t清の金利')
+rows=[]
+for s in range(a,b+1):
+    f=open(f'{P}/nation_s{s}.tsv',encoding='utf-8'); h=f.readline().rstrip('\n').split('\t'); I=[h.index(c) for c in('nation','quarter','bondPolicyRateTermPerYear')]
+    N=collections.defaultdict(dict)
+    for l in f:
+        t=l.rstrip('\n').split('\t')
+        try: N[t[I[0]]][int(t[I[1]])]=float(t[I[2]])/0.012
+        except (ValueError,IndexError): pass
+    R=[];mv=[];jp=[];tt=[];nat={}
+    for n,d in N.items():
+        pt=None
+        for q in sorted(d):
+            if q-1 not in d: pt=None; continue
+            t=(d[q]-0.88*d[q-1])/0.12; k=round(t/0.05)*0.05
+            if k<0.049 or abs(t-k)>2e-4: pt=None; continue
+            R.append(d[q]); tt.append(k); mv.append(abs(d[q]-d[q-1])); nat.setdefault(n,[]).append(d[q])
+            if pt is not None: jp.append(abs(k-pt))
+            pt=k
+    ch=[x for x in jp if x>1e-6]
+    r=[len(R),st.mean(R),st.mean(mv),len(ch)/len(jp),sum(x>0.099 for x in jp)/len(jp),st.mean(ch),sum(x>0.501 for x in tt)/len(tt),st.mean(nat.get('ロシア',[float('nan')])),st.mean(nat.get('清',[float('nan')]))]
+    rows.append(r); print(s,r[0],*(f'{x:.4f}' for x in r[1:]),sep='\t')
+print('平均',*(f'{st.mean(c):.4f}' for c in zip(*rows)),sep='\t')
+print('種の間のsd',*(f'{st.stdev(c):.4f}' for c in zip(*rows)),sep='\t')
