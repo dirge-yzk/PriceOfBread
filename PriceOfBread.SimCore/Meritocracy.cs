@@ -496,7 +496,8 @@ public static class Meritocracy
     /// <summary>月の頭：専門職（技師・教師・官僚・医者）の稼ぎの比 x と席を先月の値から 1 度だけ出し、出し手（工場労働者・職人・商人）ごとに今月入ろうとする人数を数える。人は動かさない。
     /// 呼ぶ所は EconomyStep.Run の、先月の稼ぎを写した後・先月の不足を 0 に戻す前だけ＝稼ぎ・不足・作り手の頭数の 3 つが同じ先月の値になるのはその間だけ。
     /// 1 人の稼ぎは、稼いだ月の頭数（<see cref="Producer.HeadsLastMonth"/>）で割る＝月の終わりに入った人で薄めない。席＝その頭数＋足りなかった量で養える人数。
-    /// 条件は読み書きと学識（台帳 A155・A157）。学識は <see cref="PaysTuition"/> の人が教育の市場で買う（EconomyStep.ReserveTuition）。</summary>
+    /// 条件は読み書きと学識（台帳 A155・A157）。学識は <see cref="PaysTuition"/> の人が教育の市場で買う（EconomyStep.ReserveTuition）。
+    /// 比べる相手＝自分の稼ぎと工場労働者の稼ぎの良い方：稼ぎの無い人にも工場で働く道は在る＝出の点（工場労働者の稼ぎ×PromotionPremium・〔例外 ② A101〕）に届かない職へは、どの出し手も入らない。1 人は 1 票（<see cref="SplitVotes"/>）。</summary>
     internal static void OpenEntryDesk(Region r, World w)
     {
         var d = r.EntryDesk ??= new ProfessionDesk();
@@ -504,7 +505,8 @@ public static class Meritocracy
         if (r.MeritFromIndex < 0 || r.MeritToIndex < 0) return;
         var c = w.Coef; var from = r.Pops[r.MeritFromIndex];
         double fromIncome = from.Size > Eps ? EarnedPerHead(from) : 0;
-        Span<double> able = stackalloc double[ProfessionDesk.Sources], pay = stackalloc double[ProfessionDesk.Sources], hands = stackalloc double[ProfessionDesk.Sources], x = stackalloc double[ProfessionDesk.Sources];
+        Span<double> able = stackalloc double[ProfessionDesk.Sources], pay = stackalloc double[ProfessionDesk.Sources], own = stackalloc double[ProJobs], room = stackalloc double[ProJobs], weight = stackalloc double[ProJobs];
+        Span<double> hands = stackalloc double[ProfessionDesk.Sources * ProJobs], x = stackalloc double[ProfessionDesk.Sources * ProJobs];
         for (int s = 0; s < ProfessionDesk.Sources; s++)
         {
             able[s] = pay[s] = 0;
@@ -518,16 +520,57 @@ public static class Meritocracy
             int idx = ProIndex(r, k);
             if (idx < 0) continue;
             double heads = JobMaker(r, idx)?.HeadsLastMonth ?? 0.0;
-            double own = heads >= OnePerson ? Math.Max(0, SettledEarned(r.Pops[idx])) / heads : VacantJobEarned(r, w, idx);   // 先月 1 人も居なかった職は、その州で 1 人が受ける見込みで比べる
-            d.X[k] = AttractRatio(own, fromIncome, c);
+            own[k] = heads >= OnePerson ? Math.Max(0, SettledEarned(r.Pops[idx])) / heads : VacantJobEarned(r, w, idx);   // 先月 1 人も居なかった職は、その州で 1 人が受ける見込みで比べる
+            d.X[k] = AttractRatio(own[k], fromIncome, c);
             d.Seats[k] = heads + OpenSeats(r, idx, c);
+        }
+        double learned = c.LearnedJobStudyMonths == 0 ? 1.0 : r.Markets[Catalog.EducationId].LastRation.Value;   // 学費の要る職で学べる見込み＝先月の教育の届いた割合（学ぶ月数 0 は学費の無い世界）
+        for (int s = 0; s < ProfessionDesk.Sources; s++)
+        {
+            for (int k = 0; k < ProJobs; k++)
+            {
+                int idx = ProIndex(r, k), at = s * ProJobs + k;
+                x[at] = idx >= 0 && able[s] > Eps ? AttractRatio(own[k], Math.Max(pay[s], fromIncome), c) : 1.0;
+                room[k] = idx >= 0 ? JobRoom(r.Pops[idx].Size, d.Seats[k], x[at]) : 0.0;
+                weight[k] = PaysTuition(s, k) ? room[k] * learned : room[k];
+            }
+            SplitVotes(able[s], x.Slice(s * ProJobs, ProJobs), room, weight, hands.Slice(s * ProJobs, ProJobs));
+        }
+        for (int k = 0; k < ProJobs; k++)
+        {
+            int idx = ProIndex(r, k);
+            if (idx < 0) continue;
             double all = 0;
-            for (int s = 0; s < ProfessionDesk.Sources; s++) { x[s] = able[s] > Eps ? AttractRatio(own, pay[s], c) : 1.0; all += hands[s] = Hands(able[s], x[s]); }
+            for (int s = 0; s < ProfessionDesk.Sources; s++) all += hands[s * ProJobs + k];
             for (int s = 0; s < ProfessionDesk.Sources; s++)
             {
-                double n = JobEntry(hands[s], all, r.Pops[idx].Size, d.Seats[k], x[s], rate);
-                d.Plan[s * ProJobs + k] = n > Eps ? n : 0.0;   // 移す下限より小さい人数は、初めから学費も買わない
+                int at = s * ProJobs + k; double n = JobEntry(hands[at], all, r.Pops[idx].Size, d.Seats[k], x[at], rate);
+                d.Plan[at] = n > Eps ? n : 0.0;   // 移す下限より小さい人数は、初めから学費も買わない
             }
+        }
+    }
+
+    /// <summary>1 つの出し手の読める人 <paramref name="able"/> の手挙げを、4 職へ 1 人 1 票で分ける（<paramref name="hands"/>＝職ごとの票）。
+    /// 職 k を受ける人の割合は 1−1÷x（<see cref="Willing"/>）＝少しの差で動く人は 4 職のどれでもよく、大きな差が要る人は一番良い職だけを受ける。上から j 番目までの職なら受ける人（割合の差の分）を、その j 個の職へ <paramref name="weight"/> の比で分ける。
+    /// 重みの和が 0 の組（学費の要る職だけで、教育が届かない州）は空き <paramref name="room"/> の比＝届く割合が 0 へ寄る時の行き先と同じ。空きの無い職は票を取らない。同じ職を 2 つに割っても和は変わらない。</summary>
+    internal static void SplitVotes(double able, ReadOnlySpan<double> x, ReadOnlySpan<double> room, ReadOnlySpan<double> weight, Span<double> hands)
+    {
+        Span<int> order = stackalloc int[ProJobs]; int n = 0;
+        hands.Clear();
+        if (!(able > Eps)) return;
+        for (int k = 0; k < ProJobs; k++)
+        {
+            if (!(x[k] > 1.0 && room[k] > 0)) continue;
+            int at = n++;
+            while (at > 0 && x[order[at - 1]] < x[k]) { order[at] = order[at - 1]; at--; }
+            order[at] = k;
+        }
+        double rooms = 0, weights = 0;
+        for (int j = 0; j < n; j++)
+        {
+            rooms += room[order[j]]; weights += weight[order[j]];
+            double band = Willing(x[order[j]]) - (j + 1 < n ? Willing(x[order[j + 1]]) : 0.0);
+            for (int i = 0; i <= j; i++) { int k = order[i]; hands[k] += able * band * (weights > 0 ? weight[k] / weights : room[k] / rooms); }
         }
     }
 
@@ -648,14 +691,20 @@ public static class Meritocracy
     }
 
     /// <summary>手を挙げる人＝F×(1−1÷x)：条件を満たす出し手 F のうち、移って得になる分（稼ぎが点の 1.05 倍なら 5%・2 倍なら半分）。x が 1 以下（NaN も）は 0。</summary>
-    internal static double Hands(double able, double x) => x > 1.0 && able > Eps ? able * (1.0 - 1.0 / x) : 0.0;
+    internal static double Hands(double able, double x) => able > Eps ? able * Willing(x) : 0.0;
+
+    /// <summary>移って得になる人の割合＝1−1÷x。x が 1 以下（NaN も）は 0。</summary>
+    private static double Willing(double x) => x > 1.0 ? 1.0 - 1.0 / x : 0.0;
+
+    /// <summary>職の空き V＝x×席−今の人数＝席の注文で、点の稼ぎで養える人数の残り。</summary>
+    private static double JobRoom(double heads, double seats, double x) => x * seats - heads;
 
     /// <summary>職への入りの 1 本の式（1 刻みの人数）＝率×A×V÷(ΣA＋V)。A＝この出し手の手を挙げる人 <paramref name="hands"/>・ΣA＝全ての出し手の和 <paramref name="allHands"/>・
-    /// V＝x×席−今の人数＝席の注文で、点の稼ぎで養える人数の残り。少ない方に近い数が、差の率だけ移る。x が 1 をまたぐ所でつながり、出し手が増えて入りの和が減る事は無い（席を、手を挙げる人の比で分ける）。
+    /// V＝<see cref="JobRoom"/>。少ない方に近い数が、差の率だけ移る。x が 1 をまたぐ所でつながり、出し手が増えて入りの和が減る事は無い（席を、手を挙げる人の比で分ける）。
     /// 席が 0 なら 0＝注文の無い職は開かない。</summary>
     internal static double JobEntry(double hands, double allHands, double heads, double seats, double x, double rate)
     {
-        double room = x * seats - heads;
+        double room = JobRoom(heads, seats, x);
         return hands > 0 && room > 0 ? rate * hands / (1.0 + allHands / room) : 0.0;   // 否定形＝NaN は 0。x が限りなく大きい時は率×A
     }
 

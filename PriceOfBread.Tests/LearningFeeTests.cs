@@ -149,7 +149,7 @@ public class LearningFeeTests
         Is(k0.RemainingBudget + k0.PaidPerMonth.Value, k.RemainingBudget + k.PaidPerMonth.Value, "残り＋払い", 1e-6);
     }
 
-    /// <summary>教える人が居ない州：学費の要る道は閉じ、職人から技師への道だけが、払い 0 で開く。職人→教師・官僚・医者は学費が要る。職がある職人（失業 0・x 1 以上）も出し手に入る。
+    /// <summary>先月から教える人が居ない州：学費の要る道は閉じ、職人から技師への道だけが、払い 0 で開く。職人→教師・官僚・医者は学費が要るので、職人の票は全部技師へ行く。職がある職人（失業 0・x 1 以上）も出し手に入る。
     /// 突然変異：職人→技師に学費を掛ける→赤・職人→ほかの職を無料にする→赤・商人を無料にする→赤・職がある職人を外す→赤。</summary>
     [Fact]
     public void 教える人が居なければ職人から技師への道だけが開く()
@@ -159,16 +159,25 @@ public class LearningFeeTests
         {
             foreach (int i in SocialBoards.Pros(x)) { if (i == x.TeacherPopIndex) continue; x.Pops[i].EarnedPerMonth = new MoneyPerMonth(90); if (x == r) SocialBoards.Open(x, i, 20); }   // 1 人 9＝職人（1 人 3）から見て x 2・工場労働者から見て x 3
             foreach (int i in new[] { x.ArtisanPopIndex, x.MerchantPopIndex }) x.Pops[i].Literacy = 0.5;
+            x.Markets[Catalog.EducationId].LastRation = new Share(0);
         }
         Run(w, r); Run(w0, r0);
         var a = r.Pops[r.ArtisanPopIndex]; Is(0, a.UnemploymentRate.Value, "前提：職人の失業");
-        // 技師：工員 A＝20×2÷3・職人 A＝5÷2・商人 A＝5÷2（商人の先月の稼ぎも 1 人 3）
-        double all = 40.0 / 3 + 5, want = Month * 2.5 * 50 / (all + 50); int[] pro = SocialBoards.Pros(r); double[] before = pro.Select(i => r.Pops[i].Size).ToArray();
-        Is(want, r.EntryDesk!.Plan[4], "職人から技師へ"); Is(want, r.EntryDesk.Plan[6], "職人から官僚へ（入ろうとする人）"); Is(want, r.EntryDesk.Plan[8], "商人から技師へ（入ろうとする人）");
+        // 手を挙げる人：工員 20×2÷3・職人 5÷2・商人 5÷2（商人の先月の稼ぎも 1 人 3）。職人の票は全部技師へ、ほかの 2 つは席の同じ 3 職へ 3 分の 1 ずつ
+        double each = (40.0 / 3 + 2.5) / 3, want = Month * 2.5 * 50 / (2.5 + each + 50); int[] pro = SocialBoards.Pros(r); double[] before = pro.Select(i => r.Pops[i].Size).ToArray();
+        Is(want, r.EntryDesk!.Plan[4], "職人から技師へ"); Is(0, r.EntryDesk.Plan[6], "職人から官僚へ（入ろうとする人）"); Is(want / 3, r.EntryDesk.Plan[8], "商人から技師へ（入ろうとする人）"); Is(Month * 2.5 / 3 * 50 / (each + 50), r.EntryDesk.Plan[10], "商人から官僚へ（入ろうとする人）");
         Is(0, r.EntryDesk.Bought.Sum(), "学べた割合"); Is(0, r.Markets[Catalog.EducationId].LastSold, "前提：教える量 0");
-        double p1 = a.PaidPerMonth.Value, p0 = r0.Pops[r0.ArtisanPopIndex].PaidPerMonth.Value; Assert.True(p1 <= p0 + 1e-9, $"職人の払いが増えた {p1 - p0:R}");
+        Is(0, r.EntryDesk.Study(1, w.Coef), "職人の学びの量"); Assert.Equal(ArtisanPaid(false), ArtisanPaid(true));   // 職人の払いは、学費の無い世界と同じ
         Meritocracy.EnterProfessions(r, w);
         Is(want, r.Pops[pro[0]].Size - before[0], "技師の増え"); for (int j = 1; j < 4; j++) Is(0, r.Pops[pro[j]].Size - before[j], $"{r.Pops[pro[j]].ClassName}の増え"); Is(10 - want, a.Size, "職人");
+
+        // 職人だけが字を読める盤の、職人の今月の払い（読める工場労働者が並ぶと、その人たちが学費を取り分けて日用の財を買い控える分が、職人の払いにも響く）
+        static double ArtisanPaid(bool study)
+        {
+            var (w, r) = Board(study: study, readyTeachers: false); Pop a = r.Pops[r.ArtisanPopIndex], k = r.Pops[r.MeritFromIndex]; a.Literacy = 0.5; k.Literacy = 0; r.Markets[Catalog.EducationId].LastRation = new Share(0);
+            foreach (int i in SocialBoards.Pros(r)) if (i != r.TeacherPopIndex) { r.Pops[i].EarnedPerMonth = new MoneyPerMonth(90); SocialBoards.Open(r, i, 20); }
+            Run(w, r); Assert.True(r.EntryDesk!.Plan[4] > 0.005 && r.EntryDesk.Plan[0] == 0, "前提：入ろうとするのは職人だけ"); return a.PaidPerMonth.Value;
+        }
     }
 
     /// <summary>毎月入る：3 か月とも技師が増え、教育の売上が立つ。作業欄は四半期末の月だけ社会移動まで開いている。突然変異：四半期末の月だけに買う→赤。</summary>
