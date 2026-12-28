@@ -49,3 +49,10 @@
   廃止の名簿へ足す 1 行（RetiredNameRosterTests は lf の持ち主＝合流が足す）：CreditRating・CreditDebtTerm・CreditFxTerm・CreditBondTerm（(2379) 名簿 477）。
 
 [5] 腕 Z が〈判定: 恒等〉なら採る。
+
+[結果の後の追記]（2026-12-29・.cs は変えない）
+  項 3：default 比べ（w.GovDebt > default(MoneyStock)）が書けた＝在庫のお金の宣言は 66 のまま・Display の .Value の数は 40 のまま。
+  試験の数：予言 5789 に対し実数 5790（Tests 5264＝+1 ReportUnits／Tests.Ui 526＝+1 政策金利の 5 段・+1 PlaceBlockedLaw の Theory の行〔1e30〕）＝Theory の行が 1 つ予言より多い。FullLength 6・スキップ 6・赤 0。走査の束 318 緑。
+  数の番人：SimCore の .Value 実数 639（項 1 の移しで +1・基の木は 638）＝649→639。Instruments は実数 392（表 398＝別の線の緩み 6・触れていない）。
+  突然変異：M1（為替の項を 1 に）→OffGold T2・T4 が赤／M2（上の端 0.5）→政策金利の 5 段と PlaceBlockedLaw が赤（3 本）／M3 逆→ReportUnits 1 本が赤。条件を外す形は両側の試験の残高 0 の側が赤になる（実走は逆の 1 本）。
+  フルスイート：D:/PoB_work/c375pu_work/suite（SKIPINS=1・5790＝--list-tests 5790・欠け 0）。
