@@ -67,7 +67,6 @@ public class FallAnchorCommonerMeanTests
     {
         NoFall(c);
         c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
-        c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
     }
 

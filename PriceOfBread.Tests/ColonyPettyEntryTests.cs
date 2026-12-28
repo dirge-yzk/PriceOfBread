@@ -66,14 +66,15 @@ public class ColonyPettyEntryTests
         Assert.True(System.Math.Abs(after - part * Hand) <= 1e-8, $"商人への入り {after:R} ≠ 手の {part * Hand}");
     }
 
-    /// <summary>T4：空の専門職（① の行き先）は開かない（持ち場の外へ広げない）。空の職人は 1 人目からだけ開く（元手の条件なし＝<see cref="ArtisanEntryTests"/>）＝商人のように工場労働者の人数では入らない。対照：同じ盤面で商人は入る。</summary>
+    /// <summary>T4：空の専門職（① の行き先）は、注文が無ければ開かない（注文が在れば開く＝<see cref="ProfessionEntryTests"/>）。空の職人は 1 人目からだけ開く（元手の条件なし＝<see cref="ArtisanEntryTests"/>）＝商人のように工場労働者の人数では入らない。対照：同じ盤面で商人は入る。</summary>
     [Fact]
-    public void 専門職の空の行き先は開かず職人は1人目からだけ開く()
+    public void 注文の無い専門職の空の行き先は開かず職人は1人目からだけ開く()
     {
         double Art(out double merit, out double merch)
         {
             var (w, r) = Craft(0, 400, artisanSize: 0, meritToSize: 0);
             foreach (var x in w.Regions) if (!ReferenceEquals(x, r) && x.ArtisanPopIndex >= 0) { var a = x.Pops[x.ArtisanPopIndex]; a.LastEarnedPerMonth = new MoneyPerMonth(20 * a.Size); }   // 国の職人の平均＝1 人 20（商人と同じ魅力）
+            SocialBoards.Open(r, r.MeritToIndex, 0);
             Meritocracy.Step(w, w.Coef);
             merit = r.Pops[r.MeritToIndex].Size; merch = r.Pops[r.MerchantPopIndex].Size;
             return r.Pops[r.ArtisanPopIndex].Size;

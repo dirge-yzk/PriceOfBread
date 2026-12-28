@@ -322,7 +322,7 @@ public class SoldierDeathTests
     static (double Gain, double WorkerFlow) TwoSenders(bool workersToo, double startShare)
     {
         var (w, r, c, s, f) = SeatBoard(0.0); Law(w, ConscriptionLaw.Volunteer);
-        c.UpperFallRatePerQuarter = new(0); c.MiddleExitRatePerQuarter = new(0); c.PromotionSpeedPerQuarter = new(0);   // 兵の席へ来るのは失業者だけにする
+        c.UpperFallRatePerQuarter = new(0); c.MiddleExitRatePerQuarter = new(0);   // 兵の席へ来るのは失業者だけにする
         Pop? g = null; int gi = -1;
         for (int i = 0; i < r.Pops.Count; i++) if (r.Pops[i] is { IsSoldier: false, Size: > 1 } p && p.ClassId == c.SoldierRecruitClassB && Meritocracy.ClassOf(r, i) == 0) { g = p; gi = i; break; }
         Assert.True(g is not null && gi > r.Pops.IndexOf(f), "前提：労働者が農民より後の送り手");

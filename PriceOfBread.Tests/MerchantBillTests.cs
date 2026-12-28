@@ -318,7 +318,7 @@ public class MerchantBillTests
         double[] Go(Action<Region> set)
         {
             var (w, r) = Society(set); var c = w.Coef; var off = new RatePerQuarter(0);
-            c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.MiddleExitRatePerQuarter = off;
+            c.JobSearchRatePerQuarter = off; c.MiddleExitRatePerQuarter = off;
             Meritocracy.Step(w, c);
             return r.Pops.Where((p, i) => p.Closed || i == r.InvestorPopIndex || i == r.MerchantPopIndex).Select(p => p.Size).ToArray();   // 資産で出入りが決まる層だけ（受け皿の層は稼ぎの比べで決まる）
         }
@@ -354,7 +354,7 @@ public class MerchantBillTests
             var f = r.Pops[r.MeritFromIndex]; f.SetSavings(10 * workerSav); f.Debt = new MoneyStock(10 * workerDebt);
         });
         var c = w.Coef; var off = new RatePerQuarter(0);
-        c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
+        c.JobSearchRatePerQuarter = off; SocialBoards.NoReaders(w); c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
         c.UpperFallRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
         Meritocracy.Step(w, c);
         return r.Pops[r.MerchantPopIndex].Size - 10;
@@ -486,7 +486,7 @@ public class MerchantBillTests
             var f = r.Pops[r.MeritFromIndex]; f.LastEarnedPerMonth = new MoneyPerMonth(workerLast); f.EarnedPerMonth = new MoneyPerMonth(workerNow);
         });
         var c = w.Coef; var off = new RatePerQuarter(0);
-        c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
+        c.JobSearchRatePerQuarter = off; SocialBoards.NoReaders(w); c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
         c.UpperFallRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0.03);
         double Middle() { double s = 0; for (int i = 0; i < r.Pops.Count; i++) if (i != r.MerchantPopIndex && Meritocracy.ClassOf(r, i) == 1) s += r.Pops[i].Size; return s; }
         double m0 = Middle(); Meritocracy.Step(w, c);
@@ -499,7 +499,7 @@ public class MerchantBillTests
     {
         var (o, mid) = MerchantExitTo(10, 400, 30);
         Is(0.06, o, "商人の出", 1e-6);   // 行き先 20×10÷(10＋15)＝8 人
-        Assert.True(mid > 0.006, $"同じ段の職へ入れない（{mid}）＝元の稼ぎを今月の売り上げで読んでいる");   // 入る人数は席の門（識字・学び・教育法）で出の一部だけになる
+        Assert.True(mid > 0.006, $"同じ段の職へ入れない（{mid}）＝元の稼ぎを今月の売り上げで読んでいる");   // 入る人数は、専門職は字の読める割合と空いている席・職人は売れ残りで、出の一部だけになる
     }
 
     /// <summary>労働者 10 人の稼ぎ 10＝点 1.5（1 人の純資産 17）。商人 10 人の先月の手取り E を変え、今月の売り上げはいつも 400・借り 30。出＝0.03×(10−20×E÷(E＋15))・負は入り（元手の効き 340÷370 が掛かる）。</summary>
@@ -525,7 +525,7 @@ public class MerchantBillTests
         {
             var (w, r) = Society(r => { var p = r.Pops[r.InvestorPopIndex]; p.EarnedPerMonth = new MoneyPerMonth(e); p.LastEarnedPerMonth = new MoneyPerMonth(0); p.SetSavings(sav); p.Debt = new MoneyStock(debt); });
             var c = w.Coef; var off = new RatePerQuarter(0);
-            c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
+            c.JobSearchRatePerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
             c.MiddleExitRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.FallAnchorReform = 1;
             r.StateMonopolyMargins = null; c.MerchantMargin = 0.04; w.WorldDiscovered = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray();
             foreach (var g in r.Goods) if (g.Nutrition > 0) { r.Markets[g.Id].Price = food / (1.1 * 1.04 * 10); r.Markets[g.Id].Stock = food > 0 ? 1e9 : 0; r.Markets[g.Id].LastProduced = 0; }   // 資本家 10 人の翌月の食の代金＝food

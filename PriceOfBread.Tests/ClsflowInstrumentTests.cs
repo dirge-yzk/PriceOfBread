@@ -265,7 +265,7 @@ public class ClsflowInstrumentTests
         Assert.True(c.JobSearchRatePerQuarter.Value > 0 && c.JobSearchUsesEma > 0, "前提：職探しは失業の移動平均を読む");
         c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
         c.JobSearchRatePerQuarter = new RatePerQuarter(0);   // 線 fx/servantjob 使用人の職探しは失業を読まず暮らしの差で出る＝失業 0 では止まらない
-        c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
+        SocialBoards.NoReaders(w);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
         c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.MiddleExitRatePerQuarter = new RatePerQuarter(0);
         keep(c, d);
