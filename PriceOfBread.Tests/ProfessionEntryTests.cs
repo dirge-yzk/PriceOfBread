@@ -112,6 +112,32 @@ public class ProfessionEntryTests
         }
     }
 
+    /// <summary>1 人の見込み＝1 人の作る量 4×採算×先月の投入の届き×(値段−材料費 1)。採算＝(値段−1)÷(1×0.5)、1 まで。突然変異：投入の届きを外す→2 行目が赤・採算を外す→3 行目が赤。</summary>
+    [Theory]
+    [InlineData(1, 3, 8)]
+    [InlineData(0.5, 3, 4)]
+    [InlineData(1, 1.2, 0.32)]     // 採算 0.4
+    [InlineData(1, 0.9, 0)]        // 材料費も出ない
+    public void 一人の見込みは投入の届きと採算を読む(double fill, double price, double want)
+    {
+        var (w, r) = Board(0); int doc = r.DoctorPopIndex;
+        var s = r.Producers.Single(p => p.LaborPopIndex == doc); s.LastInputFill = fill; s.MarginalCost = 0;
+        Assert.Equal(4.0, s.Productivity); Assert.Equal(0.5, w.Coef.SupplySlope);
+        var i = Assert.Single(s.Inputs); r.Markets[i.GoodId].Price = 1 / i.QtyPerOutput; r.Markets[s.GoodId].Price = price;
+        Is(want, Meritocracy.VacantJobEarned(r, w, doc), $"届き {fill}・値段 {price}");
+    }
+
+    /// <summary>上の層から押し込まれた人も席を埋める：字の読めない資本家 1 人が、ほかに行き先の無い技師へ入ると、空いている席 5 は 4 になる（後から横に移る人はその残りまで）。突然変異：押し込みの道で席を減らさない→赤。</summary>
+    [Fact]
+    public void 押し込まれた人も空いている席を減らす()
+    {
+        var (w, r) = Board(); var src = r.Pops[r.InvestorPopIndex]; var t = r.Pops[r.MeritToIndex]; src.Literacy = 0; r.Pops[r.ArtisanPopIndex].Size = 0;
+        foreach (int i in SocialBoards.Pros(r)) if (i != r.MeritToIndex) r.Pops[i].Size = 0;
+        System.Span<double> open = [5, 5, 5, 5]; double vac = 0;
+        Meritocracy.RouteViaPool(r, w, src, 2, 1, open, w.Coef, ref vac, forced: true);
+        Is(11, t.Size, "技師"); Is(9, src.Size, "資本家"); Is(4, open[0], "技師の空いている席"); Is(5, open[1], "教師の空いている席");
+    }
+
     /// <summary>行政は国が遠さの割増を付けて買う：遠い州の 1 人の見込みは、値段×(1＋km÷1 万) から投入を引いた額。突然変異：割増を外す→赤。</summary>
     [Fact]
     public void 遠い州の官僚の見込みは国の払う割増を含む()

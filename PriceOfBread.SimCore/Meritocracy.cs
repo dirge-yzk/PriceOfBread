@@ -75,7 +75,7 @@ public static class Meritocracy
             double soldierVac0 = soldierVac;
             if (ins && soldierPop is not null) Instruments.SoldierVacEnter(w, r, soldierPop, soldierVac0);
 
-            // 専門職の入り（台帳 A155）：条件は読み書きだけ＝出し手は字の読める工場労働者。寄る先は席の数（今の人数＋空いている席）。4 職の分を、人を動かす前に数えてから移す
+            // 専門職の入り（台帳 A155）：条件は読み書きだけ＝出し手は字の読める工場労働者。入る人数は稼ぎの比 x が 1 を超える分だけで、席の数（今の人数＋空いている席）は大きさを決める＝x が 1 に近ければ、席が空いていても入りは 0 に近い。4 職の分を、人を動かす前に数えてから移す
             double readers = from.Size * from.Literacy;
             for (int i = 0; i < tn; i++) enter[i] = JobEntry(readers, r.Pops[targets[i]].Size + open[ProSlot(r, targets[i])], xs[i], midRate);
             for (int i = 0; i < tn; i++)
@@ -500,7 +500,7 @@ public static class Meritocracy
     internal static double OutputPerHead(Region r, Producer s, Coefficients c)
         => s.Productivity * Discovery.Gate(r, s) * (c.CivilWarEconomyDisruption > 0 && r.CivilWarActive ? 1.0 - c.CivilWarEconomyDisruption : 1.0);
 
-    /// <summary>専門職の空いている席（千人）＝先月その役務の足りなかった量÷1 人が作る量。払われる注文だけが数に入る（家と国の払える分）。聖職者の学校が作った分は初めから引かれている。</summary>
+    /// <summary>専門職の空いている席（千人）＝先月その役務の足りなかった量÷1 人が作る量。払われる注文だけが数に入る（家と国の払える分）。材料が届かないか割に合わずに作れなかった分も入る＝人の足りない数とは限らない。聖職者の学校が作った分は初めから引かれている。</summary>
     internal static double OpenSeats(Region r, int idx, Coefficients c)
     {
         if (JobMaker(r, idx) is not { } s) return 0.0;
