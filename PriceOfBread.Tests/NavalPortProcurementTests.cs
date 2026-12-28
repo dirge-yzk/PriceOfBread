@@ -100,7 +100,7 @@ public class NavalPortProcurementTests
             if (bsum1 > 0) got = true;
         }
         Assert.True(got, "前提が崩れた：海軍の予算が立たない");
-        // 発注があるのは予算が正の州だけ・植民地格の州と港でない州の予算は0（予算÷発注額が全ての州で等しいことは配りの番人が手で置いた値段で見る＝ここは月末の支払い率と値段の動きの後なので見ない）
+        // 発注があるのは予算が正の州だけ・植民地格の州と港でない州の予算は0（予算÷望む量の費用〔発注×値段の門×値段〕が全ての州で等しいことは配りの番人が手で置いた値段で見る＝ここは月末の支払い率と値段の動きの後なので見ない）
         foreach (var r in w1.Regions)
         {
             Assert.Equal(r.NavalBudget > 0, r.NavalOrder is not null);

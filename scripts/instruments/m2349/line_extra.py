@@ -4,6 +4,7 @@
 #  ③ mh：陸の装備の予算の区分（A 平時の必要の費用に届かない・B 間・C 上乗せまで届く）ごとの、戦時の行の充足の平均と払い÷平時の必要の費用
 #     区分は AffordShare から戻す：弾薬と小銃の AffordShare が同じ生（(2347) より前）は 予算＝倍率×必要の費用×AffordShare（1 なら C）・違う生は 必要の割り＝弾薬の AffordShare×倍率、上乗せの割り＝(小銃の AffordShare×倍率−必要の割り)÷(倍率−1)
 #  ④ mh：平時の行と戦時の行の、納入の和÷平時の必要の和（弾薬・馬・小銃・火砲）
+# (2377) ③ は (2377) より前の生だけに使う：(2377) から armsfill_s の AffordShare の分母は必要の費用でなく望む量の費用（必要×値段の門×値段）＝止まらずに走るが区分 A・B・C の意味が変わる
 import csv, os, sys, collections as C, statistics as st
 from concurrent.futures import ProcessPoolExecutor
 REF = dict(rifle=1.9834, ammo=1.486, artillery=4.077345, horse=0.894); DUR = ('rifle', 'artillery'); QS = {0: '四半期0', 67: '1799末', 131: '1815末', 267: '1849末'}
