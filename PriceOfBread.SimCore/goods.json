@@ -1963,10 +1963,6 @@
       {
         "goodId": 69,
         "qtyPerOutput": 0.1
-      },
-      {
-        "goodId": 64,
-        "qtyPerOutput": 0.05
       }
     ],
     "isColonial": false,
