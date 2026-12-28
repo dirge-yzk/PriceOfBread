@@ -93,7 +93,7 @@ public static partial class Instruments
     /// <summary>清算の頭：capskip_s を書く走りなら台帳を返す（それ以外・助走の間は null）。</summary>
     internal static SeaLandAcc? SeaLandBegin(InternationalMarket m, IReadOnlyList<Simulation> nations, TrEntry[] tr, int tc, bool first)
     {
-        if (!Tg.Capskip || nations.Count == 0 || nations[0].World.WarmupFrozen) return null;
+        if (!On || !Tg.Capskip || nations.Count == 0 || nations[0].World.WarmupFrozen) return null;
         var a = SeaLandAccs.GetValue(m, _ => new SeaLandAcc()); a.Begin(nations, tr, tc, first); return a;
     }
 

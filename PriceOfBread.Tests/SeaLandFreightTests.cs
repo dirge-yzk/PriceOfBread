@@ -390,7 +390,7 @@ public class SeaLandFreightTests
     {
         var w = Make().Sim.Nations[Fr].World; var c = w.Coef;
         foreach (var r in w.Regions) { r.LastTradePotential = 1e6; r.LastLandPotential = 0; r.LastLandHaul = 0; }   // 海の潜在量は読まない
-        for (int i = 0; i < rs.Length; i++) { var r = w.Regions[i]; r.State = RegionState.Active; Terr(r, rs[i].T); r.IsPort = rs[i].Port; r.LastLandPotential = rs[i].Pot; r.LastLandHaul = rs[i].Pot * rs[i].Km; }
+        for (int i = 0; i < rs.Length; i++) { var r = w.Regions[i]; Terr(r, rs[i].T); r.IsPort = rs[i].Port; r.LastLandPotential = rs[i].Pot; r.LastLandHaul = rs[i].Pot * rs[i].Km; }
         c.TransportMargin = 0.18; c.TerrainWaterMajorCost = 0.15; c.TerrainWaterMinorCost = 0.4; Assert.Equal(0.25, c.RailCostFraction); Assert.Equal(0.02, c.TransportDecay); Assert.Equal(30.0, c.TransportCapPerUnit);
         return w;
     }
