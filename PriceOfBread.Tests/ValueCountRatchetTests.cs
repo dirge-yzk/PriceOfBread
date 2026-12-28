@@ -47,7 +47,7 @@ public class ValueCountRatchetTests
     // 2026-11-25 実測（基 11bfbfcd6）：SimCore 755・Display 48。
     // (1373) 計器（SimCore/Instruments）の .Value を足した（母集合の外だった＝(1369) の穴③）。今の数で固定。
     [Theory]
-    [InlineData("Instruments", 398)]   // 線 fx/merchset：商人の荷の借りと破産の表（InstrumentsMbill.cs＝mbill_s・mbilln_s・mbillc_s）が額を〈食の代金の何か月分〉へ直して書く所と、merch_s の商人の行き来の列（377→398＝宣言・合わせた木の実数）。前の注：(台帳 A179) 死んだ兵の遺産の会計の列が層の貯蓄を読み直す 1 か所（ClsEstRead・376→377＝宣言）
+    [InlineData("Instruments", 394)]   // (2383) c376sm 項 8：実数へ（398→394）。線の木の実測 392（予言どおり）＋c376hg の InstrumentsUrx.cs の 2 か所を先に見込んだ（合わせた木の実数 394・合流が取り直す）。前の注：線 fx/merchset：商人の荷の借りと破産の表（InstrumentsMbill.cs＝mbill_s・mbilln_s・mbillc_s）が額を〈食の代金の何か月分〉へ直して書く所と、merch_s の商人の行き来の列（377→398＝宣言・合わせた木の実数）。前の注：(台帳 A179) 死んだ兵の遺産の会計の列が層の貯蓄を読み直す 1 か所（ClsEstRead・376→377＝宣言）
     // （台帳 A179 で注へ）[InlineData("Instruments", 376)]   // (2261) 合流（波350）：線 c350pc が消した InstrumentsCenter.cs の 5 か所（381→376・合わせた木の実数）
     // （合流 (2261) で注へ）[InlineData("Instruments", 381)]   // (2217) 合わせた木で数え直して実数へ下げた（前から緩んでいた分を締めた）。(1483) c161pc0：InstrumentsPricecost.cs の取り出し 1 か所（子の労働の割合）。(1472) c159fin：InstrumentsInvfin.cs の取り出し 5 か所（貯蓄・外資の残高・対外資産・与信残高・貸出の率）＝事前登録の予言どおり。(1414) c151wr 項 8：trrail の国の中の買いの罠の州の貯蓄（investor.Savings.Value）の 1 か所
     [InlineData("SimCore", 639)]   // (2379) c375pu 項 4：実数へ下げた（649→639）＝前の波の実数は 638（推測ではなく基の木で CapitalMarket の .Value を数えて 31＋項 1 の信用の純関数への移しで +1＝32）。この線の木の実測 639。lf と合わせた木で数え直す

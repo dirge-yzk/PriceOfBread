@@ -1,0 +1,11 @@
+(2383) c376sm 結果（波376・試験と注の束）
+木 枝 c376sm（基点 0232a7328）。突然変異の記録の生 D:/PoB_work/c376sm_work/mut.txt・mut2.txt、フルスイートの生 D:/PoB_work/c376sm_work/suite/。
+
+足した試験と突然変異
+- 項 1 WarConsumableOrderTests.G11b：予算 3.0 → MilitaryAffordRaw 0.2475（手の数 3÷12.121214）。突然変異 EstCost→NeedWantCost+WarWantCost で G11b と G3 の 2 件が赤・戻して緑。
+- 項 2 SeaLandFreightTests.C7：交戦中は両側の海の潜在量 0・対照は両側 50。突然変異（敵の組の飛ばしを、海の残りの判定〔AddCut の行を含む区間〕の後ろ＝候補を足す if の直前へ）で C7 だけ赤（EnemyTradeTests は緑のまま＝成約だけを見るので別の物を守る）。
+  事前登録の突然変異の置き場の字（1030 行の seaCut の行の後ろ）は月の清算の枝（thin）の行で、四半期の最初の清算には効かず緑だった（1 回目・mut.txt）＝置き場を AddCut を含む判定の後ろへ直して赤を確かめた（2 回目・mut2.txt）。
+- 項 3 InstrumentsCollectionGuardTests：番人（Tests 174 組・Tests.Ui 1 組に Configure の呼び・違反 0）＋自己試験 1 本。突然変異 AbsRentMovedTests の札を外す→番人が赤・戻して緑。
+- 項 4：LawstepSideEnd(World w)・writer の 4 は本体の中へ。突然変異 4→5 で L3・L3b が赤。
+- 項 8：ValueScan の実数 392（予言どおり）→表 394（c376hg の 2 か所を見込む）。
+試験：フルスイートは 1 回目に 1 件赤（GoodIdGuardTests＝自分の新しい試験の自己試験の組の初期化子 { 3, "A" } が財 id の走査に当たった）。Single で読む形へ直し（Assert の中身は同じ）、走査の束＋新クラスで 321 本 緑。それ以外は 5829 本 緑・スキップ 6（変わらず）・FullLength 6 緑・savetest と leakhunt 緑。

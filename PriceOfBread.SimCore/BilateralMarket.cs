@@ -1259,7 +1259,7 @@ public sealed partial class InternationalMarket
             }
             if (!thin)
                 for (int s = 0; s < sellers.Count; s++)
-                {   // 売り手の側の締め：同じ在庫を買い手の行の数だけ数えない＝海で通った量と合わせても、清算の頭に出せた量を超えない（海で通らず陸へ替えた荷は、海と陸の潜在量に 1 度ずつ立つ）
+                {   // 売り手の側の締め：通らなかった量どうし（買い手の行ごとに足した seaWant の和）を、出せた量から海で出た量を引いた残りで切る＝同じ在庫を買い手の行の数だけ数えず、海で通った量と合わせても、清算の頭に出せた量を超えない（海で通らず陸へ替えた荷は、海と陸の潜在量に 1 度ずつ立つ）
                     if (!(seaWant[s] > 0)) continue;
                     double wS = Math.Min(seaWant[s], Math.Max(0, sellers[s].Stock - seaOut[s])) * Wg * (seaWantW[s] / seaWant[s]);
                     potNew[sellers[s].Node] += wS; ls?.SellerCut(sellers[s].Node, wS);

@@ -179,6 +179,17 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
         Assert.True(paid <= budget * (1 + 1e-9), $"払い {paid:R} が予算 {budget:R} を超えた");
     }
 
+    /// <summary>(2383) 軍の請求（予算の信号 MilitaryAffordRaw＝予算÷見積もり）の見積もりは、値段の門の前の費用のまま：値段が 2.5 倍（門 0.5）・戦時 3 倍の盤で、見積もり÷単位＝必要 4.892538＋上乗せ 7.228676＝12.121214（手の数）。
+    /// 払いの割り（G11）は望む量の費用 6.060607（＝その半分）を見ている＝請求と割りの分母は別の物差し。予算 3.0 なら 3÷12.121214＝0.247500。突然変異「見積もりにも値段の門を掛ける」→ 3÷6.060607＝0.495000 で赤。</summary>
+    [Fact]
+    public void G11b_軍の請求は値段の門の前の費用のまま()
+    {
+        var w = Nation(); DearSet(w, 3.0); var r = w.Region;
+        EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+        Assert.Equal(3.0 / 12.121214, r.MilitaryAffordRaw, 5);
+        Assert.Equal(0.247500, r.MilitaryAffordRaw, 5);
+    }
+
     [Fact]
     public void G12_予算0の月は注文0で_予算が戻れば注文も戻る()
     {

@@ -289,6 +289,22 @@ public class SeaLandFreightTests
         Eq(5, uk.Sum(b.SeaPot), "売り手の側の和（15 でない）"); Eq(5, b.SeaPot(uk[0]), "一番安い売り手"); Eq(5, b.SeaPot(t), "買い手の側（15 でない）");
     }
 
+    /// <summary>(2383)〔例外 崖の決まり 3 A146〕交戦中の組の売り手は、海の残りの判定より前に飛ばす（BilateralMarket.cs の敵の組の行）：買い手の海の残りが 0 で、海の着値（1.2）が買い手の値段（2.0）より安く、陸の道が無い盤。
+    /// 買えるはずの無い荷を海の通らなかった量に立てない＝交戦中は両側の潜在量が 0。対照＝同じ盤で戦争だけ外すと両側とも 50（買い手の欲しい量）。突然変異「飛ばしを海の残りの判定の後ろへ」で、交戦中も 50 が立って赤。</summary>
+    [Fact]
+    public void C7_交戦中の売り手は海の残りの判定より前に飛ばし_通らなかった量を立てない()
+    {
+        foreach (bool war in new[] { true, false })
+        {
+            var b = Make(); var s = Ports(b, Uk)[0]; var t = Ports(b, Fr)[0]; t.PortCapacity = 0;
+            if (war) b.Sim.Diplomacy.Wars.Add(new War { A = b.Sim.Nations[Uk].World.SelfPower!, B = b.Sim.Nations[Fr].World.SelfPower! });
+            b.Sell(s, t, 1.2, 100, false); b.Buy(t, 2.0, 50); b.Step();
+            Eq(0, b.M(t).LastImport, war ? "交戦中の成約" : "平時の成約（買い手の海は 0）");
+            Eq(war ? 0 : 50, b.SeaPot(s), war ? "売り手の海の潜在量（交戦中）" : "売り手の海の潜在量（対照）");
+            Eq(war ? 0 : 50, b.SeaPot(t), war ? "買い手の海の潜在量（交戦中）" : "買い手の海の潜在量（対照）");
+        }
+    }
+
     // ───────── H 冬に凍る港 ─────────
 
     /// <summary>海の着値は通り、陸の着値は通らない買い手の値段（売り値の倍）。道の距離は凍らない四半期の道の表から読む。</summary>

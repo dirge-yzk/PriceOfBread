@@ -111,8 +111,8 @@ public static partial class Instruments
         var st = LsOf(w); st.Side = LsStages(w); st.SideMil = LsMil(w); st.SideSpent = w.MandateSpent;
     }
 
-    /// <summary>同じ後：前後で変わった軸を writer（書く口は Politics.cs の 4 だけ・5 は欠番）の行にする。</summary>
-    internal static void LawstepSideEnd(World w, int writer)
+    /// <summary>同じ後：前後で変わった軸を書く符号 4（書く口は Politics.cs の 1 つだけ・5 は欠番）の行にする。</summary>
+    internal static void LawstepSideEnd(World w)
     {
         if (!LsLive()) return;
         var st = LsOf(w);
@@ -122,7 +122,7 @@ public static partial class Instruments
         for (int i = 0; i < cur.Length; i++)
         {
             if (cur[i] == before[i]) continue;
-            var r = LsRowOf(w, Government.LevelLaws[i], before[i], cur[i], writer);
+            var r = LsRowOf(w, Government.LevelLaws[i], before[i], cur[i], 4);
             r.Cost = w.MandateSpent - st.SideSpent; r.MilBefore = st.SideMil; r.MilAfter = milAfter ??= LsMil(w);
             st.Rows.Add(r);
             if (st.Last is { } last) last[i] = cur[i];
