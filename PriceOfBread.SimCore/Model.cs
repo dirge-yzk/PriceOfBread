@@ -737,7 +737,6 @@ public sealed class Region
     public double EducationSpending;
     public double RailTrack;
     public double[]? StateMonopolyMargins;
-    public double FemaleParticipation = 0.4;
     public double WomenWageRetention;
     public double ChildLaborLegal = 1.0;
     public int[] Resources = [];

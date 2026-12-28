@@ -35,8 +35,12 @@ public class WomenEduNoBonusTests
         var sim = new Simulation(NationConfig.Britain().ToScenario(67), new NullAgent());   // DemographicStep は Simulation の口
         var w = sim.World; w.WomenRights = stage; w.WomenWageRetention = retention; w.WarmupFrozen = false;
         foreach (var r in w.Regions) foreach (var p in r.Pops) { p.Literacy = 0.9; p.FoodNeed = 0.8 * p.Size; p.FoodMet = p.FoodNeed; }
+        double arable = 0, rural = 0;   // 空き土地の出生の上乗せ room を盤から手の式で数える（耕地÷農村人口−1・重み・上限）。DemographicStep の前の盤で
+        foreach (var r in w.Regions) if (r.ArableLand < 1e8) { arable += r.ArableLand; rural += r.SumRuralPopulation(); }
+        double room = w.Coef.LandRoomFertilityWeight > 0 && rural > 1e-9 ? w.Coef.LandRoomFertilityWeight * Math.Max(0, arable / rural - 1.0) : 0;
+        room = Math.Min(room, w.Coef.LandRoomFertilityCap);
         sim.DemographicStep();
-        return (w.DiagFertility, w.DiagLandRoom);
+        return (w.DiagFertility, room);
     }
 
     [Fact]

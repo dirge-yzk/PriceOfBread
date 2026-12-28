@@ -18,7 +18,7 @@ public static partial class Instruments
             if (!(s > 0)) continue;
             sz += s;
             ret += s * r.WomenWageRetention;
-            act += s * r.FemaleParticipation;
+            act += s * c.FemalePartBase;
             dis += s * (c.FemaleNeedWeight * r.WomenWageRetention);
         }
         if (!(sz > 0)) return;
