@@ -491,7 +491,7 @@ public static class Meritocracy
     }
 
     /// <summary>学費が要るか。職人から技師へだけは要らない＝修業で代える（台帳 A157）。</summary>
-    internal static bool PaysTuition(int source, int job) => !(source == 1 && job == 0);
+    internal static bool PaysTuition(int source, int job) => false;   // 段 0 の腕〈学費なしで式だけ〉：誰も学費を払わない
 
     /// <summary>月の頭：専門職（技師・教師・官僚・医者）の稼ぎの比 x と席を先月の値から 1 度だけ出し、出し手（工場労働者・職人・商人）ごとに今月入ろうとする人数を数える。人は動かさない。
     /// 呼ぶ所は EconomyStep.Run の、先月の稼ぎを写した後・先月の不足を 0 に戻す前だけ＝稼ぎ・不足・作り手の頭数の 3 つが同じ先月の値になるのはその間だけ。
