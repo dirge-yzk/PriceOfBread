@@ -1615,7 +1615,7 @@ public static class EconomyStep
                 // === 役務（教育・医療）の優先配分 ===
                 // 「教育は下層POPが優先的に買い、なお余った分を中流が買う」＝中流に届く。
                 // 比例配給ではなく階層順に在庫を埋める。役務は充足の比（Pop.NeedFill）に数えない＝生活水準の較正を変えず、
-                // 効果は Fill（識字の天井・人口扶養力・昇格ゲート）として別経路で効く。
+                // 効果は Fill（識字の天井・人口扶養力）として別経路で効く。
                 foreach (var p in region.Pops)
                 {
                     if (gi == Catalog.EducationId) p.EducationFill = 0;
@@ -2858,6 +2858,7 @@ public static class EconomyStep
         for (int s = 0; s < ProfessionDesk.Sources; s++)
         {
             sc.Study[s] = 0; double want = d.Study(s, coef);
+            if (coef.LearnedJobStudyMonths == 0) d.Bought[s] = 1;   // 学ぶ月数 0＝学費なしで全員が入る（道は閉じない）
             if (!(want > 0) || Meritocracy.EntrySource(region, s) is not { } p) continue;
             int ip = region.Pops.IndexOf(p);
             double room = p.RemainingBudget - sc.F2M[ip] * foodUnit - sc.FoodKeep[ip], buy = Math.Min(want, room / bp);
@@ -2893,7 +2894,7 @@ public static class EconomyStep
             var p = Meritocracy.EntrySource(region, s)!;
             if (ServiceRank(p) != rank) continue;
             double qty = sc.Study[s] * fill;
-            PayService(region, p, Catalog.EducationId, qty, price, stateMonop, revenue, insSpend);
+            double pay = PayService(region, p, Catalog.EducationId, qty, price, stateMonop, revenue, insSpend); if (Instruments.On) Instruments.LuxNeed(region, p, pay);
             region.EntryDesk!.Bought[s] = qty / sc.StudyWant[s];
         }
     }

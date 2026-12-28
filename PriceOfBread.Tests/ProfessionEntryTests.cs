@@ -230,6 +230,17 @@ public class ProfessionEntryTests
         var (gone, got) = Fall(0, lit, open); Is(3, gone, "教師の出"); Is(want, got, "技師へ入った人");
     }
 
+    /// <summary>落ちる教師と落ちる官僚が、技師の同じ空いている席を取り合う：どちらも 1.5 人ずつ来るが、席は 2 つ＝入った和は 2 で止まる。突然変異：横の口で、先に入った人の分だけ席を減らす行（TakeSeat）を消す→3 で赤。</summary>
+    [Fact]
+    public void 落ちる二つの専門職は同じ席を二度使わない()
+    {
+        var (w, r) = Board(); Pop t = r.Pops[r.MeritToIndex], a = r.Pops[r.TeacherPopIndex], b = r.Pops[r.BureaucratPopIndex];
+        r.Pops[r.DoctorPopIndex].Size = 0; r.Pops[r.ArtisanPopIndex].Size = 0;
+        foreach (var p in new[] { a, b }) { p.Size = 200; p.Literacy = 0.5; p.LastEarnedPerMonth = new MoneyPerMonth(300); }
+        SocialBoards.Open(r, r.MeritToIndex, 2); SocialBoards.Quarter(w, bought: 0);
+        Is(3, 200 - a.Size, "教師の出"); Is(3, 200 - b.Size, "官僚の出"); Is(2, t.Size - 10, "技師へ入った人の和");
+    }
+
     /// <summary>落ちる職人は、席が空いていても横の口からは技師へ入らない（入り口は月の終わりの 1 本＝同じ人を 2 度数えない）。突然変異：FillJobs の学識の条件を外す→赤。技師の稼ぎ 2.25 は点の下なので、技師の出 0.03×0.25×10 だけが減る。</summary>
     [Fact]
     public void 落ちる職人の横の口から専門職へは入らない()

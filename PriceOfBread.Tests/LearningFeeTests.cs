@@ -104,6 +104,31 @@ public class LearningFeeTests
         Assert.True(none && some && squeezed, $"前提：買えない {none}・買う {some}・日用の財が減る {squeezed}{log}");
     }
 
+    /// <summary>翌月の食の代金も学費より先に残す：学費を買い始める手元は、今月の食を満たす手元の約 2 倍（今月の分＋翌月の分）。突然変異：翌月の食の取り置き FoodKeep だけを残さない→1 倍で赤。</summary>
+    [Fact]
+    public void 学費は翌月の食の代金を残した余りで買う()
+    {
+        (double Food, double Learned) At(double wealth) { var (w, r) = Board(wealth: wealth); Run(w, r); var k = r.Pops[r.MeritFromIndex]; return (k.FoodMet / k.FoodNeed, r.EntryDesk!.Bought[0]); }
+        double full = At(1000).Food; Assert.InRange(full, 0.5, 1.0 + 1e-9);
+        double From(System.Func<(double Food, double Learned), bool> ok)
+        {
+            double lo = 1e-3, hi = 1000; Assert.True(!ok(At(lo)) && ok(At(hi)), "前提：端の 2 点");
+            for (int i = 0; i < 24; i++) { double mid = System.Math.Sqrt(lo * hi); if (ok(At(mid))) hi = mid; else lo = mid; }
+            return hi;
+        }
+        double food = From(x => x.Food >= full * (1 - 1e-6)), learn = From(x => x.Learned > 0);
+        Assert.True(learn / food is > 1.9 and < 2.1, $"学費を買い始める手元 {learn:G6}÷今月の食を満たす手元 {food:G6}＝{learn / food:F3}（食べた割合 {full:F3}）");
+        Is(0, At(1.5 * food).Learned, "翌月の食の半分までしか無い手元で学べた割合");
+    }
+
+    /// <summary>学ぶ月数を 0 にすると、学費が 0 になるのであって、道が閉じるのではない：教える人が居ない州でも、入ろうとする人が全員入る。突然変異：学ぶ量 0 の時に買えた割合を 1 にする行を消す→0 人で赤。</summary>
+    [Fact]
+    public void 学ぶ月数が0なら学費なしで入る()
+    {
+        var (w, r) = Board(study: false, readyTeachers: false); var tech = r.Pops[r.MeritToIndex]; double t0 = tech.Size; Run(w, r);
+        Is(0, r.Markets[Catalog.EducationId].LastSold, "前提：教える量"); Is(1, r.EntryDesk!.Bought[0], "学べた割合"); Meritocracy.EnterProfessions(r, w); Is(Month * 25 / 3, tech.Size - t0, "技師へ移った人");
+    }
+
     /// <summary>取り分けた学費は、贅沢の割り当てが引く〈先に決まった払い〉に入る＝同じ稼ぎを学費と贅沢に二重に使わない。工場労働者の先月の稼ぎ 200・必需の払い 0 の盤：贅沢はどの財も (200−学費)÷200 倍、払いの和は同じ。
     /// 突然変異：〈先に決まった払い〉に足さない→贅沢が赤・学費を PaidPerMonth に載せない→払いが赤。</summary>
     [Fact]
