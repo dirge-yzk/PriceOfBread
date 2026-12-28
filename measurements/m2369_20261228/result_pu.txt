@@ -1,0 +1,7 @@
+(2369) c373pu 結果（〈AI の推奨・確認待ち〉）
+木：枝 c373pu。フルスイート（SKIPINS=1 split_suite.sh・試験の木 8b204d29e＝その後は記録だけ）：list-tests Tests 5222＋Tests.Ui 524＝5746（基線 5745＋1＝プレイヤー国の四半期首の陸海の維持費の試験）・FullLength 6 一致・赤 0。
+突然変異（3 つ同時に入れて 1 回・MultiNationTests＋RetiredNameRosterTests）：①先書きを戻す→〈印の無い何もしない担い手の国で置いた率が残る〉赤 ②プレイヤーの SetNavalUpkeepShare の条件を常に偽→〈プレイヤー国の四半期首は陸海の維持費の比を置き直す〉赤（新しい 1 本） ③EstateRepay の宣言を戻す→名簿の番人（廃止した名を読む行の数）赤。全て赤を確認して戻した。
+国選びの下見（NationBrief.Opening・全 NullAgent の助走）の前後：nationbrief_before.tsv（先書きあり）・nationbrief_after.tsv（先書きなし）。61 国の点が全て動く（-25%〜+33%）・階級が変わる国 2（アメリカ 弱小→中堅・サルデーニャ＝ピエモンテ 中堅→弱小）。
+  理由（読み）：下見は全国を NullAgent で助走する＝旧は先書きが毎四半期その国の逼迫に応じた率を置いていたが、先書きを消すと開幕の率（0.08 固定）が残る。ゲームの AI 国（UtilityAgent）は DecideQuarter が書き直すので影響なし。
+  これは〈恒等〉の外＝腕 Z の対象（成績表は AI の国の自己対戦）では出ない。画面の国選びの順位と点が動く＝作者へ（推測：下見が NullAgent で助走する事自体の見直しが要るか）。
+計算量：FactoryPull の呼びが 1 国 1 四半期ぶん減る＝RecipeEquipmentScans の件数が減る（診断のみ）。WriterRatchetTests は赤にならなかった（フルスイート緑）。
