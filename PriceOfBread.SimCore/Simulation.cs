@@ -2079,7 +2079,7 @@ public sealed class Simulation
         // popprobe が読む。〔履歴 Simulation.cs#286〕
         World.DiagCapacity = capacity; World.DiagCapacityBaseline = capacityBaseline; World.DiagAnchorBaseline = baseline;   // DiagCapacity〔履歴 Simulation.cs#287〕
         World.DiagHealthcare = healthcare; World.DiagDoctorCare = doctorCare;
-        World.DiagFoodRatio = foodRatioRaw; World.DiagLandAnchor = arableSum;
+        World.DiagLandAnchor = arableSum;
         // DiagStapleNetImport〔履歴 Simulation.cs#288〕
         // 出生率＝女性の識字で下がる（人口転換の因果＝女子教育→少子化）。賃金保持の無い社会は女子に教育が届きにくい（係数 FemaleLitFloor＝0.6）。
         // 初等識字（開始点まで）は出生率に効かない（実証準拠）＝無学な社会は従来の較正値のまま。
