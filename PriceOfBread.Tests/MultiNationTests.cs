@@ -356,9 +356,12 @@ public class MultiNationTests3
         var sim = new MultiNationSim(FourNations(), seed: 1789);
         sim.Run(200);
         Assert.Contains(sim.Market.Volume, v => v > 0.01);   // 直近四半期に取引が成立
-        int moved = 0;                                        // 価格発見：初期1.0から動いた財
+        int moved = 0;                                        // 価格発見：初期値（参照の値段）から動いた財
         for (int g = 0; g < sim.Market.Price.Count; g++)
-            if (Math.Abs(sim.Market.Price[g] - 1.0) > 0.05) moved++;
+        {
+            double init = g < Catalog.RefPrices.Length ? Catalog.RefPrices[g] : 1.0;   // InternationalMarket の初期値と同じ形
+            if (Math.Abs(sim.Market.Price[g] / init - 1.0) > 0.05) moved++;
+        }
         Assert.True(moved > 10, $"世界価格がほとんど動いていない（{moved}財）");
     }
 
