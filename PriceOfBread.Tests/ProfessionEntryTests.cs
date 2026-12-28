@@ -43,6 +43,23 @@ public class ProfessionEntryTests
         Is(want1, Meritocracy.JobEntry(a, a + b, 10, 30, 2, Rate), "工場労働者"); Is(want2, Meritocracy.JobEntry(b, a + b, 10, 30, x2, Rate), "職人");
     }
 
+    /// <summary>州の盤でも同じ：読める職人 20 人の x が 0.999→1.0001→1.05 と点をまたいでも、技師へ入ろうとする人の和は減らない（働きたい人が増えたのに入りが減る跳びが無い）。突然変異：席を読める人の比で分ける（版 2）→2 つ目が 25%÷3% の 0.86 倍に落ちて赤。</summary>
+    [Fact]
+    public void 点をまたいだ職人が並んでも入りの和は減らない()
+    {
+        double last = 0;
+        foreach (double x in new[] { 0.999, 1.0001, 1.05, 1.5 })
+        {
+            var (w, r) = Board(); var a = r.Pops[r.ArtisanPopIndex]; r.Pops[r.MeritToIndex].LastEarnedPerMonth = new MoneyPerMonth(60); SocialBoards.Open(r, r.MeritToIndex, 20); SocialBoards.HeadsNow(r);
+            a.Size = 40; a.Literacy = 0.5; a.LastEarnedPerMonth = new MoneyPerMonth(40 * 6 / 1.5 / x);   // 技師 1 人の稼ぎ 6
+            Meritocracy.OpenEntryDesk(r, w); var p = r.EntryDesk!.Plan; double sum = p[0] + p[4];
+            double hands = x > 1 ? 20 * (1 - 1 / x) : 0; Is(Month * 10 * 50 / (10 + hands + 50), p[0], $"職人の x {x}：工場労働者", 1e-9);
+            if (x > 1) Is(Month * hands * (30 * x - 10) / (10 + hands + 30 * x - 10), p[4], $"職人の x {x}：職人", 1e-9); else Is(0, p[4], "点の下の職人");
+            Assert.True(sum >= last - 1e-12, $"職人の x {x} で入りの和が減った（{last:R}→{sum:R}）"); last = sum;
+        }
+        Assert.True(last > Month * 25 / 3 * 1.1, $"前提：職人の分が入っていない（{last:R}）");
+    }
+
     /// <summary>工場労働者 100（識字 0.2・1 人の稼ぎ 2）。4 職は <paramref name="heads"/> 人ずつ・1 人の稼ぎ <paramref name="pay"/>（既定 3＝点）。商人と職人は 10 人・点の稼ぎ・字は読めない。ほかは 10 人。空いている席は 0。</summary>
     internal static (World W, Region R) Board(double heads = 10, double pay = 3)
     {

@@ -173,12 +173,17 @@ public class LearningFeeTests
         Is(planned / 4, tech.Size - t0, "技師へ移った人"); Is(planned * 3 / 4, k.Size, "残った工場労働者"); Is(0, k.Literacy, "残った人の識字"); Is(read, ProfessionEntryTests.Readers(r), "読める人の和"); Assert.True(savings > 0);
     }
 
-    /// <summary>本国と植民地の州で、同じ盤なら入ろうとする人も学べた割合も同じ＝州の格を読まない。</summary>
+    /// <summary>本国と植民地の州で、同じ盤なら入ろうとする人も、学べた割合も、移る人も同じ＝州の格を読まない。突然変異：植民地の学費を止める・無料にする→赤。</summary>
     [Fact]
     public void 州の格で学費を分けない()
     {
-        double[] Of(RegionTier tier) { var (w, r) = Board(teachers: 1); r.Tier = tier; SocialBoards.Open(r, r.MeritToIndex, 20); Meritocracy.OpenEntryDesk(r, w); return [.. r.EntryDesk!.Plan]; }
-        Assert.Equal(Of(RegionTier.Core), Of(RegionTier.Colonial));
+        (double[] Plan, double Bought, double Paid, double Moved) Of(RegionTier tier)
+        {
+            var (w, r) = Board(); r.Tier = tier; var tech = r.Pops[r.MeritToIndex]; Run(w, r); double t0 = tech.Size, sold = r.Markets[Catalog.EducationId].LastSold; Meritocracy.EnterProfessions(r, w);
+            return ([.. r.EntryDesk!.Plan], r.EntryDesk.Bought[0], sold, tech.Size - t0);
+        }
+        var a = Of(RegionTier.Core); var b = Of(RegionTier.Colonial);
+        Assert.Equal(a.Plan, b.Plan); Is(1, a.Bought, "前提：本国は全部学べた"); Is(a.Bought, b.Bought, "学べた割合"); Is(a.Paid, b.Paid, "売れた教育"); Is(a.Moved, b.Moved, "移った人"); Assert.True(a.Moved > 0.01);
     }
 
     /// <summary>短い実走：8 四半期、9 国の人数・稼ぎ・就学・貯蓄に非有限も負の人数も無く、国の不変条件（お金と人口）が毎月通り、学費の要る入りが実際に起きる。保存して読み直した世界は、四半期の途中からでも同じビットで進む。</summary>
