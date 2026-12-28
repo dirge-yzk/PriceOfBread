@@ -80,13 +80,14 @@ public static partial class Instruments
         }
         target *= adj;
         double o = outputBefore + c.SupplyAdjustSpeed * (target - outputBefore);
+        if (s.BuysLabor && Catalog.Goods[s.GoodId].Tier == GoodTier.Service && s.GoodId is not (Catalog.LaborId or Catalog.FarmLaborId or Catalog.AdvLaborId)) o = System.Math.Min(r.Markets[s.GoodId].LastDemand, System.Math.Max(target, o));   // 水道局：先月の注文の分だけ・上がりは待たない（エンジンの MakesToOrder の写し）
         if (o < 0) o = 0;
         if (!(gate > 0)) o = 0;   // (1972) エンジン SupplyTargetAt の unInvented と同じ門（役務も読む）
         else if (!(target > 0) && o < c.TargetStockFloor) o = 0;
         return o;
     }
 
-    /// <summary>prodcap_s の profitFactor の欄：DesiredOutput÷Capacity。Capacity が 0・眠った行・倒産した行は空（0 にしない）。</summary>
+    /// <summary>prodcap_s の profitFactor の欄：DesiredOutput÷Capacity。Capacity が 0・眠った行・倒産した行は空（0 にしない）。水道局の行は採算でなく〈min(能力×採算, 先月の注文)÷能力〉＝採算と読まない。</summary>
     internal static string BsProfitFactorCell(Producer p, Region r, Coefficients c)
     {
         if (p.Bankrupt || !(p.Capacity != 0.0) || EconomyStep.SleepState(r, p, c) == 1) return "";

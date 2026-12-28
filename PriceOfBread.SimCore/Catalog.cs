@@ -138,7 +138,7 @@ public static class Catalog
 
         new(FertilizerId, "肥料",     GoodTier.Intermediate, 0.0, 0.4, 1.9, [I(SulfuricAcidId,0.25), I(LivestockId,0.5)], WearRatePerMonth: 0.005),
         new(FodderId, "飼料",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(WheatId,0.5)], WearRatePerMonth: 0.06, BaseRecipeName: "麦の飼料"),
-        new(InfrastructureId, "上下水道", GoodTier.Service,      0.0,  0.4, 2.5, [I(CementId,0.4), I(SteelId,0.2)], NonTradeable: true, WearRatePerMonth: 0.005),
+        new(InfrastructureId, "上下水道", GoodTier.Service,      0.0,  0.4, 2.5, [I(CementId,0.4), I(SteelId,0.2)], NonTradeable: true, WearRatePerMonth: 1.0),
         new(BookId, "書籍",     GoodTier.Daily,        0.02, 0.6, 2.6, [I(PaperId,0.5)], WearRatePerMonth: 0.005, BaseRecipeName: "活版印刷"),
         new(GasId, "ガス",     GoodTier.Daily,        0.03, 0.6, 2.2, [I(CoalId,0.5)], WearRatePerMonth: 0.005, BaseRecipeName: "石炭ガス"),
         new(BuildingId, "建造物", GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LumberId,1.0), I(LimestoneId,0.25)], NonTradeable: true, WearRatePerMonth: 0.00168, BaseRecipeName: "木造"),
