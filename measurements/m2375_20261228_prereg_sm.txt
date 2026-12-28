@@ -1,0 +1,38 @@
+# (2375) 線 c374sm 事前登録：道具と計器と注の束（腕 Z の行番号の写し・銀行の信頼の列・残高 0 の国の債券価格の行・注と試験の小物）
+# 書いた時点：2026-12-28。腕は 1 本も回さない（線は ident も腕 B も回さない）。書いたモデル Claude Sonnet 5.5。key＝sm（z でも t でもない＝SimCore の計器 2 ファイルと Display に触れる）。
+# 木：出発 origin/main 31bf8dae3（基線 m2371）・枝 c374sm・worktree D:/PoB_work/wt_c374sm。作業フォルダ D:/PoB_work/wt_c374sm（ほかに作った物は無い）。
+# 引用の決まり：「」は作者の原文だけ。AI の線・推奨は〈AI の推奨・確認待ち〉。画面（App）は起動しない＝画面は未確認。
+
+[1] 恒等・予言 0
+  世界の結果は 1 ビットも変えない（SimCore の差は計器 InstrumentsMbill.cs の列の足しと、注だけの InstrumentsCrown.cs）。
+  変わる物は、計器の表 mbilln_s の右端の列が 3 つ増える事だけ（種 1〜10 の生。積む入れ物 V は 20 から 23 へ）。表の中身を読む行の番号 [CallerLineNumber] は動かさない（InstrumentsMbill.cs・InstrumentsCrown.cs とも 1 行の内の字の足しだけで行を足さない・消さない）。
+  画面の予算の国債の表は、国債の残高が 0 の国で〈債券価格〉の行が出なくなる（Display だけ・世界の状態は読むだけ）。
+
+[2] 項目・消す物と残す物
+  項 1 腕 Z の道具 scripts/instruments/ident/ident_check.py：--removed-cols の宣言（:58 の parse_args）の列を、cearn_s と cpop_s の経路の行番号の写し（cearn_same_but_location）の側でも、基準の側から抜いてから写す。
+     抜く列＝宣言した名で、腕の見出しに無い物だけ。値が 0・空・NaN・-0 以外なら不一致（cols_diff の道へ落ちる＝今までと同じ）。宣言が空なら今までと同じ道（バイトで同じ答え）。札に〈消えた列 … は全て 0 か空〉を併記する。
+     自己試験 scripts/instruments/ident/removed_cols_selftest.py（cearn_line0_selftest.py と同じ形・基準の木 f80b48417・腕の木 1ecf69a2d）：緑 3・赤 9。突然変異 3 本。
+     消さない物：scripts/instruments/m2371/cearn_shift.py（m2371 の記録）。
+  項 2 銀行の信頼の列 PriceOfBread.SimCore/Instruments/InstrumentsMbill.cs：mbilln_s の右端に confidenceQ（Bank.Confidence・銀行が無ければ 0）・heatQ（World.FinancialHeat）・policyRateQ（World.InterestRate）。積みは s[20]〜s[22]・要約の注に 1 句ずつ。
+     見出しを固定した試験＝MerchantBankruptcyTests（Assert.Equal(nat.Length, v.Length) は見出しと入れ物の数を比べる物＝自動で 23 に合う）。読み手の grep（mbilln）：scripts/instruments/ident/ident.cfg（注の文）・scripts/instruments/m2371/read_bp.py（見出しの名で列を引く＝列の追加に強い）・docs。
+  項 3 予算の画面 PriceOfBread.Display/FiscalTables.cs:372：bondPrice の行を w.GovDebt.Value > 0 の時だけ足す。金利の行は残す。試験 ReportUnitsTests.cs に 1 本（残高 0 と正の両側・表の行の鍵と値だけを見る）。画面は未確認。
+  項 4 注と試験の小物：InstrumentsTests.cs の (2327) の指し先・ServiceMonopolyTests.cs の要約の字・MultiNationTests.cs の近代化投資の試験 2 本を 1 本へ畳む（旧の名＝近代化投資はプレイヤー国だけ毎期の自動値に上書きされない／印の無い何もしない担い手の国で置いた率が残る。ほかの参照は grep で 0 件）・
+     docs/機能の台帳.md S03-24 の指し先・InstrumentsCrown.cs の注（符号の呼び口を 0〜5 全て列挙）・突然変異 1 本（線の使い捨ての台本）。
+  他の線との重なり：InstrumentsMbill.cs と FiscalTables.cs は sm の持ち物。lc・rs とは重ならない。
+
+[3] 足す試験と突然変異・件数の予言
+  足す試験：MerchantBankruptcyTests.計器の国の表の信頼と過熱と政策金利の列は置いた値と同じ／ReportUnitsTests.国債の表の債券価格の行は残高が正の国にだけ在る。畳む＝MultiNationTests の 2 本→1 本。
+  試験の数の予言：+2 −1＝純増 1（Tests 5237→5238）・赤 0。自己試験（python）は試験の数に入らない。
+  突然変異（線の使い捨ての台本・道具 mutate.py は使わない）：
+    M1 列の並びを 1 つずらす（s[20] と s[21] を入れ替え）→ MerchantBankruptcyTests の新しい試験が赤
+    M2 債券価格の条件を常に真→国債の表の試験の残高 0 の側が赤／M3 常に偽→残高が正の側が赤
+    M4 役務の払いで食の残し分を外す→ServiceMonopolyTests の食つきの試験が赤
+    M5〜M7（道具）removed_cols_selftest.py --mutant 1〜3 が赤
+  ソースを走査する番人：新しい欄・名を足さない＝走査の番人の件数は動かない予言（動いたら記録）。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  --grown-ok mbilln_s     （mbilln_s の右端に confidenceQ・heatQ・policyRateQ の 3 列が増えた）
+  それ以外は無い。計器の表の鍵（行番号）は動かさない。道具の変更（項 1）は、次の列を消す回の腕 Z から効く（今回の腕 Z では --removed-cols と経路の写しが重なる表が無い）。
+
+[5] 採否
+  腕 Z が〈判定: 恒等〉なら採る（測った種で一致・記録）。試験の赤・ビルドの赤・自己試験の赤は保留。
