@@ -1890,7 +1890,7 @@ public class InstrumentsTests
             double limit;
             try
             {
-                var sim = Make(seed: 1794UL, noLandData: true);   // 種は 1794・英の比の限界は 0.60：前提〈英の比が限界の両側を動く〉は軌道に依る（種の選び直しの経緯は (2327)(1668)(1610) ＝ docs/history/00_一覧_書庫_20261222.md と docs/history/99_実装ログ_書庫_2026-12.md を番号で引く）。Assert と閾値は変えない。★(914) 英の限界の縁の反転の対照は土地の持ち分のデータ無しの盤面で組んである
+                var sim = Make(seed: 1794UL, noLandData: true);   // 種は 1794・英の比の限界は 0.60：前提〈英の比が限界の両側を動く〉は軌道に依る（種の選び直しの経緯は (2327)＝docs/202609/99_実装ログ_20260903.md の (2330) の節〔線 c364bs〕・(1668)(1610)＝docs/history/00_一覧_書庫_20261222.md と docs/history/99_実装ログ_書庫_2026-12.md を番号で引く）。Assert と閾値は変えない。★(914) 英の限界の縁の反転の対照は土地の持ち分のデータ無しの盤面で組んである
                 Assert.Equal("イギリス", Instruments.NameOf(sim.Nations[2].World));   // (976) B9 名指しの添字が英を指す前提
                 sim.Nations[2].World.Coef.MaxInterestShareOfRevenue = new Share(LimitUnderTest);   // 英の限界を 0.60 に動かす（国ごと別インスタンス）＝英の利払い÷歳入はこの盤面で 0.35〜1.0 を動く＝限界の両側の月と反転が実際に現れる（0.67 よりは下＝仏の線 ≦ 限界 の不変条件を保つ）
                 limit = sim.Nations[2].World.Coef.MaxInterestShareOfRevenue.Value;
