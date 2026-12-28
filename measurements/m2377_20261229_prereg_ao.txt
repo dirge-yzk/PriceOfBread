@@ -58,3 +58,10 @@
  指示の例にある壊し方〈値段の門をもう 1 度掛ける〉と〈平時の分を先に賄わない〉は、枝の 13 本にそのままの形では無い。
  | m14 | 基本段の注文に値段の門をもう 1 度掛ける | WarConsumableOrderTests の G9・G11 の全部・G12・G13（注文が半分になる） |
  | m15 | 基本段の割りを 1 つ＝予算÷(平時＋上乗せの望む量の費用) にする | G11 の予算 1.2231345・2.446269・4.253438 と G2・G4（予算 9 の G9・G11d は割りが 1 のまま緑） |
+
+[7] 前半の記録（2026-12-29・世界の成績表の走りは 0 本・フルスイートは後半）
+ a 何もしない実装（old）：Tests 35 本のうち 19 本（予言どおり）・Tests.Ui 6 本のうち 5 本（G5b と G5c の 4 盤全部）が赤。
+ b 突然変異：m0・p0 は緑、m1〜m15 と p1〜p4 は全て赤で、予言の門は全て当たった（measurements/m2377_20261229_mut_ao.txt）。m1〜m13 の赤の顔ぶれは前の回と 1 本も違わない。m12 は G10 の足した行（WarConsumableOrderTests.cs:276）だけ。m14 と m15 で予言に無い赤が増えた物＝m14 は G1・G2b・G8・G9b、m15 は G1（予算 9）・G8・G10。
+ c 回した試験：WarConsumableOrderTests・ArmsOrderOnceTests・NavalPortProcurementTests・ConsumableFillByNeedTests 44 本と WarConsumableScreenTests 6 本は赤 0。取り直しの 3 クラス 75 本は取り直しの後に赤 0。
+ d 取り直し（結果の後の取り直し・予言〈0〜6 行・±25%〉の内の 5 行）：ConstructionSeen 6,471→5,362（-17.1%）・ClaimProducers 2,162→1,790（-17.2%）・DiploHegemonScans 22,404,368→17,959,804（-19.8%）・ClearingFills 18,433,168→19,568,202（+6.2%）・DeadProdZeroPop 105,133→115,729（+10.1%）。T2SoldiersExpected 214.21526165564768→214.21532514061528（+0.00003%）。政治の刻みの写しは動かない。
+ e 試験の数：--list-tests で Tests 5278・Tests.Ui 529＝5807（基線 5787 から +20）＝--tests-delta 20。
