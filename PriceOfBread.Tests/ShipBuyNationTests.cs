@@ -17,7 +17,7 @@ public class ShipBuyNationTests
     private const double Cap = 30.0, SteamCap = 75.0, Want = 10.0;   // 盤の係数と同じかを Board が確かめる
 
     /// <summary>買い手 buyers 州（港・番号の小さい順の頭）と、残りの港 rest・内陸の州 inland。買い手の外の州は投資家を外す。</summary>
-    private static (Simulation N, World W, Coefficients C, Region[] Buyers, Region[] Others, Region[] Inland) Board(int buyers = 2, bool steamKnown = false)
+    internal static (Simulation N, World W, Coefficients C, Region[] Buyers, Region[] Others, Region[] Inland) Board(int buyers = 2, bool steamKnown = false)
     {
         var n = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true }.Nations[0];
         var w = n.World; var c = w.Coef;
@@ -42,10 +42,10 @@ public class ShipBuyNationTests
         return (n, w, c, b, rest, inland);
     }
 
-    private static void Put(Region r, int g, double stock, double price) { r.Markets[g].Stock = stock; r.Markets[g].Price = price; }
+    internal static void Put(Region r, int g, double stock, double price) { r.Markets[g].Stock = stock; r.Markets[g].Price = price; }
     private static double Merchant(Region r) => r.Pops[r.MerchantPopIndex].Savings.Value;
     private static double Money(World w) { double t = w.Treasury.Value; foreach (var r in w.Regions) foreach (var p in r.Pops) t += p.Savings.Value; return t; }
-    private static void Near(double expect, double actual, string what, double tol = 1e-9)
+    internal static void Near(double expect, double actual, string what, double tol = 1e-9)
         => Assert.True(Math.Abs(actual - expect) <= tol * Math.Max(1.0, Math.Abs(expect)), $"{what}：{actual:R}（期待 {expect:R}）");
 
     /// <summary>S1：在庫が他の州にだけあっても、国の欲しい量 10 の全部が買え、売り上げは売り手の州へ入る（自分の州の在庫だけなら 5）。</summary>
@@ -156,6 +156,82 @@ public class ShipBuyNationTests
         }
     }
 
+    /// <summary>S5 の線路の側：売り手が線路のある内陸の州なら、港までの陸の倍率が（1−敷けた割合）×馬＋敷けた割合×鉄道に下がり、運賃の内の鉄道の分は売り手の州の投資家へ入る（残りは国の商人へ）。
+    /// 線路 0 の同じ盤との差で見る＝売り上げの受け取りは両方で同じ。</summary>
+    [Fact]
+    public void S5b_線路のある内陸の州は運賃が下がり_鉄道の分は売り手の州の投資家へ入る()
+    {
+        const double px = 200.0, laid = 0.5;
+        (World W, Coefficients C, Region S, Region Port) Rail(double phi)
+        {
+            var (_, w, c, _, rest, inland) = Board();
+            var s = inland.First(r => r.MerchantPopIndex >= 0 && r.Pops.Any(p => p.ClassId == PopClass.Capitalist && p.Size > 1e-9));
+            s.InvestorPopIndex = s.Pops.FindIndex(p => p.ClassId == PopClass.Capitalist);   // 投資家を戻す＝この州も買い手（払うのは商人）
+            Assert.NotEqual(s.InvestorPopIndex, s.MerchantPopIndex);
+            foreach (var r in w.Regions) if (r.MerchantPopIndex >= 0) r.Pops[r.MerchantPopIndex].SetSavings(1e5);
+            w.Discovered[Discovery.LocomotiveRow] = false; Assert.False(Transport.RailBuyGate(w), "前提：この月に線路を買い足さない");
+            s.LastLandPotential = 1000;   // 国の線路の目標 1000
+            s.RailTrack = phi * 1000 * Transport.RailNeedShare(w, Transport.RailNeedBasis(w, c), s) / (1 - 0.02);   // 月の減りの後にちょうど phi だけ敷けている
+            Assert.True(phi == 0 || s.RailTrack > 0, "前提：線路が敷けていない");
+            return (w, c, s, rest[0]);
+        }
+        double Rate(Region s, Coefficients c, double phi, out double railPart)
+        {
+            double horse = c.TerrainHorseCost[(int)s.Terrain], rail = c.TerrainRailCost[(int)s.Terrain] * 0.25;
+            if (s.Terrain == Terrain.WaterMajor) { horse = c.TerrainWaterMajorCost; rail = horse * 0.25; }
+            else if (s.Terrain == Terrain.WaterMinor) { horse = c.TerrainWaterMinorCost; rail = horse * 0.25; }
+            double k = (1 - phi) * horse + phi * rail;
+            railPart = phi * rail / k;
+            return c.FreightRatePer10Mm * s.PortLandKm * k * c.LandSeaCostRatio / Diplomacy.DistanceNormKm;
+        }
+        (double Investor, double Merchants) Gain(double phi)
+        {
+            var (w, c, s, _) = Rail(phi);
+            Assert.Equal(0.25, c.RailCostFraction);
+            Put(s, Sail, 100, px);
+            double Merchants() => w.Regions.Where(r => r.MerchantPopIndex >= 0).Sum(Merchant);
+            double i0 = s.Pops[s.InvestorPopIndex].Savings.Value, h0 = Merchants(), m0 = Money(w);
+            Transport.Step(w, c);
+            Near(Want * Cap, w.ShipCapacity, "船の容量");
+            Near(m0, Money(w), "お金の和", 1e-12);
+            return (s.Pops[s.InvestorPopIndex].Savings.Value - i0, Merchants() - h0);
+        }
+        var (_, c0, s0, _) = Rail(laid);
+        double fr0 = Rate(s0, c0, 0, out _), fr = Rate(s0, c0, laid, out double part), due = Want * px * fr * part;
+        Assert.True(due > 0.01 && 1.1 * fr < fr0, $"前提：鉄道の分 {due}・運賃の率 {fr}（線路なし {fr0}）");
+        var a = Gain(0); var b = Gain(laid);
+        Near(due, b.Investor - a.Investor, "売り手の州の投資家が受け取った鉄道の分", 1e-6);
+        Near(-due, b.Merchants - a.Merchants, "国の商人の和から出た鉄道の分", 1e-6);
+        // 下がった運賃で並ぶ：港の州の値段が、その運賃の 0.9 倍だけ高ければ港の州から、1.1 倍だけ高ければ内陸の州から買う
+        foreach (double k in new[] { 0.9, 1.1 })
+        {
+            var (w, c, s, port) = Rail(laid);
+            Put(s, Sail, 100, px); Put(port, Sail, 100, px * (1 + k * fr));
+            Transport.Step(w, c);
+            Near(k < 1 ? 100 : 100 - Want, s.Markets[Sail].Stock, $"線路のある内陸の州の在庫（港の州の値段が運賃の {k} 倍だけ高い）");
+        }
+    }
+
+    /// <summary>燃料の選びは、次に買う州ごとの量で決まる：原油の産出が全ての州で 1 だけある盤で、汽船の無い船隊（量 1 と読む）は安い原油で足りる＝汽船が安い。
+    /// 汽船だけの大きな船隊（州ごとの量が 6 より多い＝原油の必要量 量÷1.5 の 1/4 が産出 1 を超える）は石炭を焚く＝帆船が安い。</summary>
+    [Fact]
+    public void S7b_燃料の選びは次に買う州ごとの量で決まる()
+    {
+        const double fleet = 1e6;   // 船の容量＝目標（沈んだ分 2% だけを買う＝667 単位）
+        foreach (bool steamFleet in new[] { false, true })
+        {
+            var (_, w, c, b, rest, _) = Board(steamKnown: true);
+            Assert.True(0.0016 * 0.98 * fleet / w.Regions.Count > 6, "前提：汽船だけの船隊の州ごとの燃料の量が小さすぎる");
+            foreach (var r in w.Regions) { r.Markets[Catalog.CrudeOilId].LastProduced = 1; r.Markets[Catalog.CrudeOilId].Price = 0.1; }
+            w.ShipCapacity = fleet; w.ShipSteamShare = new Share(steamFleet ? 1 : 0); b[0].LastTradePotential = fleet;
+            Put(rest[0], Steam, 1e4, 1.0); Put(rest[1], Sail, 1e4, 1.0);   // 1 容量あたり：帆船 0.0333・汽船は原油なら 0.0133＋0.0053・石炭なら 0.0133＋0.04
+            Transport.Step(w, c);
+            double units = 0.02 * fleet / Cap;
+            Near(steamFleet ? 1e4 : 1e4 - units * Cap / SteamCap, rest[0].Markets[Steam].Stock, $"汽船の在庫（汽船の船隊 {steamFleet}）", 1e-9);
+            Near(steamFleet ? 1e4 - units : 1e4, rest[1].Markets[Sail].Stock, $"帆船の在庫（汽船の船隊 {steamFleet}）", 1e-9);
+        }
+    }
+
     /// <summary>S6：汽船の方が安く、国中で船の在庫が 0・流れだけあるとき、残りの需要は汽船だけに〈残りの容量÷75〉立つ。汽船の流れも無ければ帆船に〈残りの容量÷30〉立つ。</summary>
     [Fact]
     public void S6_残りの需要は一容量あたりで安い一つの財だけに記す()
@@ -238,5 +314,34 @@ public class ShipBuyNationTests
         Transport.Step(w, c);
         Near(2000, w.ShipCapacity, "次の月の容量");
         Near(50, x.Markets[Sail].Stock, "港の無い州の在庫（売り手に入らない）");
+    }
+}
+
+/// <summary>国×年の表 trnation_s の右端の 7 列（商船の買いの行き先）の中身を、手の数と 1 列ずつ比べる。盤は ShipBuyNationTests と同じで、7 つの値が全て違う＝列の取り違えはどれも赤になる。</summary>
+[Collection("Instruments")]
+public class ShipBuyColumnTests
+{
+    /// <summary>欲しい容量は 2 州に 150 ずつ。甲（貯蓄 3.1＝最初の売り手には 150 の全部を払える）と乙（豊か・帆船 2 隻を値段 0.6 で持つ）、ほかの州に汽船 1 隻（値段 1）。
+    /// 乙の帆船 60 を半分ずつ（甲 30＝他の州から・乙 30＝自分の州から・代金 0.6 ずつ）→ 汽船 75 を半分ずつ（全て他の州から・代金 0.5 ずつ）→ 残りは 82.5 ずつ。
+    /// 甲の残りの貯蓄 2.0 は、甲の帆船の値段 1 で 2 隻＝60 まで払える＝〈国に在庫が無い〉60 と〈金が足りない〉22.5。乙は 82.5 の全部が〈国に在庫が無い〉。</summary>
+    [Fact]
+    public void 商船の買いの行き先の列が手の数と合う()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_shipbuy_" + Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*");
+        try
+        {
+            var (_, w, c, b, rest, _) = ShipBuyNationTests.Board(steamKnown: true);
+            ShipBuyNationTests.Put(b[1], Catalog.SailingShipId, 2, 0.6); ShipBuyNationTests.Put(rest[0], Catalog.SteamshipId, 1, 1.0);
+            b[0].Pops[b[0].MerchantPopIndex].SetSavings(3.1);
+            Transport.Step(w, c);
+            var names = Instruments.TrNatHeader.Split('\t')[^7..];
+            var vals = Instruments.ShipBuyCols(w).Split('\t').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(7, vals.Length);
+            foreach (var (name, expect) in new[] { ("shipWantCapPerYear", 300.0), ("shipBoughtOwnCapPerYear", 30.0), ("shipBoughtOtherCapPerYear", 105.0), ("shipShortMoneyCapPerYear", 22.5),
+                         ("shipShortStockCapPerYear", 142.5), ("shipBoughtSailCapPerYear", 60.0), ("shipBoughtSteamCapPerYear", 75.0) })
+                ShipBuyNationTests.Near(expect, vals[Array.IndexOf(names, name)], name, 1e-6);
+        }
+        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 }
