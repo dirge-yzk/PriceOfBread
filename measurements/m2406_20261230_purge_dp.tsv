@@ -13,6 +13,7 @@
 60	WomenWageRetention・WomenWageRetention	挙動	消さない	近くの行がずれただけ（同じファイルの別の塊）。値も読み手も変えていない
 61	ChildLaborLegal・ChildLaborLegal	挙動	消さない	近くの行がずれただけ（同じファイルの別の塊）。値も読み手も変えていない
 62	Pension・SocialSecurity	挙動	消さない	社会保障は医療の項に直に入らない（番人 T8）。値も読み手も変えていない
+63	Confidence	挙動	消さない	計器の列の説明の注（InstrumentsMbill.cs）が同じ行に在るだけ。銀行の信認の値も読み手も変えていない
 65	FiscalCapacityPerMonth	挙動	消さない	近くの行がずれただけ（同じファイルの別の塊）。値も読み手も変えていない
 66	TradeValueSmoothed	挙動	消さない	近くの行がずれただけ（同じファイルの別の塊）。値も読み手も変えていない
 74	WagePremium	挙動	消さない	近くの行がずれただけ（同じファイルの別の塊）。値も読み手も変えていない
