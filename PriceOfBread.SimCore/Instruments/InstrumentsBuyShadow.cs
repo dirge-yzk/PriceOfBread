@@ -322,7 +322,7 @@ public static partial class Instruments
 // 生産者の一覧は計器の TbProducers（州×財・計器が自分で選ぶ）。値段は買い手の国の為替で州の名目へ直す（u′÷為替）。エンジンの値（門の P̂・成約の Q）は照合（自己検査）にだけ使う。
 public static partial class Instruments
 {
-    internal const string T1buyHeaderText = "year\tq\tnation\trows\toldSkip\tinstSkip\tunclassified\tpopA\tpopAPx\tpopASmallD\tpopADealX\tpopAQtyX\tpopAValX\tsmallD\tgateEval\tgateMismatch\t"
+    internal const string T1buyHeaderText = "year\tq\tnation\trows\toldSkip\tinstSkip\tunclassified\tpopA\tpopASmallD\tpopADealX\tpopAQtyX\tpopAValX\tsmallD\tgateEval\tgateMismatch\t"
         + "u1Deals\tu1Unok\tu1Viol\tu1ViolAbs\tu1MaxRel\tu1SmallD\tu1SmallDViol\tu1Excess\tu1Qty\tselfN\tselfDiff\tselfMaxRel\tretreatDeals\tretreatQty\tdealsX\tqtyX"
         + "\tpopC\tpopCUb\tpopCPart0\tpopCDealX\tpopCPart0DealX\tretreatQtySum\tretreatDealsTol\tretreatDealsRaw\tuBelowMin"   // (1159) 段 T1-0 の列（事前登録 measurements/m1159_20261115_prereg_t1.txt [1] ③2）
         + "\trowsDealt\trowsDealtX\tretreatRowN\tretreatRowSum\tretreatRowInsSum\tretreatRowInsN\texcessQtyX\texcessQtyAll\terrNegQ\terrOverIns\terrOverBound\texcessQtyInsX\texcessQtyInsPopA";   // (1172) 段 T1-0′ の列（事前登録 measurements/m1172_20261116_prereg_t1.txt [1]）
@@ -330,7 +330,7 @@ public static partial class Instruments
 
     internal sealed class T1N
     {
-        public long Rows, OldSkip, InstSkip, Uncl, PopA, PopAPx, PopASmallD, PopADealX, SmallD, GateEval, GateMis, U1Deals, U1Unok, U1Viol, U1ViolAbs, U1SmallD, U1SmallDViol, SelfN, SelfDiff, RetreatDeals, DealsX;
+        public long Rows, OldSkip, InstSkip, Uncl, PopA, PopASmallD, PopADealX, SmallD, GateEval, GateMis, U1Deals, U1Unok, U1Viol, U1ViolAbs, U1SmallD, U1SmallDViol, SelfN, SelfDiff, RetreatDeals, DealsX;
         public double PopAQtyX, PopAValX, U1MaxRel = double.NegativeInfinity, U1Excess, U1Qty, SelfMaxRel, RetreatQty, QtyX;
         public long PopC, PopCUb, PopCPart0, PopCDealX, PopCPart0DealX, RetreatDealsTol, RetreatDealsRaw, UBelowMin;   // (1159)
         public double RetreatQtySum;   // (1159)
@@ -357,21 +357,21 @@ public static partial class Instruments
         r.YshMax = double.NegativeInfinity; r.YshMin = double.PositiveInfinity; r.YA1InsMax = double.NegativeInfinity;
     }
 
-    /// <summary>成約 1 本。qEng＝エンジンの Q（旗 0 は NaN）・qIns＝計器の Q（作れない成約は NaN）・pow2e＝(rpT÷unitA)^{2ε}・rootE＝(rpT÷u′)^ε（作れない成約は NaN）。
-    /// 影の天井 Y_sh＝min(TS + D·pow2e − P − S0, TS + D·max(1, rootE) − P − S0)（第 1 項はエンジンの xPrice の写し・(1577) 旗 TradeBuyFillsStockGap は焼き込んだ）・影を越えた量 e＝qA − max(0, Y_sh − y)（access を掛けない・許し以下は 0）。</summary>
-    internal static void T1AccDeal(T1RowAcc r, double qA, bool cross, double qEng, double qIns, double pow2e, double rootE)
+    /// <summary>成約 1 本。qEng＝エンジンの Q（旗 0 は NaN）・qIns＝計器の Q（作れない成約は NaN）・ahead＝先読みの止まる在庫（エンジンの値・必要の側で止まる行は ＋∞）・rootE＝(rpT÷u′)^ε（作れない成約は NaN）。
+    /// 影の天井 Y_sh＝min(ahead − S0, TS + D·max(1, rootE) − P − S0)・影を越えた量 e＝qA − max(0, Y_sh − y)（access を掛けない・許し以下は 0）。</summary>
+    internal static void T1AccDeal(T1RowAcc r, double qA, bool cross, double qEng, double qIns, double ahead, double rootE)
     {
         if (!r.Open || r.N is null) return;
         double y = r.Y;
-        if (!double.IsNaN(pow2e) && !double.IsNaN(rootE))
+        if (!double.IsNaN(ahead) && !double.IsNaN(rootE))
         {
-            double ysh = System.Math.Min(r.TS + r.D * pow2e - r.P - r.S0, r.TS + r.D * System.Math.Max(1.0, rootE) - r.P - r.S0);
+            double ysh = System.Math.Min(ahead - r.S0, r.TS + r.D * System.Math.Max(1.0, rootE) - r.P - r.S0);
             if (double.IsFinite(ysh)) { if (ysh > r.YshMax) r.YshMax = ysh; if (ysh < r.YshMin) r.YshMin = ysh; }
             double e = qA - System.Math.Max(0.0, ysh - y);
             if (e > r.Tol) { r.E += e; if (cross) r.EX += e; }
             if (!double.IsNaN(qIns))
             {
-                double ya1 = System.Math.Min(r.TS + r.D * pow2e - qIns - r.S0, r.TS + r.D * rootE - qIns - r.S0);
+                double ya1 = System.Math.Min(ahead - r.S0, r.TS + r.D * rootE - qIns - r.S0);
                 if (ya1 > r.YA1InsMax) r.YA1InsMax = ya1;
             }
         }
@@ -477,9 +477,7 @@ public static partial class Instruments
             if (oldSkip && !(ubBb > 0) && ubA1 > 0)
             {
                 st.CurPop = true; a.PopA++; if (small) a.PopASmallD++;
-                double pxUb = ts + d * DetMath.Pow(rpT / um, 2.0 * c.PriceElasticity) - q - s;   // (1516) TS＋D×(rpT÷u_min)^{2ε}−Q−S
-                if (pxUb > 0) a.PopAPx++;   // 値段の側の上界も正（成約の必要条件＝xPrice≦TS＋D×(rpT÷u_min)^{2ε}−Q(u_min)−S）
-                double hA = System.Math.Min(ubA1, pxUb); if (hA > 0) a.ExcessQtyInsPopA += hA;   // (1172) ρ_ins の popA の行の上側（越境と国内に分けない）
+                a.ExcessQtyInsPopA += ubA1;   // (1172) ρ_ins の popA の行の上側＝必要の側の上界（越境と国内に分けない）
             }
             st.CurUMin = um;   // (1159) 下界の番人 uBelowMin が成約ごとに読む
             if (oldSkip && T1HBelow(headPrice, lbMulMin, lp))
@@ -492,8 +490,8 @@ public static partial class Instruments
         if (a1On && instSkip != engSkip) a.GateMis++;
     }
 
-    /// <summary>成約の直後の呼び（m.Stock は成約の後）。engQ＝エンジンがこの成約に使った Q（旗 0 は NaN）。</summary>
-    internal static void T1Deal(InternationalMarket mk, World w, Region r, int g, Market m, double lp, double unitA, double rpT, double qA, bool cross, double vA, double fx, double engQ)
+    /// <summary>成約の直後の呼び（m.Stock は成約の後）。engQ＝エンジンがこの成約に使った Q（旗 0 は NaN）・ahead＝エンジンの先読みの止まる在庫（必要の側で止まる行は ＋∞）。</summary>
+    internal static void T1Deal(InternationalMarket mk, World w, Region r, int g, Market m, double lp, double unitA, double rpT, double qA, bool cross, double vA, double fx, double engQ, double ahead)
     {
         if (!Tg.BuyShadow) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         if (w.WarmupFrozen || !Wants("t1buy_s")) return;
@@ -520,7 +518,7 @@ public static partial class Instruments
         double root = DetMath.Pow(rpT / u, c.PriceElasticity);
         double ph = T1PHat(r, g, c, u / fx);
         double q = System.Math.Min(m.LastProduced, ph); if (!(q >= 0)) q = m.LastProduced;
-        if (accOk) T1AccDeal(st.Acc, qA, cross, engQ, q, unitA > 1e-9 ? DetMath.Pow(rpT / unitA, 2.0 * c.PriceElasticity) : double.NaN, root);   // (1172)
+        if (accOk) T1AccDeal(st.Acc, qA, cross, engQ, q, unitA > 1e-9 ? ahead : double.NaN, root);   // (1172)
         if (!double.IsNaN(engQ)) { a.SelfN++; if (q != engQ) { a.SelfDiff++; double rel = System.Math.Abs(q - engQ) / System.Math.Max(1e-300, System.Math.Abs(engQ)); if (rel > a.SelfMaxRel) a.SelfMaxRel = rel; } }
         double ub = m.TargetStock + m.LastDemand * root - q;
         double eAbs = m.Stock - ub, den = System.Math.Max(m.LastDemand, m.TargetStock);
@@ -548,7 +546,7 @@ public static partial class Instruments
         foreach (var n in sim.Nations)
         {
             var w = n.World; st.N.TryGetValue(w, out var a); a ??= new T1N();
-            st.W.WriteLine(string.Join('\t', I(yearLabel), I(q), NameOf(w), L(a.Rows), L(a.OldSkip), L(a.InstSkip), L(a.Uncl), L(a.PopA), L(a.PopAPx), L(a.PopASmallD), L(a.PopADealX), FR(a.PopAQtyX), FR(a.PopAValX), L(a.SmallD), L(a.GateEval), L(a.GateMis),
+            st.W.WriteLine(string.Join('\t', I(yearLabel), I(q), NameOf(w), L(a.Rows), L(a.OldSkip), L(a.InstSkip), L(a.Uncl), L(a.PopA), L(a.PopASmallD), L(a.PopADealX), FR(a.PopAQtyX), FR(a.PopAValX), L(a.SmallD), L(a.GateEval), L(a.GateMis),
                 L(a.U1Deals), L(a.U1Unok), L(a.U1Viol), L(a.U1ViolAbs), a.U1Deals > 0 ? FR(a.U1MaxRel) : "nan", L(a.U1SmallD), L(a.U1SmallDViol), FR(a.U1Excess), FR(a.U1Qty),
                 L(a.SelfN), L(a.SelfDiff), FR(a.SelfMaxRel), L(a.RetreatDeals), FR(a.RetreatQty), L(a.DealsX), FR(a.QtyX),
                 L(a.PopC), L(a.PopCUb), L(a.PopCPart0), L(a.PopCDealX), L(a.PopCPart0DealX), FR(a.RetreatQtySum), L(a.RetreatDealsTol), L(a.RetreatDealsRaw), L(a.UBelowMin),
