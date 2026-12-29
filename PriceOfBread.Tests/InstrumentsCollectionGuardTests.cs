@@ -39,40 +39,94 @@ public class InstrumentsCollectionGuardTests
         return false;
     }
 
-    /// <summary>Configure を呼ぶ型（入れ子は内側）の数と、囲む型のどれにも札が無い呼びの（行・型の名）。</summary>
+    private sealed class TypeInfo
+    {
+        public string Name = ""; public int Decl, End = int.MaxValue; public int? Parent; public bool OwnsTest; public string LastMember = "";
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex MemberDecl = new(@"^\s*(?:\[[^\]]*\]\s*)*(?:[\w<>\[\],.?]+\s+)+(\w+)\s*(?:<[^>]*>)?\s*\(");
+
+    /// <summary>(2391) 角かっこの中身を括弧の外のコンマで割り、名で試験の印（Fact・Theory・名が Fact か Theory で終わる物）が在るか＝[Trait(…), Fact] も読む。</summary>
+    private static bool IsTestAttrList(string inner)
+    {
+        int depth = 0, from = 0; var parts = new List<string>();
+        for (int k = 0; k <= inner.Length; k++)
+        {
+            if (k < inner.Length && inner[k] is '(' or '[' or '<') depth++;
+            else if (k < inner.Length && inner[k] is ')' or ']' or '>') depth--;
+            else if (k == inner.Length || (inner[k] == ',' && depth == 0)) { parts.Add(inner[from..k]); from = k + 1; }
+        }
+        foreach (var part in parts)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(part, @"^\s*(?:[\w.]+\.)?(\w+?)(?:Attribute)?\s*(?:\(|$)");
+            if (m.Success && (m.Groups[1].Value.EndsWith("Fact") || m.Groups[1].Value.EndsWith("Theory"))) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Configure を呼ぶ型（入れ子は内側）の数と、札の要る型に札が無い呼びの（行・型の名）。
+    /// (2391) 札の要る型＝囲む型を内側から見て最初の「自分の中に試験を持つ型」（無ければ囲む型のどれか）。札つきの外側が Configure を呼ぶ助けを持ち、札なしの入れ子の試験のクラスがその名で呼ぶ時も赤（名での追いは 1 段）。</summary>
     internal static (int Types, List<(int Line, string Type)> Bad) Scan(string text)
     {
         string[] orig = text.Split('\n'), s = ValueScan.Strip(text).Split('\n');
-        var stack = new List<(string Name, int Line)?>(); (string Name, int Line)? pend = null;
-        var seen = new HashSet<int>(); var bad = new List<(int, string)>();
-        var ends = new Dictionary<int, int>(); var nestedOuterOnly = new List<(int Line, int Decl, string Name)>();
+        var types = new List<TypeInfo>(); var stack = new List<int?>(); (string Name, int Line)? pend = null;
+        var calls = new List<(int Line, List<int> Chain, string Member)>();
         for (int i = 0; i < s.Length; i++)
         {
             if (pend is null && Declares(s[i]) && !s[i].Contains("=>")) pend = (TypeName(s[i]), i);
+            if (stack.Count > 0 && stack[^1] is { } top)
+            {
+                var md = MemberDecl.Match(s[i]);
+                if (md.Success && !Declares(s[i])) types[top].LastMember = md.Groups[1].Value;
+            }
             if (s[i].Contains("Instruments.Configure("))
             {
-                var inner = stack.LastOrDefault(x => x is not null);
-                if (inner is null) bad.Add((i + 1, "（型の外）"));
-                else
+                var chain = new List<int>();
+                for (int k = stack.Count - 1; k >= 0; k--) if (stack[k] is { } t) chain.Add(t);
+                calls.Add((i + 1, chain, chain.Count > 0 ? types[chain[0]].LastMember : ""));
+            }
+            for (int c = 0; c < s[i].Length; c++)
+            {
+                char ch = s[i][c];
+                if (ch == '{')
                 {
-                    seen.Add(inner.Value.Line);
-                    var live = stack.Where(x => x is not null).ToList();
-                    if (!live.Any(x => HasTag(orig, x!.Value.Line))) bad.Add((i + 1, inner.Value.Name));
-                    else if (live.Count > 1 && !HasTag(orig, inner.Value.Line)) nestedOuterOnly.Add((i + 1, inner.Value.Line, inner.Value.Name));   // (2387) 外側の札だけ＝入れ子が試験のクラスなら後で赤にする
+                    if (pend is { } p) { types.Add(new TypeInfo { Name = p.Name, Decl = p.Line, Parent = stack.LastOrDefault(x => x is not null) }); stack.Add(types.Count - 1); }
+                    else stack.Add(null);
+                    pend = null;
+                }
+                else if (ch == '}') { if (stack[^1] is { } e) types[e].End = i; stack.RemoveAt(stack.Count - 1); }
+                else if (ch == ';') pend = null;
+                else if (ch == '[' && (s[i][..c].Trim().Length == 0 || ";{}]".Contains(s[i][..c].TrimEnd().LastOrDefault())))
+                {
+                    int depth = 0, close = -1;
+                    for (int k = c; k < s[i].Length; k++) { if (s[i][k] == '[') depth++; else if (s[i][k] == ']' && --depth == 0) { close = k; break; } }
+                    var own = stack.LastOrDefault(x => x is not null);
+                    if (close > c && own is { } o && IsTestAttrList(s[i].Substring(c + 1, close - c - 1))) types[o].OwnsTest = true;
                 }
             }
-            foreach (char ch in s[i])
-            {
-                if (ch == '{') { stack.Add(pend); pend = null; }
-                else if (ch == '}') { if (stack[^1] is { } top) ends[top.Line] = i; stack.RemoveAt(stack.Count - 1); }
-                else if (ch == ';') pend = null;
-            }
         }
-        foreach (var (line, decl, name) in nestedOuterOnly)
+        var seen = new HashSet<int>(); var bad = new List<(int, string)>();
+        foreach (var (line, chain, member) in calls)
         {
-            bool hasTest = false;
-            for (int k = decl; k <= ends.GetValueOrDefault(decl, s.Length - 1) && !hasTest; k++) hasTest = s[k].Contains("[Fact") || s[k].Contains("[Theory");
-            if (hasTest && !bad.Contains((line, name))) bad.Add((line, name));
+            if (chain.Count == 0) { bad.Add((line, "（型の外）")); continue; }
+            seen.Add(types[chain[0]].Decl);
+            int owner = chain.FirstOrDefault(k => types[k].OwnsTest, -1);
+            bool covered = owner >= 0 ? HasTag(orig, types[owner].Decl) : chain.Any(k => HasTag(orig, types[k].Decl));
+            if (!covered && !bad.Contains((line, types[owner >= 0 ? owner : chain[0]].Name))) bad.Add((line, types[owner >= 0 ? owner : chain[0]].Name));
+            // 助けの関数：札のある型 T の関数 M が Configure を呼ぶ時、T の中の札なしの入れ子の試験のクラスが M( を呼べば赤（名での追いは 1 段）
+            if (member.Length > 0 && HasTag(orig, types[chain[0]].Decl))
+            {
+                var rx = new System.Text.RegularExpressions.Regex(@"\b" + System.Text.RegularExpressions.Regex.Escape(member) + @"\s*\(");
+                for (int n = 0; n < types.Count; n++)
+                {
+                    var nt = types[n];
+                    if (n == chain[0] || !types[n].OwnsTest || HasTag(orig, nt.Decl)) continue;
+                    bool inside = false; for (int? q = nt.Parent; q is { } qq; q = types[qq].Parent) if (qq == chain[0]) inside = true;
+                    if (!inside) continue;
+                    for (int k = nt.Decl; k <= Math.Min(nt.End, s.Length - 1); k++)
+                        if (rx.IsMatch(s[k]) && !MemberDecl.Match(s[k]).Groups[1].Value.Equals(member) && !bad.Contains((k + 1, nt.Name))) bad.Add((k + 1, nt.Name));
+                }
+            }
         }
         return (seen.Count, bad);
     }
@@ -108,7 +162,7 @@ public class InstrumentsCollectionGuardTests
         }
     }
 
-    /// <summary>自己試験（手の字）：札なし→赤・札あり→緑・外側に札ある入れ子の作り物→緑・札の無い入れ子の試験のクラス→赤・注と文字列の中の呼びは数えない。</summary>
+    /// <summary>自己試験（手の字）：(2391) 抜け 3 つ（札なしの試験のクラスの中の作り物・外側の助けの関数・[Trait, Fact] の並び）も同じ形で。札なし→赤・札あり→緑・外側に札ある入れ子の作り物→緑・札の無い入れ子の試験のクラス→赤・注と文字列の中の呼びは数えない。</summary>
     [Fact]
     public void M1_札の無い作り物の字は赤で_札のある字と入れ子の作り物と注は緑()
     {
@@ -142,6 +196,23 @@ public class InstrumentsCollectionGuardTests
         Assert.Single(nestedTheory.Bad);
         var nestedTestOwn = Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    [Collection(\"Instruments\")]\n    public class B\n    {\n        [Fact]\n        public void T() { Instruments.Configure(d, null); }\n    }\n}\n");
         Assert.Empty(nestedTestOwn.Bad);
+
+        // (2391) 抜け (a)：札つきの A の中の、札なしの試験のクラス B の中の作り物 Rig が呼ぶ→赤（B に札が要る）。B が自分の札を持てば緑
+        var rigInUntaggedTest = Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    public class B\n    {\n        sealed class Rig\n        {\n            public Rig() { Instruments.Configure(d, null); }\n        }\n        [Fact]\n        public void T() { }\n    }\n}\n");
+        var r1 = Assert.Single(rigInUntaggedTest.Bad); Assert.Equal(8, r1.Line); Assert.Equal("B", r1.Type);
+        Assert.Empty(Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    [Collection(\"Instruments\")]\n    public class B\n    {\n        sealed class Rig\n        {\n            public Rig() { Instruments.Configure(d, null); }\n        }\n        [Fact]\n        public void T() { }\n    }\n}\n").Bad);
+
+        // (2391) 抜け (b)：札つきの外側 A の助け Help が Configure を呼び、札なしの入れ子の試験のクラス B が Help( で呼ぶ→赤。呼ばない B・自分の札を持つ B は緑
+        string helperA = "[Collection(\"Instruments\")]\npublic class A\n{\n    static void Help() { Instruments.Configure(d, null); }\n    [Fact]\n    public void X() { Help(); }\n";
+        var viaHelper = Scan(helperA + "    public class B\n    {\n        [Fact]\n        public void T() { Help(); }\n    }\n}\n");
+        var h1 = Assert.Single(viaHelper.Bad); Assert.Equal(10, h1.Line); Assert.Equal("B", h1.Type);
+        Assert.Empty(Scan(helperA + "    public class B\n    {\n        [Fact]\n        public void T() { }\n    }\n}\n").Bad);
+        Assert.Empty(Scan(helperA + "    [Collection(\"Instruments\")]\n    public class B\n    {\n        [Fact]\n        public void T() { Help(); }\n    }\n}\n").Bad);
+
+        // (2391) 抜け (c)：角かっこの中に [Trait(…), Fact] と並べた試験→試験として読む（赤）。Fact でない印の並びだけなら試験でない（緑）
+        var traitFact = Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    public class B\n    {\n        [Trait(\"a\", \"b\"), Fact]\n        public void T() { Instruments.Configure(d, null); }\n    }\n}\n");
+        var t1 = Assert.Single(traitFact.Bad); Assert.Equal(7, t1.Line); Assert.Equal("B", t1.Type);
+        Assert.Empty(Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    public class B\n    {\n        [Trait(\"a\", \"b\"), Obsolete]\n        public void T() { Instruments.Configure(d, null); }\n    }\n}\n").Bad);
 
         var mention = Scan("public class A\n{\n    // Instruments.Configure(d, null);\n    string s = \"Instruments.Configure(d, null)\";\n}\n");
         Assert.Equal(0, mention.Types); Assert.Empty(mention.Bad);
