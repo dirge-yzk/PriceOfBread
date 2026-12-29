@@ -328,7 +328,7 @@ public static partial class Instruments
     /// <summary>州ごとの請求の足し算（予算・工事の列・先月の区分つきの支出を先月の r で割り戻した額）。</summary>
     internal static void ClaimRegion(World w, Region r, double regrow, bool payQuarter, double portThr)
     {
-        if (Live(w) is not { } st) return;
+        WaterClaim(w, r); if (Live(w) is not { } st) return;
         var c = st.Claim;
         if (payQuarter) c[(int)Item.PortQ] += w.PortStateRequest(r, portThr);
         c[(int)Item.Army] += r.MilitaryBudget; c[(int)Item.Navy] += r.NavalBudget; c[(int)Item.Admin] += r.AdminBudget; c[(int)Item.Infra] += r.InfraBudget;
@@ -1790,7 +1790,7 @@ public static partial class Instruments
         PopCloseTable(sim, seed, q);   // (1261) popclose_s
         PopYearTable(sim, seed);   // (2054) popyear_s
         MarryinTable(sim, seed);   // (2196) marryin_s
-        FarmslotTable(sim, seed);   // (2224) farmslot_s
+        FarmslotTable(sim, seed); SvcPriceTable(sim, seed, q); WaterTable(sim, seed, q); StackTable(sim, seed, q);   // (2224) farmslot_s・段 0 の計器 svcprice_s・losswho_s・water_s・stack_s・stackart_s
         foreach (var cp in sim.Diplomacy.Chokepoints)   // Chokepoints〔履歴 Instruments.cs#329〕
             if (cp.IsCanal && cp.IsOpen && !sk.CanalOpened.ContainsKey(cp.Id)) sk.CanalOpened[cp.Id] = (q, sim.Nations.Count > 0 ? sim.Nations[0].World.Year : 0);
     }
@@ -1838,7 +1838,7 @@ public static partial class Instruments
         JobEntryClose(sim);
         ClsflowClose(sim);     // ClsflowClose（(1496)）
         SatNeedsClose(sim); F2Close(sim);    // SatNeedsClose（(1206)）・(1714) f2_s
-        StProcClose(sim);      // StProcClose（(1336)）
+        StProcClose(sim); SvcPriceClose(sim); WaterClose(sim); StackClose(sim);      // StProcClose（(1336)）
         UnifClose(sim);        // UnifClose（(1230)）
         CrownClose(sim);   // CrownClose〔履歴 Instruments.cs#350〕
         // (2259) 同上（閉じ口・行数を保つ注）
