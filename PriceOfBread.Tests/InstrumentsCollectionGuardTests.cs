@@ -123,19 +123,36 @@ public class InstrumentsCollectionGuardTests
             int owner = chain.FirstOrDefault(k => types[k].OwnsTest, -1);
             bool covered = owner >= 0 ? HasTag(orig, types[owner].Decl) : chain.Any(k => HasTag(orig, types[k].Decl));
             if (!covered && !bad.Contains((line, types[owner >= 0 ? owner : chain[0]].Name))) bad.Add((line, types[owner >= 0 ? owner : chain[0]].Name));
-            // 助けの関数：札のある型 T の関数 M が Configure を呼ぶ時、T の中の札なしの入れ子の試験のクラスが M( を呼べば赤（名での追いは 1 段）
-            if (member.Length > 0 && HasTag(orig, types[chain[0]].Decl))
+            // 助けの関数：札のある型 anc の中の型 h（anc 自身か作り物）の関数 M が Configure を呼ぶ時、anc の中の札なしの入れ子の試験のクラス N が M を使えば赤（名での追いは 1 段）。
+            //   h が anc 自身なら M( の呼び。h が入れ子の作り物 T なら new T( （M が T の作り手の時）・T.M( ・T の値.M( ・new T(…).M( 。(2395) ① 入れ子の作り物の形
+            int anc = chain.FirstOrDefault(k => HasTag(orig, types[k].Decl), -1), h = chain[0];
+            if (member.Length > 0 && anc >= 0)
             {
-                var rx = new System.Text.RegularExpressions.Regex(@"\b" + System.Text.RegularExpressions.Regex.Escape(member) + @"\s*\(");
+                string tn = types[h].Name, mq = System.Text.RegularExpressions.Regex.Escape(member), tq = System.Text.RegularExpressions.Regex.Escape(tn);
+                var rxSelf = new System.Text.RegularExpressions.Regex(@"\b" + mq + @"\s*\(");
+                var rxNew = new System.Text.RegularExpressions.Regex(@"\bnew\s+" + tq + @"\s*\(");
+                var rxStatic = new System.Text.RegularExpressions.Regex(@"\b" + tq + @"\s*\.\s*" + mq + @"\s*\(");
+                var rxNewDot = new System.Text.RegularExpressions.Regex(@"\bnew\s+" + tq + @"\s*\([^)]*\)\s*\.\s*" + mq + @"\s*\(");
+                var rxVar = new System.Text.RegularExpressions.Regex(@"(?:\b" + tq + @"\s+|\bvar\s+)(\w+)\s*(?:=\s*(?:new\s+" + tq + @"\b)?|[;,)])");
+                bool Within(int node, int outer) { for (int? q = node; q is { } qq; q = types[qq].Parent) if (qq == outer) return true; return false; }
                 for (int n = 0; n < types.Count; n++)
                 {
                     var nt = types[n];
-                    if (n == chain[0] || !types[n].OwnsTest || HasTag(orig, nt.Decl)) continue;
-                    bool inside = false; for (int? q = nt.Parent; q is { } qq; q = types[qq].Parent) if (qq == chain[0]) inside = true;
-                    if (!inside) continue;
-                    if (decls.Any(d => d.Name == member && d.Line >= nt.Decl && d.Line <= nt.End)) continue;   // (2395) ② 同じ名の関数を自分（か内側）で持つなら、その名の呼びは自分の物
+                    if (n == h || !nt.OwnsTest || HasTag(orig, nt.Decl) || !Within(n, anc) || n == anc || Within(h, n) || (h != anc && Within(n, h))) continue;
+                    if (h == anc && decls.Any(d => d.Name == member && d.Line >= nt.Decl && d.Line <= nt.End)) continue;   // (2395) ② 同じ名の関数を自分（か内側）で持つなら、その名の呼びは自分の物
+                    if (h != anc && types.Where((x, j) => j != n && Within(j, n) && x.Name == tn).Any()) continue;                  // (2395) ① 同じ名の型を自分（か内側）で持つなら、その名は自分の物
+                    var vars = new List<string>();
+                    if (h != anc)
+                        for (int k = nt.Decl; k <= Math.Min(nt.End, s.Length - 1); k++)
+                            foreach (System.Text.RegularExpressions.Match vm in rxVar.Matches(s[k]))
+                                if (vm.Value.StartsWith("var") ? vm.Value.Contains("new") && System.Text.RegularExpressions.Regex.IsMatch(vm.Value, @"new\s+" + tq + @"\b") : true) vars.Add(vm.Groups[1].Value);
                     for (int k = nt.Decl; k <= Math.Min(nt.End, s.Length - 1); k++)
-                        if (rx.IsMatch(s[k]) && !bad.Contains((k + 1, nt.Name))) bad.Add((k + 1, nt.Name));
+                    {
+                        bool hit = h == anc ? rxSelf.IsMatch(s[k])
+                            : (member == tn && rxNew.IsMatch(s[k])) || rxStatic.IsMatch(s[k]) || rxNewDot.IsMatch(s[k])
+                              || vars.Any(v => System.Text.RegularExpressions.Regex.IsMatch(s[k], @"\b" + System.Text.RegularExpressions.Regex.Escape(v) + @"\s*\.\s*" + mq + @"\s*\("));
+                        if (hit && !bad.Contains((k + 1, nt.Name))) bad.Add((k + 1, nt.Name));
+                    }
                 }
             }
         }
@@ -227,6 +244,36 @@ public class InstrumentsCollectionGuardTests
 
         var mention = Scan("public class A\n{\n    // Instruments.Configure(d, null);\n    string s = \"Instruments.Configure(d, null)\";\n}\n");
         Assert.Equal(0, mention.Types); Assert.Empty(mention.Bad);
+    }
+
+    /// <summary>(2395) c379cg ①：札つきの A の中の作り物 Rig の作り手が Configure を呼び、札なしの入れ子の試験のクラス B が <c>new Rig(</c> で使う→赤。B が自分の札を持つ・Rig を使わない・B の中に同じ名の Rig を持つ→緑。</summary>
+    [Fact]
+    public void M2_入れ子の作り物の作り手を札なしの試験のクラスが作れば赤()
+    {
+        string head = "[Collection(\"Instruments\")]\npublic class A\n{\n    sealed class Rig\n    {\n        public Rig() { Instruments.Configure(d, null); }\n    }\n";
+        var bad = Scan(head + "    public class B\n    {\n        [Fact]\n        public void T() { var r = new Rig(); }\n    }\n}\n");
+        var b1 = Assert.Single(bad.Bad); Assert.Equal(11, b1.Line); Assert.Equal("B", b1.Type);
+        Assert.Empty(Scan(head + "    [Collection(\"Instruments\")]\n    public class B\n    {\n        [Fact]\n        public void T() { var r = new Rig(); }\n    }\n}\n").Bad);
+        Assert.Empty(Scan(head + "    public class B\n    {\n        [Fact]\n        public void T() { }\n    }\n}\n").Bad);
+        Assert.Empty(Scan(head + "    public class B\n    {\n        sealed class Rig { }\n        [Fact]\n        public void T() { var r = new Rig(); }\n    }\n}\n").Bad);
+    }
+
+    /// <summary>(2395) c379cg ①：作り物の型 H の関数 Help が Configure を呼び、札なしの入れ子の試験のクラスが <c>H.Help(</c> か、H の値を通した <c>r.Run(</c> で使う→赤。呼ばない・自分の札を持つ→緑。</summary>
+    [Fact]
+    public void M3_入れ子の作り物の関数を札なしの試験のクラスが呼べば赤()
+    {
+        string head = "[Collection(\"Instruments\")]\npublic class A\n{\n    static class H\n    {\n        public static void Help() { Instruments.Configure(d, null); }\n    }\n";
+        var viaType = Scan(head + "    public class B\n    {\n        [Fact]\n        public void T() { H.Help(); }\n    }\n}\n");
+        var h1 = Assert.Single(viaType.Bad); Assert.Equal(11, h1.Line); Assert.Equal("B", h1.Type);
+        Assert.Empty(Scan(head + "    [Collection(\"Instruments\")]\n    public class B\n    {\n        [Fact]\n        public void T() { H.Help(); }\n    }\n}\n").Bad);
+        Assert.Empty(Scan(head + "    public class B\n    {\n        [Fact]\n        public void T() { }\n    }\n}\n").Bad);
+
+        string head2 = "[Collection(\"Instruments\")]\npublic class A\n{\n    sealed class Rig\n    {\n        public void Run() { Instruments.Configure(d, null); }\n    }\n";
+        var viaValue = Scan(head2 + "    public class B\n    {\n        [Fact]\n        public void T() { Rig r = new Rig(); r.Run(); }\n    }\n}\n");
+        var v1 = Assert.Single(viaValue.Bad); Assert.Equal(11, v1.Line); Assert.Equal("B", v1.Type);
+        var viaVar = Scan(head2 + "    public class B\n    {\n        [Fact]\n        public void T() { var r = new Rig(); r.Run(); }\n    }\n}\n");
+        Assert.Single(viaVar.Bad);
+        Assert.Empty(Scan(head2 + "    public class B\n    {\n        [Fact]\n        public void T() { var r = new Rig(); }\n    }\n}\n").Bad);
     }
 
     /// <summary>(2395) c379cg ②：札つきの A の助け Help が Configure を呼ぶ。札なしの入れ子の試験のクラス B が同じ名の関数 Help を自分で持ち（か B の内側の型が持ち）その名を呼ぶだけなら緑。持たずに呼べば赤のまま。</summary>
