@@ -3,7 +3,7 @@ namespace PriceOfBread.SimCore;
 
 // 計器 capskip_s：海と陸の荷の突き合わせ（国×四半期の 1 行）。計器が成約の道と重さから自分で足し、国の海の容量も盤面から自分で組む。本体の残りと潜在量は、清算の終わりに比べる相手として読むだけ。
 // 力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（置き場は計器の ConditionalWeakTable）。
-// 重さの列（四半期の全ての清算の和・買い手の国）：seaWeight＝海の道の成約・landWeight＝陸の道の成約・seaToLandWeight＝陸のうち、海が使えずに陸の着値で入れ直した成約。
+// 重さの列（四半期の全ての清算の和・買い手の国）：seaWeight＝海の道の成約（海を自分で走る船は 0）・landWeight＝陸の道の成約・seaToLandWeight＝陸のうち、海が使えずに陸の着値で入れ直した成約。
 // 四半期の最初の清算だけの列：seaCapSailTime＝国の海の容量＝船の力（帆船の時間＝重さ×月。重さの列とは割れない）・seaCutSellerWeight／seaCutBuyerWeight＝海で通らずに潜在量へ立てた重さ（売り手の国／買い手の国・休眠の倍を含む）。
 // 突き合わせの列（四半期の全ての清算の最大。海の容量と残りは国で 1 つ＝国の値、陸と海の潜在量と運びはその国の州の中の最大。正しければ 0 か丸めの大きさ）：
 //   seaCapOverMaxShare＝(海の成約の帆船の時間−海の容量)÷海の容量・seaLeftErrMaxShare＝|本体の残り−(容量−海の成約)|÷海の容量・
@@ -16,7 +16,7 @@ namespace PriceOfBread.SimCore;
 //   通らない割合＝Cut÷(Pass＋Cut)。2 つの側は別々に読む（足すと国内の荷を 2 度数える）。
 // 右端の 7 列（線 fx/shipmarket・四半期の全ての清算の和・買い手の国・隻）：外国から来た商船（帆船と汽船）を、海の道 merchantShipSeaQty・陸の道 merchantShipLandQty・海の道の内で買い手の州が内陸の物 merchantShipSeaInlandQty に分ける。
 //   navalShipForeignQty＝外国から来た軍艦の類（軍艦・装甲艦・弩級戦艦）・shipSeaSpentSeaQty と shipSeaSpentLandQty＝買い手の国の海の残りが（容量の 1e-9 倍まで）無い時の成約で外国から届いた船（5 財）を、海の道と陸の道で。
-//   shipSeaPotentialWeight＝海の潜在量の内、船（5 財）という荷の重さ（通った分は両端・通らなかった分は立てた端。最初の清算だけ・休眠の倍を含む）。
+//   shipSeaPotentialWeight＝海の潜在量の内、船（5 財）という荷の重さ（通った分は両端・通らなかった分は立てた端。最初の清算だけ・休眠の倍を含む）。船が海を自分で走る今の決まりでは 0（基準の木とだけ比べる）。
 public static partial class Instruments
 {
     internal const string CapskipHeaderText = "quarter\tyear\tnation\tseaCapSailTime\tseaWeight\tlandWeight\tseaToLandWeight\tseaCutSellerWeight\tseaCutBuyerWeight\t"
@@ -67,18 +67,18 @@ public static partial class Instruments
         void InSets(int t, int g, int side, double wt) { for (int s = sets[g], k = 0; s != 0; s >>= 1, k++) if ((s & 1) != 0) Of(t)[CkSet + 4 * k + side] += wt; }
         int Pool(int t) => tr[t].r.LastPortFrozen ? nations.Count : tr[t].nation;   // 港の凍った州は船を使わない
         double[] Of(int t) { var s = CkWorlds.GetValue(nations[tr[t].nation].World, _ => new CkWorld()); return s.Q ??= new double[CkLen]; }
-        /// <summary>成約 1 件：<paramref name="rt"/>＝経路の分解（実の km は計器が道の表から引いた物）・<paramref name="wt"/>＝重さ・<paramref name="mult"/>＝休眠の探しの倍・<paramref name="replaced"/>＝海が使えずに陸の着値で入れ直した候補か。</summary>
-        internal void Deal(int buyer, int seller, in TrRoute rt, double wt, double mult, bool replaced, int g)
+        /// <summary>成約 1 件：<paramref name="rt"/>＝経路の分解（実の km は計器が道の表から引いた物）・<paramref name="wt"/>＝重さ・<paramref name="sw"/>＝海で運び手の船の力を使う重さ（自分で走る船は 0）・<paramref name="mult"/>＝休眠の探しの倍・<paramref name="replaced"/>＝海が使えずに陸の着値で入れ直した候補か。</summary>
+        internal void Deal(int buyer, int seller, in TrRoute rt, double wt, double sw, double mult, bool replaced, int g)
         {
             var q = Of(buyer);
-            if (IsShip(g)) Ship(q, buyer, seller, rt.Sea, wt, mult, g);
+            if (IsShip(g)) Ship(q, buyer, seller, rt.Sea, wt, sw, mult, g);
             if (rt.Sea)
             {
-                q[CkSeaW] += wt; q[CkSeaDeals]++; if (Over(buyer) || Over(seller)) q[CkNoRoom]++;
-                if (first) { q[CkPassB] += wt * mult; Of(seller)[CkPassS] += wt * mult; InSets(buyer, g, 0, wt * mult); InSets(seller, g, 1, wt * mult); }
+                q[CkSeaW] += sw; q[CkSeaDeals]++; if (sw > 0 ? Over(buyer) || Over(seller) : tr[buyer].r.LastPortFrozen || tr[seller].r.LastPortFrozen) q[CkNoRoom]++;   // 自分で走る船は残り 0 でも通る＝凍った港だけを数える
+                if (first) { q[CkPassB] += sw * mult; Of(seller)[CkPassS] += sw * mult; InSets(buyer, g, 0, sw * mult); InSets(seller, g, 1, sw * mult); }
                 double legHalf = rt.RealSeaKm / nations[tr[buyer].nation].World.Coef.ShipSailKmPerMonth / 2;
-                sea[Pool(buyer)] += wt * (legHalf + portHalf[buyer]); sea[Pool(seller)] += wt * (legHalf + portHalf[seller]);
-                seaHaul[buyer] += wt * mult * rt.RealSeaKm / 2; seaHaul[seller] += wt * mult * rt.RealSeaKm / 2; seaMul[buyer] += wt * mult; seaMul[seller] += wt * mult;
+                sea[Pool(buyer)] += sw * (legHalf + portHalf[buyer]); sea[Pool(seller)] += sw * (legHalf + portHalf[seller]);
+                seaHaul[buyer] += sw * mult * rt.RealSeaKm / 2; seaHaul[seller] += sw * mult * rt.RealSeaKm / 2; seaMul[buyer] += sw * mult; seaMul[seller] += sw * mult;
                 if (!tr[buyer].r.IsPort) { land[buyer] += wt * mult; haul[buyer] += wt * mult * rt.RealLandBuyerKm; }
                 if (!tr[seller].r.IsPort) { land[seller] += wt * mult; haul[seller] += wt * mult * rt.RealLandSellerKm; }
             }
@@ -90,9 +90,9 @@ public static partial class Instruments
         }
         static bool IsShip(int g) => IsNaval(g) || g is Catalog.SailingShipId or Catalog.SteamshipId;
         static bool IsNaval(int g) => g is Catalog.WarshipId or Catalog.IroncladId or Catalog.DreadnoughtId;
-        void Ship(double[] q, int buyer, int seller, bool bySea, double wt, double mult, int g)
+        void Ship(double[] q, int buyer, int seller, bool bySea, double wt, double sw, double mult, int g)
         {
-            if (bySea && first) { q[CkShipPot] += wt * mult; Of(seller)[CkShipPot] += wt * mult; }
+            if (bySea && first) { q[CkShipPot] += sw * mult; Of(seller)[CkShipPot] += sw * mult; }
             int i = tr[buyer].nation; if (tr[seller].nation == i) return;
             double n = wt / Catalog.TransportWeight(g);
             if (IsNaval(g)) q[CkNaval] += n; else if (bySea) { q[CkShipSea] += n; if (!tr[buyer].r.IsPort) q[CkShipInland] += n; } else q[CkShipLand] += n;

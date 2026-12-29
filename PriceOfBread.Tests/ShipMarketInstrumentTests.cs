@@ -38,7 +38,7 @@ public class ShipMarketInstrumentTests
         double[] f = Instruments.CapskipPeek(fr)!, u = Instruments.CapskipPeek(uk)!;
         Near(13, f[Instruments.CkShipSea], "海で来た商船"); Near(3, f[Instruments.CkShipInland], "その内の内陸行き"); Assert.Equal(0.0, f[Instruments.CkShipLand]); Near(3, f[Instruments.CkNaval], "外国の軍艦");
         Assert.Equal((0.0, 0.0), (f[Instruments.CkSpentSea], f[Instruments.CkSpentLand])); Assert.Equal((0.0, 0.0), (u[Instruments.CkShipSea], u[Instruments.CkNaval]));
-        Near(16 * 6, u[Instruments.CkShipPot], "海の潜在量の内の船・売り手の国");
+        Assert.Equal((0.0, 0.0), (u[Instruments.CkShipPot], f[Instruments.CkShipPot]));   // 船は海を自分で走る＝海の潜在量に立たない
         var head = Instruments.CapskipHeaderText.Split('\t'); Assert.Equal(3 + Instruments.CkLen, head.Length);
         Assert.Equal(new[] { "merchantShipSeaQty", "merchantShipLandQty", "merchantShipSeaInlandQty", "navalShipForeignQty", "shipSeaSpentSeaQty", "shipSeaSpentLandQty", "shipSeaPotentialWeight" }, head[^7..]);
         Assert.Equal("shipSeaPotentialWeight", head[3 + Instruments.CkShipPot]); Assert.Equal("navalShipForeignQty", head[3 + Instruments.CkNaval]);

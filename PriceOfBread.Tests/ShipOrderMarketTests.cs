@@ -62,6 +62,23 @@ public class ShipOrderMarketTests
         }
     }
 
+    /// <summary>月の歩（Simulation）が、国の注文を州の月の前に立て、州の月の後に買う：船の無い国の 1 か月で、州の帆船の需要に国の注文がちょうど足され、届いた比の分だけ船腹が増える。注文の無い（目標 0 の）同じ盤との差で見る。</summary>
+    [Fact]
+    public void 月の歩は商船の注文を市場に立ててから買う()
+    {
+        (double Demand, double Ration, double Ships) Month(double potential)
+        {
+            var sim = new Simulation(new Scenario { Seed = 71, Kind = ScenarioKind.France }, new NullAgent()); sim.Run(4); var w = sim.World; var c = w.Coef;
+            foreach (var r in w.Regions) { r.IsPort = true; r.LastTradePotential = potential; r.LastSeaHaul = 0; r.PortCapacity = 0; }
+            Assert.Single(w.Regions); w.ShipCapacity = 0; w.ShipSteamShare = new Share(0); w.Discovered[Catalog.DiscoveryRowOf(Catalog.SteamshipId, "")] = false;
+            for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+            var m = w.Region.Markets[Sail]; return (m.LastDemand, m.LastRation.Value, w.ShipCapacity);
+        }
+        const double pot = 1e4; var a = Month(0); var b = Month(pot); double want = pot * 1.1 / 2 * 0.15 / 55;   // 荷 1e4 が港で 1.1 か月待つ（片端）＝目標・その 0.15 倍を積む重さ 55 の帆船で
+        Assert.True(want > 10 && b.Ration > 0, $"前提：注文 {want}・届いた比 {b.Ration}"); Assert.Equal(0.0, a.Ships);
+        Near(want, b.Demand - a.Demand, "需要に足された注文", 1e-9); Near(want * b.Ration * 55, b.Ships, "船腹", 1e-9);
+    }
+
     /// <summary>A11：漁が止まった月の値段。値段 2.0・在庫 20・作り 10 の州で 1 か月、商船の注文 5 なら約 1.61、注文 0 なら約 0.016 へ落ちる（既知の崩れは注文が在る限り起きない）。</summary>
     [Theory]
     [InlineData(5, 1.61, 0.05)]

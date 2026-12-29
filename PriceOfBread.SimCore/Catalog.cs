@@ -392,6 +392,9 @@ public static class Catalog
         _ => 1.0,
     };
 
+    /// <summary>海の道で運び手の船の力を使う重さ。船（商船と軍艦の類）は海では荷でなく自分で走る＝0。陸の道・内陸の脚・清算の財の並びは TransportWeight のまま。</summary>
+    public static double SeaWeight(int id) => id is SailingShipId or SteamshipId or WarshipId or IroncladId or DreadnoughtId ? 0.0 : TransportWeight(id);
+
     public static (string Category, double Cost, int Quarters) FactorySpec(int id) => id switch
     {
         DreadnoughtId => ("超重軍需", 320_000, 28),
