@@ -106,16 +106,30 @@ public class GoodsStepTests
         Assert.True(worst <= 1e-12, $"最大の差 {worst:E2}（{at}）");
     }
 
-    /// <summary>T16 の 2 つ目：需給が釣り合い値段が基準に在る市場は、元の値段とビットで同じ（対数へ行って戻す丸めを出さない）。</summary>
+    /// <summary>T16 の 2 つ目：止まった値段は元の値とビットで同じ（対数へ行って戻す丸めを出さない）。需給が釣り合い値段が基準の隣の数（±3 つ）に在る市場と、供給の無い財が高い所で止まった値段の隣の数。
+    /// 供給の無い財は、止まれば眠りの印（AtRest）が立つ。釣り合って動かない財には立たない。⚠突然変異：動かない時に元の値段を返さない・眠りの印を立てない → 赤。</summary>
     [Fact]
-    public void T16_動かない値段は元の値とビットで同じ()
+    public void T16_止まった値段は元の値とビットで同じで供給の無い財は眠る()
     {
-        var k = new MarketFlow.GoodsK(new Coefficients()); var rnd = new Random(3);
+        var k = new MarketFlow.GoodsK(new Coefficients()); var rnd = new Random(3); int still = 0;
+        static double Near(double v, int ulp) { for (; ulp > 0; ulp--) v = Math.BitIncrement(v); for (; ulp < 0; ulp++) v = Math.BitDecrement(v); return v; }
         for (int i = 0; i < 2000; i++)
         {
-            double refAbs = Math.Exp(rnd.NextDouble() * 8 - 3), d = Math.Exp(rnd.NextDouble() * 8);
-            double got = MarketFlow.GoodsStep(k, refAbs, d, d, d, 0, refAbs, 1, out var walk);
-            Assert.True(walk.Unmoved && BitConverter.DoubleToInt64Bits(got) == BitConverter.DoubleToInt64Bits(refAbs), $"{refAbs:R} → {got:R}");
+            double refAbs = Math.Exp(rnd.NextDouble() * 8 - 3), d = Math.Exp(rnd.NextDouble() * 8), at = Near(refAbs, i % 7 - 3);
+            double got = MarketFlow.GoodsStep(k, at, d, d, d, 0, refAbs, 1, out var walk);
+            Assert.True(walk.Unmoved && !walk.AtRest && BitConverter.DoubleToInt64Bits(got) == BitConverter.DoubleToInt64Bits(at), $"{at:R} → {got:R}");
         }
+        for (int i = 0; i < 40; i++)
+        {
+            double refAbs = Math.Exp(rnd.NextDouble() * 8 - 3), p = 20 * refAbs; MarketFlow.GoodsWalk walk = default;
+            for (int n = 0; n < 20_000 && !walk.Unmoved; n++) p = MarketFlow.GoodsStep(k, p, 7, 0, 0, 0, refAbs, 1, out walk);
+            Assert.True(walk.AtRest && p > 20 * refAbs, $"供給の無い財が止まらない・眠らない（{p / refAbs}）");
+            for (int u = -3; u <= 3; u++)
+            {
+                double at = Near(p, u), got = MarketFlow.GoodsStep(k, at, 7, 0, 0, 0, refAbs, 1, out walk);
+                if (walk.Unmoved) { still++; Assert.True(BitConverter.DoubleToInt64Bits(got) == BitConverter.DoubleToInt64Bits(at), $"{at:R} → {got:R}"); }
+            }
+        }
+        Assert.True(still > 100, $"動かない盤が {still}");
     }
 }
