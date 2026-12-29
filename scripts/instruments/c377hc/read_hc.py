@@ -32,21 +32,26 @@ def first(d, s):
 
 def before(b, l, s, y0):
     t = min(first(b, s), first(l, s)); A, B = ([(h, c) for h, c in rows(f'{d}/nation_s{s}.tsv') if int(c[h.index('quarter')]) < t and int(c[h.index('year')]) < y0] for d in (b, l))
-    if len(A) != len(B): return t, len(A), -1
-    if not A: return t, 0, 0
+    if len(A) != len(B): return t, len(A), -1, '行の数が違う'
+    if not A: return t, 0, 0, ''
     ix = [(A[0][0].index(x), B[0][0].index(x)) for x in A[0][0] if x in B[0][0]]
-    return t, len(A), sum(any(x[1][i] != y[1][j] for i, j in ix) for x, y in zip(A, B))
+    D = [(x, [A[0][0][i] for i, j in ix if x[1][i] != y[1][j]]) for x, y in zip(A, B)]; D = [d for d in D if d[1]]
+    f = min(D, key=lambda d: int(d[0][1][d[0][0].index('quarter')]), default=None)   # 最初に違った行（反証 低 1）
+    return t, len(A), len(D), '' if f is None else ' '.join(f'{k}={v}' for k, v in list(zip(f[0][0], f[0][1]))[:4]) + ' 列 ' + '・'.join(f[1][:12])
 
 
-b1, b2, l1, l2 = sys.argv[1:5]; low = {}
+b1, b2, l1, l2 = sys.argv[1:5]; low, high = {}, []
 for k, (lab, b, l, seeds) in enumerate((('M', b1, l1, range(1, 11)), ('S11', b2, l2, range(11, 21)))):
     X, Y = [mb(b, s) for s in seeds], [mb(l, s) for s in seeds]
     print(f'== {lab}\n① 医療の値≠0.5×充足 の国×年：線 {sum(r[1] for r in Y)}/{sum(r[2] for r in Y)}・基線 {sum(r[1] for r in X)}/{sum(r[2] for r in X)}')
-    print('② 法の前の行（種：最初の四半期・行の数・違う行）：' + ' '.join('s{}:{}・{}・{}'.format(s, *before(b, l, s, x[3])) for s, x in zip(seeds, X))); print('③ 年\t国\t線÷基線\t紙\t差')
+    Z = [(s, before(b, l, s, x[3])) for s, x in zip(seeds, X)]
+    print('② 法の前の行（種：最初の四半期・行の数・違う行）：' + ' '.join('s{}:{}・{}・{}'.format(s, *z[:3]) for s, z in Z)); print(*(f'   s{s} の最初の違い：{z[3]}' for s, z in Z if z[2]), sep='\n', end='\n' if any(z[2] for s, z in Z) else ''); print('③ 年\t国\t線÷基線\t紙\t差')
     for y in (1850, 1880, 1913, 1949):
         for n in STOP:
             v = S.median([r[0][n, y] for r in Y if (n, y) in r[0]] or [float('nan')]) / S.median([r[0][n, y] for r in X if (n, y) in r[0]]); w = REF.get((n, y))
             print(f'{y}\t{n}\t{v:.3f}\t' + (f'{w[k]:.3f}\t{v - w[k]:+.3f}' if w else '-\t-'))
             if w and v < w[k] - 0.05: low.setdefault((n, y), []).append(lab)
+            if w and v > w[k] + 0.05: high.append(f'{y} {n} {lab} {v - w[k]:+.3f}')
 hit = [f'{y} {n}' for (n, y), v in low.items() if len(v) == 2]
 print('止めて読む線：' + ('〈止めて読む〉 ' + '・'.join(hit) if hit else '当たり無し') + '（片方だけ：' + ('・'.join(f'{y} {n} {v[0]}' for (n, y), v in low.items() if len(v) == 1) or '無し') + '）')
+print('紙より 0.05 を超えて高い（記録だけ・止めない）：' + ('・'.join(high) or '無し'))   # 反証 低 5

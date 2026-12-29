@@ -1998,7 +1998,7 @@ public sealed class Simulation
             foreach (var p in World.Regions[ri].Pops) { litSum += p.Literacy * p.Size; healthSum += p.HealthFill * p.Size; foodMet += p.FoodMet; foodNeed += p.FoodNeed; rMet += p.FoodMet; rNeed += p.FoodNeed; }
             regionFoodRaw[ri] = rNeed > 1e-9 ? PoliticalQuantities.Clamp01(rMet / rNeed) : 1.0;
         }
-        // 医療の値は、住民が買えた医者の役務の充足だけで決まる（(2385)・台帳 A150）。社会保障の法と国庫の支払い率からの道は、給付・年金・薬の保険が住民の買える量を動かす形だけ。識字も読まない
+        // 医療の値は、住民が買えた医者の役務の充足だけで決まる（(2385)・台帳 A150）。社会保障の法と国庫の支払い率からの道は、給付と年金が住民の手持ちを増やす形だけ（薬の保険は医薬品だけに掛かり、医者の役務には直に届かない）。識字も読まない
         double doctorCare = healthSum / pop;   // 医者の役務（医療財）の消費＝乳児死亡の低下。医者が居ない/買えない社会は人口が伸びにくい
         // 実医療財の消費(HealthFill)の扱い。〔履歴 Simulation.cs#272〕
         double healthcare = c.DoctorHealthcareSubstitute * doctorCare;
