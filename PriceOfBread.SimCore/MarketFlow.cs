@@ -166,6 +166,7 @@ public static class MarketFlow
             else
             {
                 m.Price = GoodsStep(gk, m.Price, totalDemand, m.LastProduced, m.Stock, m.LastExport, System.Math.Max(good.RefPrice * pl, Eps), h, out var walk);
+                if (insOn) Instruments.ObPrice(region, m);
                 if (walk.AtRest) m.FlowAsleep = true;
                 switch (walk.Path)
                 {
