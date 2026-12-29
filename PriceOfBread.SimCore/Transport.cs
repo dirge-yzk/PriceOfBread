@@ -52,8 +52,8 @@ public static class Transport
         return false;
     }
 
-    /// <summary>港の投資の門の盤面の側（投資家と国庫が同じ 1 本を読む）：この港の待ちがまだ残り、国の船が足りない。</summary>
-    internal static bool PortHelps(World w, Region r) => PortWaits(r) && ShipsShort(w);
+    /// <summary>測りの枝 probe/ss-wake-shut（main に入れない）：港の投資の門を常に閉じる（投資家も国庫も払わない）。休みの行を全部見る事だけの分を取り出す。</summary>
+    internal static bool PortHelps(World w, Region r) => false;
 
     /// <summary>重さ 1 の荷が片方の端の州から取る帆船の時間（月）＝(海の km÷速さ＋港の待ちの割合×港の月)÷2。両端で 1 回の片道になる。清算の成約がこれで海の残りを引く。</summary>
     internal static double SailTimeOf(double weight, double seaKm, double wait, Coefficients c) => weight * (seaKm / c.ShipSailKmPerMonth + wait * c.ShipSailPortMonths) * 0.5;

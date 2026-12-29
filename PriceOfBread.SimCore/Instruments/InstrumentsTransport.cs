@@ -166,7 +166,7 @@ public static partial class Instruments
             if (r.IsPort) { thrPort += r.LastTradeThrottle; nPort++; } else { thrIn += r.LastTradeThrottle; nIn++; }
             if (r.IsPort && r.PortCapacity < r.LastTradePotential) gate++;
         }
-        if (!Transport.ShipsShort(w)) gate = 0;
+        gate = 0;
         double mm = TgtMonth.TryGetValue(w, out var t) && t[1] > 0 ? t[0] / t[1] : double.NaN;
         return F(all > 0 ? inland / all : double.NaN) + "\t" + F(mm) + "\t" + F(thr / w.Regions.Count) + "\t" + L(gate)
             + "\t" + F(nIn > 0 ? thrIn / nIn : double.NaN) + "\t" + F(nPort > 0 ? thrPort / nPort : double.NaN);
