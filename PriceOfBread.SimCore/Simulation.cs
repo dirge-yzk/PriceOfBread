@@ -1684,6 +1684,7 @@ public sealed class Simulation
         }
         double soldierPayFill = payFull > 1e-9 ? milEnvelope / payFull : 1.0;
         if (!(soldierPayFill >= 0)) soldierPayFill = 0; else if (soldierPayFill > 1) soldierPayFill = 1;   // 否定形＝NaN は払わない側
+        if (Instruments.On) Instruments.SoldierVacPay(World, soldierBasePay, soldierPayFill);   // 計器（読むだけ）：請求と同じ盤で比べる＝下の州の環が専売の率などを書き替える前
         double equipRoom = Math.Max(0, milEnvelope - payFull * soldierPayFill);   // 給与の後に残る器＝装備の上限（必要額で切る前＝恒常性の信号の分子）
         if (!(equipRoom >= 0)) equipRoom = 0;
         double equipClaimNat = 0;   // 州ループで立った装備の請求（首都・r を掛ける前）＝下の質の残り
@@ -1778,7 +1779,7 @@ public sealed class Simulation
         }
         World.LastMilitaryClaimPerMonth = new MoneyPerMonth(equipClaimNat);   // 給与と質（幹部の給与）は兵士の給与の請求（LastSoldierPayPerMonth）の側＝旧と同じく余剰からは引かない〔履歴 Simulation.cs#230〕
         // 払える額（Q1）＝max(0, 国庫)＋当月の歳入の見込み（LastRevenue）。〔履歴 Simulation.cs#231〕
-        if (Instruments.On) { Instruments.Begin(World); Instruments.SoldierVacPay(World, soldierBasePay, soldierPayFill); }   // 計器（読むだけ）：今月の請求の写しを始める
+        if (Instruments.On) Instruments.Begin(World);   // 計器（読むだけ）：今月の請求の写しを始める
         // (2277) 社会保障と年金の請求は月初に、買う時と同じ値段・同じ月の請求で出す（食の代金−手持ち×届き）。払いは率が決まった後（下）
         var relief = Fiscal.Relief(World, World.Coef, World.SocialSecurityLaw);
         World.LastWelfareCostPerMonth = new MoneyPerMonth(relief.WelfareClaim);
