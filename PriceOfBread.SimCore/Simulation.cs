@@ -1912,7 +1912,7 @@ public sealed class Simulation
                             lpr.Scale = Math.Max(0, lpr.Scale * (1.0 - World.Coef.WarLivestockRequisition * Math.Min(1.0, r.LastWarIntensity)));
                 // (1803) c239sw 大恐慌の廃棄（国の GDP の落ち込みで工業化度・旧世代・座礁・休止の席を直に削る近道）を消した＝席が減るのは傷みと戦災だけ（設計 skeleton_1209 丁）。GdpDrawdown は他の読み手のために残す。〔履歴 Simulation.cs#252〕〔履歴 Simulation.cs#253〕〔履歴 Simulation.cs#254〕
                 // SettleStateSpent〔履歴 Simulation.cs#255〕
-                World.SettleStateSpent(r);   // SettleStateSpent〔履歴 Simulation.cs#256〕
+                World.SettleStateSpent(r); if (Instruments.On) { Instruments.WaterMonth(World, r); Instruments.StackCare(World, r); }   // SettleStateSpent〔履歴 Simulation.cs#256〕
                 // 注〔履歴 Simulation.cs#257〕
             }
         ProbeCheck("月次経済");
@@ -1944,7 +1944,7 @@ public sealed class Simulation
         World.Cost[CostLedger.TownFoodCosts] += World.Regions.Count;   // 計算量の台帳：農村と町の移りの食の代金
         foreach (var r in World.Regions)
         {
-            var food = EconomyStep.FoodCostPerHead(r, World.Coef, World);   // 今月の決算の後の棚
+            if (Instruments.On && !World.WarmupFrozen) { Instruments.SvcMonth(World, r); Instruments.StackRegion(World, r); } var food = EconomyStep.FoodCostPerHead(r, World.Coef, World);   // 今月の決算の後の棚
             if (Instruments.On && !World.WarmupFrozen) Instruments.UrxPd(World, r, food, serfFree);   // WarmupFrozen〔履歴 Simulation.cs#264〕
             bool insPd = Instruments.On; if (insPd) { Instruments.ClsUrbBegin(r); }   // Instruments〔履歴 Simulation.cs#265〕・(1506) clsflow_s の農村と都市の移りの前
             PopDecision.Run(r, World.Coef, food, serfFree); if (insPd) Instruments.ClsUrbEnd(World);   // §9-D（地域内の階級遷移）・(1506) 移りの後
@@ -2113,7 +2113,7 @@ public sealed class Simulation
         // popprobe が読む。〔履歴 Simulation.cs#286〕
         World.DiagCapacity = capacity; World.DiagCapacityBaseline = capacityBaseline; World.DiagAnchorBaseline = baseline;   // DiagCapacity〔履歴 Simulation.cs#287〕
         World.DiagHealthcare = healthcare; World.DiagDoctorCare = doctorCare;
-        World.DiagLandAnchor = arableSum;
+        World.DiagLandAnchor = arableSum; if (Instruments.On) Instruments.StackPeople(World, capacity, capacityBaseline, healthcare, doctorCare, sanitation);
         // DiagStapleNetImport〔履歴 Simulation.cs#288〕
         // 出生率＝女性の識字で下がる（人口転換の因果＝女子教育→少子化）。賃金保持の無い社会は女子に教育が届きにくい（係数 FemaleLitFloor＝0.6）。
         // 初等識字（開始点まで）は出生率に効かない（実証準拠）＝無学な社会は従来の較正値のまま。
@@ -2385,7 +2385,7 @@ public sealed class Simulation
                 {
                     double need = -p.Savings.Value;
                     // 受け手は重み1（頭数0の POP でも受ける＝旧と同じ）。〔履歴 Simulation.cs#337〕
-                    if (Instruments.On) Instruments.InvfinBackstop(World, p);   // (1472) invfin_s
+                    if (Instruments.On) { Instruments.InvfinBackstop(World, p); Instruments.LossWho(World, r, p, need); }   // (1472) invfin_s
                     (one ??= new List<Pop>(1)).Clear(); one.Add(p);
                     World.Transfer((null, null), (World, one, unit ??= [1.0]), need, outside: World.Outside.Credit);
                     World.LossFinanced += need; // 可視化：損失の負債化を累積記録
