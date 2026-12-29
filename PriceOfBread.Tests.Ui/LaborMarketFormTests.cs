@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(469) 線 mw：労働の下限の撤去（崖 <see cref="Coefficients.LaborFloorOffGate"/>・帯の床〔旗 LaborBandFloorOffGate は (1175) で焼いた＝常に撤去〕）と最低賃金法（<see cref="PolicyAxis.MinimumWage"/>）の番人。
+/// <summary>★(469) 線 mw：労働の下限の撤去（崖＝旗は (2386) で消した・帯の床〔旗 LaborBandFloorOffGate は (1175) で焼いた＝常に撤去〕）と最低賃金法（<see cref="PolicyAxis.MinimumWage"/>）の番人。
 /// ★(459) 線 lw の法の軸の番人を土台にし、留保賃金の広がり σ の番人を撤去の番人へ置き換えた。
 /// ★(475) 合流で既定を倒した（2・1・1）。旗 0 は (475) より前の挙動と厳密恒等（成績表の全行一致は線の腕 A が見た）＝ここは機構の形と、軸の配線の漏れを見る。
 /// 期待値は実装と同じ出所から作らない：旧の式はテストの中に書き直した参照実装、軸の件数は表ごとに別の出所（列挙・表・文言・方針の欄の反射）から数える。</summary>
@@ -17,22 +17,9 @@ public class LaborMarketFormTests
     private static Producer Human(int good) => new() { GoodId = good, RecipeName = "" };
 
     [Fact]
-    public void 崖の撤去のゲートが0なら採算の率は旧の式とビットで一致する()
-    {
-        var c = new Coefficients { LaborFloorOffGate = 0 };   // ★(475) 既定は倒した（2・1・1）＝旧の崖は旗 0 で選ぶ
-        foreach (int g in new[] { Catalog.LaborId, Catalog.FarmLaborId, Catalog.AdvLaborId, Catalog.SteelId })
-            foreach (double mc in new[] { 0.1, 0.35, 1.7 })
-                foreach (double k in new[] { 0.0, 0.5, 0.97, 1.0, 1.03, 1.2, 1.5, 1.51, 3.0, 40.0 })
-                {
-                    double price = mc * k;
-                    Assert.Equal(OldProfitFactor(price, mc, c.SupplySlope), EconomyStep.ProfitFactor(Human(g), price, mc, c));
-                }
-    }
-
-    [Fact]
     public void 崖の撤去が2なら人力の供給は原点を通る線形で満額の値段は旧と同じ_弾力を残す()
     {
-        var c = new Coefficients { LaborFloorOffGate = 2 };
+        var c = new Coefficients();
         double mc = 0.35, slope = c.SupplySlope;
         foreach (int g in new[] { Catalog.LaborId, Catalog.FarmLaborId })
         {
@@ -73,7 +60,6 @@ public class LaborMarketFormTests
     public void 世界の崖の撤去が2でも労働の値段は自己費用の下を通り_保存則と有限性は保たれる()
     {
         var b = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        b.World.Coef.LaborFloorOffGate = 2;
         var moneyB = new MoneyConservation(b.World);
         b.Run(8);
         moneyB.Check(b.World);
@@ -86,22 +72,6 @@ public class LaborMarketFormTests
         double belowSupply = EconomyStep.ProfitFactor(human, mcb * 0.9, mcb, b.World.Coef);
         Assert.True(belowSupply > 0, "崖が外れていない（自己費用の 0.9 倍の値段で供給が 0）");
         Assert.Equal(mcb * 0.9 / (mcb * (1.0 + b.World.Coef.SupplySlope)), belowSupply, 12);   // 原点を通る線形（満額になる値段は旧と同じ mc×(1＋SupplySlope)）
-        var legacy = new Coefficients { LaborFloorOffGate = 0 };
-        Assert.Equal(0.0, EconomyStep.ProfitFactor(human, mcb * 0.9, mcb, legacy));            // 対照＝崖のある旧は自己費用の下で供給が 0
-    }
-
-    [Fact]
-    public void 既定の旗は2で明示と同じ軌道()
-    {
-        // ★(475) 合流で既定を倒した（作者 2026-10-20「理由のない底よりは、底なしの方が健全です。」）＝既定が黙って戻ると赤
-        var c = new Coefficients();
-        Assert.Equal(2.0, c.LaborFloorOffGate);
-        var a = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        var b = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        b.World.Coef.LaborFloorOffGate = 2.0;
-        a.Run(4); b.Run(4);
-        Assert.Equal(LaborPrice(a), LaborPrice(b));
-        Assert.Equal(a.World.Region.Markets[Catalog.FarmLaborId].Price, b.World.Region.Markets[Catalog.FarmLaborId].Price);
     }
 
     // ---------------------------------------------------------------- 帯の床の撤去（MarketFlow・労働 3 財の枝の中だけ）

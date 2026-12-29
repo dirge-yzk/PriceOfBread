@@ -1,0 +1,27 @@
+事前登録 m2386 c377dm（恒等・key dm）　基点 origin/main 73da0e95f　〈AI の推奨・確認待ち〉
+
+[1] 恒等・予言 0（成績表の全行・セーブ以外のどの列も動かない）
+  項 1 旧世代の設備の 2 欄を消す／項 2 旗 LaborFloorOffGate を消す／項 3 注の例外 ⑩ の番号。
+  ビットの根拠：2 欄は書き手が減価 2 行（EconomyStep.cs:876 の *= 1-dep・Diplomacy.cs:2238 の *= 1-wear）だけで、開幕から 0.0。0.0*(1-x)=0.0、足す値も引く値も 0.0。
+  旗は既定 2.0・0 より大きいかだけを読む＝条件が常に真。式は触らない。
+
+[2] 消す物と残す物（読み手の grep は origin/main 73da0e95f の全域・git grep）
+  消す：Model.cs:704 OldVintageCapital・:707 StrandedVintage・:709 ProductiveIndustrialization／EconomyStep.cs:876／Diplomacy.cs:2238 の前半／Coefficients.p10_ai_silver_overrides.cs:13 LaborFloorOffGate
+  読み替え：Instruments/InstrumentsCapacity.cs:59・Instruments/Instruments.cs:1320（ProductiveIndustrialization→Industrialization）・FactoryIdeologyInstrumentTests.cs:106
+  条件だけ：EconomyStep.cs:2576・Instruments/InstrumentsBuyShadow.cs:67・:424
+  画面（未確認・起動しない）：GameViewModel.Production.cs の CapitalTip（宣言・:785 の代入・:1091 の写し）と ProductionPage.axaml:322 の注／GameViewModel.Map.cs:126〜131 は注だけ
+  残す：Model.cs:708 TotalIndustrialization（=> Industrialization の別名・名簿 4 の線で名ごと消える）
+  0 でない値を 2 欄へ書く行：SimCore・App・Display・Runner・scripts に無い。Tests は FactorySignalTests.cs:150（=2）と IndustrializationReaderTests.cs:110（=0.5）だけ（どちらも消す）。ほかの試験の書き込みは 0。
+  POB_COEF・SaveGame の名前：LaborFloorOffGate を名指す scripts・measurements の台本は無い（measurements は過去の記録の文だけ）。セーブは反射で州の欄を列挙＝州の欄が 2 つ減る（savetest で往復を確かめる・印は変えない見込み）。
+  他の線との重なり：c377hc は Simulation.cs だけ、c377sm は PopDecision.cs だけ。EconomyStep.cs・Diplomacy.cs・Model.cs・RetiredNameRosterTests.cs の持ち主は dm。
+
+[3] 足す試験と突然変異・件数の予言
+  足す：RetiredNameRosterTests に新しい名簿の行 DeletedVintage2386（OldVintageCapital|StrandedVintage|ProductiveIndustrialization|LaborFloorOffGate）＝許可 0 件（SimCore・Runner は走査で一致が要る）。
+  削る：LaborMarketFormTests の 2 本（旗 0 の旧の式・既定の旗は 2）＝−2。FactoryEquipmentTests の〈ヴィンテージの 2 つは 0〉＝−1（その 1 本だけの試験）。FactoryEquipmentTests の数の行 InlineData＝−1。
+  試験の数の予言：Tests・Tests.Ui 合計 5839 → 5835（−4）。
+  突然変異：欄を戻す→名簿の番人が赤／旗を戻す→名簿の番人が赤／ProfitFactor の条件を常に偽→LaborMarketFormTests の〈原点を通る線形〉が赤／条件から IsHumanLaborSupply を外す→対象外の主張が赤。
+  計器の列は増減なし（Instruments の読みは Industrialization に替えるだけ）。
+
+[4] 合流の腕 Z に渡す宣言：恒等・--tests-delta -4（ident.sh の旗の字は合流が確かめる）
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。線は ident・腕 B・成績表の腕を回さない。

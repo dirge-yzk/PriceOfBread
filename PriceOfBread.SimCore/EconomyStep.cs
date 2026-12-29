@@ -873,7 +873,6 @@ public static class EconomyStep
             // 減価は一定率。〔履歴 EconomyStep.cs#108〕
             double dep = coef.IndDepreciation;
             region.Industrialization *= 1.0 - dep;
-            region.OldVintageCapital *= 1.0 - dep;   // dep〔履歴 EconomyStep.cs#110〕
             if (FactoryEquipment.SlotsActive(coef, region)) FactoryEquipment.WearSlots(region, dep, costL);   // (1606) ① 旗 SlotWear：席（(1625) 国営の席も）を工業化度と同じ率で傷める（旗 0＝(1602) ⑤ の席は減価しない）
         }
 
@@ -2573,7 +2572,7 @@ public static class EconomyStep
     /// </summary>
     internal static double ProfitFactor(Producer s, double price, double mc, Coefficients coef)
     {
-        if (coef.LaborFloorOffGate > 0 && IsHumanLaborSupply(s))
+        if (IsHumanLaborSupply(s))
         {
             if (!(price > 0)) return 0.0;
             double full = mc * (1.0 + coef.SupplySlope);   // 満額になる値段（旧と同じ位置）

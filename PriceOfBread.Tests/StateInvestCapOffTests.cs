@@ -23,7 +23,7 @@ public class StateInvestCapOffTests
 
     private static Region CapitalRegion(World w) => w.Regions.First(r => r.CapitalEnabled && r.InvestorPopIndex >= 0);
 
-    private static void SetInd(Region r, double v) { r.Industrialization = v; r.OldVintageCapital = 0; r.StrandedVintage = 0; }
+    private static void SetInd(Region r, double v) { r.Industrialization = v; }
 
     /// <summary>T1：工業化度 0 と 9（州の上限 5 の上）の州で、適格が同じ・その州の工場の儲けが信号に入る。</summary>
     [Fact]

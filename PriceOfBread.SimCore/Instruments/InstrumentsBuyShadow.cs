@@ -64,7 +64,7 @@ public static partial class Instruments
         double mc = self + grade + inputs;
         double price = double.IsNaN(priceOv) ? r.Markets[s.GoodId].Price : priceOv, pf;   // priceOv＝T0b が値段を差し替えて読む（既定 NaN＝今までの呼びと同じ値）
         bool humanLabor = (s.GoodId == Catalog.LaborId || s.GoodId == Catalog.FarmLaborId) && s.RecipeName.Length == 0 && s.Inputs.Count == 0;
-        if (c.LaborFloorOffGate > 0 && humanLabor)
+        if (humanLabor)
         {
             double full = mc * (1.0 + c.SupplySlope);
             pf = !(price > 0) ? 0.0 : full > 0 ? System.Math.Min(1.0, price / full) : (full == 0 ? 1.0 : 0.0);
@@ -421,7 +421,7 @@ public static partial class Instruments
             if (b < 0) continue;
             double pf;
             bool humanLabor = (p.GoodId == Catalog.LaborId || p.GoodId == Catalog.FarmLaborId) && p.RecipeName.Length == 0 && p.Inputs.Count == 0;
-            if (c.LaborFloorOffGate > 0 && humanLabor)
+            if (humanLabor)
             {
                 double full = mc * (1.0 + c.SupplySlope);
                 pf = !(pLoc > 0) ? 0.0 : full > 0 ? System.Math.Min(1.0, pLoc / full) : (full == 0 ? 1.0 : 0.0);

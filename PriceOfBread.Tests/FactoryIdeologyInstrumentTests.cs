@@ -103,7 +103,7 @@ public class FactoryIdeologyInstrumentTests
                         if (s.Scale == 0 && s.Output == 0) continue;
                         double rp = Catalog.RefPrices[s.GoodId];
                         cap += s.Capacity * rp; des += s.DesiredOutput * rp; outp += s.Output * rp; fil += s.DesiredOutput * s.LastInputFill * rp; mfil += s.DesiredOutput * s.LastMaterialFill * rp; built += s.BuiltScale;
-                        ind += s.Capacity * rp * rg.ProductiveIndustrialization;
+                        ind += s.Capacity * rp * rg.Industrialization;
                         if (popSeen.Add((rg, s.LaborPopIndex))) popKsum += rg.Pops[s.LaborPopIndex].Size;
                         // 投入の律速の分類を番人の側で書き直す：労働財の投入の配給率の最小が LastInputFill に一致すれば労働・そうでなく全投入の最小が一致すればその他
                         var labIn = s.Inputs.Where(x => x.GoodId == Catalog.LaborId || x.GoodId == Catalog.AdvLaborId || x.GoodId == Catalog.FarmLaborId).ToList();
