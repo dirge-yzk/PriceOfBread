@@ -445,7 +445,7 @@ internal static class PlayHarness
         sb.AppendLine(PlayFacts.WarSeatNote(w));   // (1674) T19
         sb.AppendLine(PlayFacts.ConstructionNote(w));   // (1705) tp14-2
         // ★(450) §2-21：画面が操作させるのは軍事費の**合計**の 1 本（段ボタン＝MilitarySpendingTarget 0.25／0.5／0.75／1）だけ。陸海の比は毎四半期 AI と同じ関数が決める（作者 2026-09-23）＝置いても次の四半期に書き換わる。
-        sb.AppendLine($"軍事費（合計＝操作できる唯一の 1 本 MilitarySpendingTarget）： 目標 {w.Policy.MilitarySpendingTarget:P0}　実効 {w.MilitarySpending.Value:P0}（目標は 25% 刻みの段に丸まる＝置いた目標 {w.Policy.MilitarySpendingTarget:P0} は {Government.MilitaryTotalTarget(w, w.Policy):P0} の段・平時は 25% より下へ置けない・100% は総動員の戦時だけ）　うち陸 {w.ArmyUpkeep:P0}・海 {w.NavyUpkeep:P0}（陸海の比は毎四半期 AI と同じ関数が決める＝置けない）　植民地維持 {w.LastColonialUpkeepPerMonth:N0}");
+        sb.AppendLine($"軍事費（合計＝操作できる唯一の 1 本 MilitarySpendingTarget）： 目標 {w.Policy.MilitarySpendingTarget:P0}　実効 {w.MilitarySpending.Value:P0}（目標は 25% 刻みの段に丸まる＝置いた目標 {w.Policy.MilitarySpendingTarget:P0} は {Government.MilitaryTotalTarget(w, w.Policy):P0} の段・平時は 25% より下へ置けない・100% は総動員の戦時だけ）　うち陸 {w.ArmyUpkeep:P0}・海 {w.NavyUpkeep:P0}（陸海の比は毎四半期 AI と同じ関数が決める＝置けない）");
         sb.AppendLine(PlayFacts.MilitaryAmountLine(Military.EnvelopeOf(w, coef), w.LastSoldierPayPerMonth.Value, w.FiscalFundingRatio.Value, w.SoldierSizeK(), w.LastMilitaryClaimPerMonth.Value));   // (2234) 枠・給与（兵 千人あたり）・装備の額
         {   // ★(435) 置いた目標（現在値は上の行・税率が目標に追従しない件は現在と目標を並べて読む）
             var pt = w.Policy;

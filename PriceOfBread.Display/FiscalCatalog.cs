@@ -31,7 +31,6 @@ public static class FiscalCatalog
         I(TreasuryCat.EngineerInvite, "技師の招聘", FiscalSide.Outlay),
         I(TreasuryCat.Interest, "国債の利払い", FiscalSide.Outlay), I(TreasuryCat.DebtRepay, "国債の償還", FiscalSide.Outlay),
         I(TreasuryCat.FactoryBuild, "工場の建設", FiscalSide.Outlay), I(TreasuryCat.Subsidy, "補助金", FiscalSide.Outlay),
-        I(TreasuryCat.ColonialUpkeep, "植民地の維持", FiscalSide.Outlay),
         I(TreasuryCat.TributeOut, "貢納の支払", FiscalSide.Outlay), I(TreasuryCat.WarCost, "戦費", FiscalSide.Outlay),
         I(TreasuryCat.OtherOut, "その他の支出", FiscalSide.Outlay),
     ];

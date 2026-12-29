@@ -8,7 +8,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1716) c212ts 開幕の海運の容量を、助走の最初の四半期の後に今の買いの規則の不動点の式で解く（旗 OpeningTransportSolved）の機構の試験。事前登録 measurements/m1716_20261208_prereg_ts.txt。
-/// 期待値は試験が自分の式で書く（目標＝(1881) c260tt 州の潜在量の和×(1＋植民地の船の負担)・旧＝人口×係数×(1＋脅威の重み×脅威比)×(1＋混雑の重み×州の (1−律速) の平均)・不動点＝(1885) c261sr 目標〔船の買いが沈んだ分を埋めて目標との差を r で縮める〕）＝Transport の関数から作らない。
+/// 期待値は試験が自分の式で書く（目標＝(1881) c260tt 州の潜在量の和・旧＝人口×係数×(1＋脅威の重み×脅威比)×(1＋混雑の重み×州の (1−律速) の平均)・不動点＝(1885) c261sr 目標〔船の買いが沈んだ分を埋めて目標との差を r で縮める〕）＝Transport の関数から作らない。
 /// 盤面は試験の中で置く（全ての国の世界・助走 1 四半期・2 国・1 国）。旗は試験の中で国ごとに置く（国の係数は ToScenario が国ごとに作る）。
 /// </summary>
 public class OpeningTransportTests
@@ -26,8 +26,8 @@ public class OpeningTransportTests
     internal static double TargetOf(World w)
     {
         double t = 0;
-        foreach (var r in w.Regions) if (r.LastTradePotential > 0) t += r.LastTradePotential;   // (1881) c260tt 目標＝州の潜在量の和×(1＋植民地の船の負担)
-        return t * (1.0 + w.ColonialShipBurden);
+        foreach (var r in w.Regions) if (r.LastTradePotential > 0) t += r.LastTradePotential;   // (1881) c260tt 目標＝州の潜在量の和
+        return t;
     }
 
     /// <summary>試験が自分で書く不動点：(1885) c261sr 減耗 (1−d) で沈んだ分を埋め〈目標−月の初めの容量〉×r を買い切る規則で容量が動かない値＝目標。買い手（投資家の居る州）が無ければ 0。</summary>

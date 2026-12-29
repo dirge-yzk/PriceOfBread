@@ -3,7 +3,7 @@ using PriceOfBread.SimCore;
 using Xunit;
 namespace PriceOfBread.Tests;
 // (2086) c309ds 塵の桁の境界の機構の盤（線 塵・設計 D:/PoB_work/spare_1205/root1219_constr.md 1-4）。
-// 買う口 InternationalMarket.Procure と船の買い Transport.ShipWantPerRegion・BuyToward・国の中の買い ProcureNationalFrom は、
+// 買う口 InternationalMarket.Procure と船の買い Transport.ShipWantPerRegion・BuyShips・国の中の買い ProcureNationalFrom は、
 // 塵の桁（1e-9 以下）の量も 0 に削らず、正なら買って容量に足す・払いは買った量×値段（大きさで削らない）。
 // 盤面は試験の中で置き、期待の値は盤に置いた数（在庫・貯蓄・値段）から書く（エンジンの出力から作らない）。
 // 旧の形（1e-9 の境界）では D1〜D6 が全て赤・突然変異ごとの赤は measurements/m2100_20261220_prereg_ds.txt の表（(2100) c313ds＝線 塵の 3 回目で写した・D4 にお金の側を足した）。

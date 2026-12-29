@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// (1473) 線 c159pr 旗 RailPairedBuy（Transport.BuyToward の線路の枝で、線路の財と機関車を対で買う）の機構の試験。事前登録 measurements/m1473_20261130_prereg_pr.txt。
+/// (1473) 線 c159pr 旗 RailPairedBuy（焼き込み済み＝今は Transport.BuyRail が、線路の財と機関車を対で買う）の機構の試験。事前登録 measurements/m1473_20261130_prereg_pr.txt。
 /// 盤面は試験の中で置く：単独の仏（seed 1789・外交の凍結・1 四半期回した後）・州の線路の道（旗 RailByRegion は焼き込み済み）・自国は機関車を未発見（G5 だけ発見済み）・世界の和は発見済み。
 /// 国の全ての州の線路の財と機関車の在庫 0・線路 0・投資家の貯蓄 0。買い手の州 A（港でない・投資家と商人が別の POP・座標あり・産出あり）の線路の財と機関車の生産者の産出を 0
 /// （代金は A の商人へ＝A の投資家の貯蓄の減り＝払った額）・A の投資家の貯蓄 1e9・船の容量 1e18（船の枝は買わない）・燃料 0。本番の Transport.Step を通る。
@@ -384,14 +384,15 @@ public class RailPairedBuyTests
         Is(50, d(a, c.RailGoodId), "貯蓄が戻った月の線路の財の需要"); Is(50, d(a, c.LocoGoodId), "貯蓄が戻った月の機関車の需要");
     }
 
-    /// <summary>船の盤：線路は買わない（世界が機関車を未発見）・容量 0・帆船だけ（値段 4）・投資家の居る州は A だけ・買い手は A の商人。敷く速さを〈50×1 単位の容量÷目標（潜在量の和×(1＋負担)）〉に置く＝欲しい量 50。</summary>
+    /// <summary>船の盤：線路は買わない（世界が機関車を未発見）・容量 0・帆船だけ（値段 4）・投資家の居る州は A だけ・買い手は A の商人。敷く速さを〈50×1 単位の容量÷目標（潜在量の和）〉に置く＝欲しい量 50。</summary>
     private static (double Demand, double Bought) Ship(double savings, double stock)
     {
         var bd = DemandBoard(0); var w = bd.W; var c = bd.C; var a = bd.A;
         w.WorldDiscovered![LocoRow] = false; w.ShipCapacity = 0; w.ShipSteamShare = new Share(0);
+        a.IsPort = true;   // 盤面の前提：港の州＝船に港までの陸の運賃が乗らない（内陸の州の運賃は ShipBuyNationTests の S5 が見る）
         foreach (int g in c.ShipGoodIds) foreach (var r in w.Regions) { var m = r.Markets[g]; m.Stock = 0; m.LastProduced = 0; m.LastImport = 0; m.Price = 4; }
         double target = 0; foreach (var r in w.Regions) { r.LastTradePotential = r.LastLandPotential; target += r.LastTradePotential; }   // 船の目標は海の潜在量
-        c.TransportBuildRate = 50 * c.TransportCapPerUnit / (target * (1 + w.ColonialShipBurden));
+        c.TransportBuildRate = 50 * c.TransportCapPerUnit / target;
         a.Markets[Catalog.SailingShipId].Stock = stock;
         a.Pops[a.MerchantPopIndex].SetSavings(savings);
         var d = StepDemand(w, c);
@@ -407,11 +408,11 @@ public class RailPairedBuyTests
         Is(25, Ship(100, 0).Demand, "貯蓄 100・在庫 0 の船の需要");
     }
 
-    /// <summary>燃料の盤：線路と船は買わない（容量が目標より大きい）・全て汽船・負担 0・燃料の率は〈買い手の居る州ごとに 40〉になる値。石炭の値段 5・原油は高くて選ばれない。</summary>
+    /// <summary>燃料の盤：線路と船は買わない（容量が目標より大きい）・全て汽船・燃料の率は〈買い手の居る州ごとに 40〉になる値。石炭の値段 5・原油は高くて選ばれない。</summary>
     private static (double Demand, double Bought) Fuel(double savings, double stock)
     {
         var bd = DemandBoard(0); var w = bd.W; var c = bd.C; var a = bd.A;
-        w.WorldDiscovered![LocoRow] = false; w.ColonialShipBurden = 0; w.ShipCapacity = 1e18; w.ShipSteamShare = new Share(1);
+        w.WorldDiscovered![LocoRow] = false; w.ShipCapacity = 1e18; w.ShipSteamShare = new Share(1);
         int buyers = 0;
         foreach (var r in w.Regions)
         {

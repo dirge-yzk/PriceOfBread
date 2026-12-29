@@ -8,7 +8,7 @@ namespace PriceOfBread.Tests;
 /// <summary>
 /// (1885) c261sr 船の買いに減耗の埋めを足し、海運の容量の不動点を目標にそろえる機構の試験。事前登録 measurements/m1885_20261214_prereg_sr.txt。
 /// 新の規則：船の買い〈容量の単位〉＝この月に沈んだ分（減耗の前−後）＋r×(目標−月の初めの容量)＝買い切れる時の月の後の容量は 月の初めの容量＋r×(目標−月の初めの容量)。
-/// 期待値は試験が自分の式で書く（目標＝正の潜在量の和×(1＋植民地の船の負担)・Transport の関数から作らない）。盤面は試験の中で置く（フランス 1 国・助走なし）。
+/// 期待値は試験が自分の式で書く（目標＝正の潜在量の和・Transport の関数から作らない）。盤面は試験の中で置く（フランス 1 国・助走なし）。
 /// </summary>
 public class ShipReplaceTests
 {
@@ -20,7 +20,6 @@ public class ShipReplaceTests
         var w = n.World;
         int k = 0;
         foreach (var r in w.Regions) r.LastTradePotential = 1000.0 * ++k;
-        w.ColonialShipBurden = 0.5;
         foreach (var r in w.Regions)
         {
             var sail = r.Markets[Catalog.SailingShipId]; var steam = r.Markets[Catalog.SteamshipId];
@@ -35,12 +34,12 @@ public class ShipReplaceTests
         return n;
     }
 
-    /// <summary>試験が自分で足す目標：正の潜在量の和×(1＋負担)。</summary>
+    /// <summary>試験が自分で足す目標：正の潜在量の和。</summary>
     private static double TargetOf(World w)
     {
         double t = 0;
         foreach (var r in w.Regions) if (r.LastTradePotential > 0) t += r.LastTradePotential;
-        return t * (1.0 + w.ColonialShipBurden);
+        return t;
     }
 
     private static double SailStock(World w) => w.Regions.Sum(r => r.Markets[Catalog.SailingShipId].Stock);

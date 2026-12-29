@@ -2391,7 +2391,7 @@ public static class EconomyStep
     }
 
     /// <summary>
-    /// 国家の全ての調達（軍需の発注・行政と電力と軍用電力・植民地の補給・海軍の燃料・侵攻の物資・武力解錠＝ Colonial.BuyUpkeepGood）と画面・診断の同じ量が読む。〔履歴 EconomyStep.cs#369〕
+    /// 国家の全ての調達（軍需の発注・行政と電力と軍用電力・海軍の燃料・侵攻の物資・武力解錠＝ Colonial.BuyUpkeepGood）と画面・診断の同じ量が読む。〔履歴 EconomyStep.cs#369〕
     /// </summary>
     internal static double StatePriceAfford(Region region, Coefficients coef, int gid)
     {

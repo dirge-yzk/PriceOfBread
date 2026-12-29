@@ -126,7 +126,7 @@ public sealed class MultiNationSim
     }
 
     /// <summary>
-    /// 入植者昇格（Colonial.Step）と**同じ動詞**を通す ＝人口・蓄え・資源賦存・気候ゲート・保存の記帳を二重定義しない。〔履歴 MultiNationSim.cs#20〕
+    /// 入植者昇格と**同じ動詞**を通す ＝人口・蓄え・資源賦存・気候ゲート・保存の記帳を二重定義しない。〔履歴 MultiNationSim.cs#20〕
     /// </summary>
     private void PromoteAllColonies()
     {
@@ -1834,7 +1834,7 @@ public static class CostLedger
         "清算：距離の表の素の計算（PairKmCore 相当・成分を引いた対・(1097)）",
         "清算：A-1 の生産者の一覧と P̂ を評価した生産者（州×財の生産者を清算ごとに並べた数＋行の門と決まり直しで見た生産者・(1144)）",
         "清算：A-1 の写しを 0 へ戻した生産者（その清算で並べた生産者だけ・(1159)）",
-        "輸送：船と線路の買いの巡回（州×財×月・買い手の POP が居て買いに進んだ州で見た財の数・(1485)）",
+        "輸送：船と線路の買いの巡回（州×財×月・線路は買いに進んだ州で見た財の数・船は売り手を探した州×財と訪ねた売り手×買い手・(1485)）",
         "食の混ざり：POP×籠の財（月）（市場の必要のある POP×籠の財の数・(1935)）",
         "器の外の作り手の集め：組に足した作り手（州の集め BuildSignalCells と公の口 NonSeatPoolOf の周で SleepState と v〔MineralSelfCost・InputCostPerUnit・ProfitFactor〕を 1 回ずつ求めた数・(1986)）",
         "器の外の作り手の集め：周で見た作り手（BuildSignalCells の州の周と公の口 NonSeatPoolOf の周で見た州の作り手の数＝公の口は 1 回の呼びにつき州の作り手の数・(1986)）",
