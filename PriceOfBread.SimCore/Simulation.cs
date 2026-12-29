@@ -1789,7 +1789,7 @@ public sealed class Simulation
         bool payQuarter = World.IsQuarterEndMonth;
         if (payQuarter) claims += World.LastTributeOutPerQuarter + World.RecruitBudget;   // 四半期の請求（貢納・招聘の支度金）
         if (Instruments.On && payQuarter) Instruments.ClaimsQuarter(World);
-        double portThr = payQuarter ? World.PortThroughputTotal() : 0;   // portThr〔履歴 Simulation.cs#233〕
+        var portView = payQuarter ? Transport.ViewPorts(World, World.Coef, World.WarmupFrozen) : default;   // portThr〔履歴 Simulation.cs#233〕
         // 負の関税の輸出補助（清算ごと・清算の末尾の World.Transfer）＝直近の清算の越境の輸出額で見込む（同国の州どうしの売り買いの分は見込みの外）。
         //   (1823) c245tb 売買方針〈高く買う〉〈安く売る〉の請求の 2 行を消した（台帳 A076）＝この項は負の関税の分だけ。
         //   ★段3-1（A7）：清算は金建て＝自国通貨へ為替で換算して見込む（清算と同じ守り＝為替≦1e-9 は1）。
@@ -1804,11 +1804,11 @@ public sealed class Simulation
         double regrow = lastRate > 0 ? 1.0 / lastRate : 0.0;
         foreach (var r in World.Regions)
             {
-                if (payQuarter) claims += World.PortStateRequest(r, portThr);
+                if (payQuarter) claims += World.PortStateRequest(r, portView);
                 claims += r.MilitaryBudget + r.NavalBudget + r.AdminBudget + r.InfraBudget + r.SoldierPayBudget   // SoldierPayBudget〔履歴 Simulation.cs#235〕
                         + regrow * (Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare])       // 先月の義務教育・健康保険
                                   + Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]));   // 先月の工場の材料・民営の補助
-                if (Instruments.On) Instruments.ClaimRegion(World, r, regrow, payQuarter, portThr);
+                if (Instruments.On) Instruments.ClaimRegion(World, r, regrow, payQuarter, portView);
                 // 一覧 Region.StateSites＝工事中か BuiltScale>1e-9 の生産者を州の生産者の順に。〔履歴 Simulation.cs#236〕
                 {
                     r.EnsureSites();
@@ -1880,6 +1880,7 @@ public sealed class Simulation
         var taxClaims = Fiscal.ClaimsByRegion(World, World.Coef); int taxRi = -1;   // 先月の税の請求（贅沢の割り当てが引く・州の月が稼ぎと地代の欄を書き替える前に全ての州の分を求める）
         World.StepStateSales();   // 払い下げ＝先月の損益に輸出の代金が載っているうちに（下の環が国内の売上だけで書き直す）
         var ships = Transport.PlanShips(World, World.Coef, World.ShipCapacity);   // 商船の注文（州の月の市場に立てる・月の中だけの値）
+        var ports = Transport.ViewPorts(World, World.Coef, World.WarmupFrozen);   // 港の得（贅沢の取り置きが四半期の末の港の払いを見込む）
         foreach (var r in World.Regions)
             {
                 taxRi++;
@@ -1891,7 +1892,7 @@ public sealed class Simulation
                     r.Pops[r.SoldierPopIndex].UnemploymentRate = new Share(1.0 - payRate * soldierPayFill);   // 未払い＝国家の支払い率×器の給与の充足の不足（幹部の給与は規定の給与の外＝数えない）
                 r.CompulsoryEduFunding *= payRate; r.InsuranceCoverage *= payRate;
                 if (Instruments.On) Instruments.PreEconomy(World, r);   // Instruments〔履歴 Simulation.cs#250〕
-                EconomyStep.Run(r, World.Coef, lawHoursOutput, World.Bank, World, taxClaims[taxRi], ships?.Of(r));   // §9-A/B/C（active 地域ごと）〔履歴 Simulation.cs#249〕
+                EconomyStep.Run(r, World.Coef, lawHoursOutput, World.Bank, World, taxClaims[taxRi], ships?.Of(r), ports);   // §9-A/B/C（active 地域ごと）〔履歴 Simulation.cs#249〕
                 // 閾値未満の通常循環では工場を壊さない。〔履歴 Simulation.cs#251〕
                 if (World.Coef.WarLivestockRequisition > 0 && r.LastWarIntensity > 0 && !World.WarmupFrozen)
                     foreach (var lpr in r.Producers)

@@ -72,6 +72,8 @@ public readonly record struct RatePerMonth(double Value) : IUnitValue, IFormatta
 
 public readonly record struct RatePerQuarter(double Value) : IUnitValue, IFormattable, IComparable<RatePerQuarter>
 {
+    /// <summary>在庫のお金から 1 四半期に流れる額（借りの側の口座は 0）。</summary>
+    public double Of(MoneyStock m) => Value * Math.Max(0, m.Value);
     public static RatePerQuarter operator +(RatePerQuarter a, RatePerQuarter b) => new(a.Value + b.Value);
     public static RatePerQuarter operator -(RatePerQuarter a, RatePerQuarter b) => new(a.Value - b.Value);
     public static RatePerQuarter operator -(RatePerQuarter a) => new(-a.Value);
@@ -176,6 +178,10 @@ public readonly record struct RealGdpPerMonth(double Value) : IUnitValue, IForma
 
 public readonly record struct Share(double Value) : IUnitValue, IFormattable, IComparable<Share>
 {
+    /// <summary>x のうちこの割合の分。</summary>
+    public double Of(double x) => Value * x;
+    /// <summary>残りの割合（1−これ）。</summary>
+    public double Rest => 1.0 - Value;
     public static Share operator +(Share a, Share b) => new(a.Value + b.Value);
     public static Share operator -(Share a, Share b) => new(a.Value - b.Value);
     public static Share operator -(Share a) => new(-a.Value);

@@ -101,17 +101,17 @@ public class SeaHaulTests
         var a = Read(); w.Regions.Reverse(); Assert.Equal(a, Read()); Assert.All(a, x => Assert.True(BitConverter.Int64BitsToDouble(x) > 0));
     }
 
-    /// <summary>H22：国の船が足りなくても、設備が潜在量に届いた港へは投資家も国庫も払わない（もう待ちが無い）。設備が 1 足りなければ両方が払う。</summary>
+    /// <summary>H22：港の得が大きくても、減った後の設備が潜在量を超える港へは投資家も国庫も払わない（もう待ちが無い）。減った後に 1 足りなければ両方が払う。得が 0 の国は、待ちが在っても払わない。</summary>
     [Theory]
-    [InlineData(0, false)]
+    [InlineData(-1, false)]
     [InlineData(1, true)]
     public void H22_待ちの残っていない港へは投資家も国庫も払わない(double shortBy, bool pays)
     {
         var w = Nation(); var c = w.Coef; w.WarmupFrozen = false; w.Discovered[Discovery.SteamRow] = true; w.FiscalCapacityPerMonth = new MoneyPerMonth(100);
-        var r = w.Regions.First(x => x.IsPort && x.InvestorPopIndex >= 0); r.LastPortThroughput = 1000; r.LastTradePotential = 500; r.PortCapacity = 500 - shortBy;
-        w.ShipCapacity = 1; foreach (var x in w.Regions) x.LastTradeThrottle = 1.0; var cut = w.Regions.First(x => !ReferenceEquals(x, r)); cut.LastTradeThrottle = 0.1;   // 切られたのは別の州＝国の船が足りない
-        Assert.Equal(pays, MultiNationSim.PortInvestorGate(w, r, false)); Assert.Equal(pays, w.PortStateRequest(r, 1000) > 0);
-        cut.LastTradeThrottle = 1.0; Assert.False(MultiNationSim.PortInvestorGate(w, r, false)); Assert.Equal(0.0, w.PortStateRequest(r, 1000));   // 国の船が足りていれば、待ちが在っても払わない
+        var r = w.Regions.First(x => x.IsPort && x.InvestorPopIndex >= 0); r.LastPortThroughput = 1000; r.LastTradePotential = 500; r.PortCapacity = (500 - shortBy) / 0.992; r.Pops[r.InvestorPopIndex].SetSavings(1e6); SeaBoard.PortsPay(c);
+        var v = Transport.ViewPorts(w, c, false); Near(1000, v.Throughput, "取扱高の和"); var bill = Transport.PortBillOf(w, r, c, v, new Share(1.0));
+        Assert.Equal(pays, bill.Investor > 0); Assert.Equal(pays, w.PortStateRequest(r, v) > 0); Near(pays ? 1 : 0, bill.Units, "足したい設備", 1e-9);
+        c.ShipSailPortMonths = 0; v = Transport.ViewPorts(w, c, false); Assert.Equal(0.0, w.PortStateRequest(r, v)); Assert.Equal(0.0, Transport.PortBillOf(w, r, c, v, new Share(1.0)).Investor);
     }
 
     /// <summary>H23：国の荷の km だけを 2 倍にし、船も目標に合わせて増やすと、国の無い土地の船の見込みは変わらない（見込みは船腹そのものでなく、今の船が運べる重さで読む）。帆船だけの国では着手の前と同じ〈重さ×月の減り×値段÷30〉。</summary>

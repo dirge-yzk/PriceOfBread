@@ -40,21 +40,6 @@ public static class Transport
     internal static double WaitShare(Region r)
         => r.LastTradePotential > 0 ? WaitWeight(r) / r.LastTradePotential : r.PortCapacity > 0 ? 0.0 : 1.0;
 
-    /// <summary>港の設備を足せば減る待ちが、まだ残っているか（設備＜潜在量）。残っていない港へは、船が足りなくても払わない（PortHelps）。</summary>
-    internal static bool PortWaits(Region r) => r.PortCapacity < r.LastTradePotential;
-
-    /// <summary>国の船が足りないか：船が在り、四半期の最初の清算で国の船が尽きて荷の通らなかった州が 1 つでも在る。船は国の全ての港が一緒に使うので、どの港の待ちを減らしても、空いた時間はその荷に使える。
-    /// 尽きていない国では、港を足しても通る荷は増えない（減るのは要る船の数だけで、その費用は建設費の約 300 分の 1）。船の無い国では、減らす船の時間が無い。</summary>
-    internal static bool ShipsShort(World w)
-    {
-        if (!(w.ShipCapacity > 0)) return false;
-        foreach (var r in w.Regions) if (r.LastTradeThrottle < 1.0) return true;
-        return false;
-    }
-
-    /// <summary>港の投資の門の盤面の側（投資家と国庫が同じ 1 本を読む）：この港の待ちがまだ残り、国の船が足りない。</summary>
-    internal static bool PortHelps(World w, Region r) => PortWaits(r) && ShipsShort(w);
-
     /// <summary>重さ 1 の荷が片方の端の州から取る帆船の時間（月）＝(海の km÷速さ＋港の待ちの割合×港の月)÷2。両端で 1 回の片道になる。清算の成約がこれで海の残りを引く。</summary>
     internal static double SailTimeOf(double weight, double seaKm, double wait, Coefficients c) => weight * (seaKm / c.ShipSailKmPerMonth + wait * c.ShipSailPortMonths) * 0.5;
 
@@ -313,8 +298,8 @@ public static class Transport
     /// 荷 1 は両端で港の月を半分ずつ取る。混ざった船隊は、荷のうち帆船が運ぶ分 (1−汽船の割合)÷混ぜ と残りの汽船の分で、港の月と費用を足す。石炭は港で焚かないので入らない。</summary>
     internal static double PortGain(World w, Coefficients c)
     {
-        double steam = w.ShipSteamShare.Value, bySail = (1.0 - steam) / SeaWorkOf(w, c).Mix(w.ShipSteamShare, c);
-        double keep = c.TransportDecay + Calendar.PerYearToPerMonth(w.GovBondRatePerYear).Value; var ports = ShipPorts(w, c);
+        double bySail = w.ShipSteamShare.Rest / SeaWorkOf(w, c).Mix(w.ShipSteamShare, c);
+        double keep = c.TransportDecay + Calendar.MonthlyOf(w.GovBondRatePerYear); var ports = ShipPorts(w, c);
         double gain = 0;
         foreach (int g in c.ShipGoodIds)
         {
@@ -326,7 +311,30 @@ public static class Transport
 
     /// <summary>設備 1 を持つ月の費用＝建設費×(四半期の減り÷3＋国債の利回りの月の率)。</summary>
     internal static double PortKeepCost(World w, Coefficients c, double unitCost)
-        => unitCost * (c.PortDecay.Value / Calendar.MonthsPerQuarter + Calendar.PerYearToPerMonth(w.GovBondRatePerYear).Value);
+        => unitCost * (Calendar.MonthlyOf(c.PortDecay) + Calendar.MonthlyOf(w.GovBondRatePerYear));
+
+    /// <summary>港の建設を決める、国で 1 つの読み：Gain＝設備 1 の月の得（助走の間と、蒸気の動力〔近代の港〕を知らない国は 0＝建てない）・Throughput＝港の州の取扱高の和（国庫の分の割り）。</summary>
+    public readonly record struct PortView(double Gain, double Throughput);
+    internal static PortView ViewPorts(World w, Coefficients c, bool frozen)
+        => frozen || !Discovery.SteamPower(w.Discovered) ? default : new PortView(PortGain(w, c), w.PortThroughputTotal());
+
+    /// <summary>設備 1 の建設費＝労働と製材の、州の市場の代金。</summary>
+    internal static double PortUnitCost(Region r, Coefficients c)
+        => c.PortLaborPerUnit * r.Markets[Catalog.LaborId].Price + c.PortLumberPerUnit * r.Markets[Catalog.LumberId].Price;
+
+    /// <summary>州の港の、この四半期の建設の額。Units＝足したい設備・UnitCost＝設備 1 の建設費・Investor と State＝投資家と国庫が払う額。
+    /// 投資家は貯蓄の決まった割合まで、国庫は予算の行（World.PortStateBudget）×fund まで出せる。和が要る額を超えたら、2 つの財布を同じ比で縮める。足りなければ出せるだけ。
+    /// 投資家の払い・国庫の請求・贅沢の取り置き・計器が同じこの 1 本を読む。読む時点が違うので（請求は四半期の締め月の始め・払いは清算の後）、額は一致しない。</summary>
+    internal readonly record struct PortBill(double Units, double UnitCost, double Investor, double State);
+    internal static PortBill PortBillOf(World w, Region r, Coefficients c, in PortView view, Share fund)
+    {
+        if (view.Gain == 0 || !r.IsPort || r.InvestorPopIndex < 0 || r.InvestorPopIndex >= r.Pops.Count) return default;
+        double unit = PortUnitCost(r, c), units = PortWant(r.PortCapacity, r.LastTradePotential, view.Gain, PortKeepCost(w, c, unit), unit, c);
+        if (units == 0) return new(0, unit, 0, 0);
+        double investor = c.PortInvestFrac.Of(r.Pops[r.InvestorPopIndex].Savings), state = fund.Of(w.PortStateBudget(r, view.Throughput));
+        double due = units * unit, held = investor + state, f = due >= held ? 1.0 : due / held;   // held 0 なら要る額が必ず上＝1
+        return new(units, unit, investor * f, state * f);
+    }
 
     /// <summary>この四半期に港へ足したい設備（built＝減る前の設備）。得が費用を超えなければ 0。超えれば、減った分を埋め、足りない分（潜在量−減った後の設備）を、3 か月の得の超えが建設費に占める割合ずつ詰める。足りない分より多くは建てない。
     /// 得か費用が数でなければ数でない値を返す＝隠さない。</summary>

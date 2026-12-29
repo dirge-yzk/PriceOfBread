@@ -1208,38 +1208,36 @@ public sealed class MultiNationSim
             var w = sim.World;
             double natPop = 0; foreach (var (_, p) in w.AllPopsWithRegion()) natPop += p.Size;
             if (natPop <= 1e-9) continue;
-            double unitCost = _coef.PortBuildCostPerUnit * w.CostPriceLevel;   // 容量 1 単位の建設費（名目）＝物価 1 の時の額×自己費用の物価水準
-            double portGain = double.NaN;   // 計器だけ（国で 1 回だけ数える）
-            double natThr = w.PortThroughputTotal();   // natThr〔履歴 MultiNationSim.cs#133〕
+            var view = Transport.ViewPorts(w, _coef, _calendarFrozen);   // 〔履歴 MultiNationSim.cs#133〕
             foreach (var r in w.Regions)
             {
                 if (!r.IsPort) continue;
                 // 〔履歴 MultiNationSim.cs#135〕
-                if (Instruments.On && !_calendarFrozen) Instruments.PortBefore(w, r, unitCost, ref portGain);
+                if (Instruments.On && !_calendarFrozen) Instruments.PortBefore(w, r, Transport.PortUnitCost(r, _coef), view.Gain);
+                var bill = Transport.PortBillOf(w, r, _coef, view, w.FiscalFundingRatio);   // 減る前の設備で数える（減った分を埋める）。国庫の分は国の支払い率を掛けた予算まで〔履歴 MultiNationSim.cs#138〕
                 if (!_calendarFrozen) r.PortCapacity = Math.Max(0, _coef.PortDecay.Remaining(r.PortCapacity));   // 減耗（維持に再投資）。★助走中は減耗も拡張も止める＝港湾容量は1783年のまま
-                // 技術ゲート（近代港湾）。〔履歴 MultiNationSim.cs#136〕
-                if (!PortInvestorGate(w, r, _calendarFrozen)) continue;   // ★助走：港湾も「年月をかけて広がる」能力＝凍結
+                // 技術の門（近代の港）と得の比べは ViewPorts と PortWant の中。〔履歴 MultiNationSim.cs#136〕
+                double invest = bill.Investor + bill.State;
+                if (bill.Units == 0) continue;
                 var ip = r.Pops[r.InvestorPopIndex];
-                double need = Instruments.On ? Instruments.PortCapitalNeed(r, unitCost) : double.NaN;   // need〔履歴 MultiNationSim.cs#137〕
-                double cCap = PortInvestorQuarter(ip, _coef);          // 資本家ルート
-                double cState = w.PortStateRequest(r, natThr) * w.FiscalFundingRatio.Value;   // cState〔履歴 MultiNationSim.cs#138〕
-                double invest = cCap + cState;
-                if (Instruments.On) Instruments.PortGate(w, r, ip.Savings.Value, need, cCap, cState);   // Instruments〔履歴 MultiNationSim.cs#139〕
+                double need = Instruments.On ? Instruments.PortCapitalNeed(r, bill.UnitCost) : double.NaN;   // need〔履歴 MultiNationSim.cs#137〕
+                if (Instruments.On) Instruments.PortGate(w, r, ip.Savings.Value, need, bill.Investor, bill.State);   // Instruments〔履歴 MultiNationSim.cs#139〕
                 if (invest <= 1e-9) continue;   // 判定→引落の順：引落してから捨てると微小額が pop へ還流されず消える片側記帳になる
+                // 払える分の設備の製材を州の在庫から買い、買えた製材に労働をそろえる。買えない製材は需要に残る（品切れの合図）。
+                double units = invest / bill.UnitCost, lumber = units * _coef.PortLumberPerUnit; var mk = r.Markets[Catalog.LumberId];
+                mk.LastDemand += lumber;
+                double got = Math.Min(lumber, mk.Stock), done = lumber > 0 ? got / lumber : 1.0;
+                double wood = got * mk.Price, work = units * done * _coef.PortLaborPerUnit * r.Markets[Catalog.LaborId].Price, stateShare = bill.State / invest;
                 // 進捗は動いた額（資本家の分＋国庫の分）。〔履歴 MultiNationSim.cs#140〕
-                double paidCap = InternationalMarket.PaySales((w, [ip]), r, Catalog.LaborId, cCap, w);
-                double paidState = InternationalMarket.PaySales((w, null), r, Catalog.LaborId, cState, w, TreasuryCat.OtherOut);
-                invest = paidCap + paidState;
-                r.PortCapacity += invest / unitCost;
-                if (Instruments.On) { Instruments.PortPaid(w, r, paidCap, paidState, invest / unitCost); Instruments.LuxPortPaid(r, ip, paidCap); }   // PortBuildCostPerUnit〔履歴 MultiNationSim.cs#141〕
+                double Pay((World, List<Pop>?) from, double part, double qty, TreasuryCat cat)
+                    => InternationalMarket.Take(w, r, Catalog.LumberId, qty, wood * part, from, cat) + InternationalMarket.PaySales(from, r, Catalog.LaborId, work * part, w, cat);
+                double paidCap = Pay((w, [ip]), 1.0 - stateShare, got, TreasuryCat.OtherIn), paidState = stateShare > 0 ? Pay((w, null), stateShare, 0, TreasuryCat.OtherOut) : 0;   // 在庫は 1 度で引く（2 度に分けると丸めの塵が残る）
+                double built = (paidCap + paidState) / bill.UnitCost;
+                r.PortCapacity += built;
+                if (Instruments.On) { Instruments.PortPaid(w, r, paidCap, paidState, built); Instruments.LuxPortPaid(r, ip, paidCap); }   // 〔履歴 MultiNationSim.cs#141〕
             }
         }
     }
-
-    /// <summary>港の投資の門（助走でない・蒸気の動力・国の船が足りない・この港の待ちがまだ残っている・投資家が居る）と、投資家が四半期に払う額。港の支払いと贅沢の割り当て（EconomyStep.ResidualLambda）が同じ式を読む。</summary>
-    internal static bool PortInvestorGate(World w, Region r, bool frozen)
-        => !frozen && Discovery.SteamPower(w.Discovered) && Transport.PortHelps(w, r) && r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count;
-    internal static double PortInvestorQuarter(Pop investor, Coefficients c) => c.PortInvestFrac.Value * Math.Max(0, investor.Savings.Value);
 
     private Power? ResolveOwner(string host)
     {

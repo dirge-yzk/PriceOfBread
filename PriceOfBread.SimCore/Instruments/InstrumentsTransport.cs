@@ -152,21 +152,20 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, double[]> TgtMonth = new();
 
     /// <summary>(1881) c260tt trnation_s の末尾 4 列：inlandPotentialShare（年の終わりの港でない州の潜在量÷全ての州の潜在量）・targetMonthMinMaxShare（月の頭の計器の目標の年の中の最小÷最大）・
-    /// throttleMeanShare（年の終わりの州の LastTradeThrottle の平均）・portGateOpenCount（年の終わりに、国の船が足りず、港の待ちも残る港の州の数）・
+    /// throttleMeanShare（年の終わりの州の LastTradeThrottle の平均）・portGateOpenCount（年の終わりに、港の得が費用を超え、設備が潜在量に足りない港の州の数）・
     /// throttleInlandMeanShare・throttlePortMeanShare（同じ平均を港でない州と港の州に分けた物・州が無ければ nan＝反証役の高：容量が目標の 0.898 倍で止まる張り付きを分けて読む）。国が見つからない行は nan。</summary>
     static string TargetNatCols(World? w)
     {
         if (w is null || w.Regions.Count == 0) return "nan\tnan\tnan\tnan\tnan\tnan";
-        double all = 0, inland = 0, thr = 0, thrIn = 0, thrPort = 0; long gate = 0, nIn = 0, nPort = 0;
+        double all = 0, inland = 0, thr = 0, thrIn = 0, thrPort = 0; long gate = 0, nIn = 0, nPort = 0; var ports = Transport.ViewPorts(w, w.Coef, w.WarmupFrozen);
         foreach (var r in w.Regions)
         {
             double p = r.LastTradePotential > 0 ? r.LastTradePotential : 0.0;
             all += p; if (!r.IsPort) inland += p;
             thr += r.LastTradeThrottle;
             if (r.IsPort) { thrPort += r.LastTradeThrottle; nPort++; } else { thrIn += r.LastTradeThrottle; nIn++; }
-            if (r.IsPort && r.PortCapacity < r.LastTradePotential) gate++;
+            if (r.IsPort && Transport.PortBillOf(w, r, w.Coef, ports, new Share(1.0)).Units > 0) gate++;
         }
-        if (!Transport.ShipsShort(w)) gate = 0;
         double mm = TgtMonth.TryGetValue(w, out var t) && t[1] > 0 ? t[0] / t[1] : double.NaN;
         return F(all > 0 ? inland / all : double.NaN) + "\t" + F(mm) + "\t" + F(thr / w.Regions.Count) + "\t" + L(gate)
             + "\t" + F(nIn > 0 ? thrIn / nIn : double.NaN) + "\t" + F(nPort > 0 ? thrPort / nPort : double.NaN);

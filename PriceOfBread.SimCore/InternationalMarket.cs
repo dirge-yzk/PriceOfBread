@@ -137,13 +137,13 @@ public sealed partial class InternationalMarket
         return buy;
     }
 
-    /// <summary>州の在庫 buy 単位を、代金 pay で渡す：在庫を引き、売れた量に足し、代金を作り手へ払う。需要は記さない（呼び手が 1 度だけ記す）。</summary>
-    internal static void Take(World w, Region r, int g, double buy, double pay, (World? W, List<Pop>? Pops) from, TreasuryCat cat = TreasuryCat.OtherIn, [System.Runtime.CompilerServices.CallerFilePath] string routeFile = "", [System.Runtime.CompilerServices.CallerLineNumber] int routeLine = 0)
+    /// <summary>州の在庫 buy 単位を、代金 pay で渡す：在庫を引き、売れた量に足し、代金を作り手へ払う。需要は記さない（呼び手が 1 度だけ記す）。戻り値＝動いたお金。</summary>
+    internal static double Take(World w, Region r, int g, double buy, double pay, (World? W, List<Pop>? Pops) from, TreasuryCat cat = TreasuryCat.OtherIn, [System.Runtime.CompilerServices.CallerFilePath] string routeFile = "", [System.Runtime.CompilerServices.CallerLineNumber] int routeLine = 0)
     {
         var m = r.Markets[g];
         m.Stock -= buy;
         m.LastSold += buy;   // 国家の購入（buyer null）も国内の買い手と同じく LastSold へ（値段の式の需要を 2 回数えない）
-        PaySales(from, r, g, pay, w, cat, routeFile: routeFile, routeLine: routeLine);
+        return PaySales(from, r, g, pay, w, cat, routeFile: routeFile, routeLine: routeLine);
     }
 
     internal static double ForeignPortTariffScale(World w)
