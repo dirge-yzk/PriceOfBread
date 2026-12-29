@@ -50,7 +50,7 @@ public enum TreasuryCat
 {
     Tax, Tariff, StateMonopoly, Borrow, Devalue, StateFactory, TributeIn, OtherIn,
     Army, Navy, Admin, Education, Welfare, Pension, EngineerInvite,
-    Interest, DebtRepay, FactoryBuild, Subsidy, ColonialUpkeep, TributeOut, WarCost, OtherOut,
+    Interest, DebtRepay, FactoryBuild, Subsidy, TributeOut, WarCost, OtherOut,
     Count,
 }
 

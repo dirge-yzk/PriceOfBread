@@ -145,7 +145,6 @@ public class UnitTypeTests
         (typeof(World), "LastMilitaryClaimPerMonth", typeof(MoneyPerMonth)),
         (typeof(World), "LastWelfareCostPerMonth", typeof(MoneyPerMonth)),
         (typeof(World), "LastPensionCostPerMonth", typeof(MoneyPerMonth)),
-        (typeof(World), "LastColonialUpkeepPerMonth", typeof(MoneyPerMonth)),
         (typeof(Pop), "EarnedPerMonth", typeof(MoneyPerMonth)),
         (typeof(Pop), "LastEarnedPerMonth", typeof(MoneyPerMonth)),
         (typeof(Pop), "LandRentPerMonth", typeof(MoneyPerMonth)),

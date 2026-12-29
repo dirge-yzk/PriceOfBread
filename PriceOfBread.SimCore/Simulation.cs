@@ -1236,7 +1236,7 @@ public sealed class Simulation
 
 
     /// <summary>
-    /// 入植者が過半数に達した植民地（Colonial.Step §5 が判定）を、宗主の**完全な州**（pop/生産者/市場・RegionTier.Integrated）として実体化する。〔履歴 Simulation.cs#130〕
+    /// 入植者が過半数に達した植民地を、宗主の**完全な州**（pop/生産者/市場・RegionTier.Integrated）として実体化する。〔履歴 Simulation.cs#130〕
     /// </summary>
     internal static Region PromoteColonyToRegion(World w, Coefficients coef, Colony col, RegionTier tier = RegionTier.Integrated)
     {
@@ -1784,7 +1784,7 @@ public sealed class Simulation
         World.LastWelfareCostPerMonth = new MoneyPerMonth(relief.WelfareClaim);
         World.LastPensionCostPerMonth = new MoneyPerMonth(relief.PensionClaim);
         World.Cost[CostLedger.ReliefPops] += relief.SeenPops;   // 計算量の台帳：月初の給付の層
-        double claims = (World.LastInterestPerMonth + World.LastWelfareCostPerMonth + World.LastPensionCostPerMonth + World.LastColonialUpkeepPerMonth).Value;   // claims〔履歴 Simulation.cs#232〕
+        double claims = (World.LastInterestPerMonth + World.LastWelfareCostPerMonth + World.LastPensionCostPerMonth).Value;   // claims〔履歴 Simulation.cs#232〕
         if (Instruments.On) { Instruments.ClaimsBase(World); Instruments.ReliefMonth(World, relief); }
         bool payQuarter = World.IsQuarterEndMonth;
         if (payQuarter) claims += World.LastTributeOutPerQuarter + World.RecruitBudget;   // 四半期の請求（貢納・招聘の支度金）
@@ -1906,8 +1906,8 @@ public sealed class Simulation
         ProbeCheck("月次輸送");
         // `ConservationTests` が保存量Dと輸出利潤経路の生存を見る。〔履歴 Simulation.cs#258〕
         ProbeCheck("月次交易");
-        Colonial.Step(World, World.Coef);                                // §6.1 植民地（船の負担・燃料・本国の不安。交易流入で保存）
-        ProbeCheck("月次植民地");
+        Instruments.LandMonth(World);                                    // 計器（読むだけ）：取った国の無い土地の見張り
+        // 荷を積まない植民地の補給の船（Colonial.Step）は消した（docs/history/Colonial.cs.md の末尾）
         StepMineralDeposits();   // 鉱床〔履歴 Simulation.cs#259〕
         MintGold();                                                      // 鋳造（金鉱→正貨）：金産出の一部が基礎貨幣に（ゴールドラッシュ＝マネー膨張）。〔履歴 Simulation.cs#260〕
         ProbeCheck("月次鋳造");

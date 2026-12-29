@@ -29,7 +29,7 @@ public class ShipBuyNationTests
             r.Markets[Coal].Price = 0.5; r.Markets[Coal].Stock = 0; r.Markets[Catalog.CrudeOilId].LastProduced = 0;   // 燃料は石炭だけ
             r.LastTradePotential = 0; r.LastLandPotential = 0; r.RailTrack = 0;
         }
-        w.ShipCapacity = 0; w.ShipSteamShare = new Share(0); w.ColonialShipBurden = 0;
+        w.ShipCapacity = 0; w.ShipSteamShare = new Share(0);
         w.Discovered[Catalog.DiscoveryRowOf(Steam, "")] = steamKnown;
         foreach (var r in w.Regions) r.Discovered = w.Discovered;
         var ports = w.Regions.Where(r => r.IsPort && r.InvestorPopIndex >= 0 && r.MerchantPopIndex >= 0).OrderBy(r => r.Id).ToArray();
@@ -38,7 +38,7 @@ public class ShipBuyNationTests
         var inland = w.Regions.Where(r => !r.IsPort && r.PortLandKm > 0).OrderBy(r => r.Id).ToArray();
         foreach (var r in w.Regions) if (!b.Contains(r)) r.InvestorPopIndex = -1;
         foreach (var r in b) r.Pops[r.MerchantPopIndex].SetSavings(1e9);
-        b[0].LastTradePotential = 2000;   // 国の目標 2000（負担 0）
+        b[0].LastTradePotential = 2000;   // 国の目標 2000
         return (n, w, c, b, rest, inland);
     }
 
