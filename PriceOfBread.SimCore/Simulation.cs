@@ -2022,7 +2022,7 @@ public sealed class Simulation
     }
 
     /// <summary>医療の項＝Σ州（住民が買えた診療の充足×人数×その州の診療の効き）÷人口。効く診療の門が 1 つも開いていない国は 0。人口の段と開幕の元の人口が同じ物を呼ぶ＝計器の欄 DiagHealthcare は読まない（人口の段が走る前は既定の 0 のまま）。
-    /// scanned＝見た作り手の数（計算量の台帳へ足すのは人口の段だけ）。</summary>
+    /// scanned＝見た作り手の数（計算量の台帳へ足すのは人口の段だけ）。〔例外 ⑪ 台帳番号待ち〕人口の段が生産の値（作った診療の量・作り方の名・製法の発見）を直に読む＝分野の参照表に人口←生産は無い。扶養力を消す時に、この関数・CareGain・CareOpen ごと消えるつなぎ。</summary>
     internal static double CareTerm(World w, out long scanned)
     {
         scanned = 0;

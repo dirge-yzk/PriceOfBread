@@ -5,7 +5,8 @@
 #     細菌学を知った年＝engineer_s の〈E の行の年〉と〈T の行で knownFlag が 1 の最初の年〉の早い方／診療の量＝mbilln_s の doctorCareQ×popK（住民が買えた量。作った量の年の表は無い）／
 #     線 2 の弱い版＝mbilln_s の healthcareQ（医療の項の年の平均）が、その種で最初にどこかの国が知った年より前の全ての国×年で 0。
 #   読まない線：1 のうち破綻・行き詰まり・異常＝成績表の頭／2 の月ごとの最大・3・8＝単体の試験（HealthcareLiteracyGateTests・OpeningCapacityTests）／r2＝an_h2.py（読み手の一式）／r3＝成績表の硬性の門。
-# 【終了の番号】0＝当たらない／3＝読む線だけ／1＝止める線のどれか／2＝決められない（表の欠け・数でない値が基準に在る・線 11 の国が 10 種に満たない）
+#   決めに使う比は〈線の側の中央÷基準の中央〉（同じ番号の種を対にしない・事前登録の追記 2）。同じ番号どうしの比の中央は〈対の比〉として並べるだけ。
+# 【終了の番号】1＝保留にする線（1・2・6・7）か、線の側の走りが 668 四半期に満たない／4＝世界の数の線（4・5・9〜12）だけ＝記録の先頭に書いて訳を読む／3＝読む線だけ／0＝当たらない／2＝決められない（基準の側の欠け・数でない値、線 11 の国が 10 種に満たない）
 import csv, json, math, os, re, statistics as st, sys
 from multiprocessing import Pool
 sys.stdout.reconfigure(encoding='utf-8', newline='\n')
@@ -61,13 +62,14 @@ def main():
     job = [(D, s, cache) for D, Z in ((BM, range(1, 11)), (BS, range(11, 21)), (MI, range(1, 11)), (SI, range(11, 21))) for s in Z]
     with Pool(int(os.environ.get('DP_POOL', '4'))) as p: R = p.map(fold, job, chunksize=1)
     B = {s: o for s, o in R[:20]}; X = {s: o for s, o in R[20:]}; T = {'main': B, 'pop': X}; SEEDS = tuple(range(1, 21)); NM = {'main': '基準', 'pop': '線 dp'}
-    BAD = [f'{NM[a]} 種{s}：四半期 {o["quarters"]}・最後 {o["last"]}' for a in T for s, o in T[a].items() if (o['quarters'], o['last']) != (668, 667)]
+    cut = {a: [f'{NM[a]} 種{s}：四半期 {o["quarters"]}・最後 {o["last"]}' for s, o in T[a].items() if (o['quarters'], o['last']) != (668, 667)] for a in T}; BAD = cut['main']
     if any(o['bad'] for o in B.values()): BAD.append('基準に数でない値')
     if BAD: print('決められない：' + '／'.join(BAD)); return 2
+    if cut['pop']: print('線 1：線の側の走りが途中で終わっている（ほかの線は読んでいない）：' + '／'.join(cut['pop'])); return 1
     HIT = {}; READ = {}; OPEN = []; Y = str
     if any(o['bad'] for o in X.values()): HIT[1] = [f'数でない値 種{s} {o["bad"]}' for s, o in X.items() if o['bad']]
     pw = lambda a, s, y: T[a][s]['W'][Y(y)][0] / 1e5; pc = lambda a, s, y: T[a][s]['W'][Y(y)][1] / T[a][s]['W'][Y(y)][0]; so = lambda a, s, y: T[a][s]['W'][Y(y)][2]
-    rat = lambda h, y, Z=SEEDS: med([h('pop', s, y) / h('main', s, y) for s in Z if h('main', s, y) > 0]); mid = lambda h, y: med([h('pop', s, y) for s in SEEDS]) / med([h('main', s, y) for s in SEEDS])
+    rat = lambda h, y, Z=SEEDS: med([h('pop', s, y) / h('main', s, y) for s in Z if h('main', s, y) > 0]); mid = lambda h, y, Z=SEEDS: med([h('pop', s, y) for s in Z]) / med([h('main', s, y) for s in Z])
     tw = lambda h: f'〔種 1〜10 {h(SEEDS[:10]):.3f}・11〜20 {h(SEEDS[10:]):.3f}〕'; P = lambda a, y: med([pw(a, s, y) for s in SEEDS])
     # 線 2（弱い版）・知った国
     kn = {(s, g): y for s in SEEDS for g, y in X[s]['known'].items()}
@@ -106,23 +108,36 @@ def main():
         for x in FL[a].values():
             for g in x[1]: nm[g] = nm.get(g, 0) + 1
         print(f'　{NM[a]}の減る国（種の数）：' + '、'.join(f'{g} {k}' for g, k in sorted(nm.items(), key=lambda z: -z[1])))
+    # 記録：減る国の訳（事前登録の追記 2・線 13 とは別）。anchor_s の最初の行と 1819 年の最後の行を比べ、①州の数が減ったか耕地の和が .9 倍未満＝州を失った ②最初から元の人口が 0 の州を持つ ③そのほか、の順に 1 つへ入れる
+    for a, Ds in (('main', (BM, BS)), ('pop', (MI, SI))):
+        tot = [0, 0, 0, 0]; who = [{}, {}, {}, {}]
+        for s in SEEDS:
+            fst = {}; end = {}
+            for q, g, rn, ar, land in rows(Ds[s > 10], 'anchor', s, ('quarter', 'nation', 'regionsN', 'anchorRegionsN', 'arableSum')):
+                if 0 <= int(q) <= 147: v = (float(rn), float(ar), float(land)); fst.setdefault(g, v); end[g] = v
+            for g in FL[a][s][1]:
+                if g not in fst: print(f'　anchor_s に無い国 種{s} {g}'); continue
+                f, e = fst[g], end[g]; k = 0 if e[0] < f[0] or e[2] < .9 * f[2] else 1 if f[1] < f[0] else 2; both = [k] + [3] * (k == 0 and f[1] < f[0])
+                for i in both: tot[i] += 1; who[i][g] = who[i].get(g, 0) + 1
+        print(f'　{NM[a]}の減る国の訳（国×種の和）：' + '｜'.join(f'{n} {tot[i]}（' + '、'.join(f'{g} {k}' for g, k in sorted(who[i].items(), key=lambda z: -z[1])[:8]) + '）' for i, n in enumerate(('州を失った', '元の人口が 0 の州を持つ', 'そのほか', '〔再掲〕州を失い、元の人口が 0 の州も持つ'))))
     n9 = med([len(x[1]) for x in FL['pop'].values()])
     if n9 >= 13: HIT[9] = [f'{n9:g} 国']
-    v10 = {y: rat(pw, y) for y in YS}; print('線 10：世界の人口の比 ' + '・'.join(f'{y} 年 {v:.3f}（中央どうし {mid(pw, y):.3f}・{tw(lambda Z, y=y: rat(pw, y, Z))}）' for y, v in v10.items()))
+    v10 = {y: mid(pw, y) for y in YS}; print('線 10：世界の人口の中央どうしの比 ' + '・'.join(f'{y} 年 {v:.3f}（{tw(lambda Z, y=y: mid(pw, y, Z))}・対の比 {rat(pw, y):.3f}）' for y, v in v10.items()))
     if any(v > 1.10 for v in v10.values()): HIT[10] = [f'{y} 年 {v:.3f}' for y, v in v10.items() if v > 1.10]
     for y, l in zip(YS, (11.13, 12.00, 14.03, 14.77)):
         if P('pop', y) > l: READ.setdefault('r1', []).append(f'{y} 年 {P("pop", y):.2f}（線 {l}）')
     # 線 11
     def nr(g, y): return [X[s]['N'][f'{y}|{g}'] / B[s]['N'][f'{y}|{g}'] for s in SEEDS if f'{y}|{g}' in X[s]['N'] and f'{y}|{g}' in B[s]['N']]
-    v11 = {g: nr(g, 1819) for g in ('清', 'ロシア', '日本')}; print('線 11：1819 年の比 ' + '・'.join(f'{g} {med(v):.3f}（{len(v)} 種）' for g, v in v11.items()))
-    o11 = [f'{g} {med(v):.3f}' for g, v in v11.items() if len(v) >= 10 and not .90 <= med(v) <= 1.10]; few = [g for g, v in v11.items() if len(v) < 10]
+    side = lambda a, g, y: [T[a][s]['N'][f'{y}|{g}'] for s in SEEDS if f'{y}|{g}' in T[a][s]['N']]; nc = lambda g, y: med(side('pop', g, y)) / med(side('main', g, y))   # 国の人口の中央どうしの比（在る種だけ・片側に 1 種も無ければ数でない値）
+    v11 = {g: (nc(g, 1819), min(len(side(a, g, 1819)) for a in T)) for g in ('清', 'ロシア', '日本')}; print('線 11：1819 年の中央どうしの比 ' + '・'.join(f'{g} {v:.3f}（{n} 種・対の比 {med(nr(g, 1819)):.3f}）' for g, (v, n) in v11.items()))
+    o11 = [f'{g} {v:.3f}' for g, (v, n) in v11.items() if n >= 10 and not .90 <= v <= 1.10]; few = [g for g, (v, n) in v11.items() if n < 10]
     if len(o11) >= 2: HIT[11] = o11
     elif few and len(o11) + len(few) >= 2: OPEN.append('線 11（' + '・'.join(few) + ' が 10 種に満たない）')
-    v12 = {y: rat(pc, y) for y in (1849, 1899)}; print('線 12：1 人あたりの実の産出の比 ' + '・'.join(f'{y} 年 {v:.3f}（中央どうし {mid(pc, y):.3f}・{tw(lambda Z, y=y: rat(pc, y, Z))}）' for y, v in v12.items()) + '（線 .95）')
+    v12 = {y: mid(pc, y) for y in (1849, 1899)}; print('線 12：1 人あたりの実の産出の中央どうしの比 ' + '・'.join(f'{y} 年 {v:.3f}（{tw(lambda Z, y=y: mid(pc, y, Z))}・対の比 {rat(pc, y):.3f}）' for y, v in v12.items()) + '（線 .95）')
     if any(v < .95 for v in v12.values()): HIT[12] = [f'{y} 年 {v:.3f}' for y, v in v12.items() if v < .95]
     # 記録
     print('\n年\t世界の人口（億・種の中央〔最小〜最大〕）基準\t線 dp\t比')
-    for y in (1783, 1799, 1810, 1819, 1849, 1870, 1899, 1913, 1938, 1949): print(f'{y}\t' + '\t'.join(f'{P(a, y):.2f}〔{min(pw(a, s, y) for s in SEEDS):.2f}〜{max(pw(a, s, y) for s in SEEDS):.2f}〕' for a in T) + f'\t{rat(pw, y):.3f}')
+    for y in (1783, 1799, 1810, 1819, 1849, 1870, 1899, 1913, 1938, 1949): print(f'{y}\t' + '\t'.join(f'{P(a, y):.2f}〔{min(pw(a, s, y) for s in SEEDS):.2f}〜{max(pw(a, s, y) for s in SEEDS):.2f}〕' for a in T) + f'\t{mid(pw, y):.3f}')
     print('\n期間\t死（百万人・種の中央〔最小〜最大〕／千人あたり年）基準\t線 dp\t千人あたりの比')
     def dead(a, s, c, y0, y1): return sum(v for k, v in T[a][s][c].items() if y0 <= int(k.split('|')[0]) <= y1)
     for c, n in (('fam', '飢え'), ('epi', '疫病')):
@@ -134,8 +149,8 @@ def main():
             if c == 'fam' and q > 1.25: READ.setdefault('r4', []).append(f'{y0}〜{y1} 年 {q:.2f} 倍')
     jm = {a: [sum(o['jump'][i] for o in T[a].values()) for i in (0, 1)] for a in T}; print(f'\n1 四半期に産出が 100 倍以上動いた国・名目の産出が 0 の国×四半期：基準 {jm["main"]}｜線 dp {jm["pop"]}')
     if any(jm['pop'][i] > jm['main'][i] for i in (0, 1)): READ['r5'] = [f'{jm["main"]}→{jm["pop"]}']
-    print('兵の和（万人・年末）と比：' + '・'.join(f'{y} 年 {med([so("main", s, y) for s in SEEDS]) / 10:.0f}→{med([so("pop", s, y) for s in SEEDS]) / 10:.0f}（{rat(so, y):.2f}）' for y in (1789, 1799, 1810, 1819, 1849, 1870, 1899, 1913, 1938, 1949)))
-    print('医者（千人・年の平均の和）と比：' + '・'.join(f'{y} 年 {med([B[s]["doc"][Y(y)] for s in SEEDS]):.0f}→{med([X[s]["doc"][Y(y)] for s in SEEDS]):.0f}（{med([X[s]["doc"][Y(y)] / B[s]["doc"][Y(y)] for s in SEEDS]):.2f}）' for y in (1783, 1819, 1849, 1899, 1949)))
+    print('兵の和（万人・年末）と比：' + '・'.join(f'{y} 年 {med([so("main", s, y) for s in SEEDS]) / 10:.0f}→{med([so("pop", s, y) for s in SEEDS]) / 10:.0f}（{mid(so, y):.2f}）' for y in (1789, 1799, 1810, 1819, 1849, 1870, 1899, 1913, 1938, 1949)))
+    print('医者（千人・年の平均の和）と比：' + '・'.join(f'{y} 年 {med([B[s]["doc"][Y(y)] for s in SEEDS]):.0f}→{med([X[s]["doc"][Y(y)] for s in SEEDS]):.0f}（{med([X[s]["doc"][Y(y)] for s in SEEDS]) / med([B[s]["doc"][Y(y)] for s in SEEDS]):.2f}）' for y in (1783, 1819, 1849, 1899, 1949)))
     for a in T:
         gs = {}; m = [int(sum(o['short'].values())) for o in T[a].values()]
         for o in T[a].values():
@@ -145,7 +160,7 @@ def main():
     for (s, g), y in kn.items(): gk.setdefault(g, []).append(y)
     print(f'細菌学：1913 年までに知った国の数 {"・".join(map(str, cnt))}・最初の年 {"・".join(str(y or "出ない") for y in fst)}・1 国も知らない種 {sum(y is None for y in fst)}・国ごと（種の数・年の中央）' + '、'.join(f'{g} {len(v)}・{med(v):.0f}' for g, v in sorted(gk.items(), key=lambda z: -len(z[1]))))
     print('1783 年に人口が扶養力を超える国（mbilln_s の年の平均どうし・種の中央）：' + '・'.join(f'{NM[a]} {med([o["over"] for o in T[a].values()]):g}' for a in T))
-    print('4 国の人口の比（1819・1849・1899・1949 年）：' + '／'.join(f'{g} ' + '・'.join(f'{med(nr(g, y)):.2f}' for y in YS) for g in ('ロシア', 'アメリカ', 'スペイン', '日本')))
+    print('4 国の人口の中央どうしの比（1819・1849・1899・1949 年）：' + '／'.join(f'{g} ' + '・'.join(f'{nc(g, y):.2f}' for y in YS) for g in ('ロシア', 'アメリカ', 'スペイン', '日本')))
     print('\n国（開幕の人口の大きい順）\t1783 年（万）\t1819÷1783 基準\t線 dp\t1819 年の比\t' + '\t'.join(f'飢え {y0}〜{y1}（千人）基準→線 dp' for y0, y1 in ERA))
     big = {}
     for s in SEEDS:
@@ -153,9 +168,10 @@ def main():
     def g19(a, g): return [T[a][s]['N'][f'1819|{g}'] / T[a][s]['N'][f'1783|{g}'] for s in SEEDS if f'1819|{g}' in T[a][s]['N'] and f'1783|{g}' in T[a][s]['N']]
     show = lambda v: f'{med(v):.2f}〔{min(v):.2f}〜{max(v):.2f}〕{len(v)}' if v else '—0'
     famg = lambda a, g, y0, y1: med([sum(T[a][s]['fam'].get(f'{y}|{g}', 0) for y in range(y0, y1 + 1)) for s in SEEDS])
-    for g in sorted(big, key=lambda g: -med(big[g])): print(f'{g}\t{med(big[g]) / 10:.0f}\t{show(g19("main", g))}\t{show(g19("pop", g))}\t{med(nr(g, 1819)):.2f}\t' + '\t'.join(f'{famg("main", g, y0, y1):.0f}→{famg("pop", g, y0, y1):.0f}' for y0, y1 in ERA))
+    for g in sorted(big, key=lambda g: -med(big[g])): print(f'{g}\t{med(big[g]) / 10:.0f}\t{show(g19("main", g))}\t{show(g19("pop", g))}\t{nc(g, 1819):.2f}\t' + '\t'.join(f'{famg("main", g, y0, y1):.0f}→{famg("pop", g, y0, y1):.0f}' for y0, y1 in ERA))
     if 'r1' in READ: print('★読む線 r1 が鳴った＝ロシア・アメリカ・スペイン・日本の人口を読み終えるまで採らない')
     sh = lambda Q: '／'.join(f'{k}（{"・".join(v[:6])}）' for k, v in sorted(Q.items(), key=lambda z: str(z[0]).zfill(3)))
-    print('結び：' + ('当たった線 ' + sh(HIT) if HIT else '読んだ止める線（2 の弱い版・4〜7・9〜12）に当たらない') + ('｜決められない：' + '・'.join(OPEN) if OPEN else '') + ('｜止めて読む ' + sh(READ) if READ else '｜読む線 r1・r4・r5 も鳴らない'))
-    return 1 if HIT else 2 if OPEN else 3 if READ else 0
+    stop = {k: v for k, v in HIT.items() if k in (1, 2, 6, 7)}; world = {k: v for k, v in HIT.items() if k not in stop}
+    print('結び：' + ('保留にする線 ' + sh(stop) if stop else '読んだ保留の線（2 の弱い版・6・7）に当たらない') + ('｜世界の数の線（記録の先頭に書いて訳を読む） ' + sh(world) if world else '｜世界の数の線（4・5・9〜12）にも当たらない') + ('｜決められない：' + '・'.join(OPEN) if OPEN else '') + ('｜止めて読む ' + sh(READ) if READ else '｜読む線 r1・r4・r5 も鳴らない'))
+    return 1 if stop else 2 if OPEN else 4 if world else 3 if READ else 0
 if __name__ == '__main__': sys.exit(main())
