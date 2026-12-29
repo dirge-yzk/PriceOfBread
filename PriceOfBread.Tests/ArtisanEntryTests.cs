@@ -61,7 +61,7 @@ public class ArtisanEntryTests
         sim.StepQuarter();
         var w = sim.Nations[0].World; var c = w.Coef; var off = new RatePerQuarter(0);
         Assert.Equal(Rate, c.MiddleExitRatePerQuarter.Value); Assert.Equal(1.5, c.PromotionPremium);
-        c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.PromotionSpeedPerQuarter = off; c.JobSearchRatePerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off;
+        c.SoldierMigrationRatePerMonth = new RatePerMonth(0); SocialBoards.NoReaders(w); c.JobSearchRatePerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off;
         c.CapitalRiseRatePerQuarter = off; c.UpperFallRatePerQuarter = off;
         foreach (var x in w.Regions)
             for (int i = 0; i < x.Pops.Count; i++)
@@ -172,7 +172,7 @@ public class ArtisanEntryTests
     {
         var (w, r) = Board(); var eng = r.Pops[r.MeritToIndex]; var art = r.Pops[r.ArtisanPopIndex];
         eng.Size = 10; eng.LastEarnedPerMonth = default;
-        Meritocracy.Step(w, w.Coef);
+        SocialBoards.Quarter(w);
         Is(10 - Rate * 10, eng.Size, "技師（中流の出 3%）", 1e-9);
         Is(10 + 0.250020833 + Rate * 10, art.Size, "職人（工場労働者から＋技師から）", 5e-9);
     }

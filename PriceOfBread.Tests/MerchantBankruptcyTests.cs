@@ -23,9 +23,12 @@ public class MerchantBankruptcyTests
         /// <param name="still">真＝社会移動のほかの率を 0 に置く。</param>
         public Board(bool still = true)
         {
-            var c = Sim.Coef; var off = new RatePerQuarter(0);
-            if (still) c.JobSearchRatePerQuarter = c.PromotionSpeedPerQuarter = c.MiddleExitRatePerQuarter = c.CapitalRiseRatePerQuarter = c.UpperFallRatePerQuarter = c.ClergyJoinRatePerQuarter = c.ClergyExitRatePerQuarter = off;
+            var off = new RatePerQuarter(0);
+            foreach (var c in Sim.Nations.Select(n => n.World.Coef))   // 社会移動が読むのは国の係数
+            {
+            if (still) c.JobSearchRatePerQuarter = c.MiddleExitRatePerQuarter = c.CapitalRiseRatePerQuarter = c.UpperFallRatePerQuarter = c.ClergyJoinRatePerQuarter = c.ClergyExitRatePerQuarter = off;
             if (still) c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
+            }
             foreach (var n in Sim.Nations) foreach (var r in n.World.Regions)
             {
                 foreach (var p in r.Pops) { p.SetSavings(0); p.Debt = default; if (p.IsSoldier) p.Size = 0; }
@@ -50,7 +53,7 @@ public class MerchantBankruptcyTests
         }
 
         public double Loans => W.Bank!.HouseholdLoans.Value;
-        public double Quarter() { double base0 = W.BaseMoney.Value, folk = W.TotalPopulation; Meritocracy.Step(W, W.Coef); Is(folk, W.TotalPopulation, "国の人口", 1e-6); return W.BaseMoney.Value - base0; }
+        public double Quarter() { double base0 = W.BaseMoney.Value, folk = W.TotalPopulation; SocialBoards.Quarter(W); Is(folk, W.TotalPopulation, "国の人口", 1e-6); return W.BaseMoney.Value - base0; }
     }
 
     /// <summary>商人 100・借り 60・貯蓄 10・店の荷 20・資本家 1,000＝覆えない 30 が消え、半分の 50 人が労働者へ。残った人の 1 人あたりの借りは 0.6 のまま。</summary>

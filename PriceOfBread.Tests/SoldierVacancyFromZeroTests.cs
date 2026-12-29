@@ -15,9 +15,6 @@ public class SoldierVacancyFromZeroTests
     const ulong Seed = 1789UL;
     const double Unit = 3.0;
 
-    static readonly System.Reflection.MethodInfo RouteViaPoolM =
-        typeof(Meritocracy).GetMethod("RouteViaPool", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
-
     static MultiNationSim NewSim() =>
         new([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: Seed, coef: new Coefficients()) { DiplomacyFrozen = true };
 
@@ -54,9 +51,8 @@ public class SoldierVacancyFromZeroTests
     static (double Gain, double VacUsed, double PopDiff, double OtherGain) Route(Board b, double flow, double vac)
     {
         double s0 = b.Soldier.Size, o0 = b.Other?.Size ?? 0, pop0 = b.R.SumPopulation();
-        object[] args = [b.R, b.W, b.Farm, 0, flow, 1.0, 1.0, b.C, vac, false];
-        RouteViaPoolM.Invoke(null, args);
-        return (b.Soldier.Size - s0, vac - (double)args[8], b.R.SumPopulation() - pop0, (b.Other?.Size ?? 0) - o0);
+        double left = SocialBoards.Route(b.R, b.W, b.Farm, 0, flow, vac);
+        return (b.Soldier.Size - s0, vac - left, b.R.SumPopulation() - pop0, (b.Other?.Size ?? 0) - o0);
     }
 
     [Fact]

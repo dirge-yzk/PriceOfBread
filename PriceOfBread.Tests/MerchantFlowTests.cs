@@ -94,7 +94,7 @@ public class MerchantFlowTests
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL) { DiplomacyFrozen = true };
         sim.StepQuarter();
         var w = sim.Nations[0].World; var c = w.Coef; var off = new RatePerQuarter(0);
-        c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.PromotionSpeedPerQuarter = off; c.JobSearchRatePerQuarter = off;
+        c.SoldierMigrationRatePerMonth = new RatePerMonth(0); SocialBoards.NoReaders(w); c.JobSearchRatePerQuarter = off;
         c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off; c.UpperFallRatePerQuarter = off;
         var r = w.Regions.First(x => x.MeritFromIndex >= 0 && x.MeritToIndex >= 0 && x.MerchantPopIndex >= 0 && x.ArtisanPopIndex >= 0 && x.InvestorPopIndex >= 0);
         for (int i = 0; i < r.Pops.Count; i++)
@@ -133,7 +133,6 @@ public class MerchantFlowTests
     public void 入る人は読み書きで選ばれない()
     {
         var (w, r, merchant, worker) = Board(10); merchant.Literacy = 0.9; worker.Literacy = 0.3;
-        Assert.True(w.Coef.PromotionLiteracySelection > 0, "前提：読み書きで選ぶ道の係数が 0 だと、選んでも選ばなくても同じになる");
         Meritocracy.Step(w, w.Coef);
         Is(0.3, worker.Literacy, "残った工場労働者の識字"); Is(0.887570621, merchant.Literacy, "商人の識字＝(10×0.9＋0.211538×0.3)÷10.211538");
     }
@@ -232,7 +231,7 @@ public class MerchantFlowInstrumentTests
             var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL) { DiplomacyFrozen = true };
             sim.StepQuarter();
             var w = sim.Nations[0].World; var c = w.Coef; var off = new RatePerQuarter(0);
-            c.PromotionSpeedPerQuarter = off; c.JobSearchRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.UpperFallRatePerQuarter = off;
+            SocialBoards.NoReaders(w); c.JobSearchRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.UpperFallRatePerQuarter = off;
             c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
             var before = new System.Collections.Generic.Dictionary<Region, double[]>();   // 上の StepQuarter の分が道の列に残っている＝差で読む
             foreach (bool colonial in new[] { false, true })

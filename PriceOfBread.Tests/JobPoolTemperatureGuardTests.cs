@@ -41,9 +41,6 @@ public class JobPoolTemperatureGuardTests
         Assert.True(Run(0.15).moved <= Run(1e-9).moved + 1e-9, "低温（近似の総取り）より多く流した");
     }
 
-    private static readonly System.Reflection.MethodInfo RouteViaPoolM =
-        typeof(Meritocracy).GetMethod("RouteViaPool", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
-
     /// <summary>(1206) 既定の温度の番人（(1200) の反証役 v の中＝旧の Run(null) と Run(0.15) の比べは同じ既定を 2 度読む同語反復）：
     /// 行き先が農民と都市労働者の 2 つだけの盤面（仏・兵士が送り手・他の下流の職は所得 0・兵の給与 0）で、農民へ着く量が
     /// **試験の中で手計算した softmax** 1/(1+exp((労働者の所得−農民の所得)/T))×流れ に一致する。T は既定値と 0.5 の 2 通り
@@ -78,8 +75,7 @@ public class JobPoolTemperatureGuardTests
             work!.EarnedPerMonth = work.LastEarnedPerMonth = new MoneyPerMonth(1.0 * Military.WorkingAdults(work));
             s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(0.0);
             double flow = 0.1 * s.Size, f0 = farm.Size;
-            object[] args = [r, world, s, 0, flow, 1.0, 1.0, c, 0.0, true];
-            RouteViaPoolM.Invoke(null, args);
+            SocialBoards.Route(r, world, s, 0, flow, forced: true);
             double perHead = Military.WorkingAdults(s) / s.Size;
             return (farm.Size - f0, flow, 1.2 * perHead, 1.0 * perHead);
         }

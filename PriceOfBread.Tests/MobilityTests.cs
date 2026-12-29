@@ -97,7 +97,7 @@ public class MobilityTests
         // 転落だけを残す（昇格・職探し・小商い・聖職の出入り・資本家への昇りは 0）
         c.CapitalRiseRatePerQuarter = new RatePerQuarter(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
-        c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
+        SocialBoards.NoReaders(sim.World);
         Assert.True(r.TeacherPopIndex >= 0, "盤面に教師の席が無い");
         var teacher = r.Pops[r.TeacherPopIndex];
         var worker = r.Pops[r.MeritFromIndex];
@@ -109,7 +109,7 @@ public class MobilityTests
             teacher.EarnedPerMonth = new MoneyPerMonth(0); teacher.LastEarnedPerMonth = new MoneyPerMonth(0); teacher.SetSavings(0);
             worker.EarnedPerMonth = new MoneyPerMonth(1.0 * worker.Size); worker.LastEarnedPerMonth = new MoneyPerMonth(1.0 * worker.Size);
             if (worker.Size > 1e-3 && teacher.EarnedPerMonth.Value / teacher.Size < worker.EarnedPerMonth.Value / worker.Size * 1.5) below++;   // 教師の稼ぎが点の下にある
-            Meritocracy.Step(sim.World, c);
+            SocialBoards.Quarter(sim.World);
         }
         Assert.True(below == steps, $"対照：転落の前提（教師の稼ぎ＜点）が成り立った回 {below}／{steps}");
         Assert.True(r.Pops[r.TeacherPopIndex].Size < teacher0 * 0.7,
@@ -145,7 +145,7 @@ public class MobilityTests
         Assert.True(r.Pops[r.TeacherPopIndex].Size > 8, $"教師が枯渇した（{r.Pops[r.TeacherPopIndex].Size:F0}人）＝給与シグナルが教師に志望者を呼べていない");
     }
 
-    // (2206) c339ct 教育の双子：昇格の流れ（PromotionSpeedPerQuarter）を 0 にした双子より、教師の人数と〈就学の需要に届いた割合〉が高い。
+    // (2206) c339ct 教育の双子：工場労働者を四半期ごとに字の読めない人へ戻して、専門職の入りをほぼ閉じた双子より、教師の人数と〈就学の需要に届いた割合〉が高い。
     //   届いた割合＝Σ 人数×5〜14 歳の割合×EducationFill ÷ Σ 人数×5〜14 歳の割合（InstrumentsPop.cs の school・eduFillW と同じ量・兵は除く）。上の試験の主張（産出 50 超・教師 8 超・子 0.2 超）は残す。
     [Fact(Skip = "(2263) c351lc 記録へ移した（軌道の 1 点を固定した試験・作者 2026-10-17）：240 四半期目の 1 点で比べるが、その頃は昇格の有る盤と無い盤の人数が近づき、差は種の揺れの内。着手前の木でも 8 種のうち 1 種で逆（線の後は 5 種）。昇格が教師を増やす事は 20〜160 四半期の 8 種の全てで成り立つ＝measurements/m2263_20261225_twin.txt。単体の番人は PromotionPolityFreeTests の G4b")]
     public void 教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い()
@@ -169,12 +169,12 @@ public class MobilityTests
         {
             var sim = new Simulation(NationConfig.Britain().ToScenario(59), new NullAgent());   // 上の試験と同じ盤（英・最初から公教育）
             var r = sim.World.Region;
-            if (!promotion) sim.World.Coef.PromotionSpeedPerQuarter = new RatePerQuarter(0);
+            void Step() { if (!promotion) SocialBoards.NoReaders(sim.World); sim.Run(1); }
             int bookId = Catalog.Goods.First(g => g.Name == "書籍").Id;
             r.Markets[Catalog.PaperId].Stock = 1e6; r.Markets[bookId].Stock = 1e6;
             int warm = sim.World.Coef.StartWarmupQuarters;
-            sim.Run(warm);
-            for (int q = warm; q < 240; q++) { r.Markets[Catalog.PaperId].Stock = 1e6; r.Markets[bookId].Stock = 1e6; sim.Run(1); }   // 上の試験と同じ外生供給の置き直し
+            for (int q = 0; q < warm; q++) Step();
+            for (int q = warm; q < 240; q++) { r.Markets[Catalog.PaperId].Stock = 1e6; r.Markets[bookId].Stock = 1e6; Step(); }   // 上の試験と同じ外生供給の置き直し
             double num = 0, den = 0;
             foreach (var p in sim.World.AllPops()) { if (p.IsSoldier) continue; double kids = p.Size * p.AgeShare(5, 15); num += kids * p.EducationFill; den += kids; }
             return (sim.World.Region.Pops[sim.World.Region.TeacherPopIndex].Size, den > 0 ? num / den : 0);
@@ -387,7 +387,8 @@ public class MobilityTests
         w.WomenWageRetention = 0.0;
         // ①昇格だけを残して隔離（他の移動機構は率0）
         c.JobSearchRatePerQuarter = new RatePerQuarter(0);
-        c.MiddleExitRatePerQuarter = new RatePerQuarter(0); c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
+        c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
+        for (int i = 0; i < r.Pops.Count; i++) if (Meritocracy.ClassOf(r, i) == 1) r.Pops[i].EarnedPerMonth = r.Pops[i].LastEarnedPerMonth = new MoneyPerMonth(1.5 * r.Pops[i].Size);   // 中流は点ちょうど＝出も入りも無い（率は入りと出で 1 本）
         var worker = r.Pops[r.MeritFromIndex];
         var eng = r.Pops[r.MeritToIndex];
         Assert.True(r.TeacherPopIndex >= 0, "教師popが無い");
@@ -395,12 +396,11 @@ public class MobilityTests
         worker.Literacy = 1.0; worker.EarnedPerMonth = worker.LastEarnedPerMonth = new MoneyPerMonth(1.0 * worker.Size); worker.SetAdultFemaleShare(0.6);
         eng.SetAdultFemaleShare(0.02); teacher.SetAdultFemaleShare(0.25);   // 初期符号化と同じ性別分離（技師0.02・教師0.25＝20歳以上の層）
         static double Fem(Pop p) => p.AgeShare(Pop.Layout.AdultAge, double.PositiveInfinity, 1) / p.AgeShare(Pop.Layout.AdultAge, double.PositiveInfinity);   // 大人の境（8層は20歳・11層は21歳＝性別の門 SetAdultFemaleShare と同じ層の境）
-        foreach (var p in r.Pops) if (p.IsModernElite) { p.EducationFill = 1.0; }
         eng.EarnedPerMonth = eng.LastEarnedPerMonth = new MoneyPerMonth(10.0 * eng.Size); teacher.EarnedPerMonth = teacher.LastEarnedPerMonth = new MoneyPerMonth(10.0 * teacher.Size);
         double engSize0 = eng.Size, teaSize0 = teacher.Size;
         // 保存されるのは女性の人数（年齢の層の女の層×規模・2026-09-30 段4e 後半＝移し方は層×性ごとの人数を足す）
         double femMass0 = 0; foreach (var p in r.Pops) femMass0 += p.AgeShare(0, double.PositiveInfinity, 1) * p.Size;
-        Meritocracy.Step(w, c);
+        SocialBoards.Quarter(w);
         Assert.True(eng.Size > engSize0 + 1e-9, "技師への昇格が起きない（前提が崩れた）");
         Assert.True(teacher.Size > teaSize0 + 1e-9, "教師への昇格が起きない（前提が崩れた）");
         // 技師行きコホートは女性0（access=0）＝技師の女性比は流入で薄まる。教師行き（access=1.0）は従来どおりsrc平均0.6を運ぶ＝教師の女性比は上がる。
