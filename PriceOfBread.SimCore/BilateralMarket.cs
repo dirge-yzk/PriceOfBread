@@ -459,6 +459,7 @@ public sealed partial class InternationalMarket
         var suezOkN = ClearScratch.Fit(ref sc.SuezOkN, nn); var panOkN = ClearScratch.Fit(ref sc.PanOkN, nn);
         var railTgtN = ClearScratch.Fit(ref sc.RailTgtN, nn);
         var railEvenN = ClearScratch.Fit(ref sc.RailEvenN, nn); var railPotN = ClearScratch.Fit(ref sc.RailPotN, nn);
+        if (Instruments.On) Instruments.ObMonth(this, nations);
         ClearingSerial++; var rowOff = PrepRowOffsets(nations, ref sc.Tr); tr = sc.Tr; tc = rowOff[nn]; var usesN = PrepUseLists(nn);
         PrepNations(nations, RowsOf); PrepJoinRows(tr, tc, portStart, transitUses, usesN, nn); void RowsOf(int i)   // (1643) a：国 i の州の行は tr[rowOff[i]..] に書く（国ごとの糸）
         {
@@ -1220,6 +1221,7 @@ public sealed partial class InternationalMarket
                     }
                     else freightPool += frG;
                     if (Instruments.On) { Instruments.TbDeal(this, nations[ni].World, nations[siA].World, tr[t].r, tr[snA].r, g, m, c, lp, unitA, rpT, qA, crossA, exRate[ni]); Instruments.T1Deal(this, nations[ni].World, tr[t].r, g, m, lp, unitA, rpT, qA, crossA, vA, exRate[ni], a1Q); }   // T0b：成約の上界の越え（成約の後の台帳・m.Stock はここまで動かない）・(1144) t1buy_s：U1 と W2(a) の成約
+                    if (Instruments.On) Instruments.ObImport(nations[ni].World, gd.RefPrice, qA, crossA);
                     bool insDeal = Instruments.On; var routeA = insDeal || ls is not null ? RouteParts(snA, t, seaA, bestKmA) : default;   // 台帳 ls が在れば必ず道の表から引く（On を 2 度読まない）
                     ls?.Deal(t, snA, routeA, qA * Wg, potW, candR[bestPos] == RoadLandFromSea);
                     if (insDeal) Instruments.TradeDeal(this, nations[ni].World, nations[siA].World, tr[snA].r, tr[t].r, Wg, qA, vA, frG, routeA, crossA, shipShare[siA], shipShare[ni], g, crossA ? vA * protect / exRate[ni] : 0.0, crossA ? vA * cornPen / exRate[ni] : 0.0);
