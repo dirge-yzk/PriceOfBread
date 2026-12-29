@@ -16,7 +16,7 @@ public static partial class Instruments
     internal const int PeHhRows = 0, PeHhBound = 1, PeHhVal = 2, PeHhElasW = 3, PeFoodNoT = 4, PeOthVal = 5, PeDemMoney = 6, PeBk = 7, PeOsc = 12, PeRise = 13, PeCorner = 14, PeLen = 15;   // PeBk＝5 本（供給に対する需要の倍：≦1・1〜2・2〜10・10 超・供給 0）
     // hhCornerVal（右端）＝手元が最も安い籠の費用に近く、籠の割合が解けた姿に届かなかった層（角）の食の額。hhVal に含まれる内数で、hhElasW へは入れない（hhFoodNoTVal と同じ扱い）。
     // 角の額は別の列・最も安い財の弾力は負になりうる・値段の線 1b（席 b-pricestate）は負の値をそのまま使わない。
-    // 角の見分け＝量÷必要の解け残り κ＝1−qty÷mNeed が PeCornerTol を超えた縛られた層（籠が 2 財以上）。エンジンの解きはニュートン法 4 回で止まり、費用が手元に近い層は割合が解けた姿に届かない＝式が差分からずれるのはこの層（根拠＝measurements/m2403_20261230_prereg_pe.txt の表 B）。
+    // 角の見分け＝量÷必要の解け残り κ＝1−qty÷mNeed が PeCornerTol を超えた縛られた層（籠が 2 財以上）。エンジンの解きはニュートン法 4 回で止まり、費用が手元に近い層は割合が解けた姿に届かない＝式が差分からずれるのはこの層（根拠＝measurements/m2403_20261230_prereg_pe.txt の表 B）。残る層の式と差分のずれ約 0.3〜1.4% は値段の開きが 10% 以上の手の盤での値で、開きが 1〜2% の籠では 20% まで出る（世界での量は測っていない・measurements/m2405_20261230/rare.txt）。
     internal const double PeCornerTol = 1e-4;
     internal const int PeWin = 24;   // 往復を見る窓＝24 か月（2 年）
     internal const int PeBudLen = 13;   // [0]＝層の月数 [1]＝月初の予算の和 [2]＝持ち寄りの和 [3..7]＝比の区分ごとの数 [8..12]＝比の区分ごとの月初の予算の和
