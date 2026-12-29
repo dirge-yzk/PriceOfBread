@@ -591,7 +591,7 @@ public sealed class MultiNationSim
         }
         _calendarFrozen = false;
         DiplomacyFrozen = prevDiplomacy;
-        foreach (var n in Nations) foreach (var r in n.World.Regions) FactoryEquipment.PlaceSlots(r, n.World.Coef);   foreach (var n in Nations) n.PlaceOpeningAnchor();   // (1587) 旗 FactorySlots：助走の終わりの席の置き・扶養力の元の人口を開幕の条件から解いて置く（行を足さない＝[CallerLineNumber] の鍵）
+        foreach (var n in Nations) foreach (var r in n.World.Regions) FactoryEquipment.PlaceSlots(r, n.World.Coef);   var capBefore = Instruments.On ? Instruments.OpencapBefore(this) : null; foreach (var n in Nations) n.PlaceOpeningAnchor(); if (capBefore is not null) Instruments.OpencapAfter(this, capBefore);   // (1587) 旗 FactorySlots：助走の終わりの席の置き・扶養力の元の人口を開幕の条件から解いて置く（行を足さない＝[CallerLineNumber] の鍵）
         // 助走中に生まれた国は無い（外交凍結＝戦争も分離独立も起きない）が、Nations が伸びても添字が壊れないよう長さで守る
         for (int i = 0; i < Nations.Count; i++)
         {
