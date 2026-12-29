@@ -51,8 +51,12 @@ def fold(D, a, b, out):
 def reach(d, ys, t='届'): return sum((d[f'水注|{y}'] - d[f'水欠|{y}']) if t == '届' else d[f'水{t}|{y}'] for y in ys) / sum(d[f'必|{y}'] for y in ys)
 def thin(d, e):
     f = lambda k: sum(d.get(f'{k}|{n}|{y}', 0) for n in N9 for y in range(e[0], e[1] + 1)); return f('薄') / f('月')
-def flags(p):
-    t = open(p, encoding='utf-8-sig').read(); return {int(m[1]) for m in re.finditer(r'^異常の行 seed(\d+) .*損失financing', t, re.M)}
+def flags(p, S):   # 手元の成績表の要注意フラグの行（SelfPlay.cs:1548）の k＝旗の種の数。行は k>0 の時だけ出る＝無ければ 0。種の組か異常総数の行が合わなければ決めずに止める
+    t = open(p, encoding='utf-8-sig').read(); h = re.search(r'seeds (\d+)\.\.(\d+)', t); a = re.search(r'異常総数: (\d+)', t); m = re.search(r'損失financing率が高い：(\d+)/(\d+) 試合', t)
+    if not h or not a or [int(h[1]), int(h[2])] != [int(S[0]), int(S[-1])]: raise SystemExit(f'★決められない：{p} の種の組か異常総数の行が合わない')
+    k = int(m[1]) if m else 0
+    if k > int(a[1]) or (m and int(m[2]) != len(S)): raise SystemExit(f'★決められない：{p} の旗の種 {k} と異常総数 {a[1]} が合わない')
+    return k, int(a[1])
 def read(B, L, rep):
     end = []
     for g, S in (('1〜10', range(1, 11)), ('11〜20', range(11, 21))):
@@ -74,7 +78,7 @@ def read(B, L, rep):
         put('止め', '行政の足り 9 国（.8 倍未満・低い順に 3 つ）', [(f'{n}{y}', x) for x, n, y in v[:3]], lambda x: x < .8)
         no = [f'{n}{y}' for n in N9 for y in (1820, 1850, 1900) if (n, y) not in {(b, c) for _, b, c in v}]
         if no: print('    出せない（対が足りない）：' + '・'.join(no)); end.append(('読む', '行政の足りが出せない国', g))
-        if rep: f = [len(flags(p) & {int(s) for s in S}) for p in rep]; put('止め', f'損を信用で埋める旗の種（基線 {f[0]} → 線 {f[1]}・3 種以上多い）', [('差', f[1] - f[0])], lambda x: x >= 3, True)
+        if rep: f = [flags(p, S) for p in rep]; put('止め', f'損を信用で埋める旗の種（基線 {f[0][0]} → 線 {f[1][0]}・3 種以上多い・異常総数 {f[0][1]} → {f[1][1]}）', [('差', f[1][0] - f[0][0])], lambda x: x >= 3, True)
         put('読む', '鋼の足り（.8 倍未満）', [(y, st.median((a[f'鋼作|{y}'] / a[f'鋼注|{y}']) / (b[f'鋼作|{y}'] / b[f'鋼注|{y}']) for a, b in A)) for y in (1800, 1820, 1830)], lambda x: x < .8)
         r = []
         for n in N9:

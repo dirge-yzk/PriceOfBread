@@ -159,7 +159,7 @@ public class WaterBudgetTests
         Assert.True(r0.InfraBudget > 2 * thin, $"国庫の溜まりの分が入っていない：予算 {r0.InfraBudget:G17}・先月の歳入だけの財布 {thin:G17}");
     }
 
-    /// <summary>W6。払える額が請求に足りない月は、水の予算にも同じ支払い率が 1 度だけ掛かり、払った額は予算を超えない。⚠突然変異「率を掛け忘れる」「2 度掛ける」で赤。</summary>
+    /// <summary>W6。払える額が請求に足りない月は、水の予算にも同じ支払い率が 1 度だけ掛かり、払った額は予算を超えない。国庫の行政費の支出＝行政の買い＋水の買い（量×月初の値段・水は 1 度だけ払う）。⚠突然変異「率を掛け忘れる」「2 度掛ける」「水の決済だけ 2 倍払う」で赤。</summary>
     [Fact]
     public void 払えない月の支払い率は水の予算に1度だけ掛かる()
     {
@@ -171,6 +171,7 @@ public class WaterBudgetTests
         double sp = w.SpendableRevenue();
         var R = Served(w); var claim = R.Select(r => Math.Min(Whole(w, r), Purse(w, r, sp))).ToArray();
         var need = R.Select(r => Need(w, r)).ToArray(); var price = R.Select(r => r.Markets[Water].Price).ToArray();
+        var admin = R.Select(r => w.Coef.AdminNeedPerPop * People(r) * r.Markets[Catalog.AdminId].Price * Fiscal.AdminDistanceMul(w, r)).ToArray();   // 行政の必要の全部を買う額
         sim.StepDayClose();
         double rate = w.FiscalFundingRatio.Value;
         Assert.True(rate > 0.05 && rate < 0.95, $"前提が崩れた：支払い率 {rate}");
@@ -180,7 +181,35 @@ public class WaterBudgetTests
             Assert.True(claim[i] > 0, "前提が崩れた：請求が 0");
             Near(rate * claim[i], r.InfraBudget, "率を掛けた予算");
             Assert.True(r.InfraFill * need[i] * price[i] <= r.InfraBudget * (1 + 1e-9), $"{r.Name} の払いが予算を超えた");
+            double spent = r.StateSpent[(int)TreasuryCat.Admin], water = r.InfraFill * need[i] * price[i];   // 国庫が実際に払った行政費（水を含む）
+            Assert.True(water > 0.01 * spent, $"前提が崩れた：{r.Name} の水の払い {water} が行政費 {spent} の中で小さすぎる");
+            Near(r.AdminFill * admin[i] + water, spent, "国庫の行政費の支出");
         }
+    }
+
+    /// <summary>水の請求は支払い率の分母に入る：水道局だけを止めた双子と比べ、請求の和（払える額÷支払い率）の差が、手で書いた水の請求の和と合う。
+    /// 払える額＝国庫＋先月の歳入（借入も切り下げも開かない月）。⚠突然変異「請求の和から水を外す」（計器の項目も一緒に外しても）で赤。</summary>
+    [Fact]
+    public void 水の請求の分だけ支払い率が下がる()
+    {
+        (double Rate, double Claims, double Water) Run(bool water)
+        {
+            var sim = MonthEnd(); var w = sim.World;
+            double drain = w.Treasury.Value - 0.2 * w.LastRevenuePerMonth.Value;
+            Assert.True(drain > 0, "前提が崩れた：国庫が薄い");
+            World.Transfer((w, null), (w, [w.Regions[0].Pops[0]], [1.0]), drain, TreasuryCat.OtherOut);
+            w.AdminSpending = 3.0; w.BorrowCooldownMonths = 99; w.MonetaryLaw = MonetaryStandardLaw.Gold; w.Policy.MonetaryTarget = (int)MonetaryStandardLaw.Gold; w.OnGoldStandard = true; w.Convertibility = 1.0; w.Coef.ConvertibilityDropSpeed = new FractionPerQuarter(0);
+            double sp = w.SpendableRevenue(), hand = Served(w).Sum(r => Math.Min(Whole(w, r), Purse(w, r, sp))), dev0 = w.CumulativeDevaluation;
+            if (!water) WaterBoard.Stop(w);
+            double payable = Math.Max(0, w.Treasury.Value) + w.LastRevenuePerMonth.Value;
+            sim.StepDayClose();
+            Assert.Equal(dev0, w.CumulativeDevaluation);   // 前提：切り下げが払える額を埋めていない
+            return (w.FiscalFundingRatio.Value, payable / w.FiscalFundingRatio.Value, water ? hand : 0);
+        }
+        var a = Run(true); var b = Run(false); string all = $"水あり {a}・水道局を止めた盤 {b}";
+        Assert.True(a.Rate > 0.05 && b.Rate < 0.95 && a.Water > 0.01 * a.Claims, "前提が崩れた：" + all);
+        Assert.True(a.Rate < b.Rate, "水の請求が支払い率を下げない：" + all);
+        Assert.True(Math.Abs(a.Claims - b.Claims - a.Water) <= 1e-6 * a.Claims, "請求の和の差が水の請求と合わない：" + all);
     }
 
     /// <summary>W7・W8。段と使えるお金に比例し、都市の人 0・水道局無し・使えるお金が負か非数・行政の必要 0 では 0（負・非数・無限を出さない）。

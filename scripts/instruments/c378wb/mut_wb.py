@@ -1,9 +1,9 @@
 # (2389) c378wb の突然変異：使い捨ての木で 1 件ずつ当てて、赤のはずのクラスだけを回し、戻す（事前登録 measurements/m2389_20261229_prereg_wb.txt の [A5]）
 #   python -I -X utf8 mut_wb.py <使い捨ての木> <出力の置き場> <番か all>
-# a〜o と p〜w は元の枝の台本（E:/PoB_work/waterbudget67 の mut.py・mut67.py）と同じ変え方。z と対照 0 だけ足した
+# a〜o と p〜w は元の枝の台本（E:/PoB_work/waterbudget67 の mut.py・mut67.py）と同じ変え方。z と対照 0 を足した。w の予定は、点検の後に足した試験〈水の請求の分だけ支払い率が下がる〉で緑から赤へ替えた・x も点検の後に足した
 import re, subprocess, sys
 W, OUT, pick = sys.argv[1:4]
-F = 'PriceOfBread.SimCore/Fiscal.cs'; S = 'PriceOfBread.SimCore/Simulation.cs'; D = 'PriceOfBread.Display/FiscalTables.cs'; I = 'PriceOfBread.SimCore/Instruments/Instruments.cs'; R = 'PriceOfBread.SimCore/Instruments/InstrumentsRelief.cs'; T = 'PriceOfBread.Tests/ReliefInstrumentTests.cs'
+F = 'PriceOfBread.SimCore/Fiscal.cs'; S = 'PriceOfBread.SimCore/Simulation.cs'; D = 'PriceOfBread.Display/FiscalTables.cs'; E_ = 'PriceOfBread.SimCore/EconomyStep.cs'; I = 'PriceOfBread.SimCore/Instruments/Instruments.cs'; R = 'PriceOfBread.SimCore/Instruments/InstrumentsRelief.cs'; T = 'PriceOfBread.Tests/ReliefInstrumentTests.cs'
 CALL = 'r.InfraBudget = Fiscal.WaterBudget(World, r, World.AdminSpending, spendableRevenue, nationPop);'
 PURSE = 'double purse = adminLevel * c.AdminBudgetFrac.Value * spendable * (need / adminNeed);'
 RET = 'return Math.Min(need * Math.Max(r.Markets[Catalog.InfrastructureId].Price, 1e-9), purse);'
@@ -37,7 +37,8 @@ M = [('0 壊さない（対照・全部のクラス）', [], WAT + '|' + WEL + '
  ('r 計器が支払い率を掛け忘れる', [(R, '(plan.Welfare[pi] + plan.Pension[pi]) * payRate; pi++;', '(plan.Welfare[pi] + plan.Pension[pi]); pi++;')], REL, ['支払い率が1を割る盤では']),
  ('s 請求の和からだけ水を外す', [(S, WT, W0)], TRK, ['計器を出しても軌道は変わらず']),
  ('v 給付の計器の盤で通貨の法を元に戻す', [(T, GOLD, '')], REL, ['支払い率が1を割る盤では']),
- ('w 請求の和と計器の項目の両方から水を外す', [(S, WT, W0), (I, IW, '')], CAND, [])]
+ ('w 請求の和と計器の項目の両方から水を外す', [(S, WT, W0), (I, IW, '')], WAT, ['水の請求の分だけ']),
+ ('x 水の決済だけ 2 倍払う', [(E_, 'double pay = got * clearPrice * mul;', 'double pay = got * clearPrice * mul * (gid == Catalog.InfrastructureId ? 2 : 1);')], WAT, [W6])]
 free = lambda: float(subprocess.run(['powershell', '-NoProfile', '-Command', '(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB'], capture_output=True, text=True).stdout)
 for k, E, flt, want in M:
     if pick != 'all' and k[0] not in pick.split(','): continue
