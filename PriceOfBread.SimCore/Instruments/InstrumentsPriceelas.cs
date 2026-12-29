@@ -11,9 +11,13 @@ public static partial class Instruments
     // 列の意味：clearRows＝清算の行の数・sellerRows＝着値が値段以下の売り手が居た行（取引・枠切れ・予算・量の小ささで終わった行。売れる量 0 の売り手だけの行は含めない）・
     // shortRows＝輸入を引く前の、州の清算の足りない量（m.LastShortage＝需要−前の在庫−今月の産出の正の部分）が正の行・dealtRows＝手取りのある行・pairs＝組の数・
     // yZeroRows＝売れる量 0 の売り手だけの行（着値が値段以下の売り手は居たが、全て売れる量 0 で外れ、取引なしで終わった行）。
-    internal const string PeHeaderText = "year\tnation\tgood\thhRows\thhBoundRows\thhVal\thhElasW\thhFoodNoTVal\tothVal\tdemMoney\tratioLe1\tratio1to2\tratio2to10\tratioGt10\tratioNoSupply\toscVal\triseVal\tclearRows\tsellerRows\tshortRows\tdealtRows\tpairs\tyZeroRows";
+    internal const string PeHeaderText = "year\tnation\tgood\thhRows\thhBoundRows\thhVal\thhElasW\thhFoodNoTVal\tothVal\tdemMoney\tratioLe1\tratio1to2\tratio2to10\tratioGt10\tratioNoSupply\toscVal\triseVal\tclearRows\tsellerRows\tshortRows\tdealtRows\tpairs\tyZeroRows\thhCornerVal";
     internal const string PebHeaderText = "year\tnation\tpopMonths\tsumB0\tsumBring\tcntLe05\tcnt05to1\tcnt1to15\tcnt15to2\tcntGt2\tbw0Le05\tbw05to1\tbw1to15\tbw15to2\tbwGt2";
-    internal const int PeHhRows = 0, PeHhBound = 1, PeHhVal = 2, PeHhElasW = 3, PeFoodNoT = 4, PeOthVal = 5, PeDemMoney = 6, PeBk = 7, PeOsc = 12, PeRise = 13, PeLen = 14;   // PeBk＝5 本（供給に対する需要の倍：≦1・1〜2・2〜10・10 超・供給 0）
+    internal const int PeHhRows = 0, PeHhBound = 1, PeHhVal = 2, PeHhElasW = 3, PeFoodNoT = 4, PeOthVal = 5, PeDemMoney = 6, PeBk = 7, PeOsc = 12, PeRise = 13, PeCorner = 14, PeLen = 15;   // PeBk＝5 本（供給に対する需要の倍：≦1・1〜2・2〜10・10 超・供給 0）
+    // hhCornerVal（右端）＝手元が最も安い籠の費用に近く、籠の割合が解けた姿に届かなかった層（角）の食の額。hhVal に含まれる内数で、hhElasW へは入れない（hhFoodNoTVal と同じ扱い）。
+    // 角の額は別の列・最も安い財の弾力は負になりうる・値段の線 1b（席 b-pricestate）は負の値をそのまま使わない。
+    // 角の見分け＝量÷必要の解け残り κ＝1−qty÷mNeed が PeCornerTol を超えた縛られた層（籠が 2 財以上）。エンジンの解きはニュートン法 4 回で止まり、費用が手元に近い層は割合が解けた姿に届かない＝式が差分からずれるのはこの層（根拠＝measurements/m2403_20261230_prereg_pe.txt の表 B）。
+    internal const double PeCornerTol = 1e-4;
     internal const int PeWin = 24;   // 往復を見る窓＝24 か月（2 年）
     internal const int PeBudLen = 13;   // [0]＝層の月数 [1]＝月初の予算の和 [2]＝持ち寄りの和 [3..7]＝比の区分ごとの数 [8..12]＝比の区分ごとの月初の予算の和
     internal const int PcL = 6;         // 清算の数え：行・売り手の居る行・品不足の行・手取りのある行・組・売れる量 0 の売り手だけの行
@@ -21,13 +25,14 @@ public static partial class Instruments
     sealed class PeReg
     {
         public double[] A = [], W = [], B0 = [], Bring = [], FoodEps = [];
+        public bool[] FoodCorner = [];
         public float[] Ring = []; public int[] RingN = [];
         public readonly double[] Bud = new double[PeBudLen];
         public bool WarmMonthEnded; public int Gc, Np;   // WarmMonthEnded＝助走の月が終わった印（PeClose が立て・次の月の最初の PeMarket が前の月の W を捨てる）。助走は World.Tick を進めない＝Tick の替わりでは月を見分けられない
         public void Size(int gc, int np)
         {
-            if (A.Length != gc * PeLen) { Gc = gc; A = new double[gc * PeLen]; W = new double[gc * 5]; Ring = new float[gc * PeWin]; RingN = new int[gc]; FoodEps = new double[np * gc]; }
-            if (B0.Length != np) { Np = np; B0 = new double[np]; Bring = new double[np]; FoodEps = new double[np * gc]; }
+            if (A.Length != gc * PeLen) { Gc = gc; A = new double[gc * PeLen]; W = new double[gc * 5]; Ring = new float[gc * PeWin]; RingN = new int[gc]; FoodEps = new double[np * gc]; FoodCorner = new bool[np]; }
+            if (B0.Length != np) { Np = np; B0 = new double[np]; Bring = new double[np]; FoodEps = new double[np * gc]; FoodCorner = new bool[np]; }
         }
     }
     sealed class PeSink { public System.IO.StreamWriter? P, B; public bool WarmDone, PHeader, BHeader; }
@@ -74,6 +79,7 @@ public static partial class Instruments
     /// 縛られない層（量＝必要で費用＜手元）は混ざりの式（割合 s_j ∝ e_j exp(−(p_j−p_min)t)）の自己の微分 t·p_j·(1−s_j)。t は割合の 2 つの大きい財から ln(s/e) の差と値段の差で独りで作る（作れない層は NaN＝呼んだ行で〈t が作れない額〉に分ける）。
     /// 縛られた層（量＜必要か費用が bf に届いた層）で籠が 2 財以上・値段に差がある時は、bf を止めて割合を解き直した差分の式 ε_j＝p_j×[t(1−s_j)＋(p_j−P)s_j(1−t(p_j−P))÷V]（P＝Σs p・V＝Σs(p−P)²）。
     /// 最も安い 1 財だけを買う層（V＝0・量＜必要）は 1。値段が全て同じで量が必要どおり・月初の予算 B0 が bf より大きい層は縛られていない＝縛られない側の決まり（t は作れず NaN か 0）。
+    /// 角（縛られて値段に差があり、量÷必要の解け残り κ が PeCornerTol を超えた層）は FoodCorner に印を付ける（式の値 FoodEps は今のまま書く＝最も安い財は負になりうる）。PeRow が角の額を hhCornerVal へ分け、hhElasW へは入れない。
     /// bf が床か翌月の残し分で決まる層では、値段が動くと bf も少し動く。その分はこの列に入らない（床の値を渡すには EconomyStep.cs が要る）。</summary>
     internal static void PeFood(Region r, int popIdx, int n, double[] q, int off, double[] e, double[] bp, Good[] order, double qty, double mNeed, double bf)
     {
@@ -88,6 +94,7 @@ public static partial class Instruments
         bool shortQty = qty < mNeed * (1.0 - 1e-9);
         bool bound = shortQty || qty * unit >= bf * (1.0 - 1e-9);
         if (bound && flat && !shortQty && a.B0[popIdx] > bf * (1.0 + 1e-9)) bound = false;   // 値段が全て同じで手元が余る＝縛られていない（額は t が作れない側へ）
+        a.FoodCorner[popIdx] = bound && !flat && mNeed > 0 && 1.0 - qty / mNeed > PeCornerTol;   // 角＝縛られた層で籠が 2 財以上・割合が解けた姿に届かない（弾力は式でなく差分と離れる）
         int ja = -1, jb = -1;
         for (int j = 0; j < n; j++)
         {
@@ -123,10 +130,11 @@ public static partial class Instruments
         double elasEff = food ? 0.0 : gd.Elasticity, elasMax = g == Catalog.EducationId ? 1.0 : gd.Tier == GoodTier.Daily ? c.DemandElasticityMaxDaily : c.PriceFactorMax;   // (2258) 授業は必要（全員が通う量）を超えて買わない＝因子は 1 まで
         double self = food ? 1.0 : DetMath.Pow(gd.RefPrice / buyerPrice, elasEff);
         double fe = food && (uint)(pIdx * a.Gc + g) < (uint)a.FoodEps.Length ? a.FoodEps[pIdx * a.Gc + g] : 0.0;
-        bool noT = food && !bound && double.IsNaN(fe);
+        bool corner = food && !bound && (uint)pIdx < (uint)a.FoodCorner.Length && a.FoodCorner[pIdx];   // 角の層の行（予算に縛られた行は弾力 1 のまま）
+        bool noT = food && !bound && !corner && double.IsNaN(fe);
         double eps = PeRowElas(bound, food, noT ? 0.0 : fe, elasEff, self, elasMax, residual);
         a.A[o + PeHhRows] += 1; if (bound) a.A[o + PeHhBound] += 1;
-        a.A[o + PeHhVal] += val; a.A[o + PeHhElasW] += val * eps; if (noT) a.A[o + PeFoodNoT] += val;
+        a.A[o + PeHhVal] += val; if (corner) a.A[o + PeCorner] += val; else a.A[o + PeHhElasW] += val * eps; if (noT) a.A[o + PeFoodNoT] += val;
     }
 
     /// <summary>市場の 1 回目（m.LastDemand を書く直後・2 回目は呼ばれない／呼ばれても数えない）：家計の外の需要の額・需要の額の供給に対する倍の区分・往復と上がり続け。</summary>
@@ -222,7 +230,7 @@ public static partial class Instruments
                     sk.P.WriteLine(string.Join('\t', I(year), nation, Catalog.Goods[g].Name,
                         F(sum[o + PeHhRows]), F(sum[o + PeHhBound]), F(sum[o + PeHhVal]), F(sum[o + PeHhElasW]), F(sum[o + PeFoodNoT]), F(sum[o + PeOthVal]), F(sum[o + PeDemMoney]),
                         F(sum[o + PeBk]), F(sum[o + PeBk + 1]), F(sum[o + PeBk + 2]), F(sum[o + PeBk + 3]), F(sum[o + PeBk + 4]), F(sum[o + PeOsc]), F(sum[o + PeRise]),
-                        F(cl?[c] ?? 0), F(cl?[c + 1] ?? 0), F(cl?[c + 2] ?? 0), F(cl?[c + 3] ?? 0), F(cl?[c + 4] ?? 0), F(cl?[c + 5] ?? 0)));
+                        F(cl?[c] ?? 0), F(cl?[c + 1] ?? 0), F(cl?[c + 2] ?? 0), F(cl?[c + 3] ?? 0), F(cl?[c + 4] ?? 0), F(cl?[c + 5] ?? 0), F(sum[o + PeCorner])));
                 }
                 sk.B ??= Open("pebudget", seed);
                 if (!sk.BHeader) { sk.B.WriteLine(PebHeaderText); sk.BHeader = true; }
@@ -236,7 +244,7 @@ public static partial class Instruments
                 {
                     int o = g * 5; double t = 0; for (int k = 0; k < 5; k++) t += warm[o + k];
                     if (t == 0) continue;
-                    sk.P.WriteLine(string.Join('\t', "warm", nation, Catalog.Goods[g].Name, "0", "0", "0", "0", "0", "0", F(t), F(warm[o]), F(warm[o + 1]), F(warm[o + 2]), F(warm[o + 3]), F(warm[o + 4]), "0", "0", "0", "0", "0", "0", "0", "0"));
+                    sk.P.WriteLine(string.Join('\t', "warm", nation, Catalog.Goods[g].Name, "0", "0", "0", "0", "0", "0", F(t), F(warm[o]), F(warm[o + 1]), F(warm[o + 2]), F(warm[o + 3]), F(warm[o + 4]), "0", "0", "0", "0", "0", "0", "0", "0", "0"));
                 }
             }
             if (cl is not null) System.Array.Clear(cl);
