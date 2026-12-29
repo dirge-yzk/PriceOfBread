@@ -50,4 +50,18 @@ public class PicturesCacheTests
         Assert.NotNull(f);
         Assert.Equal(typeof(ConcurrentDictionary<string, Avalonia.Media.IImage?>), f!.FieldType);
     }
+
+    /// <summary>(2400) c380sm 読めない絵の null も控えに残る＝鍵が控えに値 null で入る（毎回ディスクと埋め込みを引き直さない）。突然変異：Load が控えを使わない形（GetOrAdd を外す）→赤。</summary>
+    [Fact]
+    public void 読めない絵のnullは鍵つきで控えに残る()
+    {
+        var f = typeof(Pictures).GetField("Cache", BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.NotNull(f);
+        var cache = (ConcurrentDictionary<string, Avalonia.Media.IImage?>)f!.GetValue(null)!;
+        string k = Key(Guid.NewGuid().ToString("N"), 7);
+        Assert.False(cache.ContainsKey(k));
+        Assert.Null(Pictures.Load(k));
+        Assert.True(cache.TryGetValue(k, out var held), "読んだ鍵が控えに無い");
+        Assert.Null(held);
+    }
 }
