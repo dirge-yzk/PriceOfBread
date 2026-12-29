@@ -126,7 +126,7 @@ public class EnemyTradeTests
             var got = new List<int>();
             for (int k = 0; k < n; k++, q++)
             {
-                foreach (var i in new[] { A, B }) { var m = b.M(i); m.LastExport = 0; m.LastImport = 0; m.PrevImport = 0; m.LastShortage = 0; b.Port[i].LastTradePotential = 0; }
+                foreach (var i in new[] { A, B }) { var m = b.M(i); m.LastExport = 0; m.LastImport = 0; m.PrevImport = 0; m.LastShortage = 0; b.Port[i].LastTradePotential = b.Port[i].LastSeaHaul = 0; }
                 b.Sell(B, 0.4); b.Buy(A); ClearingScopeTests.SetCalendar(b.Sim, 1800 + q / 4, 1 + q % 4); b.Step();
                 if (b.M(A).LastImport > 1.0) got.Add(k);
             }
@@ -144,7 +144,7 @@ public class EnemyTradeTests
         Assert.True(b.M(B).LastExport > 1.0, "対照：開戦の前に B から買っていない");
         b.War(A, B);
         b.M(B).LastExport = 0; b.Sell(B, 0.4); b.Sell(C, 0.5); b.M(A).LastImport = 0; b.M(A).PrevImport = 1; b.M(A).Stock = 0;
-        foreach (var r in b.Port) r.LastTradePotential = 0;
+        foreach (var r in b.Port) r.LastTradePotential = r.LastSeaHaul = 0;
         b.Step(first: false);
         Assert.Equal(0.0, b.M(B).LastExport);
         Assert.True(b.M(C).LastExport > 1.0, "中立国へ移っていない");
