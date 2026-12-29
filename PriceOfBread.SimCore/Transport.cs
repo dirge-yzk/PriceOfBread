@@ -286,6 +286,7 @@ public static class Transport
             if (r.InvestorPopIndex >= 0)
                 buyers.Add(new ShipBuyer(r, r.Pops[r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex], perUnit * c.TransportCapPerUnit));
         var view = ViewShips(w, c);   // 残りの需要の財の候補は、買う前の盤で読む
+        var rec = Instruments.On ? Instruments.ShipBuyOf(w) : null;
         w.Cost[CostLedger.TransportBuyScans] += w.Regions.Count * c.ShipGoodIds.Length;   // 計算量の台帳（診断）：売り手の並びで見た州×財と、下の売り手×買い手（計算に触れない）
         foreach (var s in ShipSellers(w, c, view))
         {
@@ -311,16 +312,22 @@ public static class Transport
                 b.Bud = b.Short && f >= 1.0 ? 0.0 : System.Math.Max(0, b.Bud - q * s.Src.Unit);
                 if (!(add > 0)) continue;
                 w.ShipCapacity += add; addTotal += add;
+                rec?.Bought(b.R, from, s.Good == c.ShipTier2GoodId, add);
                 if (s.Good == c.ShipTier2GoodId) addSteam += add;
             }
         }
         foreach (var b in buyers)
         {
             int g = ShipGoodWanted(b.R, c, view);
-            if (b.Rem <= 0 || g < 0) continue;
-            var m = b.R.Markets[g];
-            double q = b.Rem / view.Cap(c, g);
-            m.LastDemand += m.Price > 0 ? System.Math.Min(q, b.Bud / m.Price) : q;
+            double cap = view.Cap(c, g), noted = 0;
+            if (!(b.Rem <= 0) && g >= 0)
+            {
+                var m = b.R.Markets[g];
+                double q = b.Rem / cap;
+                noted = m.Price > 0 ? System.Math.Min(q, b.Bud / m.Price) : q;
+                m.LastDemand += noted;
+            }
+            rec?.Left(perUnit * c.TransportCapPerUnit, b.Rem, noted * cap);
         }
         return (addTotal, addSteam);
     }
