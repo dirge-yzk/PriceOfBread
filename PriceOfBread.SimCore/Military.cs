@@ -197,12 +197,12 @@ public static class Military
         var cap = w.Regions.Find(r => r.Id == 0);
         double landNeed = cap is null ? 0 : EconomyStep.MilitaryProcurementNeed(cap, c);
         var share = new double[w.Regions.Count]; var budShare = new double[w.Regions.Count];
-        double payFull = SoldierPay(w, c, level, out double cashFull);   // 志願制の席は、比べる段の枠で数える
-        EconomyStep.NavalPortSplit(w, c, share, budShare, out double navalNeed, payFull);
+        double payFull = SoldierPay(w, c, level, out double cashFull);   // 志願制の席も艦に使える額も、比べる段の枠で数える
+        EconomyStep.NavalPortSplit(w, c, share, budShare, out double navalNeed, payFull, level);
         return MonthlyClaimForecast(EnvelopeAt(w, c, level), payFull, seaShare, landNeed, navalNeed, cashFull * c.MilitaryCadrePayRatio);
     }
 
-    internal static double SoldierPayFull(World w, Coefficients c) => SoldierPay(w, c, w.MilitarySpending.Value, out _);
+    internal static double SoldierPayFull(World w, Coefficients c, double? level = null) => SoldierPay(w, c, level ?? w.MilitarySpending.Value, out _);
 
     /// <summary>国の兵の基本の給与の月の請求（枠と支払い率を掛ける前）＝Σ州 兵×1 人分×<see cref="VolunteerPayMultiple"/>。月の決算・艦の予算・軍事費の予測が同じ 1 本を読む。
     /// <paramref name="level"/>＝席を数える軍事費の段・<paramref name="cashFull"/>＝代金の分の和（幹部の給与＝質の物差し）・<paramref name="basePay"/>・<paramref name="cashPay"/>＝州ごとの額（w.Regions の並び・null＝書かない）。</summary>

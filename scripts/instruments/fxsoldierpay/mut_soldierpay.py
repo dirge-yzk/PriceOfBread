@@ -22,11 +22,12 @@ MUT = [
  ('全部の職で 1.5 倍を外す', '門6_', [(J, MINE, 'if (inc <= own) continue;')]),
  ('兵の席の比べを消す', '門6_', [(J, MINE, 'if (!t.IsSoldier && inc <= own * premium) continue;')]),
  ('予測が今の段の席を読む', '門8_', [(M, 'SoldierPay(w, c, level, out double cashFull);', 'SoldierPay(w, c, w.MilitarySpending.Value, out double cashFull);')]),
- ('艦の予算だけ空席の分を数えない', '門8_', [(M, '=> SoldierPay(w, c, w.MilitarySpending.Value, out _);', '=> SoldierPay(w, c, 0.0, out _);')]),
+ ('艦の予算だけ空席の分を数えない', '門8_', [(M, '=> SoldierPay(w, c, level ?? w.MilitarySpending.Value, out _);', '=> SoldierPay(w, c, 0.0, out _);')]),
  ('請求だけ空席の分を数えない', '門1_ 門9_', [(S + 'Simulation.cs', 'Military.SoldierPay(World, World.Coef, World.MilitarySpending.Value, out', 'Military.SoldierPay(World, World.Coef, 0.0, out')]),
  ('受け取りの側だけを増やす', '門9_ 門10_', [(S + 'EconomyStep.cs', 'sp.EarnedPerMonth += new MoneyPerMonth(pay);', 'sp.EarnedPerMonth += new MoneyPerMonth(1.5 * pay);')]),
  ('計器の満額に空席の倍を掛けない', '計器', [(V, 'w.ConscriptionLaw >= ConscriptionLaw.Selective || !(natMan > 1e-9) ? 1.0', 'natMan > -1 ? 1.0')]),
  ('計器の出し手を全部農民に数える', '計器', [(V, '.Enter[k] += moved;', '.Enter[0 * k] += moved;')]),
+ ('予測の艦に使える額が今の段の枠を読む', '門8_', [(S + 'EconomyStep.cs', 'double at = level ?? world.MilitarySpending.Value,', 'double at = world.MilitarySpending.Value,')]),
 ]
 sel = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else range(len(MUT))
 for i in sel:

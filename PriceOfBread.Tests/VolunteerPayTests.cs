@@ -222,6 +222,22 @@ public class VolunteerPayTests(ITestOutputHelper output)
         Near(pay + System.Math.Min(envUp - pay, land), Military.MonthlyClaimForecast(w, c, up), 1e-9, "上げた段の予測");
     }
 
+    [Fact]
+    public void 門8_海の割合が在る国の予測は艦に使える額も比べる段の枠で読む()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL, coef: new Coefficients()) { DiplomacyFrozen = true }; sim.StepQuarter();
+        var w = sim.Nations[0].World; var c = w.Coef; var cap = w.Regions.First(r => r.Id == 0); const double Sea = 0.5, Up = 0.6; int ship = System.Array.IndexOf(c.FleetGoodIds, c.WarshipGoodId);
+        Law(w, ConscriptionLaw.Volunteer); w.SetMilitarySpending(new Share(0.3), new Share(Sea)); c.MilitaryCadrePayRatio = 0; c.MilitaryEnvelopeShare = new Share(0.7); c.MaxSoldierFraction = new Share(1e9); Fill(w, c, [0.5, 0.3]);
+        cap.NationHasPort = true; w.SelfPower!.NeedSea = 1e9; w.SelfPower.NavySkillMul = 1.0; double hull = cap.GoodOf(c.WarshipGoodId)!.RefPrice;   // 海の必要は払える額よりずっと大きい＝目標の艦隊は予算で決まる
+        foreach (var r in w.Regions) { r.FleetUnits = null; foreach (int g in c.FleetGoodIds) r.Markets[g].Price = hull; }
+        double env = Military.EnvelopeOf(w, c), envUp = Military.EnvelopeAt(w, c, Up), now = 0, pay = 0; foreach (var r in w.Regions) if (r.SoldierPopIndex >= 0) { now += HandBase(w, c, r, env); pay += HandBase(w, c, r, envUp); }
+        double roomUp = envUp - pay, spoil = Catalog.WearRatePerMonthOf(c.WarshipGoodId), afford = roomUp * Sea / spoil; Assert.True(pay > 1.5 * now && roomUp > 0 && hull > 0, $"前提：段を上げると給与が増える（{now:R}→{pay:R}・枠 {env:R}→{envUp:R}）");
+        Assert.True(System.Math.Abs(env - now - roomUp) > 0.1 * roomUp && System.Math.Abs(env - pay - roomUp) > 0.1 * roomUp, "前提：今の段の枠で読めば残りが違う");
+        Near((env - now) * Sea / spoil, EconomyStep.FleetAffordableCost(w, c), 1e-9, "今の段の艦に使える額"); Near(afford, EconomyStep.FleetAffordableCost(w, c, pay, Up), 1e-9, "上げた段の艦に使える額（給与を渡す）"); Near(afford, EconomyStep.FleetAffordableCost(w, c, null, Up), 1e-9, "上げた段の艦に使える額（給与を組む）");
+        double wantSea = 0.5 * roomUp * Sea; (cap.FleetUnits = new double[c.FleetGoodIds.Length])[ship] = (afford - wantSea) / hull;   // 在庫を引いた残りの発注が、海の予算の半分になる盤
+        double land = EconomyStep.MilitaryProcurementNeed(cap, c); Near(pay + System.Math.Min(roomUp * (1 - Sea), land) + wantSea, Military.MonthlyClaimForecast(w, c, Up), 1e-9, "海の在る国の上げた段の予測");
+    }
+
     /// <summary>月を締め、州ごとに 国庫の払い（軍の区分・装備なし）＝予算＝兵の受け取り を確かめる。戻り値＝請求の和と枠。</summary>
     static (double Claim, double Envelope, World W) Close((Simulation Sim, World W, Coefficients C) b)
     {

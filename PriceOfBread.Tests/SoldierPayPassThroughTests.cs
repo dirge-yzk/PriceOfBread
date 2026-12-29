@@ -70,6 +70,21 @@ public class SoldierPayPassThroughTests
         if (Bits(pay) != Bits(payOther)) Assert.NotEqual(Bits(n0), Bits(EconomyStepNeed(w, c, payOther)));
     }
 
+    /// <summary>空席の在る志願の国：月の請求が州ごとに組んだ給与の和を渡しても、渡さずに組んでも、艦の予算はビットで同じ。席を元の大きさへ戻し、空席の分の給与が立つ盤。</summary>
+    [Fact]
+    public void 空席の在る志願の国でも渡した給与の和は渡さない道とビットで同じ()
+    {
+        var (w, c, _) = Board(ConscriptionLaw.Volunteer); c.MaxSoldierFraction = new Share(0.5); w.LastRevenuePerMonth = new MoneyPerMonth(1e12);
+        double all = Military.SoldierPayFull(w, c); w.LastRevenuePerMonth = new MoneyPerMonth(1e12 * (all * 1.5 / Military.EnvelopeOf(w, c)));
+        var basePay = new double[w.Regions.Count]; double pay = Military.SoldierPay(w, c, w.MilitarySpending.Value, out _, basePay, new double[w.Regions.Count]), plain = PayOf(w, c, false), sum = 0; foreach (double x in basePay) sum += x;
+        Assert.True(plain > 0 && pay > 1.2 * plain && Military.EnvelopeOf(w, c) > pay, $"前提が崩れた：空席の分の給与が立たない（{pay:R}／{plain:R}）");
+        Assert.Equal(Bits(sum), Bits(pay)); Assert.Equal(Bits(pay), Bits(Military.SoldierPayFull(w, c)));
+        double[] s0 = new double[basePay.Length], b0 = new double[basePay.Length], s1 = new double[basePay.Length], b1 = new double[basePay.Length];
+        var q0 = EconomyStep.NavalPortSplit(w, c, s0, b0, out double n0); var q1 = EconomyStep.NavalPortSplit(w, c, s1, b1, out double n1, pay); Assert.NotNull(q0); Assert.NotNull(q1); Assert.True(n0 > 0, "前提が崩れた：艦の発注が無い");
+        Assert.Equal(Bits(n0), Bits(n1)); Assert.Equal(System.Array.ConvertAll(q0!, Bits), System.Array.ConvertAll(q1!, Bits)); Assert.Equal(System.Array.ConvertAll(b0, Bits), System.Array.ConvertAll(b1, Bits));
+        Assert.Equal(Bits(EconomyStep.FleetAffordableCost(w, c)), Bits(EconomyStep.FleetAffordableCost(w, c, pay))); Assert.NotEqual(Bits(n0), Bits(EconomyStepNeed(w, c, plain)));   // 空席の分を落とした和を渡せば変わる
+    }
+
     private static double EconomyStepNeed(World w, Coefficients c, double pay)
     {
         var s = new double[w.Regions.Count]; var b = new double[w.Regions.Count];
