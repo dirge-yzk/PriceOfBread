@@ -1,3 +1,4 @@
+# (2388) 採った後に既定を基線 m2388 へ直した（NGB＝ng2388_20261229:m2388M・RMD＝measurements/m2388_20261229〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2388/base_ins・S11 の基準の生は D:/PoB_work/keep_2388/a11・表の名簿は measurements/m2388_20261229/s11_tables.txt＝133）。どちらも同じ木 defab8005＝次の回は RMD を渡さなくてよい。S11 には別のタグを渡さない（statkit の表の名が崩れる）。
 # (2388) 合流（波377）の読み手（m2384/read_m2384.sh の写し・M も S11 も基線 m2384 の既定で回す＝RMD は渡さない）。段の並びは変えない。線の読みは m2388/post_arms.sh lines。
 # (2384) 採った後に既定を基線 m2384 へ直した（NGB＝ng2384_20261229:m2384M・RMD＝measurements/m2384_20261229〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2384/base_ins・S11 の基準の生は D:/PoB_work/keep_2384/a11・表の名簿は measurements/m2384_20261229/s11_tables.txt＝133）。どちらも同じ木 e6f9f3e26＝次の回は RMD を渡さなくてよい。S11 には別のタグを渡さない（statkit の表の名が崩れる）。
 # (2384) 合流（波376）の読み手（m2381/read_m2381.sh の写し・M も S11 も基線 m2381 の既定で回す＝RMD は渡さない）。段の並びは変えない。線の読みは m2384/post_arms.sh lines。
@@ -264,8 +265,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2384_20261229:m2384M}
-RMD=${RMD:-measurements/m2384_20261229}   # (2384) M も S11 も同じ木 e6f9f3e26（readM と readS11）
+NGB=${NGB:-ng2388_20261229:m2388M}
+RMD=${RMD:-measurements/m2388_20261229}   # (2388) M も S11 も同じ木 defab8005（readM と readS11）
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
