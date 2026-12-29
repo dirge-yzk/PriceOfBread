@@ -90,7 +90,7 @@ public static partial class Instruments
         var st = S(w);
         st.OsBefore = [regions, colonial, markets, zero, bAll, predAll, bMil, predMil, loans, predLoans, reserve, repay, gold, OsInvestorSavings(w),
             12.0 * w.NominalGdpPerMonth.Value, incZero ? 1 : 0, goldNonPos ? 1 : 0,
-            w.ShipCapacity, shipTgt, shipPred, shipInv, Discovery.RailTransport(w.WorldDiscovered ?? w.Discovered) ? 1 : 0, track, w.ShipSteamShare.Value];   // (1716) [17]〜[23]
+            w.ShipCapacity, shipTgt, shipPred, shipInv, Discovery.RailTransport(w.WorldDiscovered ?? w.Discovered) ? 1 : 0, track, ShipInsSteam(w)];   // (1716) [17]〜[23]
     }
 
     /// <summary>解きの後（Simulation.SolveOpeningStockCredit の末）：実際に移った量（市場の在庫・銀行の貸し・投資家の貯蓄）を読んで行を作る。</summary>

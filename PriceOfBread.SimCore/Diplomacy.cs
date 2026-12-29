@@ -1765,7 +1765,7 @@ public sealed class Diplomacy
             perShip += steam * coal * (fleetCoal > 0 ? fuelQty / fleetCoal : 1.0) * Catalog.RefPrices[fuelG];
         }
         double ships = Transport.CarryWeight(w, c, work) / c.TransportCapPerUnit;   // 帆船の隻数（〔例外 ⑨ 台帳番号待ち〕の見込みの単位＝重さ 30 で 1 隻のまま）
-        return new(farmers > 0 ? tax / farmers : 0, ships * perShip / work.Mix(steam, c) * w.CostPriceLevel);
+        return new(farmers > 0 ? tax / farmers : 0, ships * perShip / work.Mix(w.ShipSteamShare, c) * w.CostPriceLevel);
     }
 
     /// <summary>(2331) 国の無い標的を丸ごと取った時の損得＝取る時は全ての土地が州になるので <see cref="Power.ColonyList"/> の全部を足す。税の届きは、取った直後の州（places.json の統治の区分・行政の充足 0）を今ある式へ渡して読む。</summary>

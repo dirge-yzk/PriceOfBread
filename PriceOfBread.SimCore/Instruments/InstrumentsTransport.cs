@@ -467,7 +467,8 @@ public static partial class Instruments
     }
     static double ShipInsSteamMult(World w) { var x = ShipInsWork(w); return x.Steam > 0 ? x.Sail / x.Steam : w.Coef.ShipSailPortMonths / w.Coef.ShipSteamPortMonths; }
     /// <summary>計器の側の、船腹 1 あたりの働き（帆船＝1）。</summary>
-    static double ShipInsMix(World w) { double s = w.ShipSteamShare.Value; return s > 0 ? 1 - s + s * ShipInsSteamMult(w) : 1.0; }
+    static double ShipInsSteam(World w) => w.ShipSteamShare.Value;
+    static double ShipInsMix(World w) { double s = ShipInsSteam(w); return s > 0 ? 1 - s + s * ShipInsSteamMult(w) : 1.0; }
     /// <summary>計器の船の目標の船腹＝帆船の時間の和÷船腹 1 あたりの働き。</summary>
     static double ShipInsTarget(World w) => ShipInsWork(w).Sail / ShipInsMix(w);
     /// <summary>trnation_s の右端の 5 列（国が見つからない行は nan）。</summary>

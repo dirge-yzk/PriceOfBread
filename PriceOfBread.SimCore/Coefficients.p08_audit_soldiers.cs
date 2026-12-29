@@ -21,7 +21,7 @@ public sealed partial class Coefficients
     // --- 軍事／武力解錠（§6.1／§A-8・段4e）---
 
     public double ColonyFuelOilEnergyRatio = 1.5;    // 原油のエネルギー密度＝同熱量の必要量が石炭の1/これ
-    public double ColonyShipOccupyPerDist = 0.12;    // AI が国の無い土地を取る前の損得だけが読む見込み（植民地の人口 1 単位・海路 1 万 km あたり、今の船腹のこの倍の船の費用）。実の船は塞がらない＝Colonial.ShipBurdenOf〔例外 ⑨ 台帳番号待ち〕
+    public double ColonyShipOccupyPerDist = 0.12;    // AI が国の無い土地を取る前の損得だけが読む見込み（植民地の人口 1 単位・海路 1 万 km あたり、今の船が運べる重さのこの倍を運ぶ船の費用）。実の船は塞がらない＝Colonial.ShipBurdenOf〔例外 ⑨ 台帳番号待ち〕
 
     // === リアリティ監査 2026-07-02 Wave1（致命バグ・保存則・ガード）===
     public double CurrencyMemoryLineOfMonthlyGdp = 0.02; // 切り下げの記憶の線（切り下げの累計÷ひと月の名目 GDP）＝超えている間は通貨改革を通るまで兌換へ戻れない（Fiscal.CurrencyMemoryBroken）

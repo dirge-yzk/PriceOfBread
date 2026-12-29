@@ -179,7 +179,7 @@ public static partial class Instruments
     /// <summary>船の負担 1 あたりの月の船の代金と汽船の燃料（計器の側の組み直し）。燃料の財は Colonial.ChooseFuelGood の決まりを写す：船隊の全部が 1 か月に要る量の 4 分の 1 を超える原油の産出があり、同じ熱量の値段が石炭より安ければ原油。</summary>
     static double LandShipBill(World w, Coefficients c)
     {
-        double steam = w.ShipSteamShare.Value, mix = ShipInsMix(w), ratio = c.ColonyFuelOilEnergyRatio; var x = ShipInsWork(w); var oil = w.Region.Markets[Catalog.CrudeOilId]; var coal = w.Region.Markets[Catalog.CoalId];
+        double steam = ShipInsSteam(w), mix = ShipInsMix(w), ratio = c.ColonyFuelOilEnergyRatio; var x = ShipInsWork(w); var oil = w.Region.Markets[Catalog.CrudeOilId]; var coal = w.Region.Markets[Catalog.CoalId];
         double carry = w.ShipCapacity * mix / (x.Sail > 0 && x.Pot > 0 ? x.Sail / x.Pot : c.ShipSailPortMonths / 2);   // 今の船が運べる重さ（潜在量と同じ数え方）
         double coalShip = x.Steam > 0 ? c.ShipSteamCoalPerMonth * x.Haul / c.ShipSteamKmPerMonth / x.Steam : 0;   // 汽船 1 隻の月の石炭
         double fuel = ratio > 0 && oil.LastProduced > 0.25 * coalShip * steam * w.ShipCapacity / c.ShipLoadPerUnit / ratio && oil.Price < coal.Price * ratio ? Catalog.RefPrices[Catalog.CrudeOilId] / ratio : Catalog.RefPrices[Catalog.CoalId];

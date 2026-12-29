@@ -26,7 +26,7 @@ public static class Transport
     internal static double Target(World w, Coefficients c)
     {
         var work = SeaWorkOf(w, c);
-        return work.Sail(c) / work.Mix(w.ShipSteamShare.Value, c);
+        return work.Sail(c) / work.Mix(w.ShipSteamShare, c);
     }
 
     /// <summary>州の海の荷のうち、港で待つ重さ＝海の潜在量−港の設備が待ちなしで通す分（設備 1＝月に重さ 1）。帆船も汽船も同じ＝設備は荷の扱いを速くする物で、船の種類を選ばない。</summary>
@@ -59,7 +59,7 @@ public static class Transport
         /// <summary>汽船 1 隻が帆船の何隻分の仕事をするか＝時間の和の比。荷の無い国は、港の月の比。</summary>
         internal double SteamMult(Coefficients c) { double t = Steam(c); return t > 0 ? Sail(c) / t : c.ShipSailPortMonths / c.ShipSteamPortMonths; }
         /// <summary>船腹 1 あたりの働き（帆船＝1）。steam＝船腹の内の汽船の割合。</summary>
-        internal double Mix(double steam, Coefficients c) => 1.0 - steam + steam * SteamMult(c);
+        internal double Mix(Share steam, Coefficients c) { double s = steam.Value; return 1.0 - s + s * SteamMult(c); }
         /// <summary>汽船の時間の内、海にいる割合（石炭を焚く割合）。荷の無い国は 0。</summary>
         internal double AtSeaShare(Coefficients c) { double t = Steam(c); return t > 0 ? Haul / c.ShipSteamKmPerMonth / t : 0.0; }
     }
@@ -72,13 +72,13 @@ public static class Transport
     }
 
     /// <summary>国の船の力＝船腹×船腹 1 あたりの働き（帆船の時間の単位）。清算の海の容量と、運賃の配りが読む。</summary>
-    internal static double ShipPower(World w, Coefficients c) => w.ShipCapacity * SeaWorkOf(w, c).Mix(w.ShipSteamShare.Value, c);
+    internal static double ShipPower(World w, Coefficients c) => w.ShipCapacity * SeaWorkOf(w, c).Mix(w.ShipSteamShare, c);
 
     /// <summary>今の船が 1 か月に運べる重さ（両端で数えた重さ＝潜在量と同じ数え方）＝船の力÷荷の重さ 1 あたりの平均の時間。国の荷が遠いほど船も力も増えるので、遠さは消える。荷の無い国は港の月だけで割る。AI の土地の損得の見込みだけが読む。</summary>
     internal static double CarryWeight(World w, Coefficients c, in SeaWork work)
     {
         double t = work.Sail(c), per = t > 0 && work.Weight > 0 ? t / work.Weight : c.ShipSailPortMonths * 0.5;
-        return w.ShipCapacity * work.Mix(w.ShipSteamShare.Value, c) / per;
+        return w.ShipCapacity * work.Mix(w.ShipSteamShare, c) / per;
     }
 
     /// <summary>鉄道の目標＝州の陸の潜在量の和（正の物・LastLandPotential＝陸の道で通った荷と、海の道で通った荷のうち内陸の端の州の分）。
@@ -225,7 +225,7 @@ public static class Transport
     internal static double ShipWantPerRegion(World w, Coefficients c, double target, double capBefore)
     {
         double sunk = capBefore - ShipAfterDecay(capBefore, c);
-        double gapUnits = (sunk + (target - capBefore) * c.TransportBuildRate) * SeaWorkOf(w, c).Mix(w.ShipSteamShare.Value, c) / c.ShipLoadPerUnit;
+        double gapUnits = (sunk + (target - capBefore) * c.TransportBuildRate) * SeaWorkOf(w, c).Mix(w.ShipSteamShare, c) / c.ShipLoadPerUnit;
         if (gapUnits <= 0) return 0;
         int regCount = 0;
         foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) regCount++;
