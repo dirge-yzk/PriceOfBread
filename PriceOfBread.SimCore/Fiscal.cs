@@ -319,6 +319,17 @@ public static class Fiscal
         return claims;
     }
 
+    /// <summary>次に AI が決め直すまで（3 か月）に、自前の金（国庫＋先月の歳入×3）が請求に足りなくなるか。借りと切り下げは数えない＝借りて払えている間も分かる。
+    /// 戦争中で借りの門が開いている間は偽＝戦費はまず国債で払い、平時か門が閉じた時に税で払う。数でない値は偽。
+    /// 州の予算は先月の支払い率を掛けた後の額なので、その率で請求へ戻す（率 0 の国は戻せない＝逼迫の枝が上げる）。招聘の支度金は決めの後で積まれるので、ここではいつも 0。</summary>
+    internal static bool ShortBeforeNextDecision(World w)
+    {
+        if (w.AtWarNow && BorrowGateOpen(w, w.Coef)) return false;
+        double rate = w.FiscalFundingRatio.Value, undo = rate > 0 ? 1.0 / rate : 0.0;
+        double claims = (Calendar.MonthsPerQuarter - 1) * MonthClaims(w, undo, undo, false, 0) + MonthClaims(w, undo, undo, true, w.PortThroughputTotal());
+        return w.Treasury.Value + Calendar.MonthsPerQuarter * w.LastRevenuePerMonth.Value < claims;
+    }
+
     internal static double Borrow(World w, Coefficients c, double spare)
     {
         double shortfall = spare < 0 ? -spare : 0;
