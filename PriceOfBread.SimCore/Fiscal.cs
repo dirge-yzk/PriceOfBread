@@ -504,7 +504,7 @@ public static class Fiscal
 
     internal readonly record struct TaxAssessed(double PrivBase, double Consent, double Income, double Progressive, double Poll, double Land, double Total);
 
-    /// <summary>層 1 つの請求（税の満額×届き・領主の取り分・十分の一税）。請求の表（TaxBook）と、借りを返す時に残す次の税（NextTax）が同じ式を呼ぶ。足す順は〈所得→累進→人頭→土地〉のまま（満額）に届き m を掛ける。</summary>
+    /// <summary>層 1 つの請求（税の満額×届き・領主の取り分・十分の一税）。請求の表（TaxBook）と、借りを返す時に残す次の税（BillKeep.Tax）が同じ式を呼ぶ。足す順は〈所得→累進→人頭→土地〉のまま（満額）に届き m を掛ける。</summary>
     internal static PopClaim ClaimPop(World w, Coefficients c, Pop p, double earned, double? scopeInc, double incomeRate, double progressiveRate, double pollRate, double landRate, double m, double cutFrac, Pop? ruleLord, double titheRate)
     {
         var a = AssessPop(w, c, p, earned, scopeInc, incomeRate, progressiveRate, pollRate, landRate);
