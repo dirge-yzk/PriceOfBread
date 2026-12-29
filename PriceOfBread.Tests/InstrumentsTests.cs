@@ -736,7 +736,7 @@ public class InstrumentsTests
                 {
                     var sim = Make();
                     Instruments.Phase(sim, 1789UL, "open"); sim.StartWarmup(); Instruments.Phase(sim, 1789UL, "warm");
-                    foreach (var n in sim.Nations) n.World.Coef.AdminNeedPerPop = tiny ? 1e-7 : 1e7;   // 必要額を極小／極大に置く（国ごと別の係数の実体）
+                    foreach (var n in sim.Nations) n.World.Coef.AdminNeedPerPop = tiny ? 1e-12 : 1e7;   // 必要額を極小／極大に置く（国ごと別の係数の実体）。官僚が 1 人も居ない植民地の行政の値段は桁違いに高い（役務の値段に上の端は無い）ので、量の側をその分小さく置く
                     sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, 0);
                     Instruments.Close(sim);
                 }

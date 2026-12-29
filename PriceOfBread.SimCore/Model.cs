@@ -733,6 +733,8 @@ public sealed class Region
     public double MilitaryAffordRaw = 1.0;
     public double SoldierPayBudget;
     public double CompulsoryEduFunding;
+    /// <summary>今月、国が学校の授業を買うお金の上の端（毎月の頭に数え直す）。</summary>
+    [System.NonSerialized] internal double EduBudget;
     public double EducationSpending;
     public double RailTrack;
     public double[]? StateMonopolyMargins;

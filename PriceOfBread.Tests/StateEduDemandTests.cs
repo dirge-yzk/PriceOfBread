@@ -26,6 +26,7 @@ public class StateEduDemandTests
         var w = sim.World;
         var r = w.Region;
         if (adminFill is double af) r.AdminFill = af;       // 渡したときだけ置く（(854) 渡さなければ Region の既定のまま＝(846) の前の盤面）
+        r.EduBudget = 1e12;                                 // 予算は縛らない盤（縛る盤は ServicePriceTests）
         r.CompulsoryEduFunding = funding;                   // 国庫が買う率 f（月次の設定は Simulation が毎月書く＝1 月だけ回す試験は直に置く）
         r.Markets[Catalog.EducationId].Stock = 0;
         foreach (var s in r.Producers) if (s.GoodId == Catalog.EducationId) s.Output *= supplyMul;
@@ -166,10 +167,9 @@ public class StateEduDemandTests
     }
 
     [Fact]
-    public void 満額の義務教育で供給が尽き続けても値段は役務の帯の中_国庫の支払いは有限()
+    public void 満額の義務教育で供給が尽き続けても_国庫の支払いは予算を超えない()
     {
-        // 極：国庫が買う率 f＝1（Compulsory 相当）・教育の産出をほぼ 0 にして 12 か月回す。総需要 D(p)＝f·r·N＋(1−f·r)·GD(p) は値段に鈍感になる極。
-        // 教育は役務＝値段の帯は財の PriceCeilFactor でなく賃金の帯（床 WageClampMin・天井 WageClampMax）。発散しない（帯の中・有限）ことを確かめる。
+        // 極：国庫が買う率 f＝1（Compulsory 相当）・教育の産出をほぼ 0 にして 12 か月回す。家の買いは貯蓄 0 で立たないので、需要は国の買いたい量＝min(必要, 予算÷値段)。
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var w = sim.World; var r = w.Region;
         int e = Catalog.EducationId;
@@ -178,15 +178,14 @@ public class StateEduDemandTests
         double maxDemand = 0;
         for (int month = 0; month < 12; month++)
         {
-            r.CompulsoryEduFunding = 1.0;
+            r.CompulsoryEduFunding = 1.0; r.EduBudget = 5.0;
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             maxDemand = Math.Max(maxDemand, r.Markets[e].LastDemand);
+            Assert.True(StateSpentEdu(r) <= 5.0 * (1 + 1e-9), $"{month} か月目の国の払い {StateSpentEdu(r)} が予算 5 を超えた");
             for (int d = 0; d < 30; d++) MarketFlow.StepDay(r, w.Coef);
         }
         double price = r.Markets[e].Price;
-        double rp = Catalog.RefPrices[e] * r.PriceLevel;
-        double lo = rp * w.Coef.WageClampMin, hi = rp * w.Coef.WageClampMax;
-        Assert.True(price >= lo * 0.99 && price <= hi * 1.01, $"教育の値段 {price} が役務の帯 [{lo}, {hi}] の外");
+        Assert.True(double.IsFinite(price) && price > 0);
         Assert.True(double.IsFinite(r.Markets[e].LastDemand) && double.IsFinite(StateSpentEdu(r)) && double.IsFinite(r.CumEducationCost), "需要・支払い・累計のどれかが有限でない");
         Assert.True(maxDemand > 0, "前提が崩れた：どの月も教育の需要が立っていない");
     }
@@ -198,7 +197,7 @@ public class StateEduDemandTests
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var w = sim.World;
         var r = w.Region;
-        r.CompulsoryEduFunding = funding;
+        r.CompulsoryEduFunding = funding; r.EduBudget = 1e12;
         r.Markets[Catalog.EducationId].Stock = 0;
         foreach (var s in r.Producers) if (s.GoodId == Catalog.EducationId) s.Output *= supplyMul;
         foreach (var p in w.AllPops())

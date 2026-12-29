@@ -1410,7 +1410,7 @@ public sealed class Simulation
                 // 国債の利回りの上乗せと金融の熱の州の写しは消した（線 fx/investsignal：信号は国債の利回りを直に読む）〔履歴 Simulation.cs#156〕
                 // CivilWarActive〔履歴 Simulation.cs#157〕
                 r.CivilWarActive = World.InCivilWar;   // CivilWarActive〔履歴 Simulation.cs#158〕
-                if (priceDay) MarketFlow.StepDay(r, World.Coef, hPrice, cost, monthStartSpan, World.MinimumWage);   // 物価水準を複製し需給を読み、旬の h 日ぶん価格を少しずつ動かす（月の2旬目以降は不動点に着いた張り付いた財を眠らせる）
+                if (priceDay) MarketFlow.StepDay(r, World.Coef, hPrice, cost, monthStartSpan, World.MinimumWage, World);   // 物価水準を複製し需給を読み、旬の h 日ぶん価格を少しずつ動かす（月の2旬目以降は不動点に着いた張り付いた財を眠らせる）
             }
         ProbeCheck("日次価格");
         if (spanStart) World.StepConstruction(hFlow);                               // 工場建設の進捗（旬の初日に h 日ぶん・労務費を働いた日数ぶん払って進む）
@@ -1760,6 +1760,7 @@ public sealed class Simulation
                     ? World.AdminSpending * World.Coef.AdminBudgetFrac.Value * spendableRevenue * popShare * Fiscal.AdminDistanceMul(World, r) : 0;   // 請求（r を掛ける前）
                 // 水の予算：行政と同じ使えるお金から、必要 1 単位あたり同じ額（必要×今の値段まで）＝Fiscal.WaterBudget の 1 本
                 r.InfraBudget = Fiscal.WaterBudget(World, r, World.AdminSpending, spendableRevenue, nationPop);   // 請求（r を掛ける前）
+                r.EduBudget = (World.FiscalCapacityPerMonth * (r.CompulsoryEduFunding * popShare)).Value;   // 学校の国費の元は残った歳入（利子・行政の請求・装備の請求を引いた残り。水・兵の給料・福祉・年金は引いていない）＝行政と水の元（使えるお金）とは別。払う割合は 1 度だけ掛ける
                 if (Instruments.On) Instruments.AdminBase(World, r, nationPop);   // 計器（読むだけ）：行政の予算の基数（SpendableRevenue・官僚の居る州の人口の比と距離の割増）
                 // 注〔履歴 Simulation.cs#227〕
             }
@@ -1888,7 +1889,7 @@ public sealed class Simulation
                 // 兵士は労働を市場で売らない＝EconomyStep の売れ残りの書き手は兵士に書かない（この行だけ）。〔履歴 Simulation.cs#248〕
                 if (r.SoldierPopIndex >= 0 && r.SoldierPopIndex < r.Pops.Count && r.Pops[r.SoldierPopIndex].IsSoldier)
                     r.Pops[r.SoldierPopIndex].UnemploymentRate = new Share(1.0 - payRate * soldierPayFill);   // 未払い＝国家の支払い率×器の給与の充足の不足（幹部の給与は規定の給与の外＝数えない）
-                r.CompulsoryEduFunding *= payRate; r.InsuranceCoverage *= payRate;
+                r.CompulsoryEduFunding *= payRate; r.EduBudget *= payRate; r.InsuranceCoverage *= payRate;
                 if (Instruments.On) Instruments.PreEconomy(World, r);   // Instruments〔履歴 Simulation.cs#250〕
                 EconomyStep.Run(r, World.Coef, lawHoursOutput, World.Bank, World, taxClaims[taxRi]);   // §9-A/B/C（active 地域ごと）〔履歴 Simulation.cs#249〕
                 // 閾値未満の通常循環では工場を壊さない。〔履歴 Simulation.cs#251〕

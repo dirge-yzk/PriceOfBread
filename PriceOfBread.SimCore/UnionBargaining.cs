@@ -32,8 +32,10 @@ internal static class UnionBargaining
         return den > Eps ? num / den : 0;
     }
 
+    /// <summary>交渉の相手＝工場（<see cref="FactoryEquipment.Eligible"/>＝労働を買う・産地でない・役務でない）。その月に働いた人数が分かるのは、スロットを持つ工場だけ。
+    /// 水道局は労働を買うが、頭数の控えが州の工場労働者の全員なので入れない（入れると州の平均が薄まり、どの工場も平均を超えて見える）。水道局が工場と同じく建てる形へ移れば、ここへ戻る。〔設計 root1228_serviceprice §18〕</summary>
     internal static bool IsEligible(Producer s, byte sleep, double va)
-        => sleep != 1 && s.BuysLabor && !s.IsRgo && va > 0 && s.HeadsLastMonth > Eps;
+        => sleep != 1 && FactoryEquipment.Eligible(s) && va > 0 && s.HeadsLastMonth > Eps;
 
     internal static Ctx Prepare(World w, Region r, int np, byte[] sleep, double[] madeOut, double[] madeSum, double[] revenue, double[] inputCost, bool ins = false)
     {
@@ -45,7 +47,7 @@ internal static class UnionBargaining
         {
             if (sleep[pi] == 1) continue;
             var s = r.Producers[pi];
-            if (!s.BuysLabor || s.IsRgo) continue;
+            if (!FactoryEquipment.Eligible(s)) continue;
             int gi = s.GoodId;
             double share = EconomyStep.SalesShare(madeOut[pi], madeSum[gi]);   // (2133) c322sd 和が 0 より大でなければ 0・(2061) c303lb 線 B：その月に作った量の比（EconomyStep の売上の分けと同じ比・旧＝計画の比 s.Output÷計画の和）
             // (1923) c270sm 2 の 67：州の平均も上乗せの後の売上で数える（各工場の Transfer に渡す付加価値と同じ売上・同じ足し算の順）。

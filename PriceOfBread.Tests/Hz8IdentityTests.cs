@@ -46,23 +46,23 @@ public class Hz8IdentityTests
     }
 
     [Fact]
-    public void 国家の調達の見積と欲しい量は畳む前の3つの式とビット単位で同じ()
+    public void 国家の調達の見積と欲しい量は畳む前の3つの式とビット単位で同じ_ごく小さい見積だけは全量を買う()
     {
+        // 見積が 1e-9 より大きい所は畳む前の式のまま。それ以下は、前は 0 を返した＝今は予算が足りれば全量（下の端の無い役務の値段が底で錠にならない）。見積も予算も無限大の組は、前は数でない値・今は全量
+        static double Afford(double est, double budget) => double.IsPositiveInfinity(est) && double.IsPositiveInfinity(budget) ? 1.0 : est > Eps ? Math.Min(1.0, budget / est) : budget >= est ? 1.0 : est > 0 ? budget / est : 0.0;
         foreach (double need in Vals) foreach (double price in Vals) foreach (double budget in Vals)
         {
             foreach (double mul in new[] { 1.0, 1.5, 3.0 })
             {   // 行政＝見積に距離の割増・価格の門は無い（2026-08-13）
                 double est = need * Math.Max(price, Eps) * mul;
-                double afford = est > Eps ? Math.Min(1.0, budget / est) : 0.0;
-                double want = need * afford;
+                double want = need * Afford(est, budget);
                 double got = EconomyStep.StateProcureWant(need, price, mul, budget, out double estOut);
                 Assert.Equal(Bits(est), Bits(estOut));
                 Assert.Equal(Bits(want), Bits(got));
             }
             {   // 上下水道＝割増も価格の門も無い
                 double est = need * Math.Max(price, Eps);
-                double afford = est > Eps ? Math.Min(1.0, budget / est) : 0.0;
-                Assert.Equal(Bits(need * afford), Bits(EconomyStep.StateProcureWant(need, price, 1.0, budget, out _)));
+                Assert.Equal(Bits(need * Afford(est, budget)), Bits(EconomyStep.StateProcureWant(need, price, 1.0, budget, out _)));
             }
         }
     }
