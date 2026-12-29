@@ -319,6 +319,19 @@ public static partial class Instruments
         if (Live(w) is not { } st) return;
         st.Claim[(int)Item.TributeOutQ] = w.LastTributeOutPerQuarter; st.Claim[(int)Item.RecruitQ] = w.RecruitBudget;
     }
+    /// <summary>月初の請求の写し（本体の和 Fiscal.MonthClaims と同じ項を同じ順に、項ごとに積む）。和との差は claimItemGapPerMonth の列に出る。</summary>
+    internal static void ClaimsMonth(World w, double regrow, bool payQuarter, double portThr)
+    {
+        if (Live(w) is null) return;
+        ClaimsBase(w);
+        if (payQuarter) ClaimsQuarter(w);
+        Claim(w, Item.TradePolicy, InternationalMarket.ExportSubsidyClaim(w));
+        foreach (var r in w.Regions)
+        {
+            ClaimRegion(w, r, regrow, payQuarter, portThr);
+            foreach (var pr in r.StateSites!) { Claim(w, Item.StateConstruction, Simulation.StateWageClaim(pr, r, w)); Claim(w, Item.StateLoss, Simulation.StateLossClaim(pr)); }
+        }
+    }
     /// <summary>請求の1項（足している行の横で、足した額をそのまま写す）。</summary>
     internal static void Claim(World w, Item it, double amount)
     {
