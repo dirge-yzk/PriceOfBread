@@ -24,7 +24,7 @@ public class RootSupplyTests
         };
         var sim = new Simulation(sc, new NullAgent());
         sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;
-        sim.World.Coef.InfraBudgetScale = 0;
+        WaterBoard.Stop(sim.World);
         sim.Run(40);
         return sim;
     }
