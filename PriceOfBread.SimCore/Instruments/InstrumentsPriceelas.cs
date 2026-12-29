@@ -161,7 +161,7 @@ public static partial class Instruments
         if (shortage > 0) a[o + 2] += 1;
         if (dealt) a[o + 3] += 1;
         a[o + 4] += pairs;
-        if (why == TsExit.YZero && !dealt) a[o + 5] += 1;
+        if (why == TsExit.YZero) a[o + 5] += 1;   // 出口が YZero＝取引なし（取引があれば出口は Dealt）
     }
 
     /// <summary>試験の口：州の積算（財ごとに PeLen 本）と予算の欄。</summary>
