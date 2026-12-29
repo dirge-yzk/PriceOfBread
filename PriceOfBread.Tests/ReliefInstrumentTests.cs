@@ -11,7 +11,7 @@ namespace PriceOfBread.Tests;
 public class ReliefInstrumentTests
 {
     /// <summary>2 国・助走の後に貯蓄を国庫へ移した（手持ち 0）・年金の段・12 か月（1 年ちょうど＝年の末の折りに合わせる）。</summary>
-    private static (double[] Digest, double Claim, double AskedTimesRate, MultiNationSim Sim, int Year, double MinRate) Run(string? tables, string dir, bool drain = false, System.Collections.Generic.Dictionary<string, double>? reachExpect = null)
+    private static (double[] Digest, double Claim, double AskedTimesRate, MultiNationSim Sim, int Year, double MinRate) Run(string? tables, string dir, bool drain = false, System.Collections.Generic.Dictionary<string, double>? reachExpect = null, bool shortMoney = false)
     {
         if (tables is not null) { Instruments.Configure(dir, "*"); Instruments.SelectTables(tables); }
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
@@ -23,6 +23,13 @@ public class ReliefInstrumentTests
             if (drain) World.Transfer((w, pops), (null, null, null), tot, TreasuryCat.OtherOut, fromHeld: tot);   // (2343) 国庫へ移さず外へ出す＝国庫が請求を賄えず支払い率が 1 を割る盤
             else World.Transfer((w, pops), (w, null, null), tot, TreasuryCat.OtherOut, fromHeld: tot);
             foreach (var p in pops) p.UnemploymentRate = new Share(0.3);
+        }
+        // 国の金が足りない盤：切り下げの口を閉じる＝通貨の法も目標も金（銀本位の国は、兌換 1 でも正貨の割合の分だけ切り下げの窓が開く）・兌換 1・兌換が落ちる速さ 0（危機で金本位の印が消えても 1 のまま）
+        var devBefore = new System.Collections.Generic.List<(World W, double Dev)>();
+        if (shortMoney) foreach (var n in sim.Nations)
+        {
+            var w = n.World; w.MonetaryLaw = MonetaryStandardLaw.Gold; w.Policy.MonetaryTarget = (int)MonetaryStandardLaw.Gold; w.OnGoldStandard = true;
+            w.Convertibility = 1.0; w.Coef.ConvertibilityDropSpeed = new FractionPerQuarter(0); devBefore.Add((w, w.CumulativeDevaluation));
         }
         double claim = 0, askedTimesRate = 0, minRate = 1;
         int year = sim.Nations[0].World.Year;
@@ -36,7 +43,10 @@ public class ReliefInstrumentTests
                     double rule = r.Rule.Length == 4 ? Math.Min(1.0, Math.Max(0.0, r.Rule[0])) : 1.0, fill = Math.Min(1.0, Math.Max(0.0, r.AdminFill));
                     reachExpect[key] = (reachExpect.TryGetValue(key, out var s0) ? s0 : 0.0) + rule * fill;
                 }
+            // 国の金が足りない盤：毎月の初めに、国債の利払いの請求を払える額（国庫＋先月の歳入）の 3 倍に置く（利払いが歳入を超えるので借入の門も閉じる）＝行政・水・軍の請求の大きさに頼らずに支払い率が 1 を割る。実際に払う利子は月の決算が残高から数え直すので増えない
+            if (shortMoney) foreach (var n in sim.Nations) { var w = n.World; w.LastInterestPerMonth = new MoneyPerMonth(3 * (Math.Max(0, w.Treasury.Value) + w.LastRevenuePerMonth.Value)); }
             for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+            foreach (var (w, dev) in devBefore) Assert.True(w.CumulativeDevaluation == dev, $"前提が崩れた：{m + 1} か月目に切り下げが払える額を埋めた（{Instruments.NameOf(w)}・累計 {dev} → {w.CumulativeDevaluation}）");
             foreach (var n in sim.Nations)
             {
                 double c = n.World.LastWelfareCostPerMonth.Value + n.World.LastPensionCostPerMonth.Value;
@@ -53,7 +63,7 @@ public class ReliefInstrumentTests
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_relief_" + Guid.NewGuid().ToString("N"));
         try
         {
-            var on = Run("relief_s", dir, drain: true);
+            var on = Run("relief_s", dir, drain: true, shortMoney: true);
             double claim = 0, askedTimesRate = 0;
             foreach (var n in on.Sim.Nations) foreach (var r in n.World.Regions)
             {
