@@ -1,10 +1,22 @@
 # (2223) c343cg の読み手：清の開幕の聖職者を約 100 万人にした後の、清の世界の数（種 1〜10）。
-# 使い方：python -I -X utf8 read_cg.py <腕の生> <基準の生>（基準だけを見る時は同じ道を 2 回）
+# 使い方：python -I -X utf8 read_cg.py <腕の生> <基準の生> [<腕の木> <基準の木>]（基準だけを見る時は同じ道を 2 回）
+# 十分の一税の受け取り：flow_s の聖職者（classId 6）の Fiscal.cs の行のうち、sourceLine がその生を作った木の Fiscal.cs の十分の一税の移し方の行に当たる物だけ（kind は give か giveIncome＝(2401) より前は giveIncome・後は give）。
+#   木は省くとこのリポジトリの今の木＝m2405 以降の生。それより前の生は、その回の Fiscal.cs を含む木（git show で取り出した写しの根）を渡す。
 # 年の値＝その年の最初の四半期の末（人数・貯蓄・稼ぎ・識字・就学）か、その年の値（教育の作った量・値段・教える割合）。
 # 種は対にしない。種ごとの値と、差÷幅（両側 5%・自由度 18・t＝2.101）を並べる。
 # 世界の数の線（10 種だけ・腕の前に決めた・破れても記録の先頭に書いて採る）は LINES。ほかは記録。
 import sys, math, collections
 A, B = sys.argv[1], sys.argv[2]
+import os
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.normpath(os.path.join(_HERE, '..', '..', '..'))
+SRC = {A: sys.argv[3] if len(sys.argv) > 3 else _ROOT, B: sys.argv[4] if len(sys.argv) > 4 else (sys.argv[3] if len(sys.argv) > 3 and A == B else _ROOT)}
+def tithe_line(root):
+    # 十分の一税の移し方の行（その木の Fiscal.cs でただ 1 本・route_anchors.tsv の〈十分の一税(大衆→聖職者)〉と同じ行）
+    ls = open(os.path.join(root, 'PriceOfBread.SimCore', 'Fiscal.cs'), encoding='utf-8-sig').read().split('\n')
+    hit = [i + 1 for i, x in enumerate(ls) if 'titheCollected = World.Transfer(' in x and 'fromWeights: titheClaim' in x]
+    if len(hit) != 1: raise SystemExit(f'十分の一税の移し方の行が {len(hit)} 本（{root}）')
+    return hit[0]
 SD = range(1, 11); QN = '清'
 YS = [1783, 1790, 1800, 1820, 1830, 1840, 1850, 1870, 1900]
 LINES = [('聖職者（千人）', 1800, 0.45), ('聖職者（千人）', 1830, 0.60), ('教育の作った量・計', 1800, 0.70)]   # 10 種の平均が基準の平均のこの倍を下回る
@@ -17,6 +29,7 @@ def rows(d, t, s, want, key=QN):
         for l in f:
             if key in l:
                 v = l.rstrip('\r\n').split('\t'); yield [v[i] if i < len(v) else '' for i in ix]
+TL = {A: tithe_line(SRC[A]), B: tithe_line(SRC[B])}
 def load(d):
     R = collections.defaultdict(dict)
     for s in SD:
@@ -28,9 +41,9 @@ def load(d):
                 R['聖職者 1 人の月の稼ぎ（千人あたり）', y][s] = e / z if z > 0 else float('nan')
             if c == '教師': R['教師（千人）', y][s] = z; R['教師 1 人の月の稼ぎ（千人あたり）', y][s] = e / z if z > 0 else float('nan')
             if c == '商人': R['商人（千人）', y][s] = z
-        for q, n, c, k, f, v in rows(d, 'flow', s, ['quarter', 'nation', 'classId', 'kind', 'sourceFile', 'amountPerMonth'], '\tgiveIncome\tFiscal.cs\t'):
-            y = 1783 + int(q) // 4   # 聖職者が Fiscal.cs から受け取る所得は十分の一税だけ
-            if n == QN and c == '6' and int(q) % 4 == 0 and y in YS: R['十分の一税の受け取り（月）', y][s] = R['十分の一税の受け取り（月）', y].get(s, 0) + fl(v)
+        for q, n, c, k, f, ln, v in rows(d, 'flow', s, ['quarter', 'nation', 'classId', 'kind', 'sourceFile', 'sourceLine', 'amountPerMonth'], '\tFiscal.cs\t'):
+            y = 1783 + int(q) // 4   # 聖職者が受け取る十分の一税の行だけ（聖職者へのほかの払い＝給付・利子ほかを混ぜない）
+            if n == QN and c == '6' and k in ('give', 'giveIncome') and ln == str(TL[d]) and int(q) % 4 == 0 and y in YS: R['十分の一税の受け取り（月）', y][s] = R['十分の一税の受け取り（月）', y].get(s, 0) + fl(v)
         ed = collections.defaultdict(float)
         for y, n, g, r, o, c in rows(d, 'recipeout', s, ['year', 'nation', 'good', 'recipe', 'outputSum', 'capacitySum']):
             if n == QN and g == '教育' and int(y) in YS:

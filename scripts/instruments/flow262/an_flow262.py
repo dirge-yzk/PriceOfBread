@@ -12,7 +12,7 @@
   計器が自分で申告する限界：
     ・flow_s の額は四半期の月平均（和÷月数）。窓の和は×3（四半期の月数）で戻す。件数は四半期の和。
     ・残差 R＝ΔSavings−(Earned−Paid)。分解 R＝位相の差(settle−(Earned−Paid))＋give＋giveIncome−take＋carry(in−out)＋region(in−out)＋rebase＋未閉じ。
-      〈位相の差〉＝settle−(Earned−Paid)。月末の精算(SettleMonth・EconomyStep の中)の後〜MonthClose の前に書かれた所得(income:true・例 十分の一税 Fiscal.cs:224・封建貢租 :174)は Earned には載るが精算には入らない(貯蓄へは直接入る)＝その分だけ負。
+      〈位相の差〉＝settle−(Earned−Paid)。月末の精算(SettleMonth・EconomyStep の中)の後〜MonthClose の前に書かれた所得(m2405 より前の生では income:true の giveIncome＝十分の一税 Fiscal.cs:224・封建貢租 :174。m2405 から十分の一税と領主の取り分は give で入り、稼ぎへは後で BookIncome が書く)は Earned には載るが精算には入らない(貯蓄へは直接入る)＝その分だけ負。
       MonthClose の後に書かれる所得(四半期の末の共有層ほか)は Earned に載らない(次の月の EconomyStep が0へ戻す)＝位相の差には出ず、giveIncome の全額が残差の正の項になる。
       ⚠(264) 反証役 rv 中#1：(262) がここに挙げた〈月次の清算 InternationalMarket.cs:125〉は誤り＝:125 は PaySales の中の Transfer で、POP が払う呼び手（港と運河の工賃・植民地の開発・Procure の買い付け）と清算所の払い（相手 B）が1つに潰れていた。
       (264) から経路は PaySales／Procure の呼び手の位置で出る（route_names.py）。どの呼び手の所得が MonthClose の後に書かれるか（時刻）は**確かめていない**＝位相の説明に使わない。
@@ -147,7 +147,7 @@ WINS = [('Q2〜Q8', 1, 7), ('Q5〜Q40', 4, 39), ('Q41〜Q80', 40, 79), ('Q81〜Q
 def t1():
     L = [f'# t1 階級の貯蓄の増減の残差の分解（国の所得に対する割合・種の中央〔最小〜最大〕）\n',
          '残差 R＝ΔSavings−(Earned−Paid)。書き手の台帳（flow_s）で R を足し算に分解する。分解の行の和は R に一致（未閉じが0に近いこと）。'
-         '正＝その経路が貯蓄を増やした方向。位相の差＝settle−(Earned−Paid)＝精算の後〜MonthClose の前に書かれた所得(十分の一税・封建貢租)は Earned に載るが精算に入らない分（負）。MonthClose の後の所得は Earned に載らず、giveIncome の全額が残差の正の項（(264) PaySales の呼び手ごとの時刻は未確認）。\n']
+         '正＝その経路が貯蓄を増やした方向。位相の差＝settle−(Earned−Paid)＝精算の後〜MonthClose の前に書かれた所得(m2405 より前の生では十分の一税・封建貢租。m2405 から十分の一税と領主の取り分は give で入り、稼ぎへは後で BookIncome が書く＝この項に出ない)は Earned に載るが精算に入らない分（負）。MonthClose の後の所得は Earned に載らず、giveIncome の全額が残差の正の項（(264) PaySales の呼び手ごとの時刻は未確認）。\n']
     tsv = ['nation\twindow\tgroup\tterm\tmedian\tmin\tmax\tseeds']
     for nation in (UK, FR):
         L.append(f'\n## {nation}\n')
