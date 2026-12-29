@@ -309,6 +309,28 @@ public static class Fiscal
 
     internal static double BorrowTicket(double nominalGdp, Coefficients c) => Math.Max(0, nominalGdp) * c.BorrowFractionOfGdp.Value;
 
+    /// <summary>月の請求の和（純関数＝何も書かない）。月初の決算（Simulation）と AI の先の読みが同じこの 1 本を読む。足す順は変えない（和のビット）。
+    /// budgetUndo＝州の予算に掛ける数（月初は r を掛ける前なので 1・AI の決めの時は先月の r を掛けた後なので 1÷先月の r）。regrow＝先月払った額（StateSpent）を請求へ戻す数（1÷先月の r・r＝0 なら 0）。
+    /// payQuarter＝四半期の締め月（貢納・招聘の支度金・港の請求が足される）。portThr＝国の港の取扱高の和（締め月だけ読む）。</summary>
+    internal static double MonthClaims(World w, double budgetUndo, double regrow, bool payQuarter, double portThr)
+    {
+        double claims = (w.LastInterestPerMonth + w.LastWelfareCostPerMonth + w.LastPensionCostPerMonth).Value;
+        if (payQuarter) claims += w.LastTributeOutPerQuarter + w.RecruitBudget;   // 四半期の請求（貢納・招聘の支度金）
+        // 負の関税の輸出補助（清算ごと・清算の末尾の World.Transfer）＝直近の清算の越境の輸出額で見込む（同国の州どうしの売り買いの分は見込みの外）。
+        //   清算は金建て＝自国通貨へ為替で換算して見込む。率は払いの側（清算の末尾）と同じ InternationalMarket.TariffRate。
+        claims += InternationalMarket.ExportSubsidyClaim(w);
+        foreach (var r in w.Regions)
+        {
+            if (payQuarter) claims += w.PortStateRequest(r, portThr);
+            claims += budgetUndo * (r.MilitaryBudget + r.NavalBudget + r.AdminBudget + r.InfraBudget + r.SoldierPayBudget)
+                    + regrow * (Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare])       // 先月の義務教育・健康保険
+                              + Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]));   // 先月の工場の材料・民営の補助
+            r.EnsureSites();
+            foreach (var pr in r.StateSites!) Simulation.AddStateClaim(pr, r, w, ref claims);
+        }
+        return claims;
+    }
+
     internal static double Borrow(World w, Coefficients c, double spare)
     {
         double shortfall = spare < 0 ? -spare : 0;
