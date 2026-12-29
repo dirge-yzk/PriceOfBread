@@ -765,7 +765,7 @@ public static partial class Instruments
         }
     }
     /// <summary>(1386) region_s の末尾 7 列の見出し（RegionProdHeaderText の後）。</summary>
-    internal const string RegionExtraHeaderText = "seaCapSailTimeEnd\ttradeThrottleEnd\tregionShareEnd\tworkerSinkShareEnd\tstapleImportPerMonth\tstapleProducedPerMonth\tgdpOutputShareEnd";
+    internal const string RegionExtraHeaderText = "seaNeedSailTimeEnd\ttradeThrottleEnd\tregionShareEnd\tworkerSinkShareEnd\tstapleImportPerMonth\tstapleProducedPerMonth\tgdpOutputShareEnd";
 
     /// <summary>(1392) workerSinkShareEnd の閾＝投入の充足 LastInputFill がこれ未満の生産者を吸い込みと数える（0.05＝c147bb の定義のまま）。</summary>
     internal const double WorkerSinkFillThreshold = 0.05;
@@ -815,18 +815,18 @@ public static partial class Instruments
         return y;
     }
 
-    /// <summary>(1386) region_s の末尾 7 列（州ごとの値を tab で連ねた文字列）。seaCapSailTimeEnd は海の容量（帆船の時間）・regionShareEnd は船の時間の取り分で、国ごとに OpenShareBasis を 1 回だけ作る（港の凍った州は容量も取り分も 0）。gdpOutputShareEnd は w.GdpPerMonth を呼ばない（台帳と控えを動かさない）。</summary>
+    /// <summary>(1386) region_s の末尾 7 列（州ごとの値を tab で連ねた文字列）。seaNeedSailTimeEnd は州の海の荷が取る帆船の時間（計器の式）・regionShareEnd はその国の和に占める割合（荷の無い国は均等。港の凍った州も分母と分子に入る＝前の荷のまま）。船の残りは国で 1 つなので、州の海の容量は無い。gdpOutputShareEnd は w.GdpPerMonth を呼ばない（台帳と控えを動かさない）。</summary>
     internal static Dictionary<Region, string> RegionExtraRows(World w)
     {
         var res = new Dictionary<Region, string>(w.Regions.Count, ReferenceEqualityComparer.Instance);
-        var basis = Transport.OpenShareBasis(w, w.Coef); double power = Transport.ShipPower(w, w.Coef);
+        double need = ShipInsWork(w).Sail;
         double tot = 0; var outs = new double[w.Regions.Count];
         for (int i = 0; i < outs.Length; i++) { outs[i] = RegionOutputRef(w.Regions[i]); tot += outs[i]; }
         for (int i = 0; i < outs.Length; i++)
         {
             var r = w.Regions[i]; var (imp, prod) = StapleFlows(r);
-            double sh = r.LastPortFrozen ? 0.0 : Transport.SeaShare(basis, r, w.Coef);
-            res[r] = string.Join('\t', F(r.LastPortFrozen ? 0.0 : power * sh), F(r.LastTradeThrottle), F(sh), F(WorkerSinkShare(r)), F(imp), F(prod), F(tot > 1e-9 ? outs[i] / tot : double.NaN));
+            double own = ShipInsTimeOf(r, w.Coef), sh = need > 1e-9 ? own / need : 1.0 / w.Regions.Count;
+            res[r] = string.Join('\t', F(own), F(r.LastTradeThrottle), F(sh), F(WorkerSinkShare(r)), F(imp), F(prod), F(tot > 1e-9 ? outs[i] / tot : double.NaN));
         }
         return res;
     }

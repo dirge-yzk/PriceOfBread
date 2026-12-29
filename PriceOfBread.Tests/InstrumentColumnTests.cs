@@ -148,7 +148,7 @@ public class InstrumentColumnTests
                     var h = lines[0].Split('\t'); rows = lines.Length - 1; bad = lines.Skip(1).Count(l => l.Split('\t').Length != h.Length);
                     return h[^n..];
                 }
-                Assert.Equal(new[] { "seaCapSailTimeEnd", "tradeThrottleEnd", "regionShareEnd", "workerSinkShareEnd", "stapleImportPerMonth", "stapleProducedPerMonth", "gdpOutputShareEnd" }, Tail("region", 7, out int r1, out int b1));
+                Assert.Equal(new[] { "seaNeedSailTimeEnd", "tradeThrottleEnd", "regionShareEnd", "workerSinkShareEnd", "stapleImportPerMonth", "stapleProducedPerMonth", "gdpOutputShareEnd" }, Tail("region", 7, out int r1, out int b1));
                 Assert.Equal(new[] { "procureWantUnitsPerYear", "procureStockZeroGoodMonths", "procureSavingsBindGoodMonths", "procureGotUnitsPerYear", "tPreEnd",
                     "natCallsPhiLow", "natCallsPhiMid", "natCallsPhiHigh", "natWantPhiLow", "natWantPhiMid", "natWantPhiHigh", "natGotPhiLow", "natGotPhiMid", "natGotPhiHigh", "natNoSellerStockGoodMonths", "natInvestorSavingsSumPhiLow", "natInvestorSavingsZeroCallsPhiLow",
                     "procureGotRailUnitsPerYear", "procureGotLocoUnitsPerYear", "pairedUnitsPerYear", "unpairedRailUnitsPerYear", "unpairedLocoUnitsPerYear" }, Tail("trrail", 22, out int r2, out int b2));   // (1414) 末尾に国の中の買いの 12 列を足した

@@ -14,8 +14,8 @@ public class TradeSkipC4dTests
     private const ulong Seed = 1789UL;
     private const double Eps = 0.5;
     private static Instruments.TsAcc Acc(int nn = 1) => new() { Nn = nn, Gc = 1, Names = new string[nn], C = new int[nn * (int)Instruments.TsCol.Count], NoSell = new int[1], D = new double[nn * Instruments.TsAcc.DStride] };
-    private static (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[] NoTr()
-        => new (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[0];
+    private static (int nation, Region r, double lat, double lon, double landKm, int pool, bool linked, double ownLat, double ownLon, bool seaOk)[] NoTr()
+        => new (int nation, Region r, double lat, double lon, double landKm, int pool, bool linked, double ownLat, double ownLon, bool seaOk)[0];
     private static Market Mk(double ts, double d, double p, double i, double s) => new Market { TargetStock = ts, LastDemand = d, LastProduced = p, LastImport = i, Stock = s };
     private static int At(Instruments.TsAcc a, Instruments.TsCol c) => a.At(0, 0, c);
 
