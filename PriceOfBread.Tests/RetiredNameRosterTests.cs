@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedVintage2386", new Regex(@"\b(OldVintageCapital|StrandedVintage|ProductiveIndustrialization)\b", RegexOptions.Compiled), "2026-12-29", "(2386) c377dm 名簿 4 の残り（〈AI の推奨・確認待ち〉）：旧世代の設備の 2 欄と、それを足し引きする稼働の量。書き手は減価の 2 行だけで開幕から常に 0 だった＝欄・読み・画面の札ごと消した"),
         ("DeletedRs2374", new Regex(@"\b(PreTightenHeatFrac|PreTighteningInterestRate|OverheatHeatThreshold|TighteningInterestRate|NeutralInterestRate)\b", RegexOptions.Compiled), "2026-12-28", "00一覧の 0 の 463・(2374) c374rs（〈AI の推奨・確認待ち〉）：AI の政策金利の目標を過熱度の境で 0.22→0.32→0.45 と跳ばせる段の定数と、予防の引き締めの割合の係数＝目標は過熱度に比例する 1 本の直線"),
         ("DeletedPanicBuy", new Regex(@"\b(PanicBuyWeight|SelfPanMax)\b", RegexOptions.Compiled), "2026-12-29", "線 fx/towngate3（〈AI の推奨・確認待ち〉・設計 root1228_towngate.md §14・腕 arms56）：棚が目標の 1/4 を切ると主食の欲しい量を最大 1.5 倍にする固定の倍（買い占め）を、係数・食の混ざりの頭の配列・計器の写しごと消した＝欲しい量は人数の必要だけから決まる。"),
         ("DeletedTownGate", new Regex(@"\b(FamineMigrationFillGate|MigrationTemperature|MigrationValues|MigrationValueRow)\b", RegexOptions.Compiled), "2026-12-28", "線 fx/towngate（〈AI の推奨・確認待ち〉・設計 root1228_towngate.md）：農村→町の移りの、食の充足 0.8 の門と、門の月に町から村へ戻す値打ちの式（現金＋自給−家賃）と、所得の差を割る名目の 0.15 を消した。町の人数の目標は、行きたい人数と、町の今月の稼ぎで養える人数の足りない側（PopDecision.MonthlyFlow）。"),
@@ -50,7 +51,7 @@ public class RetiredNameRosterTests
         ("TechLevel", new Regex(@"\bTechLevel\b", RegexOptions.Compiled), "2026-10-16（09-29 の発言を採った）・2026-12-02", "記憶 pob-abstract-scalar-abolition-2026-10-16「技術水準 TechLevel→廃止」・台帳 A016"),
         ("WorldTechLevel", new Regex(@"\bWorldTechLevel\b", RegexOptions.Compiled), "2026-10-16・2026-12-02", "記憶 pob-abstract-scalar-abolition-2026-10-16（技術水準の廃止の一部）・台帳 A016"),
         ("Industrialization", new Regex(
-            @"\b(TotalIndustrialization|ProductiveIndustrialization|MeanIndustrialization|IndustrialFrontier|UrbanIndSmoothed|OldVintageCapital|StrandedVintage|IndustryInvestRegionCap|avgInd|indPopSum|indPopWeight)\b|\.Industrialization\b|\bIndustrialization\s*=|\bcfg\.Industrialization\b|\bc\.Industrialization\b",
+            @"\b(TotalIndustrialization|MeanIndustrialization|IndustrialFrontier|UrbanIndSmoothed|IndustryInvestRegionCap|avgInd|indPopSum|indPopWeight)\b|\.Industrialization\b|\bIndustrialization\s*=|\bcfg\.Industrialization\b|\bc\.Industrialization\b",
             RegexOptions.Compiled), "2026-10-16（二重計上の裁定）・2026-12-02", "記憶 pob-abstract-scalar-abolition-2026-10-16（工業化度は既裁定）・台帳 A016"),
         ("WarExhaustion", new Regex(@"\bWarExhaustion\b", RegexOptions.Compiled), "2026-11-25（厭戦の 2 段の廃止）", "台帳 B014・記憶 pob-smoothing-units-quarterly-2026-11-25"),
         ("MilWar", new Regex(@"\bMilWar\b", RegexOptions.Compiled), "2026-10-16", "記憶 pob-abstract-scalar-abolition-2026-10-16「厭戦状態は戦争の傷により表現できるので二重計上」"),
@@ -174,14 +175,13 @@ public class RetiredNameRosterTests
 
 
 
-        ("Industrialization", "SimCore", "Diplomacy.cs", 1),
-        ("Industrialization", "SimCore", "EconomyStep.cs", 4),   // (1803) c239sw 保守の行を消した（6→5）・線 fx/investsignal AI の信号の式を消した（5→4）
+        ("Industrialization", "SimCore", "EconomyStep.cs", 3),   // (2386) c377dm 旧世代の減価の行を消した（4→3）・ (1803) c239sw 保守の行を消した（6→5）・線 fx/investsignal AI の信号の式を消した（5→4）
         ("Industrialization", "SimCore", "Instruments/Instruments.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsCapacity.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsFslot.cs", 1),   // (1586) 計器 fslot_s の列 industrialization（表 cons と同じ読み・計器の読みだけ）
         ("Industrialization", "SimCore", "Instruments/InstrumentsLawGate.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsScore.cs", 1),
-        ("Industrialization", "SimCore", "Model.cs", 4),
+        ("Industrialization", "SimCore", "Model.cs", 1),   // (2386) c377dm 旧世代の 2 欄と稼働の量を消した（4→1・残りは TotalIndustrialization の別名）
         ("Industrialization", "SimCore", "NationConfig.cs", 1),
         ("Industrialization", "SimCore", "Simulation.cs", 3),   // (1803) c239sw 大恐慌の廃棄の 3 行を消した（6→3）
         ("Industrialization", "SimCore", "Territory.cs", 1),

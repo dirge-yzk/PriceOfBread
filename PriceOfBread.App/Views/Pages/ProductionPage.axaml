@@ -319,10 +319,8 @@
                                         <!-- ★1行（作者フィードバック2026-08-10 項目3）。MinHeight はボタンの高さに固定＝
                                              カウンターを持たない州（産地なし）の行だけ低くならない＝行の高さが州によって変わらない。 -->
                                         <Grid ColumnDefinitions="*,36,128,40,40,92,78,58" MinHeight="19">
-                                            <!-- 接17：州名ホバー＝工業化資本の新旧内訳（ヴィンテージ層が休眠なら CapitalTip=null＝出ない） -->
                                             <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource InkBrush}"
-                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
-/>
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="1" Text="{Binding PrivFac}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" TextAlignment="Right" VerticalAlignment="Center"/>
                                             <!-- 国営工場＝「− 現在/目標 ＋」（作者フィードバック2026-08-10 項目5でカウンター列を統合）。
                                                  1カウント＝1棟＝Coefficients.FactoryBuildScale。現在＝実測（World.StateUnits）／目標＝−/＋で動かす当の数。

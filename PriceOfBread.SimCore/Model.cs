@@ -701,12 +701,9 @@ public sealed class Region
     public double InsuranceCoverage;
     public double MonopolyRentFactor = 1.0;
     public int NationalizedMask;
-    public double OldVintageCapital;
     /// <summary>(1587) 旗 FactorySlots の席の置きを済ませたか。助走の後（か助走の無い世界の最初の月の後）に 1 回だけ置く＝済みを Scale や頭数の値から言い切れないので欄に持つ（セーブに載る）。</summary>
     public bool SlotsPlaced;
-    public double StrandedVintage;
-    public double TotalIndustrialization => Industrialization + OldVintageCapital;
-    public double ProductiveIndustrialization => Industrialization + OldVintageCapital - StrandedVintage;
+    public double TotalIndustrialization => Industrialization;
     public double HousingFill = 1.0;
     /// <summary>(1789) c235el 州の水力の素の量（メガワット・年の平均の流れの包蔵水力・places.json の hydro）。読み込みで決まり書き換えない（耕地 ArableLand と同じ地理の不変のデータ）。無い州は 0。</summary>
     public double HydroPotential;

@@ -21,7 +21,7 @@ public class LawGateFromBoardTests
 
     private static void SetIndustrialization(World w, double v)
     {
-        foreach (var r in w.Regions) { r.Industrialization = v; r.OldVintageCapital = 0; r.StrandedVintage = 0; }
+        foreach (var r in w.Regions) { r.Industrialization = v; }
     }
 
     /// <summary>本国（植民地格を除く活きている州）の POP を全て同じ大きさにし、先頭から k 個を都市にする。返り値＝実際の都市の割合（k/N）。</summary>

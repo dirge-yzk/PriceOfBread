@@ -56,7 +56,7 @@ public static partial class Instruments
                 var lm = r.Markets[Catalog.LaborId];
                 labDem += lm.LastDemand; labProd += lm.LastProduced; labRationW += lm.LastDemand * lm.LastRation.Value;
             }
-            double ind = r.ProductiveIndustrialization;
+            double ind = r.Industrialization;
             foreach (var s in r.Producers)
             {
                 // (1750) c223se 蒸気と電化の割合の列は、労働力の産出のうち蒸気機関・電動のレシピの産出の割合へ付け替えた（列の名はそのまま）

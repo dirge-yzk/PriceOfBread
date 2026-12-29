@@ -147,7 +147,7 @@ public class FactorySignalTests
         var (w0, _, _) = Board(A, B); double pull = w0.FactoryPull(), rate = w0.FactoryReturns(true).RatePerYear(0.8);
         (string, Action<World>)[] sets =
         [
-            ("工業化度", w => { foreach (var r in w.Regions) { r.Industrialization = 6; r.OldVintageCapital = 2; } }), ("識字", w => { foreach (var q in w.AllPops()) q.Literacy = 0; }),
+            ("工業化度", w => { foreach (var r in w.Regions) { r.Industrialization = 6; } }), ("識字", w => { foreach (var q in w.AllPops()) q.Literacy = 0; }),
             ("在庫", w => { foreach (var r in w.Regions) foreach (var m in r.Markets) m.Stock = 0; }), ("法", w => { w.Censorship = CensorshipLaw.FreePress; w.EducationLaw = EducationLaw.Compulsory; }),
         ];
         foreach (var (n, f) in sets) { var (w, _, _) = Board(A, B); f(w); Is(pull, w.FactoryPull(), n + "だけを替えた AI の信号"); Is(rate, w.FactoryReturns(true).RatePerYear(0.8), n + "だけを替えた外国の率"); }

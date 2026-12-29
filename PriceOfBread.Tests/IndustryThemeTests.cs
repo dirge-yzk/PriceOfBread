@@ -32,8 +32,6 @@ public class IndustryThemeTests
         var ex = Record.Exception(() => sim.Run(200));
         Assert.Null(ex);   // §11.6 保存・境界が全ティック保持
         Assert.True(Math.Abs(sim.World.TotalPopulation - (p0 + sim.World.PopulationDelta)) < 1e-6 * p0, "テーマH有効化で人口保存が破れた");
-        Assert.True(sim.World.Regions.All(r => !(r.OldVintageCapital > 0)), "旧世代資本が積まれた");
-        // ★(613) 旧世代資本の二層化（技術水準を読む移行と座礁の塊）は物理削除＝配線の確認は削除（書き手が無い）
     }
 
     [Fact]

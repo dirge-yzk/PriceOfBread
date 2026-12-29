@@ -649,7 +649,7 @@ public partial class GameViewModel
     /// ⚠行は増やさない＝既にある見出しのセルに載せる（画面の作法）。
     /// ⚠内訳の式は1つも書き写さない＝既に組んである <c>IndustrializationTerms()</c>（GameViewModel.Header.cs・同じ partial class）を**呼ぶだけ**
     ///   （財政タブの <c>AdminTip</c>／<c>ForeignInTip</c> と同じ形）。
-    /// 置き場の理由＝工業化は**州の量**で、生産タブでその量が並ぶのは州別の表だけ。表の行の「州名」（<c>CapitalTip</c>＝その州の新旧資本）は
+    /// 置き場の理由＝工業化は**州の量**で、生産タブでその量が並ぶのは州別の表だけ。表の行の「州名」は
     ///   1州の話なので、全国の順位をそこへ入れると36行ぶん同じ8行をくり返すことになる＝1つしかない見出しの側に置く。
     ///   縦線の工場カウンターには置かない＝▲▼で建つ州を選ぶのは工業化ではなく
     ///   <c>UtilityAgent.FacilityBuildScore</c>（不足の深さ×人が余っている）なので、上位8を並べると「次はこの州に建つ」と読める嘘になる。</summary>
@@ -781,10 +781,6 @@ public partial class GameViewModel
             keyed.Add((m.LastProduced, new ProdRegionRow(d => StepStateTargetAt(rgRef, gi, d))
             {
                 Name = rg.Name,
-                // 接17（監査2026-07-11・2026-07-25実装）：新旧資本の内訳＝旧式資本を抱えた産業と新鋭産業の区別（売却・補助金判断の材料）。休眠（旧世代0）なら出さない
-                CapitalTip = rg.OldVintageCapital > 1e-9
-                    ? $"工業化資本 {rg.TotalIndustrialization:F1}=新鋭 {rg.Industrialization:F1}+旧世代 {rg.OldVintageCapital:F1}\n座礁 {rg.StrandedVintage:F1}"
-                    : null,
                 // ★国営工場の列＝「− 現在/目標 ＋」1本（作者フィードバック2026-08-10 項目5＝カウンター列を統合）。
                 //   現在＝実際に建っている国営の棟数（World.StateUnits）／目標＝カウンター（Producer.StateTarget）。
                 //   単位は棟（小数の Scale は使わない）。民営工場の列はそのまま残す。
@@ -1059,7 +1055,6 @@ public sealed partial class ProdDetail : ObservableObject
 public sealed partial class ProdRegionRow : ObservableObject
 {
     public string Name { get; init; } = "";
-    [ObservableProperty] private string? _capitalTip;    // 接17（2026-07-25）：州名ホバー＝工業化資本の新旧内訳（新鋭/旧世代/座礁・旧世代の据付技術）。ヴィンテージ層が休眠なら null＝ツールチップ無し
     [ObservableProperty] private bool _hasCounter;       // 産地のある州だけ ＋/− を出す（★出す/出さないは州で決まり、月ごとに入れ替わらない＝行の高さは動かない）
     [ObservableProperty] private bool _canUp;
     [ObservableProperty] private bool _canDown;
@@ -1088,7 +1083,6 @@ public sealed partial class ProdRegionRow : ObservableObject
     [RelayCommand] private void Down10() => _onStep?.Invoke(-10);
     public void CopyFrom(ProdRegionRow s)
     {
-        CapitalTip = s.CapitalTip;
         HasCounter = s.HasCounter; CanUp = s.CanUp; CanDown = s.CanDown; CounterNote = s.CounterNote;
         PrivFac = s.PrivFac; StateFac = s.StateFac;
         Emp = s.Emp; Prod = s.Prod; ProdTip = s.ProdTip;

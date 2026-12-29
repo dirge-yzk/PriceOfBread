@@ -2235,7 +2235,7 @@ public sealed class Diplomacy
                 {
                     foreach (var rz in wz.Regions)
                         {
-                            rz.OldVintageCapital *= 1.0 - wear; rz.PortCapacity *= 1.0 - wear;
+                            rz.PortCapacity *= 1.0 - wear;
                             // (1803) c239sw 戦災は工業化度でなく工場の席（FactoryEquipment.Eligible）を削る＝席の傷みと同じ書き手（Scale と BuiltScale を同じ率）。RGO は LastWarIntensity の産出の戦災が既にあるので削らない（二重にしない）・役務と労働力の作り手は席でないので削らない。
                             FactoryEquipment.WearSlots(rz, wear, Cost);
                             rz.LastWarIntensity = losing * contactNorm;       // 05-A：RGO産出の戦災乗数（EconomyStep）が読む（0..1・月次リセット済み）

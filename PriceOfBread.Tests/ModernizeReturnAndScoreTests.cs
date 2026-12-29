@@ -21,7 +21,7 @@ public class ModernizeReturnAndScoreTests
         var w = sim.Nations[idx].World;
         var c = w.Coef;
         w.LaborUnion = LaborUnionLaw.Illegal;
-        foreach (var r in w.Regions) { r.Industrialization = industrialization; r.OldVintageCapital = 0; r.StrandedVintage = 0; }
+        foreach (var r in w.Regions) { r.Industrialization = industrialization; }
         return w;
     }
 

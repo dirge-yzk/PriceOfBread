@@ -50,7 +50,7 @@ public class IndustrializationReaderTests
     private static double EpidemicDeaths(double ind, double infraFill)
     {
         var sim = Britain(); var w = sim.World; var c = w.Coef; var r = w.Region;
-        r.Industrialization = ind; r.OldVintageCapital = 0; r.StrandedVintage = 0;
+        r.Industrialization = ind;
         r.InfraFill = infraFill; r.SoapFill = 0;
         var m = typeof(World).GetMethod("ApplyEpidemicDeaths", BindingFlags.NonPublic | BindingFlags.Instance)!;
         return (double)m.Invoke(w, [r, c, 1.0, 1.0])!;
@@ -80,7 +80,7 @@ public class IndustrializationReaderTests
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         sim.Run(1);
         var w = sim.World;
-        foreach (var rr in w.Regions) { rr.Industrialization = ind; rr.OldVintageCapital = 0; rr.StrandedVintage = 0; }
+        foreach (var rr in w.Regions) { rr.Industrialization = ind; }
         var inv = w.Region.Pops[w.Region.InvestorPopIndex];
         inv.LastEarnedPerMonth = new MoneyPerMonth(1e30);
         w.Explain = new ExplainLedger();
@@ -105,9 +105,9 @@ public class IndustrializationReaderTests
     {
         var w = Britain().World; var r = w.Region;
         foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 2; p.LastRevenue = p.LastCost + 5; }
-        r.Industrialization = 0.0; r.OldVintageCapital = 0;
+        r.Industrialization = 0.0;
         double low = w.FactoryReturns(true).RatePerYear(1), pull = w.FactoryPull();
-        r.Industrialization = 6.0; r.OldVintageCapital = 0.5;
+        r.Industrialization = 6.0;
         Assert.True(low > 0 && pull > 0, "前提：儲けの在る盤");
         Assert.Equal(low, w.FactoryReturns(true).RatePerYear(1)); Assert.Equal(pull, w.FactoryPull());
         foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) p.LastRevenue = p.LastCost + 1;   // 陽性の対照：儲けが減れば下がる
@@ -119,7 +119,7 @@ public class IndustrializationReaderTests
     private static (double Capacity, double Fertility) CapacityAt(double ind, double lit = -1)
     {
         var sim = Britain(); var w = sim.World; var r = w.Region;
-        r.Industrialization = ind; r.OldVintageCapital = 0; r.StrandedVintage = 0;
+        r.Industrialization = ind;
         if (lit >= 0) foreach (var p in w.AllPops()) p.Literacy = lit;
         sim.DemographicStep();
         return (w.DiagCapacity, w.DiagFertility);

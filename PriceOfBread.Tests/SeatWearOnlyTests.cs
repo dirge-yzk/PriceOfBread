@@ -27,7 +27,7 @@ public class SeatWearOnlyTests
         {
             var r = s.World.Region;
             r.CapitalEnabled = true;
-            r.Industrialization = ind; r.OldVintageCapital = 0; r.StrandedVintage = 0;
+            r.Industrialization = ind;
             r.Pops[r.InvestorPopIndex].SetSavings(10_000_000);   // 予算は十分（旧の規則なら保守の予算が立つ）
             s.World.Discovered[Discovery.LocomotiveRow] = true;   // 旧の鉄道の石炭の門も開いた盤面
         }
