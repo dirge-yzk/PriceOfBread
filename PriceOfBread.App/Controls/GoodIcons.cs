@@ -15,7 +15,8 @@ namespace PriceOfBread.App.Controls;
 public static class Pictures
 {
     private const string Prefix = "avares://PriceOfBread.App/Assets/";
-    private static readonly Dictionary<string, IImage?> Cache = new();
+    /// <summary>(2395) 鍵つきの並びに強い辞書（画面の糸と読み込みの糸が同時に Load する）。読めない絵の null も覚える。</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, IImage?> Cache = new();
 
     /// <summary>先に読むディスクのフォルダ（Assets に当たる）。無ければ埋め込みの画像だけ。</summary>
     public static string? DiskRoot { get; set; } = ReadDiskRoot();
@@ -52,8 +53,7 @@ public static class Pictures
 
     public static IImage? Load(string uriText)
     {
-        if (Cache.TryGetValue(uriText, out var hit)) return hit;
-        return Cache[uriText] = FromDisk(uriText) ?? Embedded(uriText);
+        return Cache.GetOrAdd(uriText, static u => FromDisk(u) ?? Embedded(u));
     }
 
     private static IImage? Embedded(string uriText)
