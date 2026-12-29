@@ -1,0 +1,26 @@
+(2395) c379cg 事前登録（key cg・恒等の線＝挙動を変えない。SimCore の差 0 行・.cs の差は Tests・Tests.Ui・App/Controls/GoodIcons.cs の Pictures だけ）
+基線 b1fd154be807f4eb60072fc7aa334970a204d85b（m2392）
+
+[1] 恒等・予言 0
+  SimCore に触れない＝ゲームの数は 1 ビットも動かない。計算量 0 秒。腕 Z は不要の見込み（ident.sh の段の決めに従う・合流が決める）。
+
+[2] 作る物と消す物・残す物
+  消す物：無し。残す物：番人の既存の形（札の要る型の決め方・注と文字列の除き・[Trait, Fact] の読み・助けの 1 段の追い）はそのまま。
+  ① 助けが入れ子の型に在る形：InstrumentsCollectionGuardTests.cs の Scan。札のある外側 A の中の作り物 T が Configure を呼ぶ時、A の中の札の無い入れ子の試験のクラス N が new T( ・T.関数( ・T の値.関数( で使えば赤（名での追いは 1 段のまま）。
+  ② 同じ名の関数を N（か N の内側の型）が型の直下で宣言していれば、その名の呼びだけでは赤にしない（return 関数(); の行は宣言と数えない）。
+  ③ LastMember（直前の関数の名）を、型の直下の ; と、関数の波かっこを閉じる } で空にする＝プロパティ・初期値・式の本体の後に前の関数の名が残らない。
+  ④ SCAN_CLASSES（scripts/instruments/suite/filters.sh）の末尾へ InstrumentsCollectionGuardTests を足す。filters_selftest.txt の scan・fixed28+scan・hand_scan の字と、filters_selftest.sh・split_selftest.sh の数の期待を同じ線で合わせる。
+  ⑤ 絵の控え：App/Controls/GoodIcons.cs の Pictures.Cache を Dictionary から ConcurrentDictionary<string, IImage?> へ。Load は GetOrAdd（読めない絵の null も覚える）。読む順（ディスク→埋め込み）・道・見た目は変えない。画面は未確認（アプリを起動しない）。
+  読み手の grep：Pictures.Cache は GoodIcons.cs の中だけ（private）。Pictures.Load の呼び手は GoodIcons.cs・ReligionIcons.cs・DateCounter.cs・MapPane.axaml.cs・MapTerrainLayer.cs・SpeedTelegraph.cs（形は変わらない）。SaveGame・POB_COEF・Runner・Display に名は無い。
+  他の線との重なり：Tests.Ui の G5b の Assert には触れない。WriterRatchetTests・DormantIdentityTests・Coefficients.cs・Instruments.cs には触れない。線 ob・pf のファイルには触れない。
+
+[3] 足す試験と突然変異・件数の予言
+  足す試験（InstrumentsCollectionGuardTests）：M2（new Rig()）・M3（H.Help()・r.Run()）・M4（同名の関数）・M5（プロパティや初期値の後）。足す試験（Tests.Ui/PicturesCacheTests.cs）：多くの糸の同時の Load・控えの型。
+  着手前の確かめ（先に書いた試験を前のコードで回す）：Scan＝M2・M3 は赤にならず緑と読まれる（穴）・M4・M5 は赤と読まれる（余計な赤）＝4 本とも落ちる。Pictures（普通の辞書）＝同時の Load の試験は 20 回中 20 回赤（InvalidOperationException＝並びの書き込みで辞書が壊れる）＝門にできる。型の試験も赤。
+  突然変異：M1 入れ子の型の助けの追いを外す→M2・M3 が赤／M2 同名の関数の除きを外す→M4 が赤／M3 LastMember の消しを外す→M5 が赤／M4 控えを普通の辞書へ戻す→PicturesCacheTests の 2 本が赤／M5 SCAN_CLASSES から名を外す→filters_selftest.sh（段 1・段 2・μ）が赤。
+  件数の予言：Tests 5326→5330（Guard 4 本増）・Tests.Ui 529→531（2 本増）＝全試験 5855→5861（FullLength 6・スキップ 6）。scan の束 299→307（クラスの 8 本＝既存 4＋足す 4）。fixed28 の束は変えない。
+
+[4] 合流の腕 Z に渡す宣言
+  なし（SimCore の差 0 行）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る／腕 Z を回さない時は SimCore の差が 0 行である事（git diff --stat）で足りる。
