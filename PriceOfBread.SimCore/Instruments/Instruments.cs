@@ -1784,7 +1784,7 @@ public static partial class Instruments
         UnifTable(sim, seed, q);           // UnifTable（(1230)(1249) 民族主義の根と統一の宣戦・formation2_s・unifwar_s・tensionwhy_s）
         TransportFold(sk, seed, q, sim);   // TransportFold〔履歴 Instruments.cs#323〕
         ScoreFold(sk, seed, q, sim);       // ScoreFold〔履歴 Instruments.cs#325〕
-        SubstTable(sim, seed, q); MerchTable(sim, seed, q); PxstepTable(sim, seed, q);   // SubstTable〔履歴 Instruments.cs#326〕
+        SubstTable(sim, seed, q); ObTable(sim, seed, q); MerchTable(sim, seed, q); PxstepTable(sim, seed, q);   // SubstTable〔履歴 Instruments.cs#326〕
         WarQuarter(sim, seed, q);   // BasisxTable〔履歴 Instruments.cs#328〕
         PopCloseTable(sim, seed, q);   // (1261) popclose_s
         PopYearTable(sim, seed);   // (2054) popyear_s
@@ -1845,6 +1845,7 @@ public static partial class Instruments
         LandsaleClose(sim);   // LandsaleClose〔履歴 Instruments.cs#354〕
         LandshareClose(sim);   // LandshareClose〔履歴 Instruments.cs#355〕
         if (Tg.Silverst) SilverstClose(sim, sk.Seed);
+        ObClose(sim);
         DivhostClose(sim); PortchClose(sim); HdroomClose(sim); ImcapClose(sim);    // DivhostClose〔履歴 Instruments.cs#358〕
         InvfinClose(sim);    // (1472)
         PricecostClose(sim);    // (1483)

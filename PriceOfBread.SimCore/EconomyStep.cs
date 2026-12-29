@@ -799,6 +799,7 @@ public static class EconomyStep
             p.PaidPerMonth = new MoneyPerMonth(0); p.EarnedPerMonth = new MoneyPerMonth(0); p.LandRentPerMonth = new MoneyPerMonth(0); p.LandTaxBasisAdjPerMonth = new MoneyPerMonth(0); p.IndustrialRentPerMonth = new MoneyPerMonth(0); p.RemainingBudget = p.Savings.Value; p.NeedMet = 0; p.NeedTotal = 0; p.FoodMet = 0; p.FoodNeed = 0;
             p.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // SubsistenceValuePerMonth〔履歴 EconomyStep.cs#89〕
         }
+        if (Instruments.On && world is not null) Instruments.ObMerch(world, region);
         if (costL is not null)   // costL〔履歴 EconomyStep.cs#90〕
         {
             long zeroPops = 0, zeroEmpty = 0;
@@ -2127,7 +2128,7 @@ public static class EconomyStep
             double cut = revenue[gi] * (SalesToMerchant(producerCount[gi], scratch.ActSum[gi]) ? 1.0 : m.MerchantShare.Value);
             if (!(cut > 0)) continue;
             revenue[gi] -= cut;
-            if (region.MerchantPopIndex >= 0) { region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(cut); if (insOn) Instruments.CearnStockSale(region, cut); }
+            if (region.MerchantPopIndex >= 0) { region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(cut); if (insOn) { Instruments.CearnStockSale(region, cut); Instruments.ObCargo(region, cut); } }
             else if (totalPop > Eps) foreach (var p in region.Pops) p.EarnedPerMonth += new MoneyPerMonth(cut * (p.Size / totalPop));
         }
 
