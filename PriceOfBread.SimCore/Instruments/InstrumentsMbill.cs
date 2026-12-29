@@ -128,7 +128,7 @@ public static partial class Instruments
     // ---- 国×年の表 mbilln_s（積むのは mbill_s を選んだ走りだけ・書くのは mbilln_s も選んだ走りだけ）----
     /// <summary>quarters＝四半期の数。ほかはどれも四半期ごと（社会移動の最後・破産の直前）の和で、割って平均にする。人は千人・額は国の通貨。investorSavQ＝国の資本家の貯蓄・merchDebtQ holeQ＝商人の借りと覆えない額・lossQ＝資本家の貯蓄から消した額・
     /// lossShareMax over1Q＝1 四半期の損÷その時の資本家の貯蓄の最大と、1% を超えた四半期の数・broadQ baseQ hhLoansQ bankLoansQ＝広義の貨幣・基礎の貨幣・家計の与信・企業の与信・goldQ＝金本位の四半期の数・
-    /// capacityQ capacityBaseQ＝扶養力と、医療などを掛ける前の扶養力・urbanK doctorK＝都市の人と医者・doctorCareQ healthcareQ＝医者の役務と医療の足り具合・confidenceQ＝銀行の信頼（Bank.Confidence・銀行が無ければ 0）・heatQ＝金融の過熱度（World.FinancialHeat）・policyRateQ＝政策金利（World.InterestRate）。</summary>
+    /// capacityQ capacityBaseQ＝扶養力と、医療などを掛ける前の扶養力・urbanK doctorK＝都市の人と医者・doctorCareQ＝医者の役務の足り具合・healthcareQ＝扶養力の医療の項そのもの（(2406) から。前は 0.5×充足で、式が 1.2 を掛けていた）・confidenceQ＝銀行の信頼（Bank.Confidence・銀行が無ければ 0）・heatQ＝金融の過熱度（World.FinancialHeat）・policyRateQ＝政策金利（World.InterestRate）。</summary>
     internal const string MbillNationHeaderText = "year\tnation\tquarters\tpopK\tinvestorK\tinvestorSavQ\tmerchDebtQ\tholeQ\tlossQ\tlossShareMax\tover1Q\tbroadQ\tbaseQ\thhLoansQ\tbankLoansQ\tgoldQ\tcapacityQ\tcapacityBaseQ\turbanK\tdoctorK\tdoctorCareQ\thealthcareQ\tconfidenceQ\theatQ\tpolicyRateQ";
     /// <summary>国×年×階級の表 mbillc_s（全ての国・四半期の和）：sizeK＝人数・earnedQ paidQ＝四半期の末の月の稼ぎと払い（清算の前）・savQ debtQ＝貯蓄と借り・investQ gapQ＝その四半期の 3 か月の建設の発注と、お金が足りず切った額（lux_s の construction と conGap）。</summary>
     internal const string MbillClassHeaderText = "year\tnation\tclassId\tsizeK\tearnedQ\tpaidQ\tsavQ\tdebtQ\tinvestQ\tgapQ";
