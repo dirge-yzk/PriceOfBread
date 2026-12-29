@@ -1,10 +1,11 @@
 """fx/taxrep 突然変異の台本。python -I -X utf8 mut_taxrep.py <使い捨ての木（この枝の写し）> <出力の表> [番号の並び 例 0,1,2]
-1 つずつ入れて TaxBeforeShortfallTests・ReparationCashTests・FiscalTests〈貢納と賠償〉・ReportUnitsTests〈勝利の文〉を回し、予定（事前登録 measurements/taxrep_20261230_prereg.txt [3]）の試験が赤になるかを見て、元へ戻す。"""
+1 つずつ入れて TaxBeforeShortfallTests・ReparationCashTests・FiscalTests〈貢納と賠償〉・ReportUnitsTests〈勝利の文〉を回し、予定（事前登録 measurements/taxrep_20261230_prereg.txt [3] と [9]）の試験が赤になるかを見て、元へ戻す。"""
 import re, subprocess, sys
 T, OUT = sys.argv[1:3]; S = 'PriceOfBread.SimCore/'; F = S + 'Fiscal.cs'; AI = S + 'SelfPlay.cs'; D = S + 'Diplomacy.cs'
 RAISE = 'if (fiscalStress > 0 || shortSoon) stateMonopTier = Math.Max(stateMonopTier, curTier + 1);'
 WAR = 'if (w.AtWarNow && BorrowGateOpen(w, w.Coef)) return false;'
-SUM = '(Calendar.MonthsPerQuarter - 1) * MonthClaims(w, undo, undo, false, 0) + MonthClaims(w, undo, undo, true, w.PortThroughputTotal());'
+SUM = '(Calendar.MonthsPerQuarter - 1) * MonthClaims(w, 1, false, 0) + MonthClaims(w, 1, true, w.PortThroughputTotal());'
+BORN = 'if (!(w.LastRevenuePerMonth.Value > 0)) return false;'
 LAST = 'return w.Treasury.Value + Calendar.MonthsPerQuarter * w.LastRevenuePerMonth.Value < claims;'
 PAID = 'double paid = sum > cash ? Math.Min(cash * (claim / sum), left) : claim;'
 BOND = 'Fiscal.BookForeignDebt(null, new MoneyStock(claim - paid), lw, ww);'
@@ -15,14 +16,14 @@ MUT = [
  ('甲 3 か月を 12 か月にする', '次の決めまでに足りなくなる国だけが1段上げる', [(F, SUM, '4 * (' + SUM[:-1] + ');'), (F, LAST, LAST.replace('Calendar.MonthsPerQuarter *', '12 *'))]),
  ('甲 2 度足す', '払えなくなった後と重なっても上がるのは1段だけ', [(AI, RAISE, 'if (fiscalStress > 0) curTier++; ' + RAISE)]),
  ('甲 借りた後の額で見る', '借りて払えている間も上がる', [(F, LAST, LAST.replace('w.Treasury.Value +', 'w.Treasury.Value + Calendar.MonthsPerQuarter * BorrowTicket(w.NominalGdpPerMonth.Value, w.Coef) +'))]),
- ('甲 割り戻しを消す', '支払い率を掛けた後の予算と支出は請求の額へ戻して読む', [(F, 'undo = rate > 0 ? 1.0 / rate : 0.0;', 'undo = 1.0;')]),
- ('甲 四半期の請求を 3 回数える', '四半期の請求は1回だけ数える', [(F, SUM, 'Calendar.MonthsPerQuarter * MonthClaims(w, undo, undo, true, w.PortThroughputTotal());')]),
- ('甲 四半期の請求を数えない', '四半期の請求は1回だけ数える', [(F, SUM, 'Calendar.MonthsPerQuarter * MonthClaims(w, undo, undo, false, 0);')]),
+ ('甲 歳入がまだ無い国の 1 行を消す', '生まれたばかりの国は最初の決めで専売を上げない 歳入がまだ無い国は足りないと読まない', [(F, BORN, '')]),
+ ('甲 四半期の請求を 3 回数える', '四半期の請求は1回だけ数える', [(F, SUM, 'Calendar.MonthsPerQuarter * MonthClaims(w, 1, true, w.PortThroughputTotal());')]),
+ ('甲 四半期の請求を数えない', '四半期の請求は1回だけ数える', [(F, SUM, 'Calendar.MonthsPerQuarter * MonthClaims(w, 1, false, 0);')]),
  ('甲 戦争の但し書きを消す', '戦争中は借りの門が開いている間だけ待つ', [(F, WAR, '')]),
  ('甲 戦争中は門を見ずに待つ', '戦争中は借りの門が開いている間だけ待つ', [(F, WAR, 'if (w.AtWarNow) return false;')]),
  ('甲 門が開いていれば平時も待つ', '次の決めまでに足りなくなる国だけが1段上げる 戦争中は借りの門が開いている間だけ待つ', [(F, WAR, 'if (BorrowGateOpen(w, w.Coef)) return false;')]),
  ('甲 数でない値で上げる', '数でない値では上げない', [(F, LAST, 'return !(w.Treasury.Value + Calendar.MonthsPerQuarter * w.LastRevenuePerMonth.Value >= claims);')]),
- ('甲 請求から水の予算を落とす', '月の請求の和は全ての項を1回ずつ数える', [(F, 'r.AdminBudget + r.InfraBudget + r.SoldierPayBudget)', 'r.AdminBudget + r.SoldierPayBudget)')]),
+ ('甲 請求から水の予算を落とす', '月の請求の和は全ての項を1回ずつ数える', [(F, 'r.AdminBudget + r.InfraBudget + r.SoldierPayBudget', 'r.AdminBudget + r.SoldierPayBudget')]),
  ('甲 州の行政の予算を保存に載せない', '決めの直前の保存と読み戻しで同じ請求と同じ段', [(S + 'Model.cs', '    public double AdminBudget;', '    [System.NonSerialized] public double AdminBudget;')]),
  ('乙 現金の切りを消す', '国庫に在る分だけ現金で残りは国債', [(D, PAID, 'double paid = claim;')]),
  ('乙 国債を書かない', '国庫に在る分だけ現金で残りは国債 貢納と賠償の払えない分は払い手の対外債と受け手の国の債権になる', [(D, BOND, '')]),
@@ -33,6 +34,8 @@ MUT = [
  ('乙 束の末尾の払いを消す', '崩壊の束の講和は全員に同じ率で払いプレイヤーでも同じ', [(D, '        PayReparations(loser, cg.Due);', '')]),
  ('乙 丸めの守りを消す', '割り算の丸めで国庫が0を割らない', [(D, PAID, PAID.replace('Math.Min(cash * (claim / sum), left)', 'cash * (claim / sum)'))]),
  ('乙 受け取りを賠償の額にする', '崩壊の束の講和は全員に同じ率で払いプレイヤーでも同じ 勝者の1国が敗者を併合してもお金の和は変わらない', [(D, 'World.Transfer((lw, null), (ww, null, null), paid, TreasuryCat.WarCost);', 'World.Transfer((lw, null), (ww, null, null), paid, TreasuryCat.WarCost); ww.SetTreasuryRaw(ww.Treasury.Value + claim - paid);')]),
+ ('甲 移った州の前の国の予算を残す（艦だけ 0 にする）', '移った州の前の国の予算は請求に入らない', [(S + 'Territory.cs', 'r.MilitaryBudget = r.NavalBudget = r.AdminBudget = r.InfraBudget = r.SoldierPayBudget = 0;', 'r.NavalBudget = 0;')]),
+ ('甲 計器の当たりを逼迫の決めでも数える', '計器の当たりは先の読みが決めを変えた時だけ', [(AI, 'bool shortSoon = !(fiscalStress > 0) && ', 'bool shortSoon = ')]),
  ('乙 文の額を現金だけにする', '勝利の文の賠償は現金と国債の和で勝者の通貨の額', [(D, 'repSaid = World.CrossFx(lw, ww, repBase, book: false);', 'repSaid = World.CrossFx(lw, ww, Math.Min(repBase, Math.Max(0, lw.Treasury.Value)), book: false);')]),
 ]
 FILTER = '|'.join('FullyQualifiedName~' + x for x in ('PriceOfBread.Tests.TaxBeforeShortfallTests', 'PriceOfBread.Tests.ReparationCashTests', '貢納と賠償の払えない分', '勝利の文の賠償'))
