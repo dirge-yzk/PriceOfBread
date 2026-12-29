@@ -45,7 +45,7 @@ public class ClearingFillInstrumentTests
                 long sumNoDormant = 0, sumRuns = 0; for (int b = 0; b < d.Length; b++) { if (b != dormant) sumNoDormant += d[b]; sumRuns += du[b]; }
                 Assert.Equal(0L, d[other]);
                 Assert.Equal(cost[CostLedger.PriceGoods], sumNoDormant);
-                Assert.Equal(cost[CostLedger.PriceDailyRuns], sumRuns);
+                Assert.Equal(cost[CostLedger.PriceDailyRuns] + cost[CostLedger.PriceDailyRunsSvc], sumRuns);
                 goods += sumNoDormant; if (d.Sum() > 0) nonEmpty++;
                 _ = c0; _ = u0;
             }

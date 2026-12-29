@@ -60,7 +60,7 @@ public class NonSeatCostLedgerTests
     [Fact]
     public void C1c_新しい行は三つの表が揃い単価が正()
     {
-        Assert.Equal(CostLedger.TownFoodCosts + 1, CostLedger.Count);   // (2061) c303lb ★(764)：最後の行は ProduceAtClearingScans（予言 Count 49→54・事前登録 ㉑）→ (2336) c366wf ★(764)：最後の行は ReliefPops（Count 54→55）
+        Assert.Equal(CostLedger.ClearingAheadSolves + 1, CostLedger.Count);   // (fx/overbuy2) 最後の行＝買い手の先読みを解いた回（役務と労働の日次・先読みの刻みと合わせて Count 56→59）・その前の最後の行は農村と町の移りの食の代金・旧：   // (2061) c303lb ★(764)：最後の行は ProduceAtClearingScans（予言 Count 49→54・事前登録 ㉑）→ (2336) c366wf ★(764)：最後の行は ReliefPops（Count 54→55）
         Assert.Equal(CostLedger.Count, CostLedger.Names.Length);
         Assert.Equal(CostLedger.Count, CostLedger.UnitMicros.Length);
         Assert.True(CostLedger.UnitMicros[CostLedger.NonSeatPoolAdds] > 0 && CostLedger.UnitMicros[CostLedger.NonSeatPoolScans] > 0);
