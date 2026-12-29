@@ -1,0 +1,12 @@
+# 線 c382bk の試験の控え（全試験は線では回していない・D:/PoB_work/c382bk_work）：走査の束／関係する試験／突然変異カ・キ（ア〜オのログは上書きで消えた・担当の作業記録では各 3 本赤）
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+
+成功!   -失敗:     0、合格:   340、スキップ:     0、合計:   340、期間: 5 m 22 s - PriceOfBread.Tests.dll (net10.0)
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+
+成功!   -失敗:     0、合格:    74、スキップ:     0、合計:    74、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+カ [xUnit.net 00:00:03.78]     PriceOfBread.Tests.BillBackTaxTests.次の税は領主の居ない州では届きだけで閉じた国と犯罪者の層は0 [FAIL]
+失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+キ [xUnit.net 00:00:04.14]     PriceOfBread.Tests.BillBackTaxTests.次の税は領主の居ない州では届きだけで閉じた国と犯罪者の層は0 [FAIL]
+失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+restored
