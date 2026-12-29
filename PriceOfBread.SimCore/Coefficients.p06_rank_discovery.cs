@@ -65,7 +65,7 @@ public sealed partial class Coefficients
 
     // --- 人口動態（ロジスティック＝扶養力へ収束。人口転換。§A-3 拡張）。出生−死亡の純を扶養力との差で表す＝頑健（暴走/崩壊しない）---
     public RatePerMonth PopGrowthRatePerMonth = new(0.006);          // 扶養力へ収束する速さ（月次）
-    public double HealthcareCapacityBonus = 1.2;  // 医療（社会保障×支払い率・医者の役務の門）が扶養力↑（乳児死亡の低下＝人口増の主因）
+    public double HealthcareCapacityBonus = 1.2;  // 医療（0.5×医者の役務の充足）が扶養力↑（乳児死亡の低下＝人口増の主因）
     public double UrbanCapacityPenalty = 0.12;    // 都市化で扶養力低下（近代家族＝少子化＝人口転換の後半）
     public double FoodCapacityWeight = 0.5;       // 実食料の扶養力連結（マルサスの積極的抑制）：FoodFill=主食充足(消費ベース∈[0,1])
     public double LandRoomFertilityWeight = 0.3;   // 旧はcapacity乗数でLandAnchorと二重リフトだった→出生側へ移管
