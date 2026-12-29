@@ -1,0 +1,17 @@
+(2391) c378sm 事前登録（key t：一波の道具と試験・SimCore に触れない。ident もフルスイートも回さず、ビルドと走査の束だけ）
+[1] 恒等・予言 0：SimCore・Display・App・Runner の差 0 行。腕 Z の宣言は無し。試験の本数は M1 の中へ足すので増えない（4 本のまま）。
+[2] 消す物と残す物
+  項 1 直す物：PriceOfBread.Tests/InstrumentsCollectionGuardTests.cs の Scan と自己試験 M1（足すだけ）。
+    抜け (a) 札つき A の中の札なし試験クラス B の中の作り物 Rig が Configure を呼ぶ／(b) 札なし入れ子の試験クラスが外側の助けの関数を呼ぶ／(c) [Trait(…), Fact] の並び。
+    形：囲む型を内側から見て最初の「自分に試験を持つ型」に札を求める（試験を持つ型が無ければ今まで通り囲む型のどれか）。助けは名の 1 段だけ追う。試験の印は角かっこの中を括弧の外のコンマで割り名（Fact・Theory で終わる名）で読む。
+    予言：今の木（Tests・Tests.Ui）に該当 0＝札を足す物は 0。出たら札を足して列挙する。
+  項 2 消す物：scripts/instruments/c134f1/ の 11 本の全部（armb.sh・read_f1.sh・magn_f1.py・paper_f1.py と、cost749.py・fix32.py・mut_f1.py・rt_f1.py・seedloop.py・suite_f1.sh・verify39.py）。
+    読み手の grep（origin/main の木・scripts/instruments/c134f1 と docs/history と measurements を除く）：c134f1/ の 11 本の名の外からの呼び 0（scripts/instruments/c124bk/armb.sh は別の同名の台本で c134f1 を呼ばない）。
+    docs/202609 の 2 行（75 行・151 行）は波と起票の字で台本の道を呼ばない。docs/202611/…材料.md:99 と DormantIdentityTests・WriterRatchetTests の注は c132fg を指す字で c134f1 を呼ばない。
+    基準の生 D:/PoB_work/keep_1294 は無い（read_f1.sh は読めない）。magn_f1.py の注 2 か所（消えた c132fg/magn_fg.py を指す）は束ごと消える。
+    POB_COEF の名・SaveGame の名：該当 0（台本だけ）。
+  他の線との重なり 0（wb は SimCore・FiscalTables・World、pe は計器の読み手と SimCore の計器）。
+[3] 足す試験と突然変異：M1 に (a)(b)(c) の赤の字と対の緑の字を足す。着手前の Scan で (a) の赤の字が赤にならない（見のがす）ことを確かめる。3 つの直しを 1 つずつ戻して M1 が赤になることを確かめる。
+  走査の番人の件数：計器の口を開く試験のクラスの札（Tests 100 型以上・Tests.Ui 1 型以上）は今のまま緑。
+[4] 腕 Z に渡す宣言：なし（結果を変えない・SimCore 0 行）。
+[5] 採る条件：ビルドと走査の束（pob_filter fixed28 scan）が緑。推奨は〈AI の推奨・確認待ち〉。
