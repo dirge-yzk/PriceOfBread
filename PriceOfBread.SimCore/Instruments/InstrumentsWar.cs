@@ -141,7 +141,7 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, List<LandWatch>> LandWatches = new();
     static int LandWindow(World w, LandWatch x) { long m = Calendar.MonthIndexOfTick(w.Tick) - x.Start; for (int k = 0; k < LandYears.Length; k++) if (m >= LandYears[k] * 12 && m < LandYears[k] * 12 + 12) return k; return -1; }
 
-    /// <summary>月に 1 回（徴税の前）：取った国の無い土地の、窓の中の州の数・専売の取り・行政とほかの払い（州の今月の国家の支出を区分で分ける）。</summary>
+    /// <summary>月に 1 回（州の月の後）：取った国の無い土地の、窓の中の州の数・専売の取り・行政とほかの払い（州の今月の国家の支出を区分で分ける）。</summary>
     internal static void LandMonth(World w)
     {
         if (!On || !Tg.War || !LandWatches.TryGetValue(w, out var list)) return;
@@ -158,7 +158,7 @@ public static partial class Instruments
             }
         }
     }
-    /// <summary>徴税（Fiscal.Step）が層から取る額。毎月 1 回呼ばれる＝窓の月を数える口を兼ねる。</summary>
+    /// <summary>徴税（Fiscal.Collect）が層から取る額。毎月 1 回呼ばれる＝窓の月を数える口を兼ねる。</summary>
     internal static void LandTax(World w, List<Pop> payers, List<double> claims)
     {
         if (!On || !Tg.War || !LandWatches.TryGetValue(w, out var list)) return;
@@ -195,7 +195,7 @@ public static partial class Instruments
                 if (p.ClassId == PopClass.Peasant && p.Size > 0)
                 {
                     farmK += p.Size;
-                    farmTax += Fiscal.AssessPop(w, c, p, voice, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
+                    farmTax += Fiscal.AssessPop(w, c, p, p.LastEarnedPerMonth.Value, voice, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
                 }
         double steam = Colonial.SteamRelief(w, c).Steam, mult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId), relief = mult > 1 ? 1 - steam * (1 - 1 / mult) : 1, taxM = 0, burden = 0;
         foreach (var col in t.ColonyList)

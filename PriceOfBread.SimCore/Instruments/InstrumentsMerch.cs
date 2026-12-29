@@ -170,7 +170,7 @@ public static partial class Instruments
     /// </summary>
     internal static string RmAnchorTail(World w, Region r)
     {
-        var c = w.Coef; EconomyStep.NextFood food = default;
+        var c = w.Coef; Fiscal.BillKeep keep = default;
         double total = 0, sav = 0, cK = 0, cSav = 0, oK = 0, oSav = 0;
         foreach (var p in r.Pops)
         {
@@ -183,11 +183,11 @@ public static partial class Instruments
         double f = c.FallAnchorReform;
         double Anchor(double mean, Pop p) => f <= 0 ? mean
             : (1.0 - f) * mean + f * (Calendar.PerMonthToPerYear(System.Math.Max(0, System.Math.Max(p.EarnedPerMonth.Value - Back(p), p.LastEarnedPerMonth.Value))) / System.Math.Max(MerchEps, p.Size));
-        double Back(Pop p)   // この後の清算の頭で返す荷の代金（翌月の食の分を残す）
+        double Back(Pop p)   // この後の清算の頭で返す荷の代金（翌月の食と次の税の分を残す）
         {
             if (!(p.Debt.Value > 0)) return 0;
-            if (!food.Known) food = EconomyStep.NextFoodOf(r, w);
-            return p.BillBack(food.Of(r, r.Pops.IndexOf(p)));
+            if (!keep.Known) keep = Fiscal.BillKeep.Of(w, r, Fiscal.TitheNow(w, c).Rate);
+            return keep.Back(w, r, r.Pops.IndexOf(p));
         }
         Pop? cap = r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count ? r.Pops[r.InvestorPopIndex] : null;
         double capK = cap?.Size ?? 0;

@@ -144,7 +144,7 @@ public class NewMapCarryOverTests
             foreach (var p in r.Pops) { p.SetSavings(Math.Max(p.Savings.Value, 0) + 1e3 * p.Size); if (p.IsCommoner && !p.IsCriminal) heads += p.Size; }
         }
         Assert.True(heads > 1, "前提：払う人が居る");
-        Fiscal.Step(w, w.Coef);
+        TaxedFiscal.Step(w, w.Coef);
         return w.LastTaxPollPerMonth.Value / heads;
     }
 
@@ -364,11 +364,11 @@ public class NewMapCarryOverTests
         w.TaxRate = new Share(0); w.LandTax = 0; w.ProgressiveTax = 0; w.PollTax = 0; w.Coef.TitheRate = new Share(0); w.FiscalFundingRatio = new Share(1.0);   // 財政の歩がお金を動かさない盤
         double saved = w.TotalMoney.Value;
         w.Bank!.Loans = new MoneyStock(1.8 * saved);                 // カバー＝(1＋1−1.8)＝0.2 ＜ 0.25
-        Fiscal.Step(w, w.Coef);
+        TaxedFiscal.Step(w, w.Coef);
         Assert.False(w.OnGoldStandard); Assert.True(w.GoldStandardSuspendedInCrisis);
         Assert.Equal(1, w.GoldSuspensions); Assert.Equal(1, w.GoldCoverSuspensions);
         w.Bank.Loans = default;                                      // カバー 2
-        Fiscal.Step(w, w.Coef);
+        TaxedFiscal.Step(w, w.Coef);
         Assert.True(w.OnGoldStandard); Assert.False(w.GoldStandardSuspendedInCrisis);
         Assert.Equal(1, w.GoldSuspensions);
     }
@@ -383,7 +383,7 @@ public class NewMapCarryOverTests
         foreach (var x in new[] { fr, w })
         {
             x.TaxRate = new Share(0); x.LandTax = 0; x.ProgressiveTax = 0; x.PollTax = 0; x.Coef.TitheRate = new Share(0); x.FiscalFundingRatio = new Share(1.0);   // 財政の歩がお金を動かさない盤
-            for (int m = 0; m < 3; m++) Fiscal.Step(x, x.Coef);
+            for (int m = 0; m < 3; m++) TaxedFiscal.Step(x, x.Coef);
             x.UpdatePriceLevel(x.Coef);
         }
         Assert.True(fr.SpecieCoverRatio() >= 0.325, "前提：親のカバーは復帰に足りる＝止めているのは記憶だけ");

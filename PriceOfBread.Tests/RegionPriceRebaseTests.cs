@@ -71,8 +71,7 @@ public class RegionPriceRebaseTests
     public void 移った次の月の所得税と土地税の請求は通貨の刻みに依らない(double fxTo)
     {
         var (from, to, r) = Board(1.0, fxTo);
-        foreach (var p in r.Pops) p.LastEarnedPerMonth = p.EarnedPerMonth;   // 次の月の徴税が読む先月の稼ぎ
-        double Claim(Pop p) => Fiscal.AssessPop(to, to.Coef, p, null, 0.1, 0.1, 0.0, 0.1).Total;
+        double Claim(Pop p) => Fiscal.AssessPop(to, to.Coef, p, p.EarnedPerMonth.Value, null, 0.1, 0.1, 0.0, 0.1).Total;
         var before = r.Pops.Select(Claim).ToArray();
         Assert.True(before.Count(x => x > 0) > 3, "前提：税の請求が立つ");
         Territory.TransferRegion(from, to, r, Territory.Rehoming.Ceded);

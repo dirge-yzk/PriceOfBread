@@ -84,7 +84,7 @@ public class PollTaxInstrumentPriceTests
             w.WarmupFrozen = false;
             var r = w.Regions.First(x => x.Pops.Any(p => p.IsCommoner && !p.IsCriminal && p.Size > 1e-6));
             var pop = r.Pops.First(p => p.IsCommoner && !p.IsCriminal && p.Size > 1e-6);
-            foreach (var p in w.Regions.SelectMany(x => x.Pops)) { p.LandRentPerMonth = new MoneyPerMonth(0); p.LandTaxBasisAdjPerMonth = new MoneyPerMonth(0); p.LastEarnedPerMonth = new MoneyPerMonth(0); p.SetSavings(1e15); }
+            foreach (var p in w.Regions.SelectMany(x => x.Pops)) { p.LandRentPerMonth = new MoneyPerMonth(0); p.LandTaxBasisAdjPerMonth = new MoneyPerMonth(0); p.EarnedPerMonth = new MoneyPerMonth(0); p.SetSavings(1e15); }
             pop.Size = 10; pop.LandRentPerMonth = new MoneyPerMonth(100);
             double mul = Instruments.LdMul(r.Rule, r.AdminFill, 0.0);
             bool lord = r.Pops.Any(p => p.ClassId == PopClass.Noble && !p.IsSoldier && p.Size > 1e-9);

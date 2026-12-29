@@ -75,12 +75,12 @@ public class CurrencyMemoryFadeTests
     {
         var w = Britain();
         w.CumulativeDevaluation = Line(w) * 1.004;
-        Fiscal.Step(w, w.Coef);
+        TaxedFiscal.Step(w, w.Coef);
         Assert.False(w.OnGoldStandard, "前提が崩れた：記憶が線の上なのに加入した");
         double r = OwnRate(w);
         Assert.True(r > 0.005, $"前提：薄れで線の下へ戻る率（{r}）");
         Politics.Step(w, w.Coef);
-        Fiscal.Step(w, w.Coef);
+        TaxedFiscal.Step(w, w.Coef);
         Assert.True(w.OnGoldStandard, $"薄れて線の下（記憶 {w.CumulativeDevaluation}・線 {Line(w)}）なのに加入しない");
     }
 
@@ -90,7 +90,7 @@ public class CurrencyMemoryFadeTests
         {
             var w = Britain();
             w.CumulativeDevaluation = Line(w) * 3.0;
-            Fiscal.Step(w, w.Coef); Politics.Step(w, w.Coef); Fiscal.Step(w, w.Coef);
+            TaxedFiscal.Step(w, w.Coef); Politics.Step(w, w.Coef); TaxedFiscal.Step(w, w.Coef);
             Assert.False(w.OnGoldStandard, "記憶が線の 3 倍（1 四半期の薄れで線の下へ届かない）なのに加入した");
             Assert.True(w.CumulativeDevaluation > Line(w), $"1 四半期で記憶が線の下へ落ちた（{w.CumulativeDevaluation}）");
         }
@@ -145,7 +145,7 @@ public class CurrencyMemoryFadeTests
             w.RequestCurrencyReform(w.ExchangeRate);
             gN = w.NominalOf(w.GdpPerMonth.Value);
             double legPre = w.Legitimacy;
-            Fiscal.Step(w, w.Coef);
+            TaxedFiscal.Step(w, w.Coef);
             Assert.True(w.Legitimacy == legPre, $"改革の月の財政の一歩が正統性を動かした（{w.Legitimacy - legPre:R}）");   // (2174) 名簿 125：改革は正統性に書かない
             Assert.Equal(0.0, w.CumulativeDevaluation);   // 赦し 1＝全消し（改革の掛け算は残る）
             Assert.Single(w.PendingLog.Records, r => r.Form == EventForm.CurrencyReform);   // 前提：改革が起きた（(1989) 待ちの欄を消した＝出来事の記録で見る）

@@ -38,14 +38,14 @@ public class CurrencyReformNoWaitTests
         Assert.Equal(24, w.Coef.CurrencyReformCalmMonths);   // 既定の門のまま（盤面は 100 か月）
         Break(w);
         w.RequestCurrencyReform(w.ExchangeRate);
-        Fiscal.Step(w, w.Coef);
+        TaxedFiscal.Step(w, w.Coef);
         Assert.Equal(1, Reforms(w));
         Assert.Equal(0.0, w.CumulativeDevaluation);   // 赦し 1＝全消し
         // 翌月：記憶が再び線を越え、切下げゼロと財源の条件は揃ったまま
         Break(w);
         Assert.True(Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, w.Coef.CurrencyMemoryLineOfMonthlyGdp), "前提：記憶が壊れた");
         w.RequestCurrencyReform(w.ExchangeRate);
-        Fiscal.Step(w, w.Coef);
+        TaxedFiscal.Step(w, w.Coef);
         Assert.Equal(2, Reforms(w));   // 待ちが無い＝翌月にも発動
         Assert.Equal(0.0, w.CumulativeDevaluation);
     }
@@ -86,7 +86,7 @@ public class CurrencyReformNoWaitTests
             Break(w);
             spoil(w);
             w.RequestCurrencyReform(w.ExchangeRate);
-            Fiscal.Step(w, w.Coef);
+            TaxedFiscal.Step(w, w.Coef);
             return Reforms(w);
         }
         Assert.Equal(1, Run(_ => { }));   // 対照：全て揃う
@@ -111,13 +111,13 @@ public class CurrencyReformNoWaitTests
             var w = Board(sim);
             if (after)
             {
-                Break(w); w.RequestCurrencyReform(w.ExchangeRate); Fiscal.Step(w, w.Coef);
+                Break(w); w.RequestCurrencyReform(w.ExchangeRate); TaxedFiscal.Step(w, w.Coef);
                 Assert.Equal(1, Reforms(w));   // 前提：改革が起きた（この盤面は改革の直後）
             }
             w.NoDevaluationMonths = w.Coef.CurrencyReformCalmMonths + calmGap;
             w.CumulativeDevaluation = broken ? 2.0 * Line(w) : 0;
             w.RequestCurrencyReform(w.ExchangeRate);
-            Fiscal.Step(w, w.Coef);   // 予約を消化して空にする（この盤面の判定と同じ条件で 2 件目が起きうる）
+            TaxedFiscal.Step(w, w.Coef);   // 予約を消化して空にする（この盤面の判定と同じ条件で 2 件目が起きうる）
             int reformedNow = Reforms(w) - (after ? 1 : 0);
             Assert.Equal(broken && calmGap == 0 ? 1 : 0, reformedNow);   // 改革の段の門（記憶と切下げゼロ・待ちは無い）
             // 改革で記憶が 0 に戻った盤面は、記憶を置き直して画面と AI を比べる。記憶の無い盤面は Fiscal.Step が兌換へ戻す＝兌換の外へ置き直す

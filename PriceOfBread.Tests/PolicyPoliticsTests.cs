@@ -1277,7 +1277,7 @@ public class PolicyPoliticsTests
         return p.RemainingBudget <= need * unit * (1 + 1e-9) + 1e-9;
     }
 
-    // 環 1 の請求：Fiscal.Step の中で各層が払う請求（税＋領主の取り分＋十分の一税）を、Fiscal の部品（AssessPop・TaxScan・TitheClaim）から層ごとに数える。払いの移しそのものは数えない（それは貯蓄の動きで読む）。
+    // 環 1 の請求：徴収（Fiscal.Collect）で各層が払う請求（税＋領主の取り分＋十分の一税）を、Fiscal の部品（AssessPop・TaxScan・TitheClaim）から層ごとに数える。払いの移しそのものは数えない（それは貯蓄の動きで読む）。
     private static (double[] Claims, double Tithe) TaxRingClaims(World w)
     {
         var c = w.Coef; double titheSum = 0; var scan = Fiscal.TaxScan.Of(w, c); var pops = scan.Pops; var claims = new double[pops.Count];
@@ -1287,18 +1287,18 @@ public class PolicyPoliticsTests
         for (int i = 0; i < pops.Count; i++)
         {
             var p = pops[i]; if (p.IsCriminal) continue;
-            var a = Fiscal.AssessPop(w, c, p, scan.ScopeInc is null ? null : scan.ScopeInc[i], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax);
+            var a = Fiscal.AssessPop(w, c, p, p.EarnedPerMonth.Value, scan.ScopeInc is null ? null : scan.ScopeInc[i], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax);
             double tax = a.Total * scan.RuleMul[i], cut = 0;
             if (scan.RuleLord[i] is { } lp && !ReferenceEquals(lp, p) && a.Total * scan.RuleCut[i] > 1e-12) cut = a.Total * scan.RuleCut[i];
             // ★(2154) 十分の一税の請求は Fiscal.TitheClaim を呼ばず試験が自分で書く（期待と実際を同じ関数から作らない＝TitheClaim を 0 にする写しで赤にするため）：大衆の層の 前の月の所得×率。
-            double tithe = clergy && Politics.IsMassPop(p) && p.LastEarnedPerMonth.Value > 0 ? titheRate * p.LastEarnedPerMonth.Value : 0;
+            double tithe = clergy && Politics.IsMassPop(p) && p.EarnedPerMonth.Value > 0 ? titheRate * p.EarnedPerMonth.Value : 0;
             titheSum += tithe;
             claims[i] = tax + cut + tithe;
         }
         return (claims, titheSum);
     }
 
-    /// <summary>環 1（実税→可処分所得）：同じ軌道の 2 つの世界で、徴税の 1 回（Fiscal.Step）の前後の貯蓄を比べる。大衆の各層で 貯蓄の減り＝min(請求, 持っていた貯蓄)。
+    /// <summary>環 1（実税→可処分所得）：同じ軌道の 2 つの世界で、徴税の 1 回（請求の表→徴収→財政）の前後の貯蓄を比べる。大衆の各層で 貯蓄の減り＝min(請求, 持っていた貯蓄)。
     /// 払いの率が 1 未満の層（請求が貯蓄を超える）では土地の売りも貯蓄を動かすため、一致の形は採らない＝その層の数 Drained を返し、試験が 0 を前提に置く。</summary>
     internal static (int Layers, int Drained, double PaidHeavy, double PaidLight, double WorstErr, int SocialSecurityFlags, double TitheClaimed) TaxPaymentRing(System.Action<Coefficients>? tweak = null, System.Action? afterTax = null)
     {
@@ -1311,7 +1311,7 @@ public class PolicyPoliticsTests
         afterTax?.Invoke();   // 突然変異の台本だけが渡す（税を入れた直後に呼ぶ）
         var held = ph.Select(p => System.Math.Max(0, p.Savings.Value)).ToArray();
         var (claimH, titheH) = TaxRingClaims(wh); var (claimL, _) = TaxRingClaims(wl);
-        Fiscal.Step(wh, wh.Coef); Fiscal.Step(wl, wl.Coef);
+        TaxedFiscal.Step(wh, wh.Coef); TaxedFiscal.Step(wl, wl.Coef);
         int layers = 0, drained = 0; double paidH = 0, paidL = 0, worst = 0;
         for (int i = 0; i < ph.Count; i++)
         {

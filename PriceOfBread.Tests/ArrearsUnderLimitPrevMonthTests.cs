@@ -27,7 +27,7 @@ public class ArrearsUnderLimitPrevMonthTests
         return w;
     }
     private const double Ample = 1e18;
-    private static void Month(World w, double r) { w.FiscalFundingRatio = new Share(r); Fiscal.Step(w, w.Coef, -Ample, 0, Ample * w.Convertibility); }
+    private static void Month(World w, double r) { w.FiscalFundingRatio = new Share(r); TaxedFiscal.Step(w, w.Coef, -Ample, 0, Ample * w.Convertibility); }
     private static void Bigger(World w) { w.GovDebt = new MoneyStock(w.GovDebt.Value * 1.5); Fiscal.SeedBondHoldings(w); w.OnGoldStandard = true; w.Convertibility = 1.0; w.InsolvencyMonths = 0; }   // 月 1 で本位を離れていたら戻す（月 2 の行は本位の停止の述語で書かれる）
 
     [Fact]

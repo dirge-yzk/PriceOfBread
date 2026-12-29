@@ -6,28 +6,23 @@ public static class Fiscal
     private static readonly RatioToGdpYear DebtToGdpYearUnbounded = new(DebtRatioUnbounded);
     private const double DebtRatioUnbounded = 1e9;
 
-    public static void Step(World w, Coefficients c, double spare = 0, double devalued = 0, double unopenedRoom = 0, double squeezedInterest = 0)
+    /// <summary>徴収の結果：国庫へ入った直接税と、受けた取り分（領主の分・十分の一税）。取り分のお金は徴収の時に動いている＝稼ぎの欄への記帳だけを州の月の後に 1 回する（<see cref="BookIncome"/>）。</summary>
+    internal sealed class TaxTaken
     {
-        if (!w.FiscalEnabled) return;
-        double payRate = w.FiscalFundingRatio.Value;
-        bool underLimit = InterestUnderLimit(w, c);
-        double gdp = w.GdpPerMonth.Value, nominalGdp = w.NominalOf(gdp);
+        internal double State;
+        internal readonly List<(Pop P, double V)> Shares = [];
+        /// <summary>受けた取り分を今月の稼ぎへ記帳する＝翌月の税が読む。州の月が稼ぎの欄を 0 に戻し、月の精算で稼ぎを手持ちへ移した後に呼ぶ（前なら税の元から落ちるか、手持ちに 2 度入る）。</summary>
+        internal void BookIncome() { foreach (var (p, v) in Shares) p.EarnedPerMonth += new MoneyPerMonth(v); }
+    }
 
-        double revenue = 0;
+    /// <summary>徴収（1 か月に 1 回・支払い率を書いた後・給付と州の月の前）：請求の表 <paramref name="book"/> を、今の手持ちで払える率で取り、国庫・領主・聖職者へ移す。払えない土地税の代わりの土地の公売もここ。</summary>
+    internal static TaxTaken Collect(World w, Coefficients c, TaxBook book)
+    {
+        var got = new TaxTaken();
+        if (!w.FiscalEnabled) return got;
         Instruments.LandsaleStep(w);
-        var scan = TaxScan.Of(w, c);
-        var pops = scan.Pops;
-        List<double>? scopeInc = scan.ScopeInc; List<double> ruleMul = scan.RuleMul, ruleCut = scan.RuleCut; List<Pop?> ruleLord = scan.RuleLord;
-        double titheRate = c.TitheRate.Value * Privileges.TitheDegree(w, c);
-        List<Pop>? clergy = null;
-        if (titheRate > 1e-9)
-        {
-            clergy = [];
-            double clergySize = 0;
-            foreach (var p in pops) if (p.ClassId == PopClass.Clergy && p.Size > 1e-9) { clergy.Add(p); clergySize += p.Size; }
-            if (!(clergySize > 1e-9)) clergy = null;
-        }
-        double titheCollected = 0;
+        var pops = book.Scan.Pops; var ruleMul = book.Scan.RuleMul;
+        double titheCollected = 0, revenue = 0;
         w.LastRuleCut = 0;
         var taxPayers = new List<Pop>(); var taxClaim = new List<double>();
         double paidInc = 0, paidProg = 0, paidPoll = 0, paidLand = 0;
@@ -36,17 +31,18 @@ public static class Fiscal
         double[]? luxTaken = Instruments.LuxTaxBuffer(pops.Count);   // 計器 lux_s：層ごとに実際に取った額
         for (int pi = 0; pi < pops.Count; pi++)
         {
-            var p = pops[pi]; if (p.IsCriminal) continue;
-            var pc = ClaimPop(w, c, p, scopeInc is null ? null : scopeInc[pi], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax, ruleMul[pi], ruleCut[pi], ruleLord[pi], clergy is not null, titheRate);
+            var pc = book.Claims[pi];
             if (!(pc.Claims > 0)) continue;
-            double tax = pc.Tax, cut = pc.Cut, tithe = pc.Tithe, rp = pc.Rp; Pop? lord = pc.Lord;
+            var p = pops[pi];
+            double tax = pc.Tax, cut = pc.Cut, tithe = pc.Tithe, rp = book.PayRateOf(pi);
             double kInc = pc.A.Income, kProg = pc.A.Progressive, kPoll = pc.A.Poll, kLand = pc.A.Land;
             if (rp < 1.0 && kLand > 0) (landSales ??= []).Add((pi, kLand * ruleMul[pi] * (1.0 - rp)));
             tax *= rp; cut *= rp; tithe *= rp;
             { double f = ruleMul[pi] * rp; paidInc += kInc * f; paidProg += kProg * f; paidPoll += kPoll * f; paidLand += kLand * f; }
-            if (lord is not null && cut > 0)
+            if (pc.Lord is { } lord && cut > 0)
             {
-                double moved = World.Transfer((w, [p]), (w, [lord], [1.0]), cut, income: true);
+                double moved = World.Transfer((w, [p]), (w, [lord], [1.0]), cut);
+                got.Shares.Add((lord, moved));
                 w.LastRuleCut += moved; if (luxTaken is not null) luxTaken[pi] += moved;
             }
             if (tax > 0) { taxPayers.Add(p); taxClaim.Add(tax); }
@@ -57,14 +53,30 @@ public static class Fiscal
         }
         if (luxTaken is not null) Instruments.LuxTax(w, luxTaken);
         Instruments.LandTax(w, taxPayers, taxClaim);   // 計器 invade_s：取った国の無い土地から実際に入る税（計器が閉じていれば入口で返る）
-        revenue = World.Transfer((w, taxPayers), (w, null, null), revenue, TreasuryCat.Tax, fromWeights: taxClaim);
+        got.State = World.Transfer((w, taxPayers), (w, null, null), revenue, TreasuryCat.Tax, fromWeights: taxClaim);
         w.LastTaxIncomePerMonth = new MoneyPerMonth(paidInc); w.LastTaxProgressivePerMonth = new MoneyPerMonth(paidProg);
         w.LastTaxPollPerMonth = new MoneyPerMonth(paidPoll); w.LastTaxLandPerMonth = new MoneyPerMonth(paidLand);
 
-        if (clergy is not null && titheCollected > 0) titheCollected = World.Transfer((w, tithePayers), (w, clergy, null), titheCollected, income: true, fromWeights: titheClaim);
+        if (book.Clergy is { } clergy && titheCollected > 0)
+        {
+            titheCollected = World.Transfer((w, tithePayers), (w, clergy, null), titheCollected, fromWeights: titheClaim);
+            double clergySize = 0; foreach (var p in clergy) clergySize += p.Size;
+            foreach (var p in clergy) got.Shares.Add((p, titheCollected * (p.Size / clergySize)));   // 配りの重みと同じ＝人数の比（和が正の時だけ聖職者の並びが立つ）
+        }
         if (landSales is not null) LandSale.Resolve(w, c, pops, landSales);
+        return got;
+    }
 
+    /// <summary>月の財政の後半（州の月の後）：利払い・歳入の見込み・減債・国債の金利。直接税は月の頭の徴収 <paramref name="taxes"/> で取り終わっている。</summary>
+    internal static void Step(World w, Coefficients c, TaxTaken taxes, double spare = 0, double devalued = 0, double unopenedRoom = 0, double squeezedInterest = 0)
+    {
+        if (!w.FiscalEnabled) return;
+        double payRate = w.FiscalFundingRatio.Value;
+        bool underLimit = InterestUnderLimit(w, c);
+        double gdp = w.GdpPerMonth.Value, nominalGdp = w.NominalOf(gdp);
 
+        double revenue = taxes.State;   // 今月の徴収（月の頭の Collect）で国庫へ入った直接税
+        var pops = w.AllPops().ToList();
         w.GovAvgCouponPerYear = CouponAfterRollover(w, c);
         var (interest, goldDebtBurden, foreignShare) = InterestClaim(w, w.GovAvgCouponPerYear);
         double indirectRevenue = Math.Max(0, w.LastTariffRevenuePerClearing);
@@ -342,29 +354,35 @@ public static class Fiscal
         internal static TaxScan Of(World w, Coefficients c)
         {
             var s = new TaxScan();
-            bool scopeOn = c.TaxConsentWeight > 0;
-            double ruleDeliver = 1.0 - PoliticalQuantities.Clamp01(c.PrivilegeTaxDiscount.Value);
-            if (scopeOn) s.ScopeInc = [];
+            if (c.TaxConsentWeight > 0) s.ScopeInc = [];
             foreach (var r in w.Regions)
             {
-                Pop? lord = null;
-                foreach (var lp in r.Pops) if (lp.ClassId == PopClass.Noble && !lp.IsSoldier && lp.Size > 1e-9) { lord = lp; break; }
-                double mul = Politics.RuleDelivery(r, c);
-                double cut = r.Rule.Length == 4
-                    ? (PoliticalQuantities.Clamp01(r.Rule[1]) + PoliticalQuantities.Clamp01(r.Rule[0]) * (1.0 - PoliticalQuantities.Clamp01(r.AdminFill))) * (1.0 - ruleDeliver)
-                    : 0;
+                var (mul, cut, lord) = RuleOf(r, c);
                 foreach (var p in r.Pops)
                 {
                     s.Pops.Add(p);
                     s.ScopeInc?.Add(InterestGroups.SuffrageInclusion(w, r, p));
-                    s.RuleMul.Add(mul); s.RuleCut.Add(lord is not null ? cut : 0); s.RuleLord.Add(lord);
+                    s.RuleMul.Add(mul); s.RuleCut.Add(cut); s.RuleLord.Add(lord);
                 }
             }
             return s;
         }
+
+        /// <summary>州の支配の配り：国庫へ届く割合・領主の取り分の割合（領主の居ない州は 0）・領主の層。</summary>
+        internal static (double Mul, double Cut, Pop? Lord) RuleOf(Region r, Coefficients c)
+        {
+            double ruleDeliver = 1.0 - PoliticalQuantities.Clamp01(c.PrivilegeTaxDiscount.Value);
+            Pop? lord = null;
+            foreach (var lp in r.Pops) if (lp.ClassId == PopClass.Noble && !lp.IsSoldier && lp.Size > 1e-9) { lord = lp; break; }
+            double cut = lord is not null && r.Rule.Length == 4
+                ? (PoliticalQuantities.Clamp01(r.Rule[1]) + PoliticalQuantities.Clamp01(r.Rule[0]) * (1.0 - PoliticalQuantities.Clamp01(r.AdminFill))) * (1.0 - ruleDeliver)
+                : 0;
+            return (Politics.RuleDelivery(r, c), cut, lord);
+        }
     }
 
-    internal static TaxAssessed AssessPop(World w, Coefficients c, Pop p, double? scopeInc, double incomeRate, double progressiveRate, double pollRate, double landRate)
+    /// <summary>層の税の満額（届きを掛ける前）。<paramref name="earned"/>＝掛ける稼ぎ（月）：徴収の側は今の欄 EarnedPerMonth（州の月が 0 に戻す前の、直前の月の稼ぎ）・月の別の所で走る戦争の値踏みは先月の欄 LastEarnedPerMonth。</summary>
+    internal static TaxAssessed AssessPop(World w, Coefficients c, Pop p, double earned, double? scopeInc, double incomeRate, double progressiveRate, double pollRate, double landRate)
     {
         double privBase = Privileges.TaxAssessment(w, c, p);
         double consent = 1.0;
@@ -374,10 +392,10 @@ public static class Fiscal
             if (scopeInc is { } si) voice *= si;
             consent = 1.0 - c.TaxConsentWeight * (1.0 - voice);
         }
-        double tax = incomeRate * Math.Max(0, p.LastEarnedPerMonth.Value) * privBase * consent;
+        double tax = incomeRate * Math.Max(0, earned) * privBase * consent;
         double kInc = tax, kProg = 0, kPoll = 0, kLand = 0;
         if (progressiveRate > 1e-9 && (p.IsModernElite || p.Closed) && !p.IsSoldier)
-        { kProg = progressiveRate * Math.Max(0, p.LastEarnedPerMonth.Value) * consent; tax += kProg; }
+        { kProg = progressiveRate * Math.Max(0, earned) * consent; tax += kProg; }
         if (pollRate > 1e-9 && p.IsCommoner)
         { kPoll = PollTaxPerHead(w, c) * pollRate * p.Size; tax += kPoll; }
         var landBase = LandTaxBase(p);
@@ -395,11 +413,12 @@ public static class Fiscal
         public readonly List<Pop> Pops = new();
         public readonly List<double> Welfare = new(), Pension = new();
         public double WelfareClaim, PensionClaim;
+        public TaxBook? Taxes;   // 計画が引いた、これから取る税の請求の表（計器 relief_s も同じ表を読む）
         public long SeenPops;   // 食の代金を求めた層の数（計算量の台帳は Simulation が足す＝Relief は盤を書かない）
         public bool Empty => Pops.Count == 0;
     }
 
-    /// <summary>(2277) 給付＝max(x×max(0,C−K), C−S, 0)（届きを掛ける前）。C＝食の代金・S＝手持ち（0 以上）・K＝稼ぎを抜いた手持ち・x＝1 人ずつ数える人の割合。数でない値は 0。
+    /// <summary>(2277) 給付＝max(x×max(0,C−K), C−S, 0)（届きを掛ける前）。C＝食の代金・S＝これから取る税を引いた手持ち（0 以上）・K＝稼ぎを抜いた手持ち・x＝1 人ずつ数える人の割合。数でない値は 0。
     /// 段は x を決めるだけで額には掛からない。</summary>
     internal static double ReliefOf(double bill, double held, double kept, double alone)
     {
@@ -427,12 +446,13 @@ public static class Fiscal
     /// <summary>試験だけが立てる口：真の間は <see cref="Relief"/> が空の計画を返す（給付の無い対照の盤。行政の届きなど、ほかの読み手の値は動かさない）。ゲームの道は書かない。</summary>
     [System.ThreadStatic] internal static bool ReliefOffForTest;
 
-    /// <summary>(2277) 月初の給付の計画。救貧法の段から払う（食の代金−手持ち）。助走の間・財政が閉じた国は空。届き（直に治める割合×行政の足り具合）が 0 の州は飛ばす。兵士は給与で養う＝除く。</summary>
-    internal static ReliefPlan Relief(World w, Coefficients c, SocialSecurityLaw law)
+    /// <summary>(2277) 月初の給付の計画。救貧法の段から払う（食の代金−手持ち）。助走の間・財政が閉じた国は空。届き（直に治める割合×行政の足り具合）が 0 の州は飛ばす。兵士は給与で養う＝除く。
+    /// 計画は徴収の前に立てる＝手持ちは〈貯蓄−これから取る税〉と読む。<paramref name="taxes"/>＝今月の請求の表（月の締め）。渡さない呼び手（画面の予算表）は自分で 1 回作る。</summary>
+    internal static ReliefPlan Relief(World w, Coefficients c, SocialSecurityLaw law, TaxBook? taxes = null)
     {
         var plan = new ReliefPlan();
         if (!w.FiscalEnabled || w.WarmupFrozen || ReliefOffForTest) return plan;
-        double[][]? tax = null;
+        plan.Taxes = taxes ??= TaxBook.Of(w, c);
         double[] bill = new double[0];
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
@@ -441,21 +461,21 @@ public static class Fiscal
             if (!(reach > 0)) continue;
             if (bill.Length < r.Pops.Count) bill = new double[r.Pops.Count];
             plan.SeenPops += r.Pops.Count;
-            EconomyStep.FoodBills(r, w, c, bill, out double u);
+            double[] tax = taxes.ByRegion[ri];
+            EconomyStep.FoodBills(r, w, c, bill, out double u, tax);
             if (!(u > 0)) continue;
             for (int k = 0; k < r.Pops.Count; k++)
             {
                 var p = r.Pops[k];
                 if (p.IsSoldier || !(p.Size > 0) || !(bill[k] > 0)) continue;
-                double held = p.Savings.AtLeastZero;
+                double held = HeldAfterTax(p, tax[k]);
                 double x2 = AloneShare(r, p, c, law), x1 = law == SocialSecurityLaw.Pension ? AloneShare(r, p, c, SocialSecurityLaw.Unemployment) : x2;
                 double kept = 0;
                 if (x2 > 0)
                 {
-                    tax ??= ClaimsByRegion(w, c);
                     double n0 = p.FoodNeed / u;
-                    // 月初の EarnedPerMonth＝先月の稼ぎ（州の計算の頭で LastEarnedPerMonth へ移る前・手持ちに入っているのはこの月の分）。税は先月の末に取った額（ClaimsByRegion が同じ欄を読む）
-                    double e = n0 > 1e-9 ? Math.Max(0, p.EarnedPerMonth.AtLeastZero - tax[ri][k]) * p.Size / n0 : 0;
+                    // 月初の EarnedPerMonth＝先月の稼ぎ（州の計算の頭で LastEarnedPerMonth へ移る前・手持ちに入っているのはこの月の分）。税はこの稼ぎに掛かり、これから取る額＝手持ちと稼ぎの両方から同じ額を引く
+                    double e = n0 > 1e-9 ? Math.Max(0, p.EarnedPerMonth.AtLeastZero - tax[k]) * p.Size / n0 : 0;
                     kept = Math.Max(0, held - e);
                 }
                 double wel = ReliefOf(bill[k], held, kept, x1) * reach;
@@ -469,6 +489,9 @@ public static class Fiscal
         return plan;
     }
 
+    /// <summary>徴収の前に見た層の手持ち＝貯蓄−これから取る税の請求（0 以上）。給付の計画・食の代金の割り振り・計器 relief_s が読む。</summary>
+    internal static double HeldAfterTax(Pop p, double claim) => Math.Max(0, p.Savings.AtLeastZero - claim);
+
     /// <summary>(2277) 計画を払う（国庫→層・支払い率を掛ける・稼ぎに数えない）。社会保障の行と年金の行の 2 回。</summary>
     internal static void PayRelief(World w, ReliefPlan plan, double payRate)
     {
@@ -481,22 +504,31 @@ public static class Fiscal
 
     internal readonly record struct TaxAssessed(double PrivBase, double Consent, double Income, double Progressive, double Poll, double Land, double Total);
 
-    /// <summary>1 人ぶんの請求（税の満額×届き・領主の取り分・十分の一税）と払える率。徴税の環（Step）と予算表の見込み（ForecastTax）が同じ式を呼ぶ。足す順は〈所得→累進→人頭→土地〉のまま（満額）に届き m を掛ける。</summary>
-    internal static PopClaim ClaimPop(World w, Coefficients c, Pop p, double? scopeInc, double incomeRate, double progressiveRate, double pollRate, double landRate, double m, double cutFrac, Pop? ruleLord, bool tithing, double titheRate)
+    /// <summary>層 1 つの請求（税の満額×届き・領主の取り分・十分の一税）。請求の表（TaxBook）と、借りを返す時に残す次の税（NextTax）が同じ式を呼ぶ。足す順は〈所得→累進→人頭→土地〉のまま（満額）に届き m を掛ける。</summary>
+    internal static PopClaim ClaimPop(World w, Coefficients c, Pop p, double earned, double? scopeInc, double incomeRate, double progressiveRate, double pollRate, double landRate, double m, double cutFrac, Pop? ruleLord, double titheRate)
     {
-        var a = AssessPop(w, c, p, scopeInc, incomeRate, progressiveRate, pollRate, landRate);
+        var a = AssessPop(w, c, p, earned, scopeInc, incomeRate, progressiveRate, pollRate, landRate);
         double full = a.Total;
         double tax = full * m, cut = 0; Pop? lord = null;
         if (ruleLord is { } lp && !ReferenceEquals(lp, p) && full * cutFrac > 1e-12) { cut = full * cutFrac; lord = lp; }
-        double tithe = tithing ? TitheClaim(p, titheRate) : 0;
-        double claims = tax + cut + tithe;
-        return new PopClaim(a, tax, cut, tithe, claims, claims > 0 ? PayRate(p, claims) : 1.0, lord);
+        double tithe = TitheClaim(p, earned, titheRate);
+        return new PopClaim(a, tax, cut, tithe, tax + cut + tithe, lord);
     }
 
-    internal readonly record struct PopClaim(TaxAssessed A, double Tax, double Cut, double Tithe, double Claims, double Rp, Pop? Lord);
+    internal readonly record struct PopClaim(TaxAssessed A, double Tax, double Cut, double Tithe, double Claims, Pop? Lord);
 
-    internal static double TitheClaim(Pop p, double titheRate)
-        => Politics.IsMassPop(p) && p.LastEarnedPerMonth.Value > 0 ? (titheRate * p.LastEarnedPerMonth).Value : 0;
+    internal static double TitheClaim(Pop p, double earned, double titheRate)
+        => Politics.IsMassPop(p) && earned > 0 ? titheRate * earned : 0;
+
+    /// <summary>十分の一税の率と受け手の聖職者の並び。率が無いか受け手が居なければ (0, null)。</summary>
+    internal static (double Rate, List<Pop>? Clergy) TitheNow(World w, Coefficients c)
+    {
+        double rate = c.TitheRate.Value * Privileges.TitheDegree(w, c), size = 0;
+        if (!(rate > 1e-9)) return (0, null);
+        var clergy = new List<Pop>();
+        foreach (var p in w.AllPops()) if (p.ClassId == PopClass.Clergy && p.Size > 1e-9) { clergy.Add(p); size += p.Size; }
+        return size > 1e-9 ? (rate, clergy) : (0, null);
+    }
 
     internal static double PayRate(Pop p, double claims)
     {
@@ -504,44 +536,88 @@ public static class Fiscal
         return held >= claims ? 1.0 : held / claims;
     }
 
+    /// <summary>税の請求の表（満額・払える率を掛ける前）。月の締めは 1 か月に 1 回だけ作り、給付の計画・徴収・贅沢の割り当て・計器が同じ表を読む（州の月が稼ぎと地代の欄を 0 に戻す前に作る＝直前の月の稼ぎと地代に掛かる）。盤を書かない。</summary>
+    internal sealed class TaxBook
+    {
+        internal readonly TaxScan Scan;
+        /// <summary>全ての層の請求（<see cref="TaxScan.Pops"/> の並び・犯罪者の層は 0）。</summary>
+        internal readonly PopClaim[] Claims;
+        /// <summary>請求の和（税＋領主の取り分＋十分の一税・0 以上）を州ごと・POP の並びで。</summary>
+        internal readonly double[][] ByRegion;
+        /// <summary>十分の一税の受け手（取らない国は null）。</summary>
+        internal readonly List<Pop>? Clergy;
+
+        private TaxBook(World w, Coefficients c, double incomeRate, double progressiveRate, double pollRate, double landRate, bool open)
+        {
+            Scan = open ? TaxScan.Of(w, c) : new TaxScan();
+            Claims = new PopClaim[Scan.Pops.Count];
+            (double titheRate, Clergy) = TitheNow(w, c);
+            ByRegion = new double[w.Regions.Count][];
+            int pi = 0;
+            for (int ri = 0; ri < ByRegion.Length; ri++)
+            {
+                var by = ByRegion[ri] = new double[w.Regions[ri].Pops.Count];
+                for (int k = 0; open && k < by.Length; k++, pi++)
+                {
+                    var p = Scan.Pops[pi]; if (p.IsCriminal) continue;
+                    Claims[pi] = ClaimPop(w, c, p, p.EarnedPerMonth.Value, Scan.ScopeInc?[pi], incomeRate, progressiveRate, pollRate, landRate, Scan.RuleMul[pi], Scan.RuleCut[pi], Scan.RuleLord[pi], titheRate);
+                    by[k] = Math.Max(0, Claims[pi].Claims);
+                }
+            }
+        }
+
+        /// <summary>層の払える率（今の手持ち÷請求・上は 1）。表を作った後に手持ちが動く（借入・切り下げ）ので、取る時に出す。</summary>
+        internal double PayRateOf(int pi) => PayRate(Scan.Pops[pi], Claims[pi].Claims);
+
+        /// <summary>今の率の表（徴収が取る請求）。財政の閉じた国は税を取らない＝全て 0。</summary>
+        internal static TaxBook Of(World w, Coefficients c) => new(w, c, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax, w.FiscalEnabled);
+        /// <summary>率を渡した表。</summary>
+        internal static TaxBook At(World w, Coefficients c, double incomeRate, double progressiveRate, double pollRate, double landRate) => new(w, c, incomeRate, progressiveRate, pollRate, landRate, true);
+    }
+
+    /// <summary>率を渡した時に次の徴収が取る 4 つの税（画面の予算表の見込み）。月と月の間の盤＝徴収の前なので、徴収と同じ表と同じ払える率で読む。</summary>
     internal static (double Income, double Progressive, double Poll, double Land) ForecastTax(World w, Coefficients c, double incomeRate, double progressiveRate, double pollRate, double landRate)
     {
-        var scan = TaxScan.Of(w, c);
-        var pops = scan.Pops;
-        double titheRate = c.TitheRate.Value * Privileges.TitheDegree(w, c);
-        bool clergy = false;
-        if (titheRate > 1e-9) foreach (var p in pops) if (p.ClassId == PopClass.Clergy && p.Size > 1e-9) { clergy = true; break; }
+        var book = TaxBook.At(w, c, incomeRate, progressiveRate, pollRate, landRate);
         double paidInc = 0, paidProg = 0, paidPoll = 0, paidLand = 0;
-        for (int pi = 0; pi < pops.Count; pi++)
+        for (int pi = 0; pi < book.Claims.Length; pi++)
         {
-            var p = pops[pi]; if (p.IsCriminal) continue;
-            var pc = ClaimPop(w, c, p, scan.ScopeInc is null ? null : scan.ScopeInc[pi], incomeRate, progressiveRate, pollRate, landRate, scan.RuleMul[pi], scan.RuleCut[pi], scan.RuleLord[pi], clergy, titheRate);
+            var pc = book.Claims[pi];
             if (!(pc.Claims > 0)) continue;
             var a = pc.A;
-            double f = scan.RuleMul[pi] * pc.Rp;
+            double f = book.Scan.RuleMul[pi] * book.PayRateOf(pi);
             paidInc += a.Income * f; paidProg += a.Progressive * f; paidPoll += a.Poll * f; paidLand += a.Land * f;
         }
         return (paidInc, paidProg, paidPoll, paidLand);
     }
 
-    /// <summary>(2242) c347lx 税の請求の満額（税＋領主の取り分＋十分の一税・払えた率は掛けない）を州ごと・POP の並びで返す（読むだけ）。月の経済の前に呼ぶ＝LastEarnedPerMonth と LandRentPerMonth は先月の徴税が読んだ値と同じ。</summary>
-    internal static double[][] ClaimsByRegion(World w, Coefficients c)
+    /// <summary>次の月の頭に取る税のうち、稼ぎによらない分（人頭税・土地税）と、今の稼ぎに掛かる分（所得税・累進税・十分の一税）。領主の取り分も入る。</summary>
+    internal readonly record struct TaxAhead(double Fixed, double OnEarned);
+
+    /// <summary>借りを返す時に手元へ残す物（翌月の食の代金と、次の税）を州に 1 回だけ見積もった入れ物。清算の頭・社会移動の上の層の物差し・計器の商人の写しが同じ 1 本を読む。借りの在る層の居る州だけが作る。</summary>
+    internal readonly record struct BillKeep(EconomyStep.NextFood Food, double Mul, double CutFrac, Pop? Lord, double TitheRate)
     {
-        var by = new double[w.Regions.Count][];
-        for (int ri = 0; ri < by.Length; ri++) by[ri] = new double[w.Regions[ri].Pops.Count];
-        if (!w.FiscalEnabled) return by;
-        var scan = TaxScan.Of(w, c);
-        double titheRate = c.TitheRate.Value * Privileges.TitheDegree(w, c), clergySize = 0;
-        foreach (var p in scan.Pops) if (p.ClassId == PopClass.Clergy && p.Size > 1e-9) clergySize += p.Size;
-        bool tithing = titheRate > 1e-9 && clergySize > 1e-9;
-        int pi = 0;
-        for (int ri = 0; ri < by.Length; ri++)
-            for (int k = 0; k < by[ri].Length; k++, pi++)
-            {
-                var p = scan.Pops[pi]; if (p.IsCriminal) continue;
-                by[ri][k] = Math.Max(0, ClaimPop(w, c, p, scan.ScopeInc is null ? null : scan.ScopeInc[pi], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax, scan.RuleMul[pi], scan.RuleCut[pi], scan.RuleLord[pi], tithing, titheRate).Claims);
-            }
-        return by;
+        internal bool Known => Food.Known;
+
+        /// <summary><paramref name="titheRate"/>＝国の十分の一税の率（<see cref="TitheNow"/>）。</summary>
+        internal static BillKeep Of(World w, Region r, double titheRate)
+        {
+            var (mul, cut, lord) = TaxScan.RuleOf(r, w.Coef);
+            return new(EconomyStep.NextFoodOf(r, w), mul, cut, lord, titheRate);
+        }
+
+        /// <summary>州の <paramref name="pop"/> 番目の層が、次の清算の頭で返す荷の代金。</summary>
+        internal double Back(World w, Region r, int pop) => r.Pops[pop].BillBack(Food.Of(r, pop), Tax(w, r, pop));
+
+        /// <summary>次の月の頭の税を、今の稼ぎの欄（清算の頭＝この月の稼ぎ）と今の地代と人数で分けて数える。</summary>
+        internal TaxAhead Tax(World w, Region r, int pop)
+        {
+            var p = r.Pops[pop]; var c = w.Coef;
+            if (!w.FiscalEnabled || p.IsCriminal) return default;
+            var pc = ClaimPop(w, c, p, p.EarnedPerMonth.Value, c.TaxConsentWeight > 0 ? InterestGroups.SuffrageInclusion(w, r, p) : null, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax, Mul, CutFrac, Lord, TitheRate);
+            double share = Mul + (pc.Lord is not null ? CutFrac : 0);
+            return new((pc.A.Poll + pc.A.Land) * share, (pc.A.Income + pc.A.Progressive) * share + pc.Tithe);
+        }
     }
 
     private static (List<Pop> Holders, List<double> Held) BondHolders(List<Pop> pops)

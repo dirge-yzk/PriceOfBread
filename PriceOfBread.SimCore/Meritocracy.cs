@@ -189,7 +189,7 @@ public static class Meritocracy
 
             if (avgPerCap > Eps && tn > 0)
             {
-                EconomyStep.NextFood food = default;   // 翌月の食の代金（借りの在る上の層が居る州だけ 1 回）
+                Fiscal.BillKeep keep = default;   // 返す時に残す翌月の食の代金と次の税（借りの在る上の層が居る州だけ 1 回）
                 for (int pi = 0; pi < r.Pops.Count; pi++)
                 {
                     var p = r.Pops[pi];
@@ -198,8 +198,8 @@ public static class Meritocracy
                     if (!upper || p.IsSoldier || p.Size <= Eps) continue;
                     if (r.ClergyPopIndex >= 0 && p == r.Pops[r.ClergyPopIndex] && p.Size <= c.ClergyFloorShare.Value * total) continue;
                     double pc = AssetPerCap(p);
-                    if (p.BillDue > 0 && !food.Known) food = EconomyStep.NextFoodOf(r, w);
-                    double anchor = FallAnchor(p, fallAvg, food.Known ? food.Of(r, pi) : 0, c);
+                    bool bills = p.BillDue > 0; if (bills && !keep.Known) keep = Fiscal.BillKeep.Of(w, r, Fiscal.TitheNow(w, c).Rate);
+                    double anchor = FallAnchor(p, fallAvg, bills ? keep.Back(w, r, pi) : 0, c);
                     if (pc >= c.UpperFallThreshold * anchor) continue;
                     double depth = FallDepth(pc, c.UpperFallThreshold * anchor);
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtUpperFall);
@@ -571,8 +571,8 @@ public static class Meritocracy
     /// 清算の中で入る輸出の代金・口銭・運賃はまだ入っていない。先月の欄は返した荷の代金が引かれ、清算の受け取りも入った 1 か月分（税と主食の読み手と同じ欄）。</summary>
     private static double SettledEarned(Pop p) => p.LastEarnedPerMonth.Value;
 
-    /// <summary>層の今月の手取り＝稼ぎ−この後の清算の頭で返す荷の代金（<see cref="Pop.BillBack"/>）。上の層の貧しさの物差し（今月と先月の高い方）だけが読む。</summary>
-    private static double NetEarned(Pop p, double nextFood) => p.EarnedPerMonth.Value - p.BillBack(nextFood);
+    /// <summary>層の今月の手取り＝稼ぎ−この後の清算の頭で返す荷の代金 <paramref name="back"/>（<see cref="Fiscal.BillKeep.Back"/>＝翌月の食と次の税を残した額）。上の層の貧しさの物差し（今月と先月の高い方）だけが読む。</summary>
+    private static double NetEarned(Pop p, double back) => p.EarnedPerMonth.Value - back;
 
     private static double AssetPerCap(Pop p) => NetAsset(p) / Math.Max(Eps, p.Size);
 
@@ -607,11 +607,11 @@ public static class Meritocracy
         return rate * size * ShareOf(assetPerCap * (capitalistSize + size), capitalistWorth);
     }
 
-    private static double FallAnchor(Pop p, double avgAsset, double nextFood, Coefficients c)
+    private static double FallAnchor(Pop p, double avgAsset, double back, Coefficients c)
     {
         double f = c.FallAnchorReform;
         if (f <= 0) return avgAsset;
-        double annualPerCap = Calendar.PerMonthToPerYear(Math.Max(0, Math.Max(NetEarned(p, nextFood), p.LastEarnedPerMonth.Value))) / Math.Max(Eps, p.Size);
+        double annualPerCap = Calendar.PerMonthToPerYear(Math.Max(0, Math.Max(NetEarned(p, back), p.LastEarnedPerMonth.Value))) / Math.Max(Eps, p.Size);
         return (1.0 - f) * avgAsset + f * annualPerCap;
     }
 

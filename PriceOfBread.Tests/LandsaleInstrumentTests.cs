@@ -194,7 +194,7 @@ public class LandsaleInstrumentTests
             var sink = r.Pops.First(p => !el.Contains(p) && p.Size > 1e-9);
             void Put(Pop p, double rent, double sav)
             {
-                p.LandRentPerMonth = new MoneyPerMonth(rent); p.LastEarnedPerMonth = new MoneyPerMonth(0);
+                p.LandRentPerMonth = new MoneyPerMonth(rent); p.EarnedPerMonth = new MoneyPerMonth(0);
                 double had = p.Savings.Value;
                 if (sav < had) World.Transfer((w, [p]), (w, [sink], [1.0]), had - sav); else if (sav > had) World.Transfer((w, [sink]), (w, [p], [1.0]), Math.Min(sav - had, sink.Savings.Value));
             }
@@ -202,7 +202,7 @@ public class LandsaleInstrumentTests
             if (withEmpty) { Put(el[2], 70, 1e12); el[2].Size = 0; }
             int outside = 0;
             foreach (var rr in w.Regions) foreach (var p in rr.Pops) if ((p.LandRentPerMonth.Value > 0 || p.LandTaxBasisAdjPerMonth.Value > 0) && !el.Contains(p)) outside++;
-            Fiscal.Step(w, w.Coef, 0);
+            TaxedFiscal.Step(w, w.Coef, 0);
             Instruments.LandsaleMonth(w);
             Instruments.Quarter(sim, Seed, 0);
             double mul = Instruments.LdMul(r.Rule, r.AdminFill, w.Coef.PrivilegeTaxDiscount.Value);

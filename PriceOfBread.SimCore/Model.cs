@@ -86,9 +86,17 @@ public sealed class Pop
     public double Size;
     public MoneyStock Savings { get => _savings; init => _savings = value; }
     private MoneyStock _savings;
-    public MoneyStock Debt; internal double BillDue => BillBack(0);   // 荷の借りのうち、今の貯蓄で払える分＝返し残した商人の次の荷の枠（清算の頭で、返す前に読む）
-    /// <summary>次の清算の頭で返す荷の代金＝翌月の食の代金 <paramref name="nextFood"/>（<see cref="EconomyStep.NextFoodOf"/>）を残した貯蓄から返す分。清算と、社会移動の上の層の物差しが同じ式を読む。</summary>
-    internal double BillBack(double nextFood) => Debt.Value > 0 ? Math.Min(Debt.Value, Math.Max(0, _savings.Value - nextFood)) : 0.0;
+    public MoneyStock Debt; internal double BillDue => Debt.Value > 0 ? Math.Min(Debt.Value, Math.Max(0, _savings.Value)) : 0.0;   // 荷の借りのうち、今の貯蓄で払える分＝返し残した商人の次の荷の枠（清算の頭で、返す前に読む）
+    /// <summary>次の清算の頭で返す荷の代金＝翌月の食の代金 <paramref name="nextFood"/> と〈返した後の稼ぎに掛かる税〉の両方が残る、一番大きい額（借りまで）。返した額は稼ぎからも引かれる＝稼ぎに掛かる分は返すほど軽い。
+    /// b＝貯蓄−食−稼ぎによらない税・E＝今の稼ぎ・K＝E に掛かる税：b≧E なら返した後の稼ぎは残らない＝b。違えば x＝b−K×(1−x÷E) を解いた (b−K)÷(1−K÷E)・b≦K なら返さない（率の和が 1 を超える層でも割り算が負に回らない）。
+    /// 読むのは <see cref="Fiscal.BillKeep"/>（清算・社会移動の上の層の物差し・計器が同じ 1 本）。</summary>
+    internal double BillBack(double nextFood, Fiscal.TaxAhead tax)
+    {
+        if (!(Debt.Value > 0)) return 0.0;
+        double e = EarnedPerMonth.Value, b = _savings.Value - nextFood - tax.Fixed;
+        if (b < e) b = b > tax.OnEarned ? (b - tax.OnEarned) / (1.0 - tax.OnEarned / e) : 0.0;
+        return Math.Min(Debt.Value, Math.Max(0, b));
+    }
     internal double CargoRoom => Math.Max(0.0, (_savings - Debt).Value);   // 商人の居ない州で、この層が引き受けられる荷の代金＝貯蓄−借り（手形を振り出しても返しても変わらない）
     public MoneyStock BondHoldings;
     public double NeedFill => NeedTotal > 1e-9 ? PoliticalQuantities.Clamp01(NeedMet / NeedTotal) : 1.0;   // (1746) 充足の比（不満度の材料だけが読む・旧の欄 Satisfaction の書き手 EconomyStep と同じ式）
