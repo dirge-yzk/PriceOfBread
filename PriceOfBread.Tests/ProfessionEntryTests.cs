@@ -4,9 +4,9 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// 専門職（技師・教師・官僚・医者）の入り（台帳 A155・A157＝条件は読み書きと学識）。設計 root1228_learnentry.md 版 3・root1229_learnentry4.md。
-/// 1 か月の入り＝(1−0.97^(1÷3))×A×V÷(ΣA＋V)。A＝字の読める出し手×(1−1÷x)・V＝x×席−今の人数・席＝先月の頭数＋先月の役務の足りない量÷1 人の作る量・x＝1 人の先月の稼ぎ÷(出し手と工場労働者の、1 人の先月の稼ぎの良い方×1.5)。
-/// 出し手は工場労働者・職人・商人。期待は手の数。比べる相手と、職が 2 つ以上の時の票の分け方は ProfessionVoteTests・学費の市場は LearningFeeTests。
+/// 専門職（技師・教師・官僚・医者）の入り（台帳 A155・A157＝条件は読み書きと学識）。設計 root1228_learnentry.md 版 3。
+/// 1 か月の入り＝(1−0.97^(1÷3))×A×V÷(ΣA＋V)。A＝字の読める出し手×(1−1÷x)・V＝x×席−今の人数・席＝先月の頭数＋先月の役務の足りない量÷1 人の作る量・x＝1 人の先月の稼ぎ÷(出し手 1 人の先月の稼ぎ×1.5)。
+/// 出し手は工場労働者・職人・商人。期待は手の数。学費の市場は LearningFeeTests。
 /// </summary>
 public class ProfessionEntryTests
 {
@@ -98,7 +98,7 @@ public class ProfessionEntryTests
         Is(people, r.Pops.Sum(p => p.Size), "人の和"); Is(money, Money(r), "お金の和", 1e-7); Is(read, Readers(r), "読める人の和");
     }
 
-    /// <summary>4 職が同時に席 30・x 2：同じ 20 人の読める人のうち手を挙げる 10 人が、1 人 1 票で 4 職へ 2.5 票ずつ＝2.5×50÷52.5 が 4 つ（動かす前に数える）。教育の法と、子の就学と、州の格は読まない。突然変異：どれかを掛け直す→赤・州の格で学費を分ける→赤。</summary>
+    /// <summary>4 職が同時に席 30・x 2：同じ 20 人の読める人から、動かす前に数える＝同じ値が 4 つ。教育の法と、子の就学と、州の格は読まない。突然変異：どれかを掛け直す→赤・州の格で学費を分ける→赤。</summary>
     [Fact]
     public void 四つの職の入りは動かす前に数え教育の法も就学も州の格も読まない()
     {
@@ -109,7 +109,7 @@ public class ProfessionEntryTests
                 foreach (int i in SocialBoards.Pros(r)) SocialBoards.Open(r, i, 20);
                 foreach (var p in r.Pops) p.EducationFill = fill;
                 SocialBoards.Quarter(w, bought: 0.5);
-                foreach (int i in SocialBoards.Pros(r)) Is(10 + 0.5 * Month * 125 / 52.5, r.Pops[i].Size, $"{law}・就学 {fill}・{tier}・{r.Pops[i].ClassName}");
+                foreach (int i in SocialBoards.Pros(r)) Is(10 + 0.5 * Month * 25 / 3, r.Pops[i].Size, $"{law}・就学 {fill}・{tier}・{r.Pops[i].ClassName}");
             }
     }
 

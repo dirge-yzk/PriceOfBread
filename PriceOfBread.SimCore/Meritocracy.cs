@@ -531,11 +531,11 @@ public static class Meritocracy
             for (int k = 0; k < ProJobs; k++)
             {
                 int idx = ProIndex(r, k), at = s * ProJobs + k;
-                x[at] = idx >= 0 && able[s] > Eps ? AttractRatio(own[k], Math.Max(pay[s], fromIncome), c) : 1.0;
+                x[at] = idx >= 0 && able[s] > Eps ? AttractRatio(own[k], pay[s], c) : 1.0;   // 段 0 の比べる腕：自分の稼ぎだけで比べる（版 3 のまま）
                 room[k] = idx >= 0 ? JobRoom(r.Pops[idx].Size, d.Seats[k], x[at]) : 0.0;
                 weight[k] = PaysTuition(s, k) ? room[k] * learned : room[k];
             }
-            SplitVotes(able[s], x.Slice(s * ProJobs, ProJobs), room, weight, hands.Slice(s * ProJobs, ProJobs));
+            for (int k = 0; k < ProJobs; k++) hands[s * ProJobs + k] = Hands(able[s], x[s * ProJobs + k]);   // 段 0 の比べる腕：1 人が 4 職で手を挙げる（版 3 のまま）
         }
         for (int k = 0; k < ProJobs; k++)
         {
