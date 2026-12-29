@@ -72,7 +72,8 @@ public class TaxBeforeShortfallTests
     [InlineData(.9, 0)]    // 先月もう払えていない＝逼迫の枝が上げた決めは数えない
     public void 計器の当たりは先の読みが決めを変えた時だけ(double rate, int want)
     {
-        var (_, w) = Board(1000, 2500, 3000, rate);
+        var (_, w) = Board(100, 2500, 3000, rate);
+        Assert.True(Fiscal.ShortBeforeNextDecision(w), "前提が崩れた：足りないと読む盤でない");   // 100＋7,500−9,000×率＜0（どちらの率でも）
         bool on = Instruments.On;
         try { Instruments.On = true; Assert.Equal(Tier0 + 1, Decide(w)); Assert.Equal(want, Instruments.MonopolyPushHitOf(w)); }
         finally { Instruments.On = on; }
