@@ -13,14 +13,18 @@ def check(pb, pa):
     (h, b), (k, a) = rd(pb), rd(pa)
     if k != h + ['hhCornerVal']: raise Bad('見出し（基準＋右端 hhCornerVal でない）')
     if len(b) != len(a): raise Bad(f'行の数 {len(b)}→{len(a)}')
-    ie, iv, ic = h.index('hhElasW'), h.index('hhVal'), len(h); chg = 0; nonfood = 0; corner = 0; sc = 0.0
+    ie, iv, ic, it = h.index('hhElasW'), h.index('hhVal'), len(h), h.index('hhFoodNoTVal'); moved = 0; chg = 0; nonfood = 0; corner = 0; sc = 0.0
     for x, y in zip(b, a):
         if x[:3] != y[:3]: raise Bad('行の並び ' + '・'.join(x[:3]))
         for i in range(len(h)):
-            if i != ie and x[i] != y[i]: raise Bad(f'{h[i]} が違う ' + '・'.join(x[:3]))
+            if i not in (ie, it) and x[i] != y[i]: raise Bad(f'{h[i]} が違う ' + '・'.join(x[:3]))
         cv = float(y[ic])
         if not (cv == cv and cv >= 0): raise Bad('hhCornerVal が負か有限でない ' + '・'.join(x[:3]))
         if cv > float(y[iv]) * (1 + 1e-9) + 1e-9: raise Bad('hhCornerVal が hhVal を超えた ' + '・'.join(x[:3]))
+        if x[it] != y[it]:   # (2405) 角の印が先に立つ層は〈t が作れない額〉へ数えない＝その額は右端の列へ移る
+            d = float(x[it]) - float(y[it])
+            if x[2] not in food or not (0 < d <= cv * (1 + 1e-9)): raise Bad('hhFoodNoTVal の違いが、角の額への移りで説明できない ' + '・'.join(x[:3]))
+            moved += 1
         if x[2] not in food:
             nonfood += 1
             if x[ie] != y[ie] or cv != 0: raise Bad('食でない財の行が変わった ' + '・'.join(x[:3]))
@@ -32,14 +36,15 @@ def check(pb, pa):
         if x[ie] != y[ie]: chg += 1
     if not corner: raise Bad('角の列が全て 0（見分けが働いていない）')
     if not chg: raise Bad('hhElasW が変わった行が 1 つも無い')
-    return f'行 {len(b)}（食でない {nonfood}）は hhElasW と hhCornerVal 以外が字で一致・角を持つ食の行 {corner}・hhElasW が変わった行 {chg}・hhCornerVal の和 {sc:.4g}'
+    return f'行 {len(b)}（食でない {nonfood}）は hhElasW と hhCornerVal（と、角へ移った hhFoodNoTVal {moved} 行）以外が字で一致・角を持つ食の行 {corner}・hhElasW が変わった行 {chg}・hhCornerVal の和 {sc:.4g}'
 def selftest(pb):
     import tempfile
     here = os.path.dirname(os.path.abspath(__file__)); root = os.path.normpath(os.path.join(here, '..', '..', '..'))
     food = {g['name'] for g in json.load(open(os.path.join(root, 'PriceOfBread.SimCore', 'goods.json'), encoding='utf-8-sig')) if g.get('nutrition', -1) > 0}
-    h, b = rd(pb); ie, iv = h.index('hhElasW'), h.index('hhVal')
+    h, b = rd(pb); ie, iv, it = h.index('hhElasW'), h.index('hhVal'), h.index('hhFoodNoTVal')
     fi = [n for n, x in enumerate(b) if x[2] in food and float(x[iv]) > 0]; ni = [n for n, x in enumerate(b) if x[2] not in food]
-    assert fi and ni, '自己試験の材料が無い'
+    tn = [n for n in fi if 0 < float(b[n][it]) < 0.1 * float(b[n][iv])]
+    assert fi and ni and tn, '自己試験の材料が無い'
     def write(rows, name, head):
         p = os.path.join(td, name)
         with open(p, 'w', encoding='utf-8', newline='') as f: f.write('\n'.join('\t'.join(r) for r in [head] + rows) + '\n')
@@ -57,6 +62,9 @@ def selftest(pb):
         yield '角が hhVal を超えた', lambda: (lambda r: (r[fi[0]].__setitem__(len(h), repr(float(r[fi[0]][iv]) * 3)), r)[1])(good(base())), h + ['hhCornerVal'], False
         yield '角 0 なのに hhElasW が変わった', lambda: (lambda r: (r[fi[-1]].__setitem__(ie, '123.5'), r)[1])(good(base())), h + ['hhCornerVal'], False
         yield 'hhElasW が NaN', lambda: (lambda r: (r[fi[0]].__setitem__(ie, 'nan'), r)[1])(good(base())), h + ['hhCornerVal'], False
+        yield 't が作れない額が角の額へ移った', lambda: (lambda r: (r[tn[0]].__setitem__(it, '0'), r[tn[0]].__setitem__(len(h), repr(float(r[tn[0]][iv]) * 0.5)), r)[2])(good(base())), h + ['hhCornerVal'], True
+        yield 't が作れない額が増えた', lambda: (lambda r: (r[fi[0]].__setitem__(it, repr(float(r[fi[0]][it]) + 1.0)), r)[1])(good(base())), h + ['hhCornerVal'], False
+        yield '角の無い行で t が作れない額が減った', lambda: (lambda r: (r[fi[-1]].__setitem__(it, '-1.0'), r)[1])(good(base())), h + ['hhCornerVal'], False
         yield '別の列を変えた', lambda: (lambda r: (r[fi[0]].__setitem__(iv, '77.0'), r)[1])(good(base())), h + ['hhCornerVal'], False
     with tempfile.TemporaryDirectory() as td:
         n = 0
@@ -65,7 +73,7 @@ def selftest(pb):
             except Bad: got = False
             n += 1
             if got != ok: print(f'自己試験の外れ：{name}（期待 {ok}・実際 {got}）'); sys.exit(2)
-    print('自己試験 8 件 合格'); sys.exit(0)
+    print('自己試験 11 件 合格'); sys.exit(0)
 if __name__ == '__main__':
     try:
         if sys.argv[1] == '--selftest': selftest(sys.argv[2])
