@@ -1120,7 +1120,7 @@ public sealed partial class InternationalMarket
                                 {
                                     rmSeen[pick] |= 2;
                                     double q = Math.Min(Math.Min(left[ps], (budget[t] - wantBuyPay) / unitP), want - wantBuyQ);
-                                    if (q > 0) { double kmP = ks.SeaKm(pn, t, rowBase + pn); potNew[t] += q * Wg * potW; seaHaulNew[t] += q * Wg * potW * kmP * 0.5; wantBuyQ += q; wantBuyPay += q * unitP; ls?.BuyerCut(t, q * Wg * potW, kmP); }
+                                    if (q > 0) { double kmP = ks.SeaKm(pn, t, rowBase + pn); potNew[t] += q * Wg * potW; seaHaulNew[t] += q * Wg * potW * kmP * 0.5; wantBuyQ += q; wantBuyPay += q * unitP; ls?.BuyerCut(t, q * Wg * potW, kmP, g); }
                                 }
                             }
                         }
@@ -1240,7 +1240,7 @@ public sealed partial class InternationalMarket
                     else freightPool += frG;
                     if (Instruments.On) { Instruments.TbDeal(this, nations[ni].World, nations[siA].World, tr[t].r, tr[snA].r, g, m, c, lp, unitA, rpT, qA, crossA, exRate[ni]); Instruments.T1Deal(this, nations[ni].World, tr[t].r, g, m, lp, unitA, rpT, qA, crossA, vA, exRate[ni], a1Q, aheadTop); }   // T0b：成約の上界の越え（成約の後の台帳・m.Stock はここまで動かない）・(1144) t1buy_s：U1 と W2(a) の成約
                     bool insDeal = Instruments.On; var routeA = insDeal || ls is not null ? RouteParts(snA, t, seaA, bestKmA) : default;   // 台帳 ls が在れば必ず道の表から引く（On を 2 度読まない）
-                    ls?.Deal(t, snA, routeA, qA * Wg, potW, candR[bestPos] == RoadLandFromSea);
+                    ls?.Deal(t, snA, routeA, qA * Wg, potW, candR[bestPos] == RoadLandFromSea, g);
                     if (insDeal) Instruments.TradeDeal(this, nations[ni].World, nations[siA].World, tr[snA].r, tr[t].r, Wg, qA, vA, frG, routeA, crossA, shipShare[siA], shipShare[ni], g, crossA ? vA * protect / exRate[ni] : 0.0, crossA ? vA * cornPen / exRate[ni] : 0.0);
                     if (ts is not null) ts.Deal(crossA);
                     if (crossA) { importVal[ni] += vA + frG; impByGood[ni][g] += vA + frG; exportVal[siA] += vA; expByGood[siA][g] += vA; }
@@ -1281,7 +1281,7 @@ public sealed partial class InternationalMarket
                 {   // 売り手の側の締め：通らなかった量どうし（買い手の行ごとに足した seaWant の和）を、出せた量から海で出た量を引いた残りで切る＝同じ在庫を買い手の行の数だけ数えず、海で通った量と合わせても、清算の頭に出せた量を超えない（海で通らず陸へ替えた荷は、海と陸の潜在量に 1 度ずつ立つ）
                     if (!(seaWant[s] > 0)) continue;
                     double wS = Math.Min(seaWant[s], Math.Max(0, sellers[s].Stock - seaOut[s])) * Wg * (seaWantW[s] / seaWant[s]), kmS = seaWantH[s] / seaWantW[s];   // kmS＝通らなかった荷の平均の海の km
-                    potNew[sellers[s].Node] += wS; seaHaulNew[sellers[s].Node] += wS * kmS * 0.5; ls?.SellerCut(sellers[s].Node, wS, kmS);
+                    potNew[sellers[s].Node] += wS; seaHaulNew[sellers[s].Node] += wS * kmS * 0.5; ls?.SellerCut(sellers[s].Node, wS, kmS, g);
                 }
             costC[CostLedger.ClearingAheadSteps] += ahead.Steps; costC[CostLedger.ClearingAheadSolves] += ahead.Solves; ahead.Steps = 0; ahead.Solves = 0;
             costC[CostLedger.ClearingFills] += nFill; costC[CostLedger.ClearingSkipsLB] += nEvalLB;
