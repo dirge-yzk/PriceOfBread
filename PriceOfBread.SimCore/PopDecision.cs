@@ -19,9 +19,9 @@ public static class PopDecision
     internal static bool HousingGateOpen(Coefficients coef, double urbanPop, double totalPop)
         => (totalPop > Eps ? urbanPop / totalPop : 0.0) > coef.HousingUrbanThreshold;
 
-    /// <summary>農村と町の対の 1 か月の流れ（正は農村→町の人数）。来月の町の人数の目標は、行きたい人数と、町の今月の稼ぎで養える人数の足りない側〈AI の推奨・確認待ち〉。
-    /// 行きたい人数＝(農＋町)÷(1＋exp(−1 人の現金の差÷(TownPullGapOverFood×1 人の月の食の代金)))。養える人数＝町の稼ぎの和÷(食の代金×農村の食の充足)＝村の人が今食べているのと同じだけ食べられる人数（凶作の月は村の充足が下がった分だけ町が多く受けられる）。
-    /// 貯えは読まない＝持ち金で 1 か月食べられた町は、稼ぎの無い人を呼ばない。町が 0 人か、村の充足が 0 で町に稼ぎが在る月は、行きたい人数だけで決まる。食の代金が 0 以下の州と、村の充足も町の稼ぎも 0 の月は動かない。</summary>
+    /// <summary>農村と町の対の 1 か月の流れ（正は農村→町の人数）。来月の町の人数の目標は、行きたい人数と、町の今月の税を引く前の稼ぎで養える人数の足りない側〈AI の推奨・確認待ち〉。
+    /// 行きたい人数＝(農＋町)÷(1＋exp(−1 人の現金の差÷(TownPullGapOverFood×1 人の月の食の代金)))。養える人数＝町の税を引く前の稼ぎの和÷(食の代金×農村の食の充足)＝村の人が今食べているのと同じだけ食べられる人数（凶作の月は村の充足が下がった分だけ町が多く受けられる）。
+    /// 貯えは読まない＝持ち金で 1 か月食べられた町は、稼ぎの無い人を呼ばない。町が 0 人か、村の充足が 0 で町に税を引く前の稼ぎが在る月は、行きたい人数だけで決まる。食の代金が 0 以下の州と、村の充足も町の税を引く前の稼ぎも 0 の月は動かない。</summary>
     internal static TownFlow MonthlyFlow(Pop rural, Pop urban, Coefficients coef, MoneyPerMonth foodPerHead, double serfFree)
     {
         double total = rural.Size + urban.Size, food = foodPerHead.Value;
