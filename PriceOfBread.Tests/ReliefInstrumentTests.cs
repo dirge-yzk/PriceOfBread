@@ -24,6 +24,13 @@ public class ReliefInstrumentTests
             else World.Transfer((w, pops), (w, null, null), tot, TreasuryCat.OtherOut, fromHeld: tot);
             foreach (var p in pops) p.UnemploymentRate = new Share(0.3);
         }
+        // 国の金が足りない盤：切り下げの口を閉じる＝通貨の法も目標も金（銀本位の国は、兌換 1 でも正貨の割合の分だけ切り下げの窓が開く）・兌換 1・兌換が落ちる速さ 0（危機で金本位の印が消えても 1 のまま）
+        var devBefore = new System.Collections.Generic.List<(World W, double Dev)>();
+        if (shortMoney) foreach (var n in sim.Nations)
+        {
+            var w = n.World; w.MonetaryLaw = MonetaryStandardLaw.Gold; w.Policy.MonetaryTarget = (int)MonetaryStandardLaw.Gold; w.OnGoldStandard = true;
+            w.Convertibility = 1.0; w.Coef.ConvertibilityDropSpeed = new FractionPerQuarter(0); devBefore.Add((w, w.CumulativeDevaluation));
+        }
         double claim = 0, askedTimesRate = 0, minRate = 1;
         int year = sim.Nations[0].World.Year;
         for (int m = 0; m < Calendar.MonthsPerYear; m++)
@@ -36,9 +43,10 @@ public class ReliefInstrumentTests
                     double rule = r.Rule.Length == 4 ? Math.Min(1.0, Math.Max(0.0, r.Rule[0])) : 1.0, fill = Math.Min(1.0, Math.Max(0.0, r.AdminFill));
                     reachExpect[key] = (reachExpect.TryGetValue(key, out var s0) ? s0 : 0.0) + rule * fill;
                 }
-            // 国の金が足りない盤：毎月の初めに、国債の利払いの請求を払える額（国庫＋先月の歳入）の 3 倍に置き、切り下げの口を閉じる（兌換 1。利払いが歳入を超えるので借入の門も閉じる）＝行政・水・軍の請求の大きさに頼らずに、どの月も支払い率が 3 分の 1 より下。実際に払う利子は月の決算が残高から数え直すので増えない
-            if (shortMoney) foreach (var n in sim.Nations) { var w = n.World; w.LastInterestPerMonth = new MoneyPerMonth(3 * (Math.Max(0, w.Treasury.Value) + w.LastRevenuePerMonth.Value)); w.Convertibility = 1.0; }
+            // 国の金が足りない盤：毎月の初めに、国債の利払いの請求を払える額（国庫＋先月の歳入）の 3 倍に置く（利払いが歳入を超えるので借入の門も閉じる）＝行政・水・軍の請求の大きさに頼らずに支払い率が 1 を割る。実際に払う利子は月の決算が残高から数え直すので増えない
+            if (shortMoney) foreach (var n in sim.Nations) { var w = n.World; w.LastInterestPerMonth = new MoneyPerMonth(3 * (Math.Max(0, w.Treasury.Value) + w.LastRevenuePerMonth.Value)); }
             for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+            foreach (var (w, dev) in devBefore) Assert.True(w.CumulativeDevaluation == dev, $"前提が崩れた：{m + 1} か月目に切り下げが払える額を埋めた（{Instruments.NameOf(w)}・累計 {dev} → {w.CumulativeDevaluation}）");
             foreach (var n in sim.Nations)
             {
                 double c = n.World.LastWelfareCostPerMonth.Value + n.World.LastPensionCostPerMonth.Value;
