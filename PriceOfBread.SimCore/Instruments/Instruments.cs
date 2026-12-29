@@ -328,7 +328,7 @@ public static partial class Instruments
     /// <summary>州ごとの請求の足し算（予算・工事の列・先月の区分つきの支出を先月の r で割り戻した額）。</summary>
     internal static void ClaimRegion(World w, Region r, double regrow, bool payQuarter, double portThr)
     {
-        if (Live(w) is not { } st) return;
+        WaterClaim(w, r); if (Live(w) is not { } st) return;
         var c = st.Claim;
         if (payQuarter) c[(int)Item.PortQ] += w.PortStateRequest(r, portThr);
         c[(int)Item.Army] += r.MilitaryBudget; c[(int)Item.Navy] += r.NavalBudget; c[(int)Item.Admin] += r.AdminBudget; c[(int)Item.Infra] += r.InfraBudget;
@@ -1777,7 +1777,7 @@ public static partial class Instruments
         LawstepTable(sim, seed, q);        // LawstepTable（(1372) 法の段が変わった 1 件ごと・lawstep_s）
         MigcapTable(sim, seed, q);         // MigcapTable（(1349) 移民の計画の流入と受け入れの上限の旧新・migcap_s）
         LabelTierTable(sim, seed, q);      // LabelTierTable（(1290) 国の主流の札の格の順の旧新・labeltier_s）
-        SoldierVacTable(sim, seed, q);     // SoldierVacTable（(1166) 兵 0 の崖・soldiervac_s）
+        SoldierVacTable(sim, seed, q); JobEntryTable(sim, seed, q);     // SoldierVacTable（(1166) 兵 0 の崖・soldiervac_s）
         ClsflowTable(sim, seed, q);        // ClsflowTable（(1496) 国×階級の出生・死・社会移動の道・移民・clsflow_s）
         SatNeedsTable(sim, seed, q); F2Table(sim, seed, q);       // SatNeedsTable（(1206) 必要の充足の内訳・satneeds_s）・(1714) f2_s
         StProcTable(sim, seed, q);         // StProcTable（(1336) 国家の購入の台帳の旧新・stproc_s）
@@ -1789,7 +1789,7 @@ public static partial class Instruments
         PopCloseTable(sim, seed, q);   // (1261) popclose_s
         PopYearTable(sim, seed);   // (2054) popyear_s
         MarryinTable(sim, seed);   // (2196) marryin_s
-        FarmslotTable(sim, seed);   // (2224) farmslot_s
+        FarmslotTable(sim, seed); SvcPriceTable(sim, seed, q); WaterTable(sim, seed, q); StackTable(sim, seed, q);   // (2224) farmslot_s・段 0 の計器 svcprice_s・losswho_s・water_s・stack_s・stackart_s
         foreach (var cp in sim.Diplomacy.Chokepoints)   // Chokepoints〔履歴 Instruments.cs#329〕
             if (cp.IsCanal && cp.IsOpen && !sk.CanalOpened.ContainsKey(cp.Id)) sk.CanalOpened[cp.Id] = (q, sim.Nations.Count > 0 ? sim.Nations[0].World.Year : 0);
     }
@@ -1833,10 +1833,10 @@ public static partial class Instruments
         LawstepClose(sim);     // LawstepClose（(1372)）
         MigcapClose(sim);      // MigcapClose（(1349)）
         LabelTierClose(sim);   // LabelTierClose（(1290)）
-        SoldierVacClose(sim);  // SoldierVacClose（(1166)）
+        SoldierVacClose(sim); JobEntryClose(sim);  // SoldierVacClose（(1166)）
         ClsflowClose(sim);     // ClsflowClose（(1496)）
         SatNeedsClose(sim); F2Close(sim);    // SatNeedsClose（(1206)）・(1714) f2_s
-        StProcClose(sim);      // StProcClose（(1336)）
+        StProcClose(sim); SvcPriceClose(sim); WaterClose(sim); StackClose(sim);      // StProcClose（(1336)）
         UnifClose(sim);        // UnifClose（(1230)）
         CrownClose(sim);   // CrownClose〔履歴 Instruments.cs#350〕
         // (2259) 同上（閉じ口・行数を保つ注）
