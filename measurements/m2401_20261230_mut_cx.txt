@@ -1,27 +1,28 @@
-対照（何も変えない）	緑	成功!   -失敗:     0、合格:    19、スキップ:     0、合計:    19、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
-a 給付の計画が貯蓄をそのまま読む	赤	[xUnit.net 00:00:03.98]     PriceOfBread.Tests.TaxMonthTests.T1_給付はこれから取る税を引いた手持ちで決まり税の後に食の代金ちょうどが残る [FAIL]
+# (2401) 突然変異の表・追記 2 の版：木 7eb59f334・18 本全て赤・対照は緑（台本 scripts/instruments/c381cx/mut_cx.py）
+対照（何も変えない）	緑	成功!   -失敗:     0、合格:    20、スキップ:     0、合計:    20、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+a 給付の計画が貯蓄をそのまま読む	赤	[xUnit.net 00:00:04.27]     PriceOfBread.Tests.TaxMonthTests.T1_給付はこれから取る税を引いた手持ちで決まり税の後に食の代金ちょうどが残る [FAIL]
 	TaxMonthTests.T11_給付の表の内訳は税を引いた後の手持ちで組む	救貧法の列：手の数 5・実際 0
 	TaxMonthTests.T1_給付はこれから取る税を引いた手持ちで決まり税の後に食の代金ちょうどが残る	給付の請求：手の数 5・実際 0
-b 徴収を給付の計画の前へ動かす	赤	[xUnit.net 00:00:03.71]     PriceOfBread.Tests.TaxMonthTests.T1_給付はこれから取る税を引いた手持ちで決まり税の後に食の代金ちょうどが残る [FAIL]
+b 徴収を給付の計画の前へ動かす	赤	[xUnit.net 00:00:04.11]     PriceOfBread.Tests.TaxMonthTests.T1_給付はこれから取る税を引いた手持ちで決まり税の後に食の代金ちょうどが残る [FAIL]
 	TaxMonthTests.T1_給付はこれから取る税を引いた手持ちで決まり税の後に食の代金ちょうどが残る	給付の請求：手の数 5・実際 14.999999999994879
-c 徴収を請求と払える額の前へ動かす	赤	[xUnit.net 00:00:03.51]     PriceOfBread.Tests.TaxMonthTests.T2_払える額に今月の直接税は入らない [FAIL]
+c 徴収を請求と払える額の前へ動かす	赤	[xUnit.net 00:00:04.23]     PriceOfBread.Tests.TaxMonthTests.T2_払える額に今月の直接税は入らない [FAIL]
 	TaxMonthTests.T2_払える額に今月の直接税は入らない	払える額：手の数 120・実際 150.99999999999997
-d 請求の表の元を先月の欄へ戻す	赤	[xUnit.net 00:00:03.47]     PriceOfBread.Tests.TaxMonthTests.T3_取る額は一番新しい稼ぎに従い州の月の前に取る [FAIL]
+d 請求の表の元を先月の欄へ戻す	赤	[xUnit.net 00:00:04.88]     PriceOfBread.Tests.TaxMonthTests.T3b_州の月が作った稼ぎの税は次の州の月の前に取り終わる [FAIL]
 	TaxMonthTests.T3_取る額は一番新しい稼ぎに従い州の月の前に取る	稼ぎ 50 の所得税：手の数 1816.5343019936467・実際 3633.0686039872935
-	★赤にならなかった狙い：TaxMonthTests.T10_
-e 贅沢の割り当てへ渡す表だけ先月の欄で作る	赤	[xUnit.net 00:00:03.48]     PriceOfBread.Tests.TaxMonthTests.T4_贅沢の割り当てが引く税は同じ月に取った税 [FAIL]
+	TaxMonthTests.T3b_州の月が作った稼ぎの税は次の州の月の前に取り終わる	2 か月目の頭までに取った税：手の数 0.08614102789050734・実際 9.999999999999808
+e 贅沢の割り当てへ渡す表だけ先月の欄で作る	赤	[xUnit.net 00:00:04.05]     PriceOfBread.Tests.TaxMonthTests.T4_贅沢の割り当てが引く税は同じ月に取った税 [FAIL]
 	TaxMonthTests.T4_贅沢の割り当てが引く税は同じ月に取った税	割り当てが引く税：手の数 5・実際 9.999999999999998
-f 財政の後半でも取る	赤	[xUnit.net 00:00:03.59]     PriceOfBread.Tests.TaxMonthTests.T5_1か月に1回だけ取る [FAIL]
+f 財政の後半でも取る	赤	[xUnit.net 00:00:03.88]     PriceOfBread.Tests.TaxMonthTests.T5_1か月に1回だけ取る [FAIL]
 	TaxMonthTests.T5_1か月に1回だけ取る	取った額÷請求：手の数 1・実際 1.8205551414754455
-g 稼ぎからだけ税を引かない	赤	[xUnit.net 00:00:03.26]     PriceOfBread.Tests.WelfareNeedTests.稼ぎを抜いた手持ちは税を引いた稼ぎで決まる [FAIL]
+g 稼ぎからだけ税を引かない	赤	[xUnit.net 00:00:03.31]     PriceOfBread.Tests.WelfareNeedTests.稼ぎを抜いた手持ちは税を引いた稼ぎで決まる [FAIL]
 	WelfareNeedTests.稼ぎを抜いた手持ちは税を引いた稼ぎで決まる	Assert.Equal() Failure: Values are not within 6 decimal places
-h 手持ちからだけ税を引かない	赤	[xUnit.net 00:00:03.53]     PriceOfBread.Tests.WelfareNeedTests.稼ぎを抜いた手持ちは税を引いた稼ぎで決まる [FAIL]
+h 手持ちからだけ税を引かない	赤	[xUnit.net 00:00:03.94]     PriceOfBread.Tests.WelfareNeedTests.稼ぎを抜いた手持ちは税を引いた稼ぎで決まる [FAIL]
 	WelfareNeedTests.稼ぎを抜いた手持ちは税を引いた稼ぎで決まる	Assert.Equal() Failure: Values are not within 6 decimal places
-i 受けた取り分を徴収の時に稼ぎへ記帳する	赤	[xUnit.net 00:00:04.17]     PriceOfBread.Tests.TaxMonthTests.T7_領主の取り分は手持ちに1回稼ぎの欄に1回入る [FAIL]
+i 受けた取り分を徴収の時に稼ぎへ記帳する	赤	[xUnit.net 00:00:05.65]     PriceOfBread.Tests.TaxMonthTests.T7_領主の取り分は手持ちに1回稼ぎの欄に1回入る [FAIL]
 	TaxMonthTests.T7_領主の取り分は手持ちに1回稼ぎの欄に1回入る	稼ぎの欄 0.22233743544252704
-j 受けた取り分を州の月の中（精算の前）で記帳する	赤	[xUnit.net 00:00:03.73]     PriceOfBread.Tests.TaxMonthTests.T7_領主の取り分は手持ちに1回稼ぎの欄に1回入る [FAIL]
+j 受けた取り分を州の月の中（精算の前）で記帳する	赤	[xUnit.net 00:00:03.96]     PriceOfBread.Tests.TaxMonthTests.T7_領主の取り分は手持ちに1回稼ぎの欄に1回入る [FAIL]
 	TaxMonthTests.T7_領主の取り分は手持ちに1回稼ぎの欄に1回入る	PriceOfBread.SimCore.InvariantViolationException : 貨幣保存（基礎貨幣）：[パリ・1783年] 基礎貨幣が想定 16026135.948315384（基準16025880＋累積貿易0＋鋳造255.94831538416227＋不換0）から 16027029.255131828 へ乖離（ズレ893.306816）
-k 借りの返しが次の税を残さない	赤	[xUnit.net 00:00:04.99]     PriceOfBread.Tests.MerchantBillTests.G8_清算の頭は返した後の稼ぎの税も残して返す [FAIL]
+k 借りの返しが次の税を残さない	赤	[xUnit.net 00:00:04.03]     PriceOfBread.Tests.MerchantBillTests.G8_清算の頭は返した後の稼ぎの税も残して返す [FAIL]
 	BillBackTaxTests.返す額は翌月の食と返した後の稼ぎの税を残す(name: "ウ", sav: 150, debt: 500, earned: 40, rate: 0.10000000000000001, head: 5, back: 100, exact: True)	ウ：手の数 100・実際 105
 	BillBackTaxTests.返す額は翌月の食と返した後の稼ぎの税を残す(name: "イ", sav: 150, debt: 500, earned: 150, rate: 0.10000000000000001, head: 9, back: 90, exact: True)	イ：手の数 90・実際 105
 	BillBackTaxTests.返す額は翌月の食と返した後の稼ぎの税を残す(name: "キ", sav: 150, debt: 500, earned: 150, rate: 1.1499999999999999, head: 0, back: 0, exact: False)	キ：手の数 0・実際 105
@@ -29,15 +30,21 @@ k 借りの返しが次の税を残さない	赤	[xUnit.net 00:00:04.99]     Pri
 	WelfareSeamTests.食の値段が1つなら食と税を残して借りを返した層は給付を受けない	返す額 859.5850753702709・手の計算 764.0756225513519
 	MerchantBillTests.G9_上の層の貧しさの物差しは次の税も残した返しで手取りを数える	資本家の残り（手取り 50）：手の数 9.808333333333332・実際 9.80925925925926
 	MerchantBillTests.G8_清算の頭は返した後の稼ぎの税も残して返す	残り：手の数 5・実際 4.499999999999999
-l 返す前の稼ぎで税を数える	赤	[xUnit.net 00:00:04.74]     PriceOfBread.Tests.MerchantBillTests.G8_清算の頭は返した後の稼ぎの税も残して返す [FAIL]
+l 返す前の稼ぎで税を数える	赤	[xUnit.net 00:00:03.91]     PriceOfBread.Tests.MerchantBillTests.G8_清算の頭は返した後の稼ぎの税も残して返す [FAIL]
 	BillBackTaxTests.返す額は翌月の食と返した後の稼ぎの税を残す(name: "イ", sav: 150, debt: 500, earned: 150, rate: 0.10000000000000001, head: 9, back: 90, exact: True)	イ：手の数 90・実際 81
 	BillBackTaxTests.返す額は翌月の食と返した後の稼ぎの税を残す(name: "ア", sav: 150, debt: 500, earned: 150, rate: 0.10000000000000001, head: 0, back: 100, exact: True)	ア：手の数 100・実際 90
 	MerchantBillTests.G8_清算の頭は返した後の稼ぎの税も残して返す	残り：手の数 5・実際 5.999999999999999
-m b が K 以下の時の 0 を外す	赤	[xUnit.net 00:00:01.66]     PriceOfBread.Tests.BillBackTaxTests.返す額は翌月の食と返した後の稼ぎの税を残す(name: "キ", sav: 150, debt: 500, earned: 150, rate: 1.1499999999999999, head: 0, back: 0, exact: False) [FAIL]
+m b が K 以下の時の 0 を外す	赤	[xUnit.net 00:00:01.28]     PriceOfBread.Tests.BillBackTaxTests.返す額は翌月の食と返した後の稼ぎの税を残す(name: "キ", sav: 150, debt: 500, earned: 150, rate: 1.1499999999999999, head: 0, back: 0, exact: False) [FAIL]
 	BillBackTaxTests.返す額は翌月の食と返した後の稼ぎの税を残す(name: "キ", sav: 150, debt: 500, earned: 150, rate: 1.1499999999999999, head: 0, back: 0, exact: False)	キ：手の数 0・実際 450.0000000000003
-n 戦争の値踏みが今の欄を読む	赤	[xUnit.net 00:00:04.16]     PriceOfBread.Tests.TaxMonthTests.T9_戦争の値踏みは先月の稼ぎの欄だけで決まる [FAIL]
+n 戦争の値踏みが今の欄を読む	赤	[xUnit.net 00:00:03.50]     PriceOfBread.Tests.TaxMonthTests.T9_戦争の値踏みは先月の稼ぎの欄だけで決まる [FAIL]
 	TaxMonthTests.T9_戦争の値踏みは先月の稼ぎの欄だけで決まる	農民 1 人の税：手の数 0.2・実際 0.5
-o 画面の見込みだけ先月の欄を読む	赤	[xUnit.net 00:00:04.15]     PriceOfBread.Tests.TaxMonthTests.T10_画面の見込みは次の月の頭に取る額と同じ [FAIL]
-	TaxMonthTests.T10_画面の見込みは次の月の頭に取る額と同じ	1 か月目の所得税：手の数 1・実際 0.5
-p 計器 relief_s が貯蓄をそのまま読む	赤	[xUnit.net 00:00:04.16]     PriceOfBread.Tests.TaxMonthTests.T11_給付の表の内訳は税を引いた後の手持ちで組む [FAIL]
+o 画面の見込みだけ先月の欄を読む	赤	[xUnit.net 00:00:03.44]     PriceOfBread.Tests.TaxMonthTests.T10_画面の見込みは次の月の頭に取る額と同じ [FAIL]
+	TaxMonthTests.T10_画面の見込みは次の月の頭に取る額と同じ	1 か月目の累進税：手の数 1・実際 0.5
+q 徴収を州の月の後へ戻す（請求の表は月の頭のまま）	赤	[xUnit.net 00:00:06.91]     PriceOfBread.Tests.TaxMonthTests.T1_給付はこれから取る税を引いた手持ちで決まり税の後に食の代金ちょうどが残る [FAIL]
+	TaxMonthTests.T3_取る額は一番新しい稼ぎに従い州の月の前に取る	稼ぎ 50 の月の頭の手持ち：手の数 995・実際 1000
+	TaxMonthTests.T3b_州の月が作った稼ぎの税は次の州の月の前に取り終わる	2 か月目の頭までに取った税：手の数 0.08614099180154204・実際 1.602162817841148E-13
+	TaxMonthTests.T1_給付はこれから取る税を引いた手持ちで決まり税の後に食の代金ちょうどが残る	州の月の頭の手持ち：手の数 95・実際 105
+r 画面の見込みが人頭税を落とす	赤	[xUnit.net 00:00:03.57]     PriceOfBread.Tests.TaxMonthTests.T10_画面の見込みは次の月の頭に取る額と同じ [FAIL]
+	TaxMonthTests.T10_画面の見込みは次の月の頭に取る額と同じ	前提：見込みが立つ (3269.7609075743567, 1453.2270700330473, 0, 2179.840605049571)
+p 計器 relief_s が貯蓄をそのまま読む	赤	[xUnit.net 00:00:03.68]     PriceOfBread.Tests.TaxMonthTests.T11_給付の表の内訳は税を引いた後の手持ちで組む [FAIL]
 	TaxMonthTests.T11_給付の表の内訳は税を引いた後の手持ちで組む	手持ち：手の数 90・実際 100.00000000000513
