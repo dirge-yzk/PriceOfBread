@@ -58,7 +58,7 @@ public class SeaLandFreightTests
         sim.Diplomacy.Wars.Clear();
         foreach (var n in sim.Nations)
         {
-            n.World.Tariff = 0; n.World.ShipCapacity = 0; n.World.ColonialShipBurden = 0;
+            n.World.Tariff = 0; n.World.ShipCapacity = 0;
             foreach (var r in n.World.Regions)
             {
                 b.Node.Add(r); r.RailTrack = 0; r.LastTradePotential = 0; r.LastLandPotential = 0; r.LastLandHaul = 0; r.PortCapacity = seaAll;
@@ -355,7 +355,7 @@ public class SeaLandFreightTests
         double ice = w.Regions.Where(r => r.LastPortFrozen).Sum(r => r.LastTradePotential), all = w.Regions.Sum(r => Math.Max(0, r.LastTradePotential));
         Assert.True(ice > 0.01 * all && all > 0, $"凍る港の州の海の潜在量 {ice}・全ての州 {all}");
         Assert.All(w.Regions.Where(r => r.LastPortFrozen), r => Assert.Equal(0.0, r.LastPortThroughput));
-        Eq(1.0, w.ShipCapacity / (all * (1 + w.ColonialShipBurden)), "開幕の船の容量÷目標");
+        Eq(1.0, w.ShipCapacity / all, "開幕の船の容量÷目標");
     }
 
     // ───────── D 陸の潜在量と陸の運び ─────────
@@ -387,13 +387,13 @@ public class SeaLandFreightTests
     // ───────── E 目標 ─────────
 
     [Fact]
-    public void E_船の目標は海の潜在量と負担_線路の目標は陸の潜在量()
+    public void E_船の目標は海の潜在量_線路の目標は陸の潜在量()
     {
         var w = Make().Sim.Nations[Fr].World; var c = w.Coef;
         foreach (var r in w.Regions) { r.LastTradePotential = 0; r.LastLandPotential = 0; }
         w.Regions[0].LastTradePotential = 150; w.Regions[1].LastTradePotential = 50; w.Regions[2].LastTradePotential = -7;
-        w.Regions[0].LastLandPotential = 30; w.Regions[2].LastLandPotential = 50; w.Regions[1].LastLandPotential = -9; w.ColonialShipBurden = 0.5;
-        Assert.Equal(300.0, Transport.Target(w, c), 9); Assert.Equal(80.0, Transport.RailTarget(w), 9);
+        w.Regions[0].LastLandPotential = 30; w.Regions[2].LastLandPotential = 50; w.Regions[1].LastLandPotential = -9;
+        Assert.Equal(200.0, Transport.Target(w, c), 9); Assert.Equal(80.0, Transport.RailTarget(w), 9);
         foreach (var r in w.Regions) r.LastTradePotential = 0;
         Assert.Equal(0.0, Transport.Target(w, c)); Assert.Equal(80.0, Transport.RailTarget(w), 9);   // 陸の荷だけの国
         Assert.Equal(100 * 0.25 + 7, Transport.SeaCapacity(100, 0.25, 7), 12);
@@ -502,7 +502,7 @@ public class SeaLandFreightTests
                 Assert.True(k[Instruments.CkSeaShort] <= 1e-9, $"{at}：海の潜在量が海の成約より小さい {k[Instruments.CkSeaShort]}");
                 Assert.Equal(0.0, k[Instruments.CkNoRoom]);
                 landZero += k[Instruments.CkLandSeaZero]; toLand += k[Instruments.CkToLandW]; cutS += k[Instruments.CkCutSeller]; cutB += k[Instruments.CkCutBuyer]; sea += k[Instruments.CkSeaW]; land += k[Instruments.CkLandW];
-                Eq(n.World.Regions.Sum(r => Math.Max(0, r.LastTradePotential)) * (1 + n.World.ColonialShipBurden), Transport.Target(n.World, n.World.Coef), at + "：船の目標");
+                Eq(n.World.Regions.Sum(r => Math.Max(0, r.LastTradePotential)), Transport.Target(n.World, n.World.Coef), at + "：船の目標");
                 Eq(n.World.Regions.Sum(r => Math.Max(0, r.LastLandPotential)), Transport.RailTarget(n.World), at + "：線路の目標");
             }
         });

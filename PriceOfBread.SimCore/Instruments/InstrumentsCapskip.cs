@@ -44,7 +44,7 @@ public static partial class Instruments
                 foreach (var r in w.Regions)
                 {
                     double share = pot > 1e-9 ? (r.LastTradePotential > 0 ? r.LastTradePotential : 0.0) / pot : 1.0 / nr;
-                    cap[k] = r.LastPortFrozen ? 0.0 : w.ShipCapacity / (1.0 + w.ColonialShipBurden) * share + w.Coef.PortCapToThroughput * r.PortCapacity;
+                    cap[k] = r.LastPortFrozen ? 0.0 : w.ShipCapacity * share + w.Coef.PortCapToThroughput * r.PortCapacity;
                     if (f) Of(k)[CkSeaCap] += cap[k];
                     k++;
                 }

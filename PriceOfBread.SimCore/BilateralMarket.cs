@@ -469,7 +469,7 @@ public sealed partial class InternationalMarket
             bool any = false; foreach (var hv in natHostility[i]) if (hv > 1e-9) { any = true; break; }
             natAnyHostile[i] = any;
             railTgtN[i] = Transport.RailTarget(W); railEvenN[i] = W.Regions.Count > 0 ? 1.0 / W.Regions.Count : 1.0; railPotN[i] = double.NaN;   // (1137) 鉄道の need の産出の和は下の φ で線路のある州が初めて読むときに取る
-            double shipCapNat = W.ShipCapacity / (1.0 + W.ColonialShipBurden);
+            double shipCapNat = W.ShipCapacity;
             foreach (var r in W.Regions)
             {
                 if (firstClearingOfQuarter) { r.LastPortThroughput = 0; r.LastLandPartnerName = ""; r.LastLandPartnerFlow = 0; }
@@ -725,7 +725,7 @@ public sealed partial class InternationalMarket
                 shipOwners[i2] = so;
                 if (!(sz > 1e-9)) continue;
                 ok[i2] = true; eligible++;
-                shipShare[i2] = Math.Max(0, nations[i2].World.ShipCapacity / (1.0 + Math.Max(0, nations[i2].World.ColonialShipBurden))); shipSum += shipShare[i2];
+                shipShare[i2] = Math.Max(0, nations[i2].World.ShipCapacity); shipSum += shipShare[i2];
             }
             if (shipSum > 1e-9) for (int i2 = 0; i2 < nn; i2++) shipShare[i2] /= shipSum;
             else for (int i2 = 0; i2 < nn; i2++) shipShare[i2] = ok[i2] ? 1.0 / eligible : 0.0;

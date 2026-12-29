@@ -1721,7 +1721,7 @@ public sealed class Diplomacy
         {
             { bool okInv = gw.CanInvade(q, out var invReason); if (Instruments.On) Instruments.WarEval(this, c, great, q, invReason); if (!okInv) continue; }   // 完全対等：プレイヤーと同じ単一ゲート（Minor標的・従属/交戦・陸の余りの門・物資）
             bool state = q.Nation is not null;
-            if (!state && !(LandGainOf(gw, q, c, rates ??= LandRatesOf(gw, c)).Net > 0)) continue;   // (2331) 国の無い土地は、増える税が補給の船の費用を上回る時だけ候補（プレイヤーは損を承知で取れる＝門 CanInvade には入れない）
+            if (!state && !(LandGainOf(gw, q, c, rates ??= LandRatesOf(gw, c)).Net > 0)) continue;   // (2331) 国の無い土地は、増える税が補給の船の費用の見込みを上回る時だけ候補（プレイヤーは損を承知で取れる＝門 CanInvade には入れない）
             double proj = Projection(great, q, c);   // 到達可能性（距離・制海権。〔履歴 Diplomacy.cs#192〕
             // 魅力＝（植民地＋経済規模）×届きやすさ÷強さ。〔履歴 Diplomacy.cs#193〕
             double econ = c.ColonizeValueGdpPer100k * Math.Max(0, q.GdpPerMonth / new RealGdpPerMonth(ColonizeGdpNormalizer));
@@ -1734,7 +1734,7 @@ public sealed class Diplomacy
     /// <summary>(2331) 国の無い土地の損得に使う自国の 1 単位の値（自国の通貨・月）：農民 1,000 人あたりの税の満額（土地の届きを掛ける前）・船の負担 1 あたりの補給の船の費用（船の代金と汽船の燃料）。</summary>
     internal readonly record struct LandRates(double TaxPerK, double ShipPerBurden);
 
-    /// <summary>(2331) 国の無い土地を取った月から増える税と補給の船の費用の見込み（自国の通貨・月）。払い手は 2 つ：税は国庫へ入り、船の代金は州の商人（居なければ投資家）が払い（<see cref="Transport"/> の船の買い）、国庫が払うのは汽船の燃料だけ＝国庫の収支ではなく、国庫と商人を足した損得。
+    /// <summary>(2331) 国の無い土地を取った月から増える税と補給の船の費用の見込み（自国の通貨・月）。税は取った後に国庫へ入る。船の費用は、取った後に誰も払わない＝遠くを治める費用の代わりに判断だけが読む見込み（<see cref="Colonial.ShipBurdenOf"/>〔例外 ⑨ 台帳番号待ち〕）。
     /// 専売は入れない：どの財を専売するか・率・漏れは国が決めるが、その土地の住民が市場でどれだけ買うかを、取る前に読む物が無い（取る前の土地には市場も層も無い）。欠けは〈取らない〉側へ外れる（設計 root1227_emptyland3.md 2 章）。
     /// 行政は入れない：取った直後の州は役人が居ない＝0 から始まり、5 年後に払った行政も税の 2% ほど（基線の実の帳）。
     /// 社会保障は入れない：取った月に国の請求は増えない（試験〈取った月に社会保障の請求は増えず見込みも動かず得の土地を取る〉が予算表の請求で見る）。後から増える分は数えていない。
@@ -1743,7 +1743,7 @@ public sealed class Diplomacy
 
     /// <summary>(2331) 自国の直近の月から 1 単位の値を求める（状態を書かない）。
     /// 税＝徴税と同じ <see cref="Fiscal.AssessPop"/> の満額を自国の全ての農民で平均。同意だけは、取った後の州で払う住民の物で読む（植民地格の州の選挙権の法・住民は宗主の中核民族でない）・
-    /// 船＝負担 1 で塞がる船腹（今の容量÷(1＋今の負担)）×月の減耗×容量 1 あたりの船の代金（参照の値段×自己費用の物価水準・帆船と汽船は今の船腹の割合）と、同じ船腹の汽船の分の燃料（国庫が買う 1 船腹あたりの量は <see cref="Colonial.Step"/> と同じ・財の選びも同じ関数・値段は船と同じ読み）。取った土地は戻らないので、月ごとに跳ぶ市場の船の値段と潜在量でなく、今ある船腹と物価の趨勢で読む。農民が居なければ税は 0。</summary>
+    /// 船＝負担 1 あたりの船腹（今の容量）×月の減耗×容量 1 あたりの船の代金（参照の値段×自己費用の物価水準・帆船と汽船は今の船腹の割合）と、同じ船腹の汽船の分の燃料（1 船腹あたりの量と財の選びは商人が買う燃料と同じ・値段は船と同じ読み）。取った土地は戻らないので、月ごとに跳ぶ市場の船の値段と潜在量でなく、今ある船腹と物価の趨勢で読む。農民が居なければ税は 0。</summary>
     internal static LandRates LandRatesOf(World w, Coefficients c)
     {
         double farmers = 0, tax = 0;
@@ -1759,7 +1759,7 @@ public sealed class Diplomacy
         foreach (int g in c.ShipGoodIds)
             refPerCap += g == c.ShipTier2GoodId ? steam * Catalog.RefPrices[g] / (c.TransportCapPerUnit * c.ShipTier2CapMult) : (1.0 - steam) * Catalog.RefPrices[g] / c.TransportCapPerUnit;
         var (fuelG, fuelQty) = Colonial.ChooseFuelGood(w.Region, c, c.ShipFuelRate * steam * w.ShipCapacity);   // 船隊の全部の量で選ぶ（わずかな産油で原油へ跳ばない）
-        return new(farmers > 0 ? tax / farmers : 0, (w.ShipCapacity * c.TransportDecay * refPerCap + Catalog.RefPrices[fuelG] * fuelQty) / (1.0 + w.ColonialShipBurden) * w.CostPriceLevel);
+        return new(farmers > 0 ? tax / farmers : 0, (w.ShipCapacity * c.TransportDecay * refPerCap + Catalog.RefPrices[fuelG] * fuelQty) * w.CostPriceLevel);
     }
 
     /// <summary>(2331) 国の無い標的を丸ごと取った時の損得＝取る時は全ての土地が州になるので <see cref="Power.ColonyList"/> の全部を足す。税の届きは、取った直後の州（places.json の統治の区分・行政の充足 0）を今ある式へ渡して読む。</summary>
@@ -1771,7 +1771,7 @@ public sealed class Diplomacy
             tax += col.PopSize * rates.TaxPerK * Politics.RuleDelivery(new Region { Name = col.Name, Rule = Places.RuleOf(col.Name) ?? [0.0, 1.0, 0.0, 0.0], AdminFill = 0 }, c);
             burden += Colonial.ShipBurdenOf(w, c, col.Name, col.PopSize);
         }
-        return new(tax, burden * Colonial.SteamRelief(w, c).Relief * rates.ShipPerBurden);
+        return new(tax, burden * Colonial.SteamRelief(w, c).Relief * rates.ShipPerBurden);   // 船の項は払われない見込み〔例外 ⑨ 台帳番号待ち〕
     }
 
     // 〔履歴 Diplomacy.cs#195〕

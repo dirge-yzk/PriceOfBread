@@ -10,7 +10,7 @@ public static class Transport
         w.ShipCapacity = ShipAfterDecay(w.ShipCapacity, c);   // (1725) 減耗の後の容量＝開幕の解きと同じ純関数
         double target = Target(w, c);
         double railGate = RailBuyGate(w) ? 1.0 : 0.0;   // (1457) 未発見の国も世界のどこかが作れれば輸入で買う（作るのは自国の発見の門）
-        BuyRail(w, c, [c.RailGoodId, c.LocoGoodId], RailTarget(w) * railGate, rm);   // (1881) 鉄道は (1＋船の負担) を掛けない目標（負担は清算の海運だけを割る）
+        BuyRail(w, c, [c.RailGoodId, c.LocoGoodId], RailTarget(w) * railGate, rm);   // 鉄道の目標は陸の潜在量
         double shipBefore = w.ShipCapacity;
         var (shipAdd, steamAdd) = BuyShips(w, c, target, shipPreDecay);
         if (shipAdd > 0)
@@ -21,13 +21,12 @@ public static class Transport
         if (c.ShipFuelRate > 0) BuyShipFuel(w, c);
     }
 
-    /// <summary>商船の目標＝州の海の潜在量の和（前の四半期の最初の清算の LastTradePotential＝海の道で通った荷と、海が使えずに通らなかった荷の重さ）×(1＋植民地の船の負担)。陸の荷は数えない。
-    /// 清算は交易の海運を ShipCapacity÷(1＋負担) と読む（BilateralMarket の shipCapNat）＝その割り算を戻した量が、運びたい量を運べる船腹。
+    /// <summary>商船の目標＝州の海の潜在量の和（前の四半期の最初の清算の LastTradePotential＝海の道で通った荷と、海が使えずに通らなかった荷の重さ）。陸の荷は数えない。本国と植民地の間の荷も、ほかの海の荷と同じにここで 1 度だけ数える。
     /// 潜在量が 0 の国は 0（買わず減耗だけ）。係数なし（潜在量と容量は同じ単位＝律速率は容量÷潜在量）。船だけが読む（鉄道は RailTarget）。</summary>
     internal static double Target(World w, Coefficients c)
-        => ShareBasis(w).TotalPot * (1.0 + w.ColonialShipBurden);
+        => ShareBasis(w).TotalPot;
 
-    /// <summary>鉄道の目標＝州の陸の潜在量の和（正の物・LastLandPotential＝陸の道で通った荷と、海の道で通った荷のうち内陸の端の州の分）。船の負担は掛けない。
+    /// <summary>鉄道の目標＝州の陸の潜在量の和（正の物・LastLandPotential＝陸の道で通った荷と、海の道で通った荷のうち内陸の端の州の分）。
     /// 月の歩の線路の買い（Step）と清算の φ の need（BilateralMarket の railTgtN）が読む。</summary>
     internal static double RailTarget(World w)
     {
@@ -62,7 +61,7 @@ public static class Transport
         mv?.End(r);   // 州の線路は Region.RailTrack に付いて移る＝国の容量を割らない（控えだけ）
     }
 
-    /// <summary>州の海の容量（1 か月の清算が運べる重さ・純関数）＝国の船（植民地の負担を除いた分）×海の潜在量の取り分＋港の設備。港の州も内陸の州も同じ式。海の道の成約だけがこれを使う（陸の荷は値段だけで減る）。</summary>
+    /// <summary>州の海の容量（1 か月の清算が運べる重さ・純関数）＝国の船×海の潜在量の取り分＋港の設備。港の州も内陸の州も同じ式。海の道の成約だけがこれを使う（陸の荷は値段だけで減る）。</summary>
     internal static double SeaCapacity(double shipCapNat, double share, double portBonus) => shipCapNat * share + portBonus;
 
     /// <summary>船と港の側の取り分の基底＝州の海の潜在量の和。</summary>
@@ -110,7 +109,7 @@ public static class Transport
     /// <summary>汽船の燃料の、州ごとの月の量（石炭の単位）。船隊に汽船が無いか、買う州が無ければ 0。</summary>
     private static double ShipFuelPerRegion(World w, Coefficients c)
     {
-        double totalWant = c.ShipFuelRate * (w.ShipCapacity - Colonial.OccupiedShipCapacity(w)) * w.ShipSteamShare.Value;
+        double totalWant = c.ShipFuelRate * w.ShipCapacity * w.ShipSteamShare.Value;
         if (!(totalWant > 1e-9)) return 0;
         int regCount = 0;
         foreach (var r in w.Regions) if ((r.MerchantPopIndex >= 0 || r.InvestorPopIndex >= 0)) regCount++;

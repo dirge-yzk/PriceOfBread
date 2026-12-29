@@ -41,13 +41,13 @@ public static partial class Instruments
 
     internal enum Item
     {
-        Interest, Welfare, Pension, ColonialUpkeep, TributeOutQ, RecruitQ, TradePolicy, PortQ,
+        Interest, Welfare, Pension, TributeOutQ, RecruitQ, TradePolicy, PortQ,
         Army, Navy, Admin, Infra, SoldierPay,
         LastEducation, LastWelfare, LastFactoryBuild, LastSubsidy, StateConstruction, StateLoss, Count,
     }
     static readonly string[] ItemNames =
     [
-        "claimInterestPerMonth", "claimWelfarePerMonth", "claimPensionPerMonth", "claimColonialUpkeepPerMonth", "claimTributeOutAtQuarterEnd", "claimRecruitAtQuarterEnd",
+        "claimInterestPerMonth", "claimWelfarePerMonth", "claimPensionPerMonth", "claimTributeOutAtQuarterEnd", "claimRecruitAtQuarterEnd",
         "claimTradePolicyPerMonth", "claimPortAtQuarterEnd",
         "claimArmyPerMonth", "claimNavyPerMonth", "claimAdminPerMonth", "claimInfraPerMonth", "claimSoldierPayPerMonth",
         "claimLastMonthEducationPerMonth", "claimLastMonthWelfareSubsidyPerMonth", "claimLastMonthFactoryBuildPerMonth", "claimLastMonthSubsidyPerMonth", "claimStateConstructionPerMonth", "claimStateLossPerMonth",
@@ -307,11 +307,11 @@ public static partial class Instruments
     }
     static WState? Live(World w) { var st = S(w); return st.Active && st.Armed ? st : null; }
 
-    /// <summary>請求の最初の4項（直近の利払い・社会保障・年金・植民地の維持費）。</summary>
+    /// <summary>請求の最初の3項（直近の利払い・社会保障・年金）。</summary>
     internal static void ClaimsBase(World w)
     {
         if (Live(w) is not { } st) return;
-        st.Claim[(int)Item.Interest] = w.LastInterestPerMonth.Value; st.Claim[(int)Item.Welfare] = w.LastWelfareCostPerMonth.Value; st.Claim[(int)Item.Pension] = w.LastPensionCostPerMonth.Value; st.Claim[(int)Item.ColonialUpkeep] = w.LastColonialUpkeepPerMonth.Value;
+        st.Claim[(int)Item.Interest] = w.LastInterestPerMonth.Value; st.Claim[(int)Item.Welfare] = w.LastWelfareCostPerMonth.Value; st.Claim[(int)Item.Pension] = w.LastPensionCostPerMonth.Value;
     }
     /// <summary>四半期の締め月の請求（貢納・招聘の支度金）。</summary>
     internal static void ClaimsQuarter(World w)

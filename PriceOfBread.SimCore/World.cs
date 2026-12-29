@@ -305,7 +305,7 @@ public sealed class World
     /// ⚠議会の予算権は3つのパイ（選挙doc E12〜E15）実装まで ParliamentControl で暫定代用（8c 未決＝差し替え前提）。〔履歴 World.cs#59〕
     /// </summary>
     // 監視の3因子は消した（(1745)・読み手 0）。〔履歴 World.cs#60〕
-    public MoneyPerMonth LastColonialUpkeepPerMonth { get; internal set; }      // 月の流れ＝直近月の植民地維持費（駐留・海軍の俸給＝現金分）の実支払い（読み手は Colonial.cs・Simulation.cs・財政の表と計器。〔履歴 World.cs#61〕
+    // 直近の月の植民地の維持費は消した（補給の船の燃料だけが入っていた）。〔履歴 World.cs#61〕
     public double LastTributeOutPerQuarter { get; internal set; }          // 四半期の流れ＝宗主への貢納の請求額（r を掛ける前・読み手は Diplomacy.cs・Simulation.cs・財政の表と計器。〔履歴 World.cs#62〕
     public double LastTributeInPerQuarter { get; internal set; }           // 直近四半期に属国から受け取った貢納合計（同上）
     public bool IsQuarterEndMonth { get; internal set; }   // 四半期の締め月の月次決算で true（Simulation の月次決算が書く）。〔履歴 World.cs#63〕
@@ -839,7 +839,6 @@ public sealed class World
     public double ShipCapacity { get; internal set; }          // 海運輸送容量（港→世界市場）。船財の投資で積む
     // ShipCapacity は帆船と汽船の合算で購入後に区別が消えるため、燃料需要の按分にこの1本だけ状態を持つ（在庫の中身は記憶が無いと導けない）。〔履歴 World.cs#173〕
     public Share ShipSteamShare { get; internal set; }
-    public double ColonialShipBurden { get; internal set; }    // 植民地補給航路による海運の混雑（Colonial が毎期設定）。交易の実効海運＝ShipCapacity/(1+これ)＝遠方帝国ほど交易船が補給に取られる（スケールフリー）
     public double LossFinanced { get; internal set; }          // 累積：損失で貯蓄が負になり信用で埋めた額（有限責任の負債化）。慢性赤字の可視化＝隠蔽しない
     public double PopulationDelta { get; internal set; }       // 人口の規定値からの累積変化（＝累計 出生−死亡−戦死。符号付き）。人口保存則の基準に算入＝動的人口（人口転換）
     public double WarDeadCumulative { get; internal set; }     // 累計戦死（戦争で消耗した人口の総量＝総コスト指標。回復とは別に積算）

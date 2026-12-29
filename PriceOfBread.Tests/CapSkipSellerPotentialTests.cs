@@ -47,8 +47,8 @@ public class CapSkipSellerPotentialTests
         return Math.Max(0, Math.Min(xPrice, xNeed));
     }
 
-    /// <summary>州の海の容量（港の上乗せ 0 の盤＝国の船÷(1＋負担)×海の潜在量の取り分）。清算の前の盤面で読む。</summary>
-    private static double SeaCap(World w, Region r) => Transport.SeaCapacity(w.ShipCapacity / (1.0 + w.ColonialShipBurden), Transport.RegionShare(Transport.ShareBasis(w), r), 0);
+    /// <summary>州の海の容量（港の上乗せ 0 の盤＝国の船×海の潜在量の取り分）。清算の前の盤面で読む。</summary>
+    private static double SeaCap(World w, Region r) => Transport.SeaCapacity(w.ShipCapacity, Transport.RegionShare(Transport.ShareBasis(w), r), 0);
 
     private static void Clear(Bd b) => b.Sim.Market.Step(b.Sim.Nations, b.Sim.Coef, firstClearingOfQuarter: true);
 

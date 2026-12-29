@@ -126,7 +126,7 @@ public sealed class MultiNationSim
     }
 
     /// <summary>
-    /// 入植者昇格（Colonial.Step）と**同じ動詞**を通す ＝人口・蓄え・資源賦存・気候ゲート・保存の記帳を二重定義しない。〔履歴 MultiNationSim.cs#20〕
+    /// 入植者昇格と**同じ動詞**を通す ＝人口・蓄え・資源賦存・気候ゲート・保存の記帳を二重定義しない。〔履歴 MultiNationSim.cs#20〕
     /// </summary>
     private void PromoteAllColonies()
     {

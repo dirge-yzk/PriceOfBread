@@ -21,7 +21,7 @@ public class DeletedAc1742Tests
             {
                 ("scalars_s", ["born", "effCorruption"]),
                 ("anchor_s", ["born"]),
-                ("fiscal_s", ["ledgerAntiCorruptionPerMonth", "ledgerMegaprojectPerMonth"]),
+                ("fiscal_s", ["ledgerAntiCorruptionPerMonth", "ledgerMegaprojectPerMonth", "ledgerColonialUpkeepPerMonth", "claimColonialUpkeepPerMonth"]),
             };
             foreach (var (table, cols) in gone)
             {
