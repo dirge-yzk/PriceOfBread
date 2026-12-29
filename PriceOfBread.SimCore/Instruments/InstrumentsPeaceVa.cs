@@ -88,7 +88,7 @@ public static partial class Instruments
         st.Recs.Add(r); st.Open = r;
     }
 
-    /// <summary>H2：賠償の額と植民地の奪取の数（植民地格の州の割譲の後＝本国の割譲の前の州の数も控える）。</summary>
+    /// <summary>H2：賠償の額（現金と国債の和）と植民地の奪取の数（植民地格の州の割譲の後＝本国の割譲の前の州の数も控える）。</summary>
     internal static void PvRep(Diplomacy d, Power loser, double rep, int captured)
     {
         if (!PvWanted() || !PvStates.TryGetValue(d, out var st) || st.Open is not { } r) return;
