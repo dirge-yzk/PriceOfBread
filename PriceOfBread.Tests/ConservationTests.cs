@@ -1034,7 +1034,8 @@ public class ConservationTests
 
     /// <summary>★(223) 国家の港建設の請求は四半期の締め月の請求（払える額と比べて国家の支払い率 r を決める）に入る＝貢納・招聘の支度金・外資の利回りと同じ位置。請求に入れないと
     /// （旧）r＝1 のまま国庫を超えて払う。盤面＝英の1国を次の四半期の最後の日の手前まで進め・締め月の直前に蒸気機関の発見・混雑した港・大きな裁量余剰を置き、PortStateFrac の有無だけを変える
-    /// ＝請求が大きいほど締め月の払えない額が増え、借りられない英では切り下げの額（払える額を埋める＝Fiscal の月初）が増える（r は切り下げで埋まるので切り下げの額で読む）。⚠突然変異「港の請求を足さない」で赤。</summary>
+    /// ＝請求が大きいほど締め月の払えない額が増え、借りられない盤では切り下げの額（払える額を埋める＝Fiscal の月初）が増える（r は切り下げで埋まるので切り下げの額で読む）。
+    /// 払える額は国庫も先月の歳入も 0・国債の利払いの請求は 10 万に置く＝行政・水・軍の請求の式が変わっても、港の請求なしで切り下げが立つ。⚠突然変異「港の請求を足さない」で赤。</summary>
     [Fact]
     public void 国家の港建設の請求は四半期の締め月の請求に入る()
     {
@@ -1052,9 +1053,13 @@ public class ConservationTests
                 w.Coef.PortStateFrac = new(frac); w.Discovered[Discovery.SteamRow] = true;
                 foreach (var x in w.Regions) { x.LastTradeThrottle = 0; x.LastPortThroughput = x.IsPort ? 1000 : 0; }
                 w.FiscalCapacityPerMonth = new MoneyPerMonth(1e6);
+                // 払える額（国庫＋先月の歳入）を 0、国債の利払いの請求を 10 万に置く＝請求は利払いだけで払える額を超え、歳入 0 では借入の門も閉じる＝港の請求が無くても切り下げが立つ
+                double held = Math.Max(0, w.Treasury.Value); var rich = w.Regions[0].Pops[w.Regions[0].InvestorPopIndex];
+                rich.SetSavings(rich.Savings.Value + held); w.SetTreasuryRaw(w.Treasury.Value - held);   // 首都の投資家へ移す＝お金の合計は同じ
+                w.LastRevenuePerMonth = new MoneyPerMonth(0); w.LastInterestPerMonth = new MoneyPerMonth(1e5);
                 sim.StepDay();
             }
-            return w.TreasuryLedger[(int)TreasuryCat.Devalue] - b0;   // 払えない額（請求−払える額）は借りられない国（英は利払いが歳入を食う）では切り下げ（インフレ税）で払える額へ入れる＝請求が大きいほど切り下げが大きい
+            return w.TreasuryLedger[(int)TreasuryCat.Devalue] - b0;   // 払えない額（請求−払える額）は借りられない国（歳入 0 に利払い＝借入の上限の外）では切り下げ（インフレ税）で払える額へ入れる＝請求が大きいほど切り下げが大きい
         }
         double without = Rate(0), with = Rate(0.15);
         Assert.True(without > 0, $"前提が崩れた：港の請求なしでも切り下げが立たない（請求が払える額を超えていない）devalue={without}");

@@ -1754,12 +1754,12 @@ public sealed class Simulation
                     * Politics.RuleReach(r);   // RuleReach〔履歴 Simulation.cs#222〕
                 r.EducationSpending = World.EducationSpending;   // EducationSpending〔履歴 Simulation.cs#223〕
                 SetSchoolRows(r, World.Coef);   // (2213) 教育の 2 行（教師・聖職者）の生産性と費用。教育法は担い手を差し替えない〔履歴 Simulation.cs#224〕
-                // funding修正：上下水道は**税収フロー(FiscalCapacityPerMonth)から支弁**（国庫ストックは基礎義務に食われ常時0で餓死していた）。〔履歴 Simulation.cs#226〕
+                // 行政と上下水道の予算は、どちらも行政費の段と使えるお金（先月の歳入＋溜まりの線を超えた国庫の分）から立つ。〔履歴 Simulation.cs#226〕
                 double popShare = nationPop > 1e-9 ? r.SumPopulation() / nationPop : 0;   // (1391) V-02：同じ割合を 3 回取っていた（括弧の中の式のまま 1 回）
                 r.AdminBudget = r.BureaucratPopIndex >= 0 && nationPop > 1e-9
                     ? World.AdminSpending * World.Coef.AdminBudgetFrac.Value * spendableRevenue * popShare * Fiscal.AdminDistanceMul(World, r) : 0;   // 請求（r を掛ける前）
-                r.InfraBudget = nationPop > 1e-9
-                    ? (World.AdminSpending * World.Coef.InfraBudgetScale * World.FiscalCapacityPerMonth * popShare).Value : 0;
+                // 水の予算：行政と同じ使えるお金から、必要 1 単位あたり同じ額（必要×今の値段まで）＝Fiscal.WaterBudget の 1 本
+                r.InfraBudget = Fiscal.WaterBudget(World, r, World.AdminSpending, spendableRevenue, nationPop);   // 請求（r を掛ける前）
                 if (Instruments.On) Instruments.AdminBase(World, r, nationPop);   // 計器（読むだけ）：行政の予算の基数（SpendableRevenue・官僚の居る州の人口の比と距離の割増）
                 // 注〔履歴 Simulation.cs#227〕
             }

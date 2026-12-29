@@ -27,7 +27,7 @@ public class SeizureNoChillTests
     {
         var sim = new Simulation(Fr(2025), new NullAgent());
         sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;
-        sim.World.Coef.InfraBudgetScale = 0;
+        WaterBoard.Stop(sim.World);
         sim.Run(40);
         var w = sim.World; var r = w.Regions[0];
         var p = r.Producers.Find(x => x.GoodId == Catalog.CoalId)!;
