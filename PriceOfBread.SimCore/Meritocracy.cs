@@ -482,6 +482,7 @@ public static class Meritocracy
         Military.MoveCohort(src, dst, f, c, Military.DraftAgeHi(w));
         if (ins) Instruments.ClsMoveEnd(src, dst);
         double moved = Math.Max(0, dst.Size - before);
+        if (ins) Instruments.SoldierVacEnterFrom(w, r, src, moved);
         soldierVac = Math.Max(0, soldierVac - moved);
         return moved;
     }

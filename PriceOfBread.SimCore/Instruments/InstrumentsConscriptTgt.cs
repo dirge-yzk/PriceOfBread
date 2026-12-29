@@ -28,13 +28,12 @@ public static partial class Instruments
         if (ConscriptTgtSinks.TryGetValue(sim, out var sk)) { sk.W?.Dispose(); sk.W = null; }
     }
 
-    /// <summary>1 行（州が無い・助走中は null）。quarter は引数 q をそのまま書く。</summary>
-    internal static string? ConscriptTgtRow(World w, int q)
+    /// <summary>計器が自分で組む平時の国の席（<see cref="Military.EstablishmentOf(World, Coefficients, out double)"/> を呼ばない）＝min(枠÷1 人の費用, 男の割合×母数)。</summary>
+    static double ConscriptTgtSeats(World w, out double natMan, out double manLimit, out double envelope, out double perSoldier, out double econ)
     {
-        if (w.Regions.Count == 0 || w.WarmupFrozen) return null;
         var c = w.Coef;
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
-        double natMan = 0, payMen = 0;
+        natMan = 0; double payMen = 0;
         foreach (var r in w.Regions)
         {
             double m = Military.RegionManpower(r, c);
@@ -48,12 +47,21 @@ public static partial class Instruments
             int g = c.MilitaryGoods[b];
             if (g < Catalog.RefPrices.Length) equip += c.MilitaryUpkeepScale * c.MilitaryRates[b] * Catalog.RefPrices[g];
         }
-        double perSoldier = wage + equip * w.CostPriceLevel;
-        double envelope = Military.EnvelopeOf(w, c);
-        double econ = perSoldier > 1e-9 ? envelope / perSoldier : 0;
-        double manLimit = c.MaxSoldierFraction.Value * natMan;
+        perSoldier = wage + equip * w.CostPriceLevel;
+        envelope = Military.EnvelopeOf(w, c);
+        econ = perSoldier > 1e-9 ? envelope / perSoldier : 0;
+        manLimit = c.MaxSoldierFraction.Value * natMan;
         double seats = System.Math.Min(econ, manLimit);
-        if (!(seats > 0)) seats = 0;
+        return seats > 0 ? seats : 0;
+    }
+
+    /// <summary>1 行（州が無い・助走中は null）。quarter は引数 q をそのまま書く。</summary>
+    internal static string? ConscriptTgtRow(World w, int q)
+    {
+        if (w.Regions.Count == 0 || w.WarmupFrozen) return null;
+        var c = w.Coef;
+        bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
+        double seats = ConscriptTgtSeats(w, out double natMan, out double manLimit, out double envelope, out double perSoldier, out double econ);
         bool atWar = w.AtWarNow;
         double lawF = keep ? 1.0 : 0.0;   // (1676) c201cd 出どころの変更：法の倍率は消えた＝徴兵の法あり（選抜・皆兵）は 1・志願は 0（列 lawFactorRatio の名は残す）
         double frac = atWar && keep ? (w.Mobilized ? System.Math.Max(c.ConscriptionFraction.Value, c.MobilizationConscriptFrac.Value) : c.ConscriptionFraction.Value) : 0.0;

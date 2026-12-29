@@ -12,7 +12,8 @@ public static partial class Instruments
         + "\tfillZeroK\tvacZeroK\toverfillZeroK\tfillPosK\toverfillPosK\teqN\teqSumLogLast\teqMaxAbsLogLast\teqSumLogNow\teqMaxAbsLogNow"
         + "\tseatPayRate\teqSumLogK\teqMaxAbsLogK"
         + "\tdrawWarHomeK\tdrawWarColonialK\tdrawWarMilPopHome\tdrawWarMilPopColonial\tdrawPeaceHomeK\tdrawPeaceColonialK"
-        + "\trecruitWageEarnedUnit\trecruitWageLaborPriceUnit\tlaborUnsoldShare\trecruitWageFoodUnit";
+        + "\trecruitWageEarnedUnit\trecruitWageLaborPriceUnit\tlaborUnsoldShare\trecruitWageFoodUnit"
+        + "\tenterFarmerK\tenterWorkerK\tenterServantK\tenterMiddleK\tenterOtherK\tpayRegionMonthsCount\tpayMultipleRatio\tpayRuleGapMaxRatio\tpayCutPeaceMonthsCount";
 
     sealed class SoldierVacAcc
     {
@@ -21,6 +22,8 @@ public static partial class Instruments
         public double CurStart, CurVac; public bool CurOn;
         public double DrawConsHome, DrawConsCol, DrawConsMilHome, DrawConsMilCol, DrawVolHome, DrawVolCol;   // (1206) 徴募の引き（Military.DrawFromPool）：強制（conscription 真）の量・足した闘争度×人口・強制でない量＝本国格／植民地格
         public double RwEarnUnit, RwLaborUnit, RwUnsold, RwFoodUnit;   // (1826) c246rw 社会移動の頭の国の単価：旧の式（所得の欄）・新しい式（人力の労働の売れた量×州の値段）・人力の労働の売れ残りの割合（自給の分を含む）・兵 1 人の食の費用（募集の 2 階級の頭数の重み）
+        public readonly double[] Enter = new double[5];   // 社会移動で兵の席へ入った人（千人）の出し手：農民・工場労働者・使用人・中流・ほか
+        public int PayRegionMonths, PayCutMonths; public double PayBill, PayPlain, PayGapMax;   // 志願制の月初の基本の給料：州×月の数・平時に枠で削られた月・請求の和・兵×1 人分の和・〈max(席, 兵)×1 人分〉からの最大のずれ（割合）
     }
     sealed class SoldierVacSink { public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, SoldierVacAcc> SoldierVacAccs = new();
@@ -138,6 +141,37 @@ public static partial class Instruments
         if (System.Math.Abs(lL) > a.EqMaxLast) a.EqMaxLast = System.Math.Abs(lL);
     }
 
+    /// <summary>兵の席へ入った 1 件（読むだけ）。<paramref name="src"/>＝出し手・<paramref name="moved"/>＝動いた人数。</summary>
+    internal static void SoldierVacEnterFrom(World w, Region r, Pop src, double moved)
+    {
+        if (!Tg.SoldierVac) return;
+        if (w.WarmupFrozen || !Wants("soldiervac_s") || !(moved > 0)) return;
+        int i = r.Pops.IndexOf(src);
+        int k = i >= 0 && i == r.ServantPopIndex ? 2 : src.ClassId == PopClass.Peasant ? 0 : src.ClassId == PopClass.Worker ? 1 : i >= 0 && Meritocracy.ClassOf(r, i) == 1 ? 3 : 4;
+        SoldierVacAccs.GetValue(w, _ => new SoldierVacAcc()).Enter[k] += moved;
+    }
+
+    /// <summary>月初の志願制の基本の給料の請求 <paramref name="basePay"/>（州の並び・枠と支払い率を掛ける前）を、計器が自分で組む〈max(州の席, 兵)×1 人分〉と比べる（読むだけ）。兵が 1 人（.001 千人）に満たない州は比べない。
+    /// payMultipleRatio＝請求の和÷（兵×1 人分の和）。<paramref name="fill"/>＝枠が払える割合（平時に 1 未満の月を数える）。</summary>
+    internal static void SoldierVacPay(World w, double[] basePay, double fill)
+    {
+        if (!Tg.SoldierVac) return;
+        if (w.WarmupFrozen || !Wants("soldiervac_s") || w.ConscriptionLaw >= ConscriptionLaw.Selective) return;
+        var a = SoldierVacAccs.GetValue(w, _ => new SoldierVacAcc()); var c = w.Coef;
+        if (fill < 1 && !w.AtWarNow) a.PayCutMonths++;
+        double seats = ConscriptTgtSeats(w, out double natMan, out _, out _, out _, out _);
+        for (int ri = 0; ri < w.Regions.Count; ri++)
+        {
+            var r = w.Regions[ri];
+            if (r.SoldierPopIndex < 0) continue;
+            double size = r.Pops[r.SoldierPopIndex].Size;
+            if (!(size >= 0.001)) continue;
+            double unit = SoldierVacUnit(w, r, c, false, 0), seat = natMan > 1e-9 ? seats * (Military.RegionManpower(r, c) / natMan) : 0, want = System.Math.Max(seat, size) * unit;
+            a.PayRegionMonths++; a.PayBill += basePay[ri]; a.PayPlain += size * unit;
+            if (want > 0) a.PayGapMax = System.Math.Max(a.PayGapMax, System.Math.Abs(basePay[ri] / want - 1.0));
+        }
+    }
+
     internal static void SoldierVacExit(World w, Region r, Pop soldier)
     {
         if (!Tg.SoldierVac) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
@@ -195,8 +229,9 @@ public static partial class Instruments
             foreach (double v in new[] { a.FillZero, a.VacZero, a.OverZero, a.FillPos, a.OverPos })
                 sb.Append('\t').Append(FR(v));
             sb.Append('\t').Append(I(a.EqN));
-            foreach (double v in new[] { a.EqSumLast, a.EqMaxLast, a.EqSumLast, a.EqMaxLast, a.K, a.EqSumK, a.EqMaxK, a.DrawConsHome, a.DrawConsCol, a.DrawConsMilHome, a.DrawConsMilCol, a.DrawVolHome, a.DrawVolCol, a.RwEarnUnit, a.RwLaborUnit, a.RwUnsold, a.RwFoodUnit })
+            foreach (double v in new[] { a.EqSumLast, a.EqMaxLast, a.EqSumLast, a.EqMaxLast, a.K, a.EqSumK, a.EqMaxK, a.DrawConsHome, a.DrawConsCol, a.DrawConsMilHome, a.DrawConsMilCol, a.DrawVolHome, a.DrawVolCol, a.RwEarnUnit, a.RwLaborUnit, a.RwUnsold, a.RwFoodUnit, a.Enter[0], a.Enter[1], a.Enter[2], a.Enter[3], a.Enter[4] })
                 sb.Append('\t').Append(FR(v));
+            sb.Append('\t').Append(I(a.PayRegionMonths)).Append('\t').Append(FR(a.PayPlain > 0 ? a.PayBill / a.PayPlain : 1.0)).Append('\t').Append(FR(a.PayGapMax)).Append('\t').Append(I(a.PayCutMonths));
             sk.W.WriteLine(sb.ToString());
             SoldierVacAccs.AddOrUpdate(w, new SoldierVacAcc());
         }

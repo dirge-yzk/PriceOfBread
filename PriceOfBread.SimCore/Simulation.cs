@@ -1778,7 +1778,7 @@ public sealed class Simulation
         }
         World.LastMilitaryClaimPerMonth = new MoneyPerMonth(equipClaimNat);   // 給与と質（幹部の給与）は兵士の給与の請求（LastSoldierPayPerMonth）の側＝旧と同じく余剰からは引かない〔履歴 Simulation.cs#230〕
         // 払える額（Q1）＝max(0, 国庫)＋当月の歳入の見込み（LastRevenue）。〔履歴 Simulation.cs#231〕
-        if (Instruments.On) Instruments.Begin(World);   // 計器（読むだけ）：今月の請求の写しを始める
+        if (Instruments.On) { Instruments.Begin(World); Instruments.SoldierVacPay(World, soldierBasePay, soldierPayFill); }   // 計器（読むだけ）：今月の請求の写しを始める
         // (2277) 社会保障と年金の請求は月初に、買う時と同じ値段・同じ月の請求で出す（食の代金−手持ち×届き）。払いは率が決まった後（下）
         var relief = Fiscal.Relief(World, World.Coef, World.SocialSecurityLaw);
         World.LastWelfareCostPerMonth = new MoneyPerMonth(relief.WelfareClaim);

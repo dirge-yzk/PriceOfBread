@@ -6,7 +6,7 @@ public static partial class Instruments
     internal const string ReformHeaderText = "quarter\tyear\tnation\tlegitimacyShare\tmandateStockIndex\tmandateMaxIndex\tmandateSpentNewIndex\tsupportShare\twallPassCount\twallPassLawCount\twallPassSliderCount\twallPassCostIndex\t"
         + "educationLawCode\teducationSpendingShare\tparishFundingShare\teducationBuyPerMonth\tliteracyShare\tsuffrageLawCode\tcensorshipLawCode\tlandReformLawCode\tbureaucracyLawCode\tserfLawCode\tpolityCode\t"
         + "militaryPushIndex\tcoopParliamentCrownIndex\tblockedLawCount\tblockedSliderCount\tblockedWhileFrozenCount\twallPassAxes\twallPassCostShareOfAvailMax\twallLegitBlockedCount\t"
-        + "spendStockAppliedIndex\tspendLegitOnlyIndex\tspendStockShareOfMaxMax\tconcedeSpendIndex";   // tspendStockShareOfMaxMax〔履歴 InstrumentsReform.cs#2〕
+        + "spendStockAppliedIndex\tspendLegitOnlyIndex\tspendStockShareOfMaxMax\tconcedeSpendIndex\tmilitaryPoliticalRatio";   // tspendStockShareOfMaxMax〔履歴 InstrumentsReform.cs#2〕
 
     /// <summary>壁の分岐で通った一歩（<see cref="Government.PoliticalCapitalAffords"/> の第 2 枝）を数える。呼び手は払う前（Spend の前）に呼ぶ＝S は払う前の値。</summary>
     internal static void WallPass(World w, double cost, bool law, PolicyAxis a)
@@ -78,6 +78,6 @@ public static partial class Instruments
             I((int)w.EducationLaw), F(w.EducationSpending), F(popSum > 0 ? fundNum / popSum : 0), F(buy), F(litDen > 0 ? litNum / litDen : double.NaN),
             I((int)w.Suffrage), I((int)w.Censorship), I((int)w.LandReform), I((int)w.Bureaucracy), I((int)w.SerfEmancipation), I((int)w.Polity),
             F(PoliticalQuantities.MilitaryPush(w)), F(w.CoopParliamentCrown), I(blkLaw), I(blkSlider), I(blkFrozen), wallAxes, F(wallShareMax), I(blkLegit),
-            F(spApplied), F(spLegitOnly), F(spShareMax), F(spConcede)));
+            F(spApplied), F(spLegitOnly), F(spShareMax), F(spConcede), F(PoliticalQuantities.MilitaryPoliticalRatio(w))));
     }
 }
