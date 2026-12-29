@@ -3,9 +3,10 @@
 #   読む：python -I -X utf8 read_ob.py <基線を畳んだ置き場,…> <線を畳んだ置き場,…> [--cost=<素の .cost>,<M の .cost>,<S11 の .cost>] [--rep=<基線 M,S11 の成績表>:<線 M,S11 の成績表>]
 #   見込み：python -I -X utf8 read_ob.py --pre <基線を畳んだ置き場,…> [<別の基線を畳んだ置き場,…>]   （基線だけで、効きの無い時と在る時に鳴る率を出す）
 # 【畳み方】同じ種どうしの比（④の届かなかった割合は差）を作り、20 種の中央の 1 つの数で読む。種 1〜10・11〜20 の中央と、和どうしの比は並べるだけ。README の〈同じ番号の種を対にしない〉とは違う（段 0 と本番の決まりを変えないため。鳴る率は、別の種どうしの対で出す）。
-# 【札】止め＝鳴ったら入れない：③ 世界の輸入の 10 年の点（17 点・第 4 四半期の終わりの 1 か月・基準の値段の重み）が 0.90 倍未満の点が 3 つ以上／④ 届かなかった割合が ＋1 ポイントを超える 10 年が 3 つ以上、または 1850・1900・1949 年の世界の人口のどれかが 0.97 倍未満／⑤ 推定の計算量が 280.0 秒を超える／壊れ（数でない値・1 四半期 1e10 倍）。
+# 【札】止め＝鳴ったら入れない：⑤ 推定の計算量が 280.0 秒を超える／壊れ（数でない値・1 四半期 1e10 倍）。
 #   狙い＝外れたら採らない：商人の手取りが 0 以下の月の割合（merch_s の 2 か月目）が 0.5 倍以下に下がらない。
-#   世界＝鳴ったら訳を読み、記録の先頭に書く：人口 0.985 倍未満か 1.05 倍超／産出 0.95 倍未満／輸入の量の 10 年の和（全部の月・重みなし）0.90 倍未満が 3 つ以上／飢えの死 1.25 倍超。
+#   世界＝鳴ったら訳を読み、記録の先頭に書いて採る：③ 世界の輸入の 10 年の点（17 点・第 4 四半期の終わりの 1 か月・基準の値段の重み）が 0.90 倍未満の点が 3 つ以上／④ 届かなかった割合が ＋1 ポイントを超える 10 年が 3 つ以上、または 1850・1900・1949 年の世界の人口のどれかが 0.97 倍未満（③④は設計 §8 の止める線。世界の数なので、README_線の担当 §2 に合わせて走りの前に名乗り直した＝事前登録の追記 2。数は動かしていない）／人口 0.985 倍未満か 1.05 倍超／産出 0.95 倍未満／輸入の量の 10 年の和（全部の月・重みなし）0.90 倍未満が 3 つ以上／飢えの死 1.25 倍超。
+#   --cost= に 3 本（素・M・S11）がそろわなければ終了 2（計算量の線を読まずに通さない）。
 # 【終了の番号】1＝止めか狙いか壊れ／2＝決められない（表の欠け・基線の側の壊れ）／3＝世界の行が鳴った／0＝どれも鳴らない。
 import collections as C, math, os, random, re, statistics as st, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from post_ob import HEAD, N9
@@ -49,6 +50,7 @@ def world(T, who, s, put):
         y = int(r['year'])
         if y in GY: k = int(r['quarters']); o['国人', r['nation'], y] += num(r['popK']) / k; o['国産', r['nation'], y] += num(r['gdp']) / k
     for r in T['me']: d = int(r['decade']); o['商数'] += num(r['merchK']); o['商赤'] += num(r['merchNegK']); o['商', d] = num(r['merchNegK']) / num(r['merchK'])
+    for r in T['fd']: d = int(r['decade']); o['深', d], o['深1', d], o['飢', d] = num(r['over025']), num(r['over1']), num(r['famineK'])
     o['商'] = o['商赤'] / o['商数'] if o['商数'] > 0 else math.nan
     o['空'] = [(r['region'], r['nation'], int(r['peakQ']), num(r['peakK']), num(r['endK'])) for r in T['hol']]; o['跳'] = [(int(r['q']), r['nation'], num(r['after']) / num(r['before'])) for r in T['jmp']]; o['名0'] = int(c['nominalZeroN'])
     for q, g, x in o['跳']:
@@ -62,9 +64,9 @@ def med(A, B, k, dif=False):
 def lines(A, B, est=None):   # 種類＝止め（鳴ったら入れない）・狙い（狙いの量・外れたら採らない）・世界（鳴ったら訳を読み、記録の先頭に書いて採る）
     """[(名, 種類, 当たったか, 字)]。A＝推す形・B＝main の種ごとの数（同じ並び）"""
     L = []; s3 = lambda P, f='.3f': '・'.join(f'{y} {v:{f}}' for y, v in P)
-    P = [(y, med(A, B, ('点', y))) for y in PT]; h = [y for y, v in P if v < TH['輸']]; L.append(('③ 世界の輸入の量（基準の値段の重み・10 年ごとの点。0.90 倍未満が 3 点以上）', '止め', len(h) >= TH['点数'], f'0.90 未満 {len(h)} 点｜{s3(P)}'))
-    P = [(d, med(A, B, ('欠', d), True)) for d in DEC]; h = [d for d, v in P if v > TH['欠']]; L.append(('④ 食の届かなかった割合の差（＋1 ポイント超の 10 年が 3 つ以上）', '止め', len(h) >= TH['点数'], f'＋1 超 {len(h)} 個｜{s3(P, "+.3f")}'))
-    P = [(y, med(A, B, ('人', y))) for y in PY]; L.append(('④ 世界の人口 1850・1900・1949 年（0.97 倍未満）', '止め', any(v < TH['人'] for _, v in P), s3(P)))
+    P = [(y, med(A, B, ('点', y))) for y in PT]; h = [y for y, v in P if v < TH['輸']]; L.append(('③ 世界の輸入の量（基準の値段の重み・10 年ごとの点。0.90 倍未満が 3 点以上・設計 §8 の線）', '世界', len(h) >= TH['点数'], f'0.90 未満 {len(h)} 点｜{s3(P)}'))
+    P = [(d, med(A, B, ('欠', d), True)) for d in DEC]; h = [d for d, v in P if v > TH['欠']]; L.append(('④ 食の届かなかった割合の差（＋1 ポイント超の 10 年が 3 つ以上・設計 §8 の線）', '世界', len(h) >= TH['点数'], f'＋1 超 {len(h)} 個｜{s3(P, "+.3f")}'))
+    P = [(y, med(A, B, ('人', y))) for y in PY]; L.append(('④ 世界の人口 1850・1900・1949 年（0.97 倍未満・設計 §8 の線）', '世界', any(v < TH['人'] for _, v in P), s3(P)))
     v = med(A, B, '商'); L.append(('商人の手取りが 0 以下の月（2 か月目の近い数・1783〜1949 年の和の割合の比。0.5 倍を超えたら外れ）', '狙い', not v <= TH['商'], f'{v:.3f}'))
     if est: L.append(('⑤ 計算量の推定（280.0 秒超）', '止め', any(v > TH['秒'] for _, v in est), '・'.join(f'{g} {v:.1f} 秒' for g, v in est)))
     L.append(('人口（0.985 倍未満か 1.05 倍超）', '世界', any(v < TH['人読'] or v > TH['人上'] for _, v in P), s3(P)))
@@ -89,8 +91,16 @@ def rec(A, B, rep):
     print('  人口 ' + '・'.join(three('人', y) for y in PY) + '｜産出 ' + '・'.join(three('産', y) for y in GY)); print('  届かなかった割合の中央 % ' + '・'.join(f'{d} {st.median(B[s]["欠", d] for s in SEEDS):.3f}→{st.median(A[s]["欠", d] for s in SEEDS):.3f}' for d in DEC))
     print('-- 商人の手取りが 0 以下の月（2 か月目）の割合 % ' + '・'.join(f'{d} {100 * st.median(B[s]["商", d] for s in SEEDS):.2f}→{100 * st.median(A[s]["商", d] for s in SEEDS):.2f}' for d in DEC) + f'｜種 1〜10 {m("商", G1):.3f}・種 11〜20 {m("商", G2):.3f}｜種ごと ' + ' '.join(f'{A[s]["商"] / B[s]["商"]:.2f}' for s in SEEDS))
     print(f'-- 飢えの死（千人・種の中央）{st.median(B[s]["飢"] for s in SEEDS):,.0f}→{st.median(A[s]["飢"] for s in SEEDS):,.0f}｜出生の比 {m("生", SEEDS):.3f}｜戦時月の和の比 ' + '・'.join(f'{d} {tot(("戦", d)):.2f}' for d in DEC if sum(B[s].get(('戦', d), 0) for s in SEEDS) > 0))
+    for k, t in (('深', '飢えの死が前の人口の 0.25% を超えた州×四半期'), ('深1', '同 1% を超えた')): print(f'-- {t}（値段で数える深い飢饉の州×月とは別の数・種の中央・括弧は和の比と起きた種の数） ' + '・'.join(f'{d} {st.median(B[s][k, d] for s in SEEDS):.0f}→{st.median(A[s][k, d] for s in SEEDS):.0f}（{tot((k, d)):.2f}・{sum(B[s][k, d] > 0 for s in SEEDS)}→{sum(A[s][k, d] > 0 for s in SEEDS)}/20）' for d in DEC))
+    print('-- 飢えの死の 10 年ごとの和の比 ' + '・'.join(f'{d} {tot(("飢", d)):.2f}' for d in DEC))
+    rnd = random.Random(2393); q = lambda k: st.median(A[s][k] for s in SEEDS) / st.median(B[s][k] for s in SEEDS) if st.median(B[s][k] for s in SEEDS) > 0 else math.nan
+    def band(k, n=2000):
+        v = [B[s][k] for s in SEEDS]; r = sorted(st.median(rnd.choices(v, k=20)) / max(1e-300, st.median(rnd.choices(v, k=20))) for _ in range(n)); return r[int(.025 * n)], r[int(.975 * n) - 1]
+    print('-- 対にしない読み：線の 20 種の中央÷基線の 20 種の中央［基線だけを 2,000 回引き直した時の両側 5% の幅］。＊＝幅の外')
+    for t, K in (('輸入の点', [('点', y) for y in PT]), ('人口', [('人', y) for y in PY]), ('産出', [('産', y) for y in GY]), ('輸入の和', [('和', d) for d in DEC]), ('届かなかった割合', [('欠', d) for d in DEC]), ('商人', ['商']), ('飢えの死', ['飢'])):
+        print(f'  {t} ' + '・'.join(f'{k[1] if type(k) is tuple else ""} {v:.3f}{"" if lo <= v <= hi else "＊"}［{lo:.3f}〜{hi:.3f}］' for k in K for v in [q(k)] for lo, hi in [band(k)]))
     print('-- 主な 9 国（人口／産出の比の中央・1820・1850・1900・1949 年）'); [print(f'  {n} ' + '・'.join(f'{m(("国人", n, y), SEEDS):.3f}/{m(("国産", n, y), SEEDS):.3f}' for y in GY)) for n in N9]
-    if rep: b, a = ([tgdp(p) for p in x.split(',')] for x in rep.split(':')); print('-- 6 大国の終わりの貿易÷GDP %：' + '・'.join(f'{x:.2f}→{y:.2f}' for x, y in zip(b, a)) + '（予言 4.2〜4.5）')
+    if rep: b, a = ([tgdp(p) for p in x.split(',')] for x in rep.split(':')); print('-- 6 大国の終わりの貿易÷GDP %：' + '・'.join(f'{x:.2f}→{y:.2f}' for x, y in zip(b, a)) + '（予言 4.0〜4.8）')
     for w, X in (('基線', B), ('線', A)): n = [s for s in SEEDS if X[s]['空']]; print(f'-- {w}：空洞の州（終わりが頂点の 1/10 未満・例外の州も入る）{sum(len(X[s]["空"]) for s in SEEDS)} 件（種 {len(n)}/20）・1 四半期 100 倍 {sum(len(X[s]["跳"]) for s in SEEDS)} 件・名目 GDP 0 の行 {sum(X[s]["名0"] for s in SEEDS)}')
     print('  線だけで空洞になった州：' + ('・'.join(f'種{s} {r}（{n}・頂点 {1783 + q // 4} 年 {p:.0f}→{e:.1f} 千人）' for s in SEEDS for r, n, q, p, e in A[s]['空'] if r not in {x[0] for x in B[s]['空']}) or '無し'))
 def pre(P, P2, n=2000):
@@ -117,9 +127,9 @@ def pre(P, P2, n=2000):
     return 0
 def main(P, Q, opt):
     B = load(P, '基線', bad); A = load(Q, '線', BROKE.append); est = [(g, cost(p)) for g, p in zip(('素', 'M', 'S11'), opt['cost'].split(','))] if 'cost' in opt else None
+    if not est or len(est) != 3: bad('--cost= に素・M・S11 の 3 本が無い＝計算量の線を読めない')
     if BAD: return stop()
     print('== 線（20 種の、同じ種の比の中央）'); L = lines([A[s] for s in SEEDS], [B[s] for s in SEEDS], est); [print('  ★［壊れ］' + x) for x in BROKE[:20]]; show(L)
-    if not est: print('  ［止め］⑤ 計算量：--cost= が無い＝読んでいない')
     rec(A, B, opt.get('rep')); h = {k: [n for n, t, x, _ in L if t == k and x] for k in ('止め', '狙い', '世界')}; c = 1 if BROKE or h['止め'] or h['狙い'] else 3 if h['世界'] else 0
     print(f'\n## 結び（終了 {c}）：' + ('｜'.join(([f'壊れ {len(BROKE)} 件'] if BROKE else []) + [f'［{k}］' + '・'.join(v) for k, v in h.items() if v]) or 'どの線も鳴らない') + '〈AI の推奨・確認待ち〉'); return c
 if __name__ == '__main__':
