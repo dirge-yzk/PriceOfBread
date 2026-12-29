@@ -218,7 +218,7 @@ public class ReportUnitsTests
         double got = fr.Nation.TreasuryLedger[(int)TreasuryCat.WarCost] - f0, paid = u0 - uk.Nation.TreasuryLedger[(int)TreasuryCat.WarCost];
         Assert.True(paid > 10.0, "前提が崩れた：賠償が小さすぎて文の丸めと見分けられない");
         Near(2.0 * paid, got, 1e-9);
-        var said = sim.Diplomacy.Log.Select(l => Regex.Match(l, "に勝利し、.*賠償([0-9]+)を得た")).Single(m => m.Success);
+        var said = sim.Diplomacy.Log.Select(l => Regex.Match(l, "に勝利し、.*賠償([0-9]+)（現金と国債）を得た")).Single(m => m.Success);
         double bond = uk.Nation.ForeignDebt.Value - debt0;   // 英の通貨
         Assert.True(bond > 100, "前提が崩れた：国債に回った分が無い");
         double all = got + 2.0 * bond;
