@@ -88,13 +88,14 @@ public class ReportUnitsTests
         var budget = FiscalTables.Budget(w, FiscalFlows.Zero);
         double spendable = new[] { "incomeTax", "progressiveTax", "pollTax", "landTax" }.Sum(k => Row(budget.Income, k).Forecast) + extra;
         double people = w.Regions.Sum(r => r.Pops.Sum(p => p.Size)), water = 0; int bound = 0;
-        foreach (var r in w.Regions)
+        var served = w.Regions.Where(r => r.Producers.Any(p => p.GoodId == Catalog.InfrastructureId)).ToList();
+        foreach (var r in served)
         {
             double need = w.Coef.InfraNeedPerUrban * r.Pops.Where(p => p.IsUrban).Sum(p => p.Size);
             double whole = need * r.Markets[Catalog.InfrastructureId].Price, purse = 0.5 * frac * spendable * need / (w.Coef.AdminNeedPerPop * people);
             water += Math.Min(whole, purse); if (purse < whole) bound++;
         }
-        Assert.True(water > 0 && (frac > 0.1 || bound == w.Regions.Count), $"前提が崩れた：水の予算 {water}・財布が縛る州 {bound}");
+        Assert.True(water > 0 && (frac > 0.1 || bound == served.Count), $"前提が崩れた：水の予算 {water}・財布が縛る州 {bound}");
         double with = Row(budget.Spend, "admin").Forecast;
         WaterBoard.Stop(w);
         Near(water, with - Row(FiscalTables.Budget(w, FiscalFlows.Zero).Spend, "admin").Forecast, 1e-9);

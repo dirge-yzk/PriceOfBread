@@ -99,7 +99,7 @@ public static class FiscalTables
         double budgetBase = net + Math.Max(0, tariffGross) + f.StateMonopolyMonthly;   // 基数＝税＋正の関税＋専売の益（Fiscal.Step の budgetBase と同じ）
         double admin = c.AdminBudgetFrac.Value * w.Policy.AdminSpendingTarget * budgetBase * Fiscal.AdminDistanceMean(w);
         // 実績の行政費には上下水道の払いが入っている＝見込みにも足す（月初の決算と同じ関数・先月の歳入の所だけ見込みの歳入に替える）
-        double nationPop = w.TotalPopulation, spendable = budgetBase + (w.SpendableRevenue() - w.LastRevenuePerMonth.Value);
+        double nationPop = w.TotalPopulation, spendable = w.SpendableRevenueOf(budgetBase);
         foreach (var rg in w.Regions) admin += Fiscal.WaterBudget(w, rg, w.Policy.AdminSpendingTarget, spendable, nationPop);
         // 社会保障と年金は同じ法の段＝目標を本体と同じ丸めで段に直し、両方へ渡す
         var socialLaw = Government.SocialSecurityTargetLaw(w.Policy);

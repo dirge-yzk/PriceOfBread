@@ -11,11 +11,13 @@ internal static class WaterBoard
 {
     internal static void Stop(World w)
     {
+        int n = 0;
         foreach (var r in w.Regions)
         {
-            Assert.True(r.Producers.RemoveAll(p => p.GoodId == Catalog.InfrastructureId) > 0, $"前提が崩れた：{r.Name} に水道局が無い");
-            r.InfraFill = 0;
+            if (r.Producers.RemoveAll(p => p.GoodId == Catalog.InfrastructureId) == 0) continue;   // もともと水道局の無い州は充足 1 のまま
+            r.InfraFill = 0; n++;
         }
+        Assert.True(n > 0, "前提が崩れた：水道局の在る州が無い");
     }
 }
 
@@ -37,14 +39,15 @@ public class WaterBudgetTests
         return sim;
     }
 
+    /// <summary>水道局の在る州（無い州の予算は 0）。</summary>
+    private static Region[] Served(World w) => w.Regions.Where(r => r.Producers.Any(p => p.GoodId == Water)).ToArray();
     private static double Urban(Region r) => r.Pops.Where(p => p.IsUrban).Sum(p => p.Size);
     private static double People(Region r) => r.Pops.Sum(p => p.Size);
     private static double Need(World w, Region r) => w.Coef.InfraNeedPerUrban * Urban(r);
-    private static double AdminNeed(World w) => w.Coef.AdminNeedPerPop * w.Regions.Sum(People);
+    private static double AdminNeed(World w) => w.Coef.AdminNeedPerPop * w.Regions.Sum(r => People(r));
     /// <summary>都市の必要の全部を今の値段で買う額。</summary>
     private static double Whole(World w, Region r) => Need(w, r) * r.Markets[Water].Price;
     private static double Purse(World w, Region r, double spendable) => w.AdminSpending * w.Coef.AdminBudgetFrac.Value * spendable * Need(w, r) / AdminNeed(w);
-    private static double Want(World w, Region r, double budget) => EconomyStep.StateProcureWant(Need(w, r), r.Markets[Water].Price, 1.0, budget, out _);
     private static void Near(double want, double got, string what, double rel = 1e-9) => Assert.True(Math.Abs(want - got) <= rel * Math.Abs(want), $"{what}：期待 {want:G17}・実 {got:G17}");
     private static void FullRate(World w) => Assert.Equal(1.0, w.FiscalFundingRatio.Value);
 
@@ -69,21 +72,21 @@ public class WaterBudgetTests
     [Fact]
     public void 財布が縛る時は値段が10倍なら量が10分の1で払いと行政の予算は同じ()
     {
-        (World W, double[] Want) Board(double k)
+        (Region[] R, double[] Want) Board(double k)
         {
             var sim = MonthEnd(0.01); var w = sim.World;
-            foreach (var r in w.Regions) r.Markets[Water].Price = k * 2.0;   // 値段は手で置く（締めの中では動かない）
-            foreach (var r in w.Regions) Assert.True(Purse(w, r, w.SpendableRevenue()) < 0.5 * Whole(w, r), $"前提が崩れた：{r.Name} で財布が縛らない");
-            var need = w.Regions.Select(r => Need(w, r)).ToArray();
+            foreach (var r in Served(w)) r.Markets[Water].Price = k * 2.0;   // 値段は手で置く（締めの中では動かない）
+            foreach (var r in Served(w)) Assert.True(Purse(w, r, w.SpendableRevenue()) < 0.5 * Whole(w, r), $"前提が崩れた：{r.Name} で財布が縛らない");
+            var need = Served(w).Select(r => Need(w, r)).ToArray();
             sim.StepDayClose(); FullRate(w);
-            return (w, w.Regions.Select((r, i) => EconomyStep.StateProcureWant(need[i], k * 2.0, 1.0, r.InfraBudget, out _)).ToArray());
+            return (Served(w), Served(w).Select((r, i) => EconomyStep.StateProcureWant(need[i], k * 2.0, 1.0, r.InfraBudget, out _)).ToArray());
         }
         var (a, qa) = Board(1); var (b, qb) = Board(10);
-        for (int i = 0; i < a.Regions.Count; i++)
+        for (int i = 0; i < a.Length; i++)
         {
-            Assert.True(a.Regions[i].InfraBudget > 0, "前提が崩れた：水の予算が 0");
-            Assert.Equal(a.Regions[i].InfraBudget, b.Regions[i].InfraBudget);
-            Assert.Equal(a.Regions[i].AdminBudget, b.Regions[i].AdminBudget);
+            Assert.True(a[i].InfraBudget > 0, "前提が崩れた：水の予算が 0");
+            Assert.Equal(a[i].InfraBudget, b[i].InfraBudget);
+            Assert.Equal(a[i].AdminBudget, b[i].AdminBudget);
             Near(qa[i] / 10, qb[i], "買う量");
         }
     }
@@ -94,13 +97,13 @@ public class WaterBudgetTests
     {
         var sim = MonthEnd(); var w = sim.World;
         w.LastRevenuePerMonth *= 1000;   // 使えるお金も払える額も厚い
-        var whole = w.Regions.Select(r => Whole(w, r)).ToArray(); var need = w.Regions.Select(r => Need(w, r)).ToArray(); var price = w.Regions.Select(r => r.Markets[Water].Price).ToArray();
-        foreach (var r in w.Regions) Assert.True(Purse(w, r, w.SpendableRevenue()) > 2 * Whole(w, r) && Whole(w, r) > 0, $"前提が崩れた：{r.Name} で財布が余らない");
+        var R = Served(w); var whole = R.Select(r => Whole(w, r)).ToArray(); var need = R.Select(r => Need(w, r)).ToArray(); var price = R.Select(r => r.Markets[Water].Price).ToArray();
+        foreach (var r in Served(w)) Assert.True(Purse(w, r, w.SpendableRevenue()) > 2 * Whole(w, r) && Whole(w, r) > 0, $"前提が崩れた：{r.Name} で財布が余らない");
         sim.StepDayClose(); FullRate(w);
-        for (int i = 0; i < w.Regions.Count; i++)
+        for (int i = 0; i < R.Length; i++)
         {
-            Near(whole[i], w.Regions[i].InfraBudget, "予算", 1e-12);
-            Near(need[i], EconomyStep.StateProcureWant(need[i], price[i], 1.0, w.Regions[i].InfraBudget, out _), "買う量", 1e-12);
+            Near(whole[i], R[i].InfraBudget, "予算", 1e-12);
+            Near(need[i], EconomyStep.StateProcureWant(need[i], price[i], 1.0, R[i].InfraBudget, out _), "買う量", 1e-12);
         }
     }
 
@@ -114,13 +117,14 @@ public class WaterBudgetTests
             var sim = MonthEnd(0.01); var w = sim.World; var r0 = w.Regions[0];
             if (move)
             {
-                var from = r0.Pops.Where(p => !p.IsUrban).MaxBy(p => p.Size)!; var to = r0.Pops.Where(p => p.IsUrban).MaxBy(p => p.Size)!;
-                double k = 0.5 * from.Size; Assert.True(k > 0.1 * Urban(r0), "前提が崩れた：移す人が少ない");
-                from.Size -= k; to.Size += k;
+                var farm = r0.Pops.Where(p => !p.IsUrban).MaxBy(p => p.Size)!; var town = r0.Pops.Where(p => p.IsUrban).MaxBy(p => p.Size)!;
+                double k = 0.5 * farm.Size; Assert.True(k > 0.1 * Urban(r0), "前提が崩れた：移す人が少ない");
+                farm.Size -= k; town.Size += k;
             }
             double sp = w.SpendableRevenue(), pop0 = People(r0), need0 = Need(w, r0);
-            foreach (var r in w.Regions) Assert.True(Purse(w, r, sp) < 0.9 * Whole(w, r), $"前提が崩れた：{r.Name} で財布が縛らない");
-            var hand = w.Regions.Select(r => Purse(w, r, sp)).ToArray(); var urb = w.Regions.Select(Urban).ToArray();
+            foreach (var r in Served(w)) Assert.True(Purse(w, r, sp) < 0.9 * Whole(w, r), $"前提が崩れた：{r.Name} で財布が縛らない");
+            Assert.Same(r0, Served(w)[0]);
+            var hand = Served(w).Select(r => Purse(w, r, sp)).ToArray(); var urb = Served(w).Select(r => Urban(r)).ToArray();
             Assert.Equal(1.0, Fiscal.AdminDistanceMul(w, r0));
             sim.StepDayClose(); FullRate(w);
             return (w, urb, hand, r0.InfraBudget / need0, r0.AdminBudget / (w.Coef.AdminNeedPerPop * pop0));
@@ -128,7 +132,7 @@ public class WaterBudgetTests
         var a = Board(false); var b = Board(true);
         foreach (var x in new[] { a, b })
         {
-            for (int i = 0; i < x.Hand.Length; i++) Near(x.Hand[i], x.W.Regions[i].InfraBudget, "手の式");
+            for (int i = 0; i < x.Hand.Length; i++) Near(x.Hand[i], Served(x.W)[i].InfraBudget, "手の式");
             Near(x.AdminUnit, x.WaterUnit, "必要 1 単位あたりの額");
         }
         Near(a.W.Regions[0].AdminBudget, b.W.Regions[0].AdminBudget, "行政の予算");
@@ -146,14 +150,14 @@ public class WaterBudgetTests
         World.Transfer((w, null), (w, [w.Regions[0].Pops[0]], [1.0]), drain, TreasuryCat.OtherOut);
         w.AdminSpending = 3.0; w.BorrowCooldownMonths = 1; w.Convertibility = 1.0;   // 請求が歳入を超え、借入と切り下げで埋められない月
         double sp = w.SpendableRevenue();
-        var claim = w.Regions.Select(r => Math.Min(Whole(w, r), Purse(w, r, sp))).ToArray();
-        var need = w.Regions.Select(r => Need(w, r)).ToArray(); var price = w.Regions.Select(r => r.Markets[Water].Price).ToArray();
+        var R = Served(w); var claim = R.Select(r => Math.Min(Whole(w, r), Purse(w, r, sp))).ToArray();
+        var need = R.Select(r => Need(w, r)).ToArray(); var price = R.Select(r => r.Markets[Water].Price).ToArray();
         sim.StepDayClose();
         double rate = w.FiscalFundingRatio.Value;
         Assert.True(rate > 0.05 && rate < 0.95, $"前提が崩れた：支払い率 {rate}");
-        for (int i = 0; i < w.Regions.Count; i++)
+        for (int i = 0; i < R.Length; i++)
         {
-            var r = w.Regions[i];
+            var r = R[i];
             Assert.True(claim[i] > 0, "前提が崩れた：請求が 0");
             Near(rate * claim[i], r.InfraBudget, "率を掛けた予算");
             Assert.True(r.InfraFill * need[i] * price[i] <= r.InfraBudget * (1 + 1e-9), $"{r.Name} の払いが予算を超えた");
@@ -166,7 +170,7 @@ public class WaterBudgetTests
     public void 段と使えるお金に比例し端では0になる()
     {
         var w = MonthEnd().World; var r = w.Regions[0];
-        double people = w.Regions.Sum(People), small = 0.1 * Whole(w, r) * AdminNeed(w) / Need(w, r);   // 段 1 で必要の額の 10 分の 1×行政の割合
+        double people = w.Regions.Sum(x => People(x)), small = 0.1 * Whole(w, r) * AdminNeed(w) / Need(w, r);   // 段 1 で必要の額の 10 分の 1×行政の割合
         double one = Fiscal.WaterBudget(w, r, 0.4, small, people);
         Near(0.4 * w.Coef.AdminBudgetFrac.Value * 0.1 * Whole(w, r), one, "手の額");
         Near(2 * one, Fiscal.WaterBudget(w, r, 0.8, small, people), "段 2 倍");
@@ -175,7 +179,7 @@ public class WaterBudgetTests
         Assert.Equal(0.0, Fiscal.WaterBudget(w, r, 0.4, double.NaN, people));
         Assert.Equal(0.0, Fiscal.WaterBudget(w, r, 0.4, small, 0));
         var sizes = r.Pops.Select(p => p.Size).ToArray();
-        foreach (var p in r.Pops.Where(p => p.IsUrban)) p.Size = 0;
+        foreach (var p in r.Pops) if (p.IsUrban) p.Size = 0;
         Assert.Equal(0.0, Fiscal.WaterBudget(w, r, 0.4, small, people));
         for (int i = 0; i < sizes.Length; i++) r.Pops[i].Size = sizes[i];
         Assert.Equal(one, Fiscal.WaterBudget(w, r, 0.4, small, people));
