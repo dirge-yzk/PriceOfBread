@@ -279,15 +279,15 @@ public class SeaHaulTests
     [InlineData(false)]
     public void H27_海の残りに丸めの塵が出る船腹でも通らなかった荷が立つ(bool buyerEnd)
     {
-        const double km = 20000; const double units = 1e5; int hit = 0;
+        const double km = 20000, weight = 1e5; int hit = 0;
         var (b0, s0, t0, _) = Lane(km, 1, 1); double w = b0.W, use = Transport.SailTimeOf(w, SeaKm(b0, s0, t0), 1.0, b0.Sim.Coef); Near(w * (km / VSail + PSail) / 2, use, "前提：1 単位の時間");
         for (int i = 0; i < 100_000 && hit < 3; i++)
         {
             double cap = w * (4000 + 0.37 * i), q = cap / use, dust = cap - q * use;
             if (!(dust > 1e-12 * Math.Max(1e-9, w) && dust / use <= 1e-12)) continue;   // 塵の出る船腹だけ
-            hit++; var (b, s, t, _) = Lane(km, buyerEnd ? 1e12 : cap, buyerEnd ? cap : 1e12); Trade(b, s, t, units * w);
-            Near(q, b.M(t).LastImport, "通った量"); Assert.True(q < 0.5 * units, "前提：船が足りない");
-            foreach (var r in new[] { s, t }) Near(units * w, r.LastTradePotential, $"潜在量（船腹 {cap:R}・通らなかった荷も）", 1e-6);
+            hit++; var (b, s, t, _) = Lane(km, buyerEnd ? 1e12 : cap, buyerEnd ? cap : 1e12); Trade(b, s, t, weight);
+            Near(q, b.M(t).LastImport, "通った量"); Assert.True(q * w < 0.5 * weight, "前提：船が足りない");
+            foreach (var r in new[] { s, t }) Near(weight, r.LastTradePotential, $"潜在量（船腹 {cap:R}・通らなかった荷も）", 1e-6);
         }
         Assert.Equal(3, hit);
     }
