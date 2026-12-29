@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using PriceOfBread.SimCore;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace PriceOfBread.Tests;
 
@@ -26,6 +27,10 @@ namespace PriceOfBread.Tests;
 [Collection("Instruments")]   // (908) Instruments.cs の静的な Dir・On の並列の競合（(901) で 23 本が ArgumentException）
 public class WriterRatchetTests
 {
+    // (2408) 宣言が 0 の行の実測の件数を試験のログへ書く受け口（門と許しの数は変えない）
+    private readonly ITestOutputHelper _out;
+    public WriterRatchetTests(ITestOutputHelper o) { _out = o; }
+
     private static string SimCoreDir([CallerFilePath] string self = "")
         => Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(self))!, "PriceOfBread.SimCore");
 
@@ -860,6 +865,8 @@ public class WriterRatchetTests
     {
         long n = Cost40.Value[item];
         string name = CostLedger.Names[item];
+        // (2408) 宣言 0 の行は許し 800 件の下なら黙って通る＝実測の件数をログへ出す（許しを 0 にした時の赤の件数と同じ数）
+        if (declared == 0) _out.WriteLine($"計算量「{name}」宣言 0 の実測 {n} 件（許し {CostZeroDeclaredAllow} 件）");
         Assert.True(n <= (declared == 0 ? CostZeroDeclaredAllow : declared * (1 + CostSlackUp)),
             $"計算量「{name}」が {n} 件（宣言 {declared}・許し {(declared == 0 ? $"{CostZeroDeclaredAllow} 件" : CostSlackUp.ToString("+0%"))}）＝**増えている**。" +
             "増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。" +
