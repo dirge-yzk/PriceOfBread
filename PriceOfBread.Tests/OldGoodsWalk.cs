@@ -10,6 +10,13 @@ internal static class OldGoodsWalk
     private static double SupplyOf(double produced, double stock, double export, double cap)
         => System.Math.Max(produced, System.Math.Min(produced + stock + export, cap));
 
+    /// <summary>(2400) c380sm 清算の先読みの試験（OverbuyAheadTests）の期待が使う 1 か月の歩み＝既定の係数・需要 1・基準 1 の盤で 30 日を 1 回。エンジン（MarketFlow.GoodsStep）を呼ばない写し（今の GoodsStep を包むだけ）。写しとエンジンが同じ値になる事は OverbuyAheadTests の対照が見る。</summary>
+    internal static double Month(double p, double stock, double produced = 0, double export = 0)
+    {
+        var c = new Coefficients();
+        return GoodsStep(c, -DetMath.Log(c.PriceFloorFactor), DetMath.Log(c.PriceCeilFactor), p, 1, produced, stock, export, 1, Calendar.DaysPerMonth, out _);
+    }
+
     internal static double GoodsStep(Coefficients coef, double lnFloorGoods, double lnCeilGoods, double P0, double demand, double produced, double stock, double export, double rp, int h, out int runs)
     {
         runs = 0;

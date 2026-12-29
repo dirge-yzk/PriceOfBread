@@ -62,6 +62,20 @@ public class TradeSkipC4dTests
         Assert.Equal(0, At(a, Instruments.TsCol.RpCtrlDiff));
     }
 
+    /// <summary>(2400) 統制の行（r≦1 かつ S−I＜TS）で、旧と B-b の X が食い違う盤（値段の側が無限＝必要の側が効く・r＝0.5）と一致する盤（値段の側が先に止める）を、手の数で 1 つずつ。
+    /// 差の盤：xNeed＝10＋100−20−5＝85・xNeedB＝10＋100×0.5^0.5−25＝55.71 → X 旧 85・B-b 55.71・RpDiff 1・RpCtrl 1・RpCtrlDiff 1。一致の盤：値段の側 40−5＝35 が両方より小さい → 差 0・RpCtrlDiff は増えない。</summary>
+    [Fact]
+    public void C4d_統制の行は差が出る盤と出ない盤を手の数で見る()
+    {
+        var a = Acc();
+        a.GoodBegin(0); a.Row(0, 0); a.Scan(NoTr(), 0, 2.0, [], [1.0], 1.0, 0.0, 0.0);
+        a.Repick(Mk(10, 100, 20, 0, 5), 2.0, 2.0, 1.0, 8.0, Eps, double.PositiveInfinity);
+        Assert.Equal(1, At(a, Instruments.TsCol.RpCtrl)); Assert.Equal(1, At(a, Instruments.TsCol.RpDiff)); Assert.Equal(1, At(a, Instruments.TsCol.RpCtrlDiff));
+        Assert.Equal(85.0, a.D[4], 9); Assert.Equal(10.0 + 100.0 * Math.Sqrt(0.5) - 25.0, a.D[5], 9);
+        a.Repick(Mk(10, 100, 20, 0, 5), 2.0, 2.0, 1.0, 8.0, Eps, 40.0);
+        Assert.Equal(2, At(a, Instruments.TsCol.RpCtrl)); Assert.Equal(1, At(a, Instruments.TsCol.RpDiff)); Assert.Equal(1, At(a, Instruments.TsCol.RpCtrlDiff));
+    }
+
     /// <summary>ガード終わりの行の反復の内訳：縛った項の分類（最小の項・同値は左）と、ガードで終わった行だけが gd 列へ足される（他の理由の行は足さない）。</summary>
     [Fact]
     public void ガード終わりの内訳は縛った項ごとに数えガードの行だけ足される()
@@ -113,7 +127,7 @@ public class TradeSkipC4dTests
             }
             Assert.True(rpIter > 0, "配線：決まり直した反復が 0");
             Assert.True(rpCtrl > 0, "対照：統制の行が 0");
-            Assert.True(rpCtrlDiff <= rpCtrl);   // r≦1 の行で値段の側が必ず先に効くのは前の式の性質＝先読みの式では必要の側で止まる行が在り、差は 0 と限らない
+            // (2400) rpCtrlDiff <= rpCtrl は作りの上で必ず通る（差は統制の行の中でだけ数える）＝消した。統制の行に差が出る・出ない両方の盤は C4d_統制の行は差が出る盤と出ない盤を手の数で見る
             Assert.True(ub + ubInf > 0, "配線：上界の行（正または ∞）が 0");
             Assert.True(ub == 0 || ubD > 0);
             Assert.True(xo >= 0 && xb >= 0);

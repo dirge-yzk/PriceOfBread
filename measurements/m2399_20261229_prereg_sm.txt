@@ -1,0 +1,14 @@
+(2399) c380sm 試験の小物（0 の 486 の残り・0 の 495）事前登録。〈AI の推奨・確認待ち〉。持ち物は試験のファイルだけ（SimCore・計器・文書は触らない）。
+[1] 恒等・予言 0（SimCore に触れない。腕 Z の宣言は無し）。key＝sm（試験だけ）。
+[2] 変える物と残す物（読み手の grep は Tests・Tests.Ui の中だけ＝名の消去は無い）
+  項 1 InstrumentsCollectionGuardTests.Scan：助けの名の持ち主を決める 1 か所（Own）へまとめ、(a)〜(g) を直す。残す＝既存の M1〜M5 の期待（手の字）。
+  項 2 TradeSkipC4dTests.cs:116 の Assert.True(rpCtrlDiff <= rpCtrl)＝作りの上で必ず通る→消す。単体の盤（:38〜:62）は統制の行で差が出ない側しか見ない→差が出る側（r＝0.5・値段の側が無限）を手の数で足す。:114・:115・:117 の配線の確かめは残す。
+  項 3 OverbuyAheadTests.Next（Star が乗る）がエンジン MarketFlow.GoodsStep を呼ぶ→試験の側 OldGoodsWalk.Month（今の OldGoodsWalk.GoodsStep を包むだけ・GoodsStep は変えない）へ。写しとエンジンが同じ値になる対照 1 本。
+  項 4 PicturesCacheTests：読めない絵の null が控えに残る盤を 1 本。
+  重なり：他の線と同じファイルは無い見込み（c380sh は SimCore と計器）。
+[3] 足す試験の件数の予言：項 1＝7（(a)〜(g) 各 1 Fact・各々に赤と似た緑）・項 2＝1・項 3＝1・項 4＝1。合計 +10（Tests 5362→5371・Tests.Ui 531→532・合流の合計 5893→5903）。
+  突然変異：項 1＝形ごとに該当の模様の追加を外す→その形の Fact が赤・項 3＝エンジンの歩みの係数（FlowAdjustSpeed の既定）を変える→Star を使う試験と対照が赤・項 4＝Load の GetOrAdd を控え無しの形にする→赤。
+  実物の走査：今の木の Tests と Tests.Ui で新しい赤 0 の見込み。赤が出たらそのクラスに札を付けず場所を報告して止める。
+  形を足して行数が 2 倍を超えるなら (f)(g) を残して報告に書く。
+[4] 腕 Z へ渡す宣言：なし。
+[5] 合流は〈試験だけ〉と読んで採る（フルスイートを最後の木で回す）。
