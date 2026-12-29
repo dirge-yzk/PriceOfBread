@@ -8,8 +8,8 @@ public static partial class Instruments
 {
     sealed class StackAcc
     {
-        public int Months, EduRegionMonths, EduHiddenMonths, EduHiddenHighMonths, GermMonths;
-        public double HealthMaxBefore, CareMade, CarePriceMax, DoctorUseMax;
+        public int Months, EduRegionMonths, EduHiddenMonths, EduHiddenHighMonths, GermMonths = 0;
+        public double HealthMaxBefore, CareMade, CarePriceMax = 0, DoctorUseMax;
         public double Pop, Food, Urban, Capacity, Baseline, Health, UrbanTerm, FoodTerm, SanitTerm, Hours, Doctor, Sanit, Onset, WaterDemand, WaterPriced, WaterCosted, SchoolBase, Equip, TaxIncome, TaxProgressive, TaxPoll, TaxLand, EduSpend, AdminSpend, EduOrder, EduHome, EduState;
         public readonly SortedDictionary<int, double[]> Art = new();   // 財 → 市場で売れた量・売れた額・物価で割った売れた額・職人の作った量・職人の作り手の売上
     }
@@ -57,30 +57,27 @@ public static partial class Instruments
         }
     }
 
-    static readonly int GermRow = Catalog.DiscoveryRowNamed("細菌学");
+    // この木（main）には発見〈細菌学〉が無い＝知った月は 0・知った後の値段÷費用は 0 のまま。列の名と並びは、比べる枝の計器と同じ
     /// <summary>州の経済の月の直後（診療の作り方の線）：作った診療の量・医療の能力の和÷(医者の人数×4)の最大（1 を超えたら医者を 2 度数えた）・細菌学を知った国の医療の値段÷費用の最大（門の開いた作り方の費用・医者が 1 人以上居る州だけ）。</summary>
     internal static void StackCare(World w, Region r)
     {
         if (StackOf(w) is not { } a || r.DoctorPopIndex < 0) return;
-        var m = r.Markets[Catalog.HealthcareId]; double doctors = r.Pops[r.DoctorPopIndex].Size, able = 0, cost = 0; a.CareMade += m.LastProduced;
+        var m = r.Markets[Catalog.HealthcareId]; double doctors = r.Pops[r.DoctorPopIndex].Size, able = 0; a.CareMade += m.LastProduced;
         foreach (var s in r.Producers)
         {
             if (s.GoodId != Catalog.HealthcareId) continue;
-            able += s.Capacity; if (!(Discovery.Gate(r, s) > 0)) continue;
-            double c = s.MarginalCost * w.CostPriceLevel; foreach (var x in s.Inputs) c += x.QtyPerOutput * r.Markets[x.GoodId].Price;
-            if (c > 0 && (cost == 0 || c < cost)) cost = c;
+            able += s.Capacity;
         }
         if (able > 0) a.DoctorUseMax = System.Math.Max(a.DoctorUseMax, doctors > 0 ? able / (4.0 * doctors) : double.PositiveInfinity);
-        if (w.Discovered[GermRow] && doctors >= 0.001 && cost > 0) a.CarePriceMax = System.Math.Max(a.CarePriceMax, m.Price / cost);
     }
 
     /// <summary>人口の段：扶養力と、その倍率の 4 つの項（医療・都市・食・衛生）と労働時間の倍。税・学校の元・装備の請求・法の段も同じ月の値で控える。</summary>
     internal static void StackPeople(World w, double capacity, double baseline, double healthcare, double doctorCare, double sanitation)
     {
         if (StackOf(w) is not { } a) return;
-        var c = w.Coef; double health = healthcare, urban = -c.UrbanCapacityPenalty * w.UrbanShare, food = c.FoodCapacityWeight * (w.FoodFill - 1.0), sanit = c.SanitationCapacityWeight * w.UrbanShare * (sanitation - 1.0), raw = baseline * (1 + health + urban + food + sanit);
+        var c = w.Coef; double health = c.HealthcareCapacityBonus * healthcare, urban = -c.UrbanCapacityPenalty * w.UrbanShare, food = c.FoodCapacityWeight * (w.FoodFill - 1.0), sanit = c.SanitationCapacityWeight * w.UrbanShare * (sanitation - 1.0), raw = baseline * (1 + health + urban + food + sanit);
         a.Months++; a.Pop += w.TotalPopulation; a.Food += w.FoodFill; a.Urban += w.UrbanShare; a.Capacity += capacity; a.Baseline += baseline; a.Health += health; a.UrbanTerm += urban; a.FoodTerm += food; a.SanitTerm += sanit;
-        if (w.Discovered[GermRow]) a.GermMonths++; else a.HealthMaxBefore = System.Math.Max(a.HealthMaxBefore, System.Math.Abs(health));
+        a.HealthMaxBefore = System.Math.Max(a.HealthMaxBefore, System.Math.Abs(health));
         a.Hours += raw > 1e-9 ? capacity / raw : 0; a.Doctor += doctorCare; a.Sanit += sanitation; a.Onset += w.EpidemicOnsetRisk(c);
         a.SchoolBase += w.FiscalCapacityPerMonth.Value; a.Equip += w.LastMilitaryClaimPerMonth.Value; a.TaxIncome += w.LastTaxIncomePerMonth.Value; a.TaxProgressive += w.LastTaxProgressivePerMonth.Value; a.TaxPoll += w.LastTaxPollPerMonth.Value; a.TaxLand += w.LastTaxLandPerMonth.Value;
         a.EduSpend += w.EducationSpending; a.AdminSpend += w.AdminSpending;

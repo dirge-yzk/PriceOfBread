@@ -34,7 +34,7 @@ public class StackInstrumentTests
             Assert.InRange(k / D(r, "capacityMeanK"), 0.98, 1.02);   // 月の平均どうしの積なので、ぴったりではない
             Assert.True(D(r, "sanitationTermMean") <= 0 && D(r, "urbanTermMean") < 0 && D(r, "foodTermMean") <= 0 && D(r, "healthTermMean") >= 0 && D(r, "popMeanK") > 0);
             Assert.True(D(r, "waterPriceOrderSum") > 0 && D(r, "waterCostOrderSum") > 0 && D(r, "taxLandSum") + D(r, "taxIncomeSum") + D(r, "taxPollSum") + D(r, "taxProgressiveSum") > 0);
-            Assert.True(D(r, "careMadeQty") > 0 && D(r, "germKnownMonthsCount") == 0 && D(r, "healthTermAbsMaxBeforeGerm") == 0 && D(r, "carePriceOverCostMaxAfterGerm") == 0); Assert.InRange(D(r, "doctorUseShareMax"), 0.999, 1.001);
+            Assert.True(D(r, "careMadeQty") > 0 && D(r, "germKnownMonthsCount") == 0 && D(r, "carePriceOverCostMaxAfterGerm") == 0); Assert.InRange(D(r, "doctorUseShareMax"), 0.999, 1.001);
             Assert.True(D(r, "eduHomeShortQty") + D(r, "eduStateShortQty") <= D(r, "eduOrderQty") * (1 + 1e-9));
         }
         var art = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, "stackart_s1789.tsv"), Instruments.StackArtHeaderText);
@@ -58,9 +58,9 @@ public class StackInstrumentTests
             m.LastDemand = 10; m.Price = 3 * water; e.LastDemand = 10; e.LastSold = 4; e.LastShortage = 6; e.Price = 9 * edu; Instruments.StackRegion(w, r);   // 足りないのは家だけ
             m.LastDemand = 30; m.Price = water; e.LastShortage = 0; Instruments.StackRegion(w, r);   // 足りないのは国だけ・高い
             m.LastDemand = 0; e.Price = edu; Instruments.StackRegion(w, r);   // 足りないのは国だけ・高くない
-            urban = w.UrbanShare; health = .48; sanit = w.Coef.SanitationCapacityWeight * urban * (.25 - 1);
+            urban = w.UrbanShare; health = w.Coef.HealthcareCapacityBonus * .4; sanit = w.Coef.SanitationCapacityWeight * urban * (.25 - 1);
             double raw = 1000 * (1 + health - w.Coef.UrbanCapacityPenalty * urban + w.Coef.FoodCapacityWeight * (w.FoodFill - 1) + sanit);
-            Instruments.StackPeople(w, raw * 1.1, 1000, .48, .8, .25);
+            Instruments.StackPeople(w, raw * 1.1, 1000, .4, .8, .25);
             Instruments.Quarter(sim, 1789UL, 3);
         }
         finally { Instruments.Close(sim); Instruments.SelectTables(null); Instruments.Configure(null, null); }
@@ -69,26 +69,5 @@ public class StackInstrumentTests
         Assert.Equal(3.0, D(row, "eduRegionMonthsCount")); Assert.Equal(6.0, D(row, "eduHomeShortQty"), 1e-9); Assert.Equal(12.0, D(row, "eduStateShortQty"), 1e-9); Assert.Equal(2.0, D(row, "eduHiddenRegionMonthsCount")); Assert.Equal(1.0, D(row, "eduHiddenHighRegionMonthsCount"));
         Assert.Equal(1.1, D(row, "workHoursFactorMean"), 1e-9); Assert.Equal(health, D(row, "healthTermMean"), 1e-8); Assert.Equal(sanit, D(row, "sanitationTermMean"), 1e-8); Assert.Equal(1000.0, D(row, "capacityBaselineMeanK"), 1e-6); Assert.Equal(.8, D(row, "doctorCareMean"), 1e-9);
         double Cost(int g) => r.Producers.Where(s => s.GoodId == g && s.LaborPopIndex >= 0).Select(s => s.MarginalCost * w.CostPriceLevel + s.Inputs.Sum(i => i.QtyPerOutput * r.Markets[i.GoodId].Price)).Where(c => c > 0).Min();
-    }
-
-    /// <summary>診療の 5 列：知る前の月だけ医療の項の最大を取り、知った後だけ値段÷費用を取る。費用は門の開いた作り方だけ・能力の和は全ての作り方を足す（2 度数えると 1 を超える）。</summary>
-    [Fact]
-    public void 診療の列が手で置いた月と合う()
-    {
-        string dir = Dir(); var sim = New(); var w = sim.Nations[0].World; var r = w.Region; int germ = Catalog.DiscoveryRowNamed("細菌学");
-        Instruments.Configure(dir, "*"); Instruments.SelectTables("stack_s"); double cost;
-        try
-        {
-            r.Discovered = w.Discovered; var m = r.Markets[Catalog.HealthcareId]; var doc = r.Pops[r.DoctorPopIndex]; doc.Size = 10;
-            var old = r.Producers.Single(p => p.GoodId == Catalog.HealthcareId && p.RecipeName == ""); var clean = r.Producers.Single(p => p.RecipeName == "消毒の診療");
-            r.Markets[Catalog.MedicineId].Price = 2; r.Markets[Catalog.SoapId].Price = 40; cost = .3 * w.CostPriceLevel + .1 * 2 + .05 * 40;
-            m.LastProduced = 7; m.Price = 1e6; old.Capacity = 40; clean.Capacity = 0; Instruments.StackCare(w, r); Instruments.StackPeople(w, 1000, 1000, 1e-9, .8, 1);
-            w.Discovered[germ] = true; m.LastProduced = 5; m.Price = 3 * cost; old.Capacity = 20; clean.Capacity = 40; Instruments.StackCare(w, r); Instruments.StackPeople(w, 1000, 1000, .3, .8, 1);
-            Instruments.Quarter(sim, 1789UL, 3);
-        }
-        finally { Instruments.Close(sim); Instruments.SelectTables(null); Instruments.Configure(null, null); }
-        var row = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, "stack_s1789.tsv"), Instruments.StackHeaderText).Single();
-        Assert.Equal(1.0, D(row, "germKnownMonthsCount")); Assert.Equal(1e-9, D(row, "healthTermAbsMaxBeforeGerm"), 1e-15); Assert.Equal(12.0, D(row, "careMadeQty"), 1e-9);
-        Assert.Equal(3.0, D(row, "carePriceOverCostMaxAfterGerm"), 1e-8); Assert.Equal(1.5, D(row, "doctorUseShareMax"), 1e-9);
     }
 }
