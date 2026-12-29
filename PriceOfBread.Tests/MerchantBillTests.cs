@@ -16,7 +16,7 @@ public class MerchantBillTests
     private const double Near = 1e-6;   // 単位（最初の荷＝10）で見る許し
 
     /// <summary>直接税の無い盤＝返しの頭で次の税を残す分が 0（手の数は食の代金だけで決まる）。税を残す側は〈次の税も〉の 2 本と BillBackTaxTests が見る。</summary>
-    private static void NoTax(World w) { w.TaxRate = default; w.ProgressiveTax = 0; w.PollTax = 0; w.LandTax = 0; w.Coef.TitheRate = default; }
+    internal static void NoTax(World w) { w.TaxRate = default; w.ProgressiveTax = 0; w.PollTax = 0; w.LandTax = 0; w.Coef.TitheRate = default; }
 
     private sealed class Board
     {
