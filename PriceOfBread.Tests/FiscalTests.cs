@@ -373,17 +373,17 @@ public class FiscalTests
         var w = sim.World; var c = w.Coef; var r = w.Region;
         // 昇格だけを残して隔離（MobilityTests の世代ゲートの番人と同じ盤面＝他の移動機構は率0）
         c.JobSearchRatePerQuarter = new RatePerQuarter(0);
-        c.MiddleExitRatePerQuarter = new RatePerQuarter(0); c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
+        c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
+        for (int i = 0; i < r.Pops.Count; i++) if (Meritocracy.ClassOf(r, i) == 1) r.Pops[i].EarnedPerMonth = r.Pops[i].LastEarnedPerMonth = new MoneyPerMonth(1.5 * r.Pops[i].Size);   // 中流は点ちょうど＝出も入りも無い（率は入りと出で 1 本）
         var worker = r.Pops[r.MeritFromIndex];
         worker.Literacy = 1.0; worker.EarnedPerMonth = worker.LastEarnedPerMonth = new MoneyPerMonth(1.0 * worker.Size);
-        foreach (var p in r.Pops) if (p.IsModernElite) { p.EducationFill = 1.0; }
         foreach (var idx in new[] { r.MeritToIndex, r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex })
             if (idx >= 0 && r.Pops[idx].Size > 1e-9) r.Pops[idx].EarnedPerMonth = r.Pops[idx].LastEarnedPerMonth = new MoneyPerMonth(10.0 * r.Pops[idx].Size);
         foreach (var reg in w.Regions) foreach (var p in reg.Pops) p.BondHoldings = new MoneyStock(0);
         const double perHead = 1000.0;
         worker.BondHoldings = new MoneyStock(perHead * worker.Size);   // 移動元だけを持ち手にする（和は検査しない＝運搬の向きだけを見る盤面）
         double s0 = worker.Size, h0 = worker.BondHoldings.Value;
-        Meritocracy.Step(w, c);
+        SocialBoards.MonthEnd(w);   // 昇格の移りだけ（四半期末は、稼ぎの比が動いた職人が保有を持たずに戻って来る）
         double moved = s0 - worker.Size;
         Assert.True(moved > 1e-9, "前提が崩れた：昇格が起きていない");
         Assert.True(Math.Abs((worker.BondHoldings / worker.Size).Value - perHead) <= 1e-9 * perHead,

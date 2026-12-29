@@ -20,7 +20,7 @@ public class FallContinuousTests
         // 転落だけを残す（昇格・職探し・小商い・聖職の出入り・昇進は 0）
         c.CapitalRiseRatePerQuarter = new RatePerQuarter(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
-        c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
+        SocialBoards.NoReaders(sim.World);
         var r = sim.World.Region;
         Assert.True(r.InvestorPopIndex >= 0 && r.ArtisanPopIndex >= 0, "盤面に資本家か職人の席が無い");
         foreach (int i in new[] { r.InvestorPopIndex, r.ArtisanPopIndex })

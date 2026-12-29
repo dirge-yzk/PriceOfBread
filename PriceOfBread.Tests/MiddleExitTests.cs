@@ -13,7 +13,7 @@ public class MiddleExitTests
 {
     private const double Rate = 0.03, Premium = 1.5;   // MiddleExitRatePerQuarter・PromotionPremium の既定を手で書く
 
-    private static Simulation Board(bool entry = false, bool exit = true)
+    private static Simulation Board(bool entry = false)
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         sim.Run(8);
@@ -24,14 +24,13 @@ public class MiddleExitTests
         c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
         c.UpperFallRatePerQuarter = new RatePerQuarter(0);
-        if (!entry) c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
-        if (!exit) c.MiddleExitRatePerQuarter = new RatePerQuarter(0);
         var r = sim.World.Region;
         Assert.True(r.MeritFromIndex >= 0 && Middle(r).Length >= 6 && r.InvestorPopIndex >= 0, "盤面に出し手・中流・資本家の席が無い");
-        foreach (var p in r.Pops) if (p.IsModernElite) p.EducationFill = 1.0;   // 官僚の入りの門（上の層の学びの充足）を盤面で開ける
         var from = r.Pops[r.MeritFromIndex];
         Assert.True(from.Size > 1e-3, "盤面の労働者が空");
-        from.EducationFill = 1.0;
+        from.Literacy = entry ? 0.5 : 0;                                   // 専門職の入りの条件は読み書きだけ＝0 なら入りは閉じる
+        foreach (int i in SocialBoards.Pros(r)) SocialBoards.Open(r, i, 0);
+        foreach (int i in new[] { r.ArtisanPopIndex, r.MerchantPopIndex }) if (i >= 0) r.Pops[i].Literacy = 0;   // 専門職の出し手は工場労働者だけに
         SetIncome(from, 1.0);                                              // 点 P＝1.5
         foreach (int i in Middle(r))
         {
@@ -56,7 +55,7 @@ public class MiddleExitTests
     {
         var p = sim.World.Region.Pops[idx];
         double n0 = p.Size;
-        Meritocracy.Step(sim.World, sim.World.Coef);
+        SocialBoards.Quarter(sim.World);
         return (n0 - p.Size) / n0;
     }
 
@@ -67,18 +66,17 @@ public class MiddleExitTests
         return Drop(sim, r.DoctorPopIndex);
     }
 
-    /// <summary>官僚を x に置き、1 回の社会移動の前と後の官僚の人数（昇格は速さ×<paramref name="speed"/>）。</summary>
-    private static (double N0, double N1) Bureaucrats(double x, bool entry, bool exit, double speed = 1)
+    /// <summary>官僚を x に置き、1 回の社会移動の前と後の官僚の人数と、手の式の 1 か月の入り (1−0.97^(1÷3))×A×V÷(A＋V)（A＝工場労働者の人数×識字 0.5×(1−1÷x)・V＝x×(今の人数＋<paramref name="open"/>)−今の人数）。<paramref name="size"/> は官僚の人数を置き直す（千人）。</summary>
+    private static (double N0, double N1, double Hand) Bureaucrats(double x, bool entry, double open = 0, double size = double.NaN)
     {
-        var sim = Board(entry, exit); var r = sim.World.Region; var c = sim.World.Coef;
-        c.PromotionSpeedPerQuarter = new RatePerQuarter(speed * c.PromotionSpeedPerQuarter.Value);
-        var b = r.Pops[r.BureaucratPopIndex];
-        SetIncome(b, x * Premium);
-        double n0 = b.Size;
-        Meritocracy.Step(sim.World, c);
-        return (n0, b.Size);
+        var sim = Board(entry); var r = sim.World.Region;
+        var b = r.Pops[r.BureaucratPopIndex]; if (!double.IsNaN(size)) b.Size = size;
+        SetIncome(b, x * Premium); SocialBoards.Open(r, r.BureaucratPopIndex, open);
+        double n0 = b.Size, A = 0.5 * r.Pops[r.MeritFromIndex].Size * (1 - 1 / x), V = x * (n0 + open) - n0;
+        SocialBoards.Quarter(sim.World);
+        return (n0, b.Size, entry && x > 1 ? (1 - System.Math.Pow(1 - Rate, 1.0 / 3)) * A * V / (A + V) : 0);
     }
-    private static double Entry(double x) { var (a, b) = Bureaucrats(x, entry: true, exit: false); return b - a; }
+    private static double Entry(double x) { var (a, b, _) = Bureaucrats(x, entry: true); return b - a; }
 
     [Fact]
     public void T1_稼ぎが点の上なら持ち金が0でも医者は出ない()
@@ -105,13 +103,13 @@ public class MiddleExitTests
     public void T3_点のすぐ上と下で出も入りも跳ばない()
     {
         const double h = 1e-6;
-        static double Out(double x) { var (a, b) = Bureaucrats(x, entry: false, exit: true); return (a - b) / a; }
+        static double Out(double x) { var (a, b, _) = Bureaucrats(x, entry: false); return (a - b) / a; }
         double below = Out(1 - h), above = Out(1 + h);
         Assert.True(System.Math.Abs(below - 3e-8) <= 1e-10, $"点のすぐ下の出 {below:E4} ≠ 0.03×1e-6");
         Assert.True(System.Math.Abs(above) <= 1e-12, $"点のすぐ上で出た（{above:E4}）");
         double half = Entry(1.5), inAbove = Entry(1 + h), inBelow = Entry(1 - h);
         Assert.True(half > 1e-6, $"前提：x＝1.5 で官僚へ入らない（{half:E3}）");
-        Assert.True(inAbove <= 1e-5 * half && System.Math.Abs(inBelow) <= 1e-12, $"点の近くで入りが跳んだ（上 {inAbove:E3}・下 {inBelow:E3}・x＝1.5 で {half:E3}）");
+        Assert.True(inAbove >= 0 && inAbove <= 1e-5 * half && inBelow <= 0 && inBelow >= -1e-5 * half, $"点の近くで入りが跳んだ（上 {inAbove:E3}・下 {inBelow:E3}・x＝1.5 で {half:E3}）");
     }
 
     [Fact]
@@ -146,7 +144,7 @@ public class MiddleExitTests
             foreach (int i in Middle(r)) { SetIncome(r.Pops[i], y); r.Pops[i].SetSavings(0); }
             var n0 = Middle(r).Select(i => (i, r.Pops[i].Size)).ToArray();
             double f0 = r.Pops[r.MeritFromIndex].Size;
-            Meritocracy.Step(sim.World, sim.World.Coef);
+            SocialBoards.Quarter(sim.World);
             foreach (var (i, n) in n0)
                 if (i == r.MerchantPopIndex && y > 0) Assert.True(r.Pops[i].Size > n, "労働者の稼ぎが 0 で商人に手取りが在るのに、商人へ入らない（行き来は両向き＝MerchantFlowTests の盤）");
                 else if (i == r.ArtisanPopIndex && y > 0)   // 職人へは、商人へ移った後の稼ぎの無い工場労働者がその 3% だけ入る（職人の条件は なし＝台帳 A155・x はほぼ無限大）。出は 0
@@ -184,11 +182,9 @@ public class MiddleExitTests
     public void T7_点をわずかに越える層は同じ四半期に入った人を出さない()
     {
         const double x = 1.001;
-        const double fast = 200;                                           // 入った分が 1 人あたりの稼ぎを点の下へ薄める量にする
-        var (n0, onlyIn) = Bureaucrats(x, entry: true, exit: false, fast);
-        double both = Bureaucrats(x, entry: true, exit: true, fast).N1;
-        Assert.True(x * n0 / onlyIn < 1.0, $"前提：入り {onlyIn - n0:E3} が官僚 {n0:E3} の x を 1 の下へ薄めない");
-        Assert.True(System.Math.Abs(both - onlyIn) <= 1e-9 * onlyIn, $"入りと出を両方効かせると官僚が {onlyIn - both:E3} 減った＝入った人を同じ四半期に出した");
+        var (n0, n1, hand) = Bureaucrats(x, entry: true, open: 1000, size: 0.01);   // 官僚 10 人に空いている席 100 万人＝入った分が 1 人あたりの稼ぎを点の下へ薄める
+        Assert.True(x * n0 / (n0 + hand) < 0.99, $"前提：入り {hand:E3} が官僚 {n0:E3} の x を 1 の下へ薄めない");
+        Assert.True(System.Math.Abs(n1 - n0 - hand) <= 1e-9 * n0, $"官僚の増え {n1 - n0:R} ≠ 手の入り {hand:R}＝入った人を同じ四半期に出した");
     }
 
     [Fact]
@@ -202,14 +198,17 @@ public class MiddleExitTests
         Assert.True(System.Math.Abs(d - 0.015) <= 1e-9, $"労働者の稼ぎを戻した後の出 {d:R} ≠ 0.015");
     }
 
-    /// <summary>入りの頭打ち min(x−1, 1) は残した既存の物〔例外 ⑧ A101〕：外すと出し手が一度に動く（c274pv）。外す線が来たらこの試験を新しい形へ書き換える。</summary>
+    /// <summary>入りに稼ぎの比の頭打ちは無い：x＝3 の入りは x＝2 より多く、どれだけ大きくても読める工場労働者の 3%（四半期）まで（出し手の人数で決まる）。突然変異：min(x−1, 1) を戻す→赤。</summary>
     [Fact]
-    public void T9_入りの頭打ちは残っている()
+    public void T9_入りは手の式どおりで稼ぎの比の頭打ちが無い()
     {
-        double e15 = Entry(1.5), e2 = Entry(2.0), e3 = Entry(3.0);
-        Assert.True(e15 > 1e-6, $"前提：x＝1.5 で官僚へ入らない（{e15:E3}）");
-        Assert.True(System.Math.Abs(e2 / e15 - 2.0) <= 1e-6, $"入りが x−1 に比例しない（{e2 / e15:R}）");
-        Assert.True(System.Math.Abs(e3 / e2 - 1.0) <= 1e-9, $"x＝3 の入りが x＝2 と違う（{e3 / e2:R}）");
+        double last = 0;
+        foreach (double x in new[] { 1.5, 2.0, 3.0, 50.0 })
+        {
+            var (n0, n1, hand) = Bureaucrats(x, entry: true, open: 2);
+            Assert.True(hand > 1e-6 && System.Math.Abs((n1 - n0) / hand - 1) <= 1e-9, $"x＝{x} の入り {n1 - n0:R} ≠ 手の {hand:R}");
+            Assert.True(n1 - n0 > last, $"x＝{x} の入りが前の x より増えない"); last = n1 - n0;
+        }
     }
 }
 
@@ -239,33 +238,34 @@ public class MiddleExitInstrumentTests
             c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
             c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
             var worker = r.Pops[r.MeritFromIndex];
-            worker.EarnedPerMonth = worker.LastEarnedPerMonth = new MoneyPerMonth(worker.Size); worker.Literacy = 0.5; worker.EducationFill = 1.0;
+            worker.EarnedPerMonth = worker.LastEarnedPerMonth = new MoneyPerMonth(worker.Size); worker.Literacy = 0.5;
             var ids = Layers(r);
-            // 技師 x＝1.4（昇格で入る・一番の稼ぎ＝押し込みの行き先）・教師 1.2・官僚 0.8・医者 0.5・職人 0.2
+            // 技師 x＝1.4（学費を払って入る）・教師 1.2・官僚 0.8・医者 0.5・職人 0.2
             double[] x = [1.4, 1.2, 0.8, 0.5, 0.2];
             for (int k = 0; k < 5; k++) { Assert.True(ids[k] >= 0 && r.Pops[ids[k]].Size > 1e-3); r.Pops[ids[k]].EarnedPerMonth = r.Pops[ids[k]].LastEarnedPerMonth = new MoneyPerMonth(1.5 * x[k] * r.Pops[ids[k]].Size); }
-            foreach (var p in r.Pops) { if (p.IsModernElite) p.EducationFill = 1.0; p.UnemploymentRate = new Share(1.0); }   // 空き 0＝全て押し込み
+            foreach (var p in r.Pops) p.UnemploymentRate = new Share(1.0);   // 空き 0＝全て押し込み
             r.Pops[r.InvestorPopIndex].SetSavings(0);                      // 資本家は落ちる（線の下）
             var n0 = ids.Select(i => r.Pops[i].Size).ToArray();
+            foreach (int i in new[] { r.ArtisanPopIndex, r.MerchantPopIndex }) r.Pops[i].Literacy = 0;
+            SocialBoards.MonthEnd(w); var n1 = ids.Select(i => r.Pops[i].Size).ToArray(); Assert.True(n1[0] > n0[0] && n1[1] > n0[1], "前提：月の終わりの入りが無い");
             Meritocracy.Step(w, c);
             double[] m = Instruments.MidGet(r)!;
             double At(int k, int col) => m[k * Instruments.MidCols + col];
             double forced = 0;
             for (int k = 0; k < 5; k++)
             {
-                Assert.Equal(n0[k], At(k, Instruments.MidK), 12);
-                Assert.Equal(1.5 * x[k], At(k, Instruments.MidEarn), 9);
-                Assert.Equal(x[k], At(k, Instruments.MidX), 9);
+                Assert.Equal(n1[k], At(k, Instruments.MidK), 12);   // 人数・稼ぎ・x は社会移動の頭＝その月に入った人を含む
+                Assert.Equal(1.5 * x[k] * n0[k] / n1[k], At(k, Instruments.MidEarn), 9);
+                if (k < 4) Assert.Equal(x[k], At(k, Instruments.MidX), 9);
                 Assert.Equal(r.Pops[ids[k]].Size - n0[k], At(k, Instruments.MidIn) - At(k, Instruments.MidOut), 9);
                 Assert.True(x[k] < 1 ? At(k, Instruments.MidExit) > 0 : At(k, Instruments.MidExit) == 0, $"層 {k}：x＝{x[k]} の出 {At(k, Instruments.MidExit):R}");
                 forced += At(k, Instruments.MidForced);
             }
-            // 医者と職人は入り 0 の後に出る＝人数×0.03×(1−x)
+            // 医者は入り 0 の後に出る＝人数×0.03×(1−x)
             Assert.Equal(0.03 * 0.5 * n0[3], At(3, Instruments.MidExit), 9);
-            Assert.Equal(0.03 * 0.8 * n0[4], At(4, Instruments.MidExit), 9);
-            // 押し込みは技師だけへ・昇格の入りは押し込みに数えない
-            Assert.True(forced > 1e-6 && At(0, Instruments.MidForced) == forced, $"押し込みの行き先が技師でない（{At(0, Instruments.MidForced):R}／{forced:R}）");
-            Assert.True(At(0, Instruments.MidIn) > At(0, Instruments.MidForced) + 1e-9 && At(1, Instruments.MidIn) > 1e-9 && At(1, Instruments.MidForced) == 0, "昇格の入りが押し込みの列に混ざった");
+            // 押し込みは職人だけへ（専門職へは学識が要る）・学費の入りは押し込みに数えない
+            Assert.True(forced > 1e-6 && At(4, Instruments.MidForced) == forced, $"押し込みの行き先が職人でない（{At(4, Instruments.MidForced):R}／{forced:R}）");
+            Assert.Equal(n1[0] - n0[0], At(0, Instruments.MidIn), 9); Assert.Equal(n1[1] - n0[1], At(1, Instruments.MidIn), 9);
         }
         finally { Instruments.Configure(null, null); }
     }

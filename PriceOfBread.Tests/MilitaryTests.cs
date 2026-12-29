@@ -1801,9 +1801,6 @@ public class MilitaryTests
         Assert.Equal(Math.Max(0, other!.LastEarnedPerMonth.Value) / other.Size, (double)f.Invoke(null, [other, src])!, 12);   // 民間どうしは頭数あたりのまま
     }
 
-    private static readonly System.Reflection.MethodInfo RouteViaPoolM =
-        typeof(Meritocracy).GetMethod("RouteViaPool", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
-
     /// <summary>★(161)（(157) の反証役の指摘 va#5・行き先の分布の番人）：兵士が送り手（平時の復員・未払いの脱走＝強制の経路 RouteViaPool）のとき、行き先の民間の職は
     /// **働き手1人あたりの所得**で比べる（JobIncome の1本）。盤面＝仏の首都で農民と都市労働者の働き手1人あたりの所得を 1.2 と 1.0 に置き、農民の世帯に子供を足して
     /// **頭数あたりの順位を逆に**する（頭数あたりなら都市労働者が上）。他の下流の職は所得0（候補にならない）・空き（1−失業）は1・都市化の天井は外す。
@@ -1841,9 +1838,8 @@ public class MilitaryTests
             work!.EarnedPerMonth = work.LastEarnedPerMonth = new MoneyPerMonth(1.0 * Military.WorkingAdults(work));  // 働き手1人あたり 1.0
             s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(soldierEarnedPerHead * s.Size);
             Assert.True(work.EarnedPerMonth / work.Size > farm.EarnedPerMonth / farm.Size, "前提が崩れた：頭数あたりでは都市労働者が上（順位が逆になる盤面）");
-            double flow = 0.1 * s.Size, f0 = farm.Size, w0 = work.Size, pop0 = r.SumPopulation(), vac = 0;
-            object[] args = [r, w, s, 0, flow, 1.0, 1.0, c, vac, true];
-            RouteViaPoolM.Invoke(null, args);
+            double flow = 0.1 * s.Size, f0 = farm.Size, w0 = work.Size, pop0 = r.SumPopulation();
+            SocialBoards.Route(r, w, s, 0, flow, forced: true);
             return (farm.Size - f0, work.Size - w0, flow, r.SumPopulation() - pop0,
                     1.2 * Military.WorkingAdults(s) / s.Size, 1.0 * Military.WorkingAdults(s) / s.Size);
         }

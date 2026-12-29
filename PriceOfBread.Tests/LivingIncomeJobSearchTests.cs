@@ -20,7 +20,6 @@ public class LivingIncomeJobSearchTests
         sim.Run(20);
         var c = sim.World.Coef;
         c.JobSearchRatePerQuarter = new RatePerQuarter(Rate);
-        c.PromotionSpeedPerQuarter = new RatePerQuarter(0);
         c.UpperFallRatePerQuarter = new RatePerQuarter(0);
         c.MiddleExitRatePerQuarter = new RatePerQuarter(0);
         c.SoldierMigrationRatePerMonth = new RatePerMonth(0);

@@ -19,7 +19,7 @@ public class BigSetSeamTests
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL) { DiplomacyFrozen = true };
         var w = sim.Nations[0].World; var c = w.Coef; var off = new RatePerQuarter(0);
         Assert.Equal(MidRate, c.MiddleExitRatePerQuarter.Value); Assert.Equal(1.5, c.PromotionPremium); Assert.Equal(SearchRate, c.JobSearchRatePerQuarter.Value);
-        c.PromotionSpeedPerQuarter = off; c.JobSearchRatePerQuarter = new RatePerQuarter(searchRate); c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
+        SocialBoards.NoReaders(w); c.JobSearchRatePerQuarter = new RatePerQuarter(searchRate); c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
         c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off; c.UpperFallRatePerQuarter = off;
         foreach (var x in w.Regions)
             for (int i = 0; i < x.Pops.Count; i++)

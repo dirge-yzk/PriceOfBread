@@ -38,6 +38,7 @@ public static class EconomyStep
         public double[] LastSupply = [];   // LastSupply〔履歴 EconomyStep.cs#4〕
         public byte[] LwRole = [];         // LwRole〔履歴 EconomyStep.cs#5〕
         public bool[] IsStaple = [], IsService = [];
+        public readonly double[] Study = new double[ProfessionDesk.Sources], StudyWant = new double[ProfessionDesk.Sources];   // 専門職へ入る人の学びの量（出し手ごと）：予算で買える分と、要る分（使う月は ReserveTuition が全要素を書く）
         public double[] GoodGate = [], DemandGate = [];   // GoodGate〔履歴 EconomyStep.cs#6〕
         public Good[] ConsumeOrder = [];
         public int[] SortSlot = [];    // ★(spt2) 財の Id→今の顔ぶれの位置＋1（NearSort.TryReorder の作業配列・全て 0 のまま返る）
@@ -799,6 +800,7 @@ public static class EconomyStep
             p.PaidPerMonth = new MoneyPerMonth(0); p.EarnedPerMonth = new MoneyPerMonth(0); p.LandRentPerMonth = new MoneyPerMonth(0); p.LandTaxBasisAdjPerMonth = new MoneyPerMonth(0); p.IndustrialRentPerMonth = new MoneyPerMonth(0); p.RemainingBudget = p.Savings.Value; p.NeedMet = 0; p.NeedTotal = 0; p.FoodMet = 0; p.FoodNeed = 0;
             p.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // SubsistenceValuePerMonth〔履歴 EconomyStep.cs#89〕
         }
+        if (world is not null) Meritocracy.OpenEntryDesk(region, world);   // 専門職へ入ろうとする人を数える。⚠先月の稼ぎを写した後・下で先月の不足と作り手の頭数を書き直す前だけ
         if (costL is not null)   // costL〔履歴 EconomyStep.cs#90〕
         {
             long zeroPops = 0, zeroEmpty = 0;
@@ -1417,6 +1419,7 @@ public static class EconomyStep
         // 食でない日用の財は組で同時に買う（DailyDemand＝払う額をふつうの値段の比で分ける）＝並びは清算の順だけを決める：割高な財が先（荷の無い財ほど割高＝届かなかったお金が残りの日用の財へ回る）。
         int ngoods = region.Goods.Count;
         HouseholdTable(region, coef, scratch, demandGate, isService, urbanPop, totalPop, ng);
+        double study = ReserveTuition(region, coef, world, scratch, foodUnit, luxCon);   // 専門職へ入る人の学びの量（食の次・日用の財より先に、予算から取り分ける）
         if (scratch.ConsumeOrder.Length < ngoods) scratch.ConsumeOrder = new Good[ngoods];
         var consumeOrder = scratch.ConsumeOrder;
         for (int ci = 0; ci < ngoods; ci++) consumeOrder[ci] = region.Goods[ci];
@@ -1564,6 +1567,8 @@ public static class EconomyStep
             // コア需要（消費・工場投入・建設投資・軍需）＝通常の比例配給。〔履歴 EconomyStep.cs#229〕
             double coreDemand = p2 ? popDemand : popDemand + inputNeed[gi] + investDemand[gi] + militaryDemand[gi] + rebelDemand[gi]   // coreDemand〔履歴 EconomyStep.cs#230〕
                               + inputTrickle[gi];
+            bool learning = study > 0 && gi == Catalog.EducationId;
+            if (learning) coreDemand += study;   // 専門職へ入る人の学び。ここで足す＝配りの比・翌月の教師の席（LastShortage）・労働配分の重み（LastDemand）が同じ注文を読む。家計の注文の和 popDemand に入れない＝PopBought（子の就学の買い）を汚さない
             if (!p2) ProduceAtClearing(region, gi, sleep, ration, scratch, world, insOn, ref lagN, ref cntProd);   // (2061) c303lb この財の作り手は、先に清算した投入のその月の配り率で作る
             double available = p2 ? m.Stock : m.Stock + scratch.Made[gi];   // (1714) 2 回目の在庫＝1 回目の残り・(2061) 売るのはその月に作った量だけ（旧＝在庫＋計画の和）
             bool twoL = !p2 && scratch.R1On && gi == Catalog.LaborId;
@@ -1614,7 +1619,7 @@ public static class EconomyStep
                 // === 役務（教育・医療）の優先配分 ===
                 // 「教育は下層POPが優先的に買い、なお余った分を中流が買う」＝中流に届く。
                 // 比例配給ではなく階層順に在庫を埋める。役務は充足の比（Pop.NeedFill）に数えない＝生活水準の較正を変えず、
-                // 効果は Fill（識字の天井・人口扶養力・昇格ゲート）として別経路で効く。
+                // 効果は Fill（識字の天井・人口扶養力）として別経路で効く。
                 foreach (var p in region.Pops)
                 {
                     if (gi == Catalog.EducationId) p.EducationFill = 0;
@@ -1622,23 +1627,22 @@ public static class EconomyStep
                 }
                 sold = 0;
                 double remaining = available;
+                if (learning) ReleaseTuition(region, scratch);
                 for (int rank = 0; rank < ServiceRankCount && remaining > 1e-12; rank++)
                 {
                     double groupDemand = 0;
                     foreach (var p in region.Pops) if (ServiceRank(p) == rank) groupDemand += p.GoodDemand;
+                    if (learning) groupDemand += StudyOfRank(region, scratch, rank);   // 専門職へ入る人は、自分の層の子と同じ列に並ぶ
                     if (groupDemand <= 1e-12) continue;
                     double take = Math.Min(remaining, groupDemand);
                     double gr = take / groupDemand;
+                    if (learning) PayTuition(region, scratch, rank, gr, m.Price, stateMonop, revenue, insSpend);
                     foreach (var p in region.Pops)
                     {
                         if (ServiceRank(p) != rank) continue;
                         double qty = p.GoodDemand * gr;
                         if (popBought is not null) popBought[p.ClassId] += qty;   // 純記帳（項目6）：役務も「自腹で買った分」だけ数える（義務教育の国庫肩代わりは下の別ブロック＝入れない）
-                        double sale = qty * m.Price, monopoly = sale * stateMonop, pay = sale + monopoly;   // 役務の上乗せは専売だけ
-                        p.PaidPerMonth += new MoneyPerMonth(pay); if (insOn) Instruments.LuxNeed(region, p, pay);
-                        if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, sale, monopoly);   // Instruments〔履歴 EconomyStep.cs#241〕
-                        p.RemainingBudget -= pay; TakeMonopoly(region, monopoly);   // 専売の上乗せは国庫へ
-                        revenue[gi] += sale;               // 受講料/診療費 → 教師・聖職者・医者の売上（保存）。
+                        double pay = PayService(region, p, gi, qty, m.Price, stateMonop, revenue, insSpend); if (insOn) Instruments.LuxNeed(region, p, pay);
                         double fill = p.GoodNeed > Eps ? Math.Min(1.0, qty / p.GoodNeed) : 0;   // (2332) 必要の無い層（学齢の子の居ない兵士・人の居ない層）は 0＝買っていない役務で識字を上げない
                         if (gi == Catalog.EducationId) p.EducationFill = fill;
                         else if (gi == Catalog.HealthcareId) p.HealthFill = fill;
@@ -2844,6 +2848,68 @@ public static class EconomyStep
             sc.BuyPf[id] = g.Nutrition > 0 ? 1.0 : NonFoodPriceFactor(g, bp, LuxuryResidual.IsResidualGood(g, isService[id]), coef);
             if (IsDailyShare(g) && g.RefPrice > 0) sc.BuyKey[id] = bp / g.RefPrice * sc.BuyPf[id];
         }
+    }
+
+    /// <summary>専門職へ入る人（<see cref="Meritocracy.OpenEntryDesk"/>）の学びの注文：食の代金と翌月の食の取り置きを引いた残りで買える分だけを、日用の財を分ける前に予算から取り分ける（作者の決め〈食の次〉）。返り値＝州の注文の和。
+    /// 取り分けた額（先月の届いた割合を掛けた見込み）は、贅沢の割り当てが引く〈先に決まった払い〉へ足す＝同じ稼ぎを学費と贅沢の両方に使わない。</summary>
+    private static double ReserveTuition(Region region, Coefficients coef, World? world, Scratch sc, double foodUnit, double[] luxCon)
+    {
+        int gi = Catalog.EducationId;
+        if (world is null || region.EntryDesk is not { } d || !d.IsOpenFor(world) || !(sc.BuyOn.Length > gi && sc.BuyOn[gi] && sc.NeedUnit[gi] > 0)) return 0;
+        double sum = 0, bp = sc.BuyBp[gi];
+        for (int s = 0; s < ProfessionDesk.Sources; s++)
+        {
+            sc.Study[s] = 0; double want = d.Study(s, coef);
+            if (coef.LearnedJobStudyMonths == 0) d.Bought[s] = 1;   // 学ぶ月数 0＝学費なしで全員が入る（道は閉じない）
+            if (!(want > 0) || Meritocracy.EntrySource(region, s) is not { } p) continue;
+            int ip = region.Pops.IndexOf(p);
+            double room = p.RemainingBudget - sc.F2M[ip] * foodUnit - sc.FoodKeep[ip], buy = Math.Min(want, room / bp);
+            if (!(buy > 0)) continue;
+            sc.Study[s] = buy; sc.StudyWant[s] = want; sum += buy;
+            p.RemainingBudget -= buy * bp;
+            luxCon[ip] += buy * bp * region.Markets[gi].LastRation.Value;
+        }
+        return sum;
+    }
+
+    /// <summary>教育の配りの直前に、取り分けた学費を予算へ戻す（<see cref="PayTuition"/> が買えた分だけ払う＝買えなかった分は手元に残る）。</summary>
+    private static void ReleaseTuition(Region region, Scratch sc)
+    {
+        for (int s = 0; s < ProfessionDesk.Sources; s++)
+            if (sc.Study[s] > 0) Meritocracy.EntrySource(region, s)!.RemainingBudget += sc.Study[s] * sc.BuyBp[Catalog.EducationId];
+    }
+
+    /// <summary>配りの順 <paramref name="rank"/> の層の、学びの注文の和。</summary>
+    private static double StudyOfRank(Region region, Scratch sc, int rank)
+    {
+        double q = 0;
+        for (int s = 0; s < ProfessionDesk.Sources; s++) if (sc.Study[s] > 0 && ServiceRank(Meritocracy.EntrySource(region, s)!) == rank) q += sc.Study[s];
+        return q;
+    }
+
+    /// <summary>届いた割合 <paramref name="fill"/> の学費を払い、買えた割合を作業欄へ書く。子の就学 EducationFill と PopBought には数えない。</summary>
+    private static void PayTuition(Region region, Scratch sc, int rank, double fill, double price, double stateMonop, double[] revenue, double[]? insSpend)
+    {
+        for (int s = 0; s < ProfessionDesk.Sources; s++)
+        {
+            if (!(sc.Study[s] > 0)) continue;
+            var p = Meritocracy.EntrySource(region, s)!;
+            if (ServiceRank(p) != rank) continue;
+            double qty = sc.Study[s] * fill;
+            double pay = PayService(region, p, Catalog.EducationId, qty, price, stateMonop, revenue, insSpend); if (Instruments.On) Instruments.LuxNeed(region, p, pay);
+            region.EntryDesk!.Bought[s] = qty / sc.StudyWant[s];
+        }
+    }
+
+    /// <summary>層が役務（子の就学・医療・専門職の学費）を <paramref name="qty"/> だけ買う支払いの 1 本：受講料と診療費は教師・聖職者・医者の売上へ、専売の上乗せは国庫へ（保存）。返り値＝払った額。</summary>
+    private static double PayService(Region region, Pop p, int gi, double qty, double price, double stateMonop, double[] revenue, double[]? insSpend)
+    {
+        double sale = qty * price, monopoly = sale * stateMonop, pay = sale + monopoly;   // 役務の上乗せは専売だけ
+        p.PaidPerMonth += new MoneyPerMonth(pay);
+        if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, sale, monopoly);   // Instruments〔履歴 EconomyStep.cs#241〕
+        p.RemainingBudget -= pay; TakeMonopoly(region, monopoly);
+        revenue[gi] += sale;
+        return pay;
     }
 
     /// <summary>組で同時に買う財＝食でない日用の財。日用の格の食（加工肉・干物・缶詰）は食の塊に入る。</summary>

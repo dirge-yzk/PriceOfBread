@@ -231,13 +231,11 @@ public class UnitTypeTests
         (typeof(Coefficients), "ClergyJoinRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "ClergyExitRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "JobSearchRatePerQuarter", typeof(RatePerQuarter)),
-        (typeof(Coefficients), "PromotionSpeedPerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "EmigrationMaxPerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "ImmigrationReceiveCapPerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "PopGrowthRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "CrudeBirthRatePerYear", typeof(RatePerYear)),
         (typeof(Coefficients), "ClergyFloorShare", typeof(Share)),
-        (typeof(Coefficients), "ReligiousProfessionShare", typeof(Share)),
         (typeof(Coefficients), "ImmigrationSelectiveFrac", typeof(Share)),
         (typeof(Coefficients), "ImmigrationClosedFrac", typeof(Share)),
         // ★(321) 割合の型の残り その6＝金融・財政の係数 17 本（RatePerQuarter 2・RatePerMonth 1・Share 14）。四半期末 1 回の国際金融（CapitalMarket.Step）の配当・逃避は RatePerQuarter、月 1 回の切り下げの上限は RatePerMonth、その他の割合は Share。移さなかった物の理由は実装ログ (321)。
@@ -587,7 +585,7 @@ public class UnitTypeTests
             Assert.Null(typeof(Coefficients).GetField(old));   // 改名前の欄が残っていない（POB_COEF の旧名は〈存在しない係数名〉で止まる）
     }
 
-    /// <summary>★(317) 割合の型の残り その5＝人口・移民・社会移動の係数 20 本（新しい型 RatePerQuarter 12・RatePerMonth 2・RatePerYear 1・Share 5）が、セーブの往復と係数の名前引き（反射の橋）で
+    /// <summary>★(317) 割合の型の残り その5＝人口・移民・社会移動の係数 18 本（新しい型 RatePerQuarter 11・RatePerMonth 2・RatePerYear 1・Share 4）が、セーブの往復と係数の名前引き（反射の橋）で
     /// 割り切れない値（13分の幾つ）のままビットが残ること・欄の型が表のとおりであること・改名前の欄が残っていないこと。期待値は k から直に書く（セーブの出力・Coefficients の既定から作らない）。</summary>
     [Fact]
     public void セーブの往復と名前引きで人口移民社会移動の係数の欄が残る()
@@ -597,9 +595,9 @@ public class UnitTypeTests
             ("CapitalRiseRatePerQuarter", typeof(RatePerQuarter)), ("UpperFallRatePerQuarter", typeof(RatePerQuarter)), ("MiddleExitRatePerQuarter", typeof(RatePerQuarter)),
             ("ClergyJoinRatePerQuarter", typeof(RatePerQuarter)), ("ClergyExitRatePerQuarter", typeof(RatePerQuarter)),
             ("JobSearchRatePerQuarter", typeof(RatePerQuarter)),
-            ("PromotionSpeedPerQuarter", typeof(RatePerQuarter)), ("EmigrationMaxPerQuarter", typeof(RatePerQuarter)), ("ImmigrationReceiveCapPerQuarter", typeof(RatePerQuarter)),
+            ("EmigrationMaxPerQuarter", typeof(RatePerQuarter)), ("ImmigrationReceiveCapPerQuarter", typeof(RatePerQuarter)),
             ("PopGrowthRatePerMonth", typeof(RatePerMonth)), ("CrudeBirthRatePerYear", typeof(RatePerYear)),
-            ("ClergyFloorShare", typeof(Share)), ("ReligiousProfessionShare", typeof(Share)),
+            ("ClergyFloorShare", typeof(Share)),
             ("ImmigrationSelectiveFrac", typeof(Share)), ("ImmigrationClosedFrac", typeof(Share)),
         ];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
