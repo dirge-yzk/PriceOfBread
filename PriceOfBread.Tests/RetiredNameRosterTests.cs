@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedWaterBudget", new Regex(@"\bInfraBudgetScale\b", RegexOptions.Compiled), "2026-12-29", "名簿 444・線 fx/waterbudget（設計 root1229_waterbudget 版 2・〈AI の推奨・確認待ち〉）：残りの歳入の 15% を人口の割合で州の水道へ配っていた係数。水の予算は、行政と同じ使えるお金から、必要 1 単位あたり同じ額で立てる（Fiscal.WaterBudget）。"),
         ("DeletedRs2374", new Regex(@"\b(PreTightenHeatFrac|PreTighteningInterestRate|OverheatHeatThreshold|TighteningInterestRate|NeutralInterestRate)\b", RegexOptions.Compiled), "2026-12-28", "00一覧の 0 の 463・(2374) c374rs（〈AI の推奨・確認待ち〉）：AI の政策金利の目標を過熱度の境で 0.22→0.32→0.45 と跳ばせる段の定数と、予防の引き締めの割合の係数＝目標は過熱度に比例する 1 本の直線"),
         ("DeletedPu2369", new Regex(@"\b(AutoEngineerInviteFrac|EstateRepay|EstDebtSettled|EstSettledSnap|_estRepay)\b|(?:\\t|\b)estateDebtSettledPerQuarter\b", RegexOptions.Compiled), "2026-12-28", "名簿 536（(2369) c373pu・〈AI の推奨・確認待ち〉）：近代化投資の率の先書き（AI の国は直後の DecideQuarter が書き直す）と、呼び手 0 の相続の返しの印と列 estateDebtSettledPerQuarter"),
         ("DeletedPu2364", new Regex(@"\b(DiagFoodRatio|DiagLandRoom|LandsaleGateTol|StProcPeek|ClsflowPeek|MarryinNatOf)\b|(?:\\t|\b)activeRegionsN\b|\\tactualStruct\b", RegexOptions.Compiled), "2026-12-28", "(2364) c372pu 一掃の束・名簿 488・537・読み手の無い診断の欄 DiagFoodRatio・DiagLandRoom（(2359) で消えた）・計器の列 activeRegionsN（regionsN と同じ）・actualStruct（newStruct と同じ・タブの後に続く見出しの字）・呼び手 0 の計器の口（〈AI の推奨・確認待ち〉）"),

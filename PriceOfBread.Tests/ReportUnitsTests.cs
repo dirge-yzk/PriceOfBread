@@ -66,10 +66,38 @@ public class ReportUnitsTests
         foreach (var r in w.Regions) r.StateSpent[(int)TreasuryCat.StateMonopoly] = 0;
         w.Region.StateSpent[(int)TreasuryCat.StateMonopoly] = -mono;   // 専売の益（州の台帳は支出の側が正）
         w.FiscalFundingRatio = new Share(1.0);
+        WaterBoard.Stop(w);   // 行政費の見込みには上下水道も入る（下の試験）＝ここは行政だけの基数を見る
         double forecast = Row(FiscalTables.Budget(w, FiscalFlows.Zero with { StateMonopolyMonthly = mono }).Spend, "admin").Forecast;
         Fiscal.Step(w, w.Coef);
         Assert.True(w.LastAdminClaimPerMonth.Value > 0 && w.LastRevenuePerMonth.Value > mono, "前提が崩れた：行政費の請求か税の歳入が立っていない");
         Near(w.LastAdminClaimPerMonth.Value, forecast, 1e-6);
+    }
+
+    /// <summary>行政費の見込みは、上下水道の予算の分だけ、水道局の無い盤より大きい（実績の行政費には水の払いが入っている）。段は目標を読み、使えるお金は見込みの歳入＋国庫の溜まりの分。
+    /// ⚠突然変異「画面に水を足さない」「段の目標でなく今の段を読む」「国庫の溜まりの分を落とす」で赤。</summary>
+    [Theory]
+    [InlineData(0.5)]
+    [InlineData(0.01)]   // 財布が縛る
+    public void 行政費の見込みに上下水道の予算が入る(double frac)
+    {
+        var w = Alone(NationConfig.Britain());
+        w.Coef.AdminBudgetFrac = new Share(frac);
+        w.AdminSpending = 0.1; w.Policy.AdminSpendingTarget = 0.5; w.Policy.TariffTarget = 0;
+        double extra = w.SpendableRevenue() - w.LastRevenuePerMonth.Value;
+        Assert.True(extra > 0, "前提が崩れた：国庫の溜まりが無い");
+        var budget = FiscalTables.Budget(w, FiscalFlows.Zero);
+        double spendable = new[] { "incomeTax", "progressiveTax", "pollTax", "landTax" }.Sum(k => Row(budget.Income, k).Forecast) + extra;
+        double people = w.Regions.Sum(r => r.Pops.Sum(p => p.Size)), water = 0; int bound = 0;
+        foreach (var r in w.Regions)
+        {
+            double need = w.Coef.InfraNeedPerUrban * r.Pops.Where(p => p.IsUrban).Sum(p => p.Size);
+            double whole = need * r.Markets[Catalog.InfrastructureId].Price, purse = 0.5 * frac * spendable * need / (w.Coef.AdminNeedPerPop * people);
+            water += Math.Min(whole, purse); if (purse < whole) bound++;
+        }
+        Assert.True(water > 0 && (frac > 0.1 || bound == w.Regions.Count), $"前提が崩れた：水の予算 {water}・財布が縛る州 {bound}");
+        double with = Row(budget.Spend, "admin").Forecast;
+        WaterBoard.Stop(w);
+        Near(water, with - Row(FiscalTables.Budget(w, FiscalFlows.Zero).Spend, "admin").Forecast, 1e-9);
     }
 
     [Fact]

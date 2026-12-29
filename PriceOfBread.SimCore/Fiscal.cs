@@ -606,4 +606,15 @@ public static class Fiscal
                 p.BondHoldings += dom * (invSav > 0 ? (Buys(p) ? Math.Max(0, p.Savings.Value) / invSav : 0) : (size > 0 ? p.Size / size : 0));
         static bool Buys(Pop p) => CapitalMarket.IsInvestor(p) && EmptyPopEstate.Lives(p);   // 人の居る投資家だけ
     }
+
+    /// <summary>州の水（上下水道）の予算の請求（月・支払い率を掛ける前）＝min(都市の必要×今の値段, 財布)。財布＝段×行政の割合×使えるお金×州の水の必要÷国の行政の必要
+    /// ＝必要 1 単位あたり、行政と同じ額。0 になる所＝水道局の無い州・都市の人 0・使えるお金か行政の必要が正でない（否定形＝非数も 0）。月初の決算と画面の予算表の見込みがこの 1 本を呼ぶ。</summary>
+    internal static double WaterBudget(World w, Region r, double adminLevel, double spendable, double nationPop)
+    {
+        var c = w.Coef;
+        double need = c.InfraNeedPerUrban * r.SumUrbanPopulation(), adminNeed = c.AdminNeedPerPop * nationPop;
+        if (!(need > 0) || !(adminNeed > 0) || !(spendable > 0) || !EconomyStep.HasProducerOf(r, Catalog.InfrastructureId, r.Markets.Length)) return 0;
+        double purse = adminLevel * c.AdminBudgetFrac.Value * spendable * (need / adminNeed);
+        return Math.Min(need * Math.Max(r.Markets[Catalog.InfrastructureId].Price, 1e-9), purse);   // 要らない額を請求に載せない（買う量は変わらない）
+    }
 }

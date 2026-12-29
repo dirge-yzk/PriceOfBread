@@ -96,7 +96,11 @@ public static class FiscalTables
         double interest = Fiscal.InterestClaim(w, Fiscal.CouponAfterRollover(w, c)).Interest;
         // 軍事費の器（段×器の割合×使える歳入＋戦時段の割合×借入の余地）から兵士の給与の請求を引いた残り＝装備の上限（エンジンの Military.EnvelopeAt と同じ 1 本）
         double mil = Military.MonthlyClaimForecast(w, c, Government.MilitaryTotalTarget(w, w.Policy));   // (2234) 給与＋陸＋海＋幹部（本体と同じ割り当て・旧は枠の全額）
-        double admin = c.AdminBudgetFrac.Value * w.Policy.AdminSpendingTarget * (net + Math.Max(0, tariffGross) + f.StateMonopolyMonthly) * Fiscal.AdminDistanceMean(w);   // 基数＝税＋正の関税＋専売の益（Fiscal.Step の budgetBase と同じ）
+        double budgetBase = net + Math.Max(0, tariffGross) + f.StateMonopolyMonthly;   // 基数＝税＋正の関税＋専売の益（Fiscal.Step の budgetBase と同じ）
+        double admin = c.AdminBudgetFrac.Value * w.Policy.AdminSpendingTarget * budgetBase * Fiscal.AdminDistanceMean(w);
+        // 実績の行政費には上下水道の払いが入っている＝見込みにも足す（月初の決算と同じ関数・先月の歳入の所だけ見込みの歳入に替える）
+        double nationPop = w.TotalPopulation, spendable = budgetBase + (w.SpendableRevenue() - w.LastRevenuePerMonth.Value);
+        foreach (var rg in w.Regions) admin += Fiscal.WaterBudget(w, rg, w.Policy.AdminSpendingTarget, spendable, nationPop);
         // 社会保障と年金は同じ法の段＝目標を本体と同じ丸めで段に直し、両方へ渡す
         var socialLaw = Government.SocialSecurityTargetLaw(w.Policy);
         var relief = Fiscal.Relief(w, c, socialLaw);   // (2277) 本体（Simulation）と同じ 1 本・目標の段で
