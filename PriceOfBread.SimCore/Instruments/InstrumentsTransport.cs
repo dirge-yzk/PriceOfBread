@@ -735,6 +735,7 @@ public static partial class Instruments
         if (ShipBuyOf(w) is not { } b) return;
         foreach (var r in w.Regions)
         {
+            if (Catalog.SailingShipId >= r.Markets.Length) continue;   // 船の財の市場が無い州（食だけの玩具の世界）は数えない
             var m = r.Markets[Catalog.SailingShipId]; double p = m.Price; int o = r.IsPort ? 3 : 0;
             if (!SailPrev.TryGetValue(r, out var v)) SailPrev.Add(r, v = [double.NaN, 0, 0]);
             b.Px[o]++; if (p < 0.1) b.Px[o + 1]++; if (p > 4) b.Px[o + 2]++;

@@ -56,4 +56,15 @@ public class ShipMarketInstrumentTests
         Assert.Equal(new[] { 0.0, 2 * nIn, 1, 0, 2 * nPort, 0, 1, 1, 0.25 }, v);
         Assert.Equal(new[] { "shipPaidPerYear", "sailInlandRegionMonths", "sailInlandLowRegionMonths", "sailInlandHighRegionMonths", "sailPortRegionMonths", "sailPortLowRegionMonths", "sailPortHighRegionMonths", "sailFellRegionMonths", "sailFellOrderPerStockSum" }, Instruments.TrNatHeader.Split('\t')[^9..]);
     });
+
+    /// <summary>船の財の市場が無い世界（食だけの 2 州）でも、全ての表を出した走りが止まらず、州×月を 1 つも数えない。船の市場の在る盤で数えることは I2 が見る。</summary>
+    [Fact]
+    public void I3_船の市場が無い州は数えない() => With("*", () =>
+    {
+        var sim = new Simulation(new Scenario { Seed = 1, Kind = ScenarioKind.RegionalFamine, Coef = new Coefficients() }, new NullAgent());
+        Assert.All(sim.World.Regions, r => Assert.True(r.Markets.Length <= Sail, "前提：船の市場が無い"));
+        sim.Run(1);
+        Assert.NotNull(Instruments.ShipBuyOf(sim.World));   // 前提：この走りで月の数えが動いている
+        Assert.Equal(string.Join('\t', Enumerable.Repeat("0", 9)), Instruments.ShipPriceCols(sim.World));
+    });
 }
