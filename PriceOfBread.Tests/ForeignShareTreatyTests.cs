@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 /// <summary>(1740) 線 c220tp：条約港と不平等条約を州の外国の持分へ寄せた機構の番人（事前登録 measurements/m1740_20261209_prereg_tp.txt §4）。
 /// T1 講和で港に立つ持分は距離で連続（6000 km の門が無い）・T2 賠償は距離で倍にならない・T3 風化は持ち主ごとの国力の比×RuleRelaxSpeed・
 /// T4 AI の移民の法は持分で開かない・T5 屈辱の項は港の外国の持分に比例・T6 講和と風化でお金と人口が保存され持分は有限。
-/// 期待値は手書きの式とリテラル（届き＝1÷(1＋km÷10000)・賠償＝0.2×GDP×戦勝点 1×支払い率・風化＝1−速さ×比）。盤面は試験の中で置く。</summary>
+/// 期待値は手書きの式とリテラル（届き＝1÷(1＋km÷10000)・賠償＝0.2×GDP×戦勝点 1・風化＝1−速さ×比）。盤面は試験の中で置く。</summary>
 [Collection("Instruments")]
 public class ForeignShareTreatyTests
 {
@@ -25,7 +25,7 @@ public class ForeignShareTreatyTests
         c.ColonyCaptureBudget = 0;                 // 植民地の奪取を外す
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!;
         fr.WarExhaustion = 0; uk.WarExhaustion = 1.0;
-        uk.Nation!.FiscalFundingRatio = new Share(0.8);
+        uk.Nation!.FiscalFundingRatio = new Share(0.8); uk.Nation.SetTreasuryRaw(1e9);   // 先月の支払い率は賠償に掛からない・国庫は賠償より大きい＝全額が現金
         var cap = Places.Coord(uk.Nation.Region.Name);
         fr.Nation!.Latitude = cap.Lat - dKm / KmPerDegree; fr.Nation.Longitude = cap.Lon;
         sim.Diplomacy.Wars.Add(new War { A = fr, B = uk, PushA = 3e12, PushB = 1 });
@@ -66,7 +66,7 @@ public class ForeignShareTreatyTests
         Assert.True(s5000 > s5900 && s5900 > s6100 && s6100 > s7000, "遠いほど薄い（届き）");
     }
 
-    private static double Reparation(double dKm, out double gdp, out double r)
+    private static double Reparation(double dKm, out double gdp)
     {
         var (sim, _, uk) = Board(dKm);
         var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_fstreaty_" + System.Guid.NewGuid().ToString("N"));
@@ -74,7 +74,7 @@ public class ForeignShareTreatyTests
         try
         {
             sim.Diplomacy.Step(sim.Coef, month: 61);
-            gdp = uk.GdpPerMonth.Value; r = uk.Nation!.FiscalFundingRatio.Value;
+            gdp = uk.GdpPerMonth.Value;
             Assert.Empty(sim.Diplomacy.Wars);
             var rows = Instruments.CpRowsPending(sim.Diplomacy);
             Assert.Single(rows);
@@ -91,8 +91,8 @@ public class ForeignShareTreatyTests
     {
         foreach (double d in new[] { 3000.0, 9000.0 })
         {
-            double moved = Reparation(d, out double gdp, out double r);
-            double want = 0.2 * gdp * 1.0 * r;   // ReparationGdpFraction 0.2×敗者の GDP×戦勝点 1×支払い率
+            double moved = Reparation(d, out double gdp);
+            double want = 0.2 * gdp * 1.0;   // ReparationGdpFraction 0.2×敗者の GDP×戦勝点 1
             Assert.True(System.Math.Abs(moved - want) <= 1e-9 * want, $"d={d} km：実際に移った賠償 {moved:G17}・期待 {want:G17}（倍 {moved / want:G6}）");
         }
     }

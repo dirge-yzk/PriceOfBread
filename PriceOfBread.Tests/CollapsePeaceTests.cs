@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 /// <summary>★(791) 線 c10cp：旗 CollapsePeaceOneShare（(1699) で焼き込み済み）（崩壊の講和の取り分を 1 回分にする・設計思想⑨）の番人。
 /// 盤面＝敗者イギリスが 2 本の戦争（フランスと・スペインと）で同じ月に厭戦の崩壊で負ける。敗者は 1 本目で B・2 本目で A（押しの向きが入れ替わる）。
 /// 勝者の押しの累計 PushA／PushB は手で置く（取り分の期待値は置いた値の比から作る＝本体の式を呼ばない）。
-/// 期待値は賠償の式のリテラル：ReparationGdpFraction（0.2 の係数）×敗者の GdpPerMonth×戦勝点×支払い率 r。
+/// 期待値は賠償の式のリテラル：ReparationGdpFraction（0.2 の係数）×敗者の GdpPerMonth×戦勝点（国庫が足りる盤＝全額が現金。足りない盤は ReparationCashTests）。
 /// ⚠突然変異〈旗を読まない〉〈取り分を二重に掛ける〉〈白紙の崩壊の講和も集合に入れる〉〈押しが最小の勝者の取り分を 0 にする〉〈本国の割譲の枠を減らさない〉で赤（使い捨ての木・measurements/m791_20261103_mutation_final.txt）。</summary>
 [Collection("Instruments")]
 public class CollapsePeaceTests
@@ -23,7 +23,7 @@ public class CollapsePeaceTests
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!;
         foreach (var p in new[] { fr, uk, es }) p.WarExhaustion = 0;
         uk.WarExhaustion = 1.0;                    // 敗者は崩壊（閾値以上）
-        uk.Nation!.FiscalFundingRatio = new Share(0.8);
+        uk.Nation!.FiscalFundingRatio = new Share(0.8); uk.Nation.SetTreasuryRaw(1e9);   // 先月の支払い率は賠償に掛からない・国庫は賠償より大きい＝全額が現金
         // 1 本目：A＝フランス・B＝イギリス（勝者は A 側＝PushA）・2 本目：A＝イギリス・B＝スペイン（勝者は B 側＝PushB）
         var w1 = new War { A = fr, B = uk, PushA = pushFr, PushB = loseFr };
         var w2 = new War { A = uk, B = es, PushA = 1, PushB = pushEs };
@@ -35,21 +35,21 @@ public class CollapsePeaceTests
 
     private static double Led(Power p) => p.Nation!.TreasuryLedger[(int)TreasuryCat.WarCost];
 
-    private static (double frGain, double esGain, double ukLoss, War w1, War w2, double gdp, double r) Run(double pushFr = 3e12, double pushEs = 1e12)
+    private static (double frGain, double esGain, double ukLoss, War w1, War w2, double gdp) Run(double pushFr = 3e12, double pushEs = 1e12)
     {
         var (sim, fr, uk, es, w1, w2) = Board(pushFr, pushEs);
         double f0 = Led(fr), e0 = Led(es), u0 = Led(uk);
         sim.Diplomacy.Step(sim.Coef, month: 61);   // 四半期の AI・調停が走らない月
         Assert.Empty(sim.Diplomacy.Wars);                    // 前提：2 本とも崩壊の講和で終わった
         Assert.True(Math.Abs(w1.Score) >= 1.0 && Math.Abs(w2.Score) >= 1.0, $"前提が崩れた：戦勝点が崩壊の満額でない（{w1.Score:G6}/{w2.Score:G6}）");
-        return (Led(fr) - f0, Led(es) - e0, Led(uk) - u0, w1, w2, uk.GdpPerMonth.Value, uk.Nation!.FiscalFundingRatio.Value);
+        return (Led(fr) - f0, Led(es) - e0, Led(uk) - u0, w1, w2, uk.GdpPerMonth.Value);
     }
 
     [Fact]
     public void 旗1は同じ月の同じ敗者の崩壊の講和の賠償を1回分にして押しの累計の比で配る()
     {
         var o = Run();
-        double single = 0.2 * o.gdp * o.r;
+        double single = 0.2 * o.gdp;
         double total = o.frGain + o.esGain;
         Close(single, total);                                      // 合計は単独の講和の賠償（戦勝点は 2 本とも満額 1）
         // 取り分＝勝者の押しの累計の比（1 本目の勝者は A 側の押し・2 本目の勝者は B 側の押し）
@@ -65,7 +65,7 @@ public class CollapsePeaceTests
         var o = Run(pushFr: 1e12, pushEs: 3e12);   // 押しの大小を入れ替える（敗者が A の戦争の勝者の押しは PushB）
         double total = o.frGain + o.esGain;
         double pf = o.w1.PushA, pe = o.w2.PushB;
-        Close(0.2 * o.gdp * o.r, total);
+        Close(0.2 * o.gdp, total);
         Assert.Equal(pe / (pf + pe), o.esGain / total, 9);
         Assert.True(o.esGain > o.frGain);
     }
@@ -78,7 +78,7 @@ public class CollapsePeaceTests
         double f0 = Led(fr);
         sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.Empty(sim.Diplomacy.Wars);
-        double single = 0.2 * uk.GdpPerMonth.Value * uk.Nation!.FiscalFundingRatio.Value;
+        double single = 0.2 * uk.GdpPerMonth.Value;
         Close(single, Led(fr) - f0);
     }
 
@@ -92,7 +92,7 @@ public class CollapsePeaceTests
         double f0 = Led(fr), e0 = Led(es);
         sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.Empty(sim.Diplomacy.Wars);
-        double unit = 0.2 * uk.GdpPerMonth.Value * uk.Nation!.FiscalFundingRatio.Value;
+        double unit = 0.2 * uk.GdpPerMonth.Value;
         Close(unit * 1.0, Led(fr) - f0);     // 戦勝点はクランプ後 1.0（旧のまま満額）
         Close(unit * 1.0, Led(es) - e0);
     }
@@ -107,7 +107,7 @@ public class CollapsePeaceTests
         sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.Empty(sim.Diplomacy.Wars);
         Assert.True(Math.Abs(w1.Score) < sim.Coef.WhitePeaceScore, $"前提が崩れた：1 本目の戦勝点が白紙の線の下でない（{w1.Score:G6}）");
-        Close(0.2 * uk.GdpPerMonth.Value * uk.Nation!.FiscalFundingRatio.Value, Led(es) - e0);   // 2 本目の勝者は満額（白紙が取り分を持っていかない）
+        Close(0.2 * uk.GdpPerMonth.Value, Led(es) - e0);   // 2 本目の勝者は満額（白紙が取り分を持っていかない）
         Assert.Equal(0.0, Led(fr) - f0);
     }
 
@@ -119,7 +119,7 @@ public class CollapsePeaceTests
         var (sim, fr, uk, es, w1, w2) = Board();
         sim.Diplomacy.Wars.Clear();
         fr.WarExhaustion = 1.0; uk.WarExhaustion = 1.0; es.WarExhaustion = 0;
-        fr.Nation!.FiscalFundingRatio = new Share(0.8);
+        fr.Nation!.FiscalFundingRatio = new Share(0.8); fr.Nation.SetTreasuryRaw(1e9);
         var a = new War { A = fr, B = uk, PushA = 1, PushB = 3e12 };   // 勝者はイギリス（B 側の押し）
         var b = new War { A = es, B = fr, PushA = 1e12, PushB = 1 };   // 勝者はスペイン（A 側の押し）
         sim.Diplomacy.Wars.Add(a); sim.Diplomacy.Wars.Add(b);
@@ -127,7 +127,7 @@ public class CollapsePeaceTests
         sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.Empty(sim.Diplomacy.Wars);
         Assert.True(a.Score < -1.0 && b.Score > 1.0, $"前提が崩れた：フランスが 2 本とも満額で負けていない（戦勝点 {a.Score:G6}/{b.Score:G6}）");
-        Close(0.2 * fr.GdpPerMonth.Value * 0.8, (Led(uk) - u0) + (Led(es) - e0));
+        Close(0.2 * fr.GdpPerMonth.Value, (Led(uk) - u0) + (Led(es) - e0));
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public class CollapsePeaceTests
         sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.Empty(sim.Diplomacy.Wars);
         Assert.True(Math.Abs(w1.Score) >= 1.0 && Math.Abs(w2.Score) >= 1.0, $"前提が崩れた：調停の戦争が崩壊で上書きされていない（{w1.Score:G6}/{w2.Score:G6}）");
-        Close(0.2 * uk.GdpPerMonth.Value * uk.Nation!.FiscalFundingRatio.Value, (Led(fr) - f0) + (Led(es) - e0));
+        Close(0.2 * uk.GdpPerMonth.Value, (Led(fr) - f0) + (Led(es) - e0));
     }
 
     [Fact]
@@ -150,7 +150,7 @@ public class CollapsePeaceTests
     {
         var o = Run(pushFr: 1e12, pushEs: 5.0);    // 小さい押しでも正なら取り分は正
         Assert.True(o.esGain > 0 && o.frGain > 0, $"取り分が 0 の勝者が出た（{o.frGain:G6}/{o.esGain:G6}）");
-        Close(0.2 * o.gdp * o.r, o.frGain + o.esGain);
+        Close(0.2 * o.gdp, o.frGain + o.esGain);
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public class CollapsePeaceTests
             b.fr.WarExhaustion = 1.0; b.uk.WarExhaustion = 1.0;
             b.fr.Nation!.Region.MilitaryQualityFill = 1.0; b.uk.Nation!.Region.MilitaryQualityFill = 0.0;
             b.fr.Nation.Region.MilitaryTier3Fill = 0.0; b.uk.Nation.Region.MilitaryTier3Fill = 0.0;
-            b.fr.Nation.FiscalFundingRatio = new Share(0.8);
+            b.fr.Nation.FiscalFundingRatio = new Share(0.8); b.fr.Nation.SetTreasuryRaw(1e9);
             b.fr.Nation.MilitaryReadiness *= frScale;
             return b;
         }
@@ -198,7 +198,7 @@ public class CollapsePeaceTests
         Assert.True(frPre < ukPre && frPost > ukPost, $"前提が崩れた：塹壕の前後で大小が入れ替わっていない（前 {frPre:G6}<{ukPre:G6}・後 {frPost:G6}>{ukPost:G6}）");
         Assert.Empty(sim.Diplomacy.Wars);
         Assert.True(w1.Score > 1.0 && w2.Score < -1.0, $"前提が崩れた：イギリスが 2 本とも満額で負けていない（戦勝点 {w1.Score:G6}/{w2.Score:G6}）");
-        Close(0.2 * uk.GdpPerMonth.Value * 0.8, (Led(fr) - f0) + (Led(es) - e0));   // 集合で 1 回分（2 本とも満額なら 2 倍）
+        Close(0.2 * uk.GdpPerMonth.Value, (Led(fr) - f0) + (Led(es) - e0));   // 集合で 1 回分（2 本とも満額なら 2 倍）
     }
 
     // ---- 直に ResolvePeace を呼ぶ：植民地の奪取の予算と本国の割譲の回数 ----
