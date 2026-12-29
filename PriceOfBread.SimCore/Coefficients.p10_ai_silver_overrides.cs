@@ -10,7 +10,6 @@ public sealed partial class Coefficients
     public double FascismGate = 0.5;                   // 0でファシズムのイデオロギーシェアが常に0／>0で創発の強さ（eraFasc×mil×(反動+ナショ)に乗る）
     // --- 国家アイデンティティ（変名・formable・2026-07-12・点火済み2026-07-27）---
 
-    public double LaborFloorOffGate = 2.0;   // 事前登録 measurements/mw469_20261020_prereg.txt
     // ==== 内戦を戦争に一元化（docs/202608/20260827_内戦を戦争に一元化する_部分完了.md・2026-08-30実装）＝主フラグ点火済み（FactionJoinMilitancy は段2で削除＝下記）====
     public double FactionMergeRangeKm = 800.0;   // 勢力の合流の距離の上限（0＝合流しない）
     public Share FactionMergeCohesionGain = new(0.5);   // 合流時に勝者へ継ぎ足す結束の割合（FactionMergeRangeKm>0のときのみ読む）

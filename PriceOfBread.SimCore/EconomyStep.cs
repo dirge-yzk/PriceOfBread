@@ -2572,7 +2572,7 @@ public static class EconomyStep
     /// </summary>
     internal static double ProfitFactor(Producer s, double price, double mc, Coefficients coef)
     {
-        if (coef.LaborFloorOffGate > 0 && IsHumanLaborSupply(s))
+        if (IsHumanLaborSupply(s))
         {
             if (!(price > 0)) return 0.0;
             double full = mc * (1.0 + coef.SupplySlope);   // 満額になる値段（旧と同じ位置）
