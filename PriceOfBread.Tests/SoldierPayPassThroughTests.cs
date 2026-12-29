@@ -76,7 +76,7 @@ public class SoldierPayPassThroughTests
     {
         var (w, c, _) = Board(ConscriptionLaw.Volunteer); c.MaxSoldierFraction = new Share(0.5); w.SelfPower!.NeedSea = 1e9; w.LastRevenuePerMonth = new MoneyPerMonth(1e12);
         double all = Military.SoldierPayFull(w, c); w.LastRevenuePerMonth = new MoneyPerMonth(1e12 * (all * 1.5 / Military.EnvelopeOf(w, c)));
-        var basePay = new double[w.Regions.Count]; double pay = Military.SoldierPay(w, c, w.MilitarySpending.Value, out _, basePay, new double[w.Regions.Count]), plain = PayOf(w, c, false), sum = 0; foreach (double x in basePay) sum += x;
+        var basePay = new double[w.Regions.Count]; double pay = Military.SoldierPay(w, c, w.MilitarySpending, out _, basePay, new double[w.Regions.Count]), plain = PayOf(w, c, false), sum = 0; foreach (double x in basePay) sum += x;
         Assert.True(plain > 0 && pay > 1.2 * plain && Military.EnvelopeOf(w, c) > pay, $"前提が崩れた：空席の分の給与が立たない（{pay:R}／{plain:R}）");
         Assert.Equal(Bits(sum), Bits(pay)); Assert.Equal(Bits(pay), Bits(Military.SoldierPayFull(w, c)));
         double[] s0 = new double[basePay.Length], b0 = new double[basePay.Length], s1 = new double[basePay.Length], b1 = new double[basePay.Length];

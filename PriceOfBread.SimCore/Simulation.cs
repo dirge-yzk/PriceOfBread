@@ -1669,7 +1669,7 @@ public sealed class Simulation
         double milEnvelope = Military.EnvelopeOf(World, World.Coef);
         var soldierBasePay = new double[World.Regions.Count];   // 州の給与の満額（請求の単価×兵数・r と充足を掛ける前）＝徴兵制は手当・志願制は規定の給与
         var soldierCashPay = new double[World.Regions.Count];   // 幹部の給与（質）の物差し＝(2199) 規定の給与のうち代金の分だけ（食の分は基本の給与が払う）。〔履歴 Simulation.cs#201〕
-        double payFull = Military.SoldierPay(World, World.Coef, World.MilitarySpending.Value, out double cashFull, soldierBasePay, soldierCashPay);   // 賃金＝前の月の作り手と市場・食＝今の市場の値段（今月の月の経済が読む値段と同じ）
+        double payFull = Military.SoldierPay(World, World.Coef, World.MilitarySpending, out double cashFull, soldierBasePay, soldierCashPay);   // 賃金＝前の月の作り手と市場・食＝今の市場の値段（今月の月の経済が読む値段と同じ）
         double soldierPayFill = payFull > 1e-9 ? milEnvelope / payFull : 1.0;
         if (!(soldierPayFill >= 0)) soldierPayFill = 0; else if (soldierPayFill > 1) soldierPayFill = 1;   // 否定形＝NaN は払わない側
         if (Instruments.On) Instruments.SoldierVacPay(World, soldierBasePay, soldierPayFill);   // 計器（読むだけ）：請求と同じ盤で比べる＝下の州の環が専売の率などを書き替える前

@@ -27,7 +27,9 @@ public static class Military
 
     public static double SkillCombatMultiplier(double skill, Coefficients c) => 1.0 + c.SkillCombatMax * PoliticalQuantities.Clamp01(skill);
 
-    public static double EnvelopeOf(World w, Coefficients c) => EnvelopeAt(w, c, w.MilitarySpending.Value);
+    public static double EnvelopeOf(World w, Coefficients c) => EnvelopeAt(w, c, w.MilitarySpending);
+
+    internal static double EnvelopeAt(World w, Coefficients c, Share level) => EnvelopeAt(w, c, level.Value);
 
     public static double EnvelopeAt(World w, Coefficients c, double level)
     {
@@ -49,7 +51,7 @@ public static class Military
     public static double EstablishmentOf(World w, Coefficients c, out double natManpower) => EstablishmentOf(w, c, out natManpower, null, out _);
 
     /// <summary>(1575) S10-050 <paramref name="manByRegion"/>＝州ごとの兵役の母数（w.Regions の並び・ここで 1 回数えて書く・null＝書かない）。<paramref name="level"/>＝軍事費の段（null＝今の段）。</summary>
-    internal static double EstablishmentOf(World w, Coefficients c, out double natManpower, double[]? manByRegion, out double econLimit, double[]? poolMemo = null, bool[]? poolHave = null, double? level = null)
+    internal static double EstablishmentOf(World w, Coefficients c, out double natManpower, double[]? manByRegion, out double econLimit, double[]? poolMemo = null, bool[]? poolHave = null, Share? level = null)
     {
         natManpower = 0;
         double payMen = 0;   // Σ 州の兵役の母数×その州の兵 1 人の給与
@@ -72,7 +74,7 @@ public static class Military
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
             if (c.MilitaryGoods[b] < Catalog.RefPrices.Length) equip += c.MilitaryUpkeepScale * c.MilitaryRates[b] * Catalog.RefPrices[c.MilitaryGoods[b]];
         double perSoldier = wage + equip * w.CostPriceLevel;
-        econLimit = perSoldier > 1e-9 ? EnvelopeAt(w, c, level ?? w.MilitarySpending.Value) / perSoldier : 0;   // (1658) c197rc out＝戦時の徴募の目標の器（WarSeat）
+        econLimit = perSoldier > 1e-9 ? EnvelopeAt(w, c, level ?? w.MilitarySpending) / perSoldier : 0;   // (1658) c197rc out＝戦時の徴募の目標の器（WarSeat）
         double seats = Math.Min(econLimit, manLimit);
         return seats > 0 ? seats : 0;
     }
@@ -197,16 +199,17 @@ public static class Military
         var cap = w.Regions.Find(r => r.Id == 0);
         double landNeed = cap is null ? 0 : EconomyStep.MilitaryProcurementNeed(cap, c);
         var share = new double[w.Regions.Count]; var budShare = new double[w.Regions.Count];
-        double payFull = SoldierPay(w, c, level, out double cashFull);   // 志願制の席も艦に使える額も、比べる段の枠で数える
-        EconomyStep.NavalPortSplit(w, c, share, budShare, out double navalNeed, payFull, level);
-        return MonthlyClaimForecast(EnvelopeAt(w, c, level), payFull, seaShare, landNeed, navalNeed, cashFull * c.MilitaryCadrePayRatio);
+        var at = new Share(level);
+        double payFull = SoldierPay(w, c, at, out double cashFull);   // 志願制の席も艦に使える額も、比べる段の枠で数える
+        EconomyStep.NavalPortSplit(w, c, share, budShare, out double navalNeed, payFull, at);
+        return MonthlyClaimForecast(EnvelopeAt(w, c, at), payFull, seaShare, landNeed, navalNeed, cashFull * c.MilitaryCadrePayRatio);
     }
 
-    internal static double SoldierPayFull(World w, Coefficients c, double? level = null) => SoldierPay(w, c, level ?? w.MilitarySpending.Value, out _);
+    internal static double SoldierPayFull(World w, Coefficients c, Share? level = null) => SoldierPay(w, c, level ?? w.MilitarySpending, out _);
 
     /// <summary>国の兵の基本の給与の月の請求（枠と支払い率を掛ける前）＝Σ州 兵×1 人分×<see cref="VolunteerPayMultiple"/>。月の決算・艦の予算・軍事費の予測が同じ 1 本を読む。
     /// <paramref name="level"/>＝席を数える軍事費の段・<paramref name="cashFull"/>＝代金の分の和（幹部の給与＝質の物差し）・<paramref name="basePay"/>・<paramref name="cashPay"/>＝州ごとの額（w.Regions の並び・null＝書かない）。</summary>
-    internal static double SoldierPay(World w, Coefficients c, double level, out double cashFull, double[]? basePay = null, double[]? cashPay = null)
+    internal static double SoldierPay(World w, Coefficients c, Share level, out double cashFull, double[]? basePay = null, double[]? cashPay = null)
     {
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
         int n = w.Regions.Count;

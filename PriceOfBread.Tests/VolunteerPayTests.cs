@@ -85,7 +85,7 @@ public class VolunteerPayTests(ITestOutputHelper output)
         foreach (var law in new[] { ConscriptionLaw.Volunteer, ConscriptionLaw.Selective, ConscriptionLaw.Universal })
         {
             bool keep = law >= ConscriptionLaw.Selective; var (_, w, c) = Board(keep ? [0.3] : [1.4, 0.5, 2.0]); Law(w, law);
-            var pay = new double[w.Regions.Count]; Military.SoldierPay(w, c, w.MilitarySpending.Value, out _, pay); int seen = 0;
+            var pay = new double[w.Regions.Count]; Military.SoldierPay(w, c, w.MilitarySpending, out _, pay); int seen = 0;
             for (int i = 0; i < pay.Length; i++)
             {
                 var r = w.Regions[i]; if (r.SoldierPopIndex < 0 || !keep && i == 1) continue;
@@ -117,7 +117,7 @@ public class VolunteerPayTests(ITestOutputHelper output)
     public void 門3_兵0の州は請求0で見える給与は最初の1人が受け取る額と同じ()
     {
         var (sim, w, c) = Board([0.0, 0.5, 0.7]); var cap = w.Regions[0]; Assert.Equal(0.0, Soldier(cap).Size); Pay(w, c, 1.0);
-        var pay = new double[w.Regions.Count]; double all = Military.SoldierPay(w, c, w.MilitarySpending.Value, out double cash, pay);
+        var pay = new double[w.Regions.Count]; double all = Military.SoldierPay(w, c, w.MilitarySpending, out double cash, pay);
         Assert.Equal(0.0, pay[0]); Assert.True(double.IsFinite(all) && double.IsFinite(cash) && all > 0, "請求が数");
         double seat = HandSeat(w, c, cap, Military.EnvelopeOf(w, c)); Assert.True(seat > 1.0, $"前提：席が千人より多い（{seat:R}）");
         Assert.Equal(Military.VolunteerPayMultiple(w, seat, 0.0), Military.VolunteerPayMultiple(w, seat, One)); Near(seat / One, Military.VolunteerPayMultiple(w, seat, 0.0), 1e-12, "兵 0 の倍");
@@ -197,7 +197,7 @@ public class VolunteerPayTests(ITestOutputHelper output)
                 if (Meritocracy.ClassOf(r, i) == 0) p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(own * p.Size);
             }
             s.Size = n; f.Size = men - n; f.EarnedPerMonth = f.LastEarnedPerMonth = new MoneyPerMonth(own * f.Size); f.UnemploymentEma = new Share(0.05 * seat0 / (c.JobSearchRatePerQuarter.Value * f.Size));
-            Pay(w, c, 1.0); var claim = new double[w.Regions.Count]; Military.SoldierPay(w, c, w.MilitarySpending.Value, out _, claim); s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(claim[0]);   // 首都の兵が受け取るのは本体が請求した額（幹部の給与 0 の盤）
+            Pay(w, c, 1.0); var claim = new double[w.Regions.Count]; Military.SoldierPay(w, c, w.MilitarySpending, out _, claim); s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(claim[0]);   // 首都の兵が受け取るのは本体が請求した額（幹部の給与 0 の盤）
             s.UnemploymentRate = new Share(0); Meritocracy.Step(w, c); n = s.Size * 0.99;
         }
         return n / seat0;
@@ -233,7 +233,7 @@ public class VolunteerPayTests(ITestOutputHelper output)
         double env = Military.EnvelopeOf(w, c), envUp = Military.EnvelopeAt(w, c, Up), now = 0, pay = 0; foreach (var r in w.Regions) if (r.SoldierPopIndex >= 0) { now += HandBase(w, c, r, env); pay += HandBase(w, c, r, envUp); }
         double roomUp = envUp - pay, spoil = Catalog.WearRatePerMonthOf(c.WarshipGoodId), afford = roomUp * Sea / spoil; Assert.True(pay > 1.5 * now && roomUp > 0 && hull > 0, $"前提：段を上げると給与が増える（{now:R}→{pay:R}・枠 {env:R}→{envUp:R}）");
         Assert.True(System.Math.Abs(env - now - roomUp) > 0.1 * roomUp && System.Math.Abs(env - pay - roomUp) > 0.1 * roomUp, "前提：今の段の枠で読めば残りが違う");
-        Near((env - now) * Sea / spoil, EconomyStep.FleetAffordableCost(w, c), 1e-9, "今の段の艦に使える額"); Near(afford, EconomyStep.FleetAffordableCost(w, c, pay, Up), 1e-9, "上げた段の艦に使える額（給与を渡す）"); Near(afford, EconomyStep.FleetAffordableCost(w, c, null, Up), 1e-9, "上げた段の艦に使える額（給与を組む）");
+        Near((env - now) * Sea / spoil, EconomyStep.FleetAffordableCost(w, c), 1e-9, "今の段の艦に使える額"); Near(afford, EconomyStep.FleetAffordableCost(w, c, pay, new Share(Up)), 1e-9, "上げた段の艦に使える額（給与を渡す）"); Near(afford, EconomyStep.FleetAffordableCost(w, c, null, new Share(Up)), 1e-9, "上げた段の艦に使える額（給与を組む）");
         double wantSea = 0.5 * roomUp * Sea; (cap.FleetUnits = new double[c.FleetGoodIds.Length])[ship] = (afford - wantSea) / hull;   // 在庫を引いた残りの発注が、海の予算の半分になる盤
         double land = EconomyStep.MilitaryProcurementNeed(cap, c); Near(pay + System.Math.Min(roomUp * (1 - Sea), land) + wantSea, Military.MonthlyClaimForecast(w, c, Up), 1e-9, "海の在る国の上げた段の予測");
     }
@@ -276,7 +276,7 @@ public class VolunteerPayTests(ITestOutputHelper output)
         {
             Instruments.Phase(sim, Seed, "open"); sim.StepQuarter(); Instruments.Quarter(sim, Seed, 0); var w = sim.Nations[0].World; var c = w.Coef; uk = Instruments.NameOf(w); Law(w, ConscriptionLaw.Volunteer); c.MilitaryEnvelopeShare = new Share(1e9); Fill(w, c, [0.5]); Jobless(w, c); Pay(w, c, 10.0);
             foreach (var r in w.Regions) if (r.SoldierPopIndex >= 0) Soldier(r).UnemploymentRate = Soldier(r).UnemploymentEma = new Share(0);
-            var pay = new double[w.Regions.Count]; Military.SoldierPay(w, c, w.MilitarySpending.Value, out _, pay); Instruments.SoldierVacPay(w, pay, 1.0);
+            var pay = new double[w.Regions.Count]; Military.SoldierPay(w, c, w.MilitarySpending, out _, pay); Instruments.SoldierVacPay(w, pay, 1.0);
             var before = w.Regions.ToDictionary(r => r, r => r.SoldierPopIndex >= 0 ? Soldier(r).Size : 0); Meritocracy.Step(w, c); foreach (var (r, b) in before) if (r.SoldierPopIndex >= 0) gain += Soldier(r).Size - b;
             Instruments.Quarter(sim, Seed, 1);
         }
