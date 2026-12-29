@@ -556,6 +556,7 @@ public class InstrumentsPriceelasTests
             Is(valA + valB + valC, a[O(fg) + Instruments.PeHhVal], "額の合計");
             Is(valA, a[O(fg) + Instruments.PeCorner], "角の額は角の層だけ");
             Is(valC, a[O(fg) + Instruments.PeFoodNoT], "t が作れない額は同じ値段の層だけ");
+            Is(0, a[O(fg) + Instruments.PeRise], "角の列は上がり続けの列と別の番号"); Is(0, a[O(fg) + Instruments.PeOsc], "角の列は往復の列と別の番号"); Assert.Equal(Instruments.PeLen - 1, Instruments.PeCorner);   // 右端
             Is(gotB, a[O(fg) + Instruments.PeHhElasW], "弾力の重みは縛られない層の行だけ（角の額と t が作れない額は入らない）");
             Assert.True(Math.Abs(gotB) > 0.1, "前提：縛られない層の行の重みは 0 でない");
             Is(valA + valC + valB, a[O(fg) + Instruments.PeCorner] + a[O(fg) + Instruments.PeFoodNoT] + valB, "角＋t が作れない額＋重みの側の額＝hhVal");
