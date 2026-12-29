@@ -1907,8 +1907,8 @@ public static class CostLedger
     /// <summary>
     /// 財の 1 日の歩み（MarketFlow.GoodsLn の 1 日ずつの周）＝元の単価 0.14748×新÷旧 0.358。比は、同じ盤（種 11 の世界の 116 万 行）で、旧の歩みの写し（試験の OldGoodsWalk）と交互に測った最小どうし。
     /// </summary>
-    public const double ClearingAheadSolveUnitMicros = 0.25;   // 1 件＝止まる在庫を 1 回解く手間のうち、歩みの刻みでない分。種 11 の世界の 29 万行（在庫が必要の側より少ない財・払いは値段の 0.6 と 0.85 倍）で、全体の時間から刻みの分を引いた残りを台帳の尺度に直した値（3 回の測りで 0.11〜0.25）の悪い側
     public const double PriceDailyGoodsUnitMicros = 0.05280;
+    public const double ClearingAheadSolveUnitMicros = 0.25;   // 1 件＝止まる在庫を 1 回解く手間のうち、歩みの刻みでない分。種 11 の世界の 29 万行（在庫が必要の側より少ない財・払いは値段の 0.6 と 0.85 倍）で、全体の時間から刻みの分を引いた残りを台帳の尺度に直した値（3 回の測りで 0.11〜0.25）の悪い側
     /// <summary>
     /// 1 件＝生産者 1 つの動力の割合の判定（電化率・蒸気率・産出の読み）＋労働力の投入の有無の確かめ。〔履歴 MultiNationSim.cs#200〕
     /// </summary>
