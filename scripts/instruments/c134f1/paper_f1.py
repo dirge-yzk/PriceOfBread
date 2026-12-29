@@ -10,6 +10,16 @@ NAT = ['イギリス', 'フランス', 'プロイセン', 'アメリカ', '日�
 WIN = [(1783, 1783), (1784, 1814), (1815, 1849), (1850, 1879), (1880, 1913), (1914, 1950)]
 MOB = 0.02
 d = sys.argv[1]; sb = int(sys.argv[2])
+# (2387) 列 famineGated は (2382) で urxpd_s から消えた（m2384 の生には無い）＝無い生なら名を書いて止める
+def _need_famine_gated(dirs):
+    import glob
+    for d_ in dirs:
+        for p_ in sorted(glob.glob(os.path.join(d_, 'urxpd_s*.tsv')))[:1]:
+            with open(p_, encoding='utf-8') as f_: h_ = f_.readline().rstrip('\r\n').split('\t')
+            if 'famineGated' not in h_:
+                sys.stderr.write(f'列 famineGated が無い：{p_}（urxpd_s から (2382) で消えた列）＝この読み手は m2381 までの生だけを読める' + chr(10)); sys.exit(2)
+_need_famine_gated([d])
+
 acc = collections.defaultdict(lambda: collections.defaultdict(list))   # (nation, win) -> col -> [per-seed]
 for s in range(sb, sb + 10):
     p = os.path.join(d, f'urxpd_s{s}.tsv')
