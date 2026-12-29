@@ -1930,6 +1930,7 @@ public sealed class Simulation
         World.Cost[CostLedger.TownFoodCosts] += World.Regions.Count;   // 計算量の台帳：農村と町の移りの食の代金
         foreach (var r in World.Regions)
         {
+            if (Instruments.On && !World.WarmupFrozen) Instruments.LearnMonth(World, r);   // 段 0 の計器 learn_s：月の終わりの移りの前の、その月の市場と国の払いの比
             Meritocracy.EnterProfessions(r, World);   // 学費を買えた人が専門職へ移る（人数は月の頭に数えてある）
             var food = EconomyStep.FoodCostPerHead(r, World.Coef, World);   // 今月の決算の後の棚
             if (Instruments.On && !World.WarmupFrozen) Instruments.UrxPd(World, r, food, serfFree);   // WarmupFrozen〔履歴 Simulation.cs#264〕

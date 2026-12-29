@@ -80,7 +80,7 @@ public static partial class Instruments
     }
 
     /// <summary>社会移動の末：区間を閉じる。</summary>
-    internal static void ClsEnd() { _clsCur = null; _midRegion = null; _midAcc = null; _merchPop = null; _midMonth = false; }
+    internal static void ClsEnd() { _clsCur = null; _midRegion = null; _midAcc = null; _merchPop = null; _midMonth = false; _learnRegion = null; }
 
     /// <summary>道の札を置く（段は直の Move へ戻す）。</summary>
     internal static void ClsRoute(int route) { _clsRoute = route; _clsStage = ClsStDirect; }
@@ -91,7 +91,7 @@ public static partial class Instruments
     /// <summary>1 本の移りの前：出し手と受け手の Size を置く。</summary>
     internal static void ClsMoveBegin(Pop from, Pop to)
     {
-        if (_clsCur is null && _midAcc is null) return;
+        if (_clsCur is null && _midAcc is null && _learnRegion is null) return;
         _clsF0 = from.Size; _clsT0 = to.Size; _clsChild0 = ClsChild(from);
     }
 
@@ -99,9 +99,10 @@ public static partial class Instruments
     internal static void ClsMoveEnd(Pop from, Pop to)
     {
         var a = _clsCur;
-        if (a is null && _midAcc is null) return;
+        if (a is null && _midAcc is null && _learnRegion is null) return;
         double outK = _clsF0 - from.Size, inK = to.Size - _clsT0;
         if (outK == 0 && inK == 0) return;
+        LearnMove(from, to, outK);
         MidMove(from, to, outK, inK);   // (2189) merch_s の末尾の列
         if (a is null) return;
         int fc = ClsId(from), tc = ClsId(to);
