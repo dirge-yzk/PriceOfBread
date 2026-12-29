@@ -130,7 +130,8 @@ public class VolunteerPayTests(ITestOutputHelper output)
     [Fact]
     public void 門4_国に兵が1人も居なくても次の四半期に入る人が居る()
     {
-        var (_, w, c) = Board([0.0]); Assert.Equal(0.0, w.SoldierSizeK()); Jobless(w, c); Assert.True(w.FiscalFundingRatio.Value > 0, "前提：国庫が払っている");
+        var (_, w, c) = Board([0.0]); Assert.Equal(0.0, w.SoldierSizeK()); Jobless(w, c); c.UpperFallRatePerQuarter = new(0); c.MiddleExitRatePerQuarter = new(0); c.PromotionSpeedPerQuarter = new(0);   // 上と中の層から落ちる人は暮らしを比べずに入る＝下の層の職を探す人だけを見る
+        Assert.True(w.FiscalFundingRatio.Value > 0, "前提：国庫が払っている");
         foreach (var r in w.Regions) if (r.SoldierPopIndex >= 0) Soldier(r).EarnedPerMonth = Soldier(r).LastEarnedPerMonth = new MoneyPerMonth(0);
         Meritocracy.Step(w, c);
         Assert.True(w.SoldierSizeK() > 0, "兵 0 の国は二度と兵が入らない");
@@ -138,7 +139,7 @@ public class VolunteerPayTests(ITestOutputHelper output)
 
     static void Jobless(World w, Coefficients c)
     {
-        foreach (var r in w.Regions) foreach (var p in r.Pops) if (!p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB)) p.UnemploymentRate = p.UnemploymentEma = new Share(0.3);
+        foreach (var r in w.Regions) foreach (var p in r.Pops) if (!p.IsSoldier) p.UnemploymentRate = p.UnemploymentEma = new Share(p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB ? 0.3 : 0.0);
     }
 
     [Fact]
@@ -196,7 +197,8 @@ public class VolunteerPayTests(ITestOutputHelper output)
                 if (Meritocracy.ClassOf(r, i) == 0) p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(own * p.Size);
             }
             s.Size = n; f.Size = men - n; f.EarnedPerMonth = f.LastEarnedPerMonth = new MoneyPerMonth(own * f.Size); f.UnemploymentEma = new Share(0.05 * seat0 / (c.JobSearchRatePerQuarter.Value * f.Size));
-            Pay(w, c, 1.0); Soldier(r).UnemploymentRate = new Share(0); Meritocracy.Step(w, c); n = s.Size * 0.99;
+            Pay(w, c, 1.0); var claim = new double[w.Regions.Count]; Military.SoldierPay(w, c, w.MilitarySpending.Value, out _, claim); s.EarnedPerMonth = s.LastEarnedPerMonth = new MoneyPerMonth(claim[0]);   // 首都の兵が受け取るのは本体が請求した額（幹部の給与 0 の盤）
+            s.UnemploymentRate = new Share(0); Meritocracy.Step(w, c); n = s.Size * 0.99;
         }
         return n / seat0;
     }
