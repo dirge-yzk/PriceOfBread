@@ -76,6 +76,7 @@ public class InstrumentsCollectionGuardTests
         {
             if (pend is null && Declares(s[i]) && !s[i].Contains("=>")) pend = (TypeName(s[i]), i);
             if (pend is { } pl && pl.Line == i && s[i].IndexOf('{') is var ob and >= 0 && MemberDecl.Match(s[i][(ob + 1)..]) is { Success: true } om) decls.Add((i, om.Groups[1].Value, types.Count));   // (2404) (b) 1 行で書いた内側の型の中の関数も宣言に数える（型はこの行の { で積まれる）
+            if (stack.Count > 0 && stack[^1] is null && stack.LastOrDefault(x => x is not null) is { } lo && MemberDecl.Match(s[i]) is { Success: true } lm && !System.Text.RegularExpressions.Regex.IsMatch(s[i], @"^\s*(?:return|new|await|else|throw|yield|case|goto|using)\b")) decls.Add((i, lm.Groups[1].Value, lo));   // (2404) (b) 関数の本体の中の局所関数も、囲む型の宣言に数える（名の隠れる範囲は型の中の全体＝別の関数の呼びも自分の物と読む粗さ）
             if (stack.Count > 0 && stack[^1] is { } top)
             {
                 var md = MemberDecl.Match(s[i]);
@@ -407,6 +408,9 @@ public class InstrumentsCollectionGuardTests
         Red(Case(RigA, ""), "var r = new A.Rig();");
         string t = Case(HelpA, "        sealed class Inner { public void Help() { } }\n");
         Green(t, "new Inner().Help();"); Green(t, ""); Red(t, "Help();");
+        Green(Case(HelpA, ""), "\n        void Help() { }\n        Help();\n        ");   // 局所関数（本体の中の宣言）は自分の物
+        var viaReturn = Scan(Case(HelpA, "").Replace("MARK", "\n        return;\n        Help();\n        ").Replace("public void T() { ", "public void T()\n        { "));   // 局所関数の宣言でない呼びは赤のまま（return・呼びの行は宣言に数えない）
+        Assert.Single(viaReturn.Bad);
     }
 
     /// <summary>(c) 自分の Rig を持つ B が new A.Rig() と書けば、それは A の作り物＝赤。自分の Rig を new Rig() で作るのは緑のまま。</summary>
