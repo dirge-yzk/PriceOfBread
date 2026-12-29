@@ -73,7 +73,7 @@ public class FuelOperatingCostTests
         Assert.Equal(money0, r.SumSavings().Value, 6);   // 商人→生産者所有者のpop間移転＝地域の総貯蓄は不変（保存）
     }
 
-    // ★2026-09-26（回4-3・項目8）：船は州ごとに容量あたりの総費用が安い1財だけを欲しがる。
+    // ★2026-09-26（回4-3・項目8）：船は容量あたりの総費用が安い1財だけを欲しがる（売り手は同じ国の一番安い州＝ShipBuyNationTests・この盤は 1 州）。
     //   全ての活動州で帆船(84)と汽船(85)の値段・在庫・生産と、燃料（石炭＝参照価格・重油は高値で二択から外す）をそろえ、
     //   商人と投資家の財布を潤沢にして Transport.Step を直接呼ぶ。frontierTech＝前線技術（汽船の機関の時代係数 era の時計）。
     //   steamKnown＝国が汽船を発見したか（★2026-10-01 段2A＝汽船の解禁度は発見の表の2値＝旧の州の技術 regionTech の傾斜〔(技術−0.5)÷1〕に代わる）。
@@ -84,6 +84,7 @@ public class FuelOperatingCostTests
         var w = sim.World;
         foreach (var r in w.Regions) r.LastTradePotential = 0.08 * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝単独の Simulation は清算を回さず潜在量が 0＝RailInfraTransportTests と同じ均等の潜在量を置く
         w.ShipCapacity = 0;   // 目標との差を最大に＝必ず買いに行く
+        foreach (var r in w.Regions) r.IsPort = true;   // 盤面の前提：船の売り手は海へ出る港を持つ州だけ（単独の仏の 1 州の盤は港の印を持たない）
         w.Discovered[Catalog.DiscoveryRowOf(Catalog.SteamshipId, "")] = steamKnown;   // 州は国の配列を参照する（8四半期の月次で写し済み）
         foreach (var r in w.Regions)
         {

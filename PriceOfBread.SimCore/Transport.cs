@@ -12,7 +12,7 @@ public static class Transport
         double railGate = RailBuyGate(w) ? 1.0 : 0.0;   // (1457) 未発見の国も世界のどこかが作れれば輸入で買う（作るのは自国の発見の門）
         BuyRail(w, c, [c.RailGoodId, c.LocoGoodId], RailTarget(w) * railGate, rm);   // (1881) 鉄道は (1＋船の負担) を掛けない目標（負担は清算の海運だけを割る）
         double shipBefore = w.ShipCapacity;
-        var (shipAdd, steamAdd) = BuyToward(w, c, c.ShipGoodIds, target, shipPreDecay);
+        var (shipAdd, steamAdd) = BuyShips(w, c, target, shipPreDecay);
         if (shipAdd > 0)
         {
             double s = (w.ShipSteamShare.Value * shipBefore + steamAdd) / w.ShipCapacity;
@@ -104,27 +104,60 @@ public static class Transport
         to.ShipCapacity = tot;
     }
 
-    private static void BuyShipFuel(World w, Coefficients c)
+    /// <summary>汽船の燃料を買う州か（商人か投資家の居る州）。燃料の買いと、船の選びの燃料の費用が同じ物を読む。</summary>
+    private static bool BuysShipFuel(Region r) => (r.MerchantPopIndex >= 0 || r.InvestorPopIndex >= 0) && Catalog.CoalId < r.Markets.Length;
+
+    /// <summary>汽船の燃料の、州ごとの月の量（石炭の単位）。船隊に汽船が無いか、買う州が無ければ 0。</summary>
+    private static double ShipFuelPerRegion(World w, Coefficients c)
     {
         double totalWant = c.ShipFuelRate * (w.ShipCapacity - Colonial.OccupiedShipCapacity(w)) * w.ShipSteamShare.Value;
-        if (!(totalWant > 1e-9)) return;
+        if (!(totalWant > 1e-9)) return 0;
         int regCount = 0;
         foreach (var r in w.Regions) if ((r.MerchantPopIndex >= 0 || r.InvestorPopIndex >= 0)) regCount++;
-        if (regCount == 0) return;
-        double per = totalWant / regCount;
+        return regCount == 0 ? 0 : totalWant / regCount;
+    }
+
+    private static void BuyShipFuel(World w, Coefficients c)
+    {
+        double per = ShipFuelPerRegion(w, c);
+        if (!(per > 0)) return;
         foreach (var r in w.Regions)
         {
-            int buyerIdx = r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex;
-            if (buyerIdx < 0 || Catalog.CoalId >= r.Markets.Length) continue;
-            var buyer = r.Pops[buyerIdx];
+            if (!BuysShipFuel(r)) continue;
+            var buyer = r.Pops[r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex];
             var (fuelG, want) = Colonial.ChooseFuelGood(r, c, per);
             InternationalMarket.Procure(w, r, fuelG, want, buyer);
         }
     }
 
+    /// <summary>汽船 1 容量あたりの一生の燃料の費用（国で 1 つ）＝燃料を買う州の、選んだ燃料の〈石炭 1 単位分の値段〉の平均×月の燃料÷月の減り。
+    /// 売り手の州の石炭の値段は読まない。燃料の選びに渡す量は次に買う州ごとの量（船隊に汽船が無い間は 1）。足す順は州の番号の順。</summary>
+    internal static double ShipFuelCost(World w, Coefficients c)
+    {
+        if (!(c.ShipFuelRate > 0)) return 0;
+        double per = ShipFuelPerRegion(w, c);
+        if (!(per > 0)) per = 1.0;
+        double sum = 0; int n = 0;
+        foreach (var r in ById(w))
+        {
+            if (!BuysShipFuel(r)) continue;
+            var (fuelG, qty) = Colonial.ChooseFuelGood(r, c, per);
+            sum += r.Markets[fuelG].Price * (qty / per); n++;
+        }
+        return n == 0 ? 0 : c.ShipFuelRate * (sum / n) / c.TransportDecay;
+    }
+
+    /// <summary>国の州を番号の順に並べた写し（足す順を州の並びに依らなくする）。</summary>
+    private static List<Region> ById(World w)
+    {
+        var l = new List<Region>(w.Regions);
+        l.Sort((x, y) => x.Id.CompareTo(y.Id));
+        return l;
+    }
+
     /// <summary>(1716) c212ts 海運の容量の不動点（純関数・状態を書かない）＝月の歩（Step）の規則で容量が変わらない値。開幕の解き（(1906) で旗を焼き込み＝Simulation.SolveOpeningTransport・0＝Simulation.SolveOpeningStockCredit）が読む。
     /// (1885) c261sr Step の順＝減耗 cap'＝(1−d)×cap → 船の買い〈沈んだ分 cap−cap'＋建てる速さ r×(T−cap)〉（ShipWantPerRegion・買い切れる時）→ cap＋r×(T−cap)。これが cap に等しい値＝目標 T（r と d の値に依らない）。
-    /// 投資家の居る州が無い国は Step が船を買わない（BuyToward の regCount 0）＝減耗だけ＝0。r＝0（投資家あり）か d＝0（投資家なし）は全ての値が不動点＝今の値を返す。</summary>
+    /// 投資家の居る州が無い国は Step が船を買わない（買い手の州が 0）＝減耗だけ＝0。r＝0（投資家あり）か d＝0（投資家なし）は全ての値が不動点＝今の値を返す。</summary>
     internal static double ShipFixedPoint(World w, Coefficients c)
     {
         bool inv = false;
@@ -138,7 +171,7 @@ public static class Transport
 
     /// <summary>(1725) c215te 船の買いの州ごとの量（1 単位の数・純関数）。(1885) c261sr ＝〈この月に沈んだ分（減耗の前の容量 capBefore−減耗の後の容量）＋(目標−capBefore)×建てる速さ〉÷1 単位の容量÷投資家の居る州の数。
     /// 買い切れる時の月の後の容量＝capBefore＋r×(目標−capBefore)＝不動点が目標ちょうど（旧〈(目標−減耗の後の容量)×r〉は 0.898×目標に止まった）。容量が目標の r÷(r−d) 倍以上なら 0（船を売らない）。
-    /// 1 単位の数が 0 以下か投資家の居る州が無ければ 0（(2100) c313ds 塵の桁の崖 1e-9 を消した）。月の歩（BuyToward）と開幕の解き（解いた容量の保ちの買い）が同じこの 1 本を読む。</summary>
+    /// 1 単位の数が 0 以下か投資家の居る州が無ければ 0（(2100) c313ds 塵の桁の崖 1e-9 を消した）。月の歩（BuyShips）と開幕の解き（解いた容量の保ちの買い）が同じこの 1 本を読む。</summary>
     internal static double ShipWantPerRegion(World w, Coefficients c, double target, double capBefore)
     {
         double sunk = capBefore - ShipAfterDecay(capBefore, c);
@@ -149,31 +182,152 @@ public static class Transport
         return regCount == 0 ? 0 : gapUnits / regCount;
     }
 
-    /// <summary>船の買い（国の容量へ足す）。州の線路は BuyRail。</summary>
-    private static (double Total, double Steam) BuyToward(World w, Coefficients c, int[] goods, double target, double shipPreDecay)
+    /// <summary>州から海へ出る港までの陸の距離（km）。港の州は 0。内陸の州は清算と同じ港（直前の清算が借りた外国の港、無ければ自国の港）。海へ出る港が無ければ無限。</summary>
+    internal static double SeaPortKm(Region r)
     {
-        double addTotal = 0, addSteam = 0;
-        double perGood = ShipWantPerRegion(w, c, target, shipPreDecay);   // (1725) 開幕の解き（保ちの買い）と同じ純関数・(1885) 減耗の前の容量を渡す（中で減耗の後を同じ ShipAfterDecay で導く）
-        if (!(perGood > 0) && !double.IsNaN(perGood)) return (0, 0);   // (1725) 0 を返すのは旧の 2 つの return（差 0 以下・投資家の居る州 0）だけ＝NaN は旧と同じく先へ通す（毒を隠さない）
+        if (r.IsPort) return 0;
+        if (r.LastTransitPortName.Length > 0)
+            for (int k = 0; k < 2; k++) { var (name, km) = r.PortLink(k); if (name == r.LastTransitPortName) return km; }
+        var own = r.PortLink(2);
+        return own.Name.Length > 0 ? own.LandKm : double.PositiveInfinity;
+    }
+
+    /// <summary>船の市場の、国で 1 つの読み：SteamMult＝汽船の容量の倍（門が閉じれば 0）・Fuel＝汽船 1 容量あたりの燃料の費用・SailOn と SteamOn＝国のどこかの州に在庫か流れ（前の月の産出＋輸入）のある財。</summary>
+    internal readonly record struct ShipView(double SteamMult, double Fuel, bool SailOn, bool SteamOn)
+    {
+        /// <summary>1 単位の容量。</summary>
+        internal double Cap(Coefficients c, int g) => c.TransportCapPerUnit * (g == c.ShipTier2GoodId ? SteamMult : 1.0);
+        /// <summary>1 容量あたりの費用＝代金÷1 単位の容量＋燃料（汽船だけ）。売り手の並びと残りの需要の財の選びが同じこの 1 本を読む。</summary>
+        internal double Cost(Coefficients c, int g, double unit) => unit / Cap(c, g) + (g == c.ShipTier2GoodId ? Fuel : 0.0);
+    }
+
+    internal static ShipView ViewShips(World w, Coefficients c)
+    {
+        double steamMult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId);
+        bool sail = false, steam = false;
+        foreach (var r in w.Regions)
+            foreach (int g in c.ShipGoodIds)
+            {
+                if (g < 0 || g >= r.Markets.Length) continue;
+                var m = r.Markets[g];
+                if (!(m.Stock > 1e-9 || m.LastProduced + m.LastImport > 0)) continue;
+                if (g == c.ShipTier2GoodId) steam = true; else sail = true;
+            }
+        steam &= steamMult > 0;
+        return new ShipView(steamMult, steam ? ShipFuelCost(w, c) : 0.0, sail, steam);
+    }
+
+    /// <summary>州が欲しがる船の財＝国のどこかに在庫か流れのある財のうち、この州の値段で 1 容量あたりが一番安い物（無ければ帆船）。買い切れなかった残りの需要の記帳と、開幕の解き（Simulation.SolveOpeningTransport）が読む。</summary>
+    internal static int ShipGoodWanted(Region r, Coefficients c, in ShipView v)
+    {
+        int pick = -1, sail = -1; double best = 0;
+        foreach (int g in c.ShipGoodIds)
+        {
+            if (g < 0 || g >= r.Markets.Length) continue;
+            bool steam = g == c.ShipTier2GoodId;
+            if (!steam && sail < 0) sail = g;
+            if (!(steam ? v.SteamOn : v.SailOn)) continue;
+            double cost = v.Cost(c, g, r.Markets[g].Price);
+            if (pick < 0 || cost < best) { pick = g; best = cost; }
+        }
+        return pick >= 0 ? pick : sail;
+    }
+
+    /// <summary>船の売り手 1 つ＝州×財。Cost＝1 容量あたりの費用（港までの陸の運賃と燃料を含む）・Src＝代金と運賃の率（買いの側 ProcureNationalFrom に渡す）。</summary>
+    internal readonly record struct ShipSeller(int Good, double Cap, double Cost, NationalSrc Src);
+
+    /// <summary>国の中の船の売り手を 1 容量あたりの費用の安い順に並べる（同じ費用は州の番号の順・買わない）。買い手の州の場所は費用に入らない＝船は港から自分で走る。
+    /// 内陸の州は、港までの陸の運賃（線路の買いと同じ率・距離は清算と同じ港まで・倍率は清算の港までの脚と同じ売り手の州の陸の倍率）が代金に乗る。海へ出る港の無い州は入らない。</summary>
+    internal static List<ShipSeller> ShipSellers(World w, Coefficients c, in ShipView v)
+    {
+        var l = new List<ShipSeller>();
+        (double Even, double TotalPot)? basis = null; double railTarget = 0;
         foreach (var r in w.Regions)
         {
-            if (r.InvestorPopIndex < 0) continue;
-            int buyerIdx = r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex;
-            var investor = r.Pops[buyerIdx]; w.Cost[CostLedger.TransportBuyScans] += goods.Length;   // (1485) 計算量の台帳（診断）：買いに進んだ州で見た財の数（計算に触れない）
-            var (pick, steamMult) = ShipPick(r, c, goods);   // (1725) 開幕の解き（選ばれた市場の在庫の置き）と同じ純関数
-            foreach (int gi in goods)
+            double km = SeaPortKm(r);
+            if (!double.IsFinite(km)) continue;
+            foreach (int g in c.ShipGoodIds)
             {
-                if (gi < 0 || gi >= r.Markets.Length) continue;
-                if (gi != pick) continue;
-                double mult = gi == c.ShipTier2GoodId ? steamMult : 1.0;
-                double want = perGood / mult;
-                double buy = InternationalMarket.Procure(w, r, gi, want, investor);
-                if (buy <= 0) continue;
-                double add = buy * c.TransportCapPerUnit * mult;
-                w.ShipCapacity += add;
-                addTotal += add;
-                if (gi == c.ShipTier2GoodId) addSteam += add;
+                if (g < 0 || g >= r.Markets.Length || (g == c.ShipTier2GoodId && !(v.SteamMult > 0))) continue;
+                var m = r.Markets[g];
+                if (!(m.Stock > 0 && m.Price > 0)) continue;
+                var src = new NationalSrc(r, m.Price, 0, 0, 0, 0, 0);
+                if (km > 0)
+                {
+                    if (r.RailTrack > 0 && basis is null) { basis = RailNeedBasis(w, c); railTarget = RailTarget(w); }   // 線路の無い州は取り分を読まない
+                    var (k, railK) = LandMul(w, c, r, railTarget, basis ?? (0.0, 0.0));
+                    double fr = c.FreightRatePer10Mm * (km * k) / Diplomacy.DistanceNormKm;
+                    src = new NationalSrc(r, m.Price * (1.0 + fr), fr, k, railK, 0, 0);
+                }
+                l.Add(new ShipSeller(g, v.Cap(c, g), v.Cost(c, g, src.Unit), src));
             }
+        }
+        l.Sort((x, y) => { int d = x.Cost.CompareTo(y.Cost); if (d == 0) d = x.Src.Src!.Id.CompareTo(y.Src.Src!.Id); return d != 0 ? d : x.Good.CompareTo(y.Good); });
+        return l;
+    }
+
+    /// <summary>船の買い手の州 1 つの、この月の控え（月の歩の中だけ）。Rem＝まだ欲しい量（容量の単位）・Bud＝月の初めの貯蓄から使った分を引いた残り・X＝今の売り手への注文（容量の単位）・Short＝その注文が貯蓄で決まった。</summary>
+    private sealed class ShipBuyer(Region r, Pop payer, double want)
+    {
+        internal readonly Region R = r; internal readonly Pop Payer = payer;
+        internal double Rem = want, Bud = Budget(payer), X; internal bool Short;
+    }
+
+    /// <summary>船の買い（国の容量へ足す）。買い手＝投資家の居る州（量は均等・払うのは商人、居なければ投資家）、売り手＝同じ国の船の在庫のある州を 1 容量あたりの費用の安い順（ShipSellers）。
+    /// 売り手の並びは全ての買い手で同じ＝安い売り手から順に、買い手ごとの〈残りの量〉と〈残りの貯蓄で払える量〉の小さい方を足し、在庫が足りなければ全員を同じ比で縮める。足す順は州の番号の順＝結果は州の並びに依らない（線路のある内陸の売り手の運賃だけは、国の産出の和と線路の目標の和を州の並びのまま足すので、並びを変えると丸めの桁が動きうる）。貯蓄は月の初めの額で読む。
+    /// 需要の記帳：買えた分は売り手の州（Procure が記す）。買い切れず、まだ払える残りは買い手の州の 1 つの財（ShipGoodWanted）に記す＝品切れの合図。払えない残りは記さない。</summary>
+    private static (double Total, double Steam) BuyShips(World w, Coefficients c, double target, double shipPreDecay)
+    {
+        double perUnit = ShipWantPerRegion(w, c, target, shipPreDecay);   // 開幕の解き（保ちの買い）と同じ純関数
+        if (!(perUnit > 0) && !double.IsNaN(perUnit)) return (0, 0);   // NaN は先へ通す（下の需要の記帳に出る＝毒を隠さない）
+        double addTotal = 0, addSteam = 0;
+        var buyers = new List<ShipBuyer>();
+        foreach (var r in ById(w))
+            if (r.InvestorPopIndex >= 0)
+                buyers.Add(new ShipBuyer(r, r.Pops[r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex], perUnit * c.TransportCapPerUnit));
+        var view = ViewShips(w, c);   // 残りの需要の財の候補は、買う前の盤で読む
+        var rec = Instruments.On ? Instruments.ShipBuyOf(w) : null;
+        w.Cost[CostLedger.TransportBuyScans] += w.Regions.Count * c.ShipGoodIds.Length;   // 計算量の台帳（診断）：売り手の並びで見た州×財と、下の売り手×買い手（計算に触れない）
+        foreach (var s in ShipSellers(w, c, view))
+        {
+            var from = s.Src.Src!;
+            w.Cost[CostLedger.TransportBuyScans] += buyers.Count;
+            double ask = 0;
+            foreach (var b in buyers)
+            {
+                double can = b.Bud / s.Src.Unit * s.Cap;
+                b.Short = can < b.Rem;
+                b.X = b.Short ? can : b.Rem;
+                if (!(b.X > 0)) b.X = 0;
+                ask += b.X;
+            }
+            if (!(ask > 0)) break;   // 全員が買い終えたか、貯蓄が尽きた
+            double stock = from.Markets[s.Good].Stock * s.Cap, f = stock < ask ? stock / ask : 1.0;
+            foreach (var b in buyers)
+            {
+                if (!(b.X > 0)) continue;
+                double x = b.X * f, q = x / s.Cap;
+                double add = ProcureNationalFrom(w, s.Good, q, b.Payer, s.Src) * s.Cap;
+                b.Rem = System.Math.Max(0, b.Rem - x);   // 割り当てで引く（買えた量の丸めを次の売り手へ回さない）
+                b.Bud = b.Short && f >= 1.0 ? 0.0 : System.Math.Max(0, b.Bud - q * s.Src.Unit);
+                if (!(add > 0)) continue;
+                w.ShipCapacity += add; addTotal += add;
+                rec?.Bought(b.R, from, s.Good == c.ShipTier2GoodId, add);
+                if (s.Good == c.ShipTier2GoodId) addSteam += add;
+            }
+        }
+        foreach (var b in buyers)
+        {
+            int g = ShipGoodWanted(b.R, c, view);
+            double cap = view.Cap(c, g), noted = 0;
+            if (!(b.Rem <= 0) && g >= 0)
+            {
+                var m = b.R.Markets[g];
+                double q = b.Rem / cap;
+                noted = m.Price > 0 ? System.Math.Min(q, b.Bud / m.Price) : q;
+                m.LastDemand += noted;
+            }
+            rec?.Left(perUnit * c.TransportCapPerUnit, b.Rem, noted * cap);
         }
         return (addTotal, addSteam);
     }
@@ -349,7 +503,7 @@ public static class Transport
     /// 売り買いは Procure を売り手の州で呼ぶ（売り手の州の在庫・売り上げ・需要の記帳と、売り手の生産者への払いは州の調達と同じ道）。
     /// 運賃＝荷価×FreightRatePer10Mm×陸の等価距離÷DistanceNormKm。陸の等価距離は清算の陸の道（BilateralMarket.PairKmCore の viaLand）と同じ形＝道の距離×½×(両端の陸の倍率の和)・陸の倍率＝((1−φ)×馬の地形の費用＋φ×鉄道の地形の費用×RailCostFraction)×LandSeaCostRatio（清算の州ごとの線路の道と同じ）。
     /// 運賃の払い先は清算の陸の運びの記帳（railRecv と freightPool）の形を国の中に写す：両端の鉄道の分（φ×鉄道の費用×LandSeaCostRatio÷両端の倍率の和）は端の州の投資家へ（買い手の州の分は払い手自身＝動かさない）・残りは国の商人へ。
-    /// 陸の道が無い州（座標が無い・道の距離が無限）からは買わない。戻り値＝買えた単位。
+    /// 陸の道が無い州（座標が無い・道の距離が無限）からは買わない。船の買い（BuyShips）も同じ払いを使う（陸の脚は売り手の州から港まで＝買い手の側の倍率は 0）。戻り値＝買えた単位。
     /// (1473) 買いの側：選んだ候補 ns から deficit 単位まで（貯蓄÷運賃つきの値段で縛る）買い、運賃を払う。戻り値＝買えた単位。</summary>
     internal static double ProcureNationalFrom(World w, int gi, double deficit, Pop investor, NationalSrc ns)   // internal：試験が NationalSources と並べて直に呼ぶ
     {
@@ -398,29 +552,4 @@ public static class Transport
     /// <summary>(1477) 線路と機関車を買う門（Step の railGate と計器 trrail_s・trnation_s が同じ式を読む）＝世界の発見の和（単独の世界は自国）。
     /// 清算の陸の運び賃の門（BilateralMarket の rg0＝自国の発見）とは別の門。</summary>
     internal static bool RailBuyGate(World w) => Discovery.RailTransport(w.WorldDiscovered ?? w.Discovered);
-
-    /// <summary>(1725) c215te 州で買う船の財の選び（純関数）＝1 容量あたりの値段（汽船は燃料の費用を足す）が最も安い財。汽船は門が開き、在庫か流れがある時だけ。
-    /// 戻り値＝(選んだ財〔無ければ −1〕, 汽船の倍率＝汽船の容量の倍率×門)。月の歩（BuyToward）と開幕の解き（Simulation.SolveOpeningTransport）が同じこの 1 本を読む。</summary>
-    internal static (int Pick, double SteamMult) ShipPick(Region r, Coefficients c, int[] goods)
-    {
-        double steamGate = Discovery.GoodGate(r, c.ShipTier2GoodId);
-        double steamMult = c.ShipTier2CapMult * steamGate;
-        int pick = -1;
-        double best = 0;
-        foreach (int gi in goods)
-        {
-            if (gi < 0 || gi >= r.Markets.Length) continue;
-            var mg = r.Markets[gi];
-            bool steam = gi == c.ShipTier2GoodId;
-            if (steam && !(steamGate > 0 && (mg.Stock > 1e-9 || mg.LastProduced + mg.LastImport > 0))) continue;
-            double cost = mg.Price / (c.TransportCapPerUnit * (steam ? steamMult : 1.0));
-            if (steam && c.ShipFuelRate > 0)
-            {
-                var (fuelG, fuelQty) = Colonial.ChooseFuelGood(r, c, 1.0);
-                cost += c.ShipFuelRate * r.Markets[fuelG].Price * fuelQty / c.TransportDecay;
-            }
-            if (pick < 0 || cost < best) { pick = gi; best = cost; }
-        }
-        return (pick, steamMult);
-    }
 }
