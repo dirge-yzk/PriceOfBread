@@ -1,4 +1,4 @@
-# (2328) 基M＝keep_2396/base_ins・基S11＝keep_2396/a11（今の基線）。腕の 2 つの引数は必須で、基線と同じ道（samefile）・存在しない道なら終了 2。
+# (2328) 基M＝keep_2400/base_ins・基S11＝keep_2400/a11（今の基線）。腕の 2 つの引数は必須で、基線と同じ道（samefile）・存在しない道なら終了 2。
 import statistics as st,math,collections
 W='D:/PoB_work/'
 def _need(a,base):   # (2334) 腕の 2 つの引数（M の生・S11 の生）は必須。無い・存在しない・基線と同じ道・2 つが同じ道なら終了 2。同じ道かは os.path.samefile（絶対の道・大文字小文字・区切りの違いも同じと見る）。絶対の道（/ 区切り）で返す
@@ -20,9 +20,9 @@ def _need(a,base):   # (2334) 腕の 2 つの引数（M の生・S11 の生）�
     for x,b in zip(n,base):
         if same(x,W+b): use('基線と同じ道：'+x)
     return n
-M,S11=_need(__import__('sys').argv[1:],('keep_2396/base_ins','keep_2396/a11'))
+M,S11=_need(__import__('sys').argv[1:],('keep_2400/base_ins','keep_2400/a11'))
 WORK=(__import__('sys').argv[3] if len(__import__('sys').argv)>3 else W+'m2371_work').rstrip('/')+'/'   # (2328) low10.py の出力先（引数 3・既定 D:/PoB_work/m2371_work）
-A=[('基M',W+'keep_2396/base_ins',range(1,11)),('腕M',M,range(1,11)),('基S11',W+'keep_2396/a11',range(11,21)),('腕S11',S11,range(11,21))]   # 引数 1＝M の生・2＝S11 の生
+A=[('基M',W+'keep_2400/base_ins',range(1,11)),('腕M',M,range(1,11)),('基S11',W+'keep_2400/a11',range(11,21)),('腕S11',S11,range(11,21))]   # 引数 1＝M の生・2＝S11 の生
 def _low(nm,d):   # (2334) low10 の出力が読めない・腕の道が low10 を回した時と違う＝〈読めない〉で終了 3（空の表を 0 と読まない）
     import sys,os
     def die(m): print('読めない：'+m+'（先に low10.py を同じ腕で回す）',file=sys.stderr); sys.exit(3)
