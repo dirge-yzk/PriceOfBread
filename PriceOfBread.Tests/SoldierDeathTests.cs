@@ -178,6 +178,7 @@ public class SoldierDeathTests
     {
         var sim = new Simulation(NationConfig.France().ToScenario(17), new NullAgent()); sim.Run(1);
         var w = sim.World; var c = w.Coef;
+        c.MaxSoldierFraction = new Share(1e-12);   // 席をほぼ 0＝空席の分の給与が立たない盤（空席の在る盤は VolunteerPayTests）
         foreach (var r in w.Regions) PlaceOwn(r, c, own);
         return (w, w.Region, c, Soldier(w.Region), Farmer(w, w.Region));
     }
@@ -292,7 +293,7 @@ public class SoldierDeathTests
         var plain = new[] { Read(0), Read(1) };
         try
         {
-            Meritocracy.HoldSeat(w, rs[0], Soldier(rs[0]), c, 1.0);
+            Meritocracy.HoldSeat(w, rs[0], Soldier(rs[0]), c, 0.0, 1.0);
             Assert.Equal(plain[0], Read(0)); Assert.Equal(plain[1], Read(1));   // 控えたのは 1 つ目の州だけ＝2 つ目は自分の値
         }
         finally { Held.SetValue(null, null); }
@@ -308,7 +309,7 @@ public class SoldierDeathTests
             double before = Meritocracy.SeatIncome(w, r, s, f, c);
             try
             {
-                Meritocracy.HoldSeat(w, r, s, c, 1.0);   // 国の兵は満額を受け取っている＝比 1
+                Meritocracy.HoldSeat(w, r, s, c, 0.0, 1.0);   // 国の兵は満額を受け取っている＝比 1
                 Rel(before, Meritocracy.SeatIncome(w, r, s, f, c), 1e-12, $"兵 {size}：控えた直後");
                 s.Size = 1.5 * size + 10.0;   // 稼ぎの欄は動かない（Pop.Blend と同じ）
                 Rel(before, Meritocracy.SeatIncome(w, r, s, f, c), 1e-12, $"兵 {size}：兵が増えた後");
@@ -321,7 +322,7 @@ public class SoldierDeathTests
     /// <summary>社会移動を 1 回。農民（先の送り手・稼ぎ 0）と労働者（後の送り手・兵の席の 0.7 倍÷昇格の倍率を稼ぐ）の失業を置き、兵の増えと、労働者から出るはずの人数を返す。</summary>
     static (double Gain, double WorkerFlow) TwoSenders(bool workersToo, double startShare)
     {
-        var (w, r, c, s, f) = SeatBoard(0.0); Law(w, ConscriptionLaw.Volunteer);
+        var (w, r, c, s, f) = SeatBoard(0.0); Law(w, ConscriptionLaw.Volunteer); c.MaxSoldierFraction = new Coefficients().MaxSoldierFraction;
         c.UpperFallRatePerQuarter = new(0); c.MiddleExitRatePerQuarter = new(0); c.PromotionSpeedPerQuarter = new(0);   // 兵の席へ来るのは失業者だけにする
         Pop? g = null; int gi = -1;
         for (int i = 0; i < r.Pops.Count; i++) if (r.Pops[i] is { IsSoldier: false, Size: > 1 } p && p.ClassId == c.SoldierRecruitClassB && Meritocracy.ClassOf(r, i) == 0) { g = p; gi = i; break; }

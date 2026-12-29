@@ -89,9 +89,9 @@ public class SoldierVacancyFromZeroTests
             foreach (var p in r.Pops) if (p.IsSoldier) { s ??= p; }
             if (s is null || !(s.Size > 1e-9)) continue;
             num += Math.Max(0, s.EarnedPerMonth.Value);
-            den += s.Size * (RecruitWageLaborPriceTests.HandUnit(r, c, keep) + HandCadre(w, r, c));
+            den += s.Size * (VolunteerPayTests.HandMultiple(w, c, r) * RecruitWageLaborPriceTests.HandUnit(r, c, keep) + HandCadre(w, r, c));   // 志願制の空席の倍は基本の単価だけに掛かる
         }
-        return den > 1e-9 ? num / den : 0;
+        return den > 1e-9 ? num / den : w.FiscalFundingRatio.Value;
     }
 
     [Fact]
@@ -105,7 +105,8 @@ public class SoldierVacancyFromZeroTests
         Assert.True(k > 0 && Math.Abs(k - 1) > 1e-3, $"前提：受け取りの比が 0 か 1（{k:R}）＝比を外す突然変異が見えない盤面");
         double got = Meritocracy.SeatIncome(b.W, b.R, b.Soldier, b.Farm, b.C);
         double cadre = b.W.MilitaryTrainingFill * b.C.MilitaryCadrePayRatio;   // (2199) 首都の食の値は 0（Make）＝基本の単価 3.0・幹部の分 3.0×充足×割合
-        Assert.Equal(Unit * (1 + cadre) * k * perHead, got, 12);
+        double mult = VolunteerPayTests.HandMultiple(b.W, b.C, b.R); Assert.True(mult > 100, $"前提：兵 0 の州の席が百人より多い（倍 {mult:R}）"); double want = Unit * (mult + cadre) * k * perHead;
+        Assert.True(Math.Abs(got - want) <= 1e-9 * want, $"{got:R} ≠ {want:R}");
         // 徴兵の国は頭数あたり（keep＝Simulation.cs:1754 と同じ）＝母数の人力の労働の賃金の和÷頭数の和（試験の手の和）・比も頭数あたりの単価で割る
         double pe = RecruitWageLaborPriceTests.HandBill(b.R, b.C), pa = RecruitWageLaborPriceTests.HandPool(b.R, b.C).Heads;   // (1826) c246rw 母数の人力の労働の賃金の和÷頭数の和
         b.W.ConscriptionLaw = ConscriptionLaw.Selective;
@@ -137,7 +138,7 @@ public class SoldierVacancyFromZeroTests
             foreach (var p in r.Pops) if (p.IsSoldier && !ReferenceEquals(p, b.Soldier)) p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(0);   // 他の州の兵の今の所得 0
         b.Soldier.EarnedPerMonth = b.Soldier.LastEarnedPerMonth = new MoneyPerMonth(1000.0 * b.Soldier.Size);   // 首都の兵 1 人の給与 1000
         double perHead = b.Farm.AgeShare(16, 60);
-        double seatRead = (Unit + HandCadre(b.W, b.R, b.C)) * HandRate(b.W, b.C, keep: false);   // 大きさ 0 の読みで読んだときの首都の兵 1 人の給与（国の比で薄まる）
+        double seatRead = (VolunteerPayTests.HandMultiple(b.W, b.C, b.R) * Unit + HandCadre(b.W, b.R, b.C)) * HandRate(b.W, b.C, keep: false);   // 大きさ 0 の読みで読んだときの首都の兵 1 人の給与（国の比で薄まる）
         Assert.True(seatRead < 900.0, $"前提：国の比で読むと首都の兵の給与が 900 を下回る盤面（{seatRead:R}）");
         b.Other!.EarnedPerMonth = b.Other.LastEarnedPerMonth = new MoneyPerMonth(900.0 * perHead * b.Other.Size);   // 競う職＝兵の今の読みの 0.9 倍（新しい読みより上）
         double flow = 0.01 * b.Farm.Size;

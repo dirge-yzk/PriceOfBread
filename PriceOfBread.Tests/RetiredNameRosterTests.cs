@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedSoldierCashPay", new Regex(@"\bSoldierCashPayFull\b", RegexOptions.Compiled), "2026-12-30", "線 fx/soldierpay（〈AI の推奨・確認待ち〉・設計 root1228_soldierpay.md）：代金の分の和だけを数える写しの環。請求・艦の予算・予測が読む 1 本 Military.SoldierPay が同時に返す"),
         ("DeletedVintage2386", new Regex(@"\b(OldVintageCapital|StrandedVintage|ProductiveIndustrialization|LaborFloorOffGate)\b", RegexOptions.Compiled), "2026-12-29", "(2386) c377dm 名簿 4 の残りと旗 LaborFloorOffGate（値 2.0・0 より大きいかだけを読む＝条件は常に真・作者 2026-10-20「理由のない底よりは、底なしの方が健全です。」で既定 2）。名簿 4 の残り（〈AI の推奨・確認待ち〉）：旧世代の設備の 2 欄と、それを足し引きする稼働の量。書き手は減価の 2 行だけで開幕から常に 0 だった＝欄・読み・画面の札ごと消した"),
         ("DeletedHc2385", new Regex(@"\bHealthcareRealGate\b", RegexOptions.Compiled), "2026-12-23", "台帳 A150・名簿 290・515・(2385) c377hc（〈AI の推奨・確認待ち〉）：医療の値から〈社会保障×支払い率〉の項と〈医者の役務÷0.5〉の頭打ちを係数ごと消した（医療の値＝0.5×医者の役務の充足の 1 行）。社会保障が医者の役務へ届くのは、給付と年金が手持ちを増やす道だけ（薬の保険は医薬品だけで、直には届かない）。"),
         ("DeletedWaterBudget", new Regex(@"\bInfraBudgetScale\b", RegexOptions.Compiled), "2026-12-29", "名簿 444・線 fx/waterbudget（設計 root1229_waterbudget 版 2・〈AI の推奨・確認待ち〉）：残りの歳入の 15% を人口の割合で州の水道へ配っていた係数。水の予算は、行政と同じ使えるお金から、必要 1 単位あたり同じ額で立てる（Fiscal.WaterBudget）。"),

@@ -15,7 +15,7 @@ public class SoldierPayPassThroughTests
         var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "イギリス", "フランス" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var w = sim.Nations[0].World; var c = w.Coef;
         for (int d = 0; d < 60; d++) sim.StepDay();
-        w.ConscriptionLaw = law;
+        w.ConscriptionLaw = law; c.MaxSoldierFraction = new Share(1e-12);   // 席をほぼ 0＝空席の分の給与が立たない盤（空席の在る盤は VolunteerPayTests）
         foreach (var r in w.Regions) { r.NationHasPort = true; r.IsPort = false; r.LastPortThroughput = 0; r.Tier = RegionTier.Core; }
         w.Regions[1].IsPort = true; w.Regions[1].LastPortThroughput = 3;
         w.Regions[2].IsPort = true; w.Regions[2].LastPortThroughput = 1;

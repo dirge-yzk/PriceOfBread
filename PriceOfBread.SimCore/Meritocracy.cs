@@ -3,7 +3,7 @@
 public static class Meritocracy
 {
     private const double Eps = 1e-9;
-    private const double OnePerson = 0.001;   // 人数の単位は千人
+    internal const double OnePerson = 0.001;   // 人数の単位は千人
 
     public static void Step(World w, Coefficients c)
     {
@@ -13,12 +13,13 @@ public static class Meritocracy
         Span<double> xs = stackalloc double[6];   // (2189) 州の処理の頭の x（targets の順・[tn]＝職人）。昇格・小商い・中流の出が同じ値を読む。商人は x でなく merchFlow
         bool fallReform = c.FallAnchorReform > 0;
         var poolMemo = new double[Military.PoolMemoWidth * w.Regions.Count]; var poolHave = new bool[w.Regions.Count];   // (1834) c248wp2 Step の頭の 2 か所（EstablishmentOf と SeatPayRate）が同じ状態で組む州の賃金の和を共有（頭で作り終わりで捨てる）
-        double seatsNat = Military.EstablishmentOf(w, c, out double seatNatMan, null, out _, poolMemo, poolHave);
+        var seatMan = new double[w.Regions.Count];
+        double seatsNat = Military.EstablishmentOf(w, c, out double seatNatMan, seatMan, out _, poolMemo, poolHave);
         bool atWar = w.AtWarNow;
         double midRate = c.MiddleExitRatePerQuarter.Value;   // 中流の出と、商人の行き来の率
         double dischargeQ = Calendar.OverSteps(c.SoldierMigrationRatePerMonth.Value, Calendar.MonthsPerQuarter);
         double volunteers = 0; double? artisanMean = ArtisanMeanEarned(w);
-        _seatRegion = null; double seatPayRate = SeatPayRate(w, c, poolMemo, poolHave);   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
+        _seatRegion = null; double seatPayRate = SeatPayRate(w, c, seatsNat, seatNatMan, seatMan, poolMemo, poolHave);   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
         if (ins) Instruments.SoldierVacBegin(w);
         foreach (var r in w.Regions)
         {
@@ -77,7 +78,7 @@ public static class Meritocracy
                     RouteViaPool(r, w, soldierPop, 0, dischargeQ * (soldierPop.Size - seatsR), secular, eliteEducationFill, c, ref noSeat, forced: true);
                 }
                 soldierVac = Math.Max(0, seatsR - soldierPop.Size);
-                if (soldierVac > Eps) HoldSeat(w, r, soldierPop, c, seatPayRate);   // 入った志願兵の人数で席の所得が薄まらないよう、人を入れる前に 1 度だけ読む（昇格の x と同じ）
+                if (soldierVac > Eps) HoldSeat(w, r, soldierPop, c, seatsR, seatPayRate);   // 入った志願兵の人数で席の所得が薄まらないよう、人を入れる前に 1 度だけ読む（昇格の x と同じ）
             }
             double soldierVac0 = soldierVac;
             if (ins && soldierPop is not null) Instruments.SoldierVacEnter(w, r, soldierPop, soldierVac0);
@@ -125,7 +126,7 @@ public static class Meritocracy
                 double eff = c.JobSearchRatePerQuarter.Value;   // 職探しの率は識字に依らない
                 double poolFlow = eff * u * p.Size;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtJobSearch);
-                if (i == r.ServantPopIndex) { FillJobs(r, w, p, 0, poolFlow, servantMin, secular, eliteEducationFill, ref soldierVac, c); continue; }
+                if (i == r.ServantPopIndex) { FillJobs(r, w, p, 0, poolFlow, servantMin, 1.0, secular, eliteEducationFill, ref soldierVac, c); continue; }
                 RouteViaPool(r, w, p, cls, poolFlow, secular, eliteEducationFill, c, ref soldierVac, forced: p.IsSoldier);
             }
 
@@ -304,10 +305,10 @@ public static class Meritocracy
         double remaining = Math.Min(flow, src.Size);
         bool ins = Instruments.On;   // 段の札
         if (ins) Instruments.ClsStage(Instruments.ClsStFillSame);
-        remaining = FillJobs(r, w, src, srcClass, remaining, srcInc * c.PromotionPremium, secular, eliteEducationFill, ref soldierVac, c);
+        remaining = FillJobs(r, w, src, srcClass, remaining, srcInc, c.PromotionPremium, secular, eliteEducationFill, ref soldierVac, c);
         if (ins) Instruments.ClsStage(Instruments.ClsStFillLower);
         if (remaining > Eps && srcClass > 0)
-            remaining = FillJobs(r, w, src, srcClass - 1, remaining, -1.0, secular, eliteEducationFill, ref soldierVac, c);
+            remaining = FillJobs(r, w, src, srcClass - 1, remaining, -1.0, 1.0, secular, eliteEducationFill, ref soldierVac, c);
         if (forced && remaining > Eps)
             for (int cls = Math.Max(0, srcClass - 1); cls >= 0 && remaining > Eps; cls--)
             {
@@ -343,7 +344,8 @@ public static class Meritocracy
         }
     }
 
-    private static double FillJobs(Region r, World w, Pop src, int jobClass, double amount, double minIncome,
+    /// <summary>職を探す <paramref name="amount"/> 人を、暮らしが <paramref name="own"/>×<paramref name="premium"/> を超える職へ割り振る。兵の席だけは <paramref name="own"/> を超えれば入る（席の空きに応じて給与が上がる＝割増を重ねない。〈AI の推奨・確認待ち〉ほかの下の職は転職の規則 1 本 A155 が入る時に同じ形にする）。</summary>
+    private static double FillJobs(Region r, World w, Pop src, int jobClass, double amount, double own, double premium,
                                    double secular, double eliteEducationFill, ref double soldierVac, Coefficients c)
     {
         double temperature = c.JobPoolTemperature > Eps ? c.JobPoolTemperature : Eps;   // 否定形のガード（0・負・NaN は Eps へ）
@@ -359,7 +361,7 @@ public static class Meritocracy
             if (i == r.InvestorPopIndex || i == r.MerchantPopIndex || i == r.CriminalPopIndex) continue;
             if (ClassOf(r, i) != jobClass) continue;
             double inc = t.IsSoldier ? SeatIncome(w, r, t, src, c) : JobIncome(t, src);
-            if (inc <= minIncome) continue;
+            if (inc <= (t.IsSoldier ? own : own * premium)) continue;
             share[i] = 1.0; if (inc > incMax) incMax = inc;
         }
         if (incMax == double.NegativeInfinity) return amount;
@@ -423,39 +425,44 @@ public static class Meritocracy
     {
         double pay, workShare;
         if (ReferenceEquals(_seatRegion, r)) { pay = _seatPay; workShare = _seatWorkShare; }
-        else SeatQuote(w, r, t, c, null, out pay, out workShare);
+        else
+        {
+            double nat = Military.EstablishmentOf(w, c, out double natMan);
+            SeatQuote(w, r, t, c, natMan > Eps ? nat * (Military.RegionManpower(r, c) / natMan) : 0, SeatPayRate(w, c, nat, natMan), out pay, out workShare);
+        }
         return pay * (1.0 - workShare * (1.0 - WorkerShare(src)));
     }
 
-    /// <summary>州の兵 1 人の受け取り <paramref name="pay"/> と、満額のうち働き手 1 人あたりで数えた分の比 <paramref name="workShare"/>（送り手に依らない部分）。<paramref name="payRate"/>＝組み済みの <see cref="SeatPayRate"/>（null＝要る時に組む）。
+    /// <summary>州の兵 1 人の受け取り <paramref name="pay"/> と、満額のうち働き手 1 人あたりで数えた分の比 <paramref name="workShare"/>（送り手に依らない部分）。<paramref name="seat"/>＝州の席・<paramref name="payRate"/>＝組み済みの <see cref="SeatPayRate"/>。
+    /// 空席で増えた給与（倍 k）は世帯で分けるお金＝全部を働き手の分に数える。
     /// 社会移動の時点では四半期の最後の月の作り手と市場を読む＝その月の請求が読んだ前の月の値と 1 か月ずれる・比 SeatPayRate も同じ単価で割る＝国の中で同じ割合の動きは打ち消す。</summary>
-    private static void SeatQuote(World w, Region r, Pop t, Coefficients c, double? payRate, out double pay, out double workShare)
+    private static void SeatQuote(World w, Region r, Pop t, Coefficients c, double seat, double payRate, out double pay, out double workShare)
     {
         Military.RecruitWages(r, c, w, out double regular, out double kept, out double cash);
-        double full = SeatUnit(w, c, regular, kept, cash), work = SeatUnit(w, c, cash, 0.0, cash);
-        pay = t.Size > Eps ? LivingIncomePerHead(t, SettledEarned(t)) : full * (payRate ?? SeatPayRate(w, c));
+        double k = Military.VolunteerPayMultiple(w, seat, t.Size), full = SeatUnit(w, c, k, regular, kept, cash), work = SeatUnit(w, c, 1.0, cash + (k - 1.0) * regular, 0.0, cash);
+        pay = t.Size > Eps ? LivingIncomePerHead(t, SettledEarned(t)) : full * payRate;
         workShare = full > 0 ? work / full : 1.0;
     }
 
     /// <summary>社会移動の州の処理の頭で、人を入れる前の兵の席を 1 度だけ読んで控える。Pop.Blend は稼ぎの欄を運ばない＝入れた後に数えると、先に入った志願兵の人数で 1 人の受け取りが薄まり、後の送り手ほど安い席を見る。</summary>
-    internal static void HoldSeat(World w, Region r, Pop t, Coefficients c, double payRate)
+    internal static void HoldSeat(World w, Region r, Pop t, Coefficients c, double seat, double payRate)
     {
-        SeatQuote(w, r, t, c, payRate, out _seatPay, out _seatWorkShare);
+        SeatQuote(w, r, t, c, seat, payRate, out _seatPay, out _seatWorkShare);
         _seatRegion = r;
     }
 
     [ThreadStatic] private static Region? _seatRegion;   // Step の中だけ：兵の席を控えた州（Step の頭と終わりで外す＝持ち越さない）
     [ThreadStatic] private static double _seatPay, _seatWorkShare;
 
-    /// <summary>(2199) 州の兵 1 人の受け取りの満額＝基本の単価＋t×代金の単価。t＝幹部の給与の充足×割合（Simulation の月の決算の trainShare と同じ値）。
+    /// <summary>(2199) 州の兵 1 人の受け取りの満額＝倍 <paramref name="k"/>（<see cref="Military.VolunteerPayMultiple"/>）×基本の単価＋t×代金の単価。t＝幹部の給与の充足×割合（Simulation の月の決算の trainShare と同じ値）。
     /// 幹部の給与に食の分は入らない＝食の値が違う州の間でも、受け取り÷満額 が国で 1 つの比になる（基本の充足が 1 を割る月は器の残りが 0 で t も 0）。</summary>
-    private static double SeatUnit(World w, Coefficients c, double regular, double kept, double cash)
-        => (w.ConscriptionLaw >= ConscriptionLaw.Selective ? kept : regular) + w.MilitaryTrainingFill * c.MilitaryCadrePayRatio * cash;
+    private static double SeatUnit(World w, Coefficients c, double k, double regular, double kept, double cash)
+        => k * (w.ConscriptionLaw >= ConscriptionLaw.Selective ? kept : regular) + w.MilitaryTrainingFill * c.MilitaryCadrePayRatio * cash;
 
     /// <summary>国の大きさ＞0 の兵が実際に受け取った比＝Σ兵の EarnedPerMonth ÷ Σ（兵の大きさ×州の満額 <see cref="SeatUnit"/>）。
     /// 兵の給与（Simulation.cs の SoldierPayBudget＝満額×充足＋幹部の給与・×payRate）を、大きさ 0 の席の読みと同じ単価で割った物＝分子と分母を同じ規則で。
-    /// 大きさ＞0 の兵がいなければ 0（誰も受け取っていない）。</summary>
-    private static double SeatPayRate(World w, Coefficients c, double[]? poolMemo = null, bool[]? poolHave = null)
+    /// 誰も受け取っていない国（兵 0）は国庫の支払い率＝最初に入る兵が受け取る割合。</summary>
+    private static double SeatPayRate(World w, Coefficients c, double seatsNat, double natMan, double[]? man = null, double[]? poolMemo = null, bool[]? poolHave = null)
     {
         double num = 0, den = 0;
         for (int ri = 0; ri < w.Regions.Count; ri++)
@@ -465,12 +472,11 @@ public static class Meritocracy
             var s = r.Pops[r.SoldierPopIndex];
             if (!s.IsSoldier || !(s.Size > Eps)) continue;
             num += Math.Max(0, s.EarnedPerMonth.Value);
-            double regular, kept, cash; int at = Military.PoolMemoWidth * ri;
-            if (poolMemo is not null && poolHave is not null && poolHave[ri]) Military.RecruitWagesOf(poolMemo[at], poolMemo[at + 1], poolMemo[at + 2], poolMemo[at + 3], poolMemo[at + 4], out regular, out kept, out cash);
-            else Military.RecruitWages(r, c, w, out regular, out kept, out cash);
-            den += s.Size * SeatUnit(w, c, regular, kept, cash);
+            Military.RecruitWagesAt(w, c, ri, poolMemo, poolHave, out double regular, out double kept, out double cash);
+            double seat = natMan > Eps ? seatsNat * ((man is null ? Military.RegionManpower(r, c) : man[ri]) / natMan) : 0;
+            den += s.Size * SeatUnit(w, c, Military.VolunteerPayMultiple(w, seat, s.Size), regular, kept, cash);
         }
-        return den > 1e-9 ? num / den : 0;
+        return den > 1e-9 ? num / den : w.FiscalFundingRatio.Value;
     }
 
     private static double MoveToJob(World w, Region r, int idx, Pop src, Pop dst, double f, Coefficients c, ref double soldierVac)

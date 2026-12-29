@@ -19,7 +19,7 @@ public static partial class Instruments
     {
         public int Regions, ZeroStart, ZeroVac, ZeroVacColonial, ZeroFilled, EqN;
         public double FillZero, VacZero, OverZero, FillPos, OverPos, EqSumLast, EqMaxLast, K, EqSumK, EqMaxK;
-        public double CurStart, CurVac; public bool CurOn;
+        public double CurStart, CurVac, Seats, NatMan; public bool CurOn;   // Seats・NatMan＝社会移動の頭の国の平時の席と兵役の母数（計器が自分で組む）
         public double DrawConsHome, DrawConsCol, DrawConsMilHome, DrawConsMilCol, DrawVolHome, DrawVolCol;   // (1206) 徴募の引き（Military.DrawFromPool）：強制（conscription 真）の量・足した闘争度×人口・強制でない量＝本国格／植民地格
         public double RwEarnUnit, RwLaborUnit, RwUnsold, RwFoodUnit;   // (1826) c246rw 社会移動の頭の国の単価：旧の式（所得の欄）・新しい式（人力の労働の売れた量×州の値段）・人力の労働の売れ残りの割合（自給の分を含む）・兵 1 人の食の費用（募集の 2 階級の頭数の重み）
         public readonly double[] Enter = new double[5];   // 社会移動で兵の席へ入った人（千人）の出し手：農民・工場労働者・使用人・中流・ほか
@@ -30,9 +30,9 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, SoldierVacSink> SoldierVacSinks = new();
 
     /// <summary>州の徴募の母数（兵でない SoldierRecruitClassA・B）の単価＝(1826) c246rw 人力の労働の売れた量×州の値段の和（<see cref="SoldierVacLaborBill"/>）÷働き盛り（keep なら頭数）の和 が食を買った後に残す分＋1 人の食の費用（<see cref="SoldierVacFood"/>）。
-    /// <paramref name="cadre"/>＝幹部の給与の充足×割合＝代金÷働き盛り に掛けて足す（受け取りの満額）。
+    /// <paramref name="cadre"/>＝幹部の給与の充足×割合＝代金÷働き盛り に掛けて足す（受け取りの満額）。<paramref name="multiple"/>＝空席の倍（<see cref="SoldierVacMultiple"/>・基本の給料だけに掛かる）。
     /// 計器が自分で組む（Military.RecruitWage を呼ばない）。旧の所得の欄の前の月と今の月の 2 つの読みは 1 つになった（(1826) c246rw 列 eqSumLogNow・eqMaxAbsLogNow は eqSumLogLast・eqMaxAbsLogLast と同じ値を書く＝表の形と c115sv/gates_sv.py の読みを保つ）。</summary>
-    static double SoldierVacUnit(World w, Region r, Coefficients c, bool keep, double cadre)
+    static double SoldierVacUnit(World w, Region r, Coefficients c, bool keep, double cadre, double multiple = 1.0)
     {
         double wa = 0, heads = 0;
         foreach (var p in r.Pops)
@@ -43,8 +43,12 @@ public static partial class Instruments
         SoldierVacLaborBill(r, c, out double pe, out _, out _);
         double cash = wa > 1e-9 ? pe / wa : 0, perHead = heads > 1e-9 ? pe / heads : 0;
         double food = SoldierVacFood(w, r, c, heads, out double own);
-        return food + System.Math.Max(0, (keep ? perHead : cash) + own - food) + cadre * cash;
+        return multiple * (food + System.Math.Max(0, (keep ? perHead : cash) + own - food)) + cadre * cash;
     }
+
+    /// <summary>計器が自分で組む志願制の空席の倍＝max(席, 兵)÷兵（兵は 1 人〔.001 千人〕以上で割る。徴兵制は 1）。Military.VolunteerPayMultiple を呼ばない。</summary>
+    static double SoldierVacMultiple(World w, Region r, double size, double seats, double natMan)
+        => w.ConscriptionLaw >= ConscriptionLaw.Selective || !(natMan > 1e-9) ? 1.0 : System.Math.Max(1.0, seats * (Military.RegionManpower(r, w.Coef) / natMan) / System.Math.Max(0.001, size));
 
     /// <summary>州の兵 1 人の食の費用＝1 人の主食の必要×州の今の安い食の単価。<paramref name="own"/>＝募集の 2 階級が自分の畑で食べた量（頭数あたり）×同じ単価。</summary>
     static double SoldierVacFood(World w, Region r, Coefficients c, double heads, out double own)
@@ -82,7 +86,7 @@ public static partial class Instruments
         if (w.WarmupFrozen || !Wants("soldiervac_s")) return;
         var a = SoldierVacAccs.GetValue(w, _ => new SoldierVacAcc());
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
-        double num = 0, den = 0;
+        double num = 0, den = 0; a.Seats = ConscriptTgtSeats(w, out a.NatMan, out _, out _, out _, out _);
         foreach (var r in w.Regions)
             foreach (var p in r.Pops)
             {
@@ -90,7 +94,7 @@ public static partial class Instruments
                 if (p.Size > 1e-9)
                 {
                     num += System.Math.Max(0, p.EarnedPerMonth.Value);
-                    den += p.Size * SoldierVacUnit(w, r, w.Coef, keep, w.MilitaryTrainingFill * w.Coef.MilitaryCadrePayRatio);
+                    den += p.Size * SoldierVacUnit(w, r, w.Coef, keep, w.MilitaryTrainingFill * w.Coef.MilitaryCadrePayRatio, SoldierVacMultiple(w, r, p.Size, a.Seats, a.NatMan));
                 }
                 break;
             }
@@ -132,9 +136,9 @@ public static partial class Instruments
         if (!(actual > 0)) return;
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
         double rate = System.Math.Max(0, 1.0 - soldier.UnemploymentRate.Value);
-        double fLast = SoldierVacUnit(w, r, w.Coef, keep, 0) * rate;
+        double mult = SoldierVacMultiple(w, r, soldier.Size, a.Seats, a.NatMan), fLast = SoldierVacUnit(w, r, w.Coef, keep, 0, mult) * rate;
         if (!(fLast > 0)) return;
-        double fK = SoldierVacUnit(w, r, w.Coef, keep, w.MilitaryTrainingFill * w.Coef.MilitaryCadrePayRatio) * a.K;
+        double fK = SoldierVacUnit(w, r, w.Coef, keep, w.MilitaryTrainingFill * w.Coef.MilitaryCadrePayRatio, mult) * a.K;
         if (fK > 0) { double lK = DetMath.Log(fK / actual); a.EqSumK += lK; if (System.Math.Abs(lK) > a.EqMaxK) a.EqMaxK = System.Math.Abs(lK); }
         double lL = DetMath.Log(fLast / actual);
         a.EqN++; a.EqSumLast += lL;

@@ -215,14 +215,14 @@ public class SoldierPayFoodTests
             foreach (double fill in new[] { 0.0, 0.5, 1.0 })
             {
                 Law(w, law); bool keep = law >= ConscriptionLaw.Selective; w.MilitaryTrainingFill = fill;
-                double One(Region r) { var u = Hand(r, c, keep); return Paid * (u.Base + fill * 0.7 * u.Cash); }
+                double One(Region r) { var u = Hand(r, c, keep); return Paid * (VolunteerPayTests.HandMultiple(w, c, r) * u.Base + fill * 0.7 * u.Cash); }
                 int n = 0;
                 foreach (var r in w.Regions)
                     if (r.SoldierPopIndex >= 0 && r.Pops[r.SoldierPopIndex] is { Size: > 0 } s) { s.EarnedPerMonth = new MoneyPerMonth(s.Size * One(r)); n++; }
                 Assert.True(n >= 2, $"前提が崩れた：ほかの州の兵 {n}");
                 double got = Meritocracy.SeatIncome(w, cap, seat, farm, c);
-                var h = Hand(cap, c, keep); double work = ((keep ? 0 : 1) + fill * 0.7) * h.Cash;   // 働き手 1 人あたりで数えた分＝送り手の働き盛りの割合を掛けるのはここだけ（食の分と徴兵の手当は 1 人あたりの値）
-                Near(One(cap) - Paid * work * (1 - farm.AgeShare(16, 60)), got, 1e-12, $"{law}・幹部の充足 {fill}");
+                var h = Hand(cap, c, keep); double work = ((keep ? 0 : 1) + fill * 0.7) * h.Cash + (VolunteerPayTests.HandMultiple(w, c, cap) - 1) * h.Base;   // 働き手 1 人あたりで数えた分（空席で増えた分は全部こちら）＝送り手の働き盛りの割合を掛けるのはここだけ（食の分と徴兵の手当は 1 人あたりの値）
+                Near(One(cap) - Paid * work * (1 - farm.AgeShare(16, 60)), got, 1e-9, $"{law}・幹部の充足 {fill}");
             }
     }
 

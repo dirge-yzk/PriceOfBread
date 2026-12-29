@@ -1665,23 +1665,11 @@ public sealed class Simulation
         double monopolyRentFactorNat = World.Antitrust switch { AntitrustLaw.CartelBan => World.Coef.CartelBanRent, AntitrustLaw.Trustbust => World.Coef.TrustbustRent, _ => 1.0 };
         int nationalizedMaskNat = World.NationalizedMask();
         World.LastSoldierPayPerMonth = new MoneyPerMonth(0);   // 兵士給与の月次請求書（形が先・金が後 段0）＝州ループで積む
-        // ・給与（規定の志願制）＝州の兵数×（募集の2階級の労働の売れた量×州の労働の値段÷働き盛り）・徴兵制（選抜以上）の手当＝同じ賃金の和÷頭数。どちらも、食の分（1 人の必要×居る州の今月の安い食の単価）を先に数え、賃金からは食を買った後の残りを足す（Military.RecruitWages＝競り上がらない）。〔履歴 Simulation.cs#200〕
+        // ・給与（規定の志願制）＝州の兵数×（募集の2階級の労働の売れた量×州の労働の値段÷働き盛り）・徴兵制（選抜以上）の手当＝同じ賃金の和÷頭数。どちらも、食の分（1 人の必要×居る州の今月の安い食の単価）を先に数え、賃金からは食を買った後の残りを足す（Military.RecruitWages）。志願制は、州の席が空いている間、席の数だけの給与を今いる兵で分ける（Military.VolunteerPayMultiple）。〔履歴 Simulation.cs#200〕
         double milEnvelope = Military.EnvelopeOf(World, World.Coef);
-        bool keepPay = World.ConscriptionLaw >= ConscriptionLaw.Selective;
         var soldierBasePay = new double[World.Regions.Count];   // 州の給与の満額（請求の単価×兵数・r と充足を掛ける前）＝徴兵制は手当・志願制は規定の給与
         var soldierCashPay = new double[World.Regions.Count];   // 幹部の給与（質）の物差し＝(2199) 規定の給与のうち代金の分だけ（食の分は基本の給与が払う）。〔履歴 Simulation.cs#201〕
-        double payFull = 0, cashFull = 0;
-        for (int ri = 0; ri < World.Regions.Count; ri++)
-        {
-            var r = World.Regions[ri];
-            if (r.SoldierPopIndex < 0) continue;
-            double size = r.Pops[r.SoldierPopIndex].Size;
-            Military.RecruitWages(r, World.Coef, World, out double regularUnit, out double keepUnit, out double cashUnit);   // (1826) c246rw 賃金＝募集の 2 階級の人力の労働の売れた量×州の値段（前の月の作り手と市場）÷働き盛り（手当は頭数）・食＝今の市場の値段（今月の月の経済が読む値段と同じ）
-            soldierCashPay[ri] = size * cashUnit;
-            soldierBasePay[ri] = size * (keepPay ? keepUnit : regularUnit);
-            payFull += soldierBasePay[ri];
-            cashFull += soldierCashPay[ri];
-        }
+        double payFull = Military.SoldierPay(World, World.Coef, World.MilitarySpending.Value, out double cashFull, soldierBasePay, soldierCashPay);   // 賃金＝前の月の作り手と市場・食＝今の市場の値段（今月の月の経済が読む値段と同じ）
         double soldierPayFill = payFull > 1e-9 ? milEnvelope / payFull : 1.0;
         if (!(soldierPayFill >= 0)) soldierPayFill = 0; else if (soldierPayFill > 1) soldierPayFill = 1;   // 否定形＝NaN は払わない側
         double equipRoom = Math.Max(0, milEnvelope - payFull * soldierPayFill);   // 給与の後に残る器＝装備の上限（必要額で切る前＝恒常性の信号の分子）

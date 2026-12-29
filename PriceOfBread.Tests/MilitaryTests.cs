@@ -1751,7 +1751,7 @@ public class MilitaryTests
     [Fact]
     public void 兵士の席の所得は送り手の世帯の1人あたりへ直して比べる()
     {
-        var w = France155().World; var r = w.Region;
+        var w = France155().World; var r = w.Region; w.Coef.MaxSoldierFraction = new Share(1e-12);   // 席をほぼ 0＝空席の分の給与が立たない盤（空席の在る盤は VolunteerPayTests）
         var s = r.Pops[r.SoldierPopIndex];
         Pop? src = null; foreach (var p in r.Pops) if (!p.IsSoldier && p.ClassId == w.Coef.SoldierRecruitClassA) { src = p; break; }
         Assert.NotNull(src);

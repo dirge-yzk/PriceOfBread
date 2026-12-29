@@ -48,8 +48,8 @@ public static class Military
 
     public static double EstablishmentOf(World w, Coefficients c, out double natManpower) => EstablishmentOf(w, c, out natManpower, null, out _);
 
-    /// <summary>(1575) S10-050 <paramref name="manByRegion"/>＝州ごとの兵役の母数（w.Regions の並び・ここで 1 回数えて書く・null＝書かない）。</summary>
-    internal static double EstablishmentOf(World w, Coefficients c, out double natManpower, double[]? manByRegion, out double econLimit, double[]? poolMemo = null, bool[]? poolHave = null)
+    /// <summary>(1575) S10-050 <paramref name="manByRegion"/>＝州ごとの兵役の母数（w.Regions の並び・ここで 1 回数えて書く・null＝書かない）。<paramref name="level"/>＝軍事費の段（null＝今の段）。</summary>
+    internal static double EstablishmentOf(World w, Coefficients c, out double natManpower, double[]? manByRegion, out double econLimit, double[]? poolMemo = null, bool[]? poolHave = null, double? level = null)
     {
         natManpower = 0;
         double payMen = 0;   // Σ 州の兵役の母数×その州の兵 1 人の給与
@@ -72,7 +72,7 @@ public static class Military
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
             if (c.MilitaryGoods[b] < Catalog.RefPrices.Length) equip += c.MilitaryUpkeepScale * c.MilitaryRates[b] * Catalog.RefPrices[c.MilitaryGoods[b]];
         double perSoldier = wage + equip * w.CostPriceLevel;
-        econLimit = perSoldier > 1e-9 ? EnvelopeOf(w, c) / perSoldier : 0;   // (1658) c197rc out＝戦時の徴募の目標の器（WarSeat）
+        econLimit = perSoldier > 1e-9 ? EnvelopeAt(w, c, level ?? w.MilitarySpending.Value) / perSoldier : 0;   // (1658) c197rc out＝戦時の徴募の目標の器（WarSeat）
         double seats = Math.Min(econLimit, manLimit);
         return seats > 0 ? seats : 0;
     }
@@ -148,21 +148,25 @@ public static class Military
         keep = food + LeftAfterFood(heads > 1e-9 ? bill / heads : 0, bought);
     }
 
+    /// <summary>州 <paramref name="ri"/> の単価＝組み済みの控えが在ればそこから、無ければ <see cref="RecruitWages"/>。</summary>
+    internal static void RecruitWagesAt(World w, Coefficients c, int ri, double[]? memo, bool[]? have, out double regular, out double keep, out double cash)
+    {
+        int at = PoolMemoWidth * ri;
+        if (memo is not null && have is not null && have[ri]) RecruitWagesOf(memo[at], memo[at + 1], memo[at + 2], memo[at + 3], memo[at + 4], out regular, out keep, out cash);
+        else RecruitWages(w.Regions[ri], c, w, out regular, out keep, out cash);
+    }
+
+    /// <summary>志願制の州の基本の給与の倍＝max(1, 州の席÷兵)。州は〈席の数×1 人分〉の給与を出し、今いる兵で分ける＝空席の間だけ 1 人の給与が上がり、埋まれば 1 人分に戻る（総額＝max(席, 兵)×1 人分）。
+    /// 兵が 1 人に満たない州は 1 人で割る（0 で割らない・最初の 1 人が受け取る額と同じ）。徴兵制は強制で席を埋める＝1。数でない値は 1。</summary>
+    internal static double VolunteerPayMultiple(World w, double seat, double soldiers)
+    {
+        if (w.ConscriptionLaw >= ConscriptionLaw.Selective) return 1.0;
+        double k = seat / Math.Max(soldiers, Meritocracy.OnePerson);
+        return k > 1 ? k : 1.0;
+    }
+
     /// <summary>賃金が食を買った後に残す分（買い切れない賃金は何も残さない）。</summary>
     private static double LeftAfterFood(double wage, double bought) => wage > bought ? wage - bought : 0;
-
-    /// <summary>(2234) 兵の給与の満額のうち代金の分（幹部の給与＝質の物差し・本体 Simulation の cashFull と同じ和）。</summary>
-    internal static double SoldierCashPayFull(World w, Coefficients c)
-    {
-        double pay = 0;
-        foreach (var r in w.Regions)
-        {
-            if (r.SoldierPopIndex < 0) continue;
-            RecruitWages(r, c, w, out _, out _, out double cashUnit);
-            pay += r.Pops[r.SoldierPopIndex].Size * cashUnit;
-        }
-        return pay;
-    }
 
     /// <summary>(2234) 給与の後に残る器のうち陸の側（残り×（1−海の割合））。本体の割り当てと軍事費の予測が同じ 1 本を呼ぶ。</summary>
     internal static double LandRoom(double room, double seaShare) => room * (1.0 - seaShare);
@@ -193,19 +197,33 @@ public static class Military
         var cap = w.Regions.Find(r => r.Id == 0);
         double landNeed = cap is null ? 0 : EconomyStep.MilitaryProcurementNeed(cap, c);
         var share = new double[w.Regions.Count]; var budShare = new double[w.Regions.Count];
-        double payFull = SoldierPayFull(w, c);
+        double payFull = SoldierPay(w, c, level, out double cashFull);   // 志願制の席は、比べる段の枠で数える
         EconomyStep.NavalPortSplit(w, c, share, budShare, out double navalNeed, payFull);
-        return MonthlyClaimForecast(EnvelopeAt(w, c, level), payFull, seaShare, landNeed, navalNeed, SoldierCashPayFull(w, c) * c.MilitaryCadrePayRatio);
+        return MonthlyClaimForecast(EnvelopeAt(w, c, level), payFull, seaShare, landNeed, navalNeed, cashFull * c.MilitaryCadrePayRatio);
     }
 
-    internal static double SoldierPayFull(World w, Coefficients c)
+    internal static double SoldierPayFull(World w, Coefficients c) => SoldierPay(w, c, w.MilitarySpending.Value, out _);
+
+    /// <summary>国の兵の基本の給与の月の請求（枠と支払い率を掛ける前）＝Σ州 兵×1 人分×<see cref="VolunteerPayMultiple"/>。月の決算・艦の予算・軍事費の予測が同じ 1 本を読む。
+    /// <paramref name="level"/>＝席を数える軍事費の段・<paramref name="cashFull"/>＝代金の分の和（幹部の給与＝質の物差し）・<paramref name="basePay"/>・<paramref name="cashPay"/>＝州ごとの額（w.Regions の並び・null＝書かない）。</summary>
+    internal static double SoldierPay(World w, Coefficients c, double level, out double cashFull, double[]? basePay = null, double[]? cashPay = null)
     {
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
-        double pay = 0;
-        foreach (var r in w.Regions)
+        int n = w.Regions.Count;
+        double pay = 0, seatsNat = 0, natMan = 0; cashFull = 0;
+        double[]? man = null, memo = null; bool[]? have = null;
+        if (!keep) seatsNat = EstablishmentOf(w, c, out natMan, man = new double[n], out _, memo = new double[PoolMemoWidth * n], have = new bool[n], level);   // 徴兵制は席を読まない
+        for (int ri = 0; ri < n; ri++)
         {
+            var r = w.Regions[ri];
             if (r.SoldierPopIndex < 0) continue;
-            pay += r.Pops[r.SoldierPopIndex].Size * RecruitWage(r, c, w, keep: keep);
+            double size = r.Pops[r.SoldierPopIndex].Size;
+            RecruitWagesAt(w, c, ri, memo, have, out double regular, out double kept, out double cash);
+            double seat = man is not null && natMan > 1e-9 ? seatsNat * (man[ri] / natMan) : 0;
+            double b = size * (keep ? kept : regular) * VolunteerPayMultiple(w, seat, size);
+            if (basePay is not null) basePay[ri] = b;
+            if (cashPay is not null) cashPay[ri] = size * cash;
+            pay += b; cashFull += size * cash;
         }
         return pay;
     }
