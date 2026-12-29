@@ -1234,9 +1234,9 @@ public sealed class MultiNationSim
         }
     }
 
-    /// <summary>港の投資の門（助走でない・蒸気の動力・混んでいる・投資家が居る）と、投資家が四半期に払う額。港の支払いと贅沢の割り当て（EconomyStep.ResidualLambda）が同じ式を読む。</summary>
+    /// <summary>港の投資の門（助走でない・蒸気の動力・混んでいる・港の待ちがまだ残っている・投資家が居る）と、投資家が四半期に払う額。港の支払いと贅沢の割り当て（EconomyStep.ResidualLambda）が同じ式を読む。</summary>
     internal static bool PortInvestorGate(World w, Region r, Coefficients c, bool frozen)
-        => !frozen && Discovery.SteamPower(w.Discovered) && !(r.LastTradeThrottle >= c.PortCongestionTarget) && r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count;
+        => !frozen && Discovery.SteamPower(w.Discovered) && !(r.LastTradeThrottle >= c.PortCongestionTarget) && Transport.PortWaits(r) && r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count;
     internal static double PortInvestorQuarter(Pop investor, Coefficients c) => c.PortInvestFrac.Value * Math.Max(0, investor.Savings.Value);
 
     private Power? ResolveOwner(string host)

@@ -73,11 +73,11 @@ public class DustBoundaryTests
     public void D3_船の1単位の数が塵でも0にしない()
     {
         var s = Board(); var w = s.World; var c = w.Coef;
-        Assert.True(c.TransportDecay > 0 && c.TransportCapPerUnit > 0, "前提：減耗と 1 単位の容量が正");
+        Assert.True(c.TransportDecay > 0 && c.ShipLoadPerUnit > 0, "前提：減耗と 1 単位の容量が正");
         int regs = w.Regions.Count(r => r.InvestorPopIndex >= 0);
         Assert.True(regs > 0, "前提：投資家の居る州が無い");
-        double cap = 1e-10 * c.TransportCapPerUnit / c.TransportDecay;   // 沈んだ分÷1 単位の容量 ≈ 1e-10
-        double units = (cap - cap * (1 - c.TransportDecay)) / c.TransportCapPerUnit;   // 盤の数から手で書く（減耗の率×容量÷1 単位の容量）
+        double cap = 1e-10 * c.ShipLoadPerUnit / c.TransportDecay;   // 沈んだ分÷1 単位の容量 ≈ 1e-10
+        double units = (cap - cap * (1 - c.TransportDecay)) / c.ShipLoadPerUnit;   // 盤の数から手で書く（減耗の率×容量÷1 単位の容量）
         double per = Transport.ShipWantPerRegion(w, c, cap, cap);
         Assert.True(units > 0 && units < 1e-9, $"前提：1 単位の数 {units} が塵でない");
         Assert.True(per > 0, $"州ごとの 1 単位の数 {per}");
@@ -134,7 +134,7 @@ public class DustBoundaryTests
         Assert.True(w.ShipCapacity > 0, $"容量 {w.ShipCapacity}");
         // (2100) 追記1：買った量の和は船の容量の増え÷1 単位の容量（帆船の倍率 1）で読む＝在庫 1e6 から 1e-12 の減りは double で表せない（試験のバグ・観測の量の取り違え）
         Assert.True(w.ShipSteamShare.Value == 0, $"前提：月の後の汽船の割合 {w.ShipSteamShare.Value}（汽船を買った＝倍率が 1 でない）");
-        double pay = w.ShipCapacity / c.TransportCapPerUnit * 1.0;   // 買った量の和×値段（値段は盤で 1・月の初めの容量 0）
+        double pay = w.ShipCapacity / c.ShipLoadPerUnit * 1.0;   // 買った量の和×値段（値段は盤で 1・月の初めの容量 0）
         double spent = 0, recv = w.Treasury.Value - tr0;
         foreach (var kv in sav0) { double d = kv.Key.Savings.Value - kv.Value; if (merchants.Contains(kv.Key)) spent -= d; else recv += d; }
         Assert.True(pay > 0, $"買った量の和 {pay:R}");

@@ -15,13 +15,13 @@ public static partial class Instruments
         + "\tteSolvedFlag\tteCapacityBeforeStock\tteTargetPredStock\tteCapacityPredStock\tteCapacityAfterStock\tteInvestorRegionsCount"
         + "\tteShipStockInvBeforeQty\tteShipStockInvAfterQty\tteKeepWantPredQty\tteShipDemandBeforeQty";   // (1725) c215te 助走の終わりの解きの 10 列（呼ばれなかった行は nan）
 
-    /// <summary>(1716) c212ts 計器が自分で書く海運の目標と不動点（Transport の関数を呼ばない）：目標＝州の海の潜在量 LastTradePotential（正の物）の和（(1881) c260tt・脅威と混雑の項は消した）・
+    /// <summary>(1716) c212ts 計器が自分で書く海運の目標と不動点（Transport の関数を呼ばない）：目標＝州の海の荷が取る帆船の時間の和÷船腹 1 あたりの働き（計器の側の式 ShipInsTarget）・
     /// 不動点＝(1885) c261sr 投資家の居る州があれば目標（r＞0・船の買いが沈んだ分を埋めて目標との差を r で縮める）・無ければ 0（d＞0・沈むだけ）・それ以外 NaN。戻り値＝(目標, 不動点, 投資家の居る州の数)。</summary>
     static (double tgt, double pred, int inv) OsShipPred(World w, Coefficients c)
     {
-        int inv = 0; double pot = 0;
-        foreach (var r in w.Regions) { if (r.InvestorPopIndex >= 0) inv++; if (r.LastTradePotential > 0) pot += r.LastTradePotential; }
-        double tgt = pot;   // (1881) c260tt 目標＝州の海の潜在量の和（計器が自分で足す）
+        int inv = 0;
+        foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) inv++;
+        double tgt = ShipInsTarget(w);
         double pred = inv > 0 ? (c.TransportBuildRate > 0 ? tgt : double.NaN) : (c.TransportDecay > 0 ? 0.0 : double.NaN);
         return (tgt, pred, inv);
     }
@@ -110,7 +110,7 @@ public static partial class Instruments
         foreach (var r in w.Regions)
             foreach (int gi in c.ShipGoodIds)
                 if (gi >= 0 && gi < r.Markets.Length) { shipStock += r.Markets[gi].Stock; shipDemand += r.Markets[gi].LastDemand; }
-        double keepPred = c.TransportDecay * b[19] / c.TransportCapPerUnit;
+        double keepPred = c.TransportDecay * b[19] * ShipInsMix(w) / c.ShipLoadPerUnit;
         string I(double v) => ((long)v).ToString(System.Globalization.CultureInfo.InvariantCulture);
         st.OsRow = string.Join('\t', NameOf(w), I(1), I(b[0]), I(b[1]), I(b[2]), I(b[3]),
             F(b[4]), F(b[5]), F(aAll), F(b[6]), F(b[7]), F(aMil),
@@ -131,7 +131,7 @@ public static partial class Instruments
         foreach (var r in w.Regions)
             foreach (int gi in c.ShipGoodIds)
                 if (gi >= 0 && gi < r.Markets.Length) { dem += r.Markets[gi].LastDemand; if (r.InvestorPopIndex >= 0) stock += r.Markets[gi].Stock; }
-        S(w).TeB = [w.ShipCapacity, tgt, pred, inv, stock, c.TransportDecay * pred / c.TransportCapPerUnit, dem];
+        S(w).TeB = [w.ShipCapacity, tgt, pred, inv, stock, c.TransportDecay * pred * ShipInsMix(w) / c.ShipLoadPerUnit, dem];
     }
 
     /// <summary>(1725) c215te 助走の終わりの解きの後：実際に置かれた容量と、投資家の居る州の船の財の在庫の和を読んで 10 列を作る（osolve_s の行の末に足す）。</summary>

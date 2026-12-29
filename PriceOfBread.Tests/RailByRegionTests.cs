@@ -20,7 +20,7 @@ public class RailByRegionTests
     {
         var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: coef) { DiplomacyFrozen = true };
         var w = sim.Nations[0].World; coef = w.Coef;   // 国ごとの Coef（構築で別のインスタンス）
-        coef.ShipFuelRate = 0;
+        coef.ShipSteamCoalPerMonth = 0;
         w.Discovered[Discovery.LocomotiveRow] = true; w.ShipCapacity = 1e18; w.ShipSteamShare = new Share(0);
         var regs = new List<Region>();
         int k = 0;
@@ -147,12 +147,12 @@ public class RailByRegionTests
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;
-        int k = 0; foreach (var q in uk.Regions) { q.LastTradePotential = ++k; q.RailTrack = 10.0 * k * k; }   // 線路は潜在量の比と違う形（k²）＝旧の規則（送り手の容量×取り分）と見分ける
+        int k = 0; foreach (var q in uk.Regions) { q.LastTradePotential = ++k; q.PortCapacity = 0; q.RailTrack = 10.0 * k * k; }   // 線路は潜在量の比と違う形（k²）＝旧の規則（送り手の容量×取り分）と見分ける
         foreach (var q in fr.Regions) q.RailTrack = 7.0;
         var r = uk.Regions.Find(x => x.Id != 0)!;
         double tr0 = r.RailTrack, uk0 = uk.RailCapacity, fr0 = fr.RailCapacity;
         Assert.True(tr0 > 0 && tr0 < uk0, "前提");
-        double sh = Transport.RegionShare(Transport.ShareBasis(uk), r);
+        double sh = Transport.SeaShare(Transport.ShareBasis(uk, uk.Coef), r, uk.Coef);
         Assert.True(Math.Abs(tr0 - uk0 * sh) > 1e-6, $"前提が崩れた：州の線路 {tr0} が送り手の容量×取り分 {uk0 * sh} と同じ");
         Territory.TransferRegion(uk, fr, r, Territory.Rehoming.Ceded);
         Assert.Equal(tr0, r.RailTrack);

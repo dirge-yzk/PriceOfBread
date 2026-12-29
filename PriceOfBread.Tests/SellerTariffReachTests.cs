@@ -43,7 +43,7 @@ public class SellerTariffReachTests
         {
             var w = sim.Nations[0].World; w.ShipCapacity = capGenoaQty * Catalog.TransportWeight(g);
             sim.Coef.LandSeaCostRatio = 1e6;   // 陸の着値が買い手の値段を超える＝容量の縛る海の道だけの盤（陸の荷は量で切られない）
-            foreach (var r in w.Regions) r.PortCapacity = 0;
+            SeaBoard.Weight(sim); foreach (var r in w.Regions) r.PortCapacity = 0;   // 重さの盤（港の待ちが全部残る）
             foreach (var n in sim.Nations) foreach (var r in n.World.Regions) foreach (var o in r.Markets)
                 if (!ReferenceEquals(o, r.Markets[g])) { o.Stock = o.TargetStock = o.LastDemand = o.LastProduced = o.LastExport = o.LastImport = o.PrevExport = o.PrevImport = o.LastShortage = 0; }
         }

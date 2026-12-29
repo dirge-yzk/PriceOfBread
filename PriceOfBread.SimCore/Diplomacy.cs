@@ -1731,7 +1731,7 @@ public sealed class Diplomacy
         if (best is not null) gw.Invade(best);   // ★実行もプレイヤーと同じ動詞（World.Invade＝船・糧食・キニーネの消費込み）
     }
 
-    /// <summary>(2331) 国の無い土地の損得に使う自国の 1 単位の値（自国の通貨・月）：農民 1,000 人あたりの税の満額（土地の届きを掛ける前）・船の負担 1 あたりの補給の船の費用（船の代金と汽船の燃料）。</summary>
+    /// <summary>(2331) 国の無い土地の損得に使う自国の 1 単位の値（自国の通貨・月）：農民 1,000 人あたりの税の満額（土地の届きを掛ける前）・船の負担 1 あたりの補給の船の費用（船の代金と汽船の石炭）。</summary>
     internal readonly record struct LandRates(double TaxPerK, double ShipPerBurden);
 
     /// <summary>(2331) 国の無い土地を取った月から増える税と補給の船の費用の見込み（自国の通貨・月）。税は取った後に国庫へ入る。船の費用は、取った後に誰も払わない＝遠くを治める費用の代わりに判断だけが読む見込み（<see cref="Colonial.ShipBurdenOf"/>〔例外 ⑨ 台帳番号待ち〕）。
@@ -1743,7 +1743,7 @@ public sealed class Diplomacy
 
     /// <summary>(2331) 自国の直近の月から 1 単位の値を求める（状態を書かない）。
     /// 税＝徴税と同じ <see cref="Fiscal.AssessPop"/> の満額を自国の全ての農民で平均。同意だけは、取った後の州で払う住民の物で読む（植民地格の州の選挙権の法・住民は宗主の中核民族でない）・
-    /// 船＝負担 1 あたりの船腹（今の容量）×月の減耗×容量 1 あたりの船の代金（参照の値段×自己費用の物価水準・帆船と汽船は今の船腹の割合）と、同じ船腹の汽船の分の燃料（1 船腹あたりの量と財の選びは商人が買う燃料と同じ・値段は船と同じ読み）。取った土地は戻らないので、月ごとに跳ぶ市場の船の値段と潜在量でなく、今ある船腹と物価の趨勢で読む。農民が居なければ税は 0。</summary>
+    /// 船＝負担 1 あたりの隻数（今の船が運べる重さ Transport.CarryWeight÷30＝国の荷の遠さで変わらない）×1 隻の月の費用（減耗×参照の値段・汽船はそれに海の上で焚く石炭）を今の船腹の割合で混ぜ、混ざった 1 隻の働き（帆船の何隻分か）で割り、自己費用の物価水準を掛ける。石炭の量と財の選びは商人が買う燃料と同じ。取った土地は戻らないので、月ごとに跳ぶ市場の船の値段と潜在量でなく、今ある船腹と物価の趨勢で読む。農民が居なければ税は 0。</summary>
     internal static LandRates LandRatesOf(World w, Coefficients c)
     {
         double farmers = 0, tax = 0;
@@ -1755,11 +1755,17 @@ public sealed class Diplomacy
                 farmers += p.Size;
                 tax += Fiscal.AssessPop(w, c, p, voice, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
             }
-        double steam = Colonial.SteamRelief(w, c).Steam, refPerCap = 0;
-        foreach (int g in c.ShipGoodIds)
-            refPerCap += g == c.ShipTier2GoodId ? steam * Catalog.RefPrices[g] / (c.TransportCapPerUnit * c.ShipTier2CapMult) : (1.0 - steam) * Catalog.RefPrices[g] / c.TransportCapPerUnit;
-        var (fuelG, fuelQty) = Colonial.ChooseFuelGood(w.Region, c, c.ShipFuelRate * steam * w.ShipCapacity);   // 船隊の全部の量で選ぶ（わずかな産油で原油へ跳ばない）
-        return new(farmers > 0 ? tax / farmers : 0, (w.ShipCapacity * c.TransportDecay * refPerCap + Catalog.RefPrices[fuelG] * fuelQty) * w.CostPriceLevel);
+        double steam = w.ShipSteamShare.Value, perShip = 0; var work = Transport.SeaWorkOf(w, c);
+        foreach (int g in c.ShipGoodIds) perShip += (g == c.ShipTier2GoodId ? steam : 1.0 - steam) * c.TransportDecay * Catalog.RefPrices[g];
+        double coal = c.ShipSteamCoalPerMonth * work.AtSeaShare(c);   // 汽船 1 隻の月の石炭
+        double fleetCoal = coal * steam * w.ShipCapacity / c.ShipLoadPerUnit;
+        if (steam > 0 && coal > 0)
+        {
+            var (fuelG, fuelQty) = Colonial.ChooseFuelGood(w.Region, c, fleetCoal);   // 船隊の全部の量で選ぶ（わずかな産油で原油へ跳ばない）
+            perShip += steam * coal * (fleetCoal > 0 ? fuelQty / fleetCoal : 1.0) * Catalog.RefPrices[fuelG];
+        }
+        double ships = Transport.CarryWeight(w, c, work) / c.TransportCapPerUnit;   // 帆船の隻数（〔例外 ⑨ 台帳番号待ち〕の見込みの単位＝重さ 30 で 1 隻のまま）
+        return new(farmers > 0 ? tax / farmers : 0, ships * perShip / work.Mix(steam, c) * w.CostPriceLevel);
     }
 
     /// <summary>(2331) 国の無い標的を丸ごと取った時の損得＝取る時は全ての土地が州になるので <see cref="Power.ColonyList"/> の全部を足す。税の届きは、取った直後の州（places.json の統治の区分・行政の充足 0）を今ある式へ渡して読む。</summary>
@@ -1771,7 +1777,7 @@ public sealed class Diplomacy
             tax += col.PopSize * rates.TaxPerK * Politics.RuleDelivery(new Region { Name = col.Name, Rule = Places.RuleOf(col.Name) ?? [0.0, 1.0, 0.0, 0.0], AdminFill = 0 }, c);
             burden += Colonial.ShipBurdenOf(w, c, col.Name, col.PopSize);
         }
-        return new(tax, burden * Colonial.SteamRelief(w, c).Relief * rates.ShipPerBurden);   // 船の項は払われない見込み〔例外 ⑨ 台帳番号待ち〕
+        return new(tax, burden * rates.ShipPerBurden);   // 船の項は払われない見込み〔例外 ⑨ 台帳番号待ち〕
     }
 
     // 〔履歴 Diplomacy.cs#195〕

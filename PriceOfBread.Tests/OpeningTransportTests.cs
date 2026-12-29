@@ -25,9 +25,8 @@ public class OpeningTransportTests
     /// <summary>試験が自分で書く海運の目標（Transport.Target の写しではなく、係数と盤面から直に）。</summary>
     internal static double TargetOf(World w)
     {
-        double t = 0;
-        foreach (var r in w.Regions) if (r.LastTradePotential > 0) t += r.LastTradePotential;   // (1881) c260tt 目標＝州の潜在量の和
-        return t;
+        Assert.Equal(0.0, w.ShipSteamShare.Value);   // 開幕は帆船だけ＝船腹 1 が時間 1
+        return SeaBoard.SailTime(w);   // 目標＝州の海の荷が取る帆船の時間の和
     }
 
     /// <summary>試験が自分で書く不動点：(1885) c261sr 減耗 (1−d) で沈んだ分を埋め〈目標−月の初めの容量〉×r を買い切る規則で容量が動かない値＝目標。買い手（投資家の居る州）が無ければ 0。</summary>
@@ -194,7 +193,7 @@ public class OpeningTransportTests
         int inv = w.Regions.Count(r => r.InvestorPopIndex >= 0);
         if (inv == 0) return 0.0;
         double fp = FixedOf(w);
-        return (fp - (1.0 - c.TransportDecay) * fp + (TargetOf(w) - fp) * c.TransportBuildRate) / c.TransportCapPerUnit / inv;
+        return (fp - (1.0 - c.TransportDecay) * fp + (TargetOf(w) - fp) * c.TransportBuildRate) / c.ShipLoadPerUnit / inv;
     }
 
     private static double SailStockInv(World w) => w.Regions.Where(r => r.InvestorPopIndex >= 0).Sum(r => r.Markets[Catalog.SailingShipId].Stock);

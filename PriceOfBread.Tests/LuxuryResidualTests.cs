@@ -151,7 +151,7 @@ public class LuxuryResidualTests
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 1789); var w = sim.Nations[0].World;
         var known = Enumerable.Repeat(true, Math.Max(4096, w.Discovered?.Length ?? 0)).ToArray(); w.Discovered = known; w.WarmupFrozen = false;
         double savings = 36 / w.Coef.PortInvestFrac.Value;
-        var (r, _) = Board(100, 40, savings); r.IsPort = true; r.LastTradeThrottle = throttle; r.InvestorPopIndex = 0;
+        var (r, _) = Board(100, 40, savings); r.IsPort = true; r.LastTradeThrottle = throttle; r.LastTradePotential = r.PortCapacity + 1; r.InvestorPopIndex = 0;
         Month(r, 30, w.Coef, w);
         Orders(r, left * 5 / 6, left / 6, $"混み {throttle}");
     }

@@ -16,13 +16,6 @@ public static class Colonial
         return c.ColonyShipOccupyPerDist * (km / Diplomacy.DistanceNormKm * Math.Max(0, popK / unitPopK));
     }
 
-    /// <summary>(2331) 船腹の内の汽船の割合と、船の負担に掛ける蒸気の割り引き＝1−汽船の割合×(1−1÷汽船の容量倍)。損得の見込みだけが読む。</summary>
-    internal static (double Steam, double Relief) SteamRelief(World w, Coefficients c)
-    {
-        double steam = w.ShipSteamShare.Value, steamMult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId);
-        return (steam, steamMult > 1.0 ? (1.0 - steam) + steam / steamMult : 1.0);
-    }
-
     internal static bool AbsenteeRgo(Region r, Producer s)
         => r.Tier == RegionTier.Colonial && s.IsRgo && ExportCrop(s.GoodId) && Array.IndexOf(r.Resources, s.GoodId) >= 0;
 

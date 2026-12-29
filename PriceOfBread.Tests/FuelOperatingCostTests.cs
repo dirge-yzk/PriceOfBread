@@ -15,11 +15,11 @@ public class FuelOperatingCostTests
     {
         // ★2026-08-29 夜間R18で RailCoalRate/AirFuelRate/MotorFuelRate を点火（帯中立・破綻0）。
         //   海軍の運用燃料の器は (2179) で消した。
-        // ★2026-09-27（回4-3 の再挑戦）：ShipFuelRate を点火（導出は Coefficients の注記＝汽船1隻の費用の構成）。
+        // 汽船の石炭は 1 隻が海の上で焚く月の量（線 fx/seahaul・海にいる割合の試験は SeaHaulTests の H6）。
         //   汽船の割合（ShipSteamShare）は燃料の門の外で常に更新する形（2026-09-26）＝「割合0」の主張は外した（割合の正しさは下の番人）。
         var c = new Coefficients();
         // (1803) c239sw 鉄道の運行の石炭（RailCoalRate）はインフラ保守の払いと一緒に消した（代わりの運転費は足さない）。
-        Assert.Equal(0.0016, c.ShipFuelRate);
+        Assert.Equal(0.184, c.ShipSteamCoalPerMonth);
         Assert.Equal(0.045, c.AirFuelRate);
         Assert.Equal(0.05, c.MotorFuelRate);
 
@@ -50,13 +50,13 @@ public class FuelOperatingCostTests
     [Fact]
     public void 汽船燃料ON_商人が石炭を買い地域の金は保存される()
     {
-        var coef = new Coefficients { ShipFuelRate = 1.0 };
+        var coef = new Coefficients { ShipSteamCoalPerMonth = 10.0 };
         var sim = new Simulation(new Scenario { Seed = 31, Kind = ScenarioKind.France, Coef = coef }, new NullAgent());
         sim.Run(8);
         var w = sim.World;
         w.ShipSteamShare = new Share(0.5);    // 汽船が普及した状態を注入（EMAの育ちは購入比率から＝別経路）
         w.ShipCapacity = 1000.0;
-        var r = w.Region;
+        var r = w.Region; r.LastTradePotential = 100; r.LastSeaHaul = 1e6;   // 海の荷が在る＝汽船が海に出て焚く
         int buyerIdx = r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex;
         Assert.True(buyerIdx >= 0, "買い手（商人/投資家）が居ない世界ではテストにならない");
         var m = r.Markets[Catalog.CoalId];
@@ -110,8 +110,8 @@ public class FuelOperatingCostTests
     }
 
     [Theory]
-    [InlineData(10.0, 1.0, false)]    // 汽船の容量単価 1/75＋燃料 < 帆船 10/30 ＝汽船だけ
-    [InlineData(1.0, 100.0, true)]    // 帆船 1/30 < 汽船 100/75 ＝帆船だけ
+    [InlineData(10.0, 1.0, false)]    // 船の力 1 あたり：汽船 1÷3.14 < 帆船 10 ＝汽船だけ
+    [InlineData(1.0, 100.0, true)]    // 帆船 1 < 汽船 100÷3.14 ＝帆船だけ
     public void 船の選択_容量あたりの総費用が安い方にだけ需要が立つ(double sailPrice, double steamPrice, bool sailWins)
     {
         var coef = new Coefficients();
@@ -172,7 +172,7 @@ public class FuelOperatingCostTests
         }
         double bought = stock0 - stock1;
         Assert.True(bought > 0, "汽船を買っていない");
-        Assert.Equal(bought * coef.TransportCapPerUnit * coef.ShipTier2CapMult, w.ShipCapacity, 5e-7);   // (1803) 6 桁の丸めの比べは丸めの境で赤になる（差 4e-9 で赤）＝同じ桁の許し幅 5e-7 で比べる。汽船は1単位で容量×2.5÷era（購入前の容量は0）
+        Assert.Equal(bought * coef.ShipLoadPerUnit, w.ShipCapacity, 5e-7);   // (1803) 6 桁の丸めの比べは丸めの境で赤になる（差 4e-9 で赤）＝同じ桁の許し幅 5e-7 で比べる。汽船も 1 単位の積む重さは帆船と同じ（購入前の船腹は 0）
         Assert.Equal(1.0, w.ShipSteamShare.Value);
         Assert.Equal(money0, money1, 3);                                    // 買い手→生産者の持ち主＝州の中の移転（船も燃料も保存）
         Assert.True(buyers1 < buyers0 - 0.5 * bought * 1.0, "買い手が代金を払っていない（払い戻しに落ちている）");
@@ -215,14 +215,14 @@ public class FuelOperatingCostTests
             double stock85 = 0;
             foreach (var r in w.Regions)
             {
-                r.Markets[Catalog.SailingShipId].Price = steamCheap ? 10.0 : 0.2;   // 帆船 0.2/30 < 汽船 1/(75÷era)＋燃料
+                r.Markets[Catalog.SailingShipId].Price = steamCheap ? 10.0 : 0.2;   // 帆船 0.2 < 汽船 1÷3.14（荷が港だけの盤の汽船の倍）
                 stock85 += r.Markets[Catalog.SteamshipId].Stock;
             }
             if (k % 4 == 3) { const double wear = 0.3; w.ShipCapacity *= 1.0 - wear; steamCap *= 1.0 - wear; }   // 戦災（Diplomacy の輸送容量の戦災と同じ一律の掛け算）
             Transport.Step(w, coef);
             double stock85b = 0;
             foreach (var r in w.Regions) stock85b += r.Markets[Catalog.SteamshipId].Stock;
-            steamCap = steamCap * (1 - coef.TransportDecay) + (stock85 - stock85b) * coef.TransportCapPerUnit * coef.ShipTier2CapMult;
+            steamCap = steamCap * (1 - coef.TransportDecay) + (stock85 - stock85b) * coef.ShipLoadPerUnit;
             double expect = steamCap / w.ShipCapacity;   // 汽船の容量は在庫(1e6)の差から数える＝差の丸め（約1e-10）ぶんだけ相対の許容を置く
             Assert.True(System.Math.Abs(w.ShipSteamShare.Value - expect) <= 1e-9 * System.Math.Max(expect, 1e-12), $"{k}: 割合 {w.ShipSteamShare.Value:R} ≠ 汽船の容量÷容量 {expect:R}");
         }
@@ -232,10 +232,10 @@ public class FuelOperatingCostTests
     [Fact]
     public void 汽船燃料ON_汽船の割合が0の国は燃料を買わない()
     {
-        var coef = new Coefficients { ShipFuelRate = 1.0 };
+        var coef = new Coefficients { ShipSteamCoalPerMonth = 10.0 };
         var sim = ShipWorld(55, coef, sailPrice: 10.0, steamPrice: 0.01, steamSupplied: false);   // 汽船は買えない＝割合0のまま
         var w = sim.World;
-        w.ShipSteamShare = new Share(0); w.ShipCapacity = 1000.0;
+        w.ShipSteamShare = new Share(0); w.ShipCapacity = 1000.0; foreach (var r in w.Regions) r.LastSeaHaul = 1e6;
         double d0 = 0, st0 = 0;
         foreach (var r in w.Regions) { d0 += r.Markets[Catalog.CoalId].LastDemand + r.Markets[Catalog.CrudeOilId].LastDemand; st0 += r.Markets[Catalog.CoalId].Stock; }
         Transport.Step(w, coef);
