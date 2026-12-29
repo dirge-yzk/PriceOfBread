@@ -93,7 +93,7 @@ public sealed partial class Coefficients
     public int StartWarmupQuarters = 20;        // 助走の長さ（四半期）
 
 
-    public double ClearingIdleSearchQuarters = 4;   // 前の月に輸入が無く、不足も無いか主食でない財の不足だけの買い手行（州×財）は N 四半期に 1 回だけ、四半期の最初の清算で売り手を探す（行ごとに位相が散る）
+    public double ClearingIdleSearchQuarters = 1;   // 測りの枝 probe/ss-wake（main に入れない）：1＝休みの行を飛ばさず、全ての行を毎四半期見る。 前の月に輸入が無く、不足も無いか主食でない財の不足だけの買い手行（州×財）は N 四半期に 1 回だけ、四半期の最初の清算で売り手を探す（行ごとに位相が散る）
     public double ClearingPartnerScope = 4;   // 四半期の 2・3 月目の清算で、その四半期の最初の清算に成約した買い手行は、その清算で相手にした売り手（先の K 人・1 以上）から先に買う
 
     public const int GameQuarters = 668;                     // ゲーム全期間＝四半期数（1783/01/01→1950/01/01＝167年・1950延長2026-09-21作者裁定＝旧604（1934拡張2026-07-19）から+64四半期。selfplay/プローブの正準の長さ）
