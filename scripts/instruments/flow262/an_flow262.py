@@ -147,7 +147,7 @@ WINS = [('Q2〜Q8', 1, 7), ('Q5〜Q40', 4, 39), ('Q41〜Q80', 40, 79), ('Q81〜Q
 def t1():
     L = [f'# t1 階級の貯蓄の増減の残差の分解（国の所得に対する割合・種の中央〔最小〜最大〕）\n',
          '残差 R＝ΔSavings−(Earned−Paid)。書き手の台帳（flow_s）で R を足し算に分解する。分解の行の和は R に一致（未閉じが0に近いこと）。'
-         '正＝その経路が貯蓄を増やした方向。位相の差＝settle−(Earned−Paid)＝精算の後〜MonthClose の前に書かれた所得(m2405 より前の生では十分の一税・封建貢租。m2405 から十分の一税と領主の取り分は give で入り、稼ぎへは後で BookIncome が書く＝この項に出ない)は Earned に載るが精算に入らない分（負）。MonthClose の後の所得は Earned に載らず、giveIncome の全額が残差の正の項（(264) PaySales の呼び手ごとの時刻は未確認）。\n']
+         '正＝その経路が貯蓄を増やした方向。位相の差＝settle−(Earned−Paid)＝精算の後〜MonthClose の前に書かれた所得(m2405 より前の生では十分の一税・封建貢租。m2405 から十分の一税と領主の取り分は give の行で入るが、稼ぎへ BookIncome が精算の後に書くので、この項には今も同じ額が負で出る)は Earned に載るが精算に入らない分（負）。MonthClose の後の所得は Earned に載らず、giveIncome の全額が残差の正の項（(264) PaySales の呼び手ごとの時刻は未確認）。\n']
     tsv = ['nation\twindow\tgroup\tterm\tmedian\tmin\tmax\tseeds']
     for nation in (UK, FR):
         L.append(f'\n## {nation}\n')
