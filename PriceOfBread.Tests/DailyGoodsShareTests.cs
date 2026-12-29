@@ -348,12 +348,12 @@ public class DailyGoodsShareTests
 
     // ---------------- 買う所と取り置きが同じ必要を読む
 
-    /// <summary>財 <paramref name="first"/> を <paramref name="user"/> の投入にする（ほんの少し）＝清算の順で先に来る。</summary>
+    /// <summary>財 <paramref name="first"/> を <paramref name="user"/> の投入にする（ほんの少し）＝清算の順で先に来る。盤の州は全ての発見を知る＝医療を作るのは〈消毒の診療〉（昔の診療は細菌学で退き、それだけの盤では医療の必要も 0 になる）。</summary>
     private static void MakeFirst(Region r, int first, int user)
     {
         r.Pops = [.. r.Pops, P(PopClass.Peasant, 1e-6, 1e6)];
         int k = r.Pops.Count - 1;
-        r.Producers = [new Producer { GoodId = user, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = k, OwnerPopIndex = k, RentShare = default, Output = 1, Scale = 1, Inputs = [new Input(first, 1e-9)] }];
+        r.Producers = [new Producer { GoodId = user, RecipeName = user == Health ? "消毒の診療" : "", Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = k, OwnerPopIndex = k, RentShare = default, Output = 1, Scale = 1, Inputs = [new Input(first, 1e-9)] }];
     }
 
     /// <summary>後ろの格の財が投入の決まりで先に清算される月：前の財 good の代金をちょうど取り置く＝手持ち（good の代金＋2）で、先の財は 2 の分だけ、good は欲しい量だけ買える。</summary>
@@ -382,6 +382,28 @@ public class DailyGoodsShareTests
         MakeFirst(r, first, good);
         EconomyStep.Run(r, c);
         Near(0.5, Got(r, first), "先に清算した財（残した 2 を値段 4 で）", 1e-7); Near(want, Got(r, good), name, 1e-7);
+    }
+
+    /// <summary>退いた昔の診療が並んでいても、医療の取り置きは 1 回だけ：門の閉じた作り手を足した盤（並びの前と後ろ）と足さない盤で、授業と医療の量・払いがビットまで同じ。
+    /// 昔の診療だけの盤は、どこの国も作れない財と同じで医療の必要が 0 になり、お金は授業へ全部回る。</summary>
+    [Fact]
+    public void 門の閉じた昔の診療は医療の取り置きを増やしも減らしもしない()
+    {
+        double want = 100 * (1 + new Coefficients().HealthCrowdingBoost) * new Coefficients().PriceFactorMax;
+        (double Edu, double Care, double Paid) Month(int old)
+        {
+            var c = new Coefficients(); var p = P(PopClass.Noble, 1000, want * 0.5 + 2, urban: true);
+            var r = Board([G(Health, 0.1, 0.8), G(Edu, 0.1, 0.8)], p);
+            r.InfraFill = 0; r.SoapFill = 0; r.Markets[Health].Price = 0.5; r.Markets[Edu].Price = 4;
+            MakeFirst(r, Edu, Health); var open = r.Producers[0]; int k = r.Pops.Count - 1;
+            var shut = new Producer { GoodId = Health, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = k, OwnerPopIndex = k, RentShare = default, Output = 1, Scale = 1, Inputs = [new Input(Edu, 1e-9)] };
+            Assert.Equal(1.0, Discovery.Gate(r, open)); Assert.Equal(0.0, Discovery.Gate(r, shut));
+            r.Producers = old switch { 0 => [open], 1 => [shut, open], 2 => [open, shut], _ => [shut] };
+            EconomyStep.Run(r, c); return (Got(r, Edu), Got(r, Health), p.PaidPerMonth.Value);
+        }
+        var only = Month(0); Near(0.5, only.Edu, "授業", 1e-7); Near(want, only.Care, "医療", 1e-7);
+        Assert.Equal(only, Month(1)); Assert.Equal(only, Month(2));
+        var gone = Month(3); Assert.Equal(0.0, gone.Care); Assert.True(gone.Edu > 10, $"医療の無い盤の授業 {gone.Edu:R}");
     }
 
     /// <summary>石鹸が清算されて衛生が上がる月：医療の必要は取り置いた時も買う時も先月の衛生で決まる。授業（値段 4）→石鹸→医療の順に清算し、手持ち＝石鹸の代金＋医療の代金＋2。</summary>

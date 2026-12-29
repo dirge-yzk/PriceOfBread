@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1972) 線 c282bs：計器の鏡 <c>Instruments.BsPHat</c> の未発明の門を、エンジン <c>EconomyStep.SupplyTargetAt</c> と同じ <c>!(gate &gt; 0)</c> にそろえた件の試験。
-/// 事前登録 measurements/m1972_20261217_prereg_bs.txt [3]。P0＝今の盤面の前提（門 0 の作り手は 0 件）・T1＝役務の作り手に門 0 を渡すと鏡もエンジンも 0・T2＝労働財も同じ。
+/// 事前登録 measurements/m1972_20261217_prereg_bs.txt [3]。P0＝今の盤面の前提（門 0 の役務の作り手は、発見の行を持つ〈消毒の診療〉だけ・州ごとに 1 つ・鏡もエンジンも 0）・T1＝役務の作り手に門 0 を渡すと鏡もエンジンも 0・T2＝労働財も同じ。
 /// 期待値はエンジンの純関数 SupplyTargetAt から作る（鏡の式を写さない）。
 /// </summary>
 [Collection("Instruments")]
@@ -29,14 +29,24 @@ public class InstrumentsBuyShadowGateTests
     private static bool IsBaumol(Producer p) => Catalog.Goods[p.GoodId].Tier == GoodTier.Service && !IsLabor(p);
 
     [Fact]
-    public void P0_今の盤面では役務の作り手の門は全て開いている()
+    public void P0_今の盤面で門の閉じた役務は開幕前の発見を待つ消毒の診療だけで_鏡もエンジンも0()
     {
         var sim = Make(8);
-        int rows = 0, shut = 0;
-        foreach (var (w, r, p) in All(sim)) if (IsBaumol(p)) { rows++; if (!(Discovery.Gate(r, p) > 0)) shut++; }
-        System.IO.File.WriteAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_bs_gate_p0.txt"), $"serviceRows={rows} gateShut={shut}\n");
+        int rows = 0, shut = 0, waiting = 0;
+        foreach (var (w, r, p) in All(sim))
+        {
+            if (!IsBaumol(p)) continue;
+            rows++;
+            if (Discovery.Gate(r, p) > 0) continue;
+            if (p.RecipeName != "消毒の診療" || p.DiscoveryRow < 0) { shut++; continue; }
+            waiting++;
+            Assert.Equal(0.0, EconomyStep.SupplyTargetAt(p, r, w.Coef, w, Discovery.Gate(r, p), out _)); Assert.Equal(0.0, Instruments.BsPHat(p, r, w.Coef, w, Discovery.Gate(r, p), p.Output));
+        }
+        System.IO.File.WriteAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_bs_gate_p0.txt"), $"serviceRows={rows} gateShut={shut} waiting={waiting}\n");
         Assert.True(rows >= 100, "調べた役務の行が少ない " + rows);
         Assert.Equal(0, shut);
+        int regions = 0; foreach (var n in sim.Nations) regions += n.World.Regions.Count;
+        Assert.True(regions > 0); Assert.Equal(regions, waiting);
     }
 
     private static void ShutRow(bool wantBaumol)
