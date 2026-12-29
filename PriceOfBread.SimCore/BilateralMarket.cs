@@ -1254,7 +1254,7 @@ public sealed partial class InternationalMarket
                         if (vA > tr[t].r.LastLandPartnerFlow) { tr[t].r.LastLandPartnerFlow = vA; tr[t].r.LastLandPartnerName = tr[snA].r.Name; }
                         if (vA > tr[snA].r.LastLandPartnerFlow) { tr[snA].r.LastLandPartnerFlow = vA; tr[snA].r.LastLandPartnerName = tr[t].r.Name; }
                     }
-                    if (seaA) { capLeft[t] -= qA * useT; capLeft[snA] -= qA * useS; }   // 海の残りを減らすのは海の成約だけ
+                    if (seaA) { capLeft[t] = SeaLeft(capLeft[t], useT, qA); capLeft[snA] = SeaLeft(capLeft[snA], useS, qA); }   // 海の残りを減らすのは海の成約だけ
                     bool gone = left[bestA] <= 1e-12, buyerOut = seaA && !SeaOpen(capLeft[t], Wg), sellerOut = seaA && !SeaOpen(capLeft[snA], Wg);
                     if (!gone && !buyerOut && !sellerOut) { keepBest = true; continue; }
                     int cutS = sellerOut && !gone ? bestA : -1;
@@ -1389,6 +1389,10 @@ public sealed partial class InternationalMarket
 
     /// <summary>海の残り left（帆船の時間）で運べる量＝残り÷1 単位の時間。時間の要らない荷（同じ港で待ちも無い）は量で切らない。</summary>
     private static double SeaRoom(double left, double use) => use > 0 ? left / use : double.PositiveInfinity;
+
+    /// <summary>海の荷 q が通った後の海の残り。この荷の量を決めた端（同じ荷をもう 1e-12 単位を超えて運べない端）は 0 と書く：割って掛けた丸めの塵が残ると、SeaOpen（重さで割る）は開いていると見るのに運べる量（時間で割る）は 0 で、
+    /// 売り手が陸の道へ替わらず、通らなかった荷にも立たずに外れる。</summary>
+    private static double SeaLeft(double left, double use, double q) => q >= SeaRoom(left, use) - 1e-12 ? 0.0 : left - q * use;
 
     /// <summary>海が使えずに外した荷 1 単位の払い（海の道の運賃と両端の港の料金・自国の通貨）。</summary>
     private static double CutPay(double price, double duty, double freightRate, double km, double portT, double portS, double fx)

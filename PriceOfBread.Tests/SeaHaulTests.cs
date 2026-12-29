@@ -254,6 +254,44 @@ public class SeaHaulTests
         Near(100 * (6000 / VSail + PSail) / 2, Transport.Target(b.Nation(s), b.Sim.Coef), "目標");
     }
 
+    /// <summary>H25b：順番待ちの行（前の月の輸入も不足も無い行）は 4 四半期に 1 回だけ探し、その荷は 4 倍で立つ。海の運びも同じ 4 倍＝両端の海の運び÷潜在量は km の半分のまま（船が無くて通らなかった荷も、通った荷も）。</summary>
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(1e9)]
+    public void H25b_順番待ちの行の荷は運びも同じ倍で立つ(double ships)
+    {
+        int turns = 0;
+        for (int q = 1; q <= 4; q++)
+        {
+            var (b, s, t, real) = Lane(6000, ships, ships); b.Sim.Coef.ClearingIdleSearchQuarters = 4; ClearingScopeTests.SetCalendar(b.Sim, 1800, q);
+            b.Sell(s, t, 1.2, 1e7, viaLand: false); b.Buy(t, 2.0, 100 / b.W); b.M(t).PrevImport = 0; b.M(t).LastShortage = 0; t.LastTradeThrottle = 1.0; b.Step();
+            Assert.False(s.LastPortFrozen || t.LastPortFrozen, "前提：港が凍らない");
+            if (!(t.LastTradePotential > 0)) continue;   // 番でない四半期
+            turns++; Near(ships > 0 ? 100 : 0, b.M(t).LastImport * b.W, "通った重さ");
+            foreach (var r in new[] { s, t }) { Near(400, r.LastTradePotential, "潜在量は 4 倍"); Near(real / 2, r.LastSeaHaul / r.LastTradePotential, "海の運び÷潜在量＝km の半分"); }
+        }
+        Assert.Equal(1, turns);
+    }
+
+    /// <summary>H27：海の残りを割って掛けると、丸めの塵が残る船腹が在る（重さでは開いて見え、この荷の時間では 1e-12 単位も運べない大きさ）。その船腹でも、残りを使い切った後の荷は通らなかった荷として両端に立つ。</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void H27_海の残りに丸めの塵が出る船腹でも通らなかった荷が立つ(bool buyerEnd)
+    {
+        const double km = 20000; const double units = 1e5; int hit = 0;
+        var (b0, s0, t0, _) = Lane(km, 1, 1); double w = b0.W, use = Transport.SailTimeOf(w, SeaKm(b0, s0, t0), 1.0, b0.Sim.Coef); Near(w * (km / VSail + PSail) / 2, use, "前提：1 単位の時間");
+        for (int i = 0; i < 100_000 && hit < 3; i++)
+        {
+            double cap = w * (4000 + 0.37 * i), q = cap / use, dust = cap - q * use;
+            if (!(dust > 1e-12 * Math.Max(1e-9, w) && dust / use <= 1e-12)) continue;   // 塵の出る船腹だけ
+            hit++; var (b, s, t, _) = Lane(km, buyerEnd ? 1e12 : cap, buyerEnd ? cap : 1e12); Trade(b, s, t, units * w);
+            Near(q, b.M(t).LastImport, "通った量"); Assert.True(q < 0.5 * units, "前提：船が足りない");
+            foreach (var r in new[] { s, t }) Near(units * w, r.LastTradePotential, $"潜在量（船腹 {cap:R}・通らなかった荷も）", 1e-6);
+        }
+        Assert.Equal(3, hit);
+    }
+
     /// <summary>H19：帆船 100 だけの国と、同じ仕事ができる汽船だけの国（荷 5,000 km なら船腹 35.2）は、同じ額の運賃を受け取る。船腹の比で配れば約 3 分の 1 になる。</summary>
     [Fact]
     public void H19_同じ仕事の帆船と汽船は同じ運賃を受け取る()
