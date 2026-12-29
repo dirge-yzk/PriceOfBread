@@ -1,0 +1,4 @@
+D:/PoB_work/keep_2400/base_ins 種 1〜10：行ごとのずれ 0.1135%・和のずれ -0.0346%・ableK÷foodMonthsK 0.0139%
+D:/PoB_work/m2405M_work/out_m2405M_10/ins 種 1〜10：行ごとのずれ 0.0028%・和のずれ -0.0028%・ableK÷foodMonthsK 0.0144%
+D:/PoB_work/keep_2400/a11 種 11〜20：行ごとのずれ 0.1124%・和のずれ -0.0357%・ableK÷foodMonthsK 0.0146%
+D:/PoB_work/m2405S_work/out_m2405S_10_s11/ins 種 11〜20：行ごとのずれ 0.0027%・和のずれ -0.0027%・ableK÷foodMonthsK 0.0198%

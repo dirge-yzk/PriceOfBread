@@ -1,0 +1,11 @@
+(2405) 採らなかった線：c381ht（(2402)・0 の 471〈金融の過熱度〉の分母）
+枝の頭：origin/c381ht 40b2b56140cd2e6d1baaffc418e14ca982c71b4f（.cs の差 0 行・設計の文書と紙の台本 4 本だけ・merge していない）
+当たった門・止める線・試験：無し（線が設計の段で〈採らない〉と結論した）。
+訳：分母を直すより、過熱度を消して読み手を元の量へ替える形がよい〈AI の推奨・確認待ち〉。その形は SelfPlay.cs と画面の行に触れ、線の持ち物の外だった。反証は高 0。
+設計：枝の measurements/m2402_20261230_design_ht.txt（[5] の表は一部が旧い形＝[7] の 2 が正）・紙の出力 measurements/m2402_20261230_paper_ht.txt・台本 scripts/instruments/c381ht/。
+次の線へ渡す直し（反証 v・v2）：
+- 候補の直線〈0.25−0.20×落ち込み÷0.08〉は、ロシアと清の政策金利を約 0.26〜0.28 から約 0.18〜0.19 へ下げる緩和になる（設計の見込み約 0.25 は誤り）。金利も回した紙の輪で貸しを数え直してから形を決める。
+- 読む落ち込みは国の総額（GdpDrawdown）か 1 人あたり（GdpPcDrawdown）かを決めて書く。総額だと、領土を失っただけで利下げになる。
+- 所得の落ちが貸しへ効く道は、金本位で資本の規制が無い国は 2 本、ほか（ロシア・清など）は 3 本（上限・信頼・AI の金利）。
+- 消す行の一覧の抜け：scripts/instruments/flags/flag_life.tsv:18（OverheatFragilityThreshold。残すと FlagLifeTableTests が赤）・PriceOfBread.App/Data/alerts.csv:6・PriceOfBread.Tests.Ui/AlertCatalogFormatTests.cs:16・PriceOfBread.App/マニュアル.html の 130・341・347 行・docs/ゲーム概要と実装機能.md の 444・1082 行。
+- 貸しの上限が読む投資家の所得の値は、c381cx の合流の後の基線で取り直す。
