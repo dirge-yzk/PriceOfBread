@@ -111,8 +111,10 @@ public class InstrumentsPriceelasTests
             Instruments.PeRowExit(w, g, Instruments.TsExit.CapMid, false, 2.0, 4);
             Instruments.PeRowExit(w, g, Instruments.TsExit.Budget, false, 0.0, 2);
             Instruments.PeRowExit(w, g, Instruments.TsExit.YZero, false, 5.0, 0);
+            Instruments.PeRowExit(w, g, Instruments.TsExit.Dealt, true, 0.0, 0);   // 売れる量 0 の売り手を外した後に取引できた行＝手取りがある＝yZero に数えない
             var a = Instruments.PeClearPeek(w)!; int o = g * Instruments.PcL;
-            Is(5, a[o], "行"); Is(3, a[o + 1], "売り手の居た行（取引・枠切れ・予算）"); Is(2, a[o + 2], "品不足の行"); Is(1, a[o + 3], "手取りのある行"); Is(10, a[o + 4], "組の数");
+            Is(1, a[o + 5], "売れる量 0 の売り手だけの行（YZero で手取りなし）");
+            Is(6, a[o], "行"); Is(4, a[o + 1], "売り手の居た行（取引 2・枠切れ・予算）"); Is(2, a[o + 2], "品不足の行"); Is(2, a[o + 3], "手取りのある行"); Is(10, a[o + 4], "組の数");
         }
         finally { Done(dir); }
     }
@@ -215,8 +217,9 @@ public class InstrumentsPriceelasTests
             var h = lp[0].Split('\t'); int Col(string n) => Array.IndexOf(h, n);
             double Sum(string n) => lp.Skip(1).Where(l => l.Split('\t')[0] != "warm").Sum(l => double.Parse(l.Split('\t')[Col(n)], System.Globalization.CultureInfo.InvariantCulture));
             Assert.True(Sum("hhVal") > 0, "家計の額が溜まる"); Assert.True(Sum("clearRows") > 0, "清算の行が数えられる"); Assert.True(Sum("dealtRows") > 0, "手取りのある行がある " + string.Join(",", new[] { "clearRows", "sellerRows", "shortRows", "dealtRows", "pairs", "hhRows", "hhBoundRows", "oscVal" }.Select(n => n + "=" + Sum(n))));
-            Assert.True(Sum("sellerRows") >= Sum("dealtRows"), "売り手の居た行は手取りのある行を含む"); Assert.True(Sum("shortRows") > 0, "品不足の行が数えられる（清算の後に読む）");
-            Assert.True(Sum("shortRows") <= Sum("clearRows"));
+            Assert.True(Sum("shortRows") > 0, "品不足の行が数えられる（清算の後に読む）"); Assert.Equal(23, cp);
+            foreach (var l in lp.Skip(1)) { var x = l.Split('\t'); if (x[0] == "warm") continue; double V(string n) => double.Parse(x[Col(n)], System.Globalization.CultureInfo.InvariantCulture);   // 行ごと＝合計では隠れる数え違い（二重に数える・足し忘れ）を見る
+                Assert.True(V("dealtRows") <= V("sellerRows") && V("sellerRows") + V("yZeroRows") <= V("clearRows") && V("shortRows") <= V("clearRows"), $"行ごとの数えの不等式：{l}"); }
             foreach (var l in lp.Skip(1)) { var x = l.Split('\t'); if (x[0] == "warm") continue; double hv = double.Parse(x[Col("hhVal")], System.Globalization.CultureInfo.InvariantCulture), he = double.Parse(x[Col("hhElasW")], System.Globalization.CultureInfo.InvariantCulture); Assert.True(double.IsFinite(he) && he >= -1e-9, $"弾力の重みが負か非有限：{l}"); Assert.True(he <= hv * 1e3 + 1e-9, $"弾力の重みが額の 1000 倍を超える（食の混ざりの t が桁違い）：{l}"); }
             Assert.DoesNotContain(lp.Skip(1), l => l.StartsWith("warm\t"));   // この盤は助走を持たない＝助走の行は出ない（助走の月の持ち方は盤8）
         }
@@ -231,14 +234,69 @@ public class InstrumentsPriceelasTests
         {
             Instruments.Configure(dir, "*"); Instruments.SelectTables("priceelas_s");
             var sim = NewSim(); var w = sim.Nations[0].World; var r = w.Regions[0]; int g = 5;
-            w.WarmupFrozen = true;
-            w.Tick = 100; Instruments.PeMarket(w, r, g, 2.0, 1.0, 0.0, 1.0, false);   // 需要 1・供給 1・額 2＝区分 0
-            w.Tick = 101; Instruments.PeMarket(w, r, g, 3.0, 4.0, 0.0, 1.0, false);   // 次の月：前の月を捨てる・需要 4・供給 1・額 12＝区分 2
-            w.Tick = 101; Instruments.PeMarket(w, r, g, 1.0, 1.0, 0.0, 0.0, false);   // 同じ月の別の州相当の呼び：足す・供給 0＝区分 4・額 1
+            w.WarmupFrozen = true;   // 助走は World.Tick を進めない＝月の替わりは PeClose の印で見分ける（本物の助走と同じ呼びの並び）
+            Instruments.PeMarket(w, r, g, 2.0, 1.0, 0.0, 1.0, false);   // 1 月目：需要 1・供給 1・額 2＝区分 0
+            Instruments.PeClose(w, r);
+            Instruments.PeMarket(w, r, g, 3.0, 4.0, 0.0, 1.0, false);   // 2 月目：前の月を捨てる・需要 4・供給 1・額 12＝区分 2
+            Instruments.PeMarket(w, r, g, 1.0, 1.0, 0.0, 0.0, false);   // 同じ月の別の財相当の呼び：足す・供給 0＝区分 4・額 1
             var (a, _, wm) = Instruments.PeRegPeek(r)!.Value;
             Is(0, a[O(g) + Instruments.PeDemMoney], "助走の月は本体の額に足さない");
             Is(0, wm[g * 5 + 0], "前の月は捨てた"); Is(12, wm[g * 5 + 2], "最後の月の 2〜10 倍の区分"); Is(1, wm[g * 5 + 4], "最後の月の供給 0 の区分");
+            Instruments.PeClose(w, r);
+            Instruments.PeMarket(w, r, g, 2.0, 1.5, 0.0, 1.0, false);   // 3 月目：需要 1.5・供給 1・額 3＝区分 1（和の 15 や 12+1+3 でなく 3）
+            var wm3 = Instruments.PeRegPeek(r)!.Value.W;
+            Is(3, wm3[g * 5 + 1], "3 月目の 1〜2 倍の区分"); Is(0, wm3[g * 5 + 2], "2 月目は捨てた"); Is(0, wm3[g * 5 + 4], "2 月目の供給 0 も捨てた");
             w.WarmupFrozen = false;
+        }
+        finally { Done(dir); }
+    }
+
+    [Fact]
+    public void 盤9_助走を実際に通すと_warmの額は最後の1月の水準で_助走の月数に比例して増えない()
+    {
+        string dir = TempDir();
+        try
+        {
+            Instruments.Configure(dir, "*"); Instruments.SelectTables("priceelas_s");
+            var sim = NewSim(); var snaps = new List<double[]>();
+            sim.WarmupEconomy(3, () => snaps.Add(sim.Nations.SelectMany(n => n.World.Regions).SelectMany(r => Instruments.PeRegPeek(r) is { } p ? p.W : new double[5]).ToArray()));
+            Assert.Equal(3, snaps.Count); Assert.True(snaps[0].Sum() > 0, "助走の最初の四半期の最後の月の需要の額が溜まる");
+            // 旧（助走の間 Tick が進まず捨てない）は全ての月の和＝州×財の欄が四半期ごとに必ず増えるだけ（減る欄は 0 件）。最後の 1 月だけなら、月ごとに動く欄が減る
+            for (int s = 1; s < 3; s++)
+            {
+                int down = 0; for (int k = 0; k < snaps[s].Length; k++) if (snaps[s][k] < snaps[s - 1][k] * (1 - 1e-9)) down++;
+                Assert.True(down > 0, $"四半期 {s + 1} の末に、前の四半期の末より減った欄が無い＝助走の月を足し続けている");
+            }
+        }
+        finally { Done(dir); }
+    }
+
+    [Fact]
+    public void 盤10_食の縛られた層は縛られない行でも弾力1_縛られない層は混ざりの微分()
+    {
+        string dir = TempDir();
+        try
+        {
+            Instruments.Configure(dir, "*"); Instruments.SelectTables("priceelas_s");
+            var sim = NewSim(); var w = sim.Nations[0].World; var r = w.Regions[0]; var c = w.Coef;
+            var order = new[] { new Good { Id = 0 }, new Good { Id = 1 }, new Good { Id = 2 } };
+            var ee = new double[Catalog.Goods.Length]; var bp = new double[Catalog.Goods.Length];
+            double[] p3 = [1.0, 1.2, 1.5]; double t = 2.0, sw = 0; var wt = new double[3];
+            for (int j = 0; j < 3; j++) { ee[order[j].Id] = 1; bp[order[j].Id] = p3[j]; wt[j] = Math.Exp(-(p3[j] - 1.0) * t); sw += wt[j]; }
+            double qty = 4.0; var q = new double[3]; for (int j = 0; j < 3; j++) q[j] = qty * wt[j] / sw;
+            int fg = order[1].Id; double val = 1.2 * 2.0;
+            // 層が予算に縛られた（買える量＜必要）＝その行が自分では縛られなくても弾力は 1（混ざりの微分 t·p·(1−s) を入れない）
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty * 0.5, qty);
+            Instruments.PeRow(w, r, c, order[1], 0, 2, 2, 1.2, true, false);
+            var a = Instruments.PeRegPeek(r)!.Value.A;
+            Is(val * 1.0, a[O(fg) + Instruments.PeHhElasW], "縛られた層の縛られない行の弾力の重み＝額×1"); Is(0, a[O(fg) + Instruments.PeHhBound], "行は縛られていない");
+            Is(0, a[O(fg) + Instruments.PeFoodNoT], "t が作れない額に数えない");
+            // 縛られない層は混ざりの微分（1 ではない）
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty, qty);
+            double before = a[O(fg) + Instruments.PeHhElasW];
+            Instruments.PeRow(w, r, c, order[1], 0, 2, 2, 1.2, true, false);
+            double want = t * 1.2 * (1.0 - wt[1] / sw); Assert.True(Math.Abs(want - 1.0) > 0.05, "前提：混ざりの微分は 1 と違う");
+            Is(val * want, a[O(fg) + Instruments.PeHhElasW] - before, "縛られない層の行の弾力の重み＝額×混ざりの微分", 1e-6);
         }
         finally { Done(dir); }
     }

@@ -4,23 +4,26 @@ namespace PriceOfBread.SimCore;
 
 // (2254) c349pi 値段の設計の線 0 の計器 2 表：priceelas_s（年×国×財）・pebudget_s（年×国）（事前登録 measurements/m2254_20261224_prereg_pi.txt・設計 spare_1205/root1222_priceinstr.md）。
 // 読むだけ：エンジンに欄・旗・係数を足さない・乱数を引かない・エンジンの式の関数を呼ばない（計器が盤面の値と係数から設計の式で独りで作る）。置き場は計器の ConditionalWeakTable（Region・World の鍵）。
-// 呼び口は Instruments.On かつ Tg.Pe の中だけ（表を選ばない走りでは積算ごと飛ぶ）。助走の月は数えない（④の〈助走の終わり〉だけ最後の 1 月を別に持つ）。
+// 呼び口は Instruments.On かつ Tg.Pe の中だけ（表を選ばない走りでは積算ごと飛ぶ）。助走の月は数えない（④の〈助走の終わり〉だけ最後の 1 月を別に持つ＝助走の月の終わりを PeClose の印で見分け、次の月の最初の呼びで前の月を捨てる）。
 // 年の印は pclear_s と同じ＝年末の四半期の World.Year（印 Y の行は Y−1 年の 12 か月）。書く年は PcYear（10 年おきと 1913）。
 public static partial class Instruments
 {
-    internal const string PeHeaderText = "year\tnation\tgood\thhRows\thhBoundRows\thhVal\thhElasW\thhFoodNoTVal\tothVal\tdemMoney\tratioLe1\tratio1to2\tratio2to10\tratioGt10\tratioNoSupply\toscVal\triseVal\tclearRows\tsellerRows\tshortRows\tdealtRows\tpairs";
+    // 列の意味：clearRows＝清算の行の数・sellerRows＝着値が値段以下の売り手が居た行（取引・枠切れ・予算・量の小ささで終わった行。売れる量 0 の売り手だけの行は含めない）・
+    // shortRows＝輸入を引く前の、州の清算の足りない量（m.LastShortage＝需要−前の在庫−今月の産出の正の部分）が正の行・dealtRows＝手取りのある行・pairs＝組の数・
+    // yZeroRows＝売れる量 0 の売り手だけの行（着値が値段以下の売り手は居たが、全て売れる量 0 で外れ、取引なしで終わった行）。
+    internal const string PeHeaderText = "year\tnation\tgood\thhRows\thhBoundRows\thhVal\thhElasW\thhFoodNoTVal\tothVal\tdemMoney\tratioLe1\tratio1to2\tratio2to10\tratioGt10\tratioNoSupply\toscVal\triseVal\tclearRows\tsellerRows\tshortRows\tdealtRows\tpairs\tyZeroRows";
     internal const string PebHeaderText = "year\tnation\tpopMonths\tsumB0\tsumBring\tcntLe05\tcnt05to1\tcnt1to15\tcnt15to2\tcntGt2\tbw0Le05\tbw05to1\tbw1to15\tbw15to2\tbwGt2";
     internal const int PeHhRows = 0, PeHhBound = 1, PeHhVal = 2, PeHhElasW = 3, PeFoodNoT = 4, PeOthVal = 5, PeDemMoney = 6, PeBk = 7, PeOsc = 12, PeRise = 13, PeLen = 14;   // PeBk＝5 本（供給に対する需要の倍：≦1・1〜2・2〜10・10 超・供給 0）
     internal const int PeWin = 24;   // 往復を見る窓＝24 か月（2 年）
     internal const int PeBudLen = 13;   // [0]＝層の月数 [1]＝月初の予算の和 [2]＝持ち寄りの和 [3..7]＝比の区分ごとの数 [8..12]＝比の区分ごとの月初の予算の和
-    internal const int PcL = 5;         // 清算の数え：行・売り手の居る行・品不足の行・手取りのある行・組
+    internal const int PcL = 6;         // 清算の数え：行・売り手の居る行・品不足の行・手取りのある行・組・売れる量 0 の売り手だけの行
 
     sealed class PeReg
     {
         public double[] A = [], W = [], B0 = [], Bring = [], FoodEps = [];
         public float[] Ring = []; public int[] RingN = [];
         public readonly double[] Bud = new double[PeBudLen];
-        public long WarmTick = -1; public int Gc, Np;
+        public bool WarmMonthEnded; public int Gc, Np;   // WarmMonthEnded＝助走の月が終わった印（PeClose が立て・次の月の最初の PeMarket が前の月の W を捨てる）。助走は World.Tick を進めない＝Tick の替わりでは月を見分けられない
         public void Size(int gc, int np)
         {
             if (A.Length != gc * PeLen) { Gc = gc; A = new double[gc * PeLen]; W = new double[gc * 5]; Ring = new float[gc * PeWin]; RingN = new int[gc]; FoodEps = new double[np * gc]; }
@@ -120,7 +123,7 @@ public static partial class Instruments
         double dem = popDemand + otherQty, money = dem * price; int bk = PeSupplyBucket(dem, available);
         if (w.WarmupFrozen)
         {
-            if (a.WarmTick != w.Tick) { System.Array.Clear(a.W); a.WarmTick = w.Tick; }
+            if (a.WarmMonthEnded) { System.Array.Clear(a.W); a.WarmMonthEnded = false; }
             if (bk >= 0) a.W[g * 5 + bk] += money;
             return;
         }
@@ -138,7 +141,8 @@ public static partial class Instruments
     /// <summary>州の月の終わり（精算の後）：層ごとの〈持ち寄りの和÷月初の予算〉の区分（月初の予算が正の層だけ）。</summary>
     internal static void PeClose(World w, Region r)
     {
-        if (!Tg.Pe || w.WarmupFrozen || !PeRegs.TryGetValue(r, out var a)) return;
+        if (!Tg.Pe || !PeRegs.TryGetValue(r, out var a)) return;
+        if (w.WarmupFrozen) { a.WarmMonthEnded = true; return; }   // 助走の月の終わり＝次の月の最初の PeMarket が前の月の W を捨てる
         for (int i = 0; i < a.Np && i < r.Pops.Count; i++)
         {
             if (!(r.Pops[i].Size > 0) || !(a.B0[i] > 0)) continue;
@@ -157,6 +161,7 @@ public static partial class Instruments
         if (shortage > 0) a[o + 2] += 1;
         if (dealt) a[o + 3] += 1;
         a[o + 4] += pairs;
+        if (why == TsExit.YZero) a[o + 5] += 1;   // 出口が YZero＝取引なし（取引があれば出口は Dealt）
     }
 
     /// <summary>試験の口：州の積算（財ごとに PeLen 本）と予算の欄。</summary>
@@ -202,7 +207,7 @@ public static partial class Instruments
                     sk.P.WriteLine(string.Join('\t', I(year), nation, Catalog.Goods[g].Name,
                         F(sum[o + PeHhRows]), F(sum[o + PeHhBound]), F(sum[o + PeHhVal]), F(sum[o + PeHhElasW]), F(sum[o + PeFoodNoT]), F(sum[o + PeOthVal]), F(sum[o + PeDemMoney]),
                         F(sum[o + PeBk]), F(sum[o + PeBk + 1]), F(sum[o + PeBk + 2]), F(sum[o + PeBk + 3]), F(sum[o + PeBk + 4]), F(sum[o + PeOsc]), F(sum[o + PeRise]),
-                        F(cl?[c] ?? 0), F(cl?[c + 1] ?? 0), F(cl?[c + 2] ?? 0), F(cl?[c + 3] ?? 0), F(cl?[c + 4] ?? 0)));
+                        F(cl?[c] ?? 0), F(cl?[c + 1] ?? 0), F(cl?[c + 2] ?? 0), F(cl?[c + 3] ?? 0), F(cl?[c + 4] ?? 0), F(cl?[c + 5] ?? 0)));
                 }
                 sk.B ??= Open("pebudget", seed);
                 if (!sk.BHeader) { sk.B.WriteLine(PebHeaderText); sk.BHeader = true; }
@@ -216,7 +221,7 @@ public static partial class Instruments
                 {
                     int o = g * 5; double t = 0; for (int k = 0; k < 5; k++) t += warm[o + k];
                     if (t == 0) continue;
-                    sk.P.WriteLine(string.Join('\t', "warm", nation, Catalog.Goods[g].Name, "0", "0", "0", "0", "0", "0", F(t), F(warm[o]), F(warm[o + 1]), F(warm[o + 2]), F(warm[o + 3]), F(warm[o + 4]), "0", "0", "0", "0", "0", "0", "0"));
+                    sk.P.WriteLine(string.Join('\t', "warm", nation, Catalog.Goods[g].Name, "0", "0", "0", "0", "0", "0", F(t), F(warm[o]), F(warm[o + 1]), F(warm[o + 2]), F(warm[o + 3]), F(warm[o + 4]), "0", "0", "0", "0", "0", "0", "0", "0"));
                 }
             }
             if (cl is not null) System.Array.Clear(cl);
