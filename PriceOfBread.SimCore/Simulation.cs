@@ -2012,6 +2012,13 @@ public sealed class Simulation
         return made > 0 ? gain / made : 0;
     }
 
+    /// <summary>効きの在る診療（Catalog.CareRecipes）の門が 1 つでも開いているか＝開いていない国は、作った量が必ず 0 で答えも 0 なので、州の作り手を 1 周しない（計算の省きだけ・値は同じ）。</summary>
+    private static bool CareOpen(World w)
+    {
+        foreach (int row in Catalog.CareDiscoveryRows) if (row < 0 || Discovery.Known(w.Discovered, row)) return true;
+        return false;
+    }
+
     internal void DemographicStep()   // internal＝番人テスト（FamineTests 飢えた植民地の州は…）が月ごとに直接呼ぶ。可視性だけの変更
     {
         double pop = World.TotalPopulation;
@@ -2019,19 +2026,21 @@ public sealed class Simulation
         var c = World.Coef;
         double baseline = 0.0; foreach (var ar in World.Regions) baseline += ar.AnchorPopulation;   // 錨 0（植民地格の州だけの国）でも飛ばさず門は下の capacity〔履歴 Simulation.cs#271〕
         double litSum = 0, healthSum = 0, careSum = 0, foodMet = 0, foodNeed = 0;
+        bool careOpen = CareOpen(World); long careSeen = 0;
         // (1575) S04-053 州の食の和も同じ環で取り、州の食料充足の平滑（SmoothRegionalFoodFill）が使う（POP をもう 1 周しない・国の和は旧と同じ順に足す）
         var regionFoodRaw = new double[World.Regions.Count];
         for (int ri = 0; ri < World.Regions.Count; ri++)
         {
             double rMet = 0, rNeed = 0, rHealth = 0;
             foreach (var p in World.Regions[ri].Pops) { litSum += p.Literacy * p.Size; healthSum += p.HealthFill * p.Size; rHealth += p.HealthFill * p.Size; foodMet += p.FoodMet; foodNeed += p.FoodNeed; rMet += p.FoodMet; rNeed += p.FoodNeed; }
-            if (rHealth > 0) careSum += rHealth * CareGain(World.Regions[ri]);   // 効きは州ごとに掛ける（国の平均どうしを掛けない）
+            if (careOpen && rHealth > 0) { careSum += rHealth * CareGain(World.Regions[ri]); careSeen += World.Regions[ri].Producers.Count; }   // 効きは州ごとに掛ける（国の平均どうしを掛けない）
             regionFoodRaw[ri] = rNeed > 1e-9 ? PoliticalQuantities.Clamp01(rMet / rNeed) : 1.0;
         }
         // 〔履歴 Simulation.cs#272〕〔履歴 Simulation.cs#273〕医療の項＝住民が買えた診療の充足×その州の診療の効き（CareGain）の、人口の重みの平均。社会保障の法・支払い率・識字・政体・発見の有無は直に読まない（番人 HealthcareLiteracyGateTests）。
         // 法や政体の値が結果へ直に掛かる道を戻さない（AI の言い方・元は台帳 A150 の〈似た物も消す〉）
         double doctorCare = healthSum / pop;   // 医者の役務の充足（計器の欄だけが読む）
         double healthcare = careSum / pop;
+        if (careSeen > 0) World.Cost[CostLedger.GdpScans] += careSeen;   // 計算量の台帳（診断）：州の作り手を 1 周して作った量を読む＝GDP の和と同じ形なので同じ行に数える
         // 実食料の連結（マルサスの積極的抑制）：主食充足 FoodFill（消費ベース∈[0,1]）が1未満＝凶作/過密/高騰で主食が買えない＝飢饉。
         // 食料は年単位の備蓄でならす（月次の振れを直に死へ変換しない＝餓死は数ヶ月の欠乏で起きる）＝緩やかな移動平均で扶養力に効かせる。
         double prevFood = World.FoodFill;

@@ -511,6 +511,9 @@ public static class Catalog
         ("消毒の診療", [I(MedicineId, 0.10), I(SoapId, 0.05)], 0.6),
     ];
 
+    /// <summary>CareRecipes の行ごとの発見の行（−1＝発見の要らない作り方）。</summary>
+    public static readonly int[] CareDiscoveryRows = System.Array.ConvertAll(CareRecipes, r => DiscoveryRowOf(HealthcareId, r.Recipe));
+
     public static double CareCapacityGain(string recipe)
     {
         foreach (var r in CareRecipes) if (r.Recipe == recipe) return r.CapacityGain;
