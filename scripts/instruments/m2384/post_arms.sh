@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# (2384) 合流（波376）の腕の後の読み（m2381/post_arms.sh の写し・lines をこの回の線 c376hg へ替えた）：bash scripts/instruments/m2384/post_arms.sh gate|lines|M|S11|rec|check <木の sha> <M の生> <M の成績表> <S11 の生> <S11 の成績表> <出力の置き場>
+# (2384) 合流（波376）の腕の後の読み（m2381/post_arms.sh の写し・lines をこの回の線 c376hg へ替えた。採った後に基準を基線 m2384〔keep_2384〕へ直した。gate は線 c376hg の門の台本＝この回だけの物で、基準は measurements/m2382_20261229_base_*_hg.tsv〔基線 m2381〕のまま）：bash scripts/instruments/m2384/post_arms.sh gate|lines|M|S11|rec|check <木の sha> <M の生> <M の成績表> <S11 の生> <S11 の成績表> <出力の置き場>
 export PYTHONUTF8=1
-K=$1; SHA=$2; MI=$3; MC=$4; SI=$5; SC=$6; O=$7; R="$(cd "$(dirname "$0")/../../.." && pwd -W)"; S=$R/scripts/instruments; B=D:/PoB_work/keep_2381; PY="python -I -X utf8"; cd "$R"
+K=$1; SHA=$2; MI=$3; MC=$4; SI=$5; SC=$6; O=$7; R="$(cd "$(dirname "$0")/../../.." && pwd -W)"; S=$R/scripts/instruments; B=D:/PoB_work/keep_2384; PY="python -I -X utf8"; cd "$R"
 mkdir -p "$O"
 case $K in
   gateM) mkdir -p $O/lines; $PY $S/c376hg/read_hg.py ext $MI $O/lines/arm_m_hg.tsv; echo "ext M rc=$?" ;;
@@ -16,8 +16,8 @@ case $K in
   check) $PY $S/c335zk/checkup.py $MC $MI > $O/checkup_M.txt 2>&1; echo "checkup M rc=$?"; $PY $S/c335zk/checkup.py $SC $SI > $O/checkup_S11.txt 2>&1; echo "checkup S11 rc=$?"
       $PY $S/m2212/std78.py $MI 1 10 > $O/std78_M.txt 2>&1; echo "std78 M rc=$?"; $PY $S/m2212/std78.py $SI 11 10 > $O/std78_S11.txt 2>&1; echo "std78 S11 rc=$?"
       $PY $S/m2212/std78.py $B/base_ins 1 10 > $O/std78_baseM.txt 2>&1; $PY $S/m2212/std78.py $B/a11 11 10 > $O/std78_baseS11.txt 2>&1; echo "std78 base rc=$?" ;;
-  M) bash $S/m2384/read_m2384.sh $MI $MC b10_20261229_m2381_ins $B/base_ins ${TAGM:-m2384M} $O/readM 1 ;;
-  S11) BASENAME=m2384 bash $S/m2384/read_m2384.sh $SI $SC b10s11_20261229_m2381_ins $B/a11 ${TAGS:-m2384S} $O/readS11 11 ;;
+  M) bash $S/m2384/read_m2384.sh $MI $MC b10_20261229_m2384_ins $B/base_ins ${TAGM:-m2384M} $O/readM 1 ;;
+  S11) BASENAME=m2384 bash $S/m2384/read_m2384.sh $SI $SC b10s11_20261229_m2384_ins $B/a11 ${TAGS:-m2384S} $O/readS11 11 ;;
   rec) $PY $S/m2384/gdp20.py $MI $SI > $O/gdp20.txt 2>&1; echo "gdp20 rc=$?"
       $PY $S/m2384/gdp8.py $B/base_ins $B/a11 $MI $SI > $O/gdp8.txt 2>&1; echo "gdp8 rc=$?"
       $PY $S/m2384/post.py $MI $SI > $O/post.txt 2>&1; echo "post rc=$?"
