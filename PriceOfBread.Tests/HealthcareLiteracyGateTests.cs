@@ -1,97 +1,161 @@
+using System;
 using System.Linq;
 using PriceOfBread.SimCore;
 using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1222) c123k3 K03：医療の min から識字の項を外した形の番人（旗と係数は (1227) c124kb で物理で消した＝識字の錠の復活を禁じる）。事前登録 measurements/m1222_20261119_prereg_k3.txt。
-/// 盤面は試験の中で置く（仏の 1 国・全ての POP の識字と医者の役務の消費 HealthFill を置き、社会保障と支払い率を置く）＝人口の段を 1 回呼び、その段が書いた医療の値（World.DiagHealthcare）を読む。
-/// (2385) c377hc：医療の値＝0.5×医者の役務の充足だけ。社会保障の項と〈充足÷0.5〉の頭打ちを消した形の番人も兼ねる。事前登録 measurements/m2385_20261229_prereg_hc.txt の [5]（G1＝T4・G2＝T6・G3＝T7）。
-/// 期待値は手で書いた数（0.5×0.3＝0.15・1.2×0.5×0.3＝0.18）＝本体の式と係数を読まない。
-/// 突然変異で赤：識字の項を min に戻す（T1）・社会保障の項を戻す（T1・T2・T4〜T7）・支払い率を掛ける（T4）・括弧へ社会保障を足す（T4）・重み 0.5 を 1.0 に（T1〜T7）・重み 1.2 の項を消す（T5・T6）。</summary>
+/// <summary>診療が扶養力へ効く道の番人（fx/doctor・設計 D:/PoB_work/spare_1205/root1229_doctoreffect.md 版 2 §10〈AI の推奨・確認待ち〉・事前登録 measurements/doctor_20261229_prereg.txt [3]）。
+/// 医療の項＝住民が買えた診療の充足×その州で作られた診療の効き、の人口の重みの平均。昔の診療（薬だけ）の効きは 0・消毒の診療（薬＋石鹸）は 0.6。どちらが作られるかは発見〈細菌学〉の門だけが決める。
+/// (1222)(2385) の〈識字の錠・社会保障の項を戻さない〉の番人も兼ねる（T8）。期待は手の数で、本体の表と係数を読まない。
+/// 突然変異で赤：昔の診療の効きを 0.6 に（T1・T3・T4）・0.6×充足 の項を戻す（T1・T3・T4）・効きを 1.2 に（T2・T4・T8）・効きを〈知っているか〉から読む（T3・T4）・国の平均どうしを掛ける（T4）・
+/// 退場の行を消す（T5）・新しい作り手の始まりの規模を 1 に（T6）・項へ社会保障か識字を足す（T8）・作り手の名を保存で落とす（T9）。</summary>
 public class HealthcareLiteracyGateTests
 {
-    private static (double Healthcare, double Capacity, double Base) Board(double literacy, double socialSecurity, double healthFill, double? hours = null, double funding = 1.0)
+    private const string Clean = "消毒の診療";
+    private static readonly int Germ = Catalog.DiscoveryRowNamed("細菌学");
+
+    private static Producer Care(Region r, string recipe) => r.Producers.Single(p => p.GoodId == Catalog.HealthcareId && p.RecipeName == recipe);
+
+    private static World France()
     {
-        var sim = new Simulation(NationConfig.France().ToScenario(1), new NullAgent());
-        var w = sim.World;
-        foreach (var p in w.AllPops()) { p.Literacy = literacy; p.HealthFill = healthFill; }
-        w.SocialSecurity = socialSecurity;
-        if (hours is { } h) w.WorkHoursValue = h;
-        w.FiscalFundingRatio = new Share(funding);
+        var w = new Simulation(NationConfig.France().ToScenario(1), new NullAgent()).World;
+        foreach (var r in w.Regions) r.Discovered = w.Discovered;   // 月の決算と同じ＝国の配列への参照
+        return w;
+    }
+
+    private readonly record struct Setup(bool Known = false, double Old = 0, double New = 0, double Fill = 0.3, double Literacy = 0.9, double SocialSecurity = 0, double Funding = 1, Polity? Gov = null);
+
+    /// <summary>仏の 1 国。全ての州で、その月に作った昔の診療と消毒の診療の量・住民の充足を手で置いて、人口の段を 1 回呼ぶ。</summary>
+    private static (double Term, double Capacity, double Base) Board(Setup b)
+    {
+        var sim = new Simulation(NationConfig.France().ToScenario(1), new NullAgent()); var w = sim.World;
+        w.Discovered[Germ] = b.Known;
+        foreach (var p in w.AllPops()) { p.Literacy = b.Literacy; p.HealthFill = b.Fill; }
+        foreach (var r in w.Regions) { Set(r, "", b.Old); Set(r, Clean, b.New); }
+        w.SocialSecurity = b.SocialSecurity; w.FiscalFundingRatio = new Share(b.Funding); w.WorkHoursValue = 12;   // 12 時間＝労働時間の倍 1
+        if (b.Gov is { } g) w.Polity = g;
         Assert.True(w.AllPops().Count(p => p.Size > 1e-9) >= 3, "前提：仏に人の居る POP が 3 つ以上");
         w.DiagHealthcare = double.NaN;   // 人口の段が書かなければ NaN のまま＝下の Assert で赤
         sim.DemographicStep();
         return (w.DiagHealthcare, w.DiagCapacity, w.DiagCapacityBaseline);
     }
 
-    /// <summary>(2385) 識字は 0.05＝錠の値 0.05÷0.6＝0.083 が期待 0.15 より低い盤（旧の 0.1 では錠の値 0.167 が期待より高く、錠が戻っても緑になる）。</summary>
-    [Fact]
-    public void T1_識字の低い社会でも医療は医者の役務の充足で決まる_識字の錠の復活を禁じる()
-    {
-        var on = Board(0.05, 1.0, 0.3);
-        Assert.Equal(0.15, on.Healthcare, 1e-12);   // 0.5×0.3。識字の錠が戻れば 0.083 で赤
-        Assert.Equal(Board(0.9, 1.0, 0.3).Healthcare, on.Healthcare, 1e-12);   // 識字だけが違う盤面で医療が同じ＝識字は医療に読まれない
-    }
+    private static void Set(Region r, string recipe, double made) { var p = Care(r, recipe); p.Output = made; p.LastInputFill = 1; }
 
     [Fact]
-    public void T2_識字の高い社会でも同じ値()
+    public void T1_細菌学を知らない国では診療を買えても買えなくても扶養力は同じ()
     {
-        var on = Board(0.9, 1.0, 0.3);
-        Assert.Equal(0.15, on.Healthcare, 1e-12);
+        var none = Board(new(Old: 10, Fill: 0)); var full = Board(new(Old: 10, Fill: 1));
+        Assert.True(none.Base > 0); Assert.Equal(none.Base, full.Base);
+        Assert.Equal(0.0, full.Term); Assert.Equal(none.Capacity, full.Capacity);
     }
 
-    [Fact]
-    public void T3_社会保障が0でも医療は医者の役務の半分()
-    {
-        var on = Board(0.9, 0.0, 0.3);
-        Assert.Equal(0.15, on.Healthcare, 1e-12);   // 0.5×0.3
-    }
-
-    /// <summary>(2385) T4＝門 G1：社会保障の法と国庫の支払い率は、医療の値も扶養力も動かさない（充足 0.3 で医療の値 0.15・扶養力は社会保障 0 の盤と同じ）。
-    /// 旧の T4（社会保障で扶養力が上がる向き）は規則ごと置き換えた＝扶養力が医療で上がる向きは T5・T6 が持つ。1 行目は旧の式でも緑の対照、下の 4 行は旧の式で 0.333・0.167・0.6・0.5 になって赤。</summary>
     [Theory]
-    [InlineData(0.0, 0.5)]
-    [InlineData(1.0 / 3, 1.0)]
-    [InlineData(1.0 / 3, 0.5)]
-    [InlineData(1.0, 1.0)]
-    [InlineData(1.0, 0.5)]
-    public void T4_社会保障と支払い率は医療の値も扶養力も動かさない(double socialSecurity, double funding)
+    [InlineData(0.3, 0.18)]
+    [InlineData(1.0, 0.60)]
+    public void T2_消毒の診療だけの州は充足の6割だけ扶養力が増える(double fill, double want)
     {
-        var none = Board(0.9, 0.0, 0.3, hours: 12); var law = Board(0.9, socialSecurity, 0.3, hours: 12, funding: funding);
-        Assert.Equal(0.15, law.Healthcare, 1e-12);
+        var none = Board(new(Known: true, New: 10, Fill: 0)); var with = Board(new(Known: true, New: 10, Fill: fill));
+        Assert.True(none.Base > 0); Assert.Equal(none.Base, with.Base);
+        Assert.Equal(want, (with.Capacity - none.Capacity) / none.Base, 1e-9);
+        Assert.Equal(want, with.Term, 1e-12);
+    }
+
+    /// <summary>細菌学を知っていても、その月に消毒の診療を作っていなければ効かない（材料が切れた月・移りの月）。昔の診療しか作っていない州も同じ。</summary>
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(10.0)]
+    public void T3_知っていても消毒の診療を作らなかった月は効かない(double old)
+        => Assert.Equal(0.0, Board(new(Known: true, Old: old, Fill: 1)).Term);
+
+    /// <summary>2 州・人数 1：3・効き 0.6 と 0・作った量は同じ。州ごとに掛けてから人口で平均する。国の平均の効き .3 と国の平均の充足を掛ける形なら .30・.075・.225 になる。</summary>
+    [Theory]
+    [InlineData(1.0, 1.0, 0.15)]
+    [InlineData(1.0, 0.0, 0.15)]
+    [InlineData(0.0, 1.0, 0.0)]
+    [InlineData(0.5, 1.0, 0.075)]
+    public void T4_効きは州ごとに充足へ掛ける(double fillA, double fillB, double want)
+    {
+        var sim = new Simulation(NationConfig.France().ToScenario(1), new NullAgent()); var w = sim.World;
+        Assert.True(w.Regions.Count >= 2, "前提：仏の州が 2 つ以上");
+        foreach (var p in w.AllPops()) { p.Size = 0; p.HealthFill = 0; }
+        Region a = w.Regions[0], b = w.Regions[1]; Pop x = a.Pops[1], y = b.Pops[1];
+        x.Size = 100; x.HealthFill = fillA; y.Size = 300; y.HealthFill = fillB;
+        Set(a, "", 0); Set(a, Clean, 10); Set(b, "", 10); Set(b, Clean, 0);
+        w.Discovered[Germ] = true; w.DiagHealthcare = double.NaN;
+        sim.DemographicStep();
+        Assert.Equal(want, w.DiagHealthcare, 1e-12);
+    }
+
+    /// <summary>1 つの州で 2 つの診療が混ざる月は、作った量の割合で効く（1：3 → .15）。</summary>
+    [Fact]
+    public void T4b_同じ州で混ざった月は作った量の割合で効く()
+        => Assert.Equal(0.15, Board(new(Known: true, Old: 30, New: 10, Fill: 1)).Term, 1e-12);
+
+    /// <summary>州の月を手で回す：知る前は昔の診療だけ、知った月は 0（昔の門が閉じ、新しい作り手の規模がまだ 0）、次の月からは消毒の診療だけが、医者の全員（1 人 4.0）を使う。
+    /// 退場の行を消すと、2 つの作り手が医者を分け合う＝昔の診療の能力が 0 でなくなって赤（能力の和は、配りが和 1 なので変わらない）。</summary>
+    [Fact]
+    public void T5_細菌学を知ると医者の全員が消毒の診療へ移り_2度数えない()
+    {
+        var w = France(); int n = 0;
+        foreach (var r in w.Regions)
+        {
+            double all = 4.0 * r.Pops[r.DoctorPopIndex].Size; if (!(all > 0)) continue; n++;
+            Producer old = Care(r, ""), clean = Care(r, Clean);
+            w.Discovered[Germ] = false;
+            for (int m = 0; m < 3; m++) { Month(r); Near(all, old.Capacity); Assert.Equal(0.0, clean.Capacity); Assert.Equal(0.0, clean.Output); }
+            w.Discovered[Germ] = true;
+            Month(r);
+            Assert.Equal(0.0, old.Capacity); Assert.Equal(0.0, old.Output); Assert.Equal(0.0, clean.Capacity);
+            for (int m = 0; m < 3; m++) { Month(r); Near(all, clean.Capacity); Assert.Equal(0.0, old.Capacity); Assert.Equal(0.0, old.Output); Assert.True(clean.Output > 0, "消毒の診療の計画が立たない"); }
+        }
+        Assert.True(n >= 2, $"前提：医者の居る州が {n}");
+        void Month(Region r) { r.Markets[Catalog.MedicineId].Stock = r.Markets[Catalog.SoapId].Stock = 1e9; EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w); }   // 薬と石鹸は山ほど在る（州どうしの取引を回さないので手で置く）
+    }
+
+    /// <summary>開幕の最初の月：全ての国と州で、昔の診療の能力＝その州の医者×4.0、消毒の診療は 0。作り手はどの州にも 1 つずつ。</summary>
+    [Fact]
+    public void T6_開幕の最初の月は昔の診療が医者の全員を使う()
+    {
+        var sim = new MultiNationSim(WorldData.Nations(), 1789UL, _ => new NullAgent(), null); int n = 0;
+        foreach (var w in sim.Nations.Select(x => x.World)) foreach (var r in w.Regions)
+        {
+            r.Discovered = w.Discovered; Assert.False(w.Discovered[Germ]);
+            Producer old = Care(r, ""), clean = Care(r, Clean);
+            Assert.Equal(0.0, clean.Scale); Assert.Equal(0.0, clean.Output);
+            double all = 4.0 * r.Pops[r.DoctorPopIndex].Size;
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            Near(all, old.Capacity); Assert.Equal(0.0, clean.Capacity); if (all > 0) n++;
+        }
+        Assert.True(n >= 100, $"前提：医者の居る州が {n}");
+    }
+
+    /// <summary>識字・社会保障の法・国庫の支払い率・政体だけを替えても、医療の項は同じ（(1222)(2385)・台帳 A150 の〈似た物も消す〉）。</summary>
+    [Fact]
+    public void T8_識字と社会保障と支払い率と政体は医療の項を動かさない()
+    {
+        foreach (var lit in new[] { 0.05, 0.9 }) foreach (var ss in new[] { 0.0, 1.0 / 3, 1.0 }) foreach (var pay in new[] { 0.5, 1.0 }) foreach (var gov in Enum.GetValues<Polity>())
+        {
+            Assert.Equal(0.18, Board(new(true, 0, 10, 0.3, lit, ss, pay, gov)).Term, 1e-12);
+            Assert.Equal(0.0, Board(new(false, 10, 0, 0.3, lit, ss, pay, gov)).Term);
+        }
+        var none = Board(new(Known: true, New: 10)); var law = Board(new(Known: true, New: 10, SocialSecurity: 1, Funding: 0.5));
         Assert.True(none.Capacity > 0); Assert.Equal(1.0, law.Capacity / none.Capacity, 1e-12);
     }
 
-    /// <summary>(2373) T5：医者の役務の充足は、医療の値（重み 1.2）の中で 1 度だけ扶養力へ入る。労働時間 12 時間（健康の倍 1）の盤で充足だけを 0 から変えた扶養力の差÷掛ける前の扶養力を、手で掛けた数と比べる。
-    /// どの行も 1.2×（0.5×充足）＝社会保障 0 と 1 で同じ数（(2385) で下の 2 行を 0.72→0.18・1.20→0.60）。突然変異：括弧へ充足の項を足し直す→赤／重み 1.2 の項を消す→赤／社会保障の項を戻す→下の 2 行が赤。</summary>
-    [Theory]
-    [InlineData(0.0, 0.3, 0.18)]
-    [InlineData(0.0, 1.0, 0.60)]
-    [InlineData(1.0, 0.3, 0.18)]
-    [InlineData(1.0, 1.0, 0.60)]
-    public void T5_医者の役務は医療の値の中で1度だけ扶養力へ入る(double socialSecurity, double healthFill, double want)
+    [Fact]
+    public void T9_細菌学を知った後の世界は保存の往復で同じに続く()
     {
-        var none = Board(0.9, socialSecurity, 0.0, hours: 12); var with = Board(0.9, socialSecurity, healthFill, hours: 12);
-        Assert.True(none.Base > 0); Assert.Equal(none.Base, with.Base);   // 前提：掛ける前の扶養力は充足で動かない
-        Assert.Equal(want, (with.Capacity - none.Capacity) / none.Base, 1e-9);
+        var a = new MultiNationSim([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain()], 1789UL, _ => new UtilityAgent()); a.StartWarmup();
+        a.StepQuarter(); a.Nations[0].World.Discovered[Germ] = true; for (int q = 0; q < 2; q++) a.StepQuarter();
+        Assert.True(a.Nations[0].World.DiagHealthcare > 0, "前提：知った国で診療が効いている"); Assert.Equal(0.0, a.Nations[2].World.DiagHealthcare);
+        using var ms = new System.IO.MemoryStream(); SaveGame.Save(a, ms); ms.Position = 0; var b = SaveGame.Load(ms);
+        for (int q = 0; q < 2; q++) { a.StepQuarter(); b.StepQuarter(); }
+        Assert.True(b.Nations[0].World.DiagHealthcare > 0);
+        var d = SaveGame.StateDiff(a, b, 8);
+        Assert.True(d.Compared > 1000 && d.Values == 0, $"値の違い {d.Values}（比べた数 {d.Compared}）：{string.Join(" ／ ", d.Samples)}");
     }
 
-    /// <summary>(2385) T6＝門 G2：社会保障のある国（段 1/3）でも、医者の役務の充足が 0.3→0.6 に増えたぶん扶養力が上がる＝差÷掛ける前の扶養力 1.2×0.5×0.3＝0.18。
-    /// 旧の式では医療の値が社会保障の 0.333 で決まり、医者が増えても差が 0 だった。</summary>
-    [Fact]
-    public void T6_社会保障のある国でも医者の役務が増えたぶん扶養力が上がる()
-    {
-        var few = Board(0.9, 1.0 / 3, 0.3, hours: 12); var many = Board(0.9, 1.0 / 3, 0.6, hours: 12);
-        Assert.True(few.Base > 0); Assert.Equal(few.Base, many.Base);
-        Assert.Equal(0.18, (many.Capacity - few.Capacity) / few.Base, 1e-9);
-    }
-
-    /// <summary>(2385) T7＝門 G3：社会保障の最上段でも、医者の役務が無ければ医療の値は 0、必要を満たせば 0.5（旧の式では 1.0）。</summary>
-    [Fact]
-    public void T7_医療の値の両端は医者の役務の充足だけで決まる()
-    {
-        Assert.Equal(0.0, Board(0.9, 1.0, 0.0).Healthcare, 1e-12);
-        Assert.Equal(0.5, Board(0.9, 1.0, 1.0).Healthcare, 1e-12);
-    }
+    private static void Near(double want, double got) => Assert.True(Math.Abs(want - got) <= 1e-9 * Math.Max(1, Math.Abs(want)), $"手の数 {want}・実際 {got}");
 }
