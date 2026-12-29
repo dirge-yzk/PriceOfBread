@@ -377,7 +377,7 @@ public static class Transport
         if (gain <= keep) return 0;
         double left = c.PortDecay.Remaining(built), gap = potential - left;
         if (gap <= 0) return 0;
-        return System.Math.Min(gap, built - left + gap * System.Math.Min(1.0, Calendar.MonthsPerQuarter * (gain - keep) / unitCost));
+        return System.Math.Min(gap, built - left + gap * System.Math.Min(1.0, Calendar.PerMonthToPerQuarter(gain - keep) / unitCost));
     }
 
     /// <summary>国の商船の欲しい量を、州の市場の注文に割る（州の月の前に 1 回・買わない・書かない）。capBefore＝減耗の前の船腹。注文も乗組も無ければ null。

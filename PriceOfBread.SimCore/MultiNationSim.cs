@@ -1220,8 +1220,7 @@ public sealed class MultiNationSim
                 double invest = bill.Investor + bill.State;
                 if (bill.Units == 0) continue;
                 var ip = r.Pops[r.InvestorPopIndex];
-                double need = Instruments.On ? Instruments.PortCapitalNeed(r, bill.UnitCost) : double.NaN;   // need〔履歴 MultiNationSim.cs#137〕
-                if (Instruments.On) Instruments.PortGate(w, r, ip.Savings.Value, need, bill.Investor, bill.State);   // Instruments〔履歴 MultiNationSim.cs#139〕
+                if (Instruments.On) Instruments.PortGate(w, r, ip.Savings.Value, Instruments.PortCapitalNeed(r, bill.UnitCost), bill.Investor, bill.State);   // 〔履歴 MultiNationSim.cs#137〕〔履歴 MultiNationSim.cs#139〕
                 if (invest <= 1e-9) continue;   // 判定→引落の順：引落してから捨てると微小額が pop へ還流されず消える片側記帳になる
                 // 払える分の設備の製材を州の在庫から買い、買えた製材に労働をそろえる。買えない製材は需要に残る（品切れの合図）。
                 double units = invest / bill.UnitCost, lumber = units * _coef.PortLumberPerUnit; var mk = r.Markets[Catalog.LumberId];

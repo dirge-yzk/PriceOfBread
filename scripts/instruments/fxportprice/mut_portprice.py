@@ -3,7 +3,7 @@
 import re, subprocess, sys
 T, OUT = sys.argv[1:3]; S = 'PriceOfBread.SimCore/'
 TR, E, M, W, D = (S + x + '.cs' for x in ('Transport', 'EconomyStep', 'MultiNationSim', 'World', 'Diplomacy'))
-WANT = 'return System.Math.Min(gap, built - left + gap * System.Math.Min(1.0, Calendar.MonthsPerQuarter * (gain - keep) / unitCost));'
+WANT = 'return System.Math.Min(gap, built - left + gap * System.Math.Min(1.0, Calendar.PerMonthToPerQuarter(gain - keep) / unitCost));'
 SPLIT = 'return new(units, unit, investor * f, state * f);'
 MUT = [
  ('壊さない（対照）', '', '', '', ''),
@@ -13,7 +13,7 @@ MUT = [
  ('港の月を両端で数える', 'P1_ P2_得', TR, 'return gain * 0.5;', 'return gain;'),
  ('減る前の設備で足りない分を計る', 'P5_P7_P8_ P5_P7_P8b', TR, 'gap = potential - left;', 'gap = potential - built;'),
  ('片方の財布を先に使い切る', 'P2_P3_P11', TR, SPLIT, 'return new(units, unit, System.Math.Min(investor, due), System.Math.Min(state, System.Math.Max(0, due - investor)));'),
- ('足りない分で止めない', 'P5_P7_P8_ P5_P7_P8b', TR, WANT, 'return built - left + gap * (Calendar.MonthsPerQuarter * (gain - keep) / unitCost);'),
+ ('足りない分で止めない', 'P5_P7_P8_ P5_P7_P8b', TR, WANT, 'return built - left + gap * (Calendar.PerMonthToPerQuarter(gain - keep) / unitCost);'),
  ('尽きた国の門を残す', 'P9_', TR, 'if (view.Gain == 0 || !r.IsPort', 'if (view.Gain == 0 || w.Regions.TrueForAll(x => x.LastTradeThrottle >= 1.0) || !r.IsPort'),
  ('製材を買わずに工賃にする', 'P2_P3_P11 P4_P6_', M, 'double got = Math.Min(lumber, mk.Stock), done = lumber > 0 ? got / lumber : 1.0;', 'double got = 0, done = 1.0 + lumber * mk.Price / Math.Max(1e-300, units * _coef.PortLaborPerUnit * r.Markets[Catalog.LaborId].Price);'),
  ('請求だけ旧の式', 'P2_P3_P11', W, 'Transport.PortBillOf(this, r, Coef, view, new Share(1.0)).State;', 'PortStateBudget(r, view.Throughput);'),
