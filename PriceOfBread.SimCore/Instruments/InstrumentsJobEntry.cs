@@ -17,7 +17,7 @@ public static partial class Instruments
     {
         double pop = 0; foreach (var p in r.Pops) pop += p.Size;
         Pop? k = r.MeritFromIndex >= 0 ? r.Pops[r.MeritFromIndex] : null;
-        double heads = k?.Size ?? 0, point = heads > 1e-9 ? System.Math.Max(0, k!.LastEarnedPerMonth.Value) / heads * c.PromotionPremium : 0, men = 0, adults = 0;
+        double heads = k?.Size ?? 0, point = heads > 1e-9 ? k!.LastEarnedPerMonth.AtLeastZero / heads * c.PromotionPremium : 0, men = 0, adults = 0;
         if (heads > 1e-9)
         {
             var L = Pop.Layout;
@@ -38,7 +38,7 @@ public static partial class Instruments
                 if (each > 0 && lack > 0) open = lack / each;
                 break;
             }
-            cells.Add(F(t.Size)); cells.Add(F(open)); cells.Add(F(t.Size > 1e-9 && point > 1e-9 ? System.Math.Max(0, t.LastEarnedPerMonth.Value) / t.Size / point : double.NaN));
+            cells.Add(F(t.Size)); cells.Add(F(open)); cells.Add(F(t.Size > 1e-9 && point > 1e-9 ? t.LastEarnedPerMonth.AtLeastZero / t.Size / point : double.NaN));
         }
         return string.Join('\t', cells);
     }
