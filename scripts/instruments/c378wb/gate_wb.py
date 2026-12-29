@@ -4,6 +4,7 @@
 # 読む表＝nation_s・fiscal_s・nationgood_s・region_s・pcost_s（5 つとも種 1〜10 と 11〜20 の両方に在る）
 # 届き＝(nationgood_s の〈上下水道〉の demandQty−shortageQty)÷(0.04×region_s の都市の人〔populationK−ruralPopulationK〕の四半期の平均)。財の表の札 Y は Y−1 年 12 月の 1 か月の値。
 #   窓は点で代える：1845〜54 年＝札 1850／1890〜1909 年＝札 1890・1900・1910／1930〜49 年＝札 1930・1940・1950（点の和÷点の和）。
+# 札（(2392) 合流が腕の前に替えた・線の数と計算は同じ・事前登録の追記 2 の名乗り）：働き・止め＝狙いの量（破れたら採らない）／世界・読む＝世界の数（破れたら記録の先頭に書いて採る）。
 # どの線も、組ごとに同じ種どうしの比（働きは差）の中央。片方の組でも当たれば当たり。
 import collections as C, json, math, re, statistics as st, sys
 N9 = ('清', 'ロシア', 'オスマン', 'フランス', 'イギリス', 'プロイセン', 'オーストリア', '日本', 'アメリカ')
@@ -71,14 +72,14 @@ def read(B, L, rep):
         put('働き', '届き 1845〜54 年（基線未満なら外れ）', [('1845〜54', di(lambda d: reach(d, WIN['1845〜54'])))], lambda v: not v >= 0, True)
         put('止め', '配線：注文÷必要 札 1900（.90 未満）', [('線の側', st.median(a['水注|1900'] / a['必|1900'] for a, _ in A))], lambda v: not v >= .90)
         put('止め', '式の誤り：水の請求が負の国×月・数でない値', [('線の側', sum(a.get('水負', 0) + a.get('非', 0) for a, _ in A))], lambda v: v > 0)
-        put('止め', '世界の人口 1849 年（.985 倍未満）', [(1849, ra('人|1849'))], lambda v: v < .985)
-        put('止め', '世界の人口（.97 倍未満）', [(y, ra(f'人|{y}')) for y in (1899, 1913, 1949)], lambda v: v < .97)
-        put('止め', '世界の産出（.90 倍未満）', [(y, ra(f'産|{y}')) for y in (1820, 1850, 1900, 1949)], lambda v: v < .90)
+        put('世界', '世界の人口 1849 年（.985 倍未満）', [(1849, ra('人|1849'))], lambda v: v < .985)
+        put('世界', '世界の人口（.97 倍未満）', [(y, ra(f'人|{y}')) for y in (1899, 1913, 1949)], lambda v: v < .97)
+        put('世界', '世界の産出（.90 倍未満）', [(y, ra(f'産|{y}')) for y in (1820, 1850, 1900, 1949)], lambda v: v < .90)
         v = sorted((ra(f'行|{n}|{y}'), n, y) for n in N9 for y in (1820, 1850, 1900) if sum(f'行|{n}|{y}' in a and b.get(f'行|{n}|{y}', 0) > 0 for a, b in A) >= min(5, len(A)))
-        put('止め', '行政の足り 9 国（.8 倍未満・低い順に 3 つ）', [(f'{n}{y}', x) for x, n, y in v[:3]], lambda x: x < .8)
+        put('世界', '行政の足り 9 国（.8 倍未満・低い順に 3 つ）', [(f'{n}{y}', x) for x, n, y in v[:3]], lambda x: x < .8)
         no = [f'{n}{y}' for n in N9 for y in (1820, 1850, 1900) if (n, y) not in {(b, c) for _, b, c in v}]
         if no: print('    出せない（対が足りない）：' + '・'.join(no)); end.append(('読む', '行政の足りが出せない国', g))
-        if rep: f = [flags(p, S) for p in rep]; put('止め', f'損を信用で埋める旗の種（基線 {f[0][0]} → 線 {f[1][0]}・3 種以上多い・異常総数 {f[0][1]} → {f[1][1]}）', [('差', f[1][0] - f[0][0])], lambda x: x >= 3, True)
+        if rep: f = [flags(p, S) for p in rep]; put('世界', f'損を信用で埋める旗の種（基線 {f[0][0]} → 線 {f[1][0]}・3 種以上多い・異常総数 {f[0][1]} → {f[1][1]}）', [('差', f[1][0] - f[0][0])], lambda x: x >= 3, True)
         put('読む', '鋼の足り（.8 倍未満）', [(y, st.median((a[f'鋼作|{y}'] / a[f'鋼注|{y}']) / (b[f'鋼作|{y}'] / b[f'鋼注|{y}']) for a, b in A)) for y in (1800, 1820, 1830)], lambda x: x < .8)
         r = []
         for n in N9:
