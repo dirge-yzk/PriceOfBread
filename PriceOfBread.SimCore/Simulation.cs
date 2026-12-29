@@ -1998,12 +1998,12 @@ public sealed class Simulation
             foreach (var p in World.Regions[ri].Pops) { litSum += p.Literacy * p.Size; healthSum += p.HealthFill * p.Size; foodMet += p.FoodMet; foodNeed += p.FoodNeed; rMet += p.FoodMet; rNeed += p.FoodNeed; }
             regionFoodRaw[ri] = rNeed > 1e-9 ? PoliticalQuantities.Clamp01(rMet / rNeed) : 1.0;
         }
-        double healthcare = World.SocialSecurity * World.FiscalFundingRatio.Value;   // 社会保障(充足率で減衰)＝財政不足で医療→人口増が鈍る。医者が要るは下の医者の役務の門だけが持つ（思想⑨・(1222) K03 の識字の項の削除を (1227) で焼いた）
+        // 医療の値は、住民が買えた医者の役務の充足だけで決まる（(2385)・台帳 A150）。社会保障の法と国庫の支払い率からの道は、給付・年金・薬の保険が住民の買える量を動かす形だけ。識字も読まない
         double doctorCare = healthSum / pop;   // 医者の役務（医療財）の消費＝乳児死亡の低下。医者が居ない/買えない社会は人口が伸びにくい
         // 実医療財の消費(HealthFill)の扱い。〔履歴 Simulation.cs#272〕
-        if (c.HealthcareRealGate > 0) healthcare = Math.Min(healthcare, doctorCare / c.HealthcareRealGate);
-        // 実測（popprobe s1）＝英は識字0.64・医者役務0.53でも社会保障0のため healthcare が131年間0だった （最大の扶養力項 +1.2×healthcare が英でだけ死ぬ＝史実と逆。〔履歴 Simulation.cs#273〕
-        if (c.DoctorHealthcareSubstitute > 0) healthcare = Math.Max(healthcare, c.DoctorHealthcareSubstitute * doctorCare);
+        double healthcare = c.DoctorHealthcareSubstitute * doctorCare;
+        // 福祉の法の無い国でも、買えた医者の役務のぶん乳児死亡が下がる（英の死亡率の低下は福祉国家より 1 世紀早い）。〔履歴 Simulation.cs#273〕
+        // (2385) 上の行へ社会保障の項・頭打ち・下からの支えを戻さない（番人 HealthcareLiteracyGateTests）
         // 実食料の連結（マルサスの積極的抑制）：主食充足 FoodFill（消費ベース∈[0,1]）が1未満＝凶作/過密/高騰で主食が買えない＝飢饉。
         // 食料は年単位の備蓄でならす（月次の振れを直に死へ変換しない＝餓死は数ヶ月の欠乏で起きる）＝緩やかな移動平均で扶養力に効かせる。
         double prevFood = World.FoodFill;

@@ -16,7 +16,7 @@ public sealed partial class Coefficients
     public double TariffInterestPrefWeight = 0.3;   // 州関税利害（競争力）の国平均を近代エリートの関税選好へ加算＝後発工業国の保護主義（米国システム/独1879）
     public double TariffStateRevenueWeight = 0.08;   // 国家の歳入要求を関税軸へ（旧・専売の腕と同型＝19世紀最大の歳入源）
     public double EpidemicOnsetSanitationWeight = 0.4;   // 疫病の発生率×(1−これ×最過密州の衛生整備度)＝衛生インフラが流行の発生自体を止める（従来は死亡率側のみ）
-    public double HealthcareRealGate = 0.5;   // 0=第3項なし
+    // (2385) 医療の値の頭打ちの係数は消した（社会保障の項ごと・行の数を保つ注）
     public double DisasterAgeMortalityExcess = 0.4;   // 災害死（疫病・飢えの超過死亡）の年齢の重み＝0〜9 と 60以上の1人あたりの死に (1＋これ)（2026-09-30 段4e 後半＝年齢の層・Pop.DisasterWeights＝POP の間と POP の中の1本）
     // (1743) 内陸の外圧の係数は消した（外圧ごと・行の数を保つ注）
     public double ChilledMeatProductivity = 1.4;  // 冷蔵レシピの生産性倍率（塩漬け比）
