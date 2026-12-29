@@ -114,7 +114,7 @@ public class OverbuyAheadTests
         Assert.True(b.M(t).ClearFailLp > 0, "成約の無い行の印（月の清算で見直さない）");
     }
 
-    /// <summary>T7：T3 の値段の盤に関税・運賃・港の料金を置き、払い（全部込み）17 で買った荷を、次の月末の値段で需要の 1 か月分まで（傷み 3% の後）売る。売り上げは手形の額の 0.95 倍以上（この盤だけの線）。
+    /// <summary>T7：T3 の値段の盤に関税と運賃を置き（港の料金・物価・為替は T18）、払い（全部込み）で買った荷を、次の月末の値段で需要の 1 か月分まで（傷み 3% の後）売る。売り上げは手形の額の 0.95 倍以上（この盤だけの線）。
     /// ⚠突然変異：先読みの払いから関税か運賃を落とす → 買い過ぎて赤。</summary>
     [Fact]
     public void T7_着いた荷は次の月に損を出さずに売れる()
@@ -154,6 +154,42 @@ public class OverbuyAheadTests
         var b = SeaLandFreightTests.Make(); var s = Ports(b, Uk)[0]; var t = Ports(b, Fr)[0]; s.PortCapacity = 0; t.PortCapacity = 0;
         Factor(b, s, t, 1.2); Seller(b, s, t, 12, 1e9); Buyer(b, t, 20, 1000); b.Step();
         Assert.Equal(0.0, b.M(t).LastImport); Assert.InRange(b.SeaPot(t) / 1000, 0.11, 0.15); Assert.Equal(b.SeaPot(t), b.SeaPot(s), 6);
+    }
+
+    /// <summary>T18 と T19 の盤：買い手の国の物価 1.7・為替 0.6・両端の港に持ち主が居て料金は端ごとに 5%・関税 20%・運賃は売り手 far まで far の割合。返す値＝売り手 r までの運賃の割合。</summary>
+    private static Func<Region, double> Costly(SeaLandFreightTests.Bd b, Region t, Region farS, double far)
+    {
+        var c = b.Sim.Coef; double Km(Region r) => InternationalMarket.RouteKm(b.Sim.Market, b.Node.IndexOf(r), b.Node.IndexOf(t), out _);
+        b.Nation(t).ExchangeRate = 0.6; t.PriceLevel = 1.7; b.Nation(t).Tariff = 0.2; c.PortFeeRate = 0.05; c.FreightRatePer10Mm = far * Diplomacy.DistanceNormKm / Km(farS);
+        foreach (var r in b.Node.Where(r => r.IsPort)) r.InvestorPopIndex = r.Pops.FindIndex(p => p.Size > 1e-9 && !ReferenceEquals(p, r.MerchantPop));
+        var fr = b.Node.Where(r => r.IsPort && b.Nation(r) != b.Nation(t)).ToDictionary(r => r, r => c.FreightRatePer10Mm * Km(r) / Diplomacy.DistanceNormKm); return r => fr[r];
+    }
+
+    /// <summary>T18：物価・為替・関税・運賃・両端の港の料金が 1 や 0 でない盤でも、払い（買い手の通貨・全部込み）を売る月の値段が割らない所で止まる。値段 8・払いは手の数（着値の倍で割った売り値×（1＋関税＋運賃＋港の料金 2 つ））。
+    /// ⚠突然変異：先読みの基準の値段から物価を落とす・払いを金建てのまま渡す・払いから港の料金を落とす → 赤。</summary>
+    [Fact]
+    public void T18_物価と為替と港の料金を入れても払いで止まる()
+    {
+        var b = SeaLandFreightTests.Make(); var s = Ports(b, Uk)[0]; var t = Ports(b, Fr)[0]; double f = 1.35, fr = Costly(b, t, s, 0.1)(s);
+        Factor(b, s, t, f); Seller(b, s, t, 0.5, 1e9); Buyer(b, t, 8, 1000); b.Step();
+        double pay = 8 / (f + 0.2) * (1 + 0.2 + fr + 0.1), got = b.M(t).LastImport / 1000, lo = Star(8, pay * 1.031, 0, Need(8)), hi = Star(8, pay * 0.97, 0, Need(8));
+        Assert.InRange(Pay(b, t) / pay, 1 - 1e-9, 1 + 1e-9); Assert.InRange(pay, 6.5, 7.5); Assert.True(hi < 0.4, $"盤の前提：先読みで止まる盤でない（{hi}）");
+        Assert.InRange(got, lo, hi);
+    }
+
+    /// <summary>T19：海が使えずに通らなかった量は、外した荷のうち一番安い払い（関税・運賃・港の料金・物価・為替を込めた）で止まる。払いの違う売り手 2 人（近い 6.8・遠い方は 1.15 倍より高い）を、売り値の順を入れ替えて 2 通り。
+    /// ⚠突然変異：一番高い払いで読む・払いから関税と運賃を落とす → 赤。</summary>
+    [Theory]
+    [InlineData(0.97)]
+    [InlineData(1.03)]
+    public void T19_通らなかった量は一番安い払いで止まる(double farPrice)
+    {
+        var b = SeaLandFreightTests.Make(); var t = Ports(b, Fr)[0]; var by = Ports(b, Uk).OrderBy(r => b.F(r, t, false)).ToList(); var near = by[0]; var far = by[^1];
+        var fr = Costly(b, t, far, 3.0); b.Sim.Coef.TransportWeightMarginScale = 0; t.PortCapacity = 0;
+        double p = 6.8 / (1.3 + fr(near)), payFar = farPrice * p * (1.3 + fr(far)); Assert.True(payFar > 1.15 * 6.8, $"盤の前提：払いが分かれない（{payFar}）");
+        Seller(b, near, t, p, 1e9); Seller(b, far, t, farPrice * p, 1e9); Buyer(b, t, 8, 1000); b.Step();
+        double lo = Star(8, 6.8 * 1.031, 0, Need(8)), hi = Star(8, 6.8 * 0.97, 0, Need(8)), hiFar = Star(8, payFar * 0.97, 0, Need(8));
+        Assert.True(hiFar < lo, "盤の前提：止まる所が分かれない"); Assert.Equal(0.0, b.M(t).LastImport); Assert.InRange(b.SeaPot(t) / 1000, lo, hi);
     }
 
     /// <summary>T13：近い売り手（残りが少し）から買った後、着値は高いが払いの安い遠い売り手へ移る。止まる在庫は安い方の払いで決まる＝前の売り手の止まる在庫を上の端に使わない。</summary>
