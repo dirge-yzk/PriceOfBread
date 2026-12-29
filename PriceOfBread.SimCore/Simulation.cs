@@ -1966,7 +1966,7 @@ public sealed class Simulation
 
     /// <summary>
     /// 人口動態（人口転換・§A-3 拡張）：扶養力(carrying capacity)へロジスティック収束＝出生−死亡の純。
-    /// 扶養力＝規定値×(1＋医療−都市化)×労働時間。
+    /// 扶養力＝土台×(1＋医療−都市化＋食の不足＋衛生の不足)×労働時間（CapacityOf）。土台の元の人口は、助走の終わりに開幕の条件で割って置いた値（PlaceOpeningAnchor）。
     /// 戦死で減った人口もこのステップで扶養力へ回復。規模按分で全 pop に適用、符号付き台帳で保存則追跡。頑健（暴走/崩壊しない）。
     /// </summary>
     // 層の中だけで数えた産む力（15〜49 歳の少ない方の性の割合×2）。計器 pop_s の poolK と開幕の年齢の試験が読む＝出生の配りには使わない（出生は CoupleAdults）。〔履歴 Simulation.cs#267〕
@@ -2048,6 +2048,16 @@ public sealed class Simulation
         return capacityBaseline * (1 + healthcare
                                         - c.UrbanCapacityPenalty * w.UrbanShare + c.FoodCapacityWeight * (foodFill - 1.0)
                                         + c.SanitationCapacityWeight * w.UrbanShare * (sanitation - 1.0)) * WorkHoursCapacity(w.WorkHoursValue, c);   // WorkHoursCapacity〔履歴 Simulation.cs#285〕
+    }
+
+    /// <summary>開幕の元の人口：開幕の人口を〈今の都市・衛生・労働時間・医者の下で養えている人数〉と読み、扶養力の式を逆に解いて州ごとに 元の人口＝今の人口÷条件 を置く＝同じ悪い条件を 2 度引かない。
+    /// 食だけは足りている（1）と置く＝飢えは慣れて暮らせている条件ではない。元の人口が 0 の州（植民地の格）は 0 のまま・条件が割れない数（1e-9 以下か NaN）なら書かない。
+    /// 今の人口から毎回計算する（2 度呼んでも同じ）。呼ぶのは助走の終わりの 1 回（MultiNationSim.WarmupEconomy）だけ＝助走の無い世界は構築の時の人口のまま。</summary>
+    internal void PlaceOpeningAnchor()
+    {
+        double living = CapacityOf(1.0, World, SanitationMean(World), 1.0, CareTerm(World, out _));
+        if (!(living > 1e-9)) return;   // 否定形＝NaN も書かない側
+        foreach (var r in World.Regions) if (r.AnchorPopulation > 0) r.AnchorPopulation = r.SumPopulation() / living;
     }
 
     internal void DemographicStep()   // internal＝番人テスト（FamineTests 飢えた植民地の州は…）が月ごとに直接呼ぶ。可視性だけの変更
