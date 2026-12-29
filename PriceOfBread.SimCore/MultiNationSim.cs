@@ -1209,11 +1209,13 @@ public sealed class MultiNationSim
             double natPop = 0; foreach (var (_, p) in w.AllPopsWithRegion()) natPop += p.Size;
             if (natPop <= 1e-9) continue;
             double unitCost = _coef.PortBuildCostPerUnit * w.CostPriceLevel;   // 容量 1 単位の建設費（名目）＝物価 1 の時の額×自己費用の物価水準
+            double portGain = double.NaN;   // 計器だけ（国で 1 回だけ数える）
             double natThr = w.PortThroughputTotal();   // natThr〔履歴 MultiNationSim.cs#133〕
             foreach (var r in w.Regions)
             {
                 if (!r.IsPort) continue;
                 // 〔履歴 MultiNationSim.cs#135〕
+                if (Instruments.On && !_calendarFrozen) Instruments.PortBefore(w, r, unitCost, ref portGain);
                 if (!_calendarFrozen) r.PortCapacity = Math.Max(0, _coef.PortDecay.Remaining(r.PortCapacity));   // 減耗（維持に再投資）。★助走中は減耗も拡張も止める＝港湾容量は1783年のまま
                 // 技術ゲート（近代港湾）。〔履歴 MultiNationSim.cs#136〕
                 if (!PortInvestorGate(w, r, _calendarFrozen)) continue;   // ★助走：港湾も「年月をかけて広がる」能力＝凍結

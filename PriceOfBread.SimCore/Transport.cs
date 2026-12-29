@@ -280,17 +280,10 @@ public static class Transport
 
     private static double Budget(List<Pop> pops) { double s = 0; foreach (var p in pops) s += Budget(p); return s; }
 
-    /// <summary>国の商船の欲しい量を、州の市場の注文に割る（州の月の前に 1 回・買わない・書かない）。capBefore＝減耗の前の船腹。注文が無ければ null。
-    /// 財：国の港につながる州の〈在庫＋先月に作った量〉＝見込み。船の力 1 あたりの費用（見込みで重みをつけた平均の代金＋港までの陸の運賃＋燃料）の安い財から見込みまで、使い切った残りは船の力で数えた見込みの比で上乗せする。どの財の見込みも 0 なら帆船。
-    /// 州：在庫＋Σ造船所の〈能力×前の月の材料の届き〉（＝造船所が今の計画で作れる量）の比。海へ出る港の無い州は入らない。国のどこも 0 なら、投資家が居て海へ出る港の在る州へ均等＝外国から買う合図。
-    /// 払い手の貯蓄の和が、代金と港までの陸の運賃に足りなければ、全ての注文を同じ比で縮める＝払えない注文は市場に来ない。足す順は州の番号の順。</summary>
-    internal static ShipOrders? PlanShips(World w, Coefficients c, double capBefore)
+    /// <summary>国の港につながる州（州の番号の順）と、港までの陸の運賃。海へ出る港の無い州は入らない。</summary>
+    private static List<(Region R, NationalSrc Haul)> ShipPorts(World w, Coefficients c)
     {
-        double want = ShipWant(w, c, Target(w, c), capBefore);
-        if (!(want > 0) && !double.IsNaN(want)) return null;   // NaN は先へ通す（州の需要の記帳に出る＝毒を隠さない）
-        int n = c.ShipGoodIds.Length;
-        var view = ViewShips(w, c);
-        var ports = new List<(Region R, NationalSrc Haul)>(); double seats = 0;
+        var ports = new List<(Region R, NationalSrc Haul)>();
         (double Even, double TotalPot)? basis = null; double railTarget = 0;
         foreach (var r in ById(w))
         {
@@ -303,8 +296,60 @@ public static class Transport
                 var (k, railK) = LandMul(w, c, r, railTarget, basis ?? (0.0, 0.0));
                 haul = new(r, 0, c.FreightRatePer10Mm * (km * k) / Diplomacy.DistanceNormKm, k, railK, 0, 0);
             }
-            ports.Add((r, haul)); if (r.InvestorPopIndex >= 0) seats++;
+            ports.Add((r, haul));
         }
+        return ports;
+    }
+
+    /// <summary>船の財 g の、国で見込める量（在庫＋先月に作った量）の和と、それで重みをつけた平均の代金（港までの陸の運賃を足す）。見込みが 0 の財の代金は、州の値段の単純な平均。商船の財の選びと、港の得（PortGain）が同じ値段を読む。</summary>
+    private static (double Seen, double Unit) ShipPrice(List<(Region R, NationalSrc Haul)> ports, int g)
+    {
+        double seen = 0, pay = 0, plain = 0;
+        foreach (var (r, haul) in ports) { var m = r.Markets[g]; double s = m.Stock + m.LastProduced, unit = m.Price * (1.0 + haul.Fr); seen += s; pay += s * unit; plain += unit; }
+        return (seen, seen > 0 ? pay / seen : ports.Count > 0 ? plain / ports.Count : 0);
+    }
+
+    /// <summary>設備 1（月に重さ 1 の荷を待ちなしで扱う）の月の得＝空く船の月×船腹 1 を 1 か月持つ費用（船の値段×(月の減り＋国債の利回りの月の率)÷1 隻の積む重さ）。国で 1 つ。
+    /// 荷 1 は両端で港の月を半分ずつ取る。混ざった船隊は、荷のうち帆船が運ぶ分 (1−汽船の割合)÷混ぜ と残りの汽船の分で、港の月と費用を足す。石炭は港で焚かないので入らない。</summary>
+    internal static double PortGain(World w, Coefficients c)
+    {
+        double steam = w.ShipSteamShare.Value, bySail = (1.0 - steam) / SeaWorkOf(w, c).Mix(w.ShipSteamShare, c);
+        double keep = c.TransportDecay + Calendar.PerYearToPerMonth(w.GovBondRatePerYear).Value; var ports = ShipPorts(w, c);
+        double gain = 0;
+        foreach (int g in c.ShipGoodIds)
+        {
+            bool st = g == c.ShipTier2GoodId; double part = st ? 1.0 - bySail : bySail;
+            if (part != 0) gain += part * (st ? c.ShipSteamPortMonths : c.ShipSailPortMonths) * (ShipPrice(ports, g).Unit * keep / c.ShipLoadPerUnit);
+        }
+        return gain * 0.5;
+    }
+
+    /// <summary>設備 1 を持つ月の費用＝建設費×(四半期の減り÷3＋国債の利回りの月の率)。</summary>
+    internal static double PortKeepCost(World w, Coefficients c, double unitCost)
+        => unitCost * (c.PortDecay.Value / Calendar.MonthsPerQuarter + Calendar.PerYearToPerMonth(w.GovBondRatePerYear).Value);
+
+    /// <summary>この四半期に港へ足したい設備（built＝減る前の設備）。得が費用を超えなければ 0。超えれば、減った分を埋め、足りない分（潜在量−減った後の設備）を、3 か月の得の超えが建設費に占める割合ずつ詰める。足りない分より多くは建てない。
+    /// 得か費用が数でなければ数でない値を返す＝隠さない。</summary>
+    internal static double PortWant(double built, double potential, double gain, double keep, double unitCost, Coefficients c)
+    {
+        if (gain <= keep) return 0;
+        double left = c.PortDecay.Remaining(built), gap = potential - left;
+        if (gap <= 0) return 0;
+        return System.Math.Min(gap, built - left + gap * System.Math.Min(1.0, Calendar.MonthsPerQuarter * (gain - keep) / unitCost));
+    }
+
+    /// <summary>国の商船の欲しい量を、州の市場の注文に割る（州の月の前に 1 回・買わない・書かない）。capBefore＝減耗の前の船腹。注文が無ければ null。
+    /// 財：国の港につながる州の〈在庫＋先月に作った量〉＝見込み。船の力 1 あたりの費用（見込みで重みをつけた平均の代金＋港までの陸の運賃＋燃料）の安い財から見込みまで、使い切った残りは船の力で数えた見込みの比で上乗せする。どの財の見込みも 0 なら帆船。
+    /// 州：在庫＋Σ造船所の〈能力×前の月の材料の届き〉（＝造船所が今の計画で作れる量）の比。海へ出る港の無い州は入らない。国のどこも 0 なら、投資家が居て海へ出る港の在る州へ均等＝外国から買う合図。
+    /// 払い手の貯蓄の和が、代金と港までの陸の運賃に足りなければ、全ての注文を同じ比で縮める＝払えない注文は市場に来ない。足す順は州の番号の順。</summary>
+    internal static ShipOrders? PlanShips(World w, Coefficients c, double capBefore)
+    {
+        double want = ShipWant(w, c, Target(w, c), capBefore);
+        if (!(want > 0) && !double.IsNaN(want)) return null;   // NaN は先へ通す（州の需要の記帳に出る＝毒を隠さない）
+        int n = c.ShipGoodIds.Length;
+        var view = ViewShips(w, c);
+        var ports = ShipPorts(w, c); double seats = 0;
+        foreach (var (r, _) in ports) if (r.InvestorPopIndex >= 0) seats++;
         w.Cost[CostLedger.TransportBuyScans] += ports.Count * n;   // 計算量の台帳（診断）：割りで見た州×財
         double[] power = new double[n], seen = new double[n], cost = new double[n], units = new double[n];
         int sail = -1; double seenPower = 0;
@@ -313,9 +358,8 @@ public static class Transport
             int g = c.ShipGoodIds[k]; power[k] = view.Power(c, g);
             if (g != c.ShipTier2GoodId && sail < 0) sail = k;
             if (!(power[k] > 0)) continue;   // 未発見の汽船
-            double pay = 0;
-            foreach (var (r, haul) in ports) { var m = r.Markets[g]; double s = m.Stock + m.LastProduced; seen[k] += s; pay += s * (m.Price * (1.0 + haul.Fr)); }
-            if (seen[k] > 0) { cost[k] = view.Cost(c, g, pay / seen[k]); seenPower += seen[k] * power[k]; }
+            (seen[k], double unit) = ShipPrice(ports, g);
+            if (seen[k] > 0) { cost[k] = view.Cost(c, g, unit); seenPower += seen[k] * power[k]; }
         }
         double rem = want * c.ShipLoadPerUnit;
         for (var done = new bool[n]; rem > 0;)

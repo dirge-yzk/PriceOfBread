@@ -1332,7 +1332,7 @@ public static partial class Instruments
 
     // PortAcc〔履歴 Instruments.cs#205〕
 
-    sealed class PortAcc { public bool Gate; public double InvSav, Need, Intended, StateIntended, PaidCap, PaidState, Built; }
+    sealed class PortAcc { public bool Gate; public double InvSav, Need, Intended, StateIntended, PaidCap, PaidState, Built, Before, Gain, Keep, UnitCost, Want, Money, Drift; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, PortAcc> PortAccs = new();
     /// <summary>
     /// 挙げた国だけ。〔履歴 Instruments.cs#206〕
@@ -1343,6 +1343,16 @@ public static partial class Instruments
         var a = PortAccs.GetValue(r, _ => new PortAcc());
         a.Gate = true; a.InvSav = investorSavings; a.Need = need; a.Intended = intendedCap; a.StateIntended = intendedState;
     }
+    /// <summary>港の段の頭（減る前・全ての港の州）：設備 1 の月の得と持つ費用・建設費 1 単位・この四半期に足したい設備・国のお金の和（人の貯蓄＋国庫）。gain＝国で 1 つの得（数でなければここで数える）。</summary>
+    internal static void PortBefore(World w, Region r, double unitCost, ref double gain)
+    {
+        if (!IsPicked(w, S(w))) return;
+        if (double.IsNaN(gain)) gain = Transport.PortGain(w, w.Coef);
+        var a = PortAccs.GetValue(r, _ => new PortAcc());
+        a.Before = r.PortCapacity; a.Gain = gain; a.UnitCost = unitCost; a.Keep = Transport.PortKeepCost(w, w.Coef, unitCost);
+        a.Want = Transport.PortWant(r.PortCapacity, r.LastTradePotential, a.Gain, a.Keep, unitCost, w.Coef); a.Money = PortMoney(w);
+    }
+    static double PortMoney(World w) { double t = w.Treasury.Value; foreach (var r in w.Regions) foreach (var p in r.Pops) t += p.Savings.Value; return t; }
     /// <summary>
     /// 〔履歴 Instruments.cs#207〕
     /// </summary>
@@ -1350,7 +1360,7 @@ public static partial class Instruments
     {
         if (!IsPicked(w, S(w))) return;
         var a = PortAccs.GetValue(r, _ => new PortAcc());
-        a.PaidCap = paidCap; a.PaidState = paidState; a.Built = builtCapacity;
+        a.PaidCap = paidCap; a.PaidState = paidState; a.Built = builtCapacity; a.Drift = a.Money != 0 ? (PortMoney(w) - a.Money) / a.Money : 0;
     }
     /// <summary>
     /// 律速率・潜在量・取扱高・港の容量は四半期の終わりの断面（StepPorts が見た値と同じ瞬間＝次の四半期の最初の清算まで書き換わらない）。〔履歴 Instruments.cs#208〕
@@ -1358,7 +1368,7 @@ public static partial class Instruments
     static void PortRows(Sink sk, ulong seed, int q, World w)
     {
         sk.Port ??= Open("port", seed);
-        if (!sk.PortHeader) { sk.Port.WriteLine("quarter	year	nation	region	tradeThrottleIndex	tradePotentialWeight	portThroughput	portCapacityEnd	investorSavingsStock	congestedGate	needMoneyAtQuarterEnd	capitalIntendedMoneyAtQuarterEnd	capitalPaidMoneyAtQuarterEnd	stateIntendedMoneyAtQuarterEnd	statePaidMoneyAtQuarterEnd	builtCapacity"); sk.PortHeader = true; }
+        if (!sk.PortHeader) { sk.Port.WriteLine("quarter	year	nation	region	tradeThrottleIndex	tradePotentialWeight	portThroughput	portCapacityEnd	investorSavingsStock	congestedGate	needMoneyAtQuarterEnd	capitalIntendedMoneyAtQuarterEnd	capitalPaidMoneyAtQuarterEnd	stateIntendedMoneyAtQuarterEnd	statePaidMoneyAtQuarterEnd	builtCapacity	capacityBeforeDecay	shipGainPerCapacityMonth	keepCostPerCapacityMonth	unitBuildCost	wantCapacity	moneyDriftShare"); sk.PortHeader = true; }
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         string nation = NameOf(w);
         foreach (var r in w.Regions)
@@ -1368,8 +1378,9 @@ public static partial class Instruments
             bool gate = a is not null && a.Gate;
             double sav = gate ? a!.InvSav : (r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count ? r.Pops[r.InvestorPopIndex].Savings.Value : double.NaN);
             sk.Port.WriteLine(string.Join('	', I(q), I(w.Year), nation, r.Name, F(r.LastTradeThrottle), F(r.LastTradePotential), F(r.LastPortThroughput), F(r.PortCapacity), F(sav), gate ? "1" : "0",
-                F(a?.Need ?? 0), F(a?.Intended ?? 0), F(a?.PaidCap ?? 0), F(a?.StateIntended ?? 0), F(a?.PaidState ?? 0), F(a?.Built ?? 0)));
-            if (a is not null) { a.Gate = false; a.InvSav = a.Need = a.Intended = a.StateIntended = a.PaidCap = a.PaidState = a.Built = 0; }
+                F(a?.Need ?? 0), F(a?.Intended ?? 0), F(a?.PaidCap ?? 0), F(a?.StateIntended ?? 0), F(a?.PaidState ?? 0), F(a?.Built ?? 0),
+                F(a?.Before ?? 0), F(a?.Gain ?? 0), F(a?.Keep ?? 0), F(a?.UnitCost ?? 0), F(a?.Want ?? 0), F(a?.Drift ?? 0)));   // 右端の 6 列＝PortBefore（減る前の設備・得・持つ費用・建設費・足したい設備）と、払いの前後の国のお金の和のずれの割合
+            if (a is not null) { a.Gate = false; a.InvSav = a.Need = a.Intended = a.StateIntended = a.PaidCap = a.PaidState = a.Built = a.Before = a.Gain = a.Keep = a.UnitCost = a.Want = a.Money = a.Drift = 0; }
         }
     }
 
