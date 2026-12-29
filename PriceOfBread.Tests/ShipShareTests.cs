@@ -38,13 +38,13 @@ public class ShipShareTests
 
     private static Region[] Ports(World w, bool colonies = false) => w.Regions.Where(r => r.IsPort && (colonies || r.Tier != RegionTier.Colonial) && Climate.CityCoord(r.Name) != default && (colonies || r.MerchantPop is not null)).ToArray();
 
-    private static Bd Make(double ukShips, double frShips, bool realKm = false)
+    private static Bd Make(double ukShips, double frShips, bool realKm = false, double scale = 0)
     {
         var b = SeaLandFreightTests.Make(); var d = new Bd { B = b, Uk = b.Sim.Nations[0].World, Fr = b.Sim.Nations[1].World, Px = b.Sim.Market.Price.ToArray() };
         d.U = Ports(d.Uk); d.F = Ports(d.Fr); Assert.True(d.U.Length >= 3 && d.F.Length >= 2, "盤の前提：港の数");
         foreach (var c in b.Sim.Nations.Select(n => n.World.Coef).Append(b.Sim.Coef))
         {
-            c.TransportWeightMarginScale = 0; c.CornLawImportPenalty = 0;
+            c.TransportWeightMarginScale = scale; c.CornLawImportPenalty = 0;
             c.ShipSailKmPerMonth = realKm ? 4430 : double.PositiveInfinity; c.ShipSteamKmPerMonth = realKm ? 11500 : double.PositiveInfinity; c.ShipSailPortMonths = realKm ? 1.1 : 2 * Use; c.ShipSteamPortMonths = 0.35;
         }
         foreach (var w in new[] { d.Uk, d.Fr }) { b.Manual.Add(w); w.ShipSteamShare = new Share(0); foreach (var r in w.Regions) { r.LastTradePotential = 0; r.LastSeaHaul = 0; r.PortCapacity = 0; r.LastTradeThrottle = 1; } }
@@ -104,9 +104,10 @@ public class ShipShareTests
     [InlineData(true)]
     public void S4_売り手の国の船が尽きたら同じ国の売り手を全部替え_通らなかった荷に立てる(bool sameTime)
     {
-        // A が一番安い。sameTime＝A の品が、国の残りとちょうど同時に尽きる
-        var d = Make(100, 1e9); int g = Goods(d)[0]; var (a, b, c, t) = (d.U[0], d.U[1], d.U[2], d.F[0]); double all = 100 / Use;
-        d.Sell(g, a, 1.1, sameTime ? all : 50); d.Sell(g, b, 1.2, 100); d.Sell(g, c, 1.3, 100); d.Buy(g, t, 200); d.Step();
+        // 着値は A 1.2・B 1.21・C 1.22（A が一番安い）。sameTime＝A の品が、国の残りとちょうど同時に尽きる。着値に距離の分を入れる（40 倍の率）＝売り値だけでは並びが決まらず、B と C が成約の前に候補へ入る。
+        // 距離の分が 0 の盤では、売り値の順に 1 人ずつしか候補に入らず、尽きた後に入る売り手は残りの判定で外れる＝替え忘れの壊しが見えなかった
+        var d = Make(100, 1e9, scale: 40); int g = Goods(d)[0]; var (a, b, c, t) = (d.U[0], d.U[1], d.U[2], d.F[0]); double all = 100 / Use; d.B.G = g; d.B.W = 1; d.B.Unit = d.Px[g];
+        d.B.Sell(a, t, 1.2, sameTime ? all : 50, viaLand: false); d.B.Sell(b, t, 1.21, 100, viaLand: false); d.B.Sell(c, t, 1.22, 100, viaLand: false); d.Buy(g, t, 200); d.Step();
         if (sameTime) { double w = Catalog.TransportWeight(g); Assert.Equal(1.0, w); Assert.Equal(100 / Transport.SailTimeOf(1, 0, 1, d.C), a.Markets[g].LastExport); Assert.Equal(0.0, a.Markets[g].Stock); }   // 前提：品も残りもちょうど 0
         double qa = sameTime ? all : 50, qb = all - qa;
         Near(qa, d.Out(g, a), "A"); Near(qb, d.Out(g, b), "B"); Assert.Equal(0.0, d.Out(g, c)); Near(89.740, d.In(g, t), "通った重さ", 1e-5);
