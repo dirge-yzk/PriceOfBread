@@ -1,0 +1,10 @@
+# (2385) 突然変異の表（使い捨ての写し・HealthcareLiteracyGateTests だけ。門の番は事前登録 measurements/m2385_20261229_prereg_hc.txt の [5]・G1＝T4 の 5 行・G2＝T6・G3＝T7・赤の数は行ごと）
+m0 壊さない（対照）	予定 無し	赤 無し	一致	成功!   -失敗:     0、合格:    14、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.dll (net10.0)	
+m1 着手前の 3 行を戻す（社会保障の項＋頭打ち＋支え＝何もしない実装）	予定 G1 G2 G3 T1 T2 T5	赤 G1×4 G2×1 G3×1 T1×1 T2×1 T5×2	一致	失敗!   -失敗:    10、合格:     4、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.dll (net10.0)	Expected: 0.5 Actual:   1
+m2 社会保障の項だけを戻す（頭打ち無し）	予定 G1 G2 G3 T1 T2 T5	赤 G1×4 G2×1 G3×1 T1×1 T2×1 T5×2	一致	失敗!   -失敗:    10、合格:     4、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.dll (net10.0)	Expected: 0 Actual:   1
+m3 重み 0.5 を 1.0 に	予定 G1 G2 G3 T1 T2 T3 T5	赤 G1×5 G2×1 G3×1 T1×1 T2×1 T3×1 T5×4	一致	失敗!   -失敗:    14、合格:     0、スキップ:     0、合計:    14、期間: 3 s - PriceOfBread.Tests.dll (net10.0)	Expected: 0.5 Actual:   1
+m4 重み 1.2 の項を消す	予定 G2 T5	赤 G2×1 T5×4	一致	失敗!   -失敗:     5、合格:     9、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.dll (net10.0)	Expected: 0.59999999999999998 Actual:   0
+m5 支払い率だけを掛ける	予定 G1	赤 G1×3	一致	失敗!   -失敗:     3、合格:    11、スキップ:     0、合計:    14、期間: 3 s - PriceOfBread.Tests.dll (net10.0)	Expected: 0.14999999999999999 Actual:   0.075000000000000011
+m6 括弧へ 0.1×社会保障 を足す（別の口からの近道）	予定 G1	赤 G1×4	一致	失敗!   -失敗:     4、合格:    10、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.dll (net10.0)	Expected: 1 Actual:   1.0293672980243491
+m7 識字の錠を戻す	予定 T1	赤 T1×1	一致	失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.dll (net10.0)	Expected: 0.14999999999999999 Actual:   0.083333333333333329
+# 写し＝D:/PoB_work/c377hc_mut（読んだ後に消した）・木 640e05d46・台本 scripts/instruments/c377hc/mut_hc.py・2026-12-29。8 行とも予定と一致。m1 は着手前の木の式そのもの＝何もしない実装で、狙いの量の門 G1・G2・G3 が全部落ちる。

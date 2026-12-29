@@ -96,3 +96,12 @@
  名簿 290・515：消す。名簿 203（OverworkHealthSlope）：線 5イ〈まだ〉＝時間の配りの線 2 と同じ回なので触らない。
  残りあり：医療の値の 0.5 と扶養力の 1.2（手置きの重み）は、扶養力を消す線（root1222_popcore.md の線 4）まで残る。
  文書：ゲーム概要の〈人口は養える人数へ寄る〉の医療の行・〈医療は国家と市場の二本立て〉・〈医療の効きには実体が要る〉、機能の台帳 S10-H004・S10-H041。
+
+[10] 前半の後の追記（2026-12-29・成績表の走りは 0 本。世界を進めたのは写しの 3 クラスの試験だけ）
+ a 実装 f83bdf670（値の 1 行・係数の削除・試験・文書 2 つ）・注だけ 640e05d46（海軍の予算の割合。コードの中の番号に合わせて (2367) と書いた＝合流の番号では (2377)）。
+ b 突然変異の表 measurements/m2385_20261229_mut_hc.txt＝8 行とも予定と一致。一掃の名簿の行 measurements/m2385_20261229_purge_hc.txt（69 行・消した 2）。
+ c 回した試験：HealthcareLiteracyGateTests 14 本（8→14＝宣言の +6）と、写しの 3 クラス（WriterRatchetTests・NationalConsciousnessRemovedTests・PoliticsStepFusionTests）＝合わせて 90 本・赤 0。軌道の写しの取り直しは 0 件＝予言どおり。
+ d 形・門・予言・止めて読む線・宣言は変えていない。フルスイート・走査の束・savetest は回していない（後半）。
+ e 廃止の名簿の番人（RetiredNameRosterTests.cs・c377dm の持ち物）へ合流が足す 1 行：
+   ("DeletedHc2385", new Regex(@"\bHealthcareRealGate\b", RegexOptions.Compiled), "2026-12-23", "台帳 A150・名簿 290・515・(2385) c377hc（〈AI の推奨・確認待ち〉）：医療の値から〈社会保障×支払い率〉の項と〈医者の役務÷0.5〉の頭打ちを係数ごと消した（医療の値＝0.5×医者の役務の充足の 1 行）。社会保障が効く道は給付・年金・薬の保険だけ。"),
+   数の番人（ValueCountRatchetTests の SimCore・上限 639）：この線で .Value の取り出しが 1 減る。
