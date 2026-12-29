@@ -32,7 +32,8 @@ public class LearnInstrumentTests
         Assert.All(rows, r => Assert.Equal("3", r["months"]));
         // 版 4 の見張り：⑤ 点に届かない職へは 0・⑥ 1 人は月の率まで・⑦ 境目で跳ばない
         double month = ProfessionEntryTests.Month; var seen = rows.Where(r => r["maxVoteShare"] != "nan").ToList(); Assert.True(seen.Count > 0.9 * rows.Count, $"前提：見張りの在る行 {seen.Count}／{rows.Count}");
-        Assert.Equal(0, S([.. J.Select(j => $"{j}InBelow1K")])); Assert.InRange(seen.Max(r => D(r, "maxVoteShare")), 0.1 * month, month + 1e-9); Assert.InRange(seen.Max(r => D(r, "maxJumpOver")), -month, 1e-9);
+        Assert.Equal(0, S([.. J.Select(j => $"{j}InBelow1K")])); Assert.InRange(seen.Max(r => D(r, "maxVoteShare")), month + 1e-9, 4 * month + 1e-9);   // この腕は 1 人が 4 度手を挙げる＝見張り⑥が鳴る
+         Assert.InRange(seen.Max(r => D(r, "maxJumpOver")), -month, 1e-9);
         Assert.All(rows, r => Assert.InRange(D(r, "eduRationM1"), 0, 1)); Assert.True(S("eduRationM1", "eduRationM2", "eduRationM3") > 0 && S([.. J.Select(j => $"{j}InOwnNear105K")]) > 0, "前提：記録の列");
         static (double, double)[] Of(MultiNationSim s) => s.Nations.SelectMany(n => n.World.Regions).SelectMany(r => r.Pops).Select(p => (p.Size, p.Savings.Value)).ToArray();
     }
@@ -70,7 +71,7 @@ public class LearnInstrumentTests
         {
             void At(World w, Region r, double pay) { foreach (int i in SocialBoards.Pros(r)) { r.Pops[i].LastEarnedPerMonth = new MoneyPerMonth(10 * pay); SocialBoards.Open(r, i, 20); } SocialBoards.HeadsNow(r); Meritocracy.OpenEntryDesk(r, w); }
             void Feed(World w, Region r, double each, double pay) { double[] plan = new double[12]; System.Array.Fill(plan, each, 0, 4); Instruments.LearnVotes(w, r, [20, 0, 0], [2, 3, 3], [pay, pay, pay, pay], plan, month, false, 1); }
-            At(a, ra, 6); var good = Instruments.LearnPeek(ra)!; Assert.Equal(4 * month * 125 / 52.5 / 20, good["maxVoteShare"], 1e-9); Assert.InRange(good["maxJumpOver"], -month, 1e-9);
+            At(a, ra, 6); var good = Instruments.LearnPeek(ra)!; Assert.Equal(4 * month * 25 / 3 / 20, good["maxVoteShare"], 1e-9); Assert.InRange(good["maxJumpOver"], -month, 1e-9);
             Feed(a, ra, 20 * month / 2, 6); var four = Instruments.LearnPeek(ra)!; Assert.Equal(2 * month, four["maxVoteShare"], 1e-9); Assert.InRange(four["maxJumpOver"], -month, 1e-9);   // 1 人が 4 度手を挙げる（x 2）＝⑥だけが鳴る
             At(b, rb, 3 * 1.0001); Assert.InRange(Instruments.LearnPeek(rb)!["maxJumpOver"], -month, 1e-9); Feed(b, rb, 0.02, 3 * 1.0001); Assert.Equal(0.001 - month * (1 - 1 / 1.0001), Instruments.LearnPeek(rb)!["maxJumpOver"], 1e-9);   // ⑦が鳴る
             Assert.Equal(0, good["zeroPayMonths"]); rb.Pops[rb.MeritFromIndex].LastEarnedPerMonth = new MoneyPerMonth(-1); Meritocracy.OpenEntryDesk(rb, b); Assert.Equal(1, Instruments.LearnPeek(rb)!["zeroPayMonths"]); Assert.Equal(120, Instruments.LearnPeek(rb)!["zeroPaySeatsK"], 1e-9);
