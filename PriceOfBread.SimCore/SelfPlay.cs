@@ -1117,7 +1117,7 @@ public sealed class UtilityAgent : INationAgent
         if (!w.WarmupFrozen)
         {
             int curTier = w.StateMonopolyTier;
-            if (Instruments.On) Instruments.MonopolyPush(w, InterestBurdenStressOf(w), double.NaN, double.NaN, false);   // p・u は NaN・当たりは 0 を書く
+            if (Instruments.On) Instruments.MonopolyPush(w, InterestBurdenStressOf(w), double.NaN, double.NaN, !(fiscalStress > 0) && Fiscal.ShortBeforeNextDecision(w));   // p・u は NaN・当たり＝甲が在れば立つはずだった決め（計器だけ・段は動かさない）
             if (fiscalStress > 0) stateMonopTier = Math.Max(stateMonopTier, curTier + 1);
             else if (w.Treasury.Value > FiscalBufferOf(w)) stateMonopTier = Math.Max(stateMonopTier, curTier - 1);
             else stateMonopTier = Math.Max(stateMonopTier, curTier);
