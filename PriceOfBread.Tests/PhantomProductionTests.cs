@@ -148,13 +148,17 @@ public class PhantomProductionTests(ITestOutputHelper output)
         // (2362) c372md 区分〈軌道に依る前提の試験のバグ〉：最後の四半期に植民の標的から国の物になった州も主張の外（例＝標的ニューギニアのポートモレスビーを清が取った）。
         //   その州は外交の段（四半期の月の操業の後）で初めて組み立てられ、月の操業を 1 度も回していない＝作り手の操業規模は組み立ての 0.05 のまま。
         //   前の四半期の終わりにどこかの国の州だった所だけを見る。Assert・閾値・種・四半期の数は前のまま・外した州の数はログに書く。
+        // (2408) 0 の 458 の⑧：見のがす物＝最後の四半期に持ち主が替わった州の作り手は、前の持ち主の門で openBefore に入り、新しい持ち主の門が閉じていても 0 を見ない（読み飛ばし）。
+        //   開いていた物が閉じた作り手の数（持ち主が替わった州／同じ持ち主のまま発見や退場で閉じた州）と、鋼で据置を見のがした数をログへ出す。読み飛ばしは上の①②のとおりで直さない。
         var openBefore = new HashSet<Producer>();
         var heldBefore = new HashSet<Region>();
         var nameBefore = new HashSet<string>();
+        var ownerBefore = new Dictionary<Region, World>();   // (2408) 前の四半期の終わりの持ち主＝持ち主が替わった州を数える（ログだけ）
         foreach (var n in on.Nations)
             foreach (var region in n.World.Regions)
             {
                 heldBefore.Add(region);
+                ownerBefore[region] = n.World;
                 nameBefore.Add(region.Name);
                 foreach (var s in region.Producers)
                     if (s.GoodId >= 0 && Discovery.Gate(region, s) > 0) openBefore.Add(s);
@@ -162,7 +166,7 @@ public class PhantomProductionTests(ITestOutputHelper output)
         on.StepQuarter();
 
         // ①技術ゲートが0の財（役務以外）は操業規模0／②ゲートが開いている財は0にしない
-        int zeroed = 0, kept = 0;
+        int zeroed = 0, kept = 0, skipMoved = 0, skipSame = 0, steelMissed = 0;
         var fresh = new List<string>();
         foreach (var n in on.Nations)
             foreach (var region in n.World.Regions)
@@ -178,18 +182,20 @@ public class PhantomProductionTests(ITestOutputHelper output)
                 {
                     if (s.GoodId < 0 || s.GoodId >= Catalog.Goods.Length) continue;
                     if (Catalog.Goods[s.GoodId].Tier == GoodTier.Service) continue;
+                    bool moved = !ReferenceEquals(ownerBefore[region], n.World);   // (2408)
                     if (Discovery.Gate(region, s) > 0)
                     {
                         if (s.GoodId == steel && !s.Bankrupt && openBefore.Contains(s)) { Assert.True(s.Scale > 0, $"{region.Name}の鋼が誤って0にされた"); kept++; }
+                        else if (s.GoodId == steel && !s.Bankrupt && moved) steelMissed++;   // (2408) 門が閉じていた→開いた（持ち主の交代）＝据置を見ていない
                         continue;
                     }
-                    if (openBefore.Contains(s)) continue;   // ★(420) この四半期の終わりに閉じた（1 期のずれ）
+                    if (openBefore.Contains(s)) { if (moved) skipMoved++; else skipSame++; continue; }   // ★(420) この四半期の終わりに閉じた（1 期のずれ）
                     zeroed++;
                     Assert.True(s.Scale == 0.0,
                         $"{n.World.SelfPower?.Name}／{region.Name}／{Catalog.Goods[s.GoodId].Name} は技術ゲート0なのに操業規模 {s.Scale}");
                 }
             }
-        output.WriteLine($"見た州 {heldBefore.Count}・この四半期に組み立てられて外した州 {fresh.Count}（{string.Join("・", fresh)}）・0化 {zeroed}・据置 {kept}");
+        output.WriteLine($"見た州 {heldBefore.Count}・この四半期に組み立てられて外した州 {fresh.Count}（{string.Join("・", fresh)}）・0化 {zeroed}・据置 {kept}・読み飛ばし（開→閉）持ち主が替わった州 {skipMoved}／同じ持ち主 {skipSame}・鋼の据置を見のがした（閉→開で持ち主が替わった）{steelMissed}");
         Assert.True(zeroed > 100 && kept > 10, $"ハーネスが空回りしている（0化 {zeroed}／据置 {kept}）");
     }
 
