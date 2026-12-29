@@ -1898,7 +1898,7 @@ public sealed class Simulation
                             lpr.Scale = Math.Max(0, lpr.Scale * (1.0 - World.Coef.WarLivestockRequisition * Math.Min(1.0, r.LastWarIntensity)));
                 // (1803) c239sw 大恐慌の廃棄（国の GDP の落ち込みで工業化度・旧世代・座礁・休止の席を直に削る近道）を消した＝席が減るのは傷みと戦災だけ（設計 skeleton_1209 丁）。GdpDrawdown は他の読み手のために残す。〔履歴 Simulation.cs#252〕〔履歴 Simulation.cs#253〕〔履歴 Simulation.cs#254〕
                 // SettleStateSpent〔履歴 Simulation.cs#255〕
-                World.SettleStateSpent(r);   // SettleStateSpent〔履歴 Simulation.cs#256〕
+                World.SettleStateSpent(r); if (Instruments.On) Instruments.WaterMonth(World, r);   // SettleStateSpent〔履歴 Simulation.cs#256〕
                 // 注〔履歴 Simulation.cs#257〕
             }
         ProbeCheck("月次経済");
