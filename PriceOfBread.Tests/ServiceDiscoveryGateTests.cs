@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1948) 線 c276sg：役務の製法も発見の門を同じに読む（能力の倍率・未発明の判定・引退の判定）。事前登録 measurements/m1948_20261216_prereg_sg.txt。
-/// P0＝今の盤面では労働を除く役務の作り手の門が全て 1.0 ちょうど（恒等の前提）。T1＝門 0 の役務の作り手は能力 0・産出 0・Scale 0。
+/// P0＝発見の行を持たない役務（労働を除く）の作り手の門は全て 1.0 ちょうど・発見の行を持つ役務（消毒の診療）は開幕の 8 四半期で全て 0。T1＝門 0 の役務の作り手は能力 0・産出 0・Scale 0。
 /// T2＝門 1 の役務は旧と同じ（対照）。T3＝労働の 2 財は門 0 でも引退しない（除外を残す番人）。期待は手で書く（0 と正）。
 /// </summary>
 [Collection("Instruments")]
@@ -34,16 +34,18 @@ public class ServiceDiscoveryGateTests
     }
 
     [Fact]
-    public void P0_労働を除く役務の作り手の門は全て1()
+    public void P0_発見の行を持たない役務の門は全て1_消毒の診療は開幕に全て0()
     {
         var sim = Make();
-        int rows = 0, bad = 0, laborGate0Scale = 0, laborGate0 = 0;
+        int rows = 0, bad = 0, laborGate0Scale = 0, laborGate0 = 0, regions = 0, gated = 0, gatedOpen = 0;
         for (int q = 0; q < 8; q++)
         {
             sim.StepQuarter();
+            foreach (var n in sim.Nations) regions += n.World.Regions.Count;
             foreach (var (w, r, p) in All(sim))
             {
                 double g = Discovery.Gate(r, p);
+                if (ServiceNonLabor(p.GoodId) && p.DiscoveryRow >= 0) { gated++; Assert.Equal("消毒の診療", p.RecipeName); if (g != 0.0 || p.Capacity != 0 || p.Output != 0) gatedOpen++; continue; }
                 if (ServiceNonLabor(p.GoodId)) { rows++; if (g != 1.0) bad++; }
                 else if (IsLabor(p.GoodId) && !(g > 0)) { laborGate0++; if (p.Scale > 0) laborGate0Scale++; }
             }
@@ -51,6 +53,7 @@ public class ServiceDiscoveryGateTests
         _o.WriteLine($"P0 rows={rows} gateNot1={bad} laborGate0Rows={laborGate0} laborGate0ScalePositive={laborGate0Scale}");
         Assert.True(rows >= 500, "調べた行の数の下限 " + rows);
         Assert.Equal(0, bad);
+        Assert.True(regions > 0); Assert.Equal(regions, gated); Assert.Equal(0, gatedOpen);   // 州ごとに 1 つ・どれも眠ったまま
     }
 
     private static Producer? Pick(MultiNationSim sim, Func<int, bool> good, out World w, out Region r, Func<Producer, bool>? extra = null)
