@@ -42,6 +42,9 @@ public class ShipBuyNationTests
         return (n, w, c, b, rest, inland);
     }
 
+    /// <summary>月の輸送の段を 1 回。</summary>
+    internal static void Step(World w, Coefficients c) => Transport.Step(w, c);
+
     internal static void Put(Region r, int g, double stock, double price) { r.Markets[g].Stock = stock; r.Markets[g].Price = price; }
     private static double Merchant(Region r) => r.Pops[r.MerchantPopIndex].Savings.Value;
     private static double Money(World w) { double t = w.Treasury.Value; foreach (var r in w.Regions) foreach (var p in r.Pops) t += p.Savings.Value; return t; }
@@ -335,7 +338,7 @@ public class ShipBuyColumnTests
             ShipBuyNationTests.Put(b[1], Catalog.SailingShipId, 2, 0.6); ShipBuyNationTests.Put(rest[0], Catalog.SteamshipId, 1, 1.0);
             b[0].Pops[b[0].MerchantPopIndex].SetSavings(3.1);
             Transport.Step(w, c);
-            var names = Instruments.TrNatHeader.Split('\t')[^12..^5];
+            var names = Instruments.TrNatHeader.Split('\t')[^21..^14];
             var vals = Instruments.ShipBuyCols(w).Split('\t').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
             Assert.Equal(7, vals.Length);
             foreach (var (name, expect) in new[] { ("shipWantCapPerYear", 300.0), ("shipBoughtOwnCapPerYear", 30.0), ("shipBoughtOtherCapPerYear", 105.0), ("shipShortMoneyCapPerYear", 22.5),
