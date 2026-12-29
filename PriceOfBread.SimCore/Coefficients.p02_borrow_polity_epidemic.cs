@@ -42,7 +42,6 @@ public sealed partial class Coefficients
     public double FertilityLitOnset = 0.1;       // 出生率が下がり始める女性識字の開始点（初等識字は出生率に効かない＝中等教育から。実証準拠）
     public RatePerYear CrudeBirthRatePerYear = new(0.035);        // 粗出生率（年率・19世紀の実証値≈3-4%）
     // === 人口忠実度ラウンド（2026-08-21）＝「英が増えず（×1.68・帯2.6-4.3）仏が増えすぎる（×2.39・帯1.25-1.7）」の構造修正 ===
-    public double DoctorHealthcareSubstitute = 0.5;
     public double FamineExcessMortality = 0.9;          // 2026-10-01 (143) 飢えの超過死亡の絶対の率（年率・飢えの深さ1＝充足0 のとき）＝飢えた POP の月の超過死亡＝これ÷12×深さ^FamineExcessMortalityExponent×規模
     public double FamineExcessMortalityExponent = 4.0; // 2026-10-01 (143) 飢えの超過死亡の凸さ（飢えの深さの指数）＝史実の飢饉の死は栄養の不足に強く凸（浅い慢性の不足は病気との相乗で少し・深い不足は数か月で死ぬ）
     public double FamineDeathFillFloor = 0.8;   // 飢饉の超過死亡を配る食の充足の床
