@@ -389,6 +389,7 @@ public class RailPairedBuyTests
     {
         var bd = DemandBoard(0); var w = bd.W; var c = bd.C; var a = bd.A;
         w.WorldDiscovered![LocoRow] = false; w.ShipCapacity = 0; w.ShipSteamShare = new Share(0);
+        a.IsPort = true;   // 盤面の前提：港の州＝船に港までの陸の運賃が乗らない（内陸の州の運賃は ShipBuyNationTests の S5 が見る）
         foreach (int g in c.ShipGoodIds) foreach (var r in w.Regions) { var m = r.Markets[g]; m.Stock = 0; m.LastProduced = 0; m.LastImport = 0; m.Price = 4; }
         double target = 0; foreach (var r in w.Regions) { r.LastTradePotential = r.LastLandPotential; target += r.LastTradePotential; }   // 船の目標は海の潜在量
         c.TransportBuildRate = 50 * c.TransportCapPerUnit / (target * (1 + w.ColonialShipBurden));
