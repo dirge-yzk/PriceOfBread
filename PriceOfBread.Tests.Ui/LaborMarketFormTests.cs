@@ -160,7 +160,7 @@ public class LaborMarketFormTests
                 if (over > 1) Assert.Equal(pd, pb);   // 上側＝ビットで同じ
                 else Assert.InRange(pb, pd * (1 - 1e-9), pd * (1 + 1e-9));
             }
-            long saved = costD[CostLedger.PriceDailyRuns] - costB[CostLedger.PriceDailyRuns];
+            long saved = costD[CostLedger.PriceDailyRunsSvc] - costB[CostLedger.PriceDailyRunsSvc];
             savedBy[(over, oversupplied)] = saved;
         }
         foreach (bool oversupplied in new[] { true, false })

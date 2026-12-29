@@ -42,9 +42,10 @@ public class CapSkipSellerPotentialTests
         var m = b.Buyer.Markets[b.G]; var c = b.Sim.Coef; double eps = c.PriceElasticity;
         var bw = b.Sim.Nations.First(n => n.World.Regions.Contains(b.Buyer)).World;
         double ratio = bw.Region.GoodOf(b.G)!.RefPrice * b.Buyer.PriceLevel / m.Price;
-        double xPrice = m.TargetStock + m.LastDemand * Math.Pow(ratio, 2 * eps) - m.LastProduced - m.Stock;   // (1544) エンジンの X_lp の写し（(1577) 旗 TradeBuyFillsStockGap は焼き込み済み）
         double xNeed = m.TargetStock + m.LastDemand * Math.Pow(ratio, eps) - m.LastProduced - m.Stock;
-        return Math.Max(0, Math.Min(xPrice, xNeed));
+        double d = m.LastDemand, buyP = m.Price / (bw.Region.GoodOf(b.G)!.RefPrice * b.Buyer.PriceLevel), payTop = b.Sellers.Max(s => s.Markets[b.G].Price * b.Sim.Nations[0].World.FxRate) / (m.Price * bw.FxRate) * buyP;
+        Assert.True(OverbuyAheadTests.Star(buyP, 1.5 * payTop, m.Stock / d, (m.Stock + xNeed) / d) == (m.Stock + xNeed) / d, "前提：払いの安い盤＝必要の側で止まる（先読みは切らない）");
+        return Math.Max(0, xNeed);
     }
 
     /// <summary>州の海の容量（港の上乗せ 0 の盤＝国の船÷(1＋負担)×海の潜在量の取り分）。清算の前の盤面で読む。</summary>

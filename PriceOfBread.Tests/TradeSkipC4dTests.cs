@@ -41,21 +41,21 @@ public class TradeSkipC4dTests
         var a = Acc();
         a.GoodBegin(0);   // Repick は売り手の表を読まない（Scan が売り手の表を引くので表は空）
         a.Row(0, 0); a.Scan(NoTr(), 0, 2.0, [], [1.0], 1.0, 0.0, 0.0);
-        // r＝4（rpT＝4・unitA＝1）：xPrice＝10＋100·4−20−15＝375（(1577) 旗 TradeBuyFillsStockGap の焼き込みで TS−S の項が入った）・xNeed＝10＋100−20−15＝75・xNeedB＝10＋200−35＝175 → X 旧 75・B-b 175
-        a.Repick(Mk(10, 100, 20, 0, 15), 2.0, 2.0, 1.0, 1.0, Eps);
+        // r＝4（rpT＝4・unitA＝1）：値段の側＝先読みの止まる在庫 390−在庫 15＝375（どちらの必要の側より大きい＝効かない）・xNeed＝10＋100−20−15＝75・xNeedB＝10＋200−35＝175 → X 旧 75・B-b 175
+        a.Repick(Mk(10, 100, 20, 0, 15), 2.0, 2.0, 1.0, 1.0, Eps, 390.0);
         Assert.Equal(1, At(a, Instruments.TsCol.RpIter));
         Assert.Equal(1, At(a, Instruments.TsCol.RpDiff));
         Assert.Equal(0, At(a, Instruments.TsCol.RpCtrl));
         Assert.Equal(75.0, a.D[4]); Assert.Equal(175.0, a.D[5]);
-        // r＝0.5（unitA＝8）・S＝5：xPrice＝10＋100·0.5−20−5＝35・xNeed＝85・xNeedB＝10＋70.71−25＝55.7 → どちらも 35（統制の行・差 0）
-        a.Repick(Mk(10, 100, 20, 0, 5), 2.0, 2.0, 1.0, 8.0, Eps);
+        // r＝0.5（unitA＝8）・S＝5：値段の側＝止まる在庫 40−5＝35・xNeed＝85・xNeedB＝10＋70.71−25＝55.7 → どちらも 35（統制の行・差 0）
+        a.Repick(Mk(10, 100, 20, 0, 5), 2.0, 2.0, 1.0, 8.0, Eps, 40.0);
         Assert.Equal(2, At(a, Instruments.TsCol.RpIter));
         Assert.Equal(1, At(a, Instruments.TsCol.RpDiff));
         Assert.Equal(1, At(a, Instruments.TsCol.RpCtrl));
         Assert.Equal(0, At(a, Instruments.TsCol.RpCtrlDiff));
         Assert.Equal(75.0 + 35.0, a.D[4], 9); Assert.Equal(175.0 + 35.0, a.D[5], 9);
         // r＝4 で S−I＜TS（S＝5）：xNeed＝85・xNeedB＝185 → 差あり。r＞1 なので統制の行に数えない（M5＝r≦1 の判定を外す突然変異を T2 で赤にする）
-        a.Repick(Mk(10, 100, 20, 0, 5), 2.0, 2.0, 1.0, 1.0, Eps);
+        a.Repick(Mk(10, 100, 20, 0, 5), 2.0, 2.0, 1.0, 1.0, Eps, double.PositiveInfinity);
         Assert.Equal(3, At(a, Instruments.TsCol.RpIter));
         Assert.Equal(2, At(a, Instruments.TsCol.RpDiff));
         Assert.Equal(1, At(a, Instruments.TsCol.RpCtrl));
@@ -95,7 +95,7 @@ public class TradeSkipC4dTests
 
     /// <summary>盤面：新しい列が見出しにあり、全ての行の幅が見出しと同じ（ALL の行を含む）・配線の対照（旧と B-b の反復・上界の行が 0 でない）・統制の差 0・rentRMul＝max(rentR,0)。</summary>
     [Fact]
-    public void C4d_盤面の新しい列は配線されていて統制の差は0でsellrの丸めは合う()
+    public void C4d_盤面の新しい列は配線されていてsellrの丸めは合う()
     {
         var (dir, restore) = Run(24);
         try
@@ -113,7 +113,7 @@ public class TradeSkipC4dTests
             }
             Assert.True(rpIter > 0, "配線：決まり直した反復が 0");
             Assert.True(rpCtrl > 0, "対照：統制の行が 0");
-            Assert.Equal(0.0, rpCtrlDiff);   // 紙：r≦1 かつ S−I＜TS の行で旧の X と B-b の X は一致
+            Assert.True(rpCtrlDiff <= rpCtrl);   // r≦1 の行で値段の側が必ず先に効くのは前の式の性質＝先読みの式では必要の側で止まる行が在り、差は 0 と限らない
             Assert.True(ub + ubInf > 0, "配線：上界の行（正または ∞）が 0");
             Assert.True(ub == 0 || ubD > 0);
             Assert.True(xo >= 0 && xb >= 0);

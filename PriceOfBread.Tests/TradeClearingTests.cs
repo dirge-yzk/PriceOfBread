@@ -388,24 +388,22 @@ public class TradeClearingTests
         double wg = Catalog.TransportWeight(g);
         // (1181) 買い手の量 X の上界（作者裁定 2026-09-29 の 2）＝入手率×min(価格の量, 不足)を、買い手の自分の値段 lp（＝最後に残る売り手を数える単価 u′）で読む。
         //   旧の上界 acc×不足(5050)×wg は X（価格の量 2500）より緩く、同じ不足を売り手ごとに重ねる誤り（M1＝BilateralMarket の `- unmetQ` を外す＝合計 2600）を通した（旗 1 の盤面・★(1178)）。
-        //   価格の量＝(1516) TS＋D×(rpT÷lp)^(2ε)−Q−S・不足＝旗 1（A-1）は TS＋D×(rpT÷lp)^ε−Q−S／旗 0 は TS＋D−P−S。Q＝min(P, P̂)＝P＝0（買い手は産出 0）。式はエンジンの関数を呼ばずここで組む。
-        //   緩めた量＝旧の上界 5050−X(2500)＝2550（A-1 の不足 3585 でも 1085 緩い＝価格の量の項が効く盤面）。数は旧の式（目標の項なし）の時の字（今は X＝2500＋TS 50＝2550）。
+        //   不足＝TS＋D×(rpT÷lp)^ε−Q−S。Q＝min(P, P̂)＝P＝0（買い手は産出 0）。式はエンジンの関数を呼ばずここで組む。(fx/overbuy) 値段の側は〈売る月の値段が払いを割らない在庫〉に替わり、この盤では効かない。
         var need = new Dictionary<Region, double>();
-        double eps = sim.Coef.PriceElasticity;   // (1516) 価格の量は TS＋D×(rpT÷lp)^(2ε)−Q−S（エンジンの xPrice の写し・(1577) 旗 TradeBuyFillsStockGap は焼き込み済み）
+        double eps = sim.Coef.PriceElasticity;
         foreach (var r in fr)
             {
                 var m = r.Markets[g]; double q = m.LastProduced;   // 買い手の産出 P＝0＝Q＝min(P, P̂)
                 double rpT = w.Region.GoodOf(g)!.RefPrice * r.PriceLevel, lp = m.Price;   // 為替は両方に掛かって約される
-                double xPrice = m.TargetStock + m.LastDemand * Math.Pow(rpT / lp, 2 * eps) - q - m.Stock;
                 double xNeed = m.TargetStock + m.LastDemand * Math.Pow(rpT / lp, eps) - q - m.Stock;
-                need[r] = Math.Max(0, Math.Min(xPrice, xNeed));
+                need[r] = Math.Max(0, xNeed);   // 払いの安い盤（売り値は買い手の値段の 1/10 ほど）＝先読みは必要の側を切らない（下の対照が上界に届くことで確かめる）
             }
         Assert.True(need.Count >= 2, "調べた買い手の州が少ない " + need.Count);   // (1172) 対照の件数
         sim.Market.Step(sim.Nations, sim.Coef);
         double pot = 0, got = 0, maxRatio = 0;
         foreach (var (r, x) in need)
         {
-            Assert.True(r.LastTradePotential <= x * wg * (1 + 1e-9), $"{r.Name}：潜在量 {r.LastTradePotential} が min(価格の量, 不足)×重量 {x * wg} を超えた＝同じ不足を売り手ごとに数え直した");
+            Assert.True(r.LastTradePotential <= x * wg * (1 + 1e-9), $"{r.Name}：潜在量 {r.LastTradePotential} が 不足×重量 {x * wg} を超えた＝同じ不足を売り手ごとに数え直した");
             pot += r.LastTradePotential; got += r.Markets[g].LastImport; maxRatio = Math.Max(maxRatio, r.LastTradePotential / (x * wg));
         }
         Assert.True(maxRatio >= 0.99, $"(1181) 対照：どの行の潜在量も上界の 99% に届かない（最大 {maxRatio:F3}）＝上界が緩く、数え直しの誤りを拾えない");
@@ -577,11 +575,12 @@ public class TradeClearingTests
                 }
                 seller.Markets[g].LastProduced = 1e6; seller2.Markets[g].LastProduced = 1e6; seller2.Markets[g].Stock = 300;
                 foreach (var n0 in sim.Nations) foreach (var r0 in n0.World.Regions) foreach (var p0 in r0.Pops) p0.SetSavings(1e9);   // 買い手の支払能力は十分
-                foreach (var n1 in sim.Nations) foreach (var r1 in n1.World.Regions) if (!sellers.Contains(r1)) r1.Markets[g].TargetStock = 5000;   // 買い手の物理の不足を大きく＝価格静止の量 xPrice が買う量を決める（冪の使い回しが効く盤面）
+                foreach (var n1 in sim.Nations) foreach (var r1 in n1.World.Regions) if (!sellers.Contains(r1)) r1.Markets[g].TargetStock = 5000;   // 買い手の物理の不足を大きく＝先読みの止まる在庫が買う量を決める（鍵〈払い・必要の側の在庫〉の使い回しが効く盤面）
             }
             sim.Market.Step(sim.Nations, sim.Coef);
             sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);   // 2回目の清算（月の清算＝眠る行・前の清算の持ち越しの表）
             if (!manySellers) Assert.True(seller.Markets[g].LastExport > 1e-9 && seller2.Markets[g].LastExport > 1e-9, "最安と次善の両方から買っていない（テスト前提の破れ）");
+            if (manySellers) Assert.True(sim.Market.Cost[CostLedger.ClearingAheadSolves] > 0, "先読みを解いた行が無い（テスト前提の破れ）");
             if (manySellers) Assert.True(sellers.Count(s => s.Markets[g].LastExport > 1e-9) >= 3, "3つ以上の売り手から買っていない＝最良が何度も替わる盤面でない（テスト前提の破れ）");
             var bits = new List<long>();
             void Add(double v) => bits.Add(BitConverter.DoubleToInt64Bits(v));

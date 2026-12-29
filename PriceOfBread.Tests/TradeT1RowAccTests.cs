@@ -12,7 +12,7 @@ namespace PriceOfBread.Tests;
 /// </summary>
 public class TradeT1RowAccTests
 {
-    private const double D = 100, Ts = 20, S0 = 30, P = 50, Pow2e = 10;   // D·pow＝1000（値段の側は効かない）・root 1 → 影の天井 Y_sh＝min(950, 40)＝40
+    private const double D = 100, Ts = 20, S0 = 30, P = 50, Ahead = 980;   // 先読みの止まる在庫−S0＝950（値段の側は効かない）・root 1 → 影の天井 Y_sh＝min(950, 40)＝40
 
     [Fact]
     public void 行の束は退きを1回数え上界を守る()
@@ -20,9 +20,9 @@ public class TradeT1RowAccTests
         // 盤面 A：Q＝45, 42, 40・qA＝0.5×(Y_A1−y)＝22.5, 12.75, 7.375（Y_A1＝45, 48, 50）。
         var nA = new Instruments.T1N(); var a = new Instruments.T1RowAcc();
         Instruments.T1AccBegin(a, nA, P, D, Ts, S0);
-        Instruments.T1AccDeal(a, 22.5, true, 45, 45, Pow2e, 1.0);
-        Instruments.T1AccDeal(a, 12.75, true, 42, 42, Pow2e, 1.0);
-        Instruments.T1AccDeal(a, 7.375, false, 40, 40, Pow2e, 1.0);
+        Instruments.T1AccDeal(a, 22.5, true, 45, 45, Ahead, 1.0);
+        Instruments.T1AccDeal(a, 12.75, true, 42, 42, Ahead, 1.0);
+        Instruments.T1AccDeal(a, 7.375, false, 40, 40, Ahead, 1.0);
         Instruments.T1AccFlush(a);
         Assert.Equal(1, nA.RowsDealt);
         Assert.Equal(1, nA.RowsDealtX);
@@ -40,8 +40,8 @@ public class TradeT1RowAccTests
         // 盤面 B：Q＝40 で 30＋20（access 1）→ E＝20−(40−30)＝10＝R・spread 0＝上界にちょうど一致。
         var nB = new Instruments.T1N(); var b = new Instruments.T1RowAcc();
         Instruments.T1AccBegin(b, nB, P, D, Ts, S0);
-        Instruments.T1AccDeal(b, 30, true, 40, 40, Pow2e, 1.0);
-        Instruments.T1AccDeal(b, 20, true, 40, 40, Pow2e, 1.0);
+        Instruments.T1AccDeal(b, 30, true, 40, 40, Ahead, 1.0);
+        Instruments.T1AccDeal(b, 20, true, 40, 40, Ahead, 1.0);
         Instruments.T1AccFlush(b);
         Assert.Equal(10.0, nB.ExcessQtyX, 9);
         Assert.Equal(10.0, nB.RetreatRowSum, 9);
@@ -50,8 +50,8 @@ public class TradeT1RowAccTests
         // 盤面 C：旗 0 の形（エンジンの Q は NaN・qA は旧の天井 TS＋D−P−S0−y＝40−y の内）＝退き 0・越えた量 0・上界の誤り 0。計器の影の退きは出る（門にしない）。
         var nC = new Instruments.T1N(); var cc = new Instruments.T1RowAcc();
         Instruments.T1AccBegin(cc, nC, P, D, Ts, S0);
-        Instruments.T1AccDeal(cc, 25, true, double.NaN, 45, Pow2e, 1.0);
-        Instruments.T1AccDeal(cc, 15, true, double.NaN, 42, Pow2e, 1.0);
+        Instruments.T1AccDeal(cc, 25, true, double.NaN, 45, Ahead, 1.0);
+        Instruments.T1AccDeal(cc, 15, true, double.NaN, 42, Ahead, 1.0);
         Instruments.T1AccFlush(cc);
         Assert.Equal(1, nC.RowsDealt);
         Assert.Equal(0, nC.RetreatRowN);
@@ -64,9 +64,9 @@ public class TradeT1RowAccTests
         // 退きが P を越える誤り（エンジンの Q＞P）は成約ごとに数える。閉じた行の後の成約は束ねない。
         var nD = new Instruments.T1N(); var d = new Instruments.T1RowAcc();
         Instruments.T1AccBegin(d, nD, P, D, Ts, S0);
-        Instruments.T1AccDeal(d, 1, true, 51, 50, Pow2e, 1.0);
+        Instruments.T1AccDeal(d, 1, true, 51, 50, Ahead, 1.0);
         Instruments.T1AccFlush(d);
-        Instruments.T1AccDeal(d, 1, true, 52, 50, Pow2e, 1.0);
+        Instruments.T1AccDeal(d, 1, true, 52, 50, Ahead, 1.0);
         Instruments.T1AccFlush(d);
         Assert.Equal(1, nD.ErrNegQ);
         Assert.Equal(1, nD.RowsDealt);
