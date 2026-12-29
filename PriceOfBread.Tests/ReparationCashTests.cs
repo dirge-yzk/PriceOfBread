@@ -101,24 +101,31 @@ public class ReparationCashTests
         Assert.Equal(money, GoldMoney(sim), 3);   // お金は動くだけ
     }
 
+    /// <summary>月の歩から通す：統一の標的ザクセン（1 州）が、同じ月にフランスとプロイセンとの戦争で崩れる。プロイセンの併合の予約と、束の末尾の払いが続けて起き、四半期の末に国が溶ける。</summary>
     [Fact]
     public void 勝者の1国が敗者を併合してもお金の和は変わらない()
     {
-        // 統一の標的ザクセン（1 州）が、フランスとプロイセンに同じ束で負け、プロイセンが四半期の末に国ごと併合する
         var sim = Sim("プロイセン", "ハノーファー", "バイエルン", "ザクセン", "フランス");
-        sim.Coef.UnificationNatioShare = new Share(0.0);
-        foreach (var n in sim.Nations) { n.World.Coef.UnificationNatioShare = new Share(0.0); n.World.SelfPower!.Religion = "カトリック"; n.World.SelfPower!.Culture = "ドイツ"; }
+        var c = sim.Coef; c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0; c.ColonyCaptureBudget = 0;
+        c.UnificationNatioShare = new Share(0.0);
+        foreach (var n in sim.Nations) { n.World.Coef.UnificationNatioShare = new Share(0.0); var x = n.World.SelfPower!; x.Religion = "カトリック"; x.Culture = "ドイツ"; x.WarExhaustion = 0; }
         Power pr = sim.Nations[0].World.SelfPower!, sx = sim.Nations[3].World.SelfPower!, fr = sim.Nations[4].World.SelfPower!; fr.Culture = "フランス";
         World sxW = sx.Nation!, frW = fr.Nation!, prW = pr.Nation!;
-        sxW.SetTreasuryRaw(60);
-        double money = GoldMoney(sim), f0 = frW.Treasury.Value, p0 = prW.Treasury.Value;
-        sim.Diplomacy.ResolvePeace(sim.Coef, new War { A = pr, B = sx, Score = 1.3 }, new Diplomacy.CollapseGroup { Sa = 1, AbsMax = 1.3, CedeLeft = 1 }, 0.5);   // 併合の予約だけを作る（払いは下の 1 回）
-        Assert.NotEmpty(sim.Diplomacy.PendingAnnexations);
-        sim.Diplomacy.PayReparations(sx, [(fr, 100.0), (pr, 300.0)]);
-        Assert.Equal(15.0, frW.Treasury.Value - f0, 9);
-        Assert.Equal(45.0, prW.Treasury.Value - p0, 9);
+        sx.WarExhaustion = 1.0; sxW.SetTreasuryRaw(60);
+        sim.Diplomacy.Wars.Add(new War { A = pr, B = sx, PushA = 3e12, PushB = 1 });
+        sim.Diplomacy.Wars.Add(new War { A = fr, B = sx, PushA = 1e12, PushB = 1 });
+        double money = GoldMoney(sim), f0 = WarLedger(frW), p0 = WarLedger(prW), fb = frW.ForeignBondClaims.Value, pb = prW.ForeignBondClaims.Value;
+        sim.Diplomacy.Step(c, month: 61);
+        Assert.Empty(sim.Diplomacy.Wars);
+        Assert.Contains(sim.Diplomacy.PendingAnnexations, x => x.Winner == pr && x.Loser == sx);
+        double fc = WarLedger(frW) - f0, pc = WarLedger(prW) - p0, fd = frW.ForeignBondClaims.Value - fb, pd = prW.ForeignBondClaims.Value - pb;
+        Assert.True(fc > 0 && pc > 0 && fd > 0 && pd > 0, $"現金 {fc:G6}・{pc:G6}・国債 {fd:G6}・{pd:G6}");
+        Assert.Equal(60.0, fc + pc, 6);                       // 国庫の全部
+        Assert.Equal(fc / (fc + fd), pc / (pc + pd), 9);      // 同じ率
+        Assert.Equal(money, GoldMoney(sim), 3);
         sim.ReabsorbNations();
         Assert.Equal(4, sim.Nations.Count);
         Assert.Equal(money, GoldMoney(sim), 3);
+        Assert.Equal(fb + fd, frW.ForeignBondClaims.Value, 6);   // 併合した国とは別の勝者の債権は残る（国債は併合した国が継ぐ）
     }
 }

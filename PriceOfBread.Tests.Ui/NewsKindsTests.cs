@@ -7,8 +7,8 @@ public class NewsKindsTests
 {
     [Theory]
     [InlineData("英と仏が開戦した")]
-    [InlineData("英が仏に勝利し、賠償£50を得た")]
-    [InlineData("英が仏に勝利し、植民地2州（A・B）と賠償£50を得た")]
+    [InlineData("英が仏に勝利し、賠償£50（現金と国債）を得た")]
+    [InlineData("英が仏に勝利し、植民地2州（A・B）と賠償£50（現金と国債）を得た")]
     [InlineData("英と仏が白紙で講和した")]
     [InlineData("英が印を属国にした")]
     [InlineData("英が印を保護国にした")]
@@ -56,7 +56,7 @@ public class NewsKindsTests
         => Assert.Equal(("疫病", NewsKinds.Scope.Mine), NewsKinds.Classify("英のロンドンで疫病が流行し、78.4k人が亡くなった"));
 
     [Theory]
-    [InlineData("英が仏に勝利し、賠償£50を得た", "戦争の終わり")]
+    [InlineData("英が仏に勝利し、賠償£50（現金と国債）を得た", "戦争の終わり")]
     [InlineData("英が印を保護国にした", "併合と従属")]
     [InlineData("英が仏からアルザスを割譲させた", "割譲")]
     [InlineData("英が講和で印の政体を改めさせた", "政体の変更")]
