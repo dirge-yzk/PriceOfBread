@@ -6,7 +6,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>線 fx/shipshare：国の船を、国の中の全ての港で一緒に使う（設計 root1229_shipshare.md 版 2・事前登録 measurements/fx_shipshare_20261229_prereg.txt の S1〜S16。S8＝SeaLandFreightTests の H1）。
+/// <summary>線 fx/shipshare：国の船を、国の中の全ての港で一緒に使う（設計 root1229_shipshare.md 版 2・事前登録 measurements/fx_shipshare_20261229_prereg.txt の S1〜S19。S8＝SeaLandFreightTests の H1）。
 /// 盤：イギリスとフランス（イギリスの港とフランスの港は陸でつながらない）・関税も口銭も運賃も 0・着値＝売り値。荷の時間は km に依らず、重さ 1 が片端で (5,000÷4,430＋1.1)÷2＝1.11433 か月（5,000 km・設備 0 の値）。
 /// 量は重さで数える（個数×財の重さ）。期待は手の数か、その場の手の式。Transport の関数の値を期待に使わない。</summary>
 [Collection("Instruments")]
@@ -99,6 +99,48 @@ public class ShipShareTests
         Near(50 / (2 * Use), e.In(gs[^1], y), "後の財の国内の荷（残り 50÷両端の和）");
     }
 
+    /// <summary>S17：相手の国の船だけが尽きた荷は、自分の国の船が余る側の詰まりではない。売り手の国 100・買い手の国 50・欲しい重さ 1,000 で、売り手の国に 50 残る。売り手の州は、荷は望んだ重さに立つ（船の目標が読む）が、律速率はちょうど 1・港の門は開かない・眠りの買いの行は番の四半期だけ起きる。</summary>
+    [Fact]
+    public void S17_相手の国の船だけが尽きた荷は自分の州の詰まりに入らない()
+    {
+        int na = 0, nb = 0;
+        for (int q = 1; q <= 4; q++)
+        {
+            var d = Make(100, 50); d.C.ClearingIdleSearchQuarters = 4; var gs = Goods(d); var (a, b) = (d.U[0], d.F[0]); ClearingScopeTests.SetCalendar(d.B.Sim, 1800, q);
+            d.Sell(gs[0], a, 1.2, 1e6); d.Buy(gs[0], b, 1000); d.Step(); Near(44.870, d.In(gs[0], b), "通った重さ", 1e-5);
+            Near(1000, a.LastTradePotential, "売り手の望んだ重さ（通らなかった荷も立つ）"); Assert.True(a.LastSeaHaul >= 0); Assert.Equal(1.0, a.LastTradeThrottle); Near(0.04487, b.LastTradeThrottle, "買い手の律速率", 1e-5);
+            Assert.False(Transport.PortHelps(d.Uk, a)); Assert.True(Transport.PortHelps(d.Fr, b)); Assert.True(Transport.PortWaits(a));
+            d.Reset(); d.Uk.ShipCapacity = d.Fr.ShipCapacity = 1e9; ClearingScopeTests.SetCalendar(d.B.Sim, q == 4 ? 1801 : 1800, q % 4 + 1); int g = gs[1];
+            d.Sell(g, d.U[1], 1.2, 1e6); d.Sell(g, d.F[1], 1.2, 1e6); d.Buy(g, a, 10, awake: false); d.Buy(g, b, 10, awake: false); d.Step(); if (d.In(g, a) > 0) na++; if (d.In(g, b) > 0) nb++;
+        }
+        Assert.Equal((1, 4), (na, nb));
+    }
+
+    /// <summary>S18：同じ売り手に、買い手の国の船が尽きた荷と、自分の国の船が尽きた荷の両方が在る。律速率に入るのは後ろの分だけ。
+    /// 前の財：フランスの船 50 で 44.870 通り、155.130 は通らない（イギリスの船は残る）。後の財はイギリスの中の別の港へ：イギリスの残り 150×1.11433−50 を両端の和で割った 52.565 が通り、残りは自分の国の船が尽きた分。</summary>
+    [Fact]
+    public void S18_自分の国の船が尽きた荷だけが律速率を下げる()
+    {
+        var d = Make(150 * Use, 50); var gs = Goods(d); var (x, y) = Overseas(d); Assert.Contains(x, d.Uk.Regions);
+        d.Sell(gs[0], x, 1.2, 200); d.Buy(gs[0], d.F[0], 200); d.Sell(gs[^1], x, 1.2, 100); d.Buy(gs[^1], y, 100); d.Step();
+        double front = 50 / Use, back = (150 * Use - 50) / (2 * Use); Near(front, d.In(gs[0], d.F[0]), "前の財"); Near(back, d.In(gs[^1], y), "後の財"); Near(52.565, back, "後の財（手の数）", 1e-5);
+        Near(300, x.LastTradePotential, "売り手の望んだ重さ"); Near(1 - (100 - back) / 300, x.LastTradeThrottle, "売り手の律速率（自分の国の分だけ）"); Near(back / 100, y.LastTradeThrottle, "買い手の律速率");
+    }
+
+    /// <summary>S19：港の門は国の船で開く。S5 の盤（前の財の港 A は全部通り、後の財の港 B が半分切られる）で、国の船が尽きたので A の門も開く。A の待ちを無くすと（設備 100）、空いた船の時間で B の荷が全部通る。船が余る国と、船の無い国の門は開かない。</summary>
+    [Fact]
+    public void S19_国の船が尽きた時はどの港の待ちを減らしても荷が通る()
+    {
+        double Run(double ships, double built, bool cutOpens)
+        {
+            var d = Make(ships, 1e9); var gs = Goods(d); var (a, b, t) = (d.U[0], d.U[1], d.F[0]); a.LastTradePotential = 100; a.PortCapacity = built;
+            d.Sell(gs[0], a, 1.2, 1e6); d.Buy(gs[0], t, 100); d.Sell(gs[^1], b, 1.2, 1e6); d.Buy(gs[^1], t, 100); d.Step(); Assert.Equal(built, a.PortCapacity);
+            Assert.Equal(cutOpens, Transport.PortHelps(d.Uk, b)); Assert.Equal(cutOpens && built < 100, Transport.PortHelps(d.Uk, a)); if (ships > 0) Assert.Equal(1.0, a.LastTradeThrottle); Assert.False(Transport.PortHelps(d.Fr, t));
+            return d.In(gs[^1], t);
+        }
+        Near(50, Run(150 * Use, 0, true), "A の設備 0"); Near(100, Run(150 * Use, 100, false), "A の設備 100＝A の荷は待たない"); Near(75, Run(125 * Use, 50, true), "A の設備 50・船 125＝A が 50 を使う"); Near(100, Run(201 * Use, 0, false), "船が余る"); Assert.Equal(0.0, Run(0, 0, false));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -138,6 +180,7 @@ public class ShipShareTests
         var d = Make(0, 0); int g = Goods(d)[0]; var (a, t) = (d.U[0], d.F[0]); d.Sell(g, a, 1.2, 1e6); d.Buy(g, t, 100); d.Step();
         Assert.Equal(0.0, d.In(g, t)); foreach (var r in new[] { a, t }) { Assert.Equal(0.0, r.LastTradeThrottle); Near(100, r.LastTradePotential, "望んだ重さ"); Assert.True(r.LastSeaHaul > 0); }
         var e = Make(0, 1e9); e.Sell(g, e.U[0], 1.2, 1e6); e.Buy(g, e.F[0], 100); e.Step(); Assert.Equal(0.0, e.U[0].LastTradeThrottle); Assert.Equal(1.0, e.F[0].LastTradeThrottle);   // 売り手の国だけ船が無い
+        var h = Make(1e9, 0); h.Sell(g, h.U[0], 1.2, 1e6); h.Buy(g, h.F[0], 100); h.Step(); Assert.Equal(1.0, h.U[0].LastTradeThrottle); Assert.Equal(0.0, h.F[0].LastTradeThrottle); Near(100, h.U[0].LastTradePotential, "売り手の望んだ重さ");   // 買い手の国だけ船が無い
     }
 
     /// <summary>S9b：荷が多く、海の km も港の待ちもばらばらの盤（帆船 4,430 km/月・港 1.1 か月・道の表の km）。全部切られた州の律速率はちょうど 0（荷ごとに時間へ直して足すと、丸めで 0 を外れ、負にもなる）。</summary>

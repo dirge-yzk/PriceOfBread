@@ -152,7 +152,7 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, double[]> TgtMonth = new();
 
     /// <summary>(1881) c260tt trnation_s の末尾 4 列：inlandPotentialShare（年の終わりの港でない州の潜在量÷全ての州の潜在量）・targetMonthMinMaxShare（月の頭の計器の目標の年の中の最小÷最大）・
-    /// throttleMeanShare（年の終わりの州の LastTradeThrottle の平均）・portGateOpenCount（年の終わりに港の州で LastTradeThrottle＜PortCongestionTarget の州の数）・
+    /// throttleMeanShare（年の終わりの州の LastTradeThrottle の平均）・portGateOpenCount（年の終わりに、国の船が足りず、港の待ちも残る港の州の数）・
     /// throttleInlandMeanShare・throttlePortMeanShare（同じ平均を港でない州と港の州に分けた物・州が無ければ nan＝反証役の高：容量が目標の 0.898 倍で止まる張り付きを分けて読む）。国が見つからない行は nan。</summary>
     static string TargetNatCols(World? w)
     {
@@ -164,8 +164,9 @@ public static partial class Instruments
             all += p; if (!r.IsPort) inland += p;
             thr += r.LastTradeThrottle;
             if (r.IsPort) { thrPort += r.LastTradeThrottle; nPort++; } else { thrIn += r.LastTradeThrottle; nIn++; }
-            if (r.IsPort && r.LastTradeThrottle < w.Coef.PortCongestionTarget) gate++;
+            if (r.IsPort && r.PortCapacity < r.LastTradePotential) gate++;
         }
+        if (!Transport.ShipsShort(w)) gate = 0;
         double mm = TgtMonth.TryGetValue(w, out var t) && t[1] > 0 ? t[0] / t[1] : double.NaN;
         return F(all > 0 ? inland / all : double.NaN) + "\t" + F(mm) + "\t" + F(thr / w.Regions.Count) + "\t" + L(gate)
             + "\t" + F(nIn > 0 ? thrIn / nIn : double.NaN) + "\t" + F(nPort > 0 ? thrPort / nPort : double.NaN);
@@ -832,11 +833,10 @@ public static partial class Instruments
     }
     static string L(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>港の州の混雑を解くのに要る建設費（計器の側の式・本体は読まない）。設備 1 が減らす帆船の時間＝港の月÷2。律速率を目標まで上げるのに減らす時間＝州の時間×(1−律速率÷目標)。もう待つ荷が無い所まで（設備＝潜在量）で止まる。unitCost＝容量 1 単位の名目の建設費（本体と同じ値を呼び手が渡す）。</summary>
-    internal static double PortCapitalNeed(Region r, Coefficients c, double unitCost, double lostCapacity)
+    /// <summary>港の州の待ちを 0 にするのに要る建設費（計器の側の式・本体は読まない）＝(海の潜在量−港の設備)×容量 1 単位の名目の建設費（本体と同じ値を呼び手が渡す）。</summary>
+    internal static double PortCapitalNeed(Region r, double unitCost)
     {
-        if (!(c.ShipSailPortMonths > 0)) return 0;
-        double units = Math.Min(r.LastTradePotential - r.PortCapacity, ShipInsTimeOf(r, c) * (1 - r.LastTradeThrottle / c.PortCongestionTarget) / (c.ShipSailPortMonths / 2) + lostCapacity);
+        double units = r.LastTradePotential - r.PortCapacity;
         return units > 0 ? units * unitCost : 0;   // 否定形＝NaN は払わない
     }
 }
