@@ -1794,8 +1794,8 @@ public sealed class Simulation
         //   （この時点の FiscalFundingRatio＝先月の r。先月 0 なら先月は払っていない＝見込みも 0）。
         double lastRate = World.FiscalFundingRatio.Value;
         double regrow = lastRate > 0 ? 1.0 / lastRate : 0.0;
-        // 請求の和は純関数の 1 本（AI の先の読み Fiscal.ShortBeforeNextDecision と同じ物）。州の予算はまだ r を掛ける前＝そのまま（1）で数える。
-        double claims = Fiscal.MonthClaims(World, 1.0, regrow, payQuarter, portThr);   // claims〔履歴 Simulation.cs#232〕
+        // 請求の和は純関数の 1 本（AI の先の読み Fiscal.ShortBeforeNextDecision と同じ物）。州の予算はまだ r を掛ける前。
+        double claims = Fiscal.MonthClaims(World, regrow, payQuarter, portThr);   // claims〔履歴 Simulation.cs#232〕
         // TradeCheapSellSubsidy〔履歴 Simulation.cs#234〕：(1823) A076 で消した
         // SoldierPayBudget〔履歴 Simulation.cs#235〕
         // 一覧 Region.StateSites＝工事中か BuiltScale>1e-9 の生産者を州の生産者の順に。〔履歴 Simulation.cs#236〕

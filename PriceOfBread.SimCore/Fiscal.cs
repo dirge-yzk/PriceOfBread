@@ -298,9 +298,9 @@ public static class Fiscal
     internal static double BorrowTicket(double nominalGdp, Coefficients c) => Math.Max(0, nominalGdp) * c.BorrowFractionOfGdp.Value;
 
     /// <summary>月の請求の和（純関数＝何も書かない）。月初の決算（Simulation）と AI の先の読みが同じこの 1 本を読む。足す順は変えない（和のビット）。
-    /// budgetUndo＝州の予算に掛ける数（月初は r を掛ける前なので 1・AI の決めの時は先月の r を掛けた後なので 1÷先月の r）。regrow＝先月払った額（StateSpent）を請求へ戻す数（1÷先月の r・r＝0 なら 0）。
+    /// 州の予算はそのまま数える（月初は r を掛ける前・AI の先の読みは先月の r がちょうど 1 の時だけ呼ばれる）。regrow＝先月払った額（StateSpent）を請求へ戻す数（1÷先月の r・r＝0 なら 0）。
     /// payQuarter＝四半期の締め月（貢納・招聘の支度金・港の請求が足される）。portThr＝国の港の取扱高の和（締め月だけ読む）。</summary>
-    internal static double MonthClaims(World w, double budgetUndo, double regrow, bool payQuarter, double portThr)
+    internal static double MonthClaims(World w, double regrow, bool payQuarter, double portThr)
     {
         double claims = (w.LastInterestPerMonth + w.LastWelfareCostPerMonth + w.LastPensionCostPerMonth).Value;
         if (payQuarter) claims += w.LastTributeOutPerQuarter + w.RecruitBudget;   // 四半期の請求（貢納・招聘の支度金）
@@ -310,7 +310,7 @@ public static class Fiscal
         foreach (var r in w.Regions)
         {
             if (payQuarter) claims += w.PortStateRequest(r, portThr);
-            claims += budgetUndo * (r.MilitaryBudget + r.NavalBudget + r.AdminBudget + r.InfraBudget + r.SoldierPayBudget)
+            claims += r.MilitaryBudget + r.NavalBudget + r.AdminBudget + r.InfraBudget + r.SoldierPayBudget
                     + regrow * (Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare])       // 先月の義務教育・健康保険
                               + Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]));   // 先月の工場の材料・民営の補助
             r.EnsureSites();
@@ -321,12 +321,12 @@ public static class Fiscal
 
     /// <summary>次に AI が決め直すまで（3 か月）に、自前の金（国庫＋先月の歳入×3）が請求に足りなくなるか。借りと切り下げは数えない＝借りて払えている間も分かる。
     /// 戦争中で借りの門が開いている間は偽＝戦費はまず国債で払い、平時か門が閉じた時に税で払う。数でない値は偽。
-    /// 州の予算は先月の支払い率を掛けた後の額なので、その率で請求へ戻す（率 0 の国は戻せない＝逼迫の枝が上げる）。招聘の支度金は決めの後で積まれるので、ここではいつも 0。</summary>
+    /// 歳入がまだ無い国（生まれてから最初の決算の前）は偽＝親の時の予算だけが残っていて、比べる歳入が無い。先月の支払い率がちょうど 1 の決めだけが呼ぶ（割った国は逼迫の枝が上げる）ので、州の予算は請求の額そのもの。招聘の支度金は決めの後で積まれるので、ここではいつも 0。</summary>
     internal static bool ShortBeforeNextDecision(World w)
     {
+        if (!(w.LastRevenuePerMonth.Value > 0)) return false;
         if (w.AtWarNow && BorrowGateOpen(w, w.Coef)) return false;
-        double rate = w.FiscalFundingRatio.Value, undo = rate > 0 ? 1.0 / rate : 0.0;
-        double claims = (Calendar.MonthsPerQuarter - 1) * MonthClaims(w, undo, undo, false, 0) + MonthClaims(w, undo, undo, true, w.PortThroughputTotal());
+        double claims = (Calendar.MonthsPerQuarter - 1) * MonthClaims(w, 1, false, 0) + MonthClaims(w, 1, true, w.PortThroughputTotal());
         return w.Treasury.Value + Calendar.PerMonthToPerQuarter(w.LastRevenuePerMonth.Value) < claims;
     }
 

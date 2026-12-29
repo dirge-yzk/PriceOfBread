@@ -449,7 +449,7 @@ public static partial class Instruments
     /// <summary>
     /// 〔履歴 Instruments.cs#126〕
     /// </summary>
-    internal static void MonopolyPush(World w, double burden, double p, double u, bool hit) { var st = S(w); st.PushBurden = burden; st.PushP = p; st.PushU = u; st.PushHit = hit ? 1 : 0; }
+    internal static void MonopolyPush(World w, double burden, double p, double u, bool hit) { var st = S(w); st.PushBurden = burden; st.PushP = p; st.PushU = u; st.PushHit = hit ? 1 : 0; } internal static int MonopolyPushHitOf(World w) => S(w).PushHit;   // 試験の読み口
 
     /// <summary>借りる前（月初の払える額と余剰が決まった所）。</summary>
     internal static void PreBorrow(World w, double payable, double spare)
