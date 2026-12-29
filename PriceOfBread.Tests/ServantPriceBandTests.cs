@@ -20,7 +20,7 @@ public class ServantPriceBandTests
         m.Price = priceMult * wrp;
         var cost = new long[CostLedger.Count];
         for (int i = 0; i < times; i++) MarketFlow.StepDay(r, c, days, cost);
-        return (m.Price / wrp, cost[CostLedger.PriceDailyRuns]);
+        return (m.Price / wrp, cost[CostLedger.PriceDailyRunsSvc]);
     }
 
     [Fact]

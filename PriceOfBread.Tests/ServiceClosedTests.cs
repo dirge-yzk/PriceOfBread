@@ -29,7 +29,7 @@ public class ServiceClosedTests
             if (closedStep) MarketFlow.StepDay(r, c, days, cost);
             else for (int d = 0; d < days; d++) MarketFlow.StepDay(r, c, 1, cost);
         }
-        return (m.Price / (edu.RefPrice * r.PriceLevel), cost[CostLedger.PriceDailyRuns]);
+        return (m.Price / (edu.RefPrice * r.PriceLevel), cost[CostLedger.PriceDailyRunsSvc]);
     }
 
     [Fact]

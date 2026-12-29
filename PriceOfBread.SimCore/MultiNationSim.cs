@@ -1799,12 +1799,12 @@ public static class CostLedger
     public const int PriceGoods = 0, PriceDailyRuns = 1, ConstructionSeen = 2, CreditSpans = 3, ConsumePopGoods = 4, ProducerMonths = 5,
         ClaimProducers = 6, MonthlyPops = 7, ClearingRows = 8, ClearingFills = 9, DiploPowerMonths = 10, DiploHegemonScans = 11,
         QuarterStartPops = 12, QuarterEndPops = 13, SharedNationQuarters = 14, GdpScans = 15, MigrationPairs = 16, DiscoveryNations = 17, ThreatReachPairs = 18, DiscoveryPriceNations = 19, LuxuryAllotPops = 20, AiBureaucracyScans = 21, ParticipationPops = 22, DiscoveryWorldScans = 23, MinimumWageBasketScans = 24, AgeBandExtraPops = 25, RecipeEquipmentScans = 26, StapleLedgerPops = 27, NavalOrderScans = 28, ClearingSkipsLB = 29, LaborPowerScans = 30,
-        ConsumeSkipZeroPop = 31, ConsumeZeroPopIndep = 32, DeadProdZeroPop = 33, DeadProdBankrupt = 34, DeadProdService = 35, DeadProdRgo = 36, DeadProdOther = 37, ZeroPopMonth = 38, ZeroPopEmptyMonth = 39, DeadMarketMonth = 40, ClearingKmCompose = 41, ClearingKmRaw = 42, ClearingA1Eval = 43, ClearingA1Invalidate = 44, TransportBuyScans = 45, FoodMixPopGoods = 46, NonSeatPoolAdds = 47, NonSeatPoolScans = 48, ClearOrderGoods = 49, ClearCycleScans = 50, LaborTwoStageScans = 51, HouseholdReserveItems = 52, ProduceAtClearingScans = 53, ReliefPops = 54, TownFoodCosts = 55, Count = 56;   // (2061) c303lb 49〜53＝線 B（投入なしの産出の直し）の新しい処理
+        ConsumeSkipZeroPop = 31, ConsumeZeroPopIndep = 32, DeadProdZeroPop = 33, DeadProdBankrupt = 34, DeadProdService = 35, DeadProdRgo = 36, DeadProdOther = 37, ZeroPopMonth = 38, ZeroPopEmptyMonth = 39, DeadMarketMonth = 40, ClearingKmCompose = 41, ClearingKmRaw = 42, ClearingA1Eval = 43, ClearingA1Invalidate = 44, TransportBuyScans = 45, FoodMixPopGoods = 46, NonSeatPoolAdds = 47, NonSeatPoolScans = 48, ClearOrderGoods = 49, ClearCycleScans = 50, LaborTwoStageScans = 51, HouseholdReserveItems = 52, ProduceAtClearingScans = 53, ReliefPops = 54, TownFoodCosts = 55, PriceDailyRunsSvc = 56, ClearingAheadSteps = 57, ClearingAheadSolves = 58, Count = 59;   // (2061) c303lb 49〜53＝線 B（投入なしの産出の直し）の新しい処理
 
     /// <summary>計数の名前（番人の表・測りのファイル・docs の「処理の刻みの表」の列が同じ名前を使う）。</summary>
     public static readonly string[] Names =
     [
-        "価格：財の歩（州×財×旬）", "価格：日次の写像の回", "建設：見た生産者（旬）", "信用：国×旬", "消費：POP×財（月）", "生産：生産者×月",
+        "価格：財の歩（州×財×旬）", "価格：財の日次の写像の回", "建設：見た生産者（旬）", "信用：国×旬", "消費：POP×財（月）", "生産：生産者×月",
         "請求：見た生産者（月）", "月次：POP×月（決算の残り）", "清算：見た買い手行", "清算：着値の充填", "外交：国×月", "外交：覇権の判定の国×国",
         "四半期首：POP×国（AI・議会・政府）", "四半期末：POP×国", "共有層：国×四半期（国力・移民・国際金融ほか）",
         "GDP：州×生産者の和（取り直した分）", "移民：州×州の組（国内・越境）", "発見：国×四半期（点数の判定）", "外交：脅威の届き方（脅威を持つ国×国）",
@@ -1845,6 +1845,9 @@ public static class CostLedger
         "線 B：財ごとの作り（訪れた作り手・(2061)）",
         "給付：POP（月）（月初の給付の食の代金を求めた層の数・州×月・(2277)）",
         "農村と町の移り：食の代金（州×月・籠の並べと安い順の詰め 1 回）",
+        "価格：役務と労働の日次の写像の回",
+        "清算：来月の値段の先読みの刻み（買い手の行で歩ませた財の刻みの数・1 刻みは国内の財の 1 日と同じ計算）",
+        "清算：来月の値段の先読みで止まる在庫を解いた回（向きの確かめ・見当・歩みの前後の手間）",
     ];
 
     /// <summary>
@@ -1853,7 +1856,7 @@ public static class CostLedger
     public static readonly double[] UnitMicros =
     [
         0.22570,   // 注〔履歴 MultiNationSim.cs#169〕
-        0.14748,   // 注〔履歴 MultiNationSim.cs#170〕
+        PriceDailyGoodsUnitMicros,   // 財の 1 日の歩み（役務と労働は末の行）
         0.01300,   // 建設：見た生産者＝48.618 秒÷（走査 25.45億＋工事のある州の生産者 530.9万州×166）
         2.58278,   // 信用：国×呼び出し＝11.040 秒÷391.7万
         0.02801,   // 必要の無い財は楔・価格弾力の冪を求めない〔恒等〕＝消費の段の時間の比。〔履歴 MultiNationSim.cs#171〕
@@ -1899,7 +1902,15 @@ public static class CostLedger
         ProduceAtClearingScanUnitMicros,  // (2061) 財ごとの作り（同上）
         ReliefPopUnitMicros,  // (2277) 月初の給付：POP×月（籠の 8 財の並べ替え・層の並べと層ごとの詰め・単価は手元の実測）
         TownFoodCostUnitMicros,   // 農村と町の移りの食の代金：州×月
+        0.14748,   // 役務と労働の日次の写像の回（財と 1 行だった時の単価のまま）〔履歴 MultiNationSim.cs#170〕
+        PriceDailyGoodsUnitMicros,     // 買い手の先読みの刻み＝国内の財の 1 日の歩みと同じ計算
+        ClearingAheadSolveUnitMicros,  // 買い手の先読みを解いた回
     ];
+    /// <summary>
+    /// 財の 1 日の歩み（MarketFlow.GoodsLn の 1 日ずつの周）＝元の単価 0.14748×新÷旧 0.358。比は、同じ盤（種 11 の世界の 116 万 行）で、旧の歩みの写し（試験の OldGoodsWalk）と交互に測った最小どうし。
+    /// </summary>
+    public const double PriceDailyGoodsUnitMicros = 0.05280;
+    public const double ClearingAheadSolveUnitMicros = 0.25;   // 1 件＝止まる在庫を 1 回解く手間のうち、歩みの刻みでない分。種 11 の世界の 29 万行（在庫が必要の側より少ない財・払いは値段の 0.6 と 0.85 倍）で、全体の時間から刻みの分を引いた残りを台帳の尺度に直した値（3 回の測りで 0.11〜0.25）の悪い側
     /// <summary>
     /// 1 件＝生産者 1 つの動力の割合の判定（電化率・蒸気率・産出の読み）＋労働力の投入の有無の確かめ。〔履歴 MultiNationSim.cs#200〕
     /// </summary>
