@@ -9,7 +9,7 @@ import collections as C, json, math, re, statistics as st, sys
 N9 = ('清', 'ロシア', 'オスマン', 'フランス', 'イギリス', 'プロイセン', 'オーストリア', '日本', 'アメリカ')
 WIN = {'1845〜54': (1850,), '1890〜1909': (1890, 1900, 1910), '1930〜49': (1930, 1940, 1950)}
 ERA = ((1783, 1815), (1816, 1849), (1850, 1899), (1900, 1949)); EARLY = ((1783, 1789), (1790, 1799), (1800, 1809), (1810, 1815))
-GOOD = {'上下水道': '水', '鋼': '鋼', 'セメント': 'セ'}
+MARK = {'上下水道': '水', '鋼': '鋼', 'セメント': 'セ'}
 def rows(p, cols):
     with open(p, encoding='utf-8-sig') as f:
         h = f.readline().rstrip('\r\n').split('\t'); i = [h.index(c) for c in cols]; m = max(i) + 1
@@ -36,8 +36,8 @@ def fold(D, a, b, out):
             r = num(rev); X[f'払|{n}|{y}'] += cl * num(pay); X[f'歳|{n}|{y}'] += r; X[f'借|{n}|{y}'] += num(bo)
             if r > 0: X[f'月|{n}|{y}'] += 1; X[f'薄|{n}|{y}'] += num(tr) < 3 * r
         for y, g, a1, b1, c1 in rows(f'{D}/nationgood_s{s}.tsv', ('year', 'good', 'producedQty', 'demandQty', 'shortageQty')):
-            if g in GOOD:
-                for t, v in (('作', a1), ('注', b1), ('欠', c1)): X[f'{GOOD[g]}{t}|{y}'] += num(v)
+            if g in MARK:
+                for t, v in (('作', a1), ('注', b1), ('欠', c1)): X[f'{MARK[g]}{t}|{y}'] += num(v)
         Q = C.defaultdict(set)
         for qq, y, pop, ru in rows(f'{D}/region_s{s}.tsv', ('quarter', 'year', 'populationK', 'ruralPopulationK')):
             if int(y) % 10 == 0: X['必|' + y] += .04 * (float(pop) - float(ru)); Q[y].add(qq)

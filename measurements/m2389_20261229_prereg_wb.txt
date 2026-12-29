@@ -193,3 +193,9 @@ fx/waterbudget 事前登録：国の水の予算の元を、行政と同じ〈�
  (低 1) 国庫の溜まりの線（SelfPlay.cs の FiscalBufferOf）と残りの歳入（Fiscal.cs:75）が水の請求を数えない件：この線では直さない。報告で、溜まりの線の席への起票を頼む。
  (低 2) 覇権の判定の計数が 40 四半期で +20.8% の訳は追っていない〈推測のまま〉：合流が M の計算量の表で、この行が全期間でも増えるかを 1 行書く。
  宣言の変わり：--tests-delta 9 → 10（WaterBudgetTests 8・ReportUnitsTests の 2 行）。ほかは無し。
+
+【追記 3】フルスイートの結果（2026-12-29・世界の走りは 0 本のまま・門と線は変えていない）
+ 回した木 f6a852b66・split_suite.sh（SKIPINS=1）：合計 5853＝--list-tests 5853（m2388 の 5843＋10）・合格 5845・赤 2・スキップ 6。FullLength 6＝合格 6。savetest は一致（最大相対差 0）・leakhunt は違反なし。
+ 赤 1：GoodIdGuardTests〈道具の Python は財の番号を数字で書かない〉。この線の誤り（前半の読み手）。gate_wb.py の、財の名から短い印を引く表の変数名 GOOD が、財の表の直書きを禁じる規則に当たった。財の番号は使っていないので、許可の表は広げず、変数名を MARK へ替えた。読みの出力は替える前と同じ（md5 一致）・種 1 の畳みも基線の畳みと一致〈測〉。クラス 43 本を回し直して赤 0。
+ 赤 2：Tests.Ui の WarConsumableScreenTests.G5b。画面の絵の控え（PriceOfBread.App/Controls/GoodIcons.cs:18 の Pictures.Cache＝鍵の無い静的な Dictionary）へ、並んで走る試験が同時に書いて例外になった〈例外の字と行から〉。この線は App も Tests.Ui も触っていない（差 0 行）。直していない（持ち物の外）。直しなしで Tests.Ui の全部 529 本を 2 回・そのクラスを 1 回回し、3 回とも赤 0＝たまに出る赤。
+ f6a852b66 の後の変更は gate_wb.py の変数名とこの記録と突然変異の表の改行だけ＝SimCore・Display・試験の差 0 行。
