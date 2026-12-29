@@ -146,7 +146,7 @@ public static partial class Instruments
 
     /// <summary>助走の直後：助走の月の成約を数えない。</summary>
     internal static void TrClear(MultiNationSim sim) { if (TrAccs.TryGetValue(sim.Market, out var a)) a.Clear(); RailNatClear(sim); }
-    static void RailNatClear(MultiNationSim sim) { foreach (var n in sim.Nations) { TgtMonth.Remove(n.World); foreach (var r in n.World.Regions) if (RailAccs.TryGetValue(r, out var x)) x.RailProducedYr = 0; } }
+    static void RailNatClear(MultiNationSim sim) { foreach (var n in sim.Nations) { TgtMonth.Remove(n.World); ShipBuys.Remove(n.World); foreach (var r in n.World.Regions) if (RailAccs.TryGetValue(r, out var x)) x.RailProducedYr = 0; } }
 
     /// <summary>(1881) c260tt 国の計器の目標の年の中の月の頭の最小と最大（RailMonthBegin が書く・年の書き出しで消す）。</summary>
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, double[]> TgtMonth = new();
@@ -179,13 +179,14 @@ public static partial class Instruments
     const string TrRouteHeader = "year\tsellerRegion\tbuyerRegion\tsellerNation\tbuyerNation\tsellerTerrainCode\tbuyerTerrainCode\trouteCode\trealSeaKm\trealLandKm\teqSeaKm\teqLandKm\teqBookKm\tterrainCostSeller\tterrainCostBuyer\t"
         + "landSeaRatioSeller\tlandSeaRatioBuyer\tdealsCountPerYear\tvalueGoldPerYear\tweightUnitsPerYear\tfreightGoldPerYear\tfreightLandPartGoldPerYear\tvalueSeaRouteGoldPerYear\tvalueTimesEqBookKmGoldPerYear\tvalueTimesEqSeaKmGoldPerYear\tvalueTimesEqLandKmGoldPerYear\t"
         + "realLandSellerSideKm\trealLandBuyerSideKm\teqLandSellerSideKm\teqLandBuyerSideKm\tfreightLandSellerSidePartGoldPerYear\tfreightLandBuyerSidePartGoldPerYear\tvalueTimesEqLandSellerSideKmGoldPerYear\tvalueTimesEqLandBuyerSideKmGoldPerYear";
-    const string TrNatHeader = "year\tnation\trailGateFlag\tfreightPaidGoldPerYear\tfreightPaidLandPartGoldPerYear\tfreightPaidDomesticGoldPerYear\tfreightPaidLandPartDomesticGoldPerYear\tfreightReceivedGoldPerYear\tweightKmRealPerYear\t"
+    internal const string TrNatHeader = "year\tnation\trailGateFlag\tfreightPaidGoldPerYear\tfreightPaidLandPartGoldPerYear\tfreightPaidDomesticGoldPerYear\tfreightPaidLandPartDomesticGoldPerYear\tfreightReceivedGoldPerYear\tweightKmRealPerYear\t"
         + "freightLandSellerSideInNationGoldPerYear\tfreightLandBuyerSideInNationGoldPerYear\tfreightLandInNationToOwnCarriersGoldPerYear\trailTargetIndex\trailFillShare"
         + "\trailGateWorldFlag\trailGoodProducedQtyPerYear\tlocoImportQtyPerYear\trailGoodStockEnd\tlocoStockEnd"   // (1477)
         + "\tshipCapacityEnd\tshipFillShare"   // (1716) c212ts 年の終わりの海運の容量・÷計器の目標（RailInsTarget）
         + "\tinlandPotentialShare\ttargetMonthMinMaxShare\tthrottleMeanShare\tportGateOpenCount\tthrottleInlandMeanShare\tthrottlePortMeanShare"   // (1881) c260tt 目標を潜在量の和にした線の機構の 4 列
         + "\tshipTargetIndex\tlandHaulKmIndex"   // 計器の船の目標（海の潜在量の和×(1＋船の負担)）・陸の運び（荷×実の km）の和（÷railTargetIndex＝荷 1 単位の陸の脚）
-        + "\tfreightLandInNationMonthShareWeightedGoldPerYear";   // (1924) c270tr 戻る額の突き合わせ先＝清算ごとの受け取りの比で重みづけた国の中の陸脚の運賃
+        + "\tfreightLandInNationMonthShareWeightedGoldPerYear"   // (1924) c270tr 戻る額の突き合わせ先＝清算ごとの受け取りの比で重みづけた国の中の陸脚の運賃
+        + "\tshipWantCapPerYear\tshipBoughtOwnCapPerYear\tshipBoughtOtherCapPerYear\tshipShortMoneyCapPerYear\tshipShortStockCapPerYear\tshipBoughtSailCapPerYear\tshipBoughtSteamCapPerYear";   // 商船の買いの行き先（ShipBuy・容量の単位）
     const string TrStatHeader = "scope\tyear\tnation\tregion\tterrainCode\tlat\tlon\tareaKm2\tareaWithin1000KmKm2\tmeanHaulKm\tmeanHaulWithin1000KmKm\tportFlag\tpopulationK\turbanPopulationK\t"
         + "factoryOutputValuePerMonth\tgatherOutputValuePerMonth\toutputWeightPerMonth\tname\tvalue\trefValue";
 
@@ -215,7 +216,7 @@ public static partial class Instruments
             foreach (var sn in sim.Nations) if (NameOf(sn.World) == kv.Key) { w = sn.World; break; }
             sk.TrNat.WriteLine(string.Join('\t', TrI(year), kv.Key, w is null ? "nan" : Discovery.RailTransport(w.Discovered) ? "1" : "0", F(n.Paid), F(n.PaidLand), F(n.PaidDomestic), F(n.PaidLandDomestic), F(n.Received), F(n.WKmReal),
                 F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w), RailNatGoodCols(w, n),
-                ShipNatCols(w), TargetNatCols(w), ShipLandCols(w), F(n.LandInMonthWeighted)));
+                ShipNatCols(w), TargetNatCols(w), ShipLandCols(w), F(n.LandInMonthWeighted), ShipBuyCols(w)));
         }
         RailNatClear(sim);   // (1477)
         if (year % TrSnapEveryYears == 0)
@@ -686,6 +687,29 @@ public static partial class Instruments
         if (w is null) return "nan\tnan";
         double tg = ShipInsTarget(w);
         return F(w.ShipCapacity) + "\t" + F(tg > 0 ? w.ShipCapacity / tg : double.NaN);
+    }
+
+    /// <summary>商船の買い（Transport.BuyShips）の行き先の年の和（容量の単位・漁船と軍艦は入らない）。エンジンが渡す量をそのまま足す。
+    /// Want＝Own＋Other＋ShortMoney＋ShortStock。ShortStock＝買い切れず、買い手の州の値段でまだ払える分（国に在庫が無い）・ShortMoney＝残り（金が足りない）。</summary>
+    internal sealed class ShipBuy
+    {
+        internal double Want, Own, Other, ShortMoney, ShortStock, Sail, Steam;
+        internal void Bought(Region buyer, Region seller, bool steam, double cap)
+        {
+            if (ReferenceEquals(buyer, seller)) Own += cap; else Other += cap;
+            if (steam) Steam += cap; else Sail += cap;
+        }
+        internal void Left(double want, double rem, double payable) { Want += want; ShortStock += payable; ShortMoney += Math.Max(0, rem - payable); }
+    }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, ShipBuy> ShipBuys = new();
+    /// <summary>月の買いの蓄え。trnation_s を書かない走りでは null＝溜めない。</summary>
+    internal static ShipBuy? ShipBuyOf(World w) => Tg.BuyShadow ? ShipBuys.GetValue(w, _ => new ShipBuy()) : null;
+    /// <summary>trnation_s の右端の 7 列（国が見つからない行は nan・買いの無い国は 0）。</summary>
+    internal static string ShipBuyCols(World? w)
+    {
+        if (w is null) return "nan\tnan\tnan\tnan\tnan\tnan\tnan";
+        if (!ShipBuys.TryGetValue(w, out var b)) b = new ShipBuy();
+        return string.Join('\t', F(b.Want), F(b.Own), F(b.Other), F(b.ShortMoney), F(b.ShortStock), F(b.Sail), F(b.Steam));
     }
 
     const string TrRailHeader = "year\tnation\tregion\tterrainCode\twaterFlag\trailTrackEnd\tneedEnd\tphiEnd\tmonthsCount\tboughtCapPerYear\tlaidCapTimesTerrainPerYear\tg2Rows\tg2Viol\tdecayLossPerYear\twarLossPerYear\t"
