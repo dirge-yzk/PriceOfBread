@@ -39,7 +39,7 @@ public class OnDoubleReadScanTests
         ["SelfPlay.cs::Run#0"] = 4,
         ["Simulation.cs::QuarterStart#0"] = 3,
         ["Simulation.cs::AddStateClaim#0"] = 2,
-        ["Simulation.cs::MonthSettle#0"] = 15,
+        ["Simulation.cs::MonthSettle#0"] = 16,   // 線 fx/soldierpay：志願制の給料の請求の受け口 1（SoldierVacPay・15→16）
         ["Simulation.cs::DemographicStep#0"] = 5,
         ["Territory.cs::TransferRegion#0"] = 4,   // (1706) 返りの型を double にして走査が関数名を読めた。(1973) 計器の呼び ClsXfer の On の読みを ClsXferIfOn（計器の中）へ移して 5→4
         ["World.cs::TriggerEpidemic#0"] = 3,
