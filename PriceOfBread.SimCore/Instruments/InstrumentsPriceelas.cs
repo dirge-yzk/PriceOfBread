@@ -72,12 +72,15 @@ public static partial class Instruments
 
     /// <summary>主食の頭（混ざりの割合が出た後）：食の財ごとの値段弾力＝予算に縛られた層は 1・縛られない層は混ざりの式（割合 s_j ∝ e_j exp(−(p_j−p_min)t)）の自己の微分 t·p_j·(1−s_j)。
     /// t は割合の 2 つの大きい財から ln(s/e) の差と値段の差で独りで作る（作れない層は NaN＝呼んだ行で〈t が作れない額〉に分ける）。</summary>
-    internal static void PeFood(Region r, int popIdx, int n, double[] q, int off, double[] e, double[] bp, Good[] order, double qty, double mNeed)
+    internal static void PeFood(Region r, int popIdx, int n, double[] q, int off, double[] e, double[] bp, Good[] order, double qty, double mNeed, double bf)
     {
         var a = PeRegs.GetValue(r, static _ => new PeReg()); a.Size(r.Markets.Length, r.Pops.Count);
         if ((uint)popIdx >= (uint)a.Np) return;
         double sum = 0; for (int j = 0; j < n; j++) sum += q[off + j];
-        bool bound = qty < mNeed * (1.0 - 1e-9);
+        // 縛られた層＝最も安い籠にも届かない（量＜必要）か、籠の費用（量×混ざりの単価）が手元の額 bf に届いた層。解いた後は費用が手元に合い量は必要とほぼ同じになる＝量だけでは解きの残りの大きさで分かれる。
+        // 相対の幅 1e-9 は割り算と丸めの守りだけ（費用＝bf を解いても丸めで 1 ulp 下に出る）。混ざりの単価は渡された割合 q と買い値 bp から作る（sum＞0 の時）。
+        double unit = 0; if (sum > 0) { for (int j = 0; j < n; j++) unit += q[off + j] * bp[order[j].Id]; unit /= sum; }
+        bool bound = qty < mNeed * (1.0 - 1e-9) || qty * unit >= bf * (1.0 - 1e-9);
         int ja = -1, jb = -1;
         for (int j = 0; j < n; j++)
         {
