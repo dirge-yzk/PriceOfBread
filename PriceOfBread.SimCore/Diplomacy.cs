@@ -2415,12 +2415,33 @@ public sealed class Diplomacy
         Array.Sort(order, (x, y) => share[x] != share[y] ? share[y].CompareTo(share[x]) : pos[y].CompareTo(pos[x]));
         var cg = new CollapseGroup { Sa = saGroup, AbsMax = absGroup, CedeLeft = 1 };
         foreach (int k in order) { int ix = Wars.IndexOf(list[k]); if (ix >= 0) ConcludeWar(c, list[k], ix, cg, share[k]); }
+        PayReparations(loser, cg.Due);
+    }
+
+    /// <summary>賠償の払いの 1 本（単独の講和と束の講和が同じ物を通る・額は敗者の通貨）：敗者の国庫に在る分だけ現金で払い、残りは勝者への国債にする。
+    /// 賠償は月初の請求の外なので、先月の支払い率は掛けない（掛けると、国庫に無い金を払うか、在る金を払わない）。
+    /// 国庫が足りない時は、相手ぜんぶに同じ率（国庫÷賠償の和）で現金を払う＝講和を処理した順に依らない。
+    /// ★史実＝仏の1871年の賠償50億フランは国債（ティエールの公債）で払われた。〔履歴 Diplomacy.cs#308〕</summary>
+    internal void PayReparations(Power loser, List<(Power Winner, double Claim)> due)
+    {
+        if (loser.Nation is not { } lw) return;
+        double sum = 0; foreach (var d in due) sum += d.Claim;
+        double cash = lw.Treasury.Value > 0 ? lw.Treasury.Value : 0, left = cash;   // 否定形＝負と NaN の国庫は現金 0
+        foreach (var (winner, claim) in due)
+        {
+            if (winner.Nation is not { } ww) continue;
+            double paid = sum > cash ? Math.Min(cash * (claim / sum), left) : claim;   // left＝割り算の丸めで国庫が 0 を割らない守り
+            left -= paid;
+            World.Transfer((lw, null), (ww, null, null), paid, TreasuryCat.WarCost);
+            Fiscal.BookForeignDebt(null, new MoneyStock(claim - paid), lw, ww);
+            if (Instruments.On) Instruments.CpPaid(this, loser, winner, paid, claim);
+        }
     }
 
     /// <summary>
-    /// Sa＝1 回分の戦勝点（|クランプ後|の最大）・AbsMax＝1 回分の未クランプの |戦勝点| の最大（本国の割譲の門 TerritoryCessionScore が読む）・CedeLeft＝残りの本国の割譲の枠。〔履歴 Diplomacy.cs#269〕
+    /// Sa＝1 回分の戦勝点（|クランプ後|の最大）・AbsMax＝1 回分の未クランプの |戦勝点| の最大（本国の割譲の門 TerritoryCessionScore が読む）・CedeLeft＝残りの本国の割譲の枠・Due＝勝者ごとの賠償の額（束の末尾に同じ率で払う）。〔履歴 Diplomacy.cs#269〕
     /// </summary>
-    internal sealed class CollapseGroup { public double Sa, AbsMax; public int CedeLeft; }
+    internal sealed class CollapseGroup { public double Sa, AbsMax; public int CedeLeft; public readonly List<(Power Winner, double Claim)> Due = []; }
 
     /// <summary>
     /// 戦死による人的消耗（兵の頭数×接触した割合に比例・月次上限＝兵士POP×WarCasualtyCapPerMonth で頭打ち）。〔履歴 Diplomacy.cs#270〕
@@ -2651,16 +2672,15 @@ public sealed class Diplomacy
         double repBase = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value;
         repBase -= repCut * repBase;   // 会議度に応じて賠償を削る（賠償のみ抑制・植民地/割譲は不変）
         // 抽象標的（Nation の無い勢力）は World を持たない＝国庫も基礎貨幣も無い。〔履歴 Diplomacy.cs#306〕
-        double rep = 0.0, repSaid = 0.0;   // rep＝敗者の通貨（移す額）・repSaid＝勝者の通貨（文の額・為替の台帳には載せない）
+        double repSaid = 0.0;   // 勝者の通貨（文の額＝現金と国債の和・為替の台帳には載せない）
+        bool repPays = loser.Nation is not null && winner.Nation is not null;
+        if (Instruments.On) { CpHit = true; CpRep = repPays ? double.NaN : 0; CpPayR = double.NaN; CpBudget0 = budget0; CpCaptured = captured; CpCeded = false; CpRepRaw = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value; CpRepCut = repCut; Instruments.PvRep(this, loser, repPays ? repBase : 0, captured); }   // 賠償の計器の口（現金と割合は払いの関数が書く）〔履歴 Diplomacy.cs#309〕
         if (loser.Nation is { } lw && winner.Nation is { } ww)
         {
-            rep = repBase * lw.FiscalFundingRatio.Value;   // rep〔履歴 Diplomacy.cs#307〕
-            repSaid = World.CrossFx(lw, ww, rep, book: false);
-            // ★史実＝仏の1871年の賠償50億フランは国債（ティエールの公債）で払われた。〔履歴 Diplomacy.cs#308〕
-            World.Transfer((lw, null), (ww, null, null), rep, TreasuryCat.WarCost);
-            Fiscal.BookForeignDebt(null, new MoneyStock(repBase - rep), lw, ww);
+            repSaid = World.CrossFx(lw, ww, repBase, book: false);
+            if (cg is null) PayReparations(loser, [(winner, repBase)]);   // PayReparations〔履歴 Diplomacy.cs#307〕
+            else cg.Due.Add((winner, repBase));   // 束の講和＝全ての勝者の額がそろってから 1 回で払う（FlushCollapseGroup の末尾）
         }
-        if (Instruments.On) { CpHit = true; CpRep = rep; CpBudget0 = budget0; CpCaptured = captured; CpCeded = false; CpRepRaw = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value; CpRepCut = repCut; CpPayR = loser.Nation is not null && winner.Nation is not null ? loser.Nation.FiscalFundingRatio.Value : double.NaN; Instruments.PvRep(this, loser, rep, captured); }   // 賠償の計器の口〔履歴 Diplomacy.cs#309〕
         Log.On?.Add(captured > 0 ? EventForm.VictoryColonies : EventForm.Victory, _year, [EventRef.Actor(winner), EventRef.Target(loser)], sa, repSaid, captured, string.Join("・", captNames));   // Add〔履歴 Diplomacy.cs#310〕
 
         // 決定的敗北の本国帰結：敗戦ショックで正統性を揺るがし（→Politics 遷移＝敗戦→革命・仏1870/露1917）、
