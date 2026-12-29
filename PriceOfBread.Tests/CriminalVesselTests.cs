@@ -143,7 +143,7 @@ public class CriminalVesselTests
     private static Pop Plant(Region r, int classId, double size = 100)
     {
         var p = new Pop { ClassId = classId, ClassName = "試験", IsUrban = false, Size = size, Savings = new MoneyStock(1_000_000), Literacy = 0.1 };
-        p.LastEarnedPerMonth = new MoneyPerMonth(1000);
+        p.EarnedPerMonth = p.LastEarnedPerMonth = new MoneyPerMonth(1000);
         p.LandRentPerMonth = new MoneyPerMonth(500);
         r.Pops.Add(p);
         return p;
@@ -157,7 +157,7 @@ public class CriminalVesselTests
             var w = QuietBritain();
             var p = Plant(w.Regions[0], classId);
             double s0 = p.Savings.Value;
-            w.FiscalFundingRatio = new Share(1.0); Fiscal.Step(w, w.Coef, 0);
+            w.FiscalFundingRatio = new Share(1.0); TaxedFiscal.Step(w, w.Coef, 0);
             return s0 - p.Savings.Value;
         }
         Assert.True(Paid(PopClass.Worker) > 1.0, "前提が崩れた：通常の階級に税が掛かっていない（盤面が税を取らない）");

@@ -13,7 +13,7 @@ public class EngineReadIdentityTests
     private static World FiscalBoard()
     {
         var sim = new Simulation(NationConfig.France().ToScenario(17), new NullAgent());
-        sim.Run(1);   // 前の月の所得（LastEarnedPerMonth）を立てる
+        sim.Run(1);   // 前の月の所得（月の締めの後の EarnedPerMonth）を立てる
         var w = sim.World;
         w.TaxRate = new Share(0); w.LandTax = 0; w.ProgressiveTax = 0; w.PollTax = 0;
         w.Coef.TitheRate = new Share(0);
@@ -28,7 +28,7 @@ public class EngineReadIdentityTests
     private static double Run(World w)
     {
         double t0 = w.TreasuryLedger[(int)TreasuryCat.Tax];
-        Fiscal.Step(w, w.Coef);
+        TaxedFiscal.Step(w, w.Coef);
         return w.TreasuryLedger[(int)TreasuryCat.Tax] - t0;
     }
 
@@ -60,7 +60,7 @@ public class EngineReadIdentityTests
     {
         var w = FiscalBoard();
         w.TaxRate = new Share(0.1); w.ProgressiveTax = 0.2; w.PollTax = Government.PollTaxTop; w.LandTax = 0.2;
-        double oldIncomeFormula = 0.1 * w.AllPops().Where(p => !p.IsCriminal).Sum(p => System.Math.Max(0, p.LastEarnedPerMonth.Value));
+        double oldIncomeFormula = 0.1 * w.AllPops().Where(p => !p.IsCriminal).Sum(p => System.Math.Max(0, p.EarnedPerMonth.Value));
         Assert.True(w.Coef.TaxConsentWeight > 0 && oldIncomeFormula > 0, "前提が崩れた");
         double ledger = Run(w);
         double a = w.LastTaxIncomePerMonth.Value, b = w.LastTaxProgressivePerMonth.Value, c = w.LastTaxPollPerMonth.Value, d = w.LastTaxLandPerMonth.Value;
@@ -77,7 +77,7 @@ public class EngineReadIdentityTests
         var w = FiscalBoard();
         w.TaxRate = new Share(0.1); w.PollTax = Government.PollTaxTop;
         foreach (var rg in w.Regions) foreach (var pp in rg.Pops) pp.SetSavings(0);
-        double oldIncomeFormula = 0.1 * w.AllPops().Where(p => !p.IsCriminal).Sum(p => System.Math.Max(0, p.LastEarnedPerMonth.Value));
+        double oldIncomeFormula = 0.1 * w.AllPops().Where(p => !p.IsCriminal).Sum(p => System.Math.Max(0, p.EarnedPerMonth.Value));
         Assert.True(oldIncomeFormula > 0, "前提が崩れた");
         double ledger = Run(w);
         Assert.Equal(0.0, ledger);
@@ -108,7 +108,7 @@ public class EngineReadIdentityTests
             {
                 if ((k++ % 3) == 0) pp.SetSavings(1e-3 * pp.Size);   // 3 人に 1 人は貯蓄が薄い＝請求が払える額を超える
                 if ((k % 4) == 0) { pp.CoreEthnicShare = new Share(0.3); nonCore++; }
-                if ((k % 7) == 0 && pp.ClassId != PopClass.Noble && pp.ClassId != PopClass.Clergy && pp.LastEarnedPerMonth.Value > 0) { pp.ClassId = PopClass.Criminal; crim++; }   // 犯罪者は申告せず頭数も把握されない（請求を立てない）
+                if ((k % 7) == 0 && pp.ClassId != PopClass.Noble && pp.ClassId != PopClass.Clergy && pp.EarnedPerMonth.Value > 0) { pp.ClassId = PopClass.Criminal; crim++; }   // 犯罪者は申告せず頭数も把握されない（請求を立てない）
             }
             Assert.True(crim > 0 && nonCore > 0, "前提が崩れた：犯罪者か非中核の POP が無い");
             Assert.True(Privileges.TitheDegree(w, w.Coef) > 0 && w.AllPops().Any(p => p.ClassId == PopClass.Clergy && p.Size > 1e-9), "前提が崩れた：十分の一税が立たない");
@@ -126,7 +126,7 @@ public class EngineReadIdentityTests
     }
 
     /// <summary>予想は目標の率で変わる：率が 0 の税は 0・人頭税は〈一律額×目標の率×払う頭数〉の手計算に合い、所得税は率に比例する（払える割合 1・課税への同意と免税は率に依らない）。
-    /// 旧の画面の式は今月の所得（EarnedPerMonth）を読んだ＝徴税の走査が読む前の月の所得（LastEarnedPerMonth）とは別の量だった。</summary>
+    /// 読む所得は、次の徴収（月の締めの頭）が読む一番新しい月の所得＝月と月の間の EarnedPerMonth。その 1 つ前の月の欄 LastEarnedPerMonth は読まない。</summary>
     [Fact]
     public void 予算表の税の予想は目標の率に応じて動く_人頭税は手計算と合い所得税は比例する()
     {
@@ -142,8 +142,8 @@ public class EngineReadIdentityTests
         var r1 = Fiscal.ForecastTax(w, w.Coef, 0.1, 0, 0, 0); var r2 = Fiscal.ForecastTax(w, w.Coef, 0.2, 0, 0, 0);
         Assert.True(r1.Income > 0);
         Assert.InRange(r2.Income, 2 * r1.Income - Near(r1.Income), 2 * r1.Income + Near(r1.Income));
-        // 今月の所得（EarnedPerMonth）を動かしても予想は動かない（読むのは確定した前の月の所得）
-        foreach (var p in w.AllPops()) p.EarnedPerMonth = new MoneyPerMonth(p.EarnedPerMonth.Value * 7 + 1e6);
+        // 1 つ前の月の所得（LastEarnedPerMonth）を動かしても予想は動かない（読むのは次の徴収と同じ、一番新しい月の所得）
+        foreach (var p in w.AllPops()) p.LastEarnedPerMonth = new MoneyPerMonth(p.LastEarnedPerMonth.Value * 7 + 1e6);
         var r3 = Fiscal.ForecastTax(w, w.Coef, 0.1, 0, 0, 0);
         Assert.Equal(r1.Income, r3.Income);
     }

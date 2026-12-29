@@ -76,21 +76,23 @@ public class WelfareSeamTests
         Assert.True(seen > 0, "前提が崩れた：兵の居る州が無い");
     }
 
-    /// <summary>翌月の食を残して借りを返した層は、食の値段が 1 つの時だけ、給付を受けない（国庫が商人の借りを肩代わりしない）。値段が 2 つ以上の州では、残す食は州の平均の単価・給付は貧しい順の単価なので、残した層にも差の分の給付が出る＝この番人は見ない。残さずに返すと、同じ層の請求が食の代金まるごとになる＝残す決まりと給付は同じ食を 1 度だけ数える。
-    /// ⚠突然変異：Pop.BillBack が翌月の食を残さない→赤。</summary>
+    /// <summary>翌月の食と〈返した後の稼ぎに掛かる税〉を残して借りを返した層は、食の値段が 1 つの時だけ、給付を受けない（国庫が商人の借りを肩代わりしない）。所得税 10% の盤：食 F・貯蓄 3F・稼ぎ 4F・借り 100F → 返す額 (2F−0.4F)÷0.9＝1.778F・残り 1.222F・返した後の税 0.222F・手持ち F。値段が 2 つ以上の州では、残す食は州の平均の単価・給付は貧しい順の単価なので、残した層にも差の分の給付が出る＝この番人は見ない。残さずに返すと、同じ層の請求が食の代金まるごとになる＝残す決まりと給付は同じ食を 1 度だけ数える。
+    /// ⚠突然変異：Pop.BillBack が翌月の食を残さない→赤／次の税を残さない→返す額 2F・給付が 0.2F 立って赤。</summary>
     [Fact]
-    public void 食の値段が1つなら食を残して借りを返した層は給付を受けない()
+    public void 食の値段が1つなら食と税を残して借りを返した層は給付を受けない()
     {
         var w = Board(); int seen = 0;
+        w.TaxRate = new Share(0.1); w.ProgressiveTax = 0; w.PollTax = 0; w.LandTax = 0; w.Coef.TitheRate = default; w.Coef.TaxConsentWeight = 0;   // 税は稼ぎの 10% だけ
         foreach (var r in w.Regions)
         {
             if (r.MerchantPop is not { Size: > 1e-6 } m) continue;
             Shelf(r, 0);   // 食は 1 種の値段だけ
             var next = EconomyStep.NextFoodOf(r, w); double food = next.Of(r, r.MerchantPopIndex); if (!(food > 0)) continue;
             double Claim() { var plan = Fiscal.Relief(w, w.Coef, SocialSecurityLaw.PoorLaw); int i = plan.Pops.IndexOf(m); return i < 0 ? 0 : plan.Welfare[i]; }
-            m.SetSavings(3 * food); m.Debt = new MoneyStock(100 * food);
-            double back = m.BillBack(food); Assert.True(Math.Abs(back - 2 * food) <= 1e-9 * food, $"返す額 {back:R}・手の計算 {2 * food:R}");
-            m.SetSavings(3 * food - back); Assert.True(Claim() <= 1e-9 * food, $"{r.Name}：食を残した商人の請求 {Claim():R}（食の代金 {food:R}）");
+            m.SetSavings(3 * food); m.Debt = new MoneyStock(100 * food); m.EarnedPerMonth = new MoneyPerMonth(4 * food);
+            double back = Fiscal.BillKeep.Of(w, r, 0).Back(w, r, r.MerchantPopIndex), hand = 1.6 / 0.9 * food; Assert.True(Math.Abs(back - hand) <= 1e-9 * food, $"返す額 {back:R}・手の計算 {hand:R}");
+            m.SetSavings(3 * food - back); m.EarnedPerMonth = new MoneyPerMonth(4 * food - back);   // 返した額は稼ぎからも引かれる
+            Assert.True(Claim() <= 1e-9 * food, $"{r.Name}：食と税を残した商人の請求 {Claim():R}（食の代金 {food:R}）");
             m.SetSavings(0); Assert.True(Math.Abs(Claim() - food) <= 1e-9 * food, $"{r.Name}：手持ちの無い商人の請求 {Claim():R}（食の代金 {food:R}）");
             m.SetSavings(1e9 * m.Size); m.Debt = default; seen++;
         }

@@ -226,26 +226,26 @@ public class TreasuryLedgerTests
         Assert.True(got > 0, $"払えない月にエンジンが借りない（利払い÷歳入 {w.LastInterestPerMonth / System.Math.Max(1e-9, w.LastRevenuePerMonth.Value):F3}）");
         Assert.True(System.Math.Abs(got - (w.TreasuryLedger[bo] - b0)) <= 1e-9 * got, "借りた額が台帳の借入と合わない");
         // (b') 月末の決算を挟んだ次の払えない月も同じ1行でまた1件
-        w.FiscalFundingRatio = new Share(1.0); Fiscal.Step(w, c, 0);
+        w.FiscalFundingRatio = new Share(1.0); TaxedFiscal.Step(w, c, 0);
         double b1 = w.TreasuryLedger[bo];
         Assert.True(Fiscal.Borrow(w, c, -Big) > 0, "続く払えない月に借りない");
         Assert.True(w.TreasuryLedger[bo] > b1);
         // (c) r＜1：余剰を渡しても返さない
         double d0 = w.TreasuryLedger[rp];
         w.FiscalFundingRatio = new Share(0.9);
-        Fiscal.Step(w, c, 1e12);
+        TaxedFiscal.Step(w, c, 1e12);
         Assert.Equal(d0, w.TreasuryLedger[rp]);
         // (d) r＝1 かつ余剰あり：返す（額は余剰まで）
         w.FiscalFundingRatio = new Share(1.0);
         double spare = 0.5 * w.GovDebt.Value * c.BondRepayFracPerMonth.Value;
         double d1 = w.TreasuryLedger[rp];
-        Fiscal.Step(w, c, spare);
+        TaxedFiscal.Step(w, c, spare);
         double repaid = d1 - w.TreasuryLedger[rp];
         Assert.True(repaid > 0, "r＝1 の月の余剰から返済されない");
         Assert.True(repaid <= spare * (1 + 1e-9), $"返済 {repaid:F3} が余剰 {spare:F3} を超えた");
         // (e) r＝1 でも余剰が無ければ返さない（Step は借りもしない＝借入は月初の Borrow だけ）
         double d2 = w.TreasuryLedger[rp], b2 = w.TreasuryLedger[bo];
-        Fiscal.Step(w, c, -1.0);
+        TaxedFiscal.Step(w, c, -1.0);
         Assert.Equal(d2, w.TreasuryLedger[rp]);
         Assert.Equal(b2, w.TreasuryLedger[bo]);
     }
@@ -316,7 +316,7 @@ public class TreasuryLedgerTests
             w.Coef.MaxInterestShareOfRevenue = new Share(limit);
             double got = Fiscal.Borrow(w, w.Coef, r < 1 ? -Big : 0);
             w.FiscalFundingRatio = new Share(r);
-            Fiscal.Step(w, w.Coef, 0);
+            TaxedFiscal.Step(w, w.Coef, 0);
             return got;
         }
         var a = Twin();

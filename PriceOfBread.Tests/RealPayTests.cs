@@ -44,7 +44,7 @@ public class RealPayTests
         w.Policy.PollTaxTarget = w.PollTax;
         double shown = Fiscal.ForecastTax(w, w.Coef, 0, 0, w.PollTax, 0).Poll;
         double t0 = w.TreasuryLedger[(int)TreasuryCat.Tax];
-        Fiscal.Step(w, w.Coef);
+        TaxedFiscal.Step(w, w.Coef);
         Near(real, w.LastTaxPollPerMonth.Value / price, "実質の人頭税");
         Near(w.LastTaxPollPerMonth.Value, shown, "予算表の見込み");
         Near(w.LastTaxPollPerMonth.Value, w.TreasuryLedger[(int)TreasuryCat.Tax] - t0, "国庫の台帳の税");

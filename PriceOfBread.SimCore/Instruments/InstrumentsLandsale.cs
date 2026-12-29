@@ -97,7 +97,7 @@ public static partial class Instruments
 
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, LdAcc> LdAccs = new();
 
-    /// <summary>受け口（Fiscal.Step の徴税の走査の直前・INS のときだけ＝On の確かめは中）：全ての POP の請求と払える割合を計器が自分で組み、未払いと売りの期待を月の積みへ足す。お金は動かさない。</summary>
+    /// <summary>受け口（Fiscal.Collect の徴税の走査の直前・INS のときだけ＝On の確かめは中）：全ての POP の請求と払える割合を計器が自分で組み、未払いと売りの期待を月の積みへ足す。お金は動かさない。</summary>
     internal static void LandsaleStep(World w)
     {
         if (!Tg.Basisx) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
@@ -136,7 +136,7 @@ public static partial class Instruments
                     if (scopeOn) voice *= InterestGroups.SuffrageInclusion(w, r, p);
                     consent = 1.0 - c.TaxConsentWeight * (1.0 - voice);
                 }
-                double earned = System.Math.Max(0, p.LastEarnedPerMonth.Value);
+                double earned = System.Math.Max(0, p.EarnedPerMonth.Value);   // 徴収と同じ時点＝州の月が 0 に戻す前の、直前の月の稼ぎ
                 double kInc = w.TaxRate.Value * earned * pb * consent, kProg = 0, kPoll = 0, kLand = 0;
                 if (w.ProgressiveTax > 1e-9 && (p.IsModernElite || p.Closed) && !p.IsSoldier) kProg = w.ProgressiveTax * earned * consent;
                 if (w.PollTax > 1e-9 && p.IsCommoner) kPoll = (c.PollTaxRate * w.CostPriceLevel) * w.PollTax * p.Size;
@@ -146,7 +146,7 @@ public static partial class Instruments
                 double full = kInc + kProg + kPoll + kLand;
                 double toState = full * mul;
                 double cut = lord is not null && !ReferenceEquals(lord, p) && full * cutFrac > 1e-12 ? full * cutFrac : 0;
-                double tithe = clergy && Politics.IsMassPop(p) && p.LastEarnedPerMonth.Value > 0 ? titheRate * p.LastEarnedPerMonth.Value : 0;
+                double tithe = clergy && Politics.IsMassPop(p) ? titheRate * earned : 0;
                 double claims = toState + cut + tithe;
                 if (!(claims > 0)) continue;
                 double rp = LdRp(p.Savings.Value, claims);
@@ -181,7 +181,7 @@ public static partial class Instruments
         }
     }
 
-    /// <summary>月の閉じ（Instruments.MonthClose・Fiscal.Step の後・LandshareMonth の前）：エンジンの取れた土地税と比べ、四半期の和へ足す。</summary>
+    /// <summary>月の閉じ（Instruments.MonthClose・徴収と Fiscal.Step の後・LandshareMonth の前）：エンジンの取れた土地税と比べ、四半期の和へ足す。</summary>
     internal static void LandsaleMonth(World w)
     {
         if (!Tg.Basisx) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ

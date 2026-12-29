@@ -736,7 +736,7 @@ public static class EconomyStep
         return Discovery.Gate(region, s) > 0 ? (byte)2 : (byte)1;
     }
 
-    /// <param name="taxClaims">先月の税の請求の満額（POP の並び・Fiscal.ClaimsByRegion）。null は 0。</param>
+    /// <param name="taxClaims">この月の頭に取った税の請求の満額（POP の並び・Fiscal.TaxBook.ByRegion＝先月の稼ぎに掛かった分）。null は 0。</param>
     /// <param name="lawHoursOutput">労働時間の法が全員に届いた時の、工場の労働力の出来の倍（<see cref="LaborSupply.LawHoursOutput"/>）。1.0＝何もしない。掛かるのは工場の労働力の財を作る行だけ（台帳 A145）。</param>
     public static void Run(Region region, Coefficients coef, double lawHoursOutput = 1.0, Bank? bank = null, World? world = null, double[]? taxClaims = null)
     {
@@ -2725,7 +2725,7 @@ public static class EconomyStep
         }
     }
 
-    /// <summary>(2242) c347lx 層ごとの λ（設計 root1223_luxdemand.md §3・root1224_seat_luxdemand.md §3）。E＝LastEarnedPerMonth（先月の稼ぎ）・T＝先月の税の請求・H＝港の月割・B＝先月の必需の払い・C＝建設と再開の発注（sc.LuxCon）＋建てたい額が予算で切られた分 conGap（投資家だけ）・
+    /// <summary>(2242) c347lx 層ごとの λ（設計 root1223_luxdemand.md §3・root1224_seat_luxdemand.md §3）。E＝LastEarnedPerMonth（先月の稼ぎ）・T＝その稼ぎに掛かった税の請求・H＝港の月割・B＝先月の必需の払い・C＝建設と再開の発注（sc.LuxCon）＋建てたい額が予算で切られた分 conGap（投資家だけ）・
     /// 荷の代金の項は無い：E は清算の頭で返した荷の代金を引いた手取り＝もう 1 度引くと二重。全ての層に同じ式。</summary>
     private static double[] ResidualLambda(Region region, Coefficients coef, World? world, Scratch sc, double[] demandGate, bool[] isService, double[]? taxClaims, double conGap, bool warmFrozen)
     {
@@ -3110,8 +3110,9 @@ public static class EconomyStep
     /// <summary>(2277) 月初の給付の食の代金 C（層ごと・bill[i]）。M＝<see cref="ShelfNeed"/>・
     /// 代金＝手持ち÷必要の小さい層から順に安い在庫を当てた時の、その層の分の費用（SplitFoodCost）。州の和＝全ての層の M の和を安い順に詰めた代金＝物が足りなければ在る分の代金だけ。
     /// 兵は受け手でないが、在庫を分け合う相手として入る。兵の手持ちには今月の給与の請求を足す＝給与は食を買う前に渡る（入れないと、兵が一番貧しい層と読まれて安い食を先に取り、ほかの層の代金が上がる）。
+    /// <paramref name="taxClaims"/>＝これから取る税の請求（POP の並び）＝手持ちから先に引く（徴収の前に代金を割り振るから）。null は 0。
     /// 盤を書かない。u は n0（先月の人数）の割り算に使うので返す。</summary>
-    internal static void FoodBills(Region region, World world, Coefficients coef, double[] bill, out double u)
+    internal static void FoodBills(Region region, World world, Coefficients coef, double[] bill, out double u, double[]? taxClaims = null)
     {
         var s = _nextFood ??= new NextFoodScratch();
         int np = region.Pops.Count;
@@ -3122,7 +3123,7 @@ public static class EconomyStep
         for (int i = 0; i < np; i++)
         {
             bill[i] = ShelfNeed(region, i, u, farm, self);
-            s.Held[i] = region.Pops[i].Savings.AtLeastZero + (i == region.SoldierPopIndex ? region.SoldierPayBudget : 0);
+            s.Held[i] = Fiscal.HeldAfterTax(region.Pops[i], taxClaims is null ? 0 : taxClaims[i]) + (i == region.SoldierPopIndex ? region.SoldierPayBudget : 0);
         }
         SplitFoodCost(bill, s.Held, np, s.Order, s.Bp, s.Avail, n);
     }

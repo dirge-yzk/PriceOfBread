@@ -304,7 +304,7 @@ public class TradeClearingTests
     [Fact]
     public void 貯蓄の無い商人も手形で輸入し売った代金で次の清算に返す()
     {
-        var (sim, g, seller, seller2, _) = Make();
+        var (sim, g, seller, seller2, _) = Make(); foreach (var n in sim.Nations) MerchantBillTests.NoTax(n.World);   // 直接税の無い盤＝返しの頭で残すのは翌月の食の代金だけ
         foreach (var n in sim.Nations) foreach (var r in n.World.Regions) foreach (var m in r.Markets)   // ほかの財は欲しがらない（手形を財 g だけにする）
             if (!ReferenceEquals(m, r.Markets[g])) { m.LastDemand = 0; m.TargetStock = 0; m.LastProduced = 0; }
         var buyers = new List<Region>();

@@ -37,7 +37,7 @@ public class ArrearsOnePredicateTests
     private static void Month(World w, double r)
     {
         w.FiscalFundingRatio = new Share(r);
-        Fiscal.Step(w, w.Coef, -Ample, 0, Ample * w.Convertibility);
+        TaxedFiscal.Step(w, w.Coef, -Ample, 0, Ample * w.Convertibility);
     }
 
     [Fact]

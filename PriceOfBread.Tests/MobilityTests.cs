@@ -258,14 +258,14 @@ public class MobilityTests
             double mass = 0;
             foreach (var p in w.AllPops())
             {
-                p.SetSavings(System.Math.Max(p.Savings.Value, 0) + 10.0 * System.Math.Max(0, p.LastEarnedPerMonth.Value));   // 全員が払い切れる
-                if (p.ClassId is PopClass.Peasant or PopClass.Worker or PopClass.Artisan or 12) mass += System.Math.Max(0, p.LastEarnedPerMonth.Value);
+                p.SetSavings(System.Math.Max(p.Savings.Value, 0) + 10.0 * System.Math.Max(0, p.EarnedPerMonth.Value));   // 全員が払い切れる
+                if (p.ClassId is PopClass.Peasant or PopClass.Worker or PopClass.Artisan or 12) mass += System.Math.Max(0, p.EarnedPerMonth.Value);
             }
             var clergy = w.AllPops().Where(p => p.ClassId == PopClass.Clergy && p.Size > 1e-9).ToList();
             Assert.True(clergy.Count > 1, $"前提：聖職者の居る州が {clergy.Count}");
             foreach (var p in clergy) p.Size *= share;
             var before = clergy.Select(p => p.EarnedPerMonth.Value).ToList();
-            Fiscal.Step(w, w.Coef);
+            TaxedFiscal.Step(w, w.Coef);
             var got = clergy.Select((p, i) => p.EarnedPerMonth.Value - before[i]).ToList();
             double perCap = got.Sum() / clergy.Sum(p => p.Size);
             for (int i = 0; i < clergy.Count; i++) Assert.Equal(1.0, got[i] / clergy[i].Size / perCap, 6);   // 国の全ての聖職者へ頭割り＝州で差が無い

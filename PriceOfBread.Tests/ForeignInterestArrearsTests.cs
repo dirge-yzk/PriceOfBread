@@ -108,7 +108,7 @@ public class ForeignInterestArrearsTests
                 w.LastInterestPerMonth = default; w.LastRevenuePerMonth = new MoneyPerMonth(1.0);
                 w.InsolvencyMonths = 0; w.FiscalFundingRatio = new Share(rate);
                 int before = Instruments.ArrearsPeek(w)?.Count ?? 0;
-                Fiscal.Step(w, w.Coef, rate < 1 ? -Ample : 0, 0, 0, squeezedInterest: 0.4);
+                TaxedFiscal.Step(w, w.Coef, rate < 1 ? -Ample : 0, 0, 0, squeezedInterest: 0.4);
                 string at = $"外国の割合 {share}・払えた率 {rate}・上限の内 {inLimit}";
                 Assert.True(Math.Abs(w.InsolvencyMonths - want) < 1e-12, $"{at}：累計 {w.InsolvencyMonths}・手の数 {want}");
                 if (inLimit) continue;   // 計器の上限の内か外かは前の月に自分で見た利払いと歳入で決まる＝1 か月目の盤では本体と並ばない（ArrearsUnderLimitPrevMonthTests が見る）
@@ -138,7 +138,7 @@ public class ForeignInterestArrearsTests
             foreach (var (rate, squeezed, want) in new[] { (0.6, 0.0, 0.4), (0.8, 0.4, 0.7), (1.0, 0.4, 0.7 * 0.25 + 0.1), (1.0 - 5.6e-16, 0.4, (0.7 * 0.25 + 0.1) * 0.25 + 0.1), (1.0 - 5.6e-16, 0.0, 0.0), (0.6, 0.0, 0.4), (1.0, 0.0, 0.0) })
             {
                 w.GovAvgCouponPerYear = default; w.FiscalFundingRatio = new Share(rate);   // 利払いを 0 に置く＝外国の割合が月の中で動かない
-                Fiscal.Step(w, w.Coef, rate < 1 ? -Ample : 0, 0, 0, squeezedInterest: squeezed);
+                TaxedFiscal.Step(w, w.Coef, rate < 1 ? -Ample : 0, 0, 0, squeezedInterest: squeezed);
                 string at = $"払えた率 {rate}・取り立てで払った利子 {squeezed}：累計 {w.InsolvencyMonths}・手の数 {want}";
                 Assert.True(Math.Abs(w.InsolvencyMonths - want) < 1e-9, at);
                 if (!(want > 0)) continue;

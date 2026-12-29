@@ -157,7 +157,7 @@ public class NextFoodKeepTests
         {
             if (month > 0) { c.P.SetSavings(4 * f); foreach (var id in Foods) c.R.Markets[id].Price = Px; }   // 稼ぎが入った後の手元（代金の 4 倍）・食の値は同じ
             c.Price = c.R.Markets.Select(m => m.Price).ToArray();
-            Bank.Lend(c.W, c.P, -c.P.BillBack(EconomyStep.NextFoodOf(c.R, c.W).Of(c.R, c.I)));
+            Bank.Lend(c.W, c.P, -c.P.BillBack(EconomyStep.NextFoodOf(c.R, c.W).Of(c.R, c.I), default));
             Near(f, c.P.Savings.Value, f, 1e-6);   // 清算が残した手元＝手の式の代金の 1 か月分
             c.P.EarnedPerMonth = new MoneyPerMonth(1e6); c.P.PaidPerMonth = default; c.Run();
             Near(1, c.P.FoodMet / c.P.FoodNeed, 1, 1e-6); Near(0, c.OtherPaid(c.P), f, 1e-6);   // 食だけを買う

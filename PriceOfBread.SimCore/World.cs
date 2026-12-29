@@ -291,9 +291,9 @@ public sealed class World
     // 〔履歴 World.cs#55〕＝女性教育権が成立しているかの口は、読み手が無くなったので消した（(2220) c342lf）。
     /// <summary>女性参政権が成立しているか（＝梯子が最上段）。男女普通選挙(Universal)の前提。</summary>
     public bool WomenSuffrage => WomenRights >= WomenRightsLaw.Suffrage;
-    public double LastRuleCut { get; internal set; }          // 月の値（Fiscal.Step が書き、読み手は Fiscal.cs・PolicyPreferences.cs と計器 rule_s）〔履歴 World.cs#56〕
+    public double LastRuleCut { get; internal set; }          // 月の値（Fiscal.Collect が書き、読み手は Fiscal.cs・PolicyPreferences.cs と計器 rule_s）〔履歴 World.cs#56〕
     /// <summary>
-    /// 月の税収の内訳（書き手 Fiscal.Step・読み手は画面の予算表の実効 FiscalTables と計器 InstrumentsLandsale）（旧は画面が税率×課税ベース×漏れを自前で計算し、課税への同意・身分の免税・払える割合を落としていた）。〔履歴 World.cs#57〕
+    /// 月の税収の内訳（書き手 Fiscal.Collect・読み手は画面の予算表の実効 FiscalTables と計器 InstrumentsLandsale）（旧は画面が税率×課税ベース×漏れを自前で計算し、課税への同意・身分の免税・払える割合を落としていた）。〔履歴 World.cs#57〕
     /// </summary>
     public MoneyPerMonth LastTaxIncomePerMonth { get; internal set; }
     public MoneyPerMonth LastTaxProgressivePerMonth { get; internal set; }

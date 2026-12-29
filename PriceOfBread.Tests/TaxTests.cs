@@ -60,7 +60,7 @@ public class TaxTests
         World Board(double poll)
         {
             var sim = new Simulation(NationConfig.France().ToScenario(17), new NullAgent());
-            sim.Run(1);   // 前の月の所得（LastEarnedPerMonth）を立てる＝双子は同じ種で同じ軌道
+            sim.Run(1);   // 前の月の所得（月の締めの後の EarnedPerMonth）を立てる＝双子は同じ種で同じ軌道
             var w = sim.World;
             w.TaxRate = new Share(0); w.LandTax = 0; w.ProgressiveTax = 0; w.PollTax = poll;
             w.Coef.TitheRate = new Share(0); foreach (var rg0 in w.Regions) { rg0.Rule = [1.0, 0.0, 0.0, 0.0]; rg0.AdminFill = 1.0; }   // 国家が全域を治め、官僚の役務も満額届く（支配度の区分でも行政の充足〔★(408) 旗 1〕でも目減りしない）
@@ -68,7 +68,7 @@ public class TaxTests
             w.GovDebt = new MoneyStock(0); w.ForeignDebt = new MoneyStock(0);
             foreach (var rg in w.Regions) foreach (var pp in rg.Pops) { pp.BondHoldings = new MoneyStock(0); pp.SetSavings(System.Math.Max(pp.Savings.Value, 0) + 1e3 * pp.Size); }   // 全員が払える＝率 r_p は1
             w.FiscalFundingRatio = new Share(1.0);
-            Fiscal.Step(w, w.Coef);
+            TaxedFiscal.Step(w, w.Coef);
             return w;
         }
         var none = Board(0);
@@ -87,8 +87,8 @@ public class TaxTests
             if (p.Closed) { closed++; Assert.True(System.Math.Abs(paidPerHead) <= 1e-9 * perHead, $"免除のはずの閉鎖階級（{p.ClassName}）が1人あたり {paidPerHead} 払った"); continue; }
             if (p.IsSoldier) { soldiers++; Assert.True(System.Math.Abs(paidPerHead) <= 1e-9 * perHead, $"対象外のはずの兵士が1人あたり {paidPerHead} 払った"); continue; }
             Assert.True(System.Math.Abs(paidPerHead - perHead) <= 1e-9 * perHead, $"{p.ClassName} の1人あたりの人頭税 {paidPerHead} が一律の額 {perHead} でない");
-            if (p.IsModernElite) { elitePaid += paidPerHead * p.Size; eliteIncome += System.Math.Max(0, p.LastEarnedPerMonth.Value); eliteSize += p.Size; }
-            else { masses++; massPaid += paidPerHead * p.Size; massIncome += System.Math.Max(0, p.LastEarnedPerMonth.Value); massSize += p.Size; }
+            if (p.IsModernElite) { elitePaid += paidPerHead * p.Size; eliteIncome += System.Math.Max(0, p.EarnedPerMonth.Value); eliteSize += p.Size; }
+            else { masses++; massPaid += paidPerHead * p.Size; massIncome += System.Math.Max(0, p.EarnedPerMonth.Value); massSize += p.Size; }
         }
         Assert.True(closed > 0 && masses > 0, $"前提が崩れた：閉鎖階級 {closed}・大衆 {masses}");
         // 逆進性＝同じ額が所得の低い大衆の所得に対して重い（負担率＝払った額÷前の月の所得）
@@ -181,8 +181,8 @@ public class TaxTests
         foreach (var r in low.World.Regions) r.Rule = [0.2, 0.2, 0.1, 0.5];    // 国家の区分が小さい国（半分が無統治）
         int cat = (int)TreasuryCat.Tax;   // 書き手は Fiscal の徴税の移し方の1本（納税者→国庫・区分 Tax・2026-10-01 段4g＝旧 w.Pay(TreasuryCat.Tax, revenue)）1箇所だけ＝他の歳出入と混ざらない
         double hb = high.World.TreasuryLedger[cat], lb = low.World.TreasuryLedger[cat];
-        Fiscal.Step(high.World, high.World.Coef);
-        Fiscal.Step(low.World, low.World.Coef);
+        TaxedFiscal.Step(high.World, high.World.Coef);
+        TaxedFiscal.Step(low.World, low.World.Coef);
         double hTax = high.World.TreasuryLedger[cat] - hb, lTax = low.World.TreasuryLedger[cat] - lb;
         Assert.True(hTax > 0, $"前提が崩れた：税収が立っていない（{hTax:F0}）");
         Assert.True(lTax < hTax, $"国家の区分が小さい国でも同額が国庫に届いた＝区分が取り立てに効いていない（全域{hTax:F0} vs 小さい国{lTax:F0}）");

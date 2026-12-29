@@ -33,7 +33,7 @@ public class ArrearsOpenedRoomTests
     private static void Month(World w, double r, double devalued = 0)
     {
         w.FiscalFundingRatio = new Share(r);
-        Fiscal.Step(w, w.Coef, -(Ample - devalued), devalued, Ample * w.Convertibility);
+        TaxedFiscal.Step(w, w.Coef, -(Ample - devalued), devalued, Ample * w.Convertibility);
     }
 
     [Fact]

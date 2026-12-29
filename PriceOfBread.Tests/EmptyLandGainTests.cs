@@ -392,8 +392,8 @@ public class EmptyLandGainTests
             for (int m = 60; m < 72; m++)
             {
                 w.Tick = start + (long)m * Calendar.DaysPerMonth;
-                foreach (var r in w.Regions) foreach (var p in r.Pops) { p.SetSavings(1e6); p.LastEarnedPerMonth = new MoneyPerMonth(p.Size); p.LandRentPerMonth = default; p.LandTaxBasisAdjPerMonth = default; }
-                Instruments.LandMonth(w); Fiscal.Step(w, c);
+                foreach (var r in w.Regions) foreach (var p in r.Pops) { p.SetSavings(1e6); p.EarnedPerMonth = new MoneyPerMonth(p.Size); p.LandRentPerMonth = default; p.LandTaxBasisAdjPerMonth = default; }
+                Instruments.LandMonth(w); TaxedFiscal.Step(w, c);
             }
             Instruments.Close(sim);
             var inv = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "invade_s1789.tsv")); double G(string col) => double.Parse(inv[1].Split('\t')[Array.IndexOf(inv[0].Split('\t'), col)], System.Globalization.CultureInfo.InvariantCulture);

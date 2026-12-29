@@ -197,6 +197,7 @@ public class LuxuryResidualTests
         var sim = new MultiNationSim([WorldData.ByName("ジェノヴァ"), WorldData.ByName("トスカーナ")], seed: 1789) { DiplomacyFrozen = true };
         var home = sim.Nations.SelectMany(n => n.World.Regions).First(r => r.MerchantPop is { } m && m.Size > 1e-6);
         foreach (var r0 in sim.Nations.SelectMany(n => n.World.Regions)) foreach (var m in r0.Markets) { m.Stock = 0; m.TargetStock = 0; m.LastDemand = 0; m.LastProduced = 0; }   // 荷は動かない
+        foreach (var n in sim.Nations) { n.World.TaxRate = default; n.World.ProgressiveTax = 0; n.World.PollTax = 0; n.World.LandTax = 0; }   // 直接税の無い盤＝返しの頭で残す次の税は 0
         var p = home.MerchantPop!; p.Size = 1; p.SetSavings(savings); p.Debt = new MoneyStock(debt); p.EarnedPerMonth = new MoneyPerMonth(100);
         sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
         Is(net, p.EarnedPerMonth.Value, "手取り"); Is(savings - (100 - net), p.Savings.Value, "返した後の貯蓄"); Is(debt - (100 - net), p.Debt.Value, "返し残し");
@@ -273,12 +274,12 @@ public class LuxuryResidualTests
     {
         var w = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent()).World;
         w.TaxRate = new Share(0.1); w.ProgressiveTax = 0; w.PollTax = 0; w.LandTax = 0; w.Coef.TitheRate = default; w.Coef.TaxConsentWeight = 0;   // 請求は査定の全額
-        foreach (var q in w.AllPops()) { q.LastEarnedPerMonth = default; q.LandRentPerMonth = default; }
+        foreach (var q in w.AllPops()) { q.EarnedPerMonth = default; q.LandRentPerMonth = default; }
         int ri = w.Regions.Count - 1, k = w.Regions[ri].Pops.FindIndex(q => q.Size > 1e-6 && q.ClassId == PopClass.Worker); Assert.True(ri > 0 && k >= 0);
         foreach (var g in w.Regions) { g.Rule = [0.5, 0.4, 0.1, 0.0]; g.AdminFill = 0.0; }
         Assert.Contains(w.Regions[ri].Pops, q => q.ClassId == PopClass.Noble && q.Size > 1e-6);   // 前提：領主の居る州
-        w.Regions[ri].Pops[k].LastEarnedPerMonth = new MoneyPerMonth(100);
-        var by = Fiscal.ClaimsByRegion(w, w.Coef);
+        w.Regions[ri].Pops[k].EarnedPerMonth = new MoneyPerMonth(100);
+        var by = Fiscal.TaxBook.Of(w, w.Coef).ByRegion;
         Assert.Equal(w.Regions.Count, by.Length);
         double sum = 0; foreach (var x in by) foreach (double v in x) sum += v;
         Is(sum, by[ri][k], "請求はこの層だけ"); Is(9, by[ri][k], "請求の額");
@@ -300,11 +301,11 @@ public class LuxuryResidualTests
                 if (monthEnd)
                     foreach (var n in sim.Nations)
                     {   // 月の締めの直前の盤面から、州ごとの請求の和を取る
-                        var by = Fiscal.ClaimsByRegion(n.World, n.World.Coef);
+                        var by = Fiscal.TaxBook.Of(n.World, n.World.Coef).ByRegion;
                         for (int i = 0; i < by.Length; i++) want[n.World.Regions[i]] = want.GetValueOrDefault(n.World.Regions[i]) + by[i].Sum();
                     }
                 sim.StepDay();
-                if (monthEnd && d < 4 * Calendar.DaysPerMonth) foreach (var n in sim.Nations) treasury += (n.World.LastTaxIncomePerMonth + n.World.LastTaxProgressivePerMonth + n.World.LastTaxPollPerMonth + n.World.LastTaxLandPerMonth).Value;   // 国庫が受けた直接税（はじめの 4 か月＝割り当ての 2〜5 か月目が引く分）
+                if (monthEnd) foreach (var n in sim.Nations) treasury += (n.World.LastTaxIncomePerMonth + n.World.LastTaxProgressivePerMonth + n.World.LastTaxPollPerMonth + n.World.LastTaxLandPerMonth).Value;   // 国庫が受けた直接税（割り当てが引くのと同じ 5 か月）
                 if (monthEnd && ++months == 2) foreach (var n in sim.Nations) foreach (var r in n.World.Regions) if (r.MerchantPop is { } mp) mp.Debt = new MoneyStock(0.5 * Math.Max(0, mp.Savings.Value));   // 次の清算の頭で返す借り
             }
             Assert.True(months == 5, $"前提：月の締め {months}");

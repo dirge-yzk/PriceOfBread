@@ -101,7 +101,7 @@ public class LandTaxFixedBasisTests
         EconomyStep.PayOwnerRent(w, r, s, 0.0, w.Coef);
         var owner = r.Pops[s.OwnerPopIndex];
         Assert.Equal(0.0, owner.LandRentPerMonth.Value);
-        var a = Fiscal.AssessPop(w, w.Coef, owner, null, 0.0, 0.0, 0.0, 0.1);
+        var a = Fiscal.AssessPop(w, w.Coef, owner, owner.EarnedPerMonth.Value, null, 0.0, 0.0, 0.0, 0.1);
         double share = ShareOf(r, s, s.OwnerPopIndex);
         Assert.True(share > 0, "試験の前提：持ち主の持ち分が 0");
         Assert.Equal(0.1 * 1000.0 * share * a.PrivBase, a.Land, 9);

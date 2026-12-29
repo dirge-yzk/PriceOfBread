@@ -15,6 +15,9 @@ public class MerchantBillTests
 {
     private const double Near = 1e-6;   // 単位（最初の荷＝10）で見る許し
 
+    /// <summary>直接税の無い盤＝返しの頭で次の税を残す分が 0（手の数は食の代金だけで決まる）。税を残す側は〈次の税も〉の 2 本と BillBackTaxTests が見る。</summary>
+    internal static void NoTax(World w) { w.TaxRate = default; w.ProgressiveTax = 0; w.PollTax = 0; w.LandTax = 0; w.Coef.TitheRate = default; }
+
     private sealed class Board
     {
         public readonly MultiNationSim Sim = new([WorldData.ByName("ジェノヴァ"), WorldData.ByName("トスカーナ")], seed: 1789) { DiplomacyFrozen = true };
@@ -36,7 +39,7 @@ public class MerchantBillTests
             _g = Sim.Nations[0].World.Region.Goods.First(g => !g.IsColonial && !g.NonTradeable && g.Tier != GoodTier.Staple && !g.GrainChain
                 && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, g.Id) < 0);
             _wp = Sim.Market.Price[_g.Id];
-            foreach (var n in Sim.Nations) { n.World.Tariff = costs ? 0.2 : 0; n.World.ShipCapacity = 1e9; foreach (var r in n.World.Regions) { r.RailTrack = 1e9; All.Add(r); } }
+            foreach (var n in Sim.Nations) { NoTax(n.World); n.World.Tariff = costs ? 0.2 : 0; n.World.ShipCapacity = 1e9; foreach (var r in n.World.Regions) { r.RailTrack = 1e9; All.Add(r); } }
             Seller = All.First(r => r.IsPort);
             Buyer = All.First(r => !ReferenceEquals(r, Seller) && r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count && r.Pops[r.MerchantPopIndex].Size > 1e-6
                 && !Sim.Nations.Any(n => n.World.Regions.Contains(r) && n.World.Regions.Contains(Seller)));   // 国をまたぐ取引（関税が掛かる）
@@ -293,7 +296,7 @@ public class MerchantBillTests
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789) { DiplomacyFrozen = true };
         sim.StepQuarter();
-        var w = sim.Nations[0].World; w.EducationLaw = law;
+        var w = sim.Nations[0].World; w.EducationLaw = law; NoTax(w);
         var r = w.Regions.First(x => x.MeritFromIndex >= 0 && x.MeritToIndex >= 0 && x.MerchantPopIndex >= 0 && x.ArtisanPopIndex >= 0 && x.InvestorPopIndex >= 0 && x.ClergyPopIndex >= 0);
         foreach (var p in r.Pops) { p.Size = 10; p.SetSavings(170); p.Debt = default; p.EarnedPerMonth = new MoneyPerMonth(100); p.LastEarnedPerMonth = new MoneyPerMonth(100); p.UnemploymentRate = new Share(0.1); }
         r.Pops[r.MeritFromIndex].EarnedPerMonth = r.Pops[r.MeritFromIndex].LastEarnedPerMonth = new MoneyPerMonth(10);
@@ -441,6 +444,16 @@ public class MerchantBillTests
         b.Clear(0); Is(3, E(), "9 を稼ぎ残りの 6 を返した月"); Is(0, b.D, "返し残し");
     }
 
+    /// <summary>(2401) 清算の頭は、翌月の食 4.5 と〈返した後の稼ぎの税〉を残して返す：手持ち 15・借り 50・稼ぎ 15・所得税 10% → 返し 10・残り 5・返した後の稼ぎ 5（税 0.5）。⚠突然変異：残す額から税を外す→10.5。</summary>
+    [Fact]
+    public void G8_清算の頭は返した後の稼ぎの税も残して返す()
+    {
+        var b = new Board().Shelf(4.5); var w = b.BuyerWorld;
+        w.TaxRate = new Share(0.1); w.Coef.TaxConsentWeight = 0; b.Buyer.Rule = [1.0, 0.0, 0.0, 0.0]; b.Buyer.AdminFill = 1.0;
+        b.Set(15, 50); b.Mer.EarnedPerMonth = new MoneyPerMonth(15 * b.Unit);
+        b.Clear(0); Is(5, b.S, "残り"); Is(40, b.D, "借り"); Is(5, b.Mer.EarnedPerMonth.Value / b.Unit, "返した後の稼ぎ");
+    }
+
     [Fact]
     public void G8_荷の借りを継いだ人が返しても同じだけ引く()
     {
@@ -461,7 +474,7 @@ public class MerchantBillTests
     public void G8_この後返す額は食の代金を残した貯蓄と借りの小さい方(double savings, double food, double debt, double back, double room)
     {
         var p = new Pop { Size = 10, Savings = new MoneyStock(savings), Debt = new MoneyStock(debt) };
-        Assert.Equal(back, p.BillBack(food)); Assert.Equal(room, p.BillDue);
+        Assert.Equal(back, p.BillBack(food, default)); Assert.Equal(room, p.BillDue);
     }
 
     [Fact]
@@ -538,6 +551,26 @@ public class MerchantBillTests
         Is(Stay(130, 20, 0), Stay(160, 80, 60, food: 50), "食の代金 50 を残すと返すのは 30＝手取り 130（純資産 20 は同じ）", 1e-9);
     }
 
+    /// <summary>(2401) 上の層の貧しさの物差しも、清算の頭と同じ 1 本の返す額（食と税を残す）で手取りを数える：稼ぎ 150・貯蓄 150・借り 130・食 45・所得税 10% → 返すのは 100＝手取り 50。純資産 20 は対照と同じ。⚠突然変異：残す額から税を外す→手取り 45。</summary>
+    [Fact]
+    public void G9_上の層の貧しさの物差しは次の税も残した返しで手取りを数える()
+    {
+        double Stay(double e, double sav, double debt)
+        {
+            var (w, r) = Society(r => { var p = r.Pops[r.InvestorPopIndex]; p.EarnedPerMonth = new MoneyPerMonth(e); p.LastEarnedPerMonth = new MoneyPerMonth(0); p.SetSavings(sav); p.Debt = new MoneyStock(debt); });
+            var c = w.Coef; var off = new RatePerQuarter(0);
+            c.JobSearchRatePerQuarter = off; c.PromotionSpeedPerQuarter = off; c.ClergyJoinRatePerQuarter = off; c.ClergyExitRatePerQuarter = off; c.CapitalRiseRatePerQuarter = off;
+            c.MiddleExitRatePerQuarter = off; c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.FallAnchorReform = 1;
+            w.TaxRate = new Share(0.1); w.ProgressiveTax = 0; w.PollTax = 0; w.LandTax = 0; c.TaxConsentWeight = 0; r.Rule = [1.0, 0.0, 0.0, 0.0]; r.AdminFill = 1.0;
+            r.StateMonopolyMargins = null; c.MerchantMargin = 0.04; w.WorldDiscovered = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray();
+            foreach (var g in r.Goods) if (g.Nutrition > 0) { r.Markets[g.Id].Price = 45 / (1.1 * 1.04 * 10); r.Markets[g.Id].Stock = 1e9; r.Markets[g.Id].LastProduced = 0; }   // 資本家 10 人の翌月の食の代金＝45
+            Meritocracy.Step(w, c);
+            return r.Pops[r.InvestorPopIndex].Size;
+        }
+        double want = Stay(50, 20, 0), without = Stay(45, 20, 0); Assert.True(want < 10 && Math.Abs(want - without) > 1e-6, $"前提が崩れた：手取り 50 と 45 で転落が変わらない（{want}・{without}）");
+        Is(want, Stay(150, 150, 130), "資本家の残り（手取り 50）", 1e-9);
+    }
+
     [Fact]
     public void G10_次の月に税と主食が読む稼ぎは手取りで赤字の月の所得税は0()
     {
@@ -547,7 +580,7 @@ public class MerchantBillTests
             b.Set(50, owe); b.Mer.EarnedPerMonth = new MoneyPerMonth(sell * b.Unit); b.Clear(0);
             EconomyStep.Run(b.Buyer, w.Coef, 1.0, w.Bank, w);
             last = b.Mer.LastEarnedPerMonth.Value / b.Unit;
-            return Fiscal.AssessPop(w, w.Coef, b.Mer, null, 0.1, 0, 0, 0).Income / b.Unit;
+            return Fiscal.AssessPop(w, w.Coef, b.Mer, b.Mer.LastEarnedPerMonth.Value, null, 0.1, 0, 0, 0).Income / b.Unit;
         }
         double plain = Tax(4, 0, out _), net = Tax(14, 10, out double e), loss = Tax(4, 10, out double e2);
         Is(4, e, "翌月に読む稼ぎ"); Assert.True(plain > 0, "前提が崩れた：税が立っていない");

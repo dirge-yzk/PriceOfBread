@@ -1753,7 +1753,7 @@ public sealed class Diplomacy
             {
                 if (p.ClassId != PopClass.Peasant || !(p.Size > 0)) continue;
                 farmers += p.Size;
-                tax += Fiscal.AssessPop(w, c, p, voice, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
+                tax += Fiscal.AssessPop(w, c, p, p.LastEarnedPerMonth.Value, voice, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
             }
         double steam = Colonial.SteamRelief(w, c).Steam, refPerCap = 0;
         foreach (int g in c.ShipGoodIds)

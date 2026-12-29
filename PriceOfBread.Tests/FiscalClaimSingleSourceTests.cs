@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(2185) c335tf 税の時の段 1 の後半。1 人ぶんの請求（税の満額×届き・領主の取り分・十分の一税・払える率）を Fiscal.ClaimPop の 1 本にした＝徴税の環（Step）と予算表の見込み（ForecastTax）が同じ式を呼ぶ。
+/// <summary>(2185) c335tf 税の時の段 1 の後半。1 人ぶんの請求（税の満額×届き・領主の取り分・十分の一税・払える率）を Fiscal.ClaimPop の 1 本にした＝徴収（Collect）と予算表の見込み（ForecastTax）が同じ請求の表（TaxBook）を読む。
 /// T1＝ソースの走査（SimCore で PayRate・TitheClaim を呼ぶ所は 1 か所ずつ）。T2＝同じ払い手の全ての請求が同じ払える率で縮む（保つ物の番人・期待値は試験が自分で書く）。
 /// ⚠突然変異：ForecastTax に PayRate の呼びを足す→T1 赤。所得だけ別の払える率→T2 赤。tithe に払える率を 2 度掛ける（tithe *= rp*rp）→T2 の聖職者の受けが赤（(2255) 実測）。公売の (1.0 - rp) を 1.0 にする→T2 の公売の額が赤（(2255) 実測）。
 /// 支出の側（利払い・福祉・年金の請求）も同じ形：T3＝福祉と年金の費用の係数を読む所は本体・画面・Runner・App の全体で 1 か所ずつ。T4＝予算表の社会保障と年金は、今の法でなく目標の段に従う（利払いは ReportUnitsTests・物価は RealPayTests が見る）。
@@ -69,10 +69,10 @@ public class FiscalClaimSingleSourceTests
         for (int i = 0; i < pops.Count; i++)
         {
             var p = pops[i]; if (p.IsCriminal) continue;
-            var a = Fiscal.AssessPop(w, c, p, scan.ScopeInc is null ? null : scan.ScopeInc[i], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax);
+            var a = Fiscal.AssessPop(w, c, p, p.EarnedPerMonth.Value, scan.ScopeInc is null ? null : scan.ScopeInc[i], w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax);
             double tax = a.Total * scan.RuleMul[i], cut = 0;
             if (scan.RuleLord[i] is { } lp && !ReferenceEquals(lp, p) && a.Total * scan.RuleCut[i] > 1e-12) cut = a.Total * scan.RuleCut[i];
-            double tithe = Politics.IsMassPop(p) && p.LastEarnedPerMonth.Value > 0 ? titheRate * p.LastEarnedPerMonth.Value : 0;
+            double tithe = Politics.IsMassPop(p) && p.EarnedPerMonth.Value > 0 ? titheRate * p.EarnedPerMonth.Value : 0;
             double claims = tax + cut + tithe;
             if (!(claims > 0)) continue;
             double held = System.Math.Max(0, p.Savings.Value);
@@ -87,7 +87,7 @@ public class FiscalClaimSingleSourceTests
         w.SerfEmancipation = ReformLevel.None;   // 公売は開かない＝聖職者の受けだけを見る（公売の買い手に聖職者がいると受けの数が動く）
         var sav0 = pops.Select(p => p.Savings.Value).ToArray();
         double t0 = w.TreasuryLedger[(int)TreasuryCat.Tax];
-        Fiscal.Step(w, c);
+        TaxedFiscal.Step(w, c);
         double clergyGot = 0;
         for (int i = 0; i < pops.Count; i++) if (pops[i].ClassId == PopClass.Clergy) clergyGot += pops[i].Savings.Value - sav0[i];
         double gotTreasury = w.TreasuryLedger[(int)TreasuryCat.Tax] - t0;
@@ -103,7 +103,7 @@ public class FiscalClaimSingleSourceTests
         // 公売へ回る額＝Σ 地税×m×(1−払える率)：同じ盤を公売の開く法（SerfEmancipation≠None）で 1 か月進め、買い手が国庫へ払った額（区分 OtherIn の増え）が、買い手の財布と売る地代で縛られず、期待と合う
         var w2 = Board(); w2.SerfEmancipation = ReformLevel.Limited;
         double oi0 = w2.TreasuryLedger[(int)TreasuryCat.OtherIn];
-        Fiscal.Step(w2, w2.Coef);
+        TaxedFiscal.Step(w2, w2.Coef);
         double sold = w2.TreasuryLedger[(int)TreasuryCat.OtherIn] - oi0;
         Assert.InRange(sold, expSale - Near(expSale), expSale + Near(expSale));
     }

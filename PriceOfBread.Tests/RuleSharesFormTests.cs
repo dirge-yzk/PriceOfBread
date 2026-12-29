@@ -236,7 +236,7 @@ public class RuleSharesFormTests
             {
                 r.Rule = split ? [0.5, 0.4, 0.1, 0.0] : [1.0, 0.0, 0.0, 0.0];
                 r.AdminFill = 1.0;
-                foreach (var p in r.Pops) p.SetSavings(Math.Max(p.Savings.Value, 100.0 * Math.Max(0, p.LastEarnedPerMonth.Value)));   // 全員が請求を満額払える（払えない分の按分を外す）
+                foreach (var p in r.Pops) p.SetSavings(Math.Max(p.Savings.Value, 100.0 * Math.Max(0, p.EarnedPerMonth.Value)));   // 全員が請求を満額払える（払えない分の按分を外す）
             }
             if (split)   // 前提：税を払う POP のいる活きている州には全て領主（規模のある貴族）がいる＝取り分が捨てられない
                 Assert.All(w.Regions, r => Assert.Contains(r.Pops, p => p.ClassId == PopClass.Noble && !p.IsSoldier && p.Size > 1e-9));
@@ -249,7 +249,7 @@ public class RuleSharesFormTests
                 if (lord is not null) { lords.Add(lord); lord0 += lord.Savings.Value; }
             }
             double t0 = w.TreasuryLedger[(int)TreasuryCat.Tax];
-            w.FiscalFundingRatio = new Share(1.0); Fiscal.Step(w, c, 0);
+            w.FiscalFundingRatio = new Share(1.0); TaxedFiscal.Step(w, c, 0);
             double mass1 = 0, all1 = 0;
             foreach (var r in w.Regions) foreach (var p in r.Pops) { all1 += p.Savings.Value; if (Politics.IsMassPop(p) && !p.IsSoldier) mass1 += p.Savings.Value; }
             double lord1 = 0; foreach (var l in lords) lord1 += l.Savings.Value;

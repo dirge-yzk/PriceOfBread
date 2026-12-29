@@ -427,29 +427,29 @@ public class WelfareNeedTests
         if (refrigeration) Assert.True(chilled > 0, "前提が崩れた：冷やせる食の財を試していない");
     }
 
-    /// <summary>試験 10：税だけが違う 2 つの盤（手持ち 100・先月の稼ぎ 100・税 10 か 0）で、稼ぎを抜いた手持ち K は 10 と 0。失業保険の段の請求 x×(C−K) から K を戻して見る。
-    /// ⚠突然変異：K＝S−稼ぎ（税を引かない）→税の在る盤が 0 で赤／先月の稼ぎに 2 か月前の欄 LastEarnedPerMonth を読む→赤（税はその欄に掛かる＝2 つの欄に別の額を置く）。</summary>
+    /// <summary>試験 10：税だけが違う 2 つの盤（徴収の前の手持ち 110・先月の稼ぎ 100・税 10 か 0）で、稼ぎを抜いた手持ち K は 10 と 10（税は手持ちと稼ぎの両方から同じ額を引く）。失業保険の段の請求 x×(C−K) から K を戻して見る。
+    /// ⚠突然変異：稼ぎからだけ税を引かない→0 で赤／手持ちからだけ税を引かない→20 で赤／2 か月前の稼ぎの欄 LastEarnedPerMonth を読む→赤（2 つの欄に別の額を置く）。</summary>
     [Fact]
     public void 稼ぎを抜いた手持ちは税を引いた稼ぎで決まる()
     {
         double Kept(bool taxed)
         {
             var (w, r, p, bill) = OnePop(SocialSecurityLaw.Unemployment);
-            double unit = bill / 80;   // 代金 80・手持ち 100＝層としては足りている
-            p.SetSavings(100 * unit); p.EarnedPerMonth = new MoneyPerMonth(100 * unit); p.LastEarnedPerMonth = new MoneyPerMonth(55 * unit);
+            double unit = bill / 80;   // 代金 80・手持ち 110（税を引いて 100）＝層としては足りている
+            p.SetSavings(110 * unit); p.EarnedPerMonth = new MoneyPerMonth(100 * unit); p.LastEarnedPerMonth = new MoneyPerMonth(55 * unit);
             int k = r.Pops.IndexOf(p);
             if (taxed)
-            {   // 税の率は、この層の先月の税がちょうど 10 になる率（所得税は LastEarnedPerMonth に比例）
-                w.TaxRate = new Share(0.01); double t = Fiscal.ClaimsByRegion(w, w.Coef)[0][k];
+            {   // 税の率は、この層のこれから取る税がちょうど 10 になる率（所得税は EarnedPerMonth に比例）
+                w.TaxRate = new Share(0.01); double t = Fiscal.TaxBook.Of(w, w.Coef).ByRegion[0][k];
                 Assert.True(t > 0, "前提が崩れた：税が立たない");
                 w.TaxRate = new Share(0.01 * 10 * unit / t);
-                Assert.Equal(10 * unit, Fiscal.ClaimsByRegion(w, w.Coef)[0][k], 6 * unit > 1 ? 6 : 9);
+                Assert.Equal(10 * unit, Fiscal.TaxBook.Of(w, w.Coef).ByRegion[0][k], 6 * unit > 1 ? 6 : 9);
             }
-            else Assert.Equal(0.0, Fiscal.ClaimsByRegion(w, w.Coef)[0][k]);
+            else Assert.Equal(0.0, Fiscal.TaxBook.Of(w, w.Coef).ByRegion[0][k]);
             double x = Fiscal.AloneShare(r, p, w.Coef, SocialSecurityLaw.Unemployment);
             return (bill - Paid(w, p, SocialSecurityLaw.Unemployment) / x) / unit;
         }
-        Assert.Equal(0.0, Kept(false), 6);
+        Assert.Equal(10.0, Kept(false), 6);
         Assert.Equal(10.0, Kept(true), 6);
     }
 

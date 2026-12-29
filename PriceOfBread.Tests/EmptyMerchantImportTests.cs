@@ -7,7 +7,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>商人が 0 人の州の輸入（(2318)・設計 root1226_emptymerch.md の線 1・〈AI の推奨・確認待ち〉）：荷の代金は州の人の居る層が人数の比で、自分の〈貯蓄−借り〉まで手形で払い、残った借りは相続する人が継ぐ。
-/// 盤＝ジェノヴァとトスカーナ・動く財は 1 つ・売り手の州 1 つと買い手の州 1 つ。金の単位は〈商人が 1 人居る州の最初の荷の代金＝10〉。期待は手の数で、エンジンの関数から作らない。
+/// 盤＝ジェノヴァとトスカーナ・動く財は 1 つ・売り手の州 1 つと買い手の州 1 つ。金の単位は〈商人が 1 人居る州の最初の荷の代金＝10〉。期待は手の数で、エンジンの関数から作らない。直接税の無い盤＝返しの頭で残す次の税は 0（税を残す側は MerchantBillTests の〈次の税も〉の 2 本と BillBackTaxTests）。
 /// 清算は Market.Step・売り上げの渡しは EmptyPopEstate.PassIncome と Pop.SettleMonth・相続は EmptyPopEstate.Step を通す。</summary>
 [Collection("Instruments")]
 public class EmptyMerchantImportTests
@@ -31,7 +31,7 @@ public class EmptyMerchantImportTests
             G = Sim.Nations[0].World.Region.Goods.First(g => !g.IsColonial && !g.NonTradeable && g.Tier != GoodTier.Staple && !g.GrainChain
                 && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, g.Id) < 0);
             _wp = Sim.Market.Price[G.Id];
-            foreach (var n in Sim.Nations) { n.World.Tariff = costs ? 0.2 : 0; n.World.ShipCapacity = 1e9; foreach (var r in n.World.Regions) { r.RailTrack = 1e9; All.Add(r); } }
+            foreach (var n in Sim.Nations) { MerchantBillTests.NoTax(n.World); n.World.Tariff = costs ? 0.2 : 0; n.World.ShipCapacity = 1e9; foreach (var r in n.World.Regions) { r.RailTrack = 1e9; All.Add(r); } }
             Seller = All.First(r => r.IsPort && Has(r));
             SellerWorld = Sim.Nations.First(n => n.World.Regions.Contains(Seller)).World;
             Buyer = All.First(r => !SellerWorld.Regions.Contains(r) && Has(r));   // 国をまたぐ取引

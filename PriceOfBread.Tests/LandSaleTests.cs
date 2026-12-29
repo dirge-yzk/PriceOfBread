@@ -170,7 +170,7 @@ public class LandSaleTests
             if (!saleOpen) w.SerfEmancipation = ReformLevel.None;   // (1521) 旗は焼き込んだ＝対照は公売の立たない盤面（農奴解放なし＝LandSale.Resolve が戻る）
             w.FiscalFundingRatio = new Share(1);
             double t0 = w.TreasuryLedger[(int)TreasuryCat.Tax], o0 = w.TreasuryLedger[(int)TreasuryCat.OtherIn];
-            Fiscal.Step(w, w.Coef);
+            TaxedFiscal.Step(w, w.Coef);
             return (w.TreasuryLedger[(int)TreasuryCat.Tax] - t0, w.LastTaxLandPerMonth.Value, w.TreasuryLedger[(int)TreasuryCat.OtherIn] - o0, (double[])s.LandShares!.Clone());
         }
         var off = Run(false); var on = Run(true);
@@ -191,10 +191,10 @@ public class LandSaleTests
         {
             var (w, r, _, _) = Board([0.7, 0.1, 0.15, 0.05], sellerSavings, 1e6, 1e6, 1e6);
             foreach (var rr in w.Regions) foreach (var p in rr.Pops) if (!ReferenceEquals(p, r.Pops[0])) { p.LandRentPerMonth = new MoneyPerMonth(0); p.LandTaxBasisAdjPerMonth = new MoneyPerMonth(0); }
-            r.Pops[0].LastEarnedPerMonth = new MoneyPerMonth(0);
+            r.Pops[0].EarnedPerMonth = new MoneyPerMonth(0);
             w.FiscalFundingRatio = new Share(1);
             double o0 = w.TreasuryLedger[(int)TreasuryCat.OtherIn];
-            Fiscal.Step(w, w.Coef);
+            TaxedFiscal.Step(w, w.Coef);
             return (w.LastTaxLandPerMonth.Value, w.TreasuryLedger[(int)TreasuryCat.OtherIn] - o0);
         }
         var full = Run(1e9);

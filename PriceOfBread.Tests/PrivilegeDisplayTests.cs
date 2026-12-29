@@ -127,14 +127,14 @@ public class PrivilegeDisplayTests
         double expected = 0;
         foreach (var p in pops)
         {
-            p.LastEarnedPerMonth = new MoneyPerMonth(0);
-            if (!p.Closed && !p.IsModernElite && !p.IsSoldier) { p.LastEarnedPerMonth = new MoneyPerMonth(100); p.SetSavings(100); expected += 0.05 * 100; }   // 払い手に確実に原資を持たせる
+            p.EarnedPerMonth = new MoneyPerMonth(0);
+            if (!p.Closed && !p.IsModernElite && !p.IsSoldier) { p.EarnedPerMonth = new MoneyPerMonth(100); p.SetSavings(100); expected += 0.05 * 100; }   // 払い手に確実に原資を持たせる
         }
 
         double Sum(System.Func<Pop, bool> pick) { double s = 0; foreach (var p in pops) if (pick(p)) s += p.Savings.Value; return s; }
         double before = Sum(_ => true), clergyBefore = Sum(p => p.ClassId == PopClass.Clergy), t0 = w.Treasury.Value;
         w.FiscalFundingRatio = new Share(1.0);
-        Fiscal.Step(w, c);
+        TaxedFiscal.Step(w, c);
         double after = Sum(_ => true), clergyAfter = Sum(p => p.ClassId == PopClass.Clergy);
 
         Assert.True(expected > 0, "十分の一税の請求が立っていない＝移転を測れていない");

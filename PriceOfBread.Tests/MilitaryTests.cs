@@ -179,7 +179,7 @@ public class MilitaryTests
     public void 軍需予算は上限を超えない()
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789);
-        sim.StepQuarter();
+        sim.StepQuarter(); sim.StepQuarter();   // (2401) 1→2 四半期：土地税は地代の入った次の月の頭に取る＝助走なしの盤では歳入が 1 か月遅れて立ち、3 か月目のイギリスの器が兵の給与に届かない（盤の前提の直し・見る値と線は同じ）
         int checkedRegions = 0, capitals = 0;
         foreach (var n in sim.Nations)
             foreach (var r in n.World.Regions)
@@ -840,7 +840,7 @@ public class MilitaryTests
         {
             var sim = Frozen152("イギリス", "フランス");
             var w = sim.Nations[0].World; var sp = w.SelfPower!; var r = w.Region; var c = w.Coef;
-            for (int d = 0; d < 60; d++) sim.StepDay();   // ★(418) 30→60：日用品の自給の点火で開幕の最初の月の歳入が薄く〔軍事費の器 23.9＜兵の給与 46.3＝払える側の上限が 0〕30 日目には艦の発注が立たない。60 日目で立つ（309）＝番人は購入の決済の規則を見る
+            for (int d = 0; d < 90; d++) sim.StepDay();   // (2401) 60→90：土地税が次の月の頭に入る分だけ歳入が 1 か月遅い（盤の前提の直し）。★(418) 30→60：日用品の自給の点火で開幕の最初の月の歳入が薄く〔軍事費の器 23.9＜兵の給与 46.3＝払える側の上限が 0〕30 日目には艦の発注が立たない。60 日目で立つ（309）＝番人は購入の決済の規則を見る
             sp.NeedSea = 0.4; sp.NavySkillMul = 1.0; r.NationHasPort = true;
             foreach (var rr in w.Regions) rr.FleetUnits = null;
             int kw = System.Array.IndexOf(c.FleetGoodIds, Catalog.WarshipId);
@@ -1734,7 +1734,7 @@ public class MilitaryTests
             foreach (var r in w.Regions) foreach (var p in r.Pops) p.BondHoldings = new MoneyStock(0);
             w.FiscalCapacityPerMonth = new MoneyPerMonth(1.0);              // 平滑化の枝（前の値が正）に置く
             w.LastMilitaryClaimPerMonth = new MoneyPerMonth(claim);
-            Fiscal.Step(w, c);
+            TaxedFiscal.Step(w, c);
             return (w.FiscalCapacityPerMonth.Value, (w.LastRevenuePerMonth - w.LastInterestPerMonth - w.LastAdminClaimPerMonth).Value, c.FiscalCapacitySmoothing);   // room＝装備の請求を引く前の余剰
         }
         var a = Twin(0);

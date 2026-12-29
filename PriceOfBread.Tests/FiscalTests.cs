@@ -118,16 +118,16 @@ public class FiscalTests
     private static void FiscalMonth(World w, double r, double? spare = null)
     {
         double sp = spare ?? (r < 1 ? -Ample : 0);
-        w.FiscalFundingRatio = new Share(r); Fiscal.Step(w, w.Coef, sp);
+        w.FiscalFundingRatio = new Share(r); TaxedFiscal.Step(w, w.Coef, sp);
         Fiscal.Borrow(w, w.Coef, sp);
     }
     private static double HeldOf(World w) { double h = 0; foreach (var r in w.Regions) foreach (var p in r.Pops) h += p.BondHoldings.Value; return h; }
 
-    /// <summary>★段3-1（2026-09-29）：所得税の基数＝確定した前の月の所得（LastEarnedPerMonth）。月次の財政より後に入る受け取り（輸出代金・運賃〔国際市場の清算は
-    /// 全ての国の月次決算の後〕・領主の取り分）は Earned に入り、次の月の頭で LastEarnedPerMonth へ写る＝翌月の所得税の基数になる（旧＝今月の Earned＝翌月の頭で0へ戻り課税されなかった）。
-    /// 盤面＝英の静かな盤面で所得税だけを立て、1つの POP だけに所得を置く。前の月の所得（LastEarnedPerMonth）なら課税され、今月の Earned だけでは課税されない。</summary>
+    /// <summary>★段3-1（2026-09-29）：所得税の基数＝一番新しい確定した月の所得。徴収は月の締めの頭（州の月が欄を 0 に戻す前）に EarnedPerMonth を読む＝前の締めの後に入った受け取り（輸出代金・運賃〔国際市場の清算は
+    /// 全ての国の月次決算の後〕・領主の取り分）も、次の月の頭の所得税の基数に入る（(2401) までは 1 か月前の欄 LastEarnedPerMonth を読み、稼ぎが落ちた月に落ちる前の稼ぎの税を取った）。
+    /// 盤面＝英の静かな盤面で所得税だけを立て、1つの POP だけに所得を置く。一番新しい月の所得（EarnedPerMonth）なら課税され、その 1 つ前の月の所得だけでは課税されない（二重に取らない）。</summary>
     [Fact]
-    public void 所得税は確定した前の月の所得に掛かる()
+    public void 所得税は一番新しい月の所得に掛かる()
     {
         double Revenue(bool last)
         {
@@ -137,13 +137,13 @@ public class FiscalTests
             Pop? p = null;
             foreach (var r in w.Regions) foreach (var q in r.Pops) if (p is null && !q.IsSoldier && q.Size > 1 && q.Savings.Value > 1e6) p = q;
             Assert.True(p is not null, "前提が崩れた：貯蓄の厚い POP が無い");
-            if (last) p!.LastEarnedPerMonth = new MoneyPerMonth(1000); else p!.EarnedPerMonth = new MoneyPerMonth(1000);
+            if (last) p!.EarnedPerMonth = new MoneyPerMonth(1000); else p!.LastEarnedPerMonth = new MoneyPerMonth(1000);
             double t0 = w.TreasuryLedger[(int)TreasuryCat.Tax];
             FiscalMonth(w, 1.0);
             return w.TreasuryLedger[(int)TreasuryCat.Tax] - t0;
         }
-        Assert.True(Revenue(last: true) > 1e-6, "前の月の所得（LastEarned）に所得税が掛からない");
-        Assert.Equal(0.0, Revenue(last: false), 9);   // 今月の Earned は翌月の基数（二重に取らない）
+        Assert.True(Revenue(last: true) > 1e-6, "一番新しい月の所得（Earned）に所得税が掛からない");
+        Assert.Equal(0.0, Revenue(last: false), 9);   // 1 つ前の月の所得は前の徴収で取り終わっている（二重に取らない）
     }
 
     /// <summary>英を1四半期温め、財政の国債以外の流れ（税・汚職の漏れ・福祉・年金・外債）を止めた盤面（連合維持費は 2026-09-30 (135) に撤去＝止める行が無い）。
@@ -656,16 +656,16 @@ public class FiscalTests
         }
         var ctl = Board(false); var brk = Board(true);
         Assert.True(ctl.MonetaryEnabled, "前提が崩れた：英に貨幣経済が無い");
-        Fiscal.Step(ctl, ctl.Coef);
+        TaxedFiscal.Step(ctl, ctl.Coef);
         Assert.True(ctl.OnGoldStandard, "前提が崩れた：記憶の無い対照が再加入しない（盤面が再加入の他の条件を満たしていない）");
-        Fiscal.Step(brk, brk.Coef);
+        TaxedFiscal.Step(brk, brk.Coef);
         Assert.False(brk.OnGoldStandard, "切下げの記憶が壊れたまま兌換へ戻った（通貨改革を通らない回復）");
         // 通貨改革（プレイヤーのボタンとAIが押すのと同じ口）→ 記憶が消える。改革した月は改革の前の記憶で判定＝戻るのは翌月
         brk.RequestCurrencyReform(brk.ExchangeRate);
-        Fiscal.Step(brk, brk.Coef);
+        TaxedFiscal.Step(brk, brk.Coef);
         Assert.Equal(0.0, brk.CumulativeDevaluation);
         Assert.False(brk.OnGoldStandard, "改革と同じ月に兌換へ戻った（改革の前の記憶で判定していない）");
-        Fiscal.Step(brk, brk.Coef);
+        TaxedFiscal.Step(brk, brk.Coef);
         Assert.True(brk.OnGoldStandard, "通貨改革の後も兌換へ戻れない");
     }
 
@@ -688,18 +688,18 @@ public class FiscalTests
         var keep = Board(true);
         Assert.True(keep.MonetaryEnabled && keep.NominalGdpPerMonth.Value > 0, "前提が崩れた：英に貨幣経済が無い");
         Assert.True(Coverage(keep) >= keep.Coef.GoldCoverMin.Value * keep.Coef.GoldRejoinCoverMargin, $"前提が崩れた：準備が薄い（カバー率 {Coverage(keep)}）");
-        Fiscal.Step(keep, keep.Coef);
+        TaxedFiscal.Step(keep, keep.Coef);
         Assert.Equal(1.0, keep.FiscalFundingRatio.Value);
         Assert.True(keep.GovDebt.Value > Calendar.PerMonthToPerYear(1.5 * keep.NominalGdpPerMonth).Value, "前提が崩れた：債務が年GDP の2倍に届いていない");
         Assert.True(keep.OnGoldStandard, "債務が年GDP の2倍の英が、取り付けも財政不足も無いのに兌換を止めた");
 
         var back = Board(false);
-        Fiscal.Step(back, back.Coef);
+        TaxedFiscal.Step(back, back.Coef);
         Assert.True(back.OnGoldStandard, "債務が年GDP の2倍の英が、準備と財政が足りているのに兌換へ戻れない（英1821年の再開）");
 
         var run = Board(true);
         run.Bank!.Loans = new MoneyStock(run.TotalMoney.Value + run.Treasury.Value);   // 準備（基礎貨幣）が与信に食われて0＝取り付けで金が流出し尽くした盤面
-        Fiscal.Step(run, run.Coef);
+        TaxedFiscal.Step(run, run.Coef);
         Assert.False(run.OnGoldStandard, "準備が割れても兌換を止めない（取り付けの門が死んでいる＝この番人の対照が崩れた）");
     }
 
@@ -723,7 +723,7 @@ public class FiscalTests
         if (explain) w.Explain = new ExplainLedger();
         double gdp = w.NominalGdpPerMonth.Value, debt = w.GovDebt.Value;
         Assert.True(gdp > 0, "前提が崩れた：英に名目GDPが無い");
-        Fiscal.Step(w, w.Coef, 0, devalPerGdpYear * gdp);   // 月の額＝月次GDP×速さ（×12÷年GDP＝速さ）
+        TaxedFiscal.Step(w, w.Coef, 0, devalPerGdpYear * gdp);   // 月の額＝月次GDP×速さ（×12÷年GDP＝速さ）
         Assert.True(Math.Abs(w.GovDebt.Value - debt) <= 1e-9 * Math.Max(1, debt) && w.Convertibility == conv && w.ParliamentControl == parliament, "前提が崩れた：国債か兌換か議会の握りが動いた");
         return w;
     }
@@ -836,7 +836,7 @@ public class FiscalTests
             Assert.True(w.BondPrice > prev, $"{m} か月目：価格 {w.BondPrice} が前の月 {prev} から上がらない");
             prev = w.BondPrice;
             coupon = 0.99 * coupon + 0.01 * market;
-            Fiscal.Step(w, w.Coef);
+            TaxedFiscal.Step(w, w.Coef);
         }
         Assert.Equal(0.6518, prev, 4);
     }
@@ -872,13 +872,13 @@ public class FiscalTests
         var dev = BondBoard(conv: 0.0, parliament: 0.0, debtYears: 0.5);
         var ctl = BondBoard(conv: 0.0, parliament: 0.0, debtYears: 0.5);
         // 釣り合いの月（どちらも切り下げない）＝平均クーポンを市場の金利にそろえる
-        Fiscal.Step(dev, dev.Coef); Fiscal.Step(ctl, ctl.Coef);
+        TaxedFiscal.Step(dev, dev.Coef); TaxedFiscal.Step(ctl, ctl.Coef);
         Assert.Equal(ctl.GovBondRatePerYear, dev.GovBondRatePerYear);
         dev.GovAvgCouponPerYear = dev.GovBondRatePerYear; ctl.GovAvgCouponPerYear = ctl.GovBondRatePerYear;
         // ① 切り下げの月＝年GDP の5%の速さ（この月の額＝月次GDP の5%＝×12÷年GDP＝0.05）
         double devalue = (0.05 * dev.NominalGdpPerMonth).Value;
         dev.CumulativeDevaluation += devalue;
-        Fiscal.Step(dev, dev.Coef, 0, devalue); Fiscal.Step(ctl, ctl.Coef);
+        TaxedFiscal.Step(dev, dev.Coef, 0, devalue); TaxedFiscal.Step(ctl, ctl.Coef);
         double premium = (dev.GovBondRatePerYear - ctl.GovBondRatePerYear).Value;
         Assert.True(Math.Abs(premium - dev.Coef.BondRateDistrustScale * 0.05) <= 1e-12, $"切り下げの月の上乗せ {premium} が 0.5×年GDP の5%＝{dev.Coef.BondRateDistrustScale * 0.05} でない（速さか年の単位が崩れた）");
         Assert.True(premium > 0.02 && premium < 0.03, $"上乗せ {premium}（GDP 比1%につき約0.5%）");
@@ -886,7 +886,7 @@ public class FiscalTests
         double prevGap = double.PositiveInfinity;
         for (int m = 0; m < 24; m++)
         {
-            Fiscal.Step(dev, dev.Coef); Fiscal.Step(ctl, ctl.Coef);
+            TaxedFiscal.Step(dev, dev.Coef); TaxedFiscal.Step(ctl, ctl.Coef);
             Assert.Equal(ctl.GovBondRatePerYear, dev.GovBondRatePerYear);
             double gap = (dev.GovAvgCouponPerYear - ctl.GovAvgCouponPerYear).Value;
             Assert.True(gap > 0, $"{m + 1} か月目：切り下げた月の金利で乗り換えた分が平均クーポンに残っていない（差 {gap}）");
@@ -907,8 +907,8 @@ public class FiscalTests
         b.PriceLevel *= 2; b.GovDebt *= 2; b.LastTariffRevenuePerClearing *= 2;
         Assert.True(Math.Abs(b.NominalGdpPerMonth.Value - 2 * n0) <= 1e-12 * n0, $"前提が崩れた：名目GDPが2倍にならない（{n0}→{b.NominalGdpPerMonth}）");
         double devalue = 0.03 * n0;   // 年GDP の3%の速さ（月次GDP の3%×12÷年GDP）＝信認の喪失 0.5×0.03（上限 0.30 の手前で比べる）
-        Fiscal.Step(a, a.Coef, 0, devalue);
-        Fiscal.Step(b, b.Coef, 0, 2 * devalue);
+        TaxedFiscal.Step(a, a.Coef, 0, devalue);
+        TaxedFiscal.Step(b, b.Coef, 0, 2 * devalue);
         Assert.True(a.GovBondRatePerYear < a.Coef.BondRateMaxPerYear, $"前提が崩れた：上限に張り付いた（{a.GovBondRatePerYear}）");
         Assert.True(Math.Abs((a.GovBondRatePerYear - b.GovBondRatePerYear).Value) <= 1e-12, $"物価水準2倍の双子の金利 {b.GovBondRatePerYear} が {a.GovBondRatePerYear} と違う（実質の物差しが混じった）");
     }
@@ -1048,17 +1048,17 @@ public class FiscalTests
         Assert.True(Fiscal.Borrow(ctl, ctl.Coef, -Ample) > 0, "対照が崩れた：助走の外で払えない額があっても借りない");
         // ② 減債（r＝1・余剰は十分）
         var warm = Board(true); double d0 = warm.GovDebt.Value;
-        warm.FiscalFundingRatio = new Share(1); Fiscal.Step(warm, warm.Coef, Ample);
+        warm.FiscalFundingRatio = new Share(1); TaxedFiscal.Step(warm, warm.Coef, Ample);
         Assert.Equal(d0, warm.GovDebt.Value);
         var ctl2 = Board(false);
-        ctl2.FiscalFundingRatio = new Share(1); Fiscal.Step(ctl2, ctl2.Coef, Ample);
+        ctl2.FiscalFundingRatio = new Share(1); TaxedFiscal.Step(ctl2, ctl2.Coef, Ample);
         Assert.True(ctl2.GovDebt.Value < d0, "対照が崩れた：助走の外で余剰があっても返さない");
         // ③ 不履行の計数（借入の上限の上＝限界0・払えない月）
         var warm3 = Board(true); warm3.Coef.MaxInterestShareOfRevenue = new Share(0);
-        warm3.FiscalFundingRatio = new Share(Short); Fiscal.Step(warm3, warm3.Coef, -Ample);
+        warm3.FiscalFundingRatio = new Share(Short); TaxedFiscal.Step(warm3, warm3.Coef, -Ample);
         Assert.Equal(0.0, warm3.InsolvencyMonths);
         var ctl3 = Board(false); ctl3.Coef.MaxInterestShareOfRevenue = new Share(0);
-        ctl3.FiscalFundingRatio = new Share(Short); Fiscal.Step(ctl3, ctl3.Coef, -Ample);
+        ctl3.FiscalFundingRatio = new Share(Short); TaxedFiscal.Step(ctl3, ctl3.Coef, -Ample);
         Assert.Equal(1.0 - Short, ctl3.InsolvencyMonths);   // ★(205) 計数は払えなかった大きさ（r＝0.5 の月＝0.5）
     }
 
@@ -1086,7 +1086,7 @@ public class FiscalTests
             w.OnGoldStandard = true; w.Coef.GoldSuspendMinFundingRatio = 0; w.Coef.GoldCoverMin = new Share(0);
             return w;
         }
-        static void Month(World w, double r) { w.FiscalFundingRatio = new Share(r); Fiscal.Step(w, w.Coef, r < 1 ? -Ample : 0); }
+        static void Month(World w, double r) { w.FiscalFundingRatio = new Share(r); TaxedFiscal.Step(w, w.Coef, r < 1 ? -Ample : 0); }
         Assert.Equal(1.0, new Coefficients().DefaultArrearsMonths);
         // ① r＝0.5 の月が2つ
         var a = Board(); double d0 = a.GovDebt.Value;
@@ -1649,7 +1649,7 @@ public class FiscalTests
             n++;
         }
         Assert.True(n >= 2 && hi > lo * 1.3, $"前提が崩れた：割増の違う州が2つ以上ない（{n}・{lo}〜{hi}）");
-        w.FiscalFundingRatio = new Share(1.0); Fiscal.Step(w, w.Coef);
+        w.FiscalFundingRatio = new Share(1.0); TaxedFiscal.Step(w, w.Coef);
         double claim = (w.Coef.AdminBudgetFrac * w.AdminSpending * w.LastRevenuePerMonth * Fiscal.AdminDistanceMean(w)).Value;
         Assert.True(Fiscal.AdminDistanceMean(w) > 1.3, "前提が崩れた：平均の割増が小さい");
         Assert.Equal(claim, w.LastAdminClaimPerMonth.Value);   // 同じ式・同じ順＝ビット一致
@@ -1686,14 +1686,14 @@ public class FiscalTests
             Pop? p = null;
             foreach (var r in w.Regions) foreach (var q in r.Pops) if (p is null && Politics.IsMassPop(q) && q.Size > 1) p = q;
             Assert.True(p is not null, "前提が崩れた：大衆の POP が無い");
-            p!.LastEarnedPerMonth = new MoneyPerMonth(1000); p.SetSavings(savings); p.EarnedPerMonth = new MoneyPerMonth(7);
+            p!.EarnedPerMonth = new MoneyPerMonth(1000); p.SetSavings(savings); p.LastEarnedPerMonth = new MoneyPerMonth(7);
             var clergy = AllPopsOf(w).FindAll(q => q.ClassId == PopClass.Clergy && q.Size > 1e-9);
             Assert.NotEmpty(clergy);
             double c0 = 0, ce0 = 0; foreach (var q in clergy) { c0 += q.Savings.Value; ce0 += q.EarnedPerMonth.Value; }
             double t0 = w.TreasuryLedger[(int)TreasuryCat.Tax];
             FiscalMonth(w, 1.0);
             double c1 = 0, ce1 = 0; foreach (var q in clergy) { c1 += q.Savings.Value; ce1 += q.EarnedPerMonth.Value; }
-            return (w.TreasuryLedger[(int)TreasuryCat.Tax] - t0, c1 - c0, savings - p.Savings.Value, 7 - p.EarnedPerMonth.Value, ce1 - ce0);
+            return (w.TreasuryLedger[(int)TreasuryCat.Tax] - t0, c1 - c0, savings - p.Savings.Value, 1000 - p.EarnedPerMonth.Value, ce1 - ce0);
         }
         double taxClaim = 0.1 * 1000, titheClaim = 0.05 * 1000;
         // 足りる＝全額
@@ -1733,7 +1733,7 @@ public class FiscalTests
             w.GovDebt = new MoneyStock(1e9); w.ForeignDebt = new MoneyStock(5e8);   // 対外の割合 0.5
             w.WorldSilverPrice = ws;
             w.FiscalFundingRatio = new Share(1.0);
-            Fiscal.Step(w, w.Coef, 0);
+            TaxedFiscal.Step(w, w.Coef, 0);
             return w.LastInterestPerMonth.Value;
         }
         double i0 = Interest(refSilver);   // b＝1（負担なし）

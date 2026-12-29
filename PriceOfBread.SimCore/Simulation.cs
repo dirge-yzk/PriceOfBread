@@ -1780,7 +1780,8 @@ public sealed class Simulation
         // 払える額（Q1）＝max(0, 国庫)＋当月の歳入の見込み（LastRevenue）。〔履歴 Simulation.cs#231〕
         if (Instruments.On) Instruments.Begin(World);   // 計器（読むだけ）：今月の請求の写しを始める
         // (2277) 社会保障と年金の請求は月初に、買う時と同じ値段・同じ月の請求で出す（食の代金−手持ち×届き）。払いは率が決まった後（下）
-        var relief = Fiscal.Relief(World, World.Coef, World.SocialSecurityLaw);
+        var taxBook = Fiscal.TaxBook.Of(World, World.Coef);   // 今月の税の請求の表（1 か月に 1 回）：給付の計画・徴収・贅沢の割り当てが同じ表を読む。掛かるのは直前の月の稼ぎと地代＝州の月が欄を 0 に戻す前に作る
+        var relief = Fiscal.Relief(World, World.Coef, World.SocialSecurityLaw, taxBook);
         World.LastWelfareCostPerMonth = new MoneyPerMonth(relief.WelfareClaim);
         World.LastPensionCostPerMonth = new MoneyPerMonth(relief.PensionClaim);
         World.Cost[CostLedger.ReliefPops] += relief.SeenPops;   // 計算量の台帳：月初の給付の層
@@ -1875,9 +1876,10 @@ public sealed class Simulation
         double squeezedInterest = Fiscal.SqueezedInterest(World.LastInterestPerMonth, payRate, new MoneyPerMonth(payable - devalued), new MoneyPerMonth(claims));   // 自前の金＝切り下げの前の払える額
         World.FiscalFundingRatio = new Share(payRate);
         if (Instruments.On) { Instruments.Rate(World, claims, payable, payRate, devalued); Instruments.ReliefPaid(World, relief, payRate); }
+        var taxes = Fiscal.Collect(World, World.Coef, taxBook);   // 徴収：払える額と支払い率を先に決める（今月の直接税は先月の歳入の見込みに入っている＝国庫の側で 2 度数えない）・給付と買い物の前に取る
         Fiscal.PayRelief(World, relief, payRate);   // (2277) 月初の給付：州の月の前に払う＝その月の食に使われる
         double lawHoursOutput = LaborSupply.LawHoursOutput(World.WorkHours);
-        var taxClaims = Fiscal.ClaimsByRegion(World, World.Coef); int taxRi = -1;   // 先月の税の請求（贅沢の割り当てが引く・州の月が稼ぎと地代の欄を書き替える前に全ての州の分を求める）
+        int taxRi = -1;
         World.StepStateSales();   // 払い下げ＝先月の損益に輸出の代金が載っているうちに（下の環が国内の売上だけで書き直す）
         foreach (var r in World.Regions)
             {
@@ -1890,7 +1892,7 @@ public sealed class Simulation
                     r.Pops[r.SoldierPopIndex].UnemploymentRate = new Share(1.0 - payRate * soldierPayFill);   // 未払い＝国家の支払い率×器の給与の充足の不足（幹部の給与は規定の給与の外＝数えない）
                 r.CompulsoryEduFunding *= payRate; r.InsuranceCoverage *= payRate;
                 if (Instruments.On) Instruments.PreEconomy(World, r);   // Instruments〔履歴 Simulation.cs#250〕
-                EconomyStep.Run(r, World.Coef, lawHoursOutput, World.Bank, World, taxClaims[taxRi]);   // §9-A/B/C（active 地域ごと）〔履歴 Simulation.cs#249〕
+                EconomyStep.Run(r, World.Coef, lawHoursOutput, World.Bank, World, taxBook.ByRegion[taxRi]);   // §9-A/B/C（active 地域ごと）〔履歴 Simulation.cs#249〕
                 // 閾値未満の通常循環では工場を壊さない。〔履歴 Simulation.cs#251〕
                 if (World.Coef.WarLivestockRequisition > 0 && r.LastWarIntensity > 0 && !World.WarmupFrozen)
                     foreach (var lpr in r.Producers)
@@ -1901,6 +1903,7 @@ public sealed class Simulation
                 World.SettleStateSpent(r);   // SettleStateSpent〔履歴 Simulation.cs#256〕
                 // 注〔履歴 Simulation.cs#257〕
             }
+        taxes.BookIncome();   // 領主の取り分と十分の一税を受け手の稼ぎへ記帳（お金は徴収の時に動いた）
         ProbeCheck("月次経済");
         Transport.Step(World, World.Coef);                               // §5.1拡張 輸送容量（鉄道/船を積む→Tradeで交易量を律速）
         ProbeCheck("月次輸送");
@@ -1911,7 +1914,7 @@ public sealed class Simulation
         StepMineralDeposits();   // 鉱床〔履歴 Simulation.cs#259〕
         MintGold();                                                      // 鋳造（金鉱→正貨）：金産出の一部が基礎貨幣に（ゴールドラッシュ＝マネー膨張）。〔履歴 Simulation.cs#260〕
         ProbeCheck("月次鋳造");
-        Fiscal.Step(World, World.Coef, spare, devalued, unopenedRoom, squeezedInterest);                 // §9-F/§6.2（全 pop に課税）。spare＝月初の払える額（借入と切り下げの後）−請求（＞0＝減債の原資）・devalued＝この月の切り下げ（国債の金利の信認の喪失）
+        Fiscal.Step(World, World.Coef, taxes, spare, devalued, unopenedRoom, squeezedInterest);                 // §9-F/§6.2（利払い・歳入の見込み・減債。直接税は月の頭の Collect）。spare＝月初の払える額（借入と切り下げの後）−請求（＞0＝減債の原資）・devalued＝この月の切り下げ（国債の金利の信認の喪失）
         ProbeCheck("月次財政");
         // ★財政の**後**に置く＝接収と着工（払い下げは州の環の前＝World.StepStateSales）。〔履歴 Simulation.cs#261〕
         World.StepStateTargets();

@@ -68,7 +68,7 @@ public class ReportUnitsTests
         w.FiscalFundingRatio = new Share(1.0);
         WaterBoard.Stop(w);   // 行政費の見込みには上下水道も入る（下の試験）＝ここは行政だけの基数を見る
         double forecast = Row(FiscalTables.Budget(w, FiscalFlows.Zero with { StateMonopolyMonthly = mono }).Spend, "admin").Forecast;
-        Fiscal.Step(w, w.Coef);
+        TaxedFiscal.Step(w, w.Coef);
         Assert.True(w.LastAdminClaimPerMonth.Value > 0 && w.LastRevenuePerMonth.Value > mono, "前提が崩れた：行政費の請求か税の歳入が立っていない");
         Near(w.LastAdminClaimPerMonth.Value, forecast, 1e-6);
     }
@@ -115,7 +115,7 @@ public class ReportUnitsTests
         double forecast = Row(FiscalTables.Budget(w, FiscalFlows.Zero).Spend, "interest").Forecast;
         Near(want, forecast, 1e-12);
         w.FiscalFundingRatio = new Share(1.0);
-        Fiscal.Step(w, w.Coef);
+        TaxedFiscal.Step(w, w.Coef);
         Near(w.LastInterestPerMonth.Value, forecast, 1e-12);
     }
 
@@ -146,7 +146,7 @@ public class ReportUnitsTests
         double forecast = Row(FiscalTables.Budget(w, FiscalFlows.Zero).Spend, "interest").Forecast;
         Near(w.GovDebt.Value * 0.05 / 12.0 * (1.0 + 0.4), forecast, 1e-9);
         w.FiscalFundingRatio = new Share(1.0);
-        Fiscal.Step(w, w.Coef);
+        TaxedFiscal.Step(w, w.Coef);
         Near(w.LastInterestPerMonth.Value, forecast, 1e-12);
     }
 

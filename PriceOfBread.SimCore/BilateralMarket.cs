@@ -744,18 +744,18 @@ public sealed partial class InternationalMarket
         int[] pendS = sc.PendS; double[] pendLB = sc.PendLB;
         var payerOf = ClearScratch.FitZero(ref sc.PayerOf, tc);
         var budget = ClearScratch.FitZero(ref sc.Budget, tc);
-        PrepNations(nations, BudgetOf); void BudgetOf(int i) { for (int t2 = rowOff[i]; t2 < rowOff[i + 1]; t2++)   // (1643) c：国ごとに 1 本の糸（国の中は州の順＝Bank.Lend の和の順のまま）
+        PrepNations(nations, BudgetOf); void BudgetOf(int i) { double? titheOf = null; for (int t2 = rowOff[i]; t2 < rowOff[i + 1]; t2++)   // (1643) c：国ごとに 1 本の糸（国の中は州の順＝Bank.Lend の和の順のまま）
         {
-            var r2 = tr[t2].r; bool ins2 = Instruments.On; var merchPay = r2.MerchantPop; double merchBack = 0, merchRoom = 0; EconomyStep.NextFood food = default;   // merchBack＝商人がこの清算の頭で返した額（計器だけが読む）・merchRoom＝返す前の貯蓄で払えた借り・food＝翌月の食の代金（借りの在る州だけ 1 回）。(2237) 返した荷の代金はその月の稼ぎから引く（借りの出どころは荷の代金だけ＝誰が返しても仕入れ値・売り上げと同じ月）
+            var r2 = tr[t2].r; bool ins2 = Instruments.On; var merchPay = r2.MerchantPop; double merchBack = 0, merchRoom = 0; Fiscal.BillKeep keep = default;   // merchBack＝商人がこの清算の頭で返した額（計器だけが読む）・merchRoom＝返す前の貯蓄で払えた借り・keep＝手元へ残す翌月の食の代金と次の税（借りの在る州だけ 1 回）。(2237) 返した荷の代金はその月の稼ぎから引く（借りの出どころは荷の代金だけ＝誰が返しても仕入れ値・売り上げと同じ月）
             var w2 = nations[tr[t2].nation].World; double merchSav = merchPay?.Savings.Value ?? 0;
             for (int k2 = 0; k2 < r2.Pops.Count; k2++)
             {
                 var p2 = r2.Pops[k2]; if (!(p2.Debt.Value > 0)) continue;
-                if (!food.Known) food = EconomyStep.NextFoodOf(r2, w2);
+                if (!keep.Known) keep = Fiscal.BillKeep.Of(w2, r2, titheOf ??= Fiscal.TitheNow(w2, w2.Coef).Rate);
                 if (ReferenceEquals(p2, merchPay)) merchRoom = p2.BillDue;
-                double back = p2.BillBack(food.Of(r2, k2)); if (back > 0) { double debt0 = p2.Debt.Value; Bank.Lend(w2, p2, -back); back = debt0 - p2.Debt.Value; p2.EarnedPerMonth -= new MoneyPerMonth(back); if (ReferenceEquals(p2, merchPay)) merchBack = back; if (ins2) Instruments.CearnBillSettle(r2, p2, back); }
+                double back = keep.Back(w2, r2, k2); if (back > 0) { double debt0 = p2.Debt.Value; Bank.Lend(w2, p2, -back); back = debt0 - p2.Debt.Value; p2.EarnedPerMonth -= new MoneyPerMonth(back); if (ReferenceEquals(p2, merchPay)) merchBack = back; if (ins2) Instruments.CearnBillSettle(r2, p2, back); }
             }
-            // (2237) 手形の枠：前の手形を返し切った商人は積荷を担保に上限なし・返し残せば、食の分を残さなければ返せた額（返す前の min(借り, 貯蓄)）まで＝商いは止まらず、借りは 1 か月に食の代金の分まで増えうる。商人の居ない州は、人の居る層が自分の〈貯蓄−借り〉まで引き受ける
+            // (2237) 手形の枠：前の手形を返し切った商人は積荷を担保に上限なし・返し残せば、食と次の税の分を残さなければ返せた額（返す前の min(借り, 貯蓄)）まで＝商いは止まらず、借りは 1 か月に食の代金と税の分まで増えうる。商人の居ない州は、人の居る層が自分の〈貯蓄−借り〉まで引き受ける
             var who = payerOf[t2] = EmptyPopEstate.CargoPayers(r2);
             if (merchPay is not null && EmptyPopEstate.Lives(merchPay)) budget[t2] = merchPay.Debt.Value > 0 ? merchRoom : double.PositiveInfinity;
             else foreach (var p2 in who) budget[t2] += p2.CargoRoom;
