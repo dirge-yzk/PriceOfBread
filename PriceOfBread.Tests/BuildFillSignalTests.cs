@@ -135,7 +135,10 @@ public class BuildFillSignalTests
         double qa = ta.Output * ta.LastInputFill, qb = tb.Output * tb.LastInputFill;   // 作った量（試験の式）
         // (2255) 0 の 245：作った量を手の数で固定する。高い側は綿布の在庫で詰まる＝在庫 8÷1 単位に要る綿布 0.5＝16（手で解ける）。低い側は計画（能力×前の月の充足×採算の式）が 10.6 で在庫に届く（5.3＜8）＝計画の量は本体の式の値（手では導かず測って置く）。
         Assert.Equal(8.0 / 0.5, qa, 9);
-        Assert.Equal(10.6, qb, 9);
+        // (2404) 0 の 307 の③：低い側の作った量を手の式で書く＝前の月の産出 10 から、目標 14 へ供給の調整の速さ 0.15 だけ寄る（10＋0.15×(14−10)）。目標 14＝能力 tb.Capacity（10 席×1 席 14＝140・月の中で本体が置く値を読むだけ）×前の月の充足 0.1（盤で 0.5 の 0.2 倍）×採算 1（衣料 2＞単位の費用 0.45）×在庫の調整 1（衣料の在庫 0）。10 は盤の Output・0.15 は SupplyAdjustSpeed の既定。作った後の充足は 1（綿布の在庫 8 が計画 5.3 に足りる）＝作った量は産出そのもの。エンジンの関数は呼ばない。
+        double targetB = tb.Capacity * (0.2 * 0.5) * 1.0 * 1.0;
+        Assert.Equal(10.0 + 0.15 * (targetB - 10.0), qb, 9);
+        Assert.Equal(14.0, targetB, 9);
         Assert.True(ta.LastInputFill < 1.0 && qb > 0 && qb < qa, $"前提：高い側は投入に詰まる 充足 {ta.LastInputFill}・作った量 高 {qa} 低 {qb}");
         foreach (var (r, q) in new[] { (ra, qa), (rb, qb) })
         {
@@ -169,6 +172,12 @@ public class BuildFillSignalTests
         double sa = UtilityAgent.FacilityBuildScore(wa, ra, ta).Signal, sb = UtilityAgent.FacilityBuildScore(wb, rb, tb).Signal;
         Assert.True(double.IsFinite(sa) && double.IsFinite(sb), $"s が測れない {sa} {sb}");
         Assert.True(sb > sa, $"売れ残る盤で少なく作る側の s が高くない（多 {qa}:{sa}・少 {qb}:{sb}）");
+        // (2404) 0 の 307 の③：手の式の値とも比べる。売れた分だけが売上（売れた量 0.002×(1000＋10)＝2.02 を値段 2 で）・費用は作った量全部（売れ残りの分も単位の費用 0.45 を払う）＝π＝売上−作った量×0.45。
+        // 地代の割りの 0.4 は儲けが正の時だけ地代として抜ける（F2＝0.4×π）。売れ残る盤は π が負＝抜けない＝s＝π÷(席 10×席の値段)−h（0.4 を掛けない）。前提で π＜0 を名指す。
+        double sold = 0.002 * (1000.0 + 10.0), pa = sold * 2.0 - qa * 0.45, pb = sold * 2.0 - qb * 0.45;
+        Assert.True(pa < 0 && pb < 0 && pa < pb, $"前提：売れ残る盤の儲けが負 多 {pa} 少 {pb}");
+        Assert.Equal(pa / (ta.Scale * SeatPrice(wa, ra)) - HMonth(wa), sa, 12);
+        Assert.Equal(pb / (tb.Scale * SeatPrice(wb, rb)) - HMonth(wb), sb, 12);
     }
 
     /// <summary>F3：上流の口（DecideQuarter を通る）。下流 T（値段は参照の 2 倍・埋まり 1・s＝h）・投入 U の配給 0。上流 U（値段は参照の 0.9 倍＝本線の 0.05 の門の下・s＝2h）。
