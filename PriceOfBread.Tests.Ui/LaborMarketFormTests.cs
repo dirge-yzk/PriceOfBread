@@ -117,6 +117,7 @@ public class LaborMarketFormTests
             Simulation Start()
             {
                 var w = OversuppliedLabor(over);
+                foreach (var g in w.World.Region.Goods) if (g.Tier == GoodTier.Service && !Labor3.Contains(g.Id)) { var m = w.World.Region.Markets[g.Id]; m.LastDemand = 0; m.LastProduced = 0; }   // 役務は 1 日ずつ回る（労働の値段が費用に入る）＝走った日数の比べに混ぜない
                 if (!oversupplied) foreach (int gi in Labor3) { var m = w.World.Region.Markets[gi]; m.LastDemand = 100.0; m.LastProduced = 1.0; m.LastSold = 1.0; }
                 return w;
             }
@@ -150,7 +151,7 @@ public class LaborMarketFormTests
     }
 
     [Fact]
-    public void 帯の床の撤去は教育と医療の役務の枝に触らない()
+    public void 作り過ぎた教育と医療の値段にも下の端は無い()
     {
         var off = OversuppliedLabor(0.12);
         {
@@ -163,7 +164,7 @@ public class LaborMarketFormTests
         }
         MarketFlow.StepDay(off.World.Region, off.World.Coef, 10, null, true);
         foreach (int gi in new[] { Catalog.EducationId, Catalog.HealthcareId })
-            Assert.True(off.World.Region.Markets[gi].Price > 0.25 * Wrp(off, gi), $"役務の帯の床が効いていない gi={gi}");   // 役務は旧のまま＝床の下から出発しても床の近くへ引き上げられる
+            Assert.InRange(off.World.Region.Markets[gi].Price, 0.05 * Wrp(off, gi), 0.119 * Wrp(off, gi));   // 参照の 0.12 倍から、10 日で 14% ほど下がる（帯の床 0.3 倍へ引き上げられない）
     }
 
     // ---------------------------------------------------------------- 最低賃金法：床

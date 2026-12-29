@@ -612,6 +612,10 @@ public static class Meritocracy
     internal static double OutputPerHead(Region r, Producer s, Coefficients c)
         => s.Productivity * Discovery.Gate(r, s) * (c.CivilWarEconomyDisruption > 0 && r.CivilWarActive ? 1.0 - c.CivilWarEconomyDisruption : 1.0);
 
+    /// <summary>1 人が 1 か月に作る役務の量（人数の単位は千人）。家事奉仕は Run の能力と同じく 1 人の出来を掛ける。値段の歩が、作り手の 1 人も居ない役務に読む。</summary>
+    internal static double OnePersonOutput(Region r, Producer s, Coefficients c)
+        => OnePerson * OutputPerHead(r, s, c) * (s.GoodId == Catalog.DomesticServiceId ? c.DomesticServiceProductivity : 1.0);
+
     /// <summary>専門職の空いている席（千人）＝先月その役務の足りなかった量÷1 人が作る量。払われる注文だけが数に入る（家と国の払える分）。材料が届かないか割に合わずに作れなかった分も入る＝人の足りない数とは限らない。聖職者の学校が作った分は初めから引かれている。</summary>
     internal static double OpenSeats(Region r, int idx, Coefficients c)
     {

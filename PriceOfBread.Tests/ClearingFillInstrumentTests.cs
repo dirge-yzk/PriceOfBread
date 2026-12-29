@@ -209,7 +209,7 @@ public class ClearingFillInstrumentTests
             return System.IO.File.ReadAllText(System.IO.Path.Combine(dir, "pxstep_s1789.tsv"));
         }
         string seq = Run(false), par = Run(true);
-        Assert.True(seq.Split('\n').Length > 20, "pxstep_s の行が少ない");
+        Assert.True(seq.Split('\n').Length >= 2 + 2 * 2 * 4, "pxstep_s の行が少ない");   // 頭と末尾＋2 国×本国と植民地×4 つの枝（労働・役務・財の近い式・財の日ごと）。役務の近い式の枝は fx/serviceprice で消した
         Assert.Equal(seq, par);
     }
 }

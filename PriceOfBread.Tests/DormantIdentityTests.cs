@@ -27,7 +27,7 @@ public class DormantIdentityTests
         // ★ChilledMeatEnabled は 2026-09-04 に 1.0 で**点火**＝この表から外した。
         // ★AiBureaucracyFromPrereq は 2026-10-17 (389) に 2 で**点火**（欲しい法が官僚制度の前提で止まったとき、法律タブの門も通る法だけ官僚制度の目標を上げる）＝この表から外した。(599) で旗ごと削除（RetiredFields）。
         // ★StateEduDemandInFront（(452) 国庫の教育の買いたい分を値段が読む需要へ）は 2026-10-20 に 1 で**点火**（腕 B・止める線に当たらず）＝この表から外した。
-        // ★ServiceClosedFixedPoint（(spa) A′ 役務の不動点の閉じた式）は 2026-10-23 に 1 で**点火**（S1c・ServiceClosedMaxCurv=0.01）＝この表から外した。
+        // ★ServiceClosedFixedPoint（(spa) A′ 役務の不動点の閉じた式）は 2026-10-23 に 1 で**点火**（S1c）＝この表から外した。
         // ★LaborClosedForm（(spb) 案 B 労働の閉じた式）は 2026-10-24 に 1 で**点火**＝この表から外した。
         // ★UrbanCapOff（(687) 線 urb2）は 2026-10-30 に 1 で**点火**＝この表から外した。(812) で旗ごと焼き込んだ（RetiredFields）。
         // ★DependencyCycleBreak（(1064) c101vs 宗主と属国の輪を切る）は 2026-11-12 に 1 で**点火**＝この表から外した。旗 0 の経路の番人は DependencyCycleTests（旗を明示）。
@@ -399,6 +399,7 @@ public class DormantIdentityTests
         "TechMultipliersOff", "TechGateByDiscovery", "EraOff",   // (843) c68ui：技術水準の削除の段6（段1・3・4 の旗の焼き込み・既定 1 の経路だけ残した）
         "ExpeditionTechLevel", "ExpeditionTechFloor", "TechMilLowFloor", "TechMilFullLevel", "ModernizationTechLagCost",   // (843) c68ui：TechMultipliersOff の焼き込みで読み手が無くなった技術の倍率の係数 5 本
         "MinimumWageLawGate", "InheritanceLawGate", "AntitrustGate", "NationalizationGate",   // (843) c68ui：I3 の残り 4 本（法の旗・既定 1 の経路だけ残した）
+        "ServiceClosedMaxCurv",   // fx/serviceprice：役務の値段の帯を外した線。帯の端の不動点の近い式の許しの幅（式ごと消した）
         "ServiceClosedFixedPoint", "LaborClosedForm", "HouseholdCreditStapleOnly", "StapleElasticityZero", "StateEduDemandInFront", "ArmsStockEnabled", "BaseArmsStockEnabled",   // (843) c68ui：I1 経済の旗（既定の経路だけ残した）
         "DistanceMarginScale",   // (843) c68ui：B12 既定 1.0 の距離の物差し（×1.0 の因子の除去）
         "MilitaryBudgetNeedCapped", "RegionalPriceBaseExcludesColonies", "MachineCastIronRecipe", "ParishEduFunded", "ChilledMeatEnabled", "KeroseneFromOilEnabled", "HouseholdProductionEnabled",   // (811) c13ia：Simulation.cs の旗の焼き込み（どれも既定 1 で点火済み＝旧の枝は消した。番人は MilitaryTests・IvfInitialValuesTests・ReformPathTests・HouseholdProductionTests ほか）

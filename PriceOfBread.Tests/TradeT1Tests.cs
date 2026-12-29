@@ -36,7 +36,7 @@ public class TradeT1Tests
         var sim = Make();
         sim.StartWarmup();
         for (int q = 0; q < 4; q++) sim.StepQuarter();
-        int rows = 0, partial = 0, uninv = 0, moved = 0;
+        int rows = 0, partial = 0, uninv = 0, moved = 0, water = 0;
         foreach (var n in sim.Nations)
         {
             var w = n.World;
@@ -45,6 +45,7 @@ public class TradeT1Tests
                 foreach (var p in r.Producers) p.T1Base = p.T1OutPrev = p.T1Mc = 0;
                 var outPrev = new Dictionary<Producer, double>();
                 foreach (var p in r.Producers) outPrev[p] = p.Output;
+                double order = r.Markets[Catalog.InfrastructureId].LastDemand;
                 EconomyStep.Run(r, w.Coef, LaborSupply.LawHoursOutput(w.WorkHours), w.Bank, w);
                 foreach (var p in r.Producers)
                 {
@@ -52,6 +53,12 @@ public class TradeT1Tests
                     if (p.GoodId < 0 || p.GoodId >= r.Markets.Length) continue;
                     double price = r.Markets[p.GoodId].Price;
                     double hat = PHatOne(p, price, w.Coef);
+                    if (EconomyStep.MakesToOrder(p) && p.T1Base >= 0)   // 水道局は先月の注文まで・上がりは待たない。写しの P̂ の読み手は州をまたぐ清算だけで、運べない上下水道は読まない＝手で直して比べる
+                    {
+                        double target = p.T1Base * EconomyStep.ProfitFactor(p, price, p.T1Mc, w.Coef);
+                        double plan = Math.Min(order, Math.Max(target, p.T1OutPrev + w.Coef.SupplyAdjustSpeed * (target - p.T1OutPrev)));
+                        hat = (!(target > 0) && plan < w.Coef.TargetStockFloor ? 0 : plan) * p.LastInputFill; water++;
+                    }
                     Assert.True(Near(hat, p.MadeOutput, 1e-12), $"P̂ {hat} ≠ 供給の産出 {p.MadeOutput}（{Catalog.Goods[p.GoodId].Name}・{r.Name}）");   // (2102) c314lb 手の式の読み手を作った量へ（事前登録 8.）
                     Assert.Equal(outPrev[p], p.T1OutPrev);
                     rows++;
@@ -66,6 +73,7 @@ public class TradeT1Tests
         Assert.True(partial >= 20, "採算が境の生産者が少ない " + partial);
         Assert.True(moved >= 100, "産出が動いた生産者が少ない（Toward を通っていない）" + moved);
         Assert.True(uninv >= 10, "未発明の写しが少ない " + uninv);
+        Assert.True(water >= 1, "水道局の行が無い");
     }
 
     [Fact]
