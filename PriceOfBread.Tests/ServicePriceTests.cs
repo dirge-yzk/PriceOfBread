@@ -10,6 +10,9 @@ namespace PriceOfBread.Tests;
 /// 期待値は紙の盤の手の数（需要の式と〈採算は費用で 0・費用の 1.5 倍で 1〉を逆に解いた値）で、本体の式を呼ばない。</summary>
 public class ServicePriceTests
 {
+    private readonly Xunit.Abstractions.ITestOutputHelper _out;
+    public ServicePriceTests(Xunit.Abstractions.ITestOutputHelper o) { _out = o; }
+
     /// <summary>作り手 1 つの盤：人数・1 人が作る量・費用。投入を持たない（費用は自分の手間賃だけ）。</summary>
     internal readonly record struct Maker(double Heads, double Each, double Cost);
 
@@ -229,6 +232,66 @@ public class ServicePriceTests
         Near(1, log[^1].PriceOverCost, 0.01);
         Assert.All(log, x => Assert.InRange(x.Sold, 85 - 1e-6, 100 + 1e-6));
         Assert.All(log.Skip(24), x => Near(100, x.Sold, 1e-3));
+    }
+
+    /// <summary>工場 5 つ（製品 1 に労働力 .5・技師 .02）と水道局（労働力 .5・技師 .2・能力は国の注文の 150 倍）が同じ技師を買う 1 州を、本体の 1 か月（EconomyStep.Run）と値段の歩で回す。動く値段は水だけ＝ほかは据え置き、工場の品は毎月よその州が全部買う。
+    /// 60 か月目に水の費用が 2.6 から 1.0 へ落ちる（値段は 1 か月に 38% までしか下がらない＝水道局は全員で作れば儲かる月。1.6 への落ちは 1 か月で追いつくので、何も試さない）。<paramref name="left"/>＝その月に残っていた水（国の注文の何か月分か）。
+    /// 注文を見ずに計画すると、水道局が技師を全部取り、ほかの工場が一斉に止まって、工場労働者が失業する（設計 D:/PoB_work/spare_1205/root1229_watersurge.md §1・§5〈AI の推奨・確認待ち〉）。
+    /// ⚠突然変異 3 つを 1 つずつ入れて回した：計画を注文で切らない→届き .22・作った量 .22 倍・失業 .68・計画 23 倍（2 行とも赤）／作りたい量を注文で切らない→届き .71・作った量 .71 倍（2 行とも赤）／水の傷みを月 .005 へ戻す→残り水 5 か月分の行が、残り 5.0 か月分・作った水 .51 倍で赤（残り水 0 の行は緑のまま）。</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    public void 水の費用が急に落ちても_同じ州の工場は技師を取られず_作り続ける(double left)
+    {
+        const int g = Catalog.InfrastructureId, L = Catalog.LaborId, A = Catalog.AdvLaborId, shock = 60;
+        int[] made = [Catalog.LumberId, Catalog.FurnitureId, Catalog.ClothingId, Catalog.CementId, Catalog.SteelId];
+        static Pop P(int cls, string name, double n) => new() { ClassId = cls, ClassName = name, IsUrban = true, Size = n, Savings = new MoneyStock(1e9) };
+        var c = new Coefficients();
+        var markets = Enumerable.Range(0, Catalog.Goods.Length).Select(_ => new Market { Price = 1.0, TargetStock = 1 }).ToArray();
+        foreach (int f in made) { markets[f].Price = 10; markets[f].LastDemand = 100; }
+        var works = new Producer { GoodId = g, RecipeName = "水道局", BuysLabor = true, LaborPopIndex = 0, OwnerPopIndex = 2, Inputs = [new Input(L, 0.5), new Input(A, 0.2)] };
+        Pop[] pops = [P(2, "労働者", 340), P(4, "技師", 10), .. made.Select((_, i) => P(3, "資本家" + i, 10))];
+        double order = c.InfraNeedPerUrban * pops.Sum(p => p.Size);
+        works.Productivity = 150 * order / pops[0].Size;
+        var hands = new Producer { GoodId = L, Productivity = 1, MarginalCost = 0.1, LaborPopIndex = 0, OwnerPopIndex = 0, Output = 340 };
+        var engineers = new Producer { GoodId = A, Productivity = 5, MarginalCost = 0.1, LaborPopIndex = 1, OwnerPopIndex = 1, Output = 15 };
+        var factories = made.Select((f, i) => new Producer { GoodId = f, Productivity = 10, MarginalCost = 0.1, LaborPopIndex = 2 + i, OwnerPopIndex = 2 + i, Output = 100, Inputs = [new Input(L, 0.5), new Input(A, 0.02)] }).ToArray();
+        var r = new Region
+        {
+            Id = 0, Name = "盤", Discovered = [.. Enumerable.Repeat(true, 4096)], Markets = markets, Pops = [.. pops], Producers = [hands, engineers, .. factories, works], InfraBudget = 1e9,
+            Goods = [.. made.Append(L).Append(A).Append(g).Select(id => { var x = Real(id); x.BaseNeed = 0; return x; })],
+        };
+        var all = r.Goods;
+        double hold = 0.5 * 1.0 + 0.2 * 1.0; var m = markets[g];
+        works.Output = m.LastDemand = m.LastProduced = order; m.Price = 2.6;
+        double Need() => 0.2 * order + 0.02 * factories.Sum(s => s.Output);
+        double Shops() => made.Sum(f => markets[f].LastProduced);
+        double before = 0, fill = 1, shops = 1, jobless = 0, over = 0, water = 1, stock = 0;
+        for (int t = 0; t < shock + 12; t++)
+        {
+            if (t == 36) engineers.Productivity *= 1.2 * Need() / markets[A].LastProduced;   // 技師を足りの 1.2 倍へ
+            if (t == shock)
+            {
+                before = Shops(); m.Stock += left * order;
+                Assert.InRange(markets[A].LastProduced / Need(), 1.1, 1.3);   // 前提：技師は足りの 1.2 倍前後
+                Assert.InRange(works.Capacity / m.LastDemand, 140, 160);
+                Assert.InRange(pops[0].UnemploymentRate.Value, 0, 0.3); Assert.Equal(1, markets[A].LastRation.Value, 9); Near(order, m.LastSold, 0.02);
+            }
+            works.MarginalCost = (t < shock ? 2.6 : 1.0) - hold;
+            r.Goods = [all[^1]]; r.LiveDirty = true; MarketFlow.StepDay(r, c, 30); r.Goods = all; r.LiveDirty = true;   // 値段の歩は水だけ
+            if (t == shock && left == 0) Assert.True(m.Price > 1.5 * 1.0, "前提が崩れた：値段が費用の上に取り残されていない");
+            double last = m.LastDemand;
+            EconomyStep.Run(r, c);
+            if (t >= shock)
+            {
+                fill = Math.Min(fill, markets[A].LastRation.Value); shops = Math.Min(shops, Shops() / before); jobless = Math.Max(jobless, pops[0].UnemploymentRate.Value);
+                over = Math.Max(over, works.Output / last); if (t > shock + 2) water = Math.Min(water, m.LastProduced / order); stock = Math.Max(stock, m.Stock / order);
+            }
+            foreach (int f in made) { markets[f].Stock = 0; markets[f].LastDemand = 100; }
+        }
+        string log = $"技師の届き {fill:F3}・工場の作った量 {shops:F3} 倍・失業 {jobless:F3}・計画÷先月の注文 {over:F3}・作った水÷注文 {water:F3}・残った水 {stock:F3} か月分";
+        _out.WriteLine($"[記録] 工場 5 つと水道局（残り水 {left} か月分）：{log}");
+        Assert.True(fill >= 0.8 && shops >= 0.75 && jobless <= 0.5 && over <= 5 && water >= 0.85 && stock <= 1, log);   // 今の本体は 1.000・1.000 倍・.059・1.000・1.000・0
     }
 
     /// <summary>止まっている水道局の再開の注文も、国の注文の 3% まで（能力の 3% なら、能力 3,000 倍で必要の 90 倍の鋼を注文する）。材料が届いた次の月には、注文の全量へ戻る。</summary>
