@@ -81,6 +81,19 @@ public class SupplyShipTests
         Near(100 / s.LastTradePotential, s.LastTradeThrottle, "律速率＝船腹÷海の潜在量");
     }
 
+    /// <summary>止める線 L3 が読む計器の列 seaCapEnd の値。船腹 100 を海の潜在量 100 と 300 の 2 州で分け（取り分 0.25 と 0.75）、港の設備は 7 と 0＝25＋7 と 75＋0。</summary>
+    [Fact]
+    public void K1e_計器の海の容量は船腹の全部の取り分と港の設備の和()
+    {
+        var (_, uk, _, cols) = Board();
+        foreach (var r in uk.Regions) { r.LastTradePotential = 0; r.PortCapacity = 0; r.LastPortFrozen = false; }
+        var s = Ports(uk)[0]; s.LastTradePotential = 100; s.PortCapacity = 7; cols[0].LastTradePotential = 300;
+        uk.ShipCapacity = 100; Assert.Equal(1.0, uk.Coef.PortCapToThroughput);
+        int cap = Array.IndexOf(Instruments.RegionExtraHeaderText.Split('\t'), "seaCapEnd"); var rows = Instruments.RegionExtraRows(uk);
+        double Cap(Region r) => double.Parse(rows[r].Split('\t')[cap], System.Globalization.CultureInfo.InvariantCulture);
+        Near(32, Cap(s), "本国の港の海の容量"); Near(75, Cap(cols[0]), "植民地の州の海の容量"); Near(107, uk.Regions.Sum(Cap), "国の和＝船腹 100＋港の設備 7");
+    }
+
     [Fact]
     public void K1b_運賃は船腹の比で受け取り植民地の多さで減らない()
     {

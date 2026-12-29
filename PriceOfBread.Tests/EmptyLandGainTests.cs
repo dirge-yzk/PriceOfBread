@@ -401,4 +401,31 @@ public class EmptyLandGainTests
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
+
+    /// <summary>月の見張り（Instruments.LandMonth）を試験から直に呼ばず、本体の月の歩だけで 5 年後の列を埋める＝本体が月に 1 回呼ぶ事を見る。</summary>
+    [Fact]
+    public void 侵略の表の5年後の土地の数は本体の月の歩だけで埋まる()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_land7_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Instruments.Configure(dir, null);
+            var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("スウェーデン")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };   // 手の盤（Board）は層と州を手で抜く＝お金の保存の検査に当たるので、月を進めるここでは使わない
+            sim.StepQuarter();
+            var w = sim.Nations[0].World; var me = w.SelfPower!; var r0 = w.Region;
+            Instruments.Phase(sim, 1789UL, "open");
+            foreach (var g in Catalog.Goods) if (g.Nutrition > 0 && !g.NonTradeable) r0.Markets[g.Id].Stock = 1e6;
+            r0.Markets[Catalog.QuinineId].Stock = 1e6; r0.Markets[Catalog.SailingShipId].Stock = 1e6;
+            me._fleetDriven = false; me.NavalShare = new Share(0.5); me.Military = 1e9; me.LandSurplus = 1e12;
+            var t = Empty(sim.Diplomacy, "カザフ草原", 0.5, Land("アクモラ", 800)); bool can = w.CanInvade(t, out var why); Assert.True(can, $"前提：侵略の門 {why}");
+            Assert.True(w.Invade(t));
+            foreach (var n in sim.Nations) { n.World.Tick += Calendar.DaysPerYear * 5L - Calendar.DaysPerQuarter; n.World.Year += 5; }   // 窓（取った月から 60〜71 か月）の 1 四半期前へ暦だけをずらす
+            for (int q = 0; q < 6; q++) sim.StepQuarter();
+            Assert.Equal(RegionTier.Colonial, w.Regions.Single(r => r.Name == "アクモラ").Tier);   // 前提：窓の終わりまで植民地格のまま持っている
+            Instruments.Close(sim);
+            var inv = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "invade_s1789.tsv")); double G(string col) => double.Parse(inv[1].Split('\t')[Array.IndexOf(inv[0].Split('\t'), col)], System.Globalization.CultureInfo.InvariantCulture);
+            Near(1, G("land5yHeldCount")); Assert.True(double.IsNaN(G("land20yHeldCount")));
+        }
+        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
 }
