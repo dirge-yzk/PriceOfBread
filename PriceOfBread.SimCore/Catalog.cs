@@ -455,12 +455,14 @@ public static class Catalog
         new("ソルベー法", SodaAshId, "ソルベー法", DiscoveryField.Process, 1860),
         new("電解", SodaAshId, "電解", DiscoveryField.Process, 1890, After: "石炭火力"),
         new("鋳鉄の骨組み", BuildingId, "鋳鉄の骨組み", DiscoveryField.Process, 1790),
+        new("細菌学", HealthcareId, "消毒の診療", DiscoveryField.Process, 1880),   // 昔の診療を退かせる（Retirements）。効きは CareRecipes
     ];
     public const int NoGood = -1;
 
     private static readonly (int Good, string Recipe, int SuccessorGood, string SuccessorRecipe)[] Retirements =
     [
         (SteamEngineId, "鋳鉄の機関", SteelId, ""),
+        (HealthcareId, "", HealthcareId, "消毒の診療"),   // 昔の診療と消毒の診療の門は同時に開かない＝医者を 2 度数えない
     ];
 
     private static readonly int[] WeaponSuccessorGoods = [RifleId, ArtilleryId];
@@ -500,6 +502,19 @@ public static class Catalog
     {
         foreach (var r in OpenRecipes) if (r.Good == good && r.Recipe == recipe) return r.Materials;
         throw new System.ArgumentException($"開いた作り方の表に無い：{good}/{recipe}");
+    }
+
+    /// <summary>発見で開く診療の作り方：材料と、扶養力へ足す分 CapacityGain（全ての住民が必要を満たした時の割合）。作り手の材料もこの表から読む（量を 2 か所に持たない）。
+    /// 表に無い作り方＝昔の診療の効きは 0（細菌学の前の医者は、死をほとんど減らさなかった）。0.6 は、消した係数 1.2×0.5 をそのまま移した数＝扶養力を消す計画と一緒に消す。〔設計 root1229_doctoreffect〈AI の推奨・確認待ち〉〕</summary>
+    public static readonly (string Recipe, Input[] Materials, double CapacityGain)[] CareRecipes =
+    [
+        ("消毒の診療", [I(MedicineId, 0.10), I(SoapId, 0.05)], 0.6),
+    ];
+
+    public static double CareCapacityGain(string recipe)
+    {
+        foreach (var r in CareRecipes) if (r.Recipe == recipe) return r.CapacityGain;
+        return 0;
     }
 
     public static readonly int[] DiscoveryAfter = BuildDiscoveryAfter();

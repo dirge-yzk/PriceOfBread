@@ -511,6 +511,7 @@ public sealed class Simulation
         AddArtisanProducers(producers, artisanIdx: pops.Count - 1);   // 職人の工房（工場との並存レシピ）
         AddAlternateRecipes(producers, new Coefficients());   // AddAlternateRecipes〔履歴 Simulation.cs#35〕
         AddChurchSchool(producers, clergyIdx: 5, new Coefficients());
+        AddCareRecipes(producers, doctorIdx: 8);
         return [new Region
         {
             Id = 0, Name = "フランス本土",
@@ -784,6 +785,7 @@ public sealed class Simulation
         // AddAlternateRecipes〔履歴 Simulation.cs#74〕
         AddAlternateRecipes(producers, coef);   // AddAlternateRecipes〔履歴 Simulation.cs#75〕
         AddChurchSchool(producers, clergyIdx: 6, coef);
+        AddCareRecipes(producers, doctorIdx: 9);
         var region = new Region
         {
             Id = id, Name = city, IsPort = p.Coastal, Resources = resources, Culture = culture, Religion = religion,   // TariffInterest は CheckSecession で実利から毎期算出〔履歴 Simulation.cs#76〕
@@ -1082,11 +1084,22 @@ public sealed class Simulation
         producers.Add(new Producer { GoodId = Catalog.FarmLaborId, Productivity = LaborProductivity * FullChainProductivityScale, Output = pops[peasantIdx].Size * 0.3, MarginalCost = 0.3, LaborPopIndex = peasantIdx, OwnerPopIndex = peasantIdx, RentShare = default });
         // 教育：教師の学校（書籍を使う）。聖職者の学校は AddChurchSchool の別の行。〔履歴 Simulation.cs#110〕
         producers.Add(new Producer { GoodId = Catalog.EducationId, Productivity = 5.0, Output = 1, MarginalCost = SchoolCostPerUnit, LaborPopIndex = teacherIdx, OwnerPopIndex = teacherIdx, RentShare = default, Inputs = [new Input(Catalog.BookId, SchoolMaterialPerUnit)] });
-        // 医療：医者が算出（医薬品を消費）。POPが買い、消費が人口扶養力に効く。供給は希少（1789＝富裕層しか医者にかかれない）。
-        producers.Add(new Producer { GoodId = Catalog.HealthcareId, Productivity = 4.0, Output = 1, MarginalCost = 0.3, LaborPopIndex = doctorIdx, OwnerPopIndex = doctorIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.HealthcareId].Inputs] });
+        // 医療：医者が算出（医薬品を消費）。POPが買う。供給は希少（1789＝富裕層しか医者にかかれない）。昔の診療は死を減らさない＝効くのは末尾の AddCareRecipes の診療だけ。
+        producers.Add(new Producer { GoodId = Catalog.HealthcareId, Productivity = CarePerDoctor, Output = 1, MarginalCost = CareCostPerUnit, LaborPopIndex = doctorIdx, OwnerPopIndex = doctorIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.HealthcareId].Inputs] });
         // 行政：官僚が算出（紙を消費＝文書行政）。国家が買う。初期は不足気味＝近世国家。
         producers.Add(new Producer { GoodId = Catalog.AdminId, Productivity = 3.0, Output = 1, MarginalCost = 0.3, LaborPopIndex = bureaucratIdx, OwnerPopIndex = bureaucratIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.AdminId].Inputs] });
         // 生産性は教育5.0/医療4.0/行政3.0＝希少で高価。〔履歴 Simulation.cs#111〕
+    }
+
+    private const double CarePerDoctor = 4.0;     // 医者 1 人の月の診療（どの作り方も同じ）
+    private const double CareCostPerUnit = 0.3;   // 診療 1 単位の医者の手間（同上）
+
+    /// <summary>発見で開く診療（Catalog.CareRecipes）を並びの末尾に足す。始まりの規模と産出は 0＝役務の作り手は眠らないので、規模が在ると開幕の月に医者が 2 本へ分かれる。
+    /// 発見した月：昔の診療の門が閉じ、この作り手の規模はまだ 0＝その月の診療は 0。月の末に規模が立ち、次の月から医者の全員が移る。</summary>
+    private static void AddCareRecipes(List<Producer> producers, int doctorIdx)
+    {
+        foreach (var (recipe, materials, _) in Catalog.CareRecipes)
+            producers.Add(new Producer { GoodId = Catalog.HealthcareId, RecipeName = recipe, Productivity = CarePerDoctor, Output = 0, Scale = 0, MarginalCost = CareCostPerUnit, LaborPopIndex = doctorIdx, OwnerPopIndex = doctorIdx, RentShare = default, Inputs = [.. materials] });
     }
 
     internal const string ChurchSchoolRecipeName = "教会の学校";
@@ -1320,6 +1333,7 @@ public sealed class Simulation
         producers.Add(new Producer { GoodId = Catalog.DomesticServiceId, Productivity = 1.0, Output = 0, MarginalCost = 0.3, LaborPopIndex = 11, OwnerPopIndex = 11, RentShare = default });
         AddAlternateRecipes(producers, coef);   // AddAlternateRecipes〔履歴 Simulation.cs#144〕
         AddChurchSchool(producers, clergyIdx: 5, coef);
+        AddCareRecipes(producers, doctorIdx: 8);
         var region = new Region
         {
             // 沿岸かどうかは landmass.json の coastal（一次データ）から引く。〔履歴 Simulation.cs#145〕
@@ -1984,27 +1998,40 @@ public sealed class Simulation
         return s;
     }
 
+    /// <summary>州の診療の効き＝Σ(その月に作った診療×作り方の効き)÷Σ作った診療。作った量が 0 の月は 0＝発見を知っているだけでは効かない。</summary>
+    internal static double CareGain(Region r)
+    {
+        double made = 0, gain = 0;
+        foreach (var p in r.Producers)
+        {
+            if (p.GoodId != Catalog.HealthcareId) continue;
+            double o = p.MadeOutput;
+            if (!(o > 0)) continue;
+            made += o; gain += o * Catalog.CareCapacityGain(p.RecipeName);
+        }
+        return made > 0 ? gain / made : 0;
+    }
+
     internal void DemographicStep()   // internal＝番人テスト（FamineTests 飢えた植民地の州は…）が月ごとに直接呼ぶ。可視性だけの変更
     {
         double pop = World.TotalPopulation;
         if (pop < 1e-9) return;
         var c = World.Coef;
         double baseline = 0.0; foreach (var ar in World.Regions) baseline += ar.AnchorPopulation;   // 錨 0（植民地格の州だけの国）でも飛ばさず門は下の capacity〔履歴 Simulation.cs#271〕
-        double litSum = 0, healthSum = 0, foodMet = 0, foodNeed = 0;
+        double litSum = 0, healthSum = 0, careSum = 0, foodMet = 0, foodNeed = 0;
         // (1575) S04-053 州の食の和も同じ環で取り、州の食料充足の平滑（SmoothRegionalFoodFill）が使う（POP をもう 1 周しない・国の和は旧と同じ順に足す）
         var regionFoodRaw = new double[World.Regions.Count];
         for (int ri = 0; ri < World.Regions.Count; ri++)
         {
-            double rMet = 0, rNeed = 0;
-            foreach (var p in World.Regions[ri].Pops) { litSum += p.Literacy * p.Size; healthSum += p.HealthFill * p.Size; foodMet += p.FoodMet; foodNeed += p.FoodNeed; rMet += p.FoodMet; rNeed += p.FoodNeed; }
+            double rMet = 0, rNeed = 0, rHealth = 0;
+            foreach (var p in World.Regions[ri].Pops) { litSum += p.Literacy * p.Size; healthSum += p.HealthFill * p.Size; rHealth += p.HealthFill * p.Size; foodMet += p.FoodMet; foodNeed += p.FoodNeed; rMet += p.FoodMet; rNeed += p.FoodNeed; }
+            if (rHealth > 0) careSum += rHealth * CareGain(World.Regions[ri]);   // 効きは州ごとに掛ける（国の平均どうしを掛けない）
             regionFoodRaw[ri] = rNeed > 1e-9 ? PoliticalQuantities.Clamp01(rMet / rNeed) : 1.0;
         }
-        // 医療の値は、住民が買えた医者の役務の充足だけで決まる（(2385)・台帳 A150）。社会保障の法と国庫の支払い率からの道は、給付と年金が住民の手持ちを増やす形だけ（薬の保険は医薬品だけに掛かり、医者の役務には直に届かない）。識字も読まない
-        double doctorCare = healthSum / pop;   // 医者の役務（医療財）の消費＝乳児死亡の低下。医者が居ない/買えない社会は人口が伸びにくい
-        // 実医療財の消費(HealthFill)の扱い。〔履歴 Simulation.cs#272〕
-        double healthcare = c.DoctorHealthcareSubstitute * doctorCare;
-        // 福祉の法の無い国でも、買えた医者の役務のぶん乳児死亡が下がる（英の死亡率の低下は福祉国家より 1 世紀早い）。〔履歴 Simulation.cs#273〕
-        // (2385) 上の行へ社会保障の項・頭打ち・下からの支えを戻さない（番人 HealthcareLiteracyGateTests）
+        // 〔履歴 Simulation.cs#272〕〔履歴 Simulation.cs#273〕医療の項＝住民が買えた診療の充足×その州の診療の効き（CareGain）の、人口の重みの平均。社会保障の法・支払い率・識字・政体・発見の有無は直に読まない（番人 HealthcareLiteracyGateTests）。
+        // 法や政体の値が結果へ直に掛かる道を戻さない（AI の言い方・元は台帳 A150 の〈似た物も消す〉）
+        double doctorCare = healthSum / pop;   // 医者の役務の充足（計器の欄だけが読む）
+        double healthcare = careSum / pop;
         // 実食料の連結（マルサスの積極的抑制）：主食充足 FoodFill（消費ベース∈[0,1]）が1未満＝凶作/過密/高騰で主食が買えない＝飢饉。
         // 食料は年単位の備蓄でならす（月次の振れを直に死へ変換しない＝餓死は数ヶ月の欠乏で起きる）＝緩やかな移動平均で扶養力に効かせる。
         double prevFood = World.FoodFill;
@@ -2071,7 +2098,7 @@ public sealed class Simulation
             ? c.LandRoomFertilityWeight * Math.Max(0, arableSum / ruralSum - 1.0) : 0;
         // 無上限だと米は西部解錠後 landRoom≈3.7＝出生倍率4.7倍→年6.4%成長（史実3.09%・生物学的上限約4%）。〔履歴 Simulation.cs#283〕
         landRoom = Math.Min(landRoom, c.LandRoomFertilityCap);
-        double capacity = capacityBaseline * (1 + c.HealthcareCapacityBonus * healthcare
+        double capacity = capacityBaseline * (1 + healthcare
                                         - c.UrbanCapacityPenalty * World.UrbanShare + c.FoodCapacityWeight * (World.FoodFill - 1.0)
                                         + c.SanitationCapacityWeight * World.UrbanShare * (sanitation - 1.0)) * WorkHoursCapacity(World.WorkHoursValue, c);   // WorkHoursCapacity〔履歴 Simulation.cs#285〕
         if (!(capacity > 1e-9)) return;   // 〔履歴 Simulation.cs#347〕門＝錨 0 かつ耕地の無い世界（較正の小世界・扶養力 0）は人口の段を飛ばす（否定形＝NaN も飛ばす側）
