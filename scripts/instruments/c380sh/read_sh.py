@@ -85,6 +85,58 @@ def records(A, B):
     print('  商船の欲しい量の行き先（線・世界・20 種の和）')
     for y in range(1790, 1950, 20):
         t = {c: math.fsum(A[s].get((c, y), 0.0) for s in A) for c in BUY}; w = max(1e-9, t[BUY[0]]); print(f'    {y}〜{y + 9}：' + '・'.join(f'{n} {t[c] / w:.2f}' for n, c in zip(('自分の州', '他の州', '金が足りない', '国に在庫が無い', '帆船', '汽船'), BUY[1:])))
+# --- 追加の記録（追記 2・腕の前の反証の中 2。元の補給の船の事前登録 7 に挙げた物。読めなくても止める線の答えは変えない）
+TECH = ('汽船', '装甲艦', '弩級戦艦'); FN = (WH, UK, 'スペイン', 'ネーデルラント', QN, '日本'); FY = (1820, 1850, 1913); GY = (1790, 1820, 1850, 1880, 1913, 1940); RY = (1790, 1820, 1850, 1880, 1910); DEC = tuple(range(1790, 1950, 10)); ON = (WH, 'ロシア', 'フランス', UK)
+def more(a):
+    d, s = a; o = {}
+    def add(k, v): o[k] = o.get(k, 0.0) + v
+    for q, n, r in ((int(q), n, r) for k, q, n, r in rows(d, 'disc', s, ('kind', 'quarter', 'nation', 'row')) if k == 'E' and r in TECH): o[r] = min(o.get(r, (9999, '')), (q, n))
+    for c, q in rows(d, 'canal', s, ('canalId', 'openedQuarter')):
+        if c == 'suez' and int(q) >= 0: o['suez'] = int(q)
+    sh = {}
+    for q, y, n, p, x in rows(d, 'nation', s, ('quarter', 'year', 'nation', 'populationK', 'shipSteamShare')):
+        if int(q) < 0: continue
+        if int(y) in YEARS: add(('pop', int(y)), num(p, 'populationK') / (3 if y == '1783' else 4))
+        if '汽船' in o and n == o['汽船'][1]: sh.setdefault(int(y), []).append(num(x, 'shipSteamShare'))
+    if '汽船' in o: y0 = 1783 + o['汽船'][0] // 4; z = [st.mean(sh[y]) for y in range(y0 + 11, min(y0 + 20, 1950) + 1) if y in sh]; o['share'] = st.mean(z) if z else None
+    for y, n, *v in rows(d, 'warentry', s, ('year', 'nation', 'r_ok', 'r_ship', 'r_surplus')):
+        for g in (WH, n):
+            for c, x in zip(('通った', '船が不足', '陸の余りが無い'), v): add((c, int(y) > 1850, g), num(x, c))
+    for y, n in rows(d, 'invade', s, ('year', 'targetIsNation')): add(('iv', n != '0', int(y) > 1850), 1)
+    for c, in rows(d, 'wars', s, ('civilWarFlag',)): add(('war', c == '1'), 1)
+    for y, n, c, t, f in rows(d, 'trnation', s, ('year', 'nation', 'shipCapacityEnd', 'shipTargetIndex', 'freightReceivedGoldPerYear')):
+        if c == 'nan': continue
+        c, t, y = num(c, 'cap'), num(t, 'tgt'), int(y)
+        for g in (WH, n): add(('c', y // 10 * 10, g), c); add(('t', y // 10 * 10, g), t); add(('over', y // 10 * 10, g), max(0.0, c - t)); add(('fr', y, g), num(f, 'freight'))
+    for q, n, t in rows(d, 'region', s, ('quarter', 'nation', 'tier')):
+        if t == 'Colonial' and q in ('148', '268', '520'): add(('col', int(q), n), 1)
+    for y, g, m in rows(d, 'nationgood', s, ('year', 'good', 'producedQty')):
+        if g in ('漁獲', '干物') and int(y) in GY: add((g, int(y)), num(m, 'producedQty'))
+    for y, r, w, k in rows(d, 'trroute', s, ('year', 'routeCode', 'weightUnitsPerYear', 'realSeaKm')):
+        if r == '1': add(('w', int(y)), num(w, 'weight')); add(('wk', int(y)), num(w, 'weight') * num(k, 'realSeaKm'))
+    return s, o
+def extra(am, as_, bm, bs):
+    X = []
+    for dm, ds in ((bm, bs), (am, as_)):
+        with ProcessPoolExecutor(int(os.environ.get('READ_POOL', '6'))) as ex: X.append(dict(ex.map(more, [(dm, s) for s in range(1, 11)] + [(ds, s) for s in range(11, 21)])))
+    B, A = X; S = range(1, 21); m = lambda W, *k: st.mean(W[s].get(k, 0.0) for s in S); ar = lambda *k, p='.1f': f'{m(B, *k):{p}}→{m(A, *k):{p}}'
+    print('== 追加の記録（種 1〜20 の平均・基線→線・採否に使わない）')
+    for t in TECH:
+        for lab, W in (('基線', B), ('線', A)):
+            h = [W[s][t] for s in S if t in W[s]]; c = {}
+            for _, n in h: c[n] = c.get(n, 0) + 1
+            print(f'  {t}が出た種（{lab}）：{len(h)}/20・1850 年まで {sum(q < 268 for q, _ in h)}' + (f'・初めの年の中央 {1783 + st.median(q for q, _ in h) / 4:.0f}・' + '・'.join(f'{n} {x}' for n, x in sorted(c.items(), key=lambda z: -z[1])[:4]) if h else ''))
+    for lab, W in (('基線', B), ('線', A)):
+        h = [1783 + W[s]['suez'] / 4 for s in S if 'suez' in W[s]]; v = [W[s]['share'] for s in S if W[s].get('share') is not None]
+        print(f'  スエズの開いた種（{lab}）：{len(h)}/20' + (f'・年の中央 {st.median(h):.0f}（{min(h):.0f}〜{max(h):.0f}）' if h else '') + f'｜最初に見つけた国の 11〜20 年後の汽船の割合：{len(v)} 種' + (f'・中央 {100 * st.median(v):.1f}%' if v else ''))
+    for n in (WH, QN, '日本', UK): print(f'  {n}の標的の試しの行：' + '｜'.join(f'{lab} ' + '・'.join(f'{c} {ar(c, late, n, p=".0f")}' for c in ('通った', '船が不足', '陸の余りが無い')) for lab, late in (('〜1850 年', False), ('1851 年〜', True))))
+    print('  侵略の件数：' + '・'.join(f'{a}{b} {ar("iv", k, l)}' for a, k in (('国の無い土地', False), ('国のある標的', True)) for b, l in (('〜1850 年', False), ('1851 年〜', True))) + f'｜戦争 {ar("war", False)}・内戦 {ar("war", True)}')
+    for n in ON: print(f'  {n}の船腹÷目標（10 年の和の比・括弧は船腹のうち目標を超えた分の割合）：' + '・'.join(f'{y} ' + '→'.join(f'{st.mean(W[s].get(("c", y, n), 0.0) / max(1e-9, W[s].get(("t", y, n), 0.0)) for s in S):.2f}（{st.mean(W[s].get(("over", y, n), 0.0) / max(1e-9, W[s].get(("c", y, n), 0.0)) for s in S):.2f}）' for W in (B, A)) for y in DEC[3::2]))
+    print('  運賃の受け取りの割り %：' + '｜'.join(f'{n} ' + '・'.join(f'{y} ' + '→'.join(f'{100 * m(W, "fr", y, n) / max(1e-9, m(W, "fr", y, WH)):.1f}' for W in (B, A)) for y in FY) for n in FN[1:]))
+    print('  運賃の受け取り（世界・線÷基線）：' + '・'.join(f'{y} {rat(A, B, ("fr", y, WH))}' for y in FY))
+    print('  植民地格の州の数：' + '｜'.join(f'{n} ' + '・'.join(f'{1783 + q // 4} {ar("col", q, n)}' for q in (148, 268, 520)) for n in (UK, 'スペイン', 'ネーデルラント', QN, '日本')))
+    for lab, k, Y in (('世界の人口', 'pop', YEARS), ('漁獲の作った量', '漁獲', GY), ('干物の作った量', '干物', GY)): print(f'  {lab}：' + '・'.join(f'{y} {rat(A, B, (k, y))}' for y in Y))
+    print('  海の荷（名指しの組だけ）の重さ：' + '・'.join(f'{y} {rat(A, B, ("w", y))}' for y in RY) + '｜平均の km ' + '・'.join(f'{y} ' + '→'.join(f'{m(W, "wk", y) / max(1e-9, m(W, "w", y)):,.0f}' for W in (B, A)) for y in RY))
 def self():
     def w(d, t, s, h, R): open(f'{d}/{t}_s{s}.tsv', 'w', encoding='utf-8', newline='\n').write('\n'.join('\t'.join(map(str, r)) for r in [h, *R]) + '\n')
     with tempfile.TemporaryDirectory() as T:
@@ -95,7 +147,7 @@ def self():
                 w(d, 'trnation', s, ('year', 'nation', 'shipCapacityEnd', 'shipTargetIndex', *BUY), [(y, n, 10, 10, *(1,) * 7) for y in YEARS for n in NATS])
                 w(d, 'nation', s, ('quarter', 'year', 'nation', 'realGdpPerYear'), [((y - 1783) * 4, y, n, 5) for y in YEARS for n in NATS])
                 w(d, 'nationgood', s, ('year', 'good', 'producedQty', 'demandQty', 'priceMeanGold'), [(y, '帆船', 1, 1, 1) for y in YEARS])
-                w(d, 'disc', s, ('kind', 'quarter', 'nation', 'row'), [('E', 200, UK, '汽船')])
+                w(d, 'disc', s, ('kind', 'quarter', 'nation', 'row'), [('E', 200, UK, '汽船')])   # 追加の記録の表は置かない＝読めなくても終了の番号が変わらない事を見る
             return d
         b = make('b', 100, 2); ok = True
         for n, sea, col, want in (('同じ', 100, 2, 0), ('L3 の下', 84.9, 2, 1), ('L3 の上', 85.1, 2, 0), ('L4 の上', 100, 6, 1), ('L4 の端', 100, 5, 0)):
@@ -105,5 +157,7 @@ def self():
 def main(am, as_, bm, bs):
     try: A, B = load(am, as_), load(bm, bs); hit = lines(A, B); records(A, B)
     except Exception: traceback.print_exc(limit=2); print('## 結び（終了 2）：決められない'); return 2
+    try: extra(am, as_, bm, bs)
+    except Exception: traceback.print_exc(limit=2); print('★追加の記録は出せない（止める線の答えは上の表だけで決まる）')
     print(f'## 結び（終了 {1 if hit else 0}）：' + ('★止める線に当たった：' + '・'.join(hit) if hit else '止める線 L3・L4 に当たらない')); return 1 if hit else 0
 if __name__ == '__main__': sys.exit(self() if sys.argv[1:] == ['self'] else main(*sys.argv[1:5]))

@@ -1,5 +1,6 @@
 # (2397) c380sh 突然変異（台本 scripts/instruments/c380sh/mut_sh.py・使い捨ての木 D:/PoB_work/c380sh_mut）。列＝番と変え方・予定・結果・一致・結びの行。28 件と対照 1 件のうち一致 29
 # 対照と m1〜m18・n1〜n9 は 2 本とも入った木 ca0309524（この後のコミットは件数の写しと文書だけ＝本体は同じ）、old は中間の頭の木 dc63a6da4
+# old が使った試験は前の版 21471dafe の 10 本：赤 9（S1〜S9）・S6b は着手前でも緑（その門だけでは新旧を分けない＝m8 で赤を示す）。S5b と S7b は後で足した試験で old の対象の外（S5b は m1・m2・m5・m13・m14、S7b は m2・m3・m6・m18 で赤）。どれも腕の前の反証の後の追記で、走りは同じ
 0 壊さない（対照・全部のクラス）	予定 緑	緑	一致	成功! -失敗: 0、合格: 91、スキップ: 0、合計: 91、期間: 1 m 23 s - PriceOfBread.Tests.dll (net10.0)
 m1 自分の州を先に買う	予定 S3_	赤 2：ShipBuyNationTests.S3_他の州の汽船を一容量あたりで比べて買う・ShipBuyNationTests.S5b_線路のある内陸の州は運賃が下がり_鉄道の分は売り手の州の投資家へ入る	一致	失敗! -失敗: 2、合格: 10、スキップ: 0、合計: 12、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
 m2 値段の順でなく州の番号の順	予定 S2_・S3_・S5_	赤 5：ShipBuyNationTests.S2_安い他の州から先に買う・ShipBuyNationTests.S3_他の州の汽船を一容量あたりで比べて買う・ShipBuyNationTests.S5_払いの和は売り上げと港までの運賃の和・ShipBuyNationTests.S5b_線路のある内陸の州は運賃が下がり_鉄道の分は売り手の州の投資家へ入る・ShipBuyNationTests.S7b_燃料の選びは次に買う州ごとの量で決まる	一致	失敗! -失敗: 5、合格: 7、スキップ: 0、合計: 12、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
