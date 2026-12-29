@@ -176,24 +176,53 @@ public class ArtisanEntryTests
         Is(10 - Rate * 10, eng.Size, "技師（中流の出 3%）", 1e-9);
         Is(10 + 0.250020833 + Rate * 10, art.Size, "職人（工場労働者から＋技師から）", 5e-9);
     }
+}
 
-    /// <summary>本体を回す盤：職人の 99% を工場労働者へ移しても、40 四半期で戻り始め、前の人数を大きく越えない（減る→稼ぎが上がる→入る→稼ぎが下がる）。</summary>
+/// <summary>本体を回す盤で、入り口（工場労働者から職人）が式どおりに働く事。計器 merch_s の道の人数を読むので、計器の組に置く。</summary>
+[Collection("Instruments")]
+public class ArtisanReturnTests
+{
+    /// <summary>職人の 99% を工場労働者へ移した世界で 40 四半期：入り口から入った人の和が、その時の人数と稼ぎの比から数えた手の和（0.03×F×N(x−1)÷(F＋xN)・N＝職人＋1 人）と合い、人数は増え、減らさない世界の最大を大きく越えない。
+    /// 幅 ±6%：F（工場労働者）だけは移った後の人数で読む。1 四半期に出る人は、商人と職人への入りの 3% ずつまで。ほかに専門職への昇格と生まれ・死も F を動かす（役務の値段の線の木で実測のずれは .1%・種 202〜206・2026-12-29）。〈終わり＞減らした直後〉は入り口を閉じても通る＝入り口を見ているのは手の和との比だけ。
+    /// 何倍まで戻るかは見ない（値は出力の［記録］）：職人は、店を閉じた商人や食えない専門職からも増え、釣り合いの人数は工場の品との値段の競り合いで決まる＝どちらも入り口の式の性質ではない。
+    /// 前の線〈40 四半期で 20 倍〉は出どころの式が無く、入り口から入る人の数が同じでも、ほかの職から職人へ流れ込む人が減っただけで割れた（役務の値段の線の木で 19.7 倍・2026-12-29）。最後の稼ぎの比で見る形も、入り口を閉じても通るので使わない。
+    /// 突然変異：入りを閉じる・入りの率を 10 分の 1 にする → 赤。</summary>
     [Fact]
     public void 職人が百分の一に減っても戻り行き過ぎない()
     {
-        (double Low, double End, double Peak) Run(double keep)
+        const double Rate = 0.03, One = 0.001;   // MiddleExitRatePerQuarter の既定と 1 人（千人の単位）を手で書く
+        (double Low, double End, double Peak, double Entered, double Hand) Run(double keep)
         {
             var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス"), WorldData.ByName("プロイセン")], seed: 1789UL) { DiplomacyFrozen = true };
             for (int q = 0; q < 2; q++) sim.StepQuarter();
             IEnumerable<Region> Rs() => sim.Nations.SelectMany(n => n.World.Regions).Where(r => r.ArtisanPopIndex >= 0 && r.MeritFromIndex >= 0 && r.Tier == RegionTier.Core);
             double All() => Rs().Sum(r => r.Pops[r.ArtisanPopIndex].Size);
             if (keep < 1) foreach (var r in Rs()) { var a = r.Pops[r.ArtisanPopIndex]; Pop.Blend(a, r.Pops[r.MeritFromIndex], a.Size * (1 - keep)); }
-            double low = All(), peak = 0, end = 0;
-            for (int q = 0; q < 40; q++) { sim.StepQuarter(); end = All(); peak = Math.Max(peak, end); }
-            return (low, end, peak);
+            double low = All(), peak = 0, end = 0, entered = 0, hand = 0;
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_artret_" + System.Guid.NewGuid().ToString("N"));
+            Instruments.Configure(dir, "*"); Instruments.SelectTables("merch_s");
+            try
+            {
+                for (int q = 0; q < 40; q++)
+                {
+                    sim.StepQuarter(); end = All(); peak = Math.Max(peak, end);
+                    foreach (var r in Rs())
+                    {
+                        if (Instruments.MidGet(r) is not { } m) continue;
+                        entered += Instruments.MerchStepGet(r).Route[1];   // 道 1＝工場労働者→職人（この四半期に実際に移った人数）
+                        double n = m[4 * Instruments.MidCols + Instruments.MidK] + One, x = m[4 * Instruments.MidCols + Instruments.MidX], f = r.Pops[r.MeritFromIndex].Size;   // 人を動かす前の人数と比
+                        if (x > 1) hand += Rate * f * n * (x - 1) / (f + x * n);
+                    }
+                }
+                return (low, end, peak, entered, hand);
+            }
+            finally { Instruments.Close(sim); Instruments.SelectTables(null); Instruments.Configure(null, null); if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true); }
         }
         var cut = Run(0.01); var asIs = Run(1);
-        Assert.True(cut.End > 20 * cut.Low, $"職人が戻らない：{cut.Low:F2}→{cut.End:F2} 千人");
+        System.Console.WriteLine($"[記録] 職人を百分の一にして 40 四半期：{cut.Low:F2}→{cut.End:F2} 千人（{cut.End / cut.Low:F2} 倍）・入り口から {cut.Entered:F1}・手の和 {cut.Hand:F1}・減らさない世界の最大 {asIs.Peak:F1}");
+        Assert.True(cut.Hand > cut.Low, $"盤：手の和 {cut.Hand:F2} が減らした後の人数 {cut.Low:F2} より小さい＝入り口を見ていない");
+        Assert.InRange(cut.Entered / cut.Hand, 0.94, 1.06);
+        Assert.True(cut.End > cut.Low, $"職人が戻らない：{cut.Low:F2}→{cut.End:F2} 千人");
         Assert.True(cut.Peak < 1.25 * asIs.Peak, $"戻りが行き過ぎた：最大 {cut.Peak:F1}・減らさない世界の最大 {asIs.Peak:F1} 千人");
     }
 }
