@@ -21,7 +21,7 @@ internal static class WaterBoard
     }
 }
 
-/// <summary>国の水（上下水道）の予算の番人（設計 root1229_waterbudget 版 2・事前登録 measurements/waterbudget_20261229_prereg.txt の W1〜W8）。
+/// <summary>国の水（上下水道）の予算の番人（設計 root1229_waterbudget 版 2・事前登録 measurements/waterbudget_20261229_prereg.txt の W1〜W8 と、反証の後に足した〈国庫が厚い月〉）。
 /// 予算＝min(都市の必要×今の値段, 段×行政の割合×使えるお金×州の水の必要÷国の行政の必要)。月初に、全ての予算と同じ支払い率を 1 度だけ掛ける。
 /// 期待は Fiscal.WaterBudget を呼ばず、盤の人数・値段・係数から手で書く。</summary>
 public class WaterBudgetTests
@@ -51,7 +51,7 @@ public class WaterBudgetTests
     private static void Near(double want, double got, string what, double rel = 1e-9) => Assert.True(Math.Abs(want - got) <= rel * Math.Abs(want), $"{what}：期待 {want:G17}・実 {got:G17}");
     private static void FullRate(World w) => Assert.Equal(1.0, w.FiscalFundingRatio.Value);
 
-    /// <summary>W1。利子と装備の後に残る歳入が 0 でも 2 倍でも、月初の水の予算は 1 ビットも動かない。⚠突然変異「元を残りの歳入（FiscalCapacityPerMonth）へ戻す」で赤。</summary>
+    /// <summary>W1。残りの歳入（FiscalCapacityPerMonth）だけが 0 でも 2 倍でも、月初の水の予算は 1 ビットも動かない。⚠突然変異「元を残りの歳入（FiscalCapacityPerMonth）へ戻す」で赤。</summary>
     [Fact]
     public void 残りの歳入が変わっても水の予算は動かない()
     {
@@ -59,7 +59,7 @@ public class WaterBudgetTests
         {
             var sim = MonthEnd(0.01); var w = sim.World;   // 財布が縛る盤
             Assert.True(w.FiscalCapacityPerMonth.Value > 0, "前提が崩れた：残りの歳入が 0");
-            w.FiscalCapacityPerMonth *= k; w.LastInterestPerMonth *= 1 + k;
+            w.FiscalCapacityPerMonth *= k;
             sim.StepDayClose(); FullRate(w);
             return w.Regions.Select(r => r.InfraBudget).ToArray();
         }
@@ -138,6 +138,25 @@ public class WaterBudgetTests
         Near(a.W.Regions[0].AdminBudget, b.W.Regions[0].AdminBudget, "行政の予算");
         Assert.True(b.Urb[0] > 1.1 * a.Urb[0], "前提が崩れた：都市の人が増えていない");
         Near(b.Urb[0] / a.Urb[0], b.W.Regions[0].InfraBudget / a.W.Regions[0].InfraBudget, "水の予算の比");
+    }
+
+    /// <summary>国庫が溜まりの線より厚い月も、首都（距離の割増 1）の必要 1 単位あたりの額は水と行政で同じ＝水も国庫の溜まりの分を使う。予算は、先月の歳入だけの財布より大きい。
+    /// 月初の決算は兵の給与の請求を 0 に戻してから溜まりの線を引くので、使えるお金の手の値とは比べず、行政の予算との比で見る。⚠突然変異「水だけに先月の歳入を渡す」で赤。</summary>
+    [Fact]
+    public void 国庫が厚い月は水も行政と同じく国庫の溜まりの分を使う()
+    {
+        var sim = MonthEnd(0.01); var w = sim.World; var r0 = w.Regions[0];
+        double revenue = w.LastRevenuePerMonth.Value;
+        var payers = w.Regions.SelectMany(r => r.Pops).ToList(); double held = payers.Sum(p => Math.Max(0, p.Savings.Value)), add = 2 * UtilityAgent.OpulenceLineOf(w) + 40 * revenue - w.Treasury.Value;
+        Assert.True(add > 0 && add < 0.5 * held, $"前提が崩れた：足す額 {add}・人の貯蓄 {held}");
+        World.Transfer((w, payers), (w, null, null), add, TreasuryCat.OtherIn, fromHeld: held);   // 国庫を溜まりの線の 2 倍以上へ（人の貯蓄から移す）＝線を超えた分が、先月の歳入の 2 倍を超える
+        Assert.Same(r0, Served(w)[0]); Assert.Equal(1.0, Fiscal.AdminDistanceMul(w, r0));
+        double need = Need(w, r0), whole = Whole(w, r0), adminNeed = w.Coef.AdminNeedPerPop * People(r0), thin = Purse(w, r0, revenue);
+        Assert.True(thin > 0, "前提が崩れた：先月の歳入だけの財布が 0");
+        sim.StepDayClose(); FullRate(w);
+        Assert.True(r0.InfraBudget < 0.9 * whole, "前提が崩れた：首都で財布が縛らない");
+        Near(r0.AdminBudget / adminNeed, r0.InfraBudget / need, "必要 1 単位あたりの額");
+        Assert.True(r0.InfraBudget > 2 * thin, $"国庫の溜まりの分が入っていない：予算 {r0.InfraBudget:G17}・先月の歳入だけの財布 {thin:G17}");
     }
 
     /// <summary>W6。払える額が請求に足りない月は、水の予算にも同じ支払い率が 1 度だけ掛かり、払った額は予算を超えない。⚠突然変異「率を掛け忘れる」「2 度掛ける」で赤。</summary>
