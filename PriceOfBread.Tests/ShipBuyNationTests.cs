@@ -105,12 +105,13 @@ public class ShipBuyNationTests
             var (_, w, c, b, rest, _) = Board(buyers: 3, steamKnown: true);
             Put(b[0], Sail, 1.7, 3.1); Put(b[2], Sail, 2.3, 2.9); Put(rest[0], Sail, 0.9, 2.9); Put(rest[1], Steam, 0.7, 2.7);
             b[0].Pops[b[0].MerchantPopIndex].SetSavings(4.3); b[1].Pops[b[1].MerchantPopIndex].SetSavings(7.7);
-            foreach (var r in w.Regions) r.Markets[Coal].Price = 0.3 + 0.07 * r.Id;
+            foreach (var r in w.Regions) r.Markets[Coal].Price = (r.Id + 1) / 13.0 * (r.Id % 4 == 1 ? 1000.0 : 1.0);   // 桁をばらす＝足す順を変えると平均の最後の桁が変わる並び
             if (reverse) w.Regions.Reverse();
+            double fuel = Transport.ShipFuelCost(w, c);   // 国で 1 つの燃料の費用（州ごとに違う石炭の値段の平均）
             Transport.Step(w, c);
             var d = new SortedDictionary<string, long>(StringComparer.Ordinal);
             void Add(string k, double v) => d.Add(k, BitConverter.DoubleToInt64Bits(v));
-            Add("容量", w.ShipCapacity); Add("汽船の割合", w.ShipSteamShare.Value); Add("国庫", w.Treasury.Value);
+            Add("燃料の費用", fuel); Add("容量", w.ShipCapacity); Add("汽船の割合", w.ShipSteamShare.Value); Add("国庫", w.Treasury.Value);
             foreach (var r in w.Regions)
             {
                 foreach (int g in new[] { Sail, Steam, Coal }) { Add($"{r.Name} 在庫 {g}", r.Markets[g].Stock); Add($"{r.Name} 需要 {g}", r.Markets[g].LastDemand); }
