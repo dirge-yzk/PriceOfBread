@@ -18,7 +18,7 @@ public static class Meritocracy
         double midRate = c.MiddleExitRatePerQuarter.Value;   // 中流の出と、商人の行き来の率
         double dischargeQ = Calendar.OverSteps(c.SoldierMigrationRatePerMonth.Value, Calendar.MonthsPerQuarter);
         double volunteers = 0; double? artisanMean = ArtisanMeanEarned(w);
-        _seatRegion = null; double seatPayRate = SeatPayRate(w, c, poolMemo, poolHave);   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
+        _seatRegion = null; double? titheOf = null; double seatPayRate = SeatPayRate(w, c, poolMemo, poolHave);   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
         if (ins) Instruments.SoldierVacBegin(w);
         foreach (var r in w.Regions)
         {
@@ -198,7 +198,7 @@ public static class Meritocracy
                     if (!upper || p.IsSoldier || p.Size <= Eps) continue;
                     if (r.ClergyPopIndex >= 0 && p == r.Pops[r.ClergyPopIndex] && p.Size <= c.ClergyFloorShare.Value * total) continue;
                     double pc = AssetPerCap(p);
-                    bool bills = p.BillDue > 0; if (bills && !keep.Known) keep = Fiscal.BillKeep.Of(w, r, Fiscal.TitheNow(w, c).Rate);
+                    bool bills = p.BillDue > 0; if (bills && !keep.Known) keep = Fiscal.BillKeep.Of(w, r, titheOf ??= Fiscal.TitheNow(w, c).Rate);
                     double anchor = FallAnchor(p, fallAvg, bills ? keep.Back(w, r, pi) : 0, c);
                     if (pc >= c.UpperFallThreshold * anchor) continue;
                     double depth = FallDepth(pc, c.UpperFallThreshold * anchor);

@@ -112,7 +112,7 @@ public class TaxMonthTests
         Is(120.0 / 140, Rate(140 * v - other), "請求 140 の支払い率");
     }
 
-    /// <summary>T3（0 の 438）：稼ぎが 100 から落ちた後の最初の徴収は、一番新しい稼ぎに掛かる：50 → 5・20 → 2・0 → 0。取るのは州の月の前＝月の頭の手持ちが、その分だけ減っている。
+    /// <summary>T3（0 の 438・取る時の門）：月の頭の手持ちは、一番新しい稼ぎの税を引いた後の額：稼ぎ 50 → 5・20 → 2・0 → 0。着手前の木は同じ額を州の月の後に取る＝額の側は前から同じで、赤になるのは月の頭の手持ち（1000）だけ。
     /// ⚠突然変異：請求の表の元を先月の欄（1 つ前の月の稼ぎ）へ戻す→10。</summary>
     [Fact]
     public void T3_取る額は一番新しい稼ぎに従い州の月の前に取る()
@@ -123,6 +123,18 @@ public class TaxMonthTests
             b.Earn(b.P, now * u, 100 * u); b.Month();
             Is(tax * u, b.W.LastTaxIncomePerMonth.Value, $"稼ぎ {now} の所得税"); Is(1000 - tax, b.Lux(b.P, LuxSavings) / u, $"稼ぎ {now} の月の頭の手持ち");
         }
+    }
+
+    /// <summary>T3b（0 の 438・2 か月の盤）：州の月が作った稼ぎの税は、次の州の月が始まる前に取り終わる＝2 か月目の頭の手持ちは、1 か月目の終わりの手持ち−1 か月目の稼ぎの 1 割。着手前は次の州の月の後（稼ぎが次の額に替わった後）に取る＝差 0。
+    /// ⚠突然変異：徴収を州の月の後へ戻す→差 0／請求の表の元を先月の欄へ戻す→1 か月目に置いた稼ぎ 100 の 10。</summary>
+    [Fact]
+    public void T3b_州の月が作った稼ぎの税は次の州の月の前に取り終わる()
+    {
+        using var b = new Board(); double u = b.P.Savings.Value / 1000;
+        b.Earn(b.P, 100 * u, 100 * u); b.Month();
+        double earned = b.P.EarnedPerMonth.Value, end = b.P.Savings.Value, head1 = b.Lux(b.P, LuxSavings);
+        Assert.True(earned > 0.1 * u && Math.Abs(earned - 100 * u) > 1 * u, $"前提：州の月が作った稼ぎ {earned / u} は、置いた 100 と違う");
+        b.Month(); Is(0.1 * earned / u, (end - (b.Lux(b.P, LuxSavings) - head1)) / u, "2 か月目の頭までに取った税");
     }
 
     /// <summary>T4：贅沢の割り当てが引く税は、同じ月に取った税＝一番新しい稼ぎ 50 の 5（1 つ前の月の稼ぎ 100 の 10 ではない）。⚠突然変異：割り当てへ渡す表だけ先月の欄で作る→10。</summary>
@@ -176,16 +188,17 @@ public class TaxMonthTests
         Assert.True(Math.Abs(gap) <= 0.05 * 27 * u, $"手持ちの増え−（稼ぎ−払い）＝{gap / u}（取り分 27）");
     }
 
-    /// <summary>T10：画面の見込み（今の率を渡した ForecastTax）は、次の月の頭に取る額と同じ。⚠突然変異：見込みだけ 1 つ前の月の稼ぎを読む→赤。</summary>
+    /// <summary>T10：画面の見込み（今の率を渡した ForecastTax）は、次の月の頭に取る額と同じ（所得・累進・人頭・土地の 4 つとも）。⚠突然変異：見込みだけ 1 つ前の月の稼ぎを読む→赤／見込みが人頭税を落とす→赤。</summary>
     [Fact]
     public void T10_画面の見込みは次の月の頭に取る額と同じ()
     {
-        using var b = new Board(); var w = b.W; w.LandTax = 0.2; w.Policy.LandTaxTarget = 0.2;
-        double u = b.P.Savings.Value / 1000; b.Earn(b.P, 50 * u, 100 * u); b.P.LandRentPerMonth = new MoneyPerMonth(30 * u);
+        using var b = new Board(); var w = b.W; w.LandTax = 0.2; w.Policy.LandTaxTarget = 0.2; w.ProgressiveTax = 0.1; w.Policy.ProgressiveTaxTarget = 0.1; w.PollTax = 0.1; w.Policy.PollTaxTarget = 0.1;
+        double u = b.P.Savings.Value / 1000; b.Earn(b.P, 50 * u, 100 * u); b.Earn(w.AllPops().First(p => p.IsModernElite && !p.IsSoldier && p.Size > 1e-6), 40 * u, 80 * u); b.P.LandRentPerMonth = new MoneyPerMonth(30 * u);
         for (int m = 0; m < 2; m++)
         {
             var f = Fiscal.ForecastTax(w, w.Coef, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax); b.Month();
-            Assert.True(f.Income > 0 && f.Land > 0, "前提：見込みが立つ");
+            Assert.True(f.Income > 0 && f.Progressive > 0 && f.Poll > 0 && f.Land > 0, $"前提：見込みが立つ {f}");
+            Is(1, w.LastTaxProgressivePerMonth.Value / f.Progressive, $"{m + 1} か月目の累進税", 1e-9); Is(1, w.LastTaxPollPerMonth.Value / f.Poll, $"{m + 1} か月目の人頭税", 1e-9);
             Is(1, w.LastTaxIncomePerMonth.Value / f.Income, $"{m + 1} か月目の所得税", 1e-9); Is(1, w.LastTaxLandPerMonth.Value / f.Land, $"{m + 1} か月目の土地税", 1e-9);
         }
     }

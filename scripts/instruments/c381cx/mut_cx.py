@@ -31,7 +31,7 @@ MUT = [
  ('a 給付の計画が貯蓄をそのまま読む', T('T1_', 'T11_'), rep(F, 'static double HeldAfterTax(Pop p, double claim) => Math.Max(0, p.Savings.AtLeastZero - claim);', 'static double HeldAfterTax(Pop p, double claim) => p.Savings.AtLeastZero;')),
  ('b 徴収を給付の計画の前へ動かす', T('T1_'), move('        var relief = Fiscal.Relief(World')),
  ('c 徴収を請求と払える額の前へ動かす', T('T2_'), move('        double payable = Math.Max(0, World.Treasury.Value)')),
- ('d 請求の表の元を先月の欄へ戻す', T('T3_', 'T10_'), rep(F, 'Claims[pi] = ClaimPop(w, c, p, p.EarnedPerMonth.Value,', 'Claims[pi] = ClaimPop(w, c, p, p.LastEarnedPerMonth.Value,')),
+ ('d 請求の表の元を先月の欄へ戻す', T('T3_', 'T3b_'), rep(F, 'Claims[pi] = ClaimPop(w, c, p, p.EarnedPerMonth.Value,', 'Claims[pi] = ClaimPop(w, c, p, p.LastEarnedPerMonth.Value,')),
  ('e 贅沢の割り当てへ渡す表だけ先月の欄で作る', T('T4_'), rep(SIM, 'World.Bank, World, taxBook.ByRegion[taxRi]);', 'World.Bank, World, [.. System.Linq.Enumerable.Select(r.Pops, p => World.TaxRate.Value * System.Math.Max(0, p.LastEarnedPerMonth.Value))]);')),
  ('f 財政の後半でも取る', T('T5_'), rep(F, '        double revenue = taxes.State;', '        taxes = Collect(w, c, TaxBook.Of(w, c)); double revenue = taxes.State;')),
  ('g 稼ぎからだけ税を引かない', [NEED], rep(F, 'p.EarnedPerMonth.AtLeastZero - tax[k])', 'p.EarnedPerMonth.AtLeastZero)')),
@@ -43,6 +43,8 @@ MUT = [
  ('m b が K 以下の時の 0 を外す', [BB], rep(M, 'b = b > tax.OnEarned ? (b - tax.OnEarned) / (1.0 - tax.OnEarned / e) : 0.0;', 'b = (b - tax.OnEarned) / (1.0 - tax.OnEarned / e);')),
  ('n 戦争の値踏みが今の欄を読む', T('T9_'), rep(DIP, 'Fiscal.AssessPop(w, c, p, p.LastEarnedPerMonth.Value,', 'Fiscal.AssessPop(w, c, p, p.EarnedPerMonth.Value,')),
  ('o 画面の見込みだけ先月の欄を読む', T('T10_'), rep(F, '        var book = TaxBook.At(w, c, incomeRate,', SWAP + '        var book = TaxBook.At(w, c, incomeRate,'), rep(F, SUM4, SWAP + SUM4)),
+ ('q 徴収を州の月の後へ戻す（請求の表は月の頭のまま）', T('T3_', 'T3b_', 'T1_'), move('        taxes.BookIncome();   //')),
+ ('r 画面の見込みが人頭税を落とす', T('T10_'), rep(F, 'var book = TaxBook.At(w, c, incomeRate, progressiveRate, pollRate, landRate);', 'var book = TaxBook.At(w, c, incomeRate, progressiveRate, 0, landRate);')),
  ('p 計器 relief_s が貯蓄をそのまま読む', T('T11_'), rep(I, 'p.Savings.AtLeastZero - (tax is null ? 0 : tax[k])', 'p.Savings.AtLeastZero')),
 ]
 def get(f): return open(TREE + f, 'rb').read()

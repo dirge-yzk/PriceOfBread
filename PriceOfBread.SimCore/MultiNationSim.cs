@@ -1975,7 +1975,7 @@ public static class CostLedger
     /// </summary>
     public const double DiscoveryPriceUnitMicros = 19.63;
     /// <summary>
-    /// (2242) c347lx 贅沢の割り当て（EconomyStep.ResidualLambda）の 1 POP×月。手元の時計で測った値 0.50（ほかの走りと重なった機体＝高めの側・measurements/m2242_20261224_cost.txt）＋借りを返す時に残す次の税（借りの在る層だけ請求 1 つ 0.37・州×月で層の 1 割あまり）を均した 0.05。税の請求は、徴収と同じ月に 1 回の表（Fiscal.TaxBook）を読む＝割り当てのための走査は無い。〔履歴 MultiNationSim.cs#211〕
+    /// (2242) c347lx 贅沢の割り当て（EconomyStep.ResidualLambda）の 1 POP×月。手元の時計で測った値 0.50（ほかの走りと重なった機体＝高めの側・measurements/m2242_20261224_cost.txt）＋借りを返す時に残す次の税（借りの在る層だけ請求 1 つ 0.37。借りの額は商人と兵士の 2 層がほぼ全部＝13 層のうち 2＝多めに見て 0.15 倍）を均した 0.05（紙の値・時計では測っていない）。税の請求は、徴収と同じ月に 1 回の表（Fiscal.TaxBook）を読む＝割り当てのための走査は無い。〔履歴 MultiNationSim.cs#211〕
     /// </summary>
     public const double LuxuryAllotUnitMicros = 0.55;
     /// <summary>
