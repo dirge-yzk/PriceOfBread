@@ -1,6 +1,6 @@
 # (2393) c379ob 貿易の買う量の線の、世界の門の読み手（元＝E:/PoB_work/overbuy67/arms67_read.py。比べる相手を keep_2384 から keep_2392 へ替えた。止める線の数は設計 root1229_overbuy.md §8・§17 のまま 1 つも動かしていない）。決めは全て〈AI の推奨・確認待ち〉。事前登録＝measurements/m2393_20261229_prereg_ob.txt
 #   畳む（先に・種 1〜10 と 11〜20 を別々に）：python -I -X utf8 post_ob.py <生の置き場> <先> 1,2,…,10
-#   読む：python -I -X utf8 read_ob.py <基線を畳んだ置き場,…> <線を畳んだ置き場,…> [--cost=<素の .cost>,<M の .cost>,<S11 の .cost>] [--rep=<基線 M,S11 の成績表>:<線 M,S11 の成績表>]
+#   読む：python -I -X utf8 read_ob.py <基線を畳んだ置き場,…> <線を畳んだ置き場,…> [--cost=<素の .cost>,<M の .cost>,<S11 の .cost>] [--rep-base=<基線 M,S11 の成績表> --rep-line=<線 M,S11 の成績表>]（(2396) 前の --rep=甲:乙 は、ドライブの字の後で割れて落ちたので 2 つへ分けた）
 #   見込み：python -I -X utf8 read_ob.py --pre <基線を畳んだ置き場,…> [<別の基線を畳んだ置き場,…>]   （基線だけで、効きの無い時と在る時に鳴る率を出す）
 # 【畳み方】同じ種どうしの比（④の届かなかった割合は差）を作り、20 種の中央の 1 つの数で読む。種 1〜10・11〜20 の中央と、和どうしの比は並べるだけ。README の〈同じ番号の種を対にしない〉とは違う（段 0 と本番の決まりを変えないため。鳴る率は、別の種どうしの対で出す）。
 # 【札】止め＝鳴ったら入れない：⑤ 推定の計算量が 280.0 秒を超える／壊れ（数でない値・1 四半期 1e10 倍）。
@@ -100,7 +100,7 @@ def rec(A, B, rep):
     for t, K in (('輸入の点', [('点', y) for y in PT]), ('人口', [('人', y) for y in PY]), ('産出', [('産', y) for y in GY]), ('輸入の和', [('和', d) for d in DEC]), ('届かなかった割合', [('欠', d) for d in DEC]), ('商人', ['商']), ('飢えの死', ['飢'])):
         print(f'  {t} ' + '・'.join(f'{k[1] if type(k) is tuple else ""} {v:.3f}{"" if lo <= v <= hi else "＊"}［{lo:.3f}〜{hi:.3f}］' for k in K for v in [q(k)] for lo, hi in [band(k)]))
     print('-- 主な 9 国（人口／産出の比の中央・1820・1850・1900・1949 年）'); [print(f'  {n} ' + '・'.join(f'{m(("国人", n, y), SEEDS):.3f}/{m(("国産", n, y), SEEDS):.3f}' for y in GY)) for n in N9]
-    if rep: b, a = ([tgdp(p) for p in x.split(',')] for x in rep.split(':')); print('-- 6 大国の終わりの貿易÷GDP %：' + '・'.join(f'{x:.2f}→{y:.2f}' for x, y in zip(b, a)) + '（予言 4.0〜4.8）')
+    if rep: b, a = ([tgdp(p) for p in x.split(',')] for x in rep); print('-- 6 大国の終わりの貿易÷GDP %：' + '・'.join(f'{x:.2f}→{y:.2f}' for x, y in zip(b, a)) + '（予言 4.0〜4.8）')
     for w, X in (('基線', B), ('線', A)): n = [s for s in SEEDS if X[s]['空']]; print(f'-- {w}：空洞の州（終わりが頂点の 1/10 未満・例外の州も入る）{sum(len(X[s]["空"]) for s in SEEDS)} 件（種 {len(n)}/20）・1 四半期 100 倍 {sum(len(X[s]["跳"]) for s in SEEDS)} 件・名目 GDP 0 の行 {sum(X[s]["名0"] for s in SEEDS)}')
     print('  線だけで空洞になった州：' + ('・'.join(f'種{s} {r}（{n}・頂点 {1783 + q // 4} 年 {p:.0f}→{e:.1f} 千人）' for s in SEEDS for r, n, q, p, e in A[s]['空'] if r not in {x[0] for x in B[s]['空']}) or '無し'))
 def pre(P, P2, n=2000):
@@ -130,8 +130,12 @@ def main(P, Q, opt):
     if not est or len(est) != 3: bad('--cost= に素・M・S11 の 3 本が無い＝計算量の線を読めない')
     if BAD: return stop()
     print('== 線（20 種の、同じ種の比の中央）'); L = lines([A[s] for s in SEEDS], [B[s] for s in SEEDS], est); [print('  ★［壊れ］' + x) for x in BROKE[:20]]; show(L)
-    rec(A, B, opt.get('rep')); h = {k: [n for n, t, x, _ in L if t == k and x] for k in ('止め', '狙い', '世界')}; c = 1 if BROKE or h['止め'] or h['狙い'] else 3 if h['世界'] else 0
+    rec(A, B, (opt['rep-base'], opt['rep-line']) if 'rep-base' in opt and 'rep-line' in opt else None); h = {k: [n for n, t, x, _ in L if t == k and x] for k in ('止め', '狙い', '世界')}; c = 1 if BROKE or h['止め'] or h['狙い'] else 3 if h['世界'] else 0
     print(f'\n## 結び（終了 {c}）：' + ('｜'.join(([f'壊れ {len(BROKE)} 件'] if BROKE else []) + [f'［{k}］' + '・'.join(v) for k, v in h.items() if v]) or 'どの線も鳴らない') + '〈AI の推奨・確認待ち〉'); return c
 if __name__ == '__main__':
     o = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a); v = [a for a in sys.argv[1:] if not a.startswith('--')]
-    sys.exit(pre(v[0], v[1] if len(v) > 1 else None) if '--pre' in sys.argv else main(v[0], v[1], o))
+    if 'rep' in o: print('★★決められない --rep= は使わない（--rep-base= と --rep-line= の 2 つで渡す）'); sys.exit(2)
+    try: rc = pre(v[0], v[1] if len(v) > 1 else None) if '--pre' in sys.argv else main(v[0], v[1], o)
+    except Exception:   # (2396) 途中で落ちた時に終了 1（採らない）と同じ番号にしない
+        import traceback; traceback.print_exc(); print('## 結び（終了 2）：読み手が途中で落ちた＝決められない'); rc = 2
+    sys.exit(rc)
