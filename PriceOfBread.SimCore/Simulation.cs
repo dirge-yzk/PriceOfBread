@@ -1726,7 +1726,7 @@ public sealed class Simulation
                     // 割合 0 の州は予算も発注も無し（null）＝EconomyStep は艦を買わない。〔履歴 Simulation.cs#212〕
                     double navalNat = Military.NavalAllocation(equipRoom, seaShare, navNeedNat);   // (2234) 海の割り当ての 1 本（予測と同じ関数）
                     double sh = navShare[navIdx];
-                    r.NavalBudget = EconomyStep.NavalPortBudget(navalNat, sh, navBudShare[navIdx]);   // 追記 1：予算の割合は発注額の比（各州が自分の値段で買う額）・発注は取扱高の比
+                    r.NavalBudget = EconomyStep.NavalPortBudget(navalNat, sh, navBudShare[navIdx]);   // 追記 1：予算の割合は望む量の費用の比（各州が自分の値段で買う額・(2367)）・発注は取扱高の比
                     double[]? nq = null;
                     if (sh > 0 && navQ is not null)
                     {
