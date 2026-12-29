@@ -190,6 +190,20 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
         Assert.Equal(0.247500, r.MilitaryAffordRaw, 5);
     }
 
+    /// <summary>(2387) c377sm 軍の請求の割り当ての側：EconomyStep.MilitaryProcurementNeed（予算の信号と別の入口）も値段の門の前の費用を返す。値段 2.5 倍（門 0.5）の同じ盤で、戦時 3 倍の請求－平時の請求＝上乗せの費用 7.228676（手の数・単位 2.5×物価の水準×S）。平時の請求は必要の費用 4.892538（上の段の財が足す分があれば差だけが基本段の物＝上の段は戦時の倍に依らない）。
+    /// 突然変異：EconomyStep.cs:284 の EstCost だけに値段の門 0.5 を掛ける（EstCost → NeedWantCost＋WarWantCost）→ 差が 3.614338 で赤・G11b（予算の信号の側）は緑のまま。</summary>
+    [Fact]
+    public void G11c_軍需調達の必要額は値段の門の前の費用で_戦時の上乗せは手の数だけ増える()
+    {
+        var wWar = Nation(); double unit = DearSet(wWar, 3.0);
+        var wPeace = Nation(); DearSet(wPeace, 3.0);
+        var rp = wPeace.Region; rp.MilitaryScale = rp.MilitaryScalePeace; rp.MilitaryWarMultLast = 1.0;
+        double war = EconomyStep.MilitaryProcurementNeed(wWar.Region, wWar.Coef);
+        double peace = EconomyStep.MilitaryProcurementNeed(rp, wPeace.Coef);
+        Assert.Equal(4.892538, peace / unit, 5);   // 試験の盤では上の段の財が足す分は 0（実測：平時 4.892538）
+        Assert.Equal(7.228676, (war - peace) / unit, 5);
+    }
+
     [Fact]
     public void G12_予算0の月は注文0で_予算が戻れば注文も戻る()
     {

@@ -68,7 +68,10 @@ if __name__ == '__main__':
         D, O = sys.argv[2:4]; S = sorted(int(re.search(r'_s(\d+)\.tsv$', p)[1]) for p in glob.glob(D + '/nation_s*.tsv')); assert S, '生が無い'
         with Pool(int(os.environ.get('POST_POOL', '3'))) as p: X = p.map(one, [(D, s) for s in S], chunksize=1)
         open(O, 'w', encoding='utf-8', newline='\n').write('\t'.join(['seed'] + K) + '\n' + ''.join('\t'.join([str(s)] + ['%.10g' % v for v in V]) + '\n' for s, V in X)); sys.exit(0)
-    bm, bs, lm, ls = map(table, sys.argv[2:6]); G = (('種 1〜10', bm, lm), ('種 11〜20', bs, ls)); bad = 0
+    T = list(map(table, sys.argv[2:6])); bm, bs, lm, ls = T; G = (('種 1〜10', bm, lm), ('種 11〜20', bs, ls)); bad = 0
+    # (2387) 数でない値（nan・inf・ext が 0 に置いて数えた K[16] の件数）が 1 件でもあれば、件数と場所を書いて決められない（終了 2）
+    NB = [f'{sys.argv[2 + j]} 種 {s} {K[i]}={x}' for j, t in enumerate(T) for s, v in t.items() for i, x in enumerate(v) if not math.isfinite(x) or (i == 16 and x > 0)]
+    if NB: print(f'数でない値が {len(NB)} 件：決められない' + chr(10) + chr(10).join(NB[:20])); sys.exit(2)
     if any(len(t) != 10 for t in (bm, bs, lm, ls)): print('種の数が 10 でない：決められない'); sys.exit(2)
     for i, k in enumerate(K):
         o = [k]

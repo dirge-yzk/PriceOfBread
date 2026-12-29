@@ -1,0 +1,23 @@
+(2387) c377sm 事前登録（波377・試験の番人と古い読み手の束・結果を見た後に書き換えない）
+基点 origin/main 73da0e95fcb573a33e5c17a7ae125a4ae205e26f・作業の木 D:/PoB_work/wt_c377sm（枝 c377sm）。署名：書いたモデル Claude Sonnet 5.5。key＝z（SimCore は PopDecision.cs の注 3 行だけ。残りは試験と読み手の台本）。
+
+[1] 恒等・予言 0
+- 本体の差は PopDecision.cs の注（/// の 3 行・字だけ。行の増減なし）。注を除いた差は 0 行。結果は変わらない（推測でなく、字の差だけだから〈コードの差 0 行〉）。
+- 足す試験：WarConsumableOrderTests G11c の 1 本（項 1）・InstrumentsCollectionGuardTests の自己試験 2 本と宣言の番人 1 本（項 2・3）。計 +4 本＝Tests 5308→5312（Tests.Ui は宣言のファイルだけで本数 531 のまま）。
+
+[2] 消す物と残す物
+- 消す（呼ばれていない・famineGated を読む）：scripts/instruments/r1217/s13_reread.py（呼び手 0。docs の 3 か所が出力の出どころとして名を挙げる＝機能の台帳 S13-02・05・06・16・19・20・26 の行と 99_実装ログ:447。台帳は c377hc の持ち物で触れない）・scripts/instruments/c132fg/magn_fg.py（呼び手 0。docs/202611/20261122/…材料.md:99 が史実の値の出どころとして挙げる）。
+- 残して止める形へ（呼び手 read_f1.sh ← armb.sh がある）：c134f1/magn_f1.py・c134f1/paper_f1.py＝urxpd_s に famineGated 列が無ければ名を書いて終了 2。
+- 読み手の直し：c376hg/read_hg.py＝数でない値が 1 件でもあれば件数と場所を書いて終了 2。
+- 名の衝突：Tests.Ui は Tests を参照し名前空間が同じ PriceOfBread.Tests＝InstrumentsCollection の名のままだと型の衝突の警告（CS0436）。Tests.Ui の宣言の型名は InstrumentsCollectionUi とし、組の名 "Instruments" は同じ。xunit の組の定義は自分の組立の中だけで探す。
+- 他の線との重なり：LaborMarketFormTests.cs（c377dm）・Simulation.cs（c377hc）・機能の台帳（c377hc）には触れない。
+
+[3] 試験と突然変異（予言）
+- G11c：MilitaryProcurementNeed を値段 2.5 倍・戦時 3 倍の盤と同じ値段で戦時 1 倍の盤で呼び、平時 4.892538・差 7.228676（単位 2.5×物価×S）。突然変異＝EconomyStep.cs:284 の EstCost を NeedWantCost＋WarWantCost へ→ G11c だけ赤・G11b は緑。
+- 札の番人：注にした札を認めない・外側にだけ札の入れ子の試験のクラスを赤にする。自己試験 2 本。突然変異＝注も認める形へ戻す→赤・入れ子の試験の検査を外す→赤。今の木で新しい赤が出たらその試験のクラスへ札を足し列挙する。
+- Tests.Ui の宣言の番人：宣言を消すと赤。
+- read_hg：表の写しの 1 値を nan にする→終了 2・戻して前と同じ判定の字（予言：偽の表で終了 1・同じ出力）。
+- 走査の束（pob_filter fixed28 scan）と関係する試験を最後に回す。ident・フルスイートは回さない（key z）。
+
+[4] 合流の腕 Z に渡す宣言：無し（本体のコードは同じ）。
+[5] 腕 Z が〈判定: 恒等〉でなくても、本体の差は注だけ＝採る。

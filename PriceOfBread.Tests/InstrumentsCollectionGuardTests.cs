@@ -9,7 +9,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(2383) c376sm 計器の全体の口（<c>Instruments.Configure</c>）を呼ぶ試験のクラスは、自分か外側のクラスに <c>[Collection("Instruments")]</c> を持つ＝同じ口を使う試験と並べて走らせない（台帳の起票 0 の 458 の②）。
 /// ソースの走査：注釈と文字列を <see cref="ValueScan.Strip"/> で消し、波かっこでクラスの入れ子を追い、呼びの行を囲む型のどれかが札を持つかを見る。作り物（入れ子の Rig・Off など）は外側の試験のクラスの札で足りる。
-/// 母集合は PriceOfBread.Tests と PriceOfBread.Tests.Ui。Tests.Ui には「Instruments」の組の宣言（CollectionDefinition）が無く、札は同じ名のクラスを並べない働きだけ＝それでも札の有無は同じ意味なので見る。
+/// 母集合は PriceOfBread.Tests と PriceOfBread.Tests.Ui。両方に「Instruments」の組の宣言（CollectionDefinition・DisableParallelization）が在る（(2387) Tests.Ui は InstrumentsCollectionUi＝名前空間が同じ Tests の InstrumentsCollection と型名がぶつからない形）＝宣言が消えると赤（宣言の番人）。札は属性の行だけで認める（注にした札は数えない）。外側のクラスにだけ札が在る入れ子の試験のクラス（中に Fact か Theory）は赤＝xunit は外側の札を継がない。
 /// 突然変異：既存の試験のクラスの札を 1 つ外す→赤。期待は手の字（自己試験）。</summary>
 public class InstrumentsCollectionGuardTests
 {
@@ -18,15 +18,23 @@ public class InstrumentsCollectionGuardTests
     private static bool Declares(string line) => System.Text.RegularExpressions.Regex.IsMatch(line, @"\b(class|record|struct)\s+\w+");
     private static string TypeName(string line) => System.Text.RegularExpressions.Regex.Match(line, @"\b(?:class|record|struct)\s+(\w+)").Groups[1].Value;
 
+    /// <summary>行の注（// 以降）を除いた字に札が在る。</summary>
+    private static bool IsTagAttr(string line)
+    {
+        int c = line.IndexOf("//", StringComparison.Ordinal);
+        return (c < 0 ? line : line[..c]).Contains("Collection(\"Instruments\")");
+    }
+
     /// <summary>札の有無：型の宣言の行か、すぐ上の続く属性・注の行に <c>[Collection("Instruments")]</c> が在る（文字列の中身は元の字で読む）。</summary>
     private static bool HasTag(string[] orig, int declLine)
     {
-        if (orig[declLine].Contains("Collection(\"Instruments\")")) return true;
+        if (IsTagAttr(orig[declLine])) return true;
         for (int k = declLine - 1; k >= 0; k--)
         {
             string t = orig[k].TrimStart();
-            if (!(t.StartsWith('[') || t.StartsWith("//"))) break;
-            if (t.Contains("Collection(\"Instruments\")")) return true;
+            if (t.StartsWith("//")) continue;   // (2387) 注の行は飛ばすだけ＝注にした札は札でない
+            if (!t.StartsWith('[')) break;
+            if (IsTagAttr(t)) return true;
         }
         return false;
     }
@@ -37,6 +45,7 @@ public class InstrumentsCollectionGuardTests
         string[] orig = text.Split('\n'), s = ValueScan.Strip(text).Split('\n');
         var stack = new List<(string Name, int Line)?>(); (string Name, int Line)? pend = null;
         var seen = new HashSet<int>(); var bad = new List<(int, string)>();
+        var ends = new Dictionary<int, int>(); var nestedOuterOnly = new List<(int Line, int Decl, string Name)>();
         for (int i = 0; i < s.Length; i++)
         {
             if (pend is null && Declares(s[i]) && !s[i].Contains("=>")) pend = (TypeName(s[i]), i);
@@ -47,15 +56,23 @@ public class InstrumentsCollectionGuardTests
                 else
                 {
                     seen.Add(inner.Value.Line);
-                    if (!stack.Where(x => x is not null).Any(x => HasTag(orig, x!.Value.Line))) bad.Add((i + 1, inner.Value.Name));
+                    var live = stack.Where(x => x is not null).ToList();
+                    if (!live.Any(x => HasTag(orig, x!.Value.Line))) bad.Add((i + 1, inner.Value.Name));
+                    else if (live.Count > 1 && !HasTag(orig, inner.Value.Line)) nestedOuterOnly.Add((i + 1, inner.Value.Line, inner.Value.Name));   // (2387) 外側の札だけ＝入れ子が試験のクラスなら後で赤にする
                 }
             }
             foreach (char ch in s[i])
             {
                 if (ch == '{') { stack.Add(pend); pend = null; }
-                else if (ch == '}') stack.RemoveAt(stack.Count - 1);
+                else if (ch == '}') { if (stack[^1] is { } top) ends[top.Line] = i; stack.RemoveAt(stack.Count - 1); }
                 else if (ch == ';') pend = null;
             }
+        }
+        foreach (var (line, decl, name) in nestedOuterOnly)
+        {
+            bool hasTest = false;
+            for (int k = decl; k <= ends.GetValueOrDefault(decl, s.Length - 1) && !hasTest; k++) hasTest = s[k].Contains("[Fact") || s[k].Contains("[Theory");
+            if (hasTest && !bad.Contains((line, name))) bad.Add((line, name));
         }
         return (seen.Count, bad);
     }
@@ -81,6 +98,16 @@ public class InstrumentsCollectionGuardTests
         Assert.True(bad.Count == 0, $"{project}：[Collection(\"Instruments\")] の無い型が Instruments.Configure を呼ぶ（並べて走らせると静的な口を取り合う）：{string.Join("・", bad)}");
     }
 
+    [Fact]
+    public void 計器の組の宣言が両方の試験の組立に在る()
+    {
+        foreach (var project in new[] { "PriceOfBread.Tests", "PriceOfBread.Tests.Ui" })
+        {
+            int n = TestFiles(project).Sum(f => File.ReadAllLines(f).Count(l => !l.TrimStart().StartsWith("//") && l.Contains("[CollectionDefinition(\"Instruments\"") && l.Contains("DisableParallelization = true")));
+            Assert.True(n == 1, $"{project}：[CollectionDefinition(\"Instruments\", DisableParallelization = true)] が {n} 個（1 個のはず）＝札だけでは並べて走るのを止められない");
+        }
+    }
+
     /// <summary>自己試験（手の字）：札なし→赤・札あり→緑・外側に札ある入れ子の作り物→緑・札の無い入れ子の試験のクラス→赤・注と文字列の中の呼びは数えない。</summary>
     [Fact]
     public void M1_札の無い作り物の字は赤で_札のある字と入れ子の作り物と注は緑()
@@ -102,6 +129,19 @@ public class InstrumentsCollectionGuardTests
 
         var nestedOwnTag = Scan("public class A\n{\n    [Collection(\"Instruments\")]\n    public class B\n    {\n        void F() { Instruments.Configure(d, null); }\n    }\n}\n");
         Assert.Empty(nestedOwnTag.Bad);
+
+        // (2387) 注にした札は札でない（// でも /// でも）→赤。属性の行の後ろの注は札のまま
+        var commented = Scan("// [Collection(\"Instruments\")]\npublic class A\n{\n    void F() { Instruments.Configure(d, null); }\n}\n");
+        var c1 = Assert.Single(commented.Bad); Assert.Equal(4, c1.Line); Assert.Equal("A", c1.Type);
+        Assert.Single(Scan("/// <summary>[Collection(\"Instruments\")]</summary>\npublic class A\n{\n    void F() { Instruments.Configure(d, null); }\n}\n").Bad);
+
+        // (2387) 外側にだけ札が在る入れ子の試験のクラス（Fact を持つ）→赤。作り物（Fact なし）は緑・入れ子が自分の札を持てば緑
+        var nestedTest = Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    public class B\n    {\n        [Fact]\n        public void T() { Instruments.Configure(d, null); }\n    }\n}\n");
+        var n1 = Assert.Single(nestedTest.Bad); Assert.Equal(7, n1.Line); Assert.Equal("B", n1.Type);
+        var nestedTheory = Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    public class B\n    {\n        [Theory]\n        public void T(int x) { Instruments.Configure(d, null); }\n    }\n}\n");
+        Assert.Single(nestedTheory.Bad);
+        var nestedTestOwn = Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    [Collection(\"Instruments\")]\n    public class B\n    {\n        [Fact]\n        public void T() { Instruments.Configure(d, null); }\n    }\n}\n");
+        Assert.Empty(nestedTestOwn.Bad);
 
         var mention = Scan("public class A\n{\n    // Instruments.Configure(d, null);\n    string s = \"Instruments.Configure(d, null)\";\n}\n");
         Assert.Equal(0, mention.Types); Assert.Empty(mention.Bad);

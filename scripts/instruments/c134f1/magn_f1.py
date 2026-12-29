@@ -60,6 +60,16 @@ def med(x):
     return st.median(x) if x else float('nan')
 
 A, B = sys.argv[1], sys.argv[2]; sa, sbb = int(sys.argv[3]), int(sys.argv[4])
+# (2387) 列 famineGated は (2382) で urxpd_s から消えた（m2384 の生には無い）＝無い生なら名を書いて止める
+def _need_famine_gated(dirs):
+    import glob
+    for d_ in dirs:
+        for p_ in sorted(glob.glob(os.path.join(d_, 'urxpd_s*.tsv')))[:1]:
+            with open(p_, encoding='utf-8') as f_: h_ = f_.readline().rstrip('\r\n').split('\t')
+            if 'famineGated' not in h_:
+                sys.stderr.write(f'列 famineGated が無い：{p_}（urxpd_s から (2382) で消えた列）＝この読み手は m2381 までの生だけを読める' + chr(10)); sys.exit(2)
+_need_famine_gated([A, B])
+
 ua, fa, pa, ma = read(A, sa); ub, fb, pb, mb = read(B, sbb)
 hit = 0
 print('① 都市化率（種の中央値）  国\t年\t腕\t基準\t腕÷基準\t史実 農業の外〈推〉\t腕÷農業の外（門）\t線\t史実 町〈推〉\t腕÷町（記録）\t基準÷町（記録）')
