@@ -38,7 +38,6 @@ public sealed partial class Coefficients
     public double HousingMigrationFriction = 0.5; // 移民引力に住居充足(HousingFill)を負の摩擦として乗じる強さ
     public double SoapSanitationWeight = 0.3;     // 石鹸消費が衛生に与える上乗せ（衛生＝Clamp(InfraFill + これ×SoapFill, 0,1)）
     public double InfraNeedPerUrban = 0.04;       // 都市人口1あたりの上下水道の必要量（衛生インフラ）
-    public double InfraBudgetScale = 0.15;        // 上下水道＝歳入シェア（行政費スライダー×これ×歳入×人口比）
     public double ChildLaborLiteracyPenalty = 0.6; // 児童労働を禁止すると識字成長 ×(1＋これ)（子供が工場でなく学校へ）＝出力と教育のトレードオフ
 
     // --- POP動詞 ---
