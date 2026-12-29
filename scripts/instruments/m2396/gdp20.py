@@ -1,4 +1,4 @@
-# (2321) 9 か国の実質の産出・人口・州の数：基線 20 種（keep_2392/base_ins の種 1〜10 と keep_2392/a11 の種 11〜20）対 腕 20 種（引数 1＝M の生・2＝S11 の生・必須・基線と同じ道なら終了 2）。期間の平均・両側 5% の幅。記録だけ。
+# (2321) 9 か国の実質の産出・人口・州の数：基線 20 種（keep_2396/base_ins の種 1〜10 と keep_2396/a11 の種 11〜20）対 腕 20 種（引数 1＝M の生・2＝S11 の生・必須・基線と同じ道なら終了 2）。期間の平均・両側 5% の幅。記録だけ。
 import statistics as st,math,collections
 from concurrent.futures import ProcessPoolExecutor
 N='イギリス 清 フランス オーストリア プロイセン ロシア オスマン 日本 アメリカ'.split(); P=((1783,1850),(1850,1910),(1910,1950)); C=('realGdpPerYear','populationK','coreRegions'); W='D:/PoB_work/'
@@ -34,8 +34,8 @@ def _need(a,base):   # (2334) 腕の 2 つの引数（M の生・S11 の生）�
         if same(x,W+b): use('基線と同じ道：'+x)
     return n
 if __name__=='__main__':
-    M,S11=_need(__import__('sys').argv[1:],('keep_2392/base_ins','keep_2392/a11'))
-    B=[(W+'keep_2392/base_ins',s) for s in range(1,11)]+[(W+'keep_2392/a11',s) for s in range(11,21)]; X=[(M,s) for s in range(1,11)]+[(S11,s) for s in range(11,21)]
+    M,S11=_need(__import__('sys').argv[1:],('keep_2396/base_ins','keep_2396/a11'))
+    B=[(W+'keep_2396/base_ins',s) for s in range(1,11)]+[(W+'keep_2396/a11',s) for s in range(11,21)]; X=[(M,s) for s in range(1,11)]+[(S11,s) for s in range(11,21)]
     with ProcessPoolExecutor(5) as ex: b=list(ex.map(one,B)); x=list(ex.map(one,X))
     print('国','期間','量','基線 種1〜10','基線 種11〜20','腕 種1〜10','腕 種11〜20','腕÷基線（20 対 20）','幅%',sep='\t')
     for n in N:
