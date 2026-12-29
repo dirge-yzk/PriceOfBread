@@ -134,8 +134,10 @@ public class InstrumentsPeaceVaTests
     [Fact]
     public void 月の列は単独で選んでも全表の走りと一致し通しの月で年と組になる()
     {
+        var scene = new System.Collections.Generic.List<int>();   // 試験が直に起こした場面の行の番号（表の行の順＝積んだ順）。AI が外交の歩の中で自分から起こした屈服・講和の行は入らない
         string Run(string? tables, out string dir)
         {
+            scene.Clear();
             dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_pvm_" + Guid.NewGuid().ToString("N"));
             Instruments.SelectTables(tables); Instruments.Configure(dir, "*");
             var uk = NationConfig.Britain().ShallowClone(); uk.OpeningStateMonopolyTier = 0;
@@ -150,8 +152,10 @@ public class InstrumentsPeaceVaTests
                     {
                         var d = sim.Diplomacy;
                         var fr = d.Powers.Find(p => p.BaseName == "フランス")!; var pr = d.Powers.Find(p => p.BaseName == "プロイセン")!;
+                        int before = Instruments.PvRowsPending(d).Count;
                         d.ResolvePeace(sim.Coef, new War { A = fr, B = pr, Score = 1.5 });
                         d.Subjugate(fr, d.Powers.Find(p => p.BaseName == "オーストリア")!, sim.Coef);
+                        for (int i = before; i < Instruments.PvRowsPending(d).Count; i++) scene.Add(i);
                     }
                 }
                 Instruments.Close(sim);
@@ -162,7 +166,7 @@ public class InstrumentsPeaceVaTests
         string d1 = "", d2 = "";
         try
         {
-            Run("peaceva_s", out d1); Run(null, out d2);
+            Run("peaceva_s", out d1); var scene1 = scene.ToArray(); Run(null, out d2);
             string a = System.IO.Path.Combine(d1, "peaceva_s1789.tsv"), b = System.IO.Path.Combine(d2, "peaceva_s1789.tsv");
             Assert.True(System.IO.File.Exists(a) && System.IO.File.Exists(b), "対照：単独の走りと全表の走りの両方で peaceva_s が出る");
             Assert.True(System.IO.File.ReadAllBytes(a).AsSpan().SequenceEqual(System.IO.File.ReadAllBytes(b)), "単独で選んだ peaceva_s のバイトが全表の走りと一致しない（月の出どころが他の表の選びに依っている）");
@@ -184,9 +188,12 @@ public class InstrumentsPeaceVaTests
                 Assert.Equal(ny, yr);
             }
             // 通しの月の組を締める：直に起こした 2 つの場面は q＝1 と q＝4 の歩の後＝最後の歩の月（四半期の 3 つ目＝m＝2）。月の取り違え（÷3 など）は年が同じでも落ちる。
+            // (2393) 試験のバグの直し：母集合を注のとおり〈直に起こした場面の行〉にする。AI が自分から起こした行は外交の歩のどの月にも出うる（出るかどうかは軌道しだい）。
+            var direct = scene1.Select(i => rows[i]).ToList();
+            Assert.Equal(new[] { "peace", "subjugate", "peace", "subjugate" }, direct.Select(r => Col(r, "path")).ToArray());
             var labels = yearOfQuarter.Keys.OrderBy(k => k).ToList();
-            Assert.All(rows, r => Assert.Equal(2, int.Parse(Col(r, "monthAbs")) % Calendar.MonthsPerQuarter));
-            Assert.Equal(new[] { labels[1], labels[4] }, rows.Select(r => int.Parse(Col(r, "monthAbs")) / Calendar.MonthsPerQuarter).Distinct().OrderBy(x => x).ToArray());
+            Assert.All(direct, r => Assert.Equal(2, int.Parse(Col(r, "monthAbs")) % Calendar.MonthsPerQuarter));
+            Assert.Equal(new[] { labels[1], labels[4] }, direct.Select(r => int.Parse(Col(r, "monthAbs")) / Calendar.MonthsPerQuarter).Distinct().OrderBy(x => x).ToArray());
         }
         finally
         {

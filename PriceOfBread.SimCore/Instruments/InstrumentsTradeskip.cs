@@ -151,14 +151,14 @@ public static partial class Instruments
         }
 
         /// <summary>最良と次善が決まり直した反復（dealConstStale）：旧の X と案 B-b の X を同じ盤面で両方記帳する（不透明の漏れ＝アヘンの係数は掛けない）。
-        /// 統制の行＝r≦1 かつ S−I＜TS（紙で X が一致する側）。</summary>
-        internal void Repick(Market m, double refPrice, double priceLevel, double exRate, double unitA, double eps)
+        /// 統制の行＝r≦1 かつ S−I＜TS（前の値段の式では必ず値段の側が先に効いて X が一致した側・先読みの式では一致と限らない）。</summary>
+        internal void Repick(Market m, double refPrice, double priceLevel, double exRate, double unitA, double eps, double aheadStock)
         {
             if (cur < 0 || !scanned) return;
             double rpT = refPrice * priceLevel * exRate;
             bool on = rpT > 1e-9 && unitA > 1e-9;
             double r = rpT / unitA;
-            double xPrice = on ? m.TargetStock + m.LastDemand * DetMath.Pow(r, 2.0 * eps) - m.LastProduced - m.Stock : 0.0;   // (1516) エンジンの xPrice の写し
+            double xPrice = on ? aheadStock - m.Stock : 0.0;   // 値段の側＝エンジンの先読みの止まる在庫（必要の側で止まる行と、先読みを求めない行は ＋∞）
             double xNeed = m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
             double xNeedB = on ? m.TargetStock + m.LastDemand * DetMath.Pow(r, eps) - m.LastProduced - m.Stock : xNeed;
             double xOld = Math.Max(0, Math.Min(xPrice, xNeed));
