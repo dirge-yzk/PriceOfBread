@@ -230,6 +230,8 @@ public readonly record struct RatioToGdpYear(double Value) : IUnitValue, IFormat
 /// <summary>期間あたりの割合（四半期）。1 四半期に差・残りのうち何割が動くか。累乗で換算する（流れの率 RatePer* は割り算で換算）。</summary>
 public readonly record struct FractionPerQuarter(double Value) : IUnitValue, IFormattable, IComparable<FractionPerQuarter>
 {
+    /// <summary>1 四半期に減る割合の数。</summary>
+    public double Of => Value;
     public static FractionPerQuarter operator +(FractionPerQuarter a, FractionPerQuarter b) => new(a.Value + b.Value);
     public static FractionPerQuarter operator -(FractionPerQuarter a, FractionPerQuarter b) => new(a.Value - b.Value);
     public static FractionPerQuarter operator -(FractionPerQuarter a) => new(-a.Value);

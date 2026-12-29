@@ -183,7 +183,7 @@ public static partial class Instruments
         double carry = w.ShipCapacity * mix / (x.Sail > 0 && x.Pot > 0 ? x.Sail / x.Pot : c.ShipSailPortMonths / 2);   // 今の船が運べる重さ（潜在量と同じ数え方）
         double coalShip = x.Steam > 0 ? c.ShipSteamCoalPerMonth * x.Haul / c.ShipSteamKmPerMonth / x.Steam : 0;   // 汽船 1 隻の月の石炭
         double fuel = ratio > 0 && oil.LastProduced > 0.25 * coalShip * steam * w.ShipCapacity / c.ShipLoadPerUnit / ratio && oil.Price < coal.Price * ratio ? Catalog.RefPrices[Catalog.CrudeOilId] / ratio : Catalog.RefPrices[Catalog.CoalId];
-        return carry / c.TransportCapPerUnit * w.CostPriceLevel * ((1 - steam) * c.TransportDecay * Catalog.RefPrices[Catalog.SailingShipId] + steam * (c.TransportDecay * Catalog.RefPrices[Catalog.SteamshipId] + coalShip * fuel)) / mix;
+        return carry / c.ShipLoadPerUnit * w.CostPriceLevel * (c.ShipCrewPerLoad * c.ShipLoadPerUnit * Catalog.RefPrices[Catalog.LaborId] + (1 - steam) * c.TransportDecay * Catalog.RefPrices[Catalog.SailingShipId] + steam * (c.TransportDecay * Catalog.RefPrices[Catalog.SteamshipId] + coalShip * fuel)) / mix;
     }
 
     /// <summary>(2331) 国の無い土地の損得の見込みを計器の側で組む（エンジンの LandRatesOf・LandGainOf・ShipBurdenOf を呼ばない。右端の 1 列だけが本体の値で、比べる相手・設計 root1226_emptyland.md 版 4 と root1227_emptyland3.md の式）。国のある標的は nan。</summary>

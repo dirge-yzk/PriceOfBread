@@ -1229,9 +1229,11 @@ public sealed class MultiNationSim
                 double got = Math.Min(lumber, mk.Stock), done = lumber > 0 ? got / lumber : 1.0;
                 double wood = got * mk.Price, work = units * done * _coef.PortLaborPerUnit * r.Markets[Catalog.LaborId].Price, stateShare = bill.State / invest;
                 // 進捗は動いた額（資本家の分＋国庫の分）。〔履歴 MultiNationSim.cs#140〕
-                double Pay((World, List<Pop>?) from, double part, double qty, TreasuryCat cat)
-                    => InternationalMarket.Take(w, r, Catalog.LumberId, qty, wood * part, from, cat) + InternationalMarket.PaySales(from, r, Catalog.LaborId, work * part, w, cat);
-                double paidCap = Pay((w, [ip]), 1.0 - stateShare, got, TreasuryCat.OtherIn), paidState = stateShare > 0 ? Pay((w, null), stateShare, 0, TreasuryCat.OtherOut) : 0;   // 在庫は 1 度で引く（2 度に分けると丸めの塵が残る）
+                // 在庫は投資家の行で 1 度に引く（2 度に分けると丸めの塵が残る）。
+                double paidCap = InternationalMarket.Take(w, r, Catalog.LumberId, got, wood * (1.0 - stateShare), (w, [ip]));
+                paidCap += InternationalMarket.PaySales((w, [ip]), r, Catalog.LaborId, work * (1.0 - stateShare), w);
+                double paidState = InternationalMarket.Take(w, r, Catalog.LumberId, 0, wood * stateShare, (w, null), TreasuryCat.OtherOut);
+                paidState += InternationalMarket.PaySales((w, null), r, Catalog.LaborId, work * stateShare, w, TreasuryCat.OtherOut);
                 double built = (paidCap + paidState) / bill.UnitCost;
                 r.PortCapacity += built;
                 if (Instruments.On) { Instruments.PortPaid(w, r, paidCap, paidState, built); Instruments.LuxPortPaid(r, ip, paidCap); }   // 〔履歴 MultiNationSim.cs#141〕

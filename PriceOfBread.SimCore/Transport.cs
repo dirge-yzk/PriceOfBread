@@ -68,8 +68,27 @@ public static class Transport
         return new SeaWork(haul, wait, weight);
     }
 
-    /// <summary>国の船の力＝船腹×船腹 1 あたりの働き（帆船の時間の単位）。清算の海の残り（国ごとに 1 つ・月の清算ごとに満ちる）と、運賃の配りが読む。</summary>
-    internal static double ShipPower(World w, Coefficients c) => w.ShipCapacity * SeaWorkOf(w, c).Mix(w.ShipSteamShare, c);
+    /// <summary>国の船の力＝船腹×船腹 1 あたりの働き（帆船の時間の単位）×乗組のそろう割合。清算の海の残り（国ごとに 1 つ・月の清算ごとに満ちる）と、運賃の配りが読む。船の目標（Target）は乗組を読まない＝人の足りない国が船を買い増さない。</summary>
+    internal static double ShipPower(World w, Coefficients c) => w.ShipCapacity * SeaWorkOf(w, c).Mix(w.ShipSteamShare, c) * CrewFill(w, c);
+
+    /// <summary>乗組のそろう割合＝Σ州（乗組の割り×前の月にその州で労働の届いた比）×(払い手の貯蓄が 1 か月の乗組の代金に足りる割合)。船か乗組の無い盤は 1。前の月の配り率を読む＝新しい状態は持たない。</summary>
+    internal static double CrewFill(World w, Coefficients c)
+    {
+        if (!(c.ShipCrewPerLoad > 0) || !(w.ShipCapacity > 0)) return 1.0;
+        double missing = 0, wage = 0; var b = ShareBasis(w, c);
+        foreach (var r in ById(w)) { double s = SeaShare(b, r, c); var m = r.Markets[Catalog.LaborId]; missing += s * m.LastRation.Rest; wage += s * m.Price; }
+        double due = c.ShipCrewPerLoad * w.ShipCapacity * wage, held = Budget(ShipPayers(w));
+        return (1.0 - missing) * (due > held ? held / due : 1.0);
+    }
+
+    /// <summary>船腹 1 の乗組の月の代金＝乗組の労働×州の労働の値段（乗組の割りの平均）。</summary>
+    private static double CrewCost(World w, Coefficients c)
+    {
+        if (!(c.ShipCrewPerLoad > 0)) return 0;
+        double wage = 0; var b = ShareBasis(w, c);
+        foreach (var r in ById(w)) wage += SeaShare(b, r, c) * r.Markets[Catalog.LaborId].Price;
+        return c.ShipCrewPerLoad * wage;
+    }
 
     /// <summary>今の船が 1 か月に運べる重さ（両端で数えた重さ＝潜在量と同じ数え方）＝船の力÷荷の重さ 1 あたりの平均の時間。国の荷が遠いほど船も力も増えるので、遠さは消える。荷の無い国は港の月だけで割る。AI の土地の損得の見込みだけが読む。</summary>
     internal static double CarryWeight(World w, Coefficients c, in SeaWork work)
@@ -229,30 +248,36 @@ public static class Transport
         return own.Name.Length > 0 ? own.LandKm : double.PositiveInfinity;
     }
 
-    /// <summary>船の財の、国で 1 つの読み：SteamMult＝汽船 1 隻が帆船の何隻分か（門が閉じれば 0）・Fuel＝汽船 1 隻の一生の燃料の費用。</summary>
-    internal readonly record struct ShipView(double SteamMult, double Fuel)
+    /// <summary>船の財の、国で 1 つの読み：SteamMult＝汽船 1 隻が帆船の何隻分か（門が閉じれば 0）・Fuel＝汽船 1 隻の一生の燃料の費用・Crew＝1 隻の一生の乗組の費用（帆船も汽船も同じ）。</summary>
+    internal readonly record struct ShipView(double SteamMult, double Fuel, double Crew)
     {
         /// <summary>1 隻の船の力（帆船の時間の単位）＝積む重さ×汽船の倍。</summary>
         internal double Power(Coefficients c, int g) => c.ShipLoadPerUnit * (g == c.ShipTier2GoodId ? SteamMult : 1.0);
-        /// <summary>船の力 1 あたりの費用＝(代金＋燃料〔汽船だけ〕)÷1 隻の船の力。</summary>
-        internal double Cost(Coefficients c, int g, double unit) => (unit + (g == c.ShipTier2GoodId ? Fuel : 0.0)) / Power(c, g);
+        /// <summary>船の力 1 あたりの費用＝(代金＋乗組＋燃料〔汽船だけ〕)÷1 隻の船の力。</summary>
+        internal double Cost(Coefficients c, int g, double unit) => (unit + Crew + (g == c.ShipTier2GoodId ? Fuel : 0.0)) / Power(c, g);
     }
 
     internal static ShipView ViewShips(World w, Coefficients c)
     {
         double steamMult = SeaWorkOf(w, c).SteamMult(c) * Discovery.GoodGate(w.Region, c.ShipTier2GoodId);
-        return new ShipView(steamMult, steamMult > 0 ? ShipFuelCost(w, c) : 0.0);
+        return new ShipView(steamMult, steamMult > 0 ? ShipFuelCost(w, c) : 0.0, CrewCost(w, c) * c.ShipLoadPerUnit / c.TransportDecay);
     }
 
     /// <summary>州 1 つの商船の注文（月の中だけの値）。Q＝船の財ごとの隻数（Coefficients.ShipGoodIds の並び）・Haul＝港までの陸の運賃（Unit は使わない。港の州は率 0）。</summary>
     internal readonly record struct ShipOrder(Region R, double[] Q, NationalSrc Haul);
 
-    /// <summary>国の商船の、この月の注文。Rows＝注文の立つ州（州の番号の順）・Power＝財ごとの 1 隻の船の力・Want と Asked＝欲しい量と、払える分に縮めた後の注文（船の力）。</summary>
-    internal sealed class ShipOrders(List<ShipOrder> rows, double[] power, double want, double asked)
+    /// <summary>国の商船の、この月の注文。Rows＝注文の立つ州（州の番号の順）・Power＝財ごとの 1 隻の船の力・Want と Asked＝欲しい量と、払える分に縮めた後の注文（船の力）・Crew＝今の船の乗組の労働の注文（州ごと）。</summary>
+    internal sealed class ShipOrders(List<ShipOrder> rows, double[] power, double want, double asked, List<(Region R, double Q)>? crew = null)
     {
+        internal readonly List<(Region R, double Q)> Crew = crew ?? [];
         internal readonly List<ShipOrder> Rows = rows; internal readonly double[] Power = power; internal readonly double Want = want, Asked = asked;
-        /// <summary>州 r の注文（無ければ null）。州の月（EconomyStep.Run）へ渡す。</summary>
-        internal double[]? Of(Region r) { foreach (var o in Rows) if (ReferenceEquals(o.R, r)) return o.Q; return null; }
+        /// <summary>州 r の注文（無ければ null）。州の月（EconomyStep.Run）へ渡す。乗組の在る州は、船の財の後ろに乗組の労働を 1 つ足す。</summary>
+        internal double[]? Of(Region r)
+        {
+            double[]? ships = null; foreach (var o in Rows) if (ReferenceEquals(o.R, r)) { ships = o.Q; break; }
+            foreach (var (cr, q) in Crew) if (ReferenceEquals(cr, r)) { var all = new double[Power.Length + 1]; ships?.CopyTo(all, 0); all[^1] = q; return all; }
+            return ships;
+        }
     }
 
     /// <summary>商船の払い手＝国の全ての州の商人（商人の居ない州は投資家）。州の番号の順。払いは貯蓄の比（World.Transfer）。</summary>
@@ -294,19 +319,28 @@ public static class Transport
         return (seen, seen > 0 ? pay / seen : ports.Count > 0 ? plain / ports.Count : 0);
     }
 
-    /// <summary>設備 1（月に重さ 1 の荷を待ちなしで扱う）の月の得＝空く船の月×船腹 1 を 1 か月持つ費用（船の値段×(月の減り＋国債の利回りの月の率)÷1 隻の積む重さ）。国で 1 つ。
+    /// <summary>設備 1（月に重さ 1 の荷を待ちなしで扱う）の月の得＝空く船の月×船腹 1 を 1 か月持つ費用（船の値段×(月の減り＋国債の利回りの月の率)÷1 隻の積む重さ＋乗組）。国で 1 つ。
     /// 荷 1 は両端で港の月を半分ずつ取る。混ざった船隊は、荷のうち帆船が運ぶ分 (1−汽船の割合)÷混ぜ と残りの汽船の分で、港の月と費用を足す。石炭は港で焚かないので入らない。</summary>
     internal static double PortGain(World w, Coefficients c)
     {
         double bySail = w.ShipSteamShare.Rest / SeaWorkOf(w, c).Mix(w.ShipSteamShare, c);
         double keep = c.TransportDecay + Calendar.MonthlyOf(w.GovBondRatePerYear); var ports = ShipPorts(w, c);
-        double gain = 0;
+        double gain = 0, crew = CrewCost(w, c);
         foreach (int g in c.ShipGoodIds)
         {
             bool st = g == c.ShipTier2GoodId; double part = st ? 1.0 - bySail : bySail;
-            if (part != 0) gain += part * (st ? c.ShipSteamPortMonths : c.ShipSailPortMonths) * (ShipPrice(ports, g).Unit * keep / c.ShipLoadPerUnit);
+            if (part != 0) gain += part * (st ? c.ShipSteamPortMonths : c.ShipSailPortMonths) * (ShipPrice(ports, g).Unit * keep / c.ShipLoadPerUnit + crew);
         }
         return gain * 0.5;
+    }
+
+    /// <summary>開幕の港の設備（助走の終わりに 1 回）：近代の港を知る国の港の州で、得が持つ費用を超え、払う投資家が居れば潜在量、でなければ 0＝門を長く続けた時に行き着く所。知らない国の設備は触らない。</summary>
+    internal static void OpenPorts(World w, Coefficients c)
+    {
+        var view = ViewPorts(w, c, false);
+        if (view.Gain == 0) return;
+        foreach (var r in w.Regions)
+            if (r.IsPort) r.PortCapacity = r.InvestorPopIndex >= 0 && view.Gain > PortKeepCost(w, c, PortUnitCost(r, c)) ? System.Math.Max(0, r.LastTradePotential) : 0;
     }
 
     /// <summary>設備 1 を持つ月の費用＝建設費×(四半期の減り÷3＋国債の利回りの月の率)。</summary>
@@ -346,15 +380,22 @@ public static class Transport
         return System.Math.Min(gap, built - left + gap * System.Math.Min(1.0, Calendar.MonthsPerQuarter * (gain - keep) / unitCost));
     }
 
-    /// <summary>国の商船の欲しい量を、州の市場の注文に割る（州の月の前に 1 回・買わない・書かない）。capBefore＝減耗の前の船腹。注文が無ければ null。
+    /// <summary>国の商船の欲しい量を、州の市場の注文に割る（州の月の前に 1 回・買わない・書かない）。capBefore＝減耗の前の船腹。注文も乗組も無ければ null。
+    /// 乗組：船腹×船腹 1 の労働を、海の荷が取る船の時間の比で州へ割る（荷の無い国は均等）。乗組の代金を先に取り置き、残りの貯蓄で船を注文する。
     /// 財：国の港につながる州の〈在庫＋先月に作った量〉＝見込み。船の力 1 あたりの費用（見込みで重みをつけた平均の代金＋港までの陸の運賃＋燃料）の安い財から見込みまで、使い切った残りは船の力で数えた見込みの比で上乗せする。どの財の見込みも 0 なら帆船。
     /// 州：在庫＋Σ造船所の〈能力×前の月の材料の届き〉（＝造船所が今の計画で作れる量）の比。海へ出る港の無い州は入らない。国のどこも 0 なら、投資家が居て海へ出る港の在る州へ均等＝外国から買う合図。
     /// 払い手の貯蓄の和が、代金と港までの陸の運賃に足りなければ、全ての注文を同じ比で縮める＝払えない注文は市場に来ない。足す順は州の番号の順。</summary>
     internal static ShipOrders? PlanShips(World w, Coefficients c, double capBefore)
     {
-        double want = ShipWant(w, c, Target(w, c), capBefore);
-        if (!(want > 0) && !double.IsNaN(want)) return null;   // NaN は先へ通す（州の需要の記帳に出る＝毒を隠さない）
-        int n = c.ShipGoodIds.Length;
+        double want = ShipWant(w, c, Target(w, c), capBefore), held = Budget(ShipPayers(w)); int n = c.ShipGoodIds.Length;
+        var crew = new List<(Region R, double Q)>();
+        if (c.ShipCrewPerLoad > 0 && capBefore > 0)
+        {
+            var b = ShareBasis(w, c); double labor = c.ShipCrewPerLoad * capBefore, wages = capBefore * CrewCost(w, c), paid = wages > held ? held / wages : 1.0;
+            foreach (var r in ById(w)) { double hands = labor * SeaShare(b, r, c) * paid; if (hands > 0) crew.Add((r, hands)); }
+            held = System.Math.Max(0, held - wages);
+        }
+        if (!(want > 0) && !double.IsNaN(want)) return crew.Count > 0 ? new ShipOrders([], new double[n], 0, 0, crew) : null;   // NaN は先へ通す（州の需要の記帳に出る＝毒を隠さない）
         var view = ViewShips(w, c);
         var ports = ShipPorts(w, c); double seats = 0;
         foreach (var (r, _) in ports) if (r.InvestorPopIndex >= 0) seats++;
@@ -399,14 +440,29 @@ public static class Transport
                 due += q[i][k] * (ports[i].R.Markets[g].Price * (1.0 + ports[i].Haul.Fr)); asked += q[i][k] * power[k];
             }
         }
-        double held = Budget(ShipPayers(w)), f = due > held ? held / due : 1.0;
+        double f = due > held ? held / due : 1.0;
         for (int i = 0; i < q.Length; i++)
         {
             bool any = false;
             for (int k = 0; k < n; k++) { q[i][k] *= f; if (q[i][k] != 0) any = true; }
             if (any) rows.Add(new ShipOrder(ports[i].R, q[i], ports[i].Haul));
         }
-        return new ShipOrders(rows, power, want * c.ShipLoadPerUnit, asked * f);
+        return new ShipOrders(rows, power, want * c.ShipLoadPerUnit, asked * f, crew);
+    }
+
+    /// <summary>乗組の賃金：州の月で届いた労働（注文×その州の配り率）の代金を、国の払い手の全員が貯蓄の比で、その州の労働力の作り手へ払う。売れた量は州の月で記帳済み。
+    /// 州の月の間に貯蓄が減って足りなければ、払えない分の労働を同じ比で州の在庫へ戻す（売れなかった事にする）。</summary>
+    private static void PayCrew(World w, ShipOrders ships, Instruments.ShipBuy? rec)
+    {
+        double due = 0; foreach (var (r, q) in ships.Crew) { var m = r.Markets[Catalog.LaborId]; due += m.LastRation.Of(q) * m.Price; }
+        var payers = ShipPayers(w); double held = Budget(payers), f = due > held ? held / due : 1.0;
+        foreach (var (r, q) in ships.Crew)
+        {
+            var m = r.Markets[Catalog.LaborId]; double got = m.LastRation.Of(q);
+            double paid = InternationalMarket.PaySales((w, payers), r, Catalog.LaborId, got * m.Price * f, w);
+            if (f < 1.0) { double back = got * (1.0 - f); m.Stock += back; m.LastSold -= back; }
+            rec?.CrewPaid(q, got * f, paid);
+        }
     }
 
     /// <summary>商船の買い：州の月で届いた分（注文×その州の届いた比 Market.LastRation）を国の払い手の全員で買い、国の船腹へ隻数×積む重さを足す。戻り値＝足した船腹と、その内の汽船。
@@ -416,6 +472,7 @@ public static class Transport
     {
         var rec = Instruments.On ? Instruments.ShipBuyOf(w) : null;
         if (ships is null) return (0, 0);
+        PayCrew(w, ships, rec);
         double addTotal = 0, addSteam = 0, due = 0, bought = 0, paid = 0;
         double Got(in ShipOrder o, int k) { var m = o.R.Markets[c.ShipGoodIds[k]]; return Math.Min(o.Q[k] * m.LastRation.Value, m.Stock); }
         foreach (var o in ships.Rows)

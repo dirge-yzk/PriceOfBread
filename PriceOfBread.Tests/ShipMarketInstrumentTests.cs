@@ -54,7 +54,7 @@ public class ShipMarketInstrumentTests
         SeaBoard.Month(w, c); x.Markets[Sail].Price = 0.05; y.Markets[Sail].Price = 5; SeaBoard.Month(w, c);
         var v = Instruments.ShipPriceCols(w).Split('\t').Select(s => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
         Assert.Equal(new[] { 0.0, 2 * nIn, 1, 0, 2 * nPort, 0, 1, 1, 0.25 }, v);
-        Assert.Equal(new[] { "shipPaidPerYear", "sailInlandRegionMonths", "sailInlandLowRegionMonths", "sailInlandHighRegionMonths", "sailPortRegionMonths", "sailPortLowRegionMonths", "sailPortHighRegionMonths", "sailFellRegionMonths", "sailFellOrderPerStockSum" }, Instruments.TrNatHeader.Split('\t')[^9..]);
+        Assert.Equal(new[] { "shipPaidPerYear", "sailInlandRegionMonths", "sailInlandLowRegionMonths", "sailInlandHighRegionMonths", "sailPortRegionMonths", "sailPortLowRegionMonths", "sailPortHighRegionMonths", "sailFellRegionMonths", "sailFellOrderPerStockSum" }, Instruments.TrNatHeader.Split('\t')[^13..^4]);
     });
 
     /// <summary>船の財の市場が無い世界（食だけの 2 州）でも、全ての表を出した走りが止まらず、州×月を 1 つも数えない。船の市場の在る盤で数えることは I2 が見る。</summary>

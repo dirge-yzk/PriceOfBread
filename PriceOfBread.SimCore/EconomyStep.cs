@@ -1480,7 +1480,7 @@ public static class EconomyStep
             //   賄われる分＝min(機械の労働力の計画の和, 全ての注文−輪の注文)（輪の注文は全ての注文に含まれる＝差は丸めの桁より下に行かない・下限で削る形は置かない〈AI の推奨・確認待ち〉）。
             int L = Catalog.LaborId;
             double av0 = region.Markets[L].Stock + scratch.Made[L];
-            double tot = inputNeed[L] + investDemand[L] + militaryDemand[L] + rebelDemand[L] + inputTrickle[L];
+            double tot = inputNeed[L] + investDemand[L] + militaryDemand[L] + rebelDemand[L] + inputTrickle[L] + (shipOrder?.Length > coef.ShipGoodIds.Length ? shipOrder[^1] : 0.0);   // 末尾＝商船の乗組
             double cycOrd = 0, mach = 0;
             for (int pi = 0; pi < np; pi++)
             {   // 輪の注文と機械の労働力の計画の和を作り手の 1 つの周で数える
@@ -1563,8 +1563,8 @@ public static class EconomyStep
             // コア需要（消費・工場投入・建設投資・軍需）＝通常の比例配給。〔履歴 EconomyStep.cs#229〕
             double coreDemand = p2 ? popDemand : popDemand + inputNeed[gi] + investDemand[gi] + militaryDemand[gi] + rebelDemand[gi]   // coreDemand〔履歴 EconomyStep.cs#230〕
                               + inputTrickle[gi];
-            double shipOrd = 0;   // 国の商船の注文（船の財だけ・Transport.PlanShips）＝軍艦の材と同じ段で、同じ比で分ける
-            if (shipOrder is not null && !p2) for (int k = 0; k < shipOrder.Length; k++) if (coef.ShipGoodIds[k] == gi) { shipOrd = shipOrder[k]; coreDemand += shipOrd; }
+            double shipOrd = 0;   // 国の商船の注文（船の財と、末尾の乗組の労働・Transport.PlanShips）＝軍艦の材と同じ段で、同じ比で分ける
+            if (shipOrder is not null && !p2) for (int k = 0; k < shipOrder.Length; k++) if ((k < coef.ShipGoodIds.Length ? coef.ShipGoodIds[k] : Catalog.LaborId) == gi) { shipOrd = shipOrder[k]; coreDemand += shipOrd; }
             if (!p2) ProduceAtClearing(region, gi, sleep, ration, scratch, world, insOn, ref lagN, ref cntProd);   // (2061) c303lb この財の作り手は、先に清算した投入のその月の配り率で作る
             double available = p2 ? m.Stock : m.Stock + scratch.Made[gi];   // (1714) 2 回目の在庫＝1 回目の残り・(2061) 売るのはその月に作った量だけ（旧＝在庫＋計画の和）
             bool twoL = !p2 && scratch.R1On && gi == Catalog.LaborId;
@@ -1756,7 +1756,7 @@ public static class EconomyStep
             m.Stock = Math.Max(0, available - sold); if (p2) scratch.F2Sold2[gi] = sold;   // 優先配分の浮動小数点残差で極微の負になりうる（−1e−15）。非負へクランプ（物理で負になれない量の丸めの留め）
             m.LastProduced = scratch.Made[gi]; if (!p2) scratch.Cleared[gi] = true; if (food && !p2) { scratch.F2Avail1[gi] = available; scratch.F2CoreSold1[gi] = coreSold; scratch.F2CoreDem1[gi] = coreDemand; }   // (2061) LastProduced＝その月に作った量（旧＝計画の和）
             m.LastSold = p2 ? m.LastSold + sold : sold;
-            if (shipOrd > 0) { double held = shipOrd * rationNow; m.Stock += held; m.LastSold -= held; }   // 商船に届いた分は在庫に取り置く（代金は州の月の後の Transport.BuyShips が払う＝売り上げには入れない）
+            if (shipOrd > 0 && gi != Catalog.LaborId) { double held = shipOrd * rationNow; m.Stock += held; m.LastSold -= held; }   // 商船に届いた分は在庫に取り置く（代金は州の月の後の Transport.BuyShips が払う＝売り上げには入れない）。乗組の労働はこの月に働いた＝売れた量に残し、賃金だけを後で払う
             if (twoL) { m.LastSold += scratch.S1; m.LastDemand += scratch.CycOrd; }   // (2061) 労働力の 1 段目の売りと注文を帳へ戻す
             if (p2 && coi == f2S + f2N - 1) p2Done = true;
             m.LastRation = new Share(p2 ? (scratch.F2CoreDem1[gi] + totalDemand > 1e-12 ? (scratch.F2CoreSold1[gi] + sold) / (scratch.F2CoreDem1[gi] + totalDemand) : (scratch.F2Avail1[gi] > 1e-12 ? 1.0 : 0)) : ration[gi]);   // 財別の配給率を記帳（生産タブの材別「供給:n%」が読む唯一の出所）。純記帳＝力学の読み手なし

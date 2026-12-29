@@ -1743,7 +1743,7 @@ public sealed class Diplomacy
 
     /// <summary>(2331) 自国の直近の月から 1 単位の値を求める（状態を書かない）。
     /// 税＝徴税と同じ <see cref="Fiscal.AssessPop"/> の満額を自国の全ての農民で平均。同意だけは、取った後の州で払う住民の物で読む（植民地格の州の選挙権の法・住民は宗主の中核民族でない）・
-    /// 船＝負担 1 あたりの隻数（今の船が運べる重さ Transport.CarryWeight÷30＝国の荷の遠さで変わらない）×1 隻の月の費用（減耗×参照の値段・汽船はそれに海の上で焚く石炭）を今の船腹の割合で混ぜ、混ざった 1 隻の働き（帆船の何隻分か）で割り、自己費用の物価水準を掛ける。石炭の量と財の選びは商人が買う燃料と同じ。取った土地は戻らないので、月ごとに跳ぶ市場の船の値段と潜在量でなく、今ある船腹と物価の趨勢で読む。農民が居なければ税は 0。</summary>
+    /// 船＝負担 1 あたりの隻数（今の船が運べる重さ Transport.CarryWeight÷1 隻の積む重さ＝国の荷の遠さで変わらない）×1 隻の月の費用（減耗×参照の値段・乗組の労働・汽船はそれに海の上で焚く石炭）を今の船腹の割合で混ぜ、混ざった 1 隻の働き（帆船の何隻分か）で割り、自己費用の物価水準を掛ける。石炭の量と財の選びは商人が買う燃料と同じ。取った土地は戻らないので、月ごとに跳ぶ市場の船の値段と潜在量でなく、今ある船腹と物価の趨勢で読む。農民が居なければ税は 0。</summary>
     internal static LandRates LandRatesOf(World w, Coefficients c)
     {
         double farmers = 0, tax = 0;
@@ -1757,6 +1757,7 @@ public sealed class Diplomacy
             }
         double steam = w.ShipSteamShare.Value, perShip = 0; var work = Transport.SeaWorkOf(w, c);
         foreach (int g in c.ShipGoodIds) perShip += (g == c.ShipTier2GoodId ? steam : 1.0 - steam) * c.TransportDecay * Catalog.RefPrices[g];
+        perShip += c.ShipCrewPerLoad * c.ShipLoadPerUnit * Catalog.RefPrices[Catalog.LaborId];   // 1 隻の乗組
         double coal = c.ShipSteamCoalPerMonth * work.AtSeaShare(c);   // 汽船 1 隻の月の石炭
         double fleetCoal = coal * steam * w.ShipCapacity / c.ShipLoadPerUnit;
         if (steam > 0 && coal > 0)
@@ -1764,7 +1765,7 @@ public sealed class Diplomacy
             var (fuelG, fuelQty) = Colonial.ChooseFuelGood(w.Region, c, fleetCoal);   // 船隊の全部の量で選ぶ（わずかな産油で原油へ跳ばない）
             perShip += steam * coal * (fleetCoal > 0 ? fuelQty / fleetCoal : 1.0) * Catalog.RefPrices[fuelG];
         }
-        double ships = Transport.CarryWeight(w, c, work) / c.TransportCapPerUnit;   // 帆船の隻数（〔例外 ⑨ 台帳番号待ち〕の見込みの単位＝重さ 30 で 1 隻のまま）
+        double ships = Transport.CarryWeight(w, c, work) / c.ShipLoadPerUnit;   // 帆船の隻数（〔例外 ⑨ 台帳番号待ち〕の見込みの単位）
         return new(farmers > 0 ? tax / farmers : 0, ships * perShip / work.Mix(w.ShipSteamShare, c) * w.CostPriceLevel);
     }
 

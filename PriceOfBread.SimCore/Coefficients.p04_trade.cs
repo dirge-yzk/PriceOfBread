@@ -60,8 +60,9 @@ public sealed partial class Coefficients
     public double ShipSteamKmPerMonth = 11500.0;    // 汽船の速さ（km/月）
     public double ShipSailPortMonths = 1.1;         // 帆船の港の月（片道 1 回・設備なし）
     public double ShipSteamPortMonths = 0.35;       // 汽船の港の月（片道 1 回・設備なし）
-    public double ShipSteamCoalPerMonth = 0.184;    // 汽船 1 隻が海の上で 1 か月に焚く石炭（港では焚かない）
-    public double ShipLoadPerUnit = 55.0;           // 船 1 単位（帆船も汽船も）が積める重さ。単位の言い換え＝開幕の荷を、距離を読まなかった前と同じ隻数が運ぶ値
+    public double ShipSteamCoalPerMonth = 0.31;     // 汽船 1 隻が海の上で 1 か月に焚く石炭（港では焚かない）
+    public double ShipLoadPerUnit = 6.0;            // 船 1 単位（帆船も汽船も）が積める重さ＝約 53 登録トン。船の年の費用÷乗組の賃金が、イギリス 1848 年とノルウェー 1867〜70 年の帳に合う重さ（5.2 と 7.0）の間
+    public double ShipCrewPerLoad = 0.013;          // 船腹 1（重さ 1 を積む船）の乗組の労働（月・帆船も汽船も・港にいる間も）。1848 年のイギリスの 17.6 登録トンに 1 人
 
     // --- 移民の機会と着地（国家間移民の行き先の機会＝Territory.Opportunity。★回1-2・2026-09-27：ゲーム外からの国際移民＝世界プールは削除＝MigrationStayHome も削除）---
     public double OpportunityWageWeight = 0.2;       // 州の労働価格プレミアム（1人あたり月次所得の対国平均比＝Region.WagePremium）1あたり移民機会の上乗せ（Opportunity ×(1+これ×(premium−1))）

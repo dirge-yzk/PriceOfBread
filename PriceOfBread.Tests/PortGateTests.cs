@@ -11,10 +11,8 @@ public class PortGateTests
 {
     private static void Near(double want, double got, string what, double tol = 1e-9) => Assert.True(Math.Abs(got - want) <= tol * Math.Max(1e-9, Math.Abs(want)), $"{what}：期待 {want:R}・実際 {got:R}");
 
-    private const double Sail = 3.6;   // 得がちょうど 0.0066 になる船の値段（1.1÷2×3.6×0.02÷6）
-
-    /// <summary>フランス 1 国の盤。どの州も同じ値段・荷は海の道の長さ 0。</summary>
-    private static (MultiNationSim Sim, World W, Coefficients C, Region Port) Board(double sail = Sail, double yield = 0)
+        /// <summary>フランス 1 国の盤。どの州も同じ値段・荷は海の道の長さ 0。</summary>
+    private static (MultiNationSim Sim, World W, Coefficients C, Region Port) Board(double sail = 1.65, double yield = 0)
     {
         var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true }; var w = sim.Nations[0].World; var c = w.Coef;
         foreach (var n in sim.Nations) n.TelemetryEnabled = false;
@@ -23,8 +21,9 @@ public class PortGateTests
             r.LastTradePotential = 0; r.LastSeaHaul = 0; r.PortCapacity = 0; r.LastPortFrozen = false; r.LastPortThroughput = 0; r.LastTradeThrottle = 1.0;
             r.Markets[Catalog.LaborId].Price = 0.5; r.Markets[Catalog.LumberId].Price = 0.7; r.Markets[Catalog.SailingShipId].Price = sail; r.Markets[Catalog.SailingShipId].Stock = 1; r.Markets[Catalog.SailingShipId].LastProduced = 0;
         }
-        foreach (var x in new[] { c, sim.Coef }) { x.ShipLoadPerUnit = 6; x.FreightRatePer10Mm = 0; }   // 内陸の州の船も同じ代金
-        w.ShipCapacity = 100; w.ShipSteamShare = new Share(0); w.GovBondRatePerYear = new RatePerYear(yield); w.WarmupFrozen = false; w.CostPriceLevel = 1; w.FiscalFundingRatio = new Share(1.0);
+        foreach (var x in new[] { c, sim.Coef }) x.FreightRatePer10Mm = 0;   // 内陸の州の船も同じ代金
+        w.ShipCapacity = 100; w.ShipSteamShare = new Share(0); w.GovBondRatePerYear = new RatePerYear(yield); w.WarmupFrozen = false; w.CostPriceLevel = 3;   // 建設費は州の値段だけを読む＝物価の水準は掛けない
+        w.FiscalFundingRatio = new Share(1.0);
         w.Discovered[Discovery.SteamRow] = true;
         var port = w.Regions.First(r => r.IsPort && r.InvestorPopIndex >= 0); port.LastTradePotential = 1000;
         return (sim, w, c, port);
@@ -34,7 +33,7 @@ public class PortGateTests
     [Fact]
     public void P1_今の船では港は建たない()
     {
-        var (_, w, c, _) = Board(1.65); c.ShipLoadPerUnit = 55;
+        var (_, w, c, _) = Board(); c.ShipLoadPerUnit = 55; c.ShipCrewPerLoad = 0;
         double b = Transport.PortGain(w, c), k = Transport.PortKeepCost(w, c, 0.55);
         Near(0.00033, b, "得"); Near(0.55 * 0.008 / 3, k, "持つ費用"); Assert.Equal(0.0, Transport.PortWant(0, 1000, b, k, 0.55, c));
     }
@@ -58,20 +57,20 @@ public class PortGateTests
     {
         double Want(double yield, double scale)
         {
-            var (_, w, c, _) = Board(Sail * scale, yield); double cost = 0.55 * scale;
+            var (_, w, c, _) = Board(1.65 * scale, yield); double cost = 0.55 * scale;
             foreach (var r in w.Regions) r.Markets[Catalog.LaborId].Price *= scale;
             return Transport.PortWant(0, 1000, Transport.PortGain(w, c), Transport.PortKeepCost(w, c, cost), cost, c);
         }
         double a = Want(0, 1); Assert.True(a > 0); Assert.True(Want(0.05, 1) < a); Near(a, Want(0, 2), "値段 2 倍", 1e-12);
     }
 
-    /// <summary>混ざった船隊の得：荷 1 を帆船が (1−s)÷混ぜ、汽船が残り運ぶ。帆船の分は港 1.1 か月、汽船の分は 0.35 か月と汽船の値段。</summary>
+    /// <summary>混ざった船隊の得：荷 1 を帆船が (1−s)÷混ぜ、汽船が残り運ぶ。帆船の分は港 1.1 か月、汽船の分は 0.35 か月と汽船の値段。乗組 0.013×0.5 は両方に入る。</summary>
     [Fact]
     public void 混ざった船隊の得は荷の分け方で混ぜる()
     {
-        var (_, w, c, _) = Board(1.65); w.ShipSteamShare = new Share(0.25); foreach (var r in w.Regions) { r.Markets[Catalog.SteamshipId].Price = 5; r.Markets[Catalog.SteamshipId].Stock = 1; }
+        var (_, w, c, _) = Board(); w.ShipSteamShare = new Share(0.25); foreach (var r in w.Regions) { r.Markets[Catalog.SteamshipId].Price = 5; r.Markets[Catalog.SteamshipId].Stock = 1; }
         double m = 1.1 / 0.35, x = 0.75 / (0.75 + 0.25 * m);   // 海の道 0＝倍は港の月の比
-        Near(0.5 * (x * 1.1 * (1.65 * 0.02 / 6) + (1 - x) * 0.35 * (5 * 0.02 / 6)), Transport.PortGain(w, c), "得");
+        Near(0.5 * (x * 1.1 * (1.65 * 0.02 / 6 + 0.0065) + (1 - x) * 0.35 * (5 * 0.02 / 6 + 0.0065)), Transport.PortGain(w, c), "得");
     }
 
     // ───────── 払い（港の段を 1 回） ─────────
@@ -92,6 +91,10 @@ public class PortGateTests
         return new(port.PortCapacity - left, i0 - ip.Savings.Value, t0 - w.Treasury.Value, lumber - m.Stock, m.LastDemand, Money(w) - money, asked);
     }
     private static double Money(World w) { double t = w.Treasury.Value; foreach (var r in w.Regions) foreach (var p in r.Pops) t += p.Savings.Value; return t; }
+
+    /// <summary>P2：得 0.0066＝1.1÷2×(1.65×0.02÷6＋0.013×0.5)。</summary>
+    [Fact]
+    public void P2_得は船の減りと乗組の和() { var (_, w, c, _) = Board(); Near(0.0066, Transport.PortGain(w, c), "得"); }
 
     /// <summary>P2・P3・P11：設備 28＝1000×3×(0.0066−0.00146667)÷0.55・払い 15.4（製材 7・労働 21）。投資家 60 と国庫 40 が出せる時は、同じ比で 9.24 と 6.16。お金の和は動かない。</summary>
     [Fact]
@@ -131,7 +134,7 @@ public class PortGateTests
         port.InvestorPopIndex = -1; Assert.Equal(default, Transport.PortBillOf(w, port, c, v, new Share(1.0)));
     }
 
-    /// <summary>計器 port_s の右端の 6 列が、手の数のとおり：減る前の設備 0・得 0.0066・持つ費用 0.00146667・建設費 0.55・足したい設備 28・お金のずれ 0。</summary>
+    /// <summary>計器 port_s の右端の 9 列が、手の数のとおり：減る前の設備 0・得 0.0066・持つ費用 0.00146667・建設費 0.55・足したい設備 28・お金のずれ 0・足りない分 1,000・減った分 0・詰める率 0.028。</summary>
     [Fact]
     public void 計器は減る前の設備と得と費用を書く()
     {
@@ -140,7 +143,7 @@ public class PortGateTests
         {
             Pay(60, 40, built: 0, also: w => board = w);
             var a = Instruments.PortPeek(board!.Regions.First(r => r.LastTradePotential > 0))!;
-            Near(0.0066, a[1], "得", 1e-6); Near(0.55 * 0.008 / 3, a[2], "持つ費用"); Near(0.55, a[3], "建設費"); Near(28, a[4], "足したい設備", 1e-6); Assert.Equal(0.0, a[0]); Assert.True(Math.Abs(a[5]) < 1e-12);
+            Near(0.0066, a[1], "得", 1e-6); Near(0.55 * 0.008 / 3, a[2], "持つ費用"); Near(0.55, a[3], "建設費"); Near(28, a[4], "足したい設備", 1e-6); Assert.Equal(0.0, a[0]); Assert.True(Math.Abs(a[5]) < 1e-12); Near(1000, a[6], "足りない分"); Assert.Equal(0.0, a[7]); Near(0.028, a[8], "詰める率", 1e-6);
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }

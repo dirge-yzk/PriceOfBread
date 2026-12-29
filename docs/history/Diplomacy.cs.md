@@ -2484,3 +2484,6 @@
 - 屈服線の床 ColonizeSubmitFloorMilitary 0.05 と ColonizeForce の投射の床 0.05、AI だけの投射の線 AiColonizeMinProjection 0.2 を消した。
 - Power.NeedMen（読み手 0）を LandSurplus に置き換え、プレイヤーの予定の欄 PendingInvade を足した（四半期の外交の歩が 1 回だけ実行する）。
 - 読み手 0 の診断 Power.AttentionColSumMax（注意の列の和の最大・ArmyShape.Compute が書いていた）を消した。
+
+## (fx/portprice) 土地の損得の船の見込み（LandRatesOf・AI の推奨・確認待ち・2026-12-30）
+- 旧：重さ 30 で 1 隻と数え、減りだけを費用にした。新：1 隻の積む重さ（ShipLoadPerUnit 6）で数え、乗組の労働を足す＝商人が買う船と同じ 1 隻。見込みは約 10 倍に上がる〔計算〕＝遠い土地を取らなくなる側。

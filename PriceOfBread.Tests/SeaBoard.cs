@@ -6,11 +6,11 @@ namespace PriceOfBread.Tests;
 /// 距離を見ない試験は、ここで〈重さ 1 が片端で 1 か月・どの道でも同じ〉に置く＝潜在量・船腹・律速率を、重さの数のまま手で書ける。</summary>
 internal static class SeaBoard
 {
-    /// <summary>重さの盤：速さは無限（km が効かない）・帆船の港 2 か月＝両端で 1 ずつ・汽船 1 隻は帆船 2.5 隻分・石炭なし・1 隻の積む重さ 30。港の設備は待ちを減らすので、盤の側で 0 に置く。</summary>
+    /// <summary>重さの盤：速さは無限（km が効かない）・帆船の港 2 か月＝両端で 1 ずつ・汽船 1 隻は帆船 2.5 隻分・石炭も乗組もなし・1 隻の積む重さ 30。港の設備は待ちを減らすので、盤の側で 0 に置く。</summary>
     internal static void Weight(Coefficients c)
     {
         c.ShipSailKmPerMonth = c.ShipSteamKmPerMonth = double.PositiveInfinity;
-        c.ShipSailPortMonths = 2.0; c.ShipSteamPortMonths = 0.8; c.ShipSteamCoalPerMonth = 0; c.ShipLoadPerUnit = 30.0;
+        c.ShipSailPortMonths = 2.0; c.ShipSteamPortMonths = 0.8; c.ShipSteamCoalPerMonth = 0; c.ShipLoadPerUnit = 30.0; c.ShipCrewPerLoad = 0;
     }
 
     /// <summary>清算が読む係数と、国ごとの係数の両方を重さの盤にする。</summary>
