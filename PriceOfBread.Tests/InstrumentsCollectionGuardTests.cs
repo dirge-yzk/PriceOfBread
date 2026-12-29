@@ -71,13 +71,14 @@ public class InstrumentsCollectionGuardTests
         string[] orig = text.Split('\n'), s = ValueScan.Strip(text).Split('\n');
         var types = new List<TypeInfo>(); var stack = new List<int?>(); (string Name, int Line)? pend = null;
         var calls = new List<(int Line, List<int> Chain, string Member)>();
+        var decls = new List<(int Line, string Name)>();   // (2395) ② 型の直下の関数の宣言（行・名）＝呼びの行の return 関数(); は入れない
         for (int i = 0; i < s.Length; i++)
         {
             if (pend is null && Declares(s[i]) && !s[i].Contains("=>")) pend = (TypeName(s[i]), i);
             if (stack.Count > 0 && stack[^1] is { } top)
             {
                 var md = MemberDecl.Match(s[i]);
-                if (md.Success && !Declares(s[i])) types[top].LastMember = md.Groups[1].Value;
+                if (md.Success && !Declares(s[i])) { types[top].LastMember = md.Groups[1].Value; decls.Add((i, md.Groups[1].Value)); }
             }
             if (s[i].Contains("Instruments.Configure("))
             {
@@ -132,8 +133,9 @@ public class InstrumentsCollectionGuardTests
                     if (n == chain[0] || !types[n].OwnsTest || HasTag(orig, nt.Decl)) continue;
                     bool inside = false; for (int? q = nt.Parent; q is { } qq; q = types[qq].Parent) if (qq == chain[0]) inside = true;
                     if (!inside) continue;
+                    if (decls.Any(d => d.Name == member && d.Line >= nt.Decl && d.Line <= nt.End)) continue;   // (2395) ② 同じ名の関数を自分（か内側）で持つなら、その名の呼びは自分の物
                     for (int k = nt.Decl; k <= Math.Min(nt.End, s.Length - 1); k++)
-                        if (rx.IsMatch(s[k]) && !MemberDecl.Match(s[k]).Groups[1].Value.Equals(member) && !bad.Contains((k + 1, nt.Name))) bad.Add((k + 1, nt.Name));
+                        if (rx.IsMatch(s[k]) && !bad.Contains((k + 1, nt.Name))) bad.Add((k + 1, nt.Name));
                 }
             }
         }
@@ -225,6 +227,20 @@ public class InstrumentsCollectionGuardTests
 
         var mention = Scan("public class A\n{\n    // Instruments.Configure(d, null);\n    string s = \"Instruments.Configure(d, null)\";\n}\n");
         Assert.Equal(0, mention.Types); Assert.Empty(mention.Bad);
+    }
+
+    /// <summary>(2395) c379cg ②：札つきの A の助け Help が Configure を呼ぶ。札なしの入れ子の試験のクラス B が同じ名の関数 Help を自分で持ち（か B の内側の型が持ち）その名を呼ぶだけなら緑。持たずに呼べば赤のまま。</summary>
+    [Fact]
+    public void M4_同じ名の関数を自分で持つ試験のクラスの呼びは赤にしない()
+    {
+        string head = "[Collection(\"Instruments\")]\npublic class A\n{\n    static void Help() { Instruments.Configure(d, null); }\n";
+        Assert.Empty(Scan(head + "    public class B\n    {\n        static void Help() { }\n        [Fact]\n        public void T() { Help(); }\n    }\n}\n").Bad);
+        Assert.Empty(Scan(head + "    public class B\n    {\n        sealed class Inner\n        {\n            public void Help() { }\n        }\n        [Fact]\n        public void T() { new Inner().Help(); }\n    }\n}\n").Bad);
+        var none = Scan(head + "    public class B\n    {\n        [Fact]\n        public void T() { Help(); }\n    }\n}\n");
+        var n1 = Assert.Single(none.Bad); Assert.Equal(8, n1.Line); Assert.Equal("B", n1.Type);
+        // 持つのは宣言であって、呼びの行の return Help(); ではない
+        var viaReturn = Scan(head + "    public class B\n    {\n        static int Q() { return Help(); }\n        [Fact]\n        public void T() { }\n    }\n}\n");
+        Assert.Single(viaReturn.Bad);
     }
 
     /// <summary>(2395) c379cg ③：関数 Help の後のプロパティの中の Configure は、直前の関数の名（Help）で助けとして追わない＝B が Help() を呼んでも緑。波かっこを閉じた後・初期値の行の後も名を残さない。助けの関数そのものは赤のまま。</summary>
