@@ -62,7 +62,7 @@ public class TradeSkipC4dTests
         Assert.Equal(0, At(a, Instruments.TsCol.RpCtrlDiff));
     }
 
-    /// <summary>(2400) 統制の行（r≦1 かつ S−I＜TS）で、旧と B-b の X が食い違う盤（値段の側が無限＝必要の側が効く・r＝0.5）と一致する盤（値段の側が先に止める）を、手の数で 1 つずつ。
+    /// <summary>(2399) 統制の行（r≦1 かつ S−I＜TS）で、旧と B-b の X が食い違う盤（値段の側が無限＝必要の側が効く・r＝0.5）と一致する盤（値段の側が先に止める）を、手の数で 1 つずつ。
     /// 差の盤：xNeed＝10＋100−20−5＝85・xNeedB＝10＋100×0.5^0.5−25＝55.71 → X 旧 85・B-b 55.71・RpDiff 1・RpCtrl 1・RpCtrlDiff 1。一致の盤：値段の側 40−5＝35 が両方より小さい → 差 0・RpCtrlDiff は増えない。</summary>
     [Fact]
     public void C4d_統制の行は差が出る盤と出ない盤を手の数で見る()
@@ -107,7 +107,7 @@ public class TradeSkipC4dTests
         return (dir, () => { Instruments.NgEveryYears = every0; Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } });
     }
 
-    /// <summary>盤面：新しい列が見出しにあり、全ての行の幅が見出しと同じ（ALL の行を含む）・配線の対照（旧と B-b の反復・上界の行が 0 でない）・統制の差 0・rentRMul＝max(rentR,0)。</summary>
+    /// <summary>盤面：新しい列が見出しにあり、全ての行の幅が見出しと同じ（ALL の行を含む）・配線の対照（旧と B-b の反復・上界の行が 0 でない）・rentRMul＝max(rentR,0)。</summary>
     [Fact]
     public void C4d_盤面の新しい列は配線されていてsellrの丸めは合う()
     {
@@ -127,7 +127,7 @@ public class TradeSkipC4dTests
             }
             Assert.True(rpIter > 0, "配線：決まり直した反復が 0");
             Assert.True(rpCtrl > 0, "対照：統制の行が 0");
-            // (2400) rpCtrlDiff <= rpCtrl は作りの上で必ず通る（差は統制の行の中でだけ数える）＝消した。統制の行に差が出る・出ない両方の盤は C4d_統制の行は差が出る盤と出ない盤を手の数で見る
+            // (2399) rpCtrlDiff <= rpCtrl は作りの上で必ず通る（差は統制の行の中でだけ数える）＝消した。統制の行に差が出る・出ない両方の盤は C4d_統制の行は差が出る盤と出ない盤を手の数で見る
             Assert.True(ub + ubInf > 0, "配線：上界の行（正または ∞）が 0");
             Assert.True(ub == 0 || ubD > 0);
             Assert.True(xo >= 0 && xb >= 0);

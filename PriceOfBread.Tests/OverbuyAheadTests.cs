@@ -32,10 +32,10 @@ public class OverbuyAheadTests
     private static void Factor(SeaLandFreightTests.Bd b, Region s, Region t, double f) { b.Sim.Coef.TransportWeightMarginScale = 40.0; double f40 = b.F(s, t, false); b.Sim.Coef.TransportWeightMarginScale = 40.0 * (f - 1) / (f40 - 1); }
     private static double Pay(SeaLandFreightTests.Bd b, Region t) => t.MerchantPop!.Debt.Value / b.M(t).LastImport / Rp(b, t);
 
-    /// <summary>1 か月後の値段（基準の倍）＝国内の値段の歩みを 30 日ぶん 1 回。(2400) 期待の側は試験の写し（OldGoodsWalk.Month）で歩く＝エンジンの歩みが壊れると、エンジンを通す本体の側と食い違って赤になる（以前は期待もエンジンを呼び、一緒に動いて緑のままになりえた）。</summary>
+    /// <summary>1 か月後の値段（基準の倍）＝国内の値段の歩みを 30 日ぶん 1 回。(2399) 期待の側は試験の写し（OldGoodsWalk.Month）で歩く＝エンジンの歩みが壊れると、エンジンを通す本体の側と食い違って赤になる（以前は期待もエンジンを呼び、一緒に動いて緑のままになりえた）。</summary>
     private static double Next(double p, double s, double q = 0, double x = 0) => OldGoodsWalk.Month(p, s, q, x);
 
-    /// <summary>(2400) 対照：試験の写しの歩み（Next）とエンジンの歩み（MarketFlow.GoodsStep）は、値段・在庫・産出・輸出の盤の数点で 1e-9 倍以内で同じ。⚠突然変異：エンジンの歩みの係数（FlowAdjustSpeed の既定）を変える → 赤。</summary>
+    /// <summary>(2399) 対照：試験の写しの歩み（Next）とエンジンの歩み（MarketFlow.GoodsStep）は、値段・在庫・産出・輸出の盤の数点で 1e-9 倍以内で同じ。⚠突然変異：MarketFlow.GoodsK の Flow を 1.2 倍にする → 赤。係数の既定（FlowAdjustSpeed）を変えても、写しが同じ既定を読んで一緒に動くので、この対照では見えない。乱数の広い盤での対照は GoodsStepTests の T16。</summary>
     [Fact]
     public void T0_期待の歩みの写しはエンジンの歩みと同じ値()
     {

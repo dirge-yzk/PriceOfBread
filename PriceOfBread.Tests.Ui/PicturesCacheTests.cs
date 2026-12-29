@@ -51,7 +51,7 @@ public class PicturesCacheTests
         Assert.Equal(typeof(ConcurrentDictionary<string, Avalonia.Media.IImage?>), f!.FieldType);
     }
 
-    /// <summary>(2400) c380sm 読めない絵の null も控えに残る＝鍵が控えに値 null で入る（毎回ディスクと埋め込みを引き直さない）。突然変異：Load が控えを使わない形（GetOrAdd を外す）→赤。</summary>
+    /// <summary>(2399) c380sm 読めない絵の null も控えに残る＝鍵が控えに値 null で入る（毎回ディスクと埋め込みを引き直さない）。突然変異：Load が控えを使わない形（GetOrAdd を外す）→赤。</summary>
     [Fact]
     public void 読めない絵のnullは鍵つきで控えに残る()
     {

@@ -44,7 +44,7 @@ public class InstrumentsCollectionGuardTests
         public string Name = ""; public int Decl, End = int.MaxValue; public int? Parent; public bool OwnsTest, ExprBody; public string LastMember = "";
     }
 
-    private static readonly System.Text.RegularExpressions.Regex MemberDecl = new(@"^\s*(?:\[[^\]]*\]\s*)*(?:(?:[\w<>\[\],.?]+|\([^()]*\)\??)\s+)+(\w+)\s*(?:<[^>]*>)?\s*\(");   // (2400) (f) 組（タプル）を返す関数も宣言と読む
+    private static readonly System.Text.RegularExpressions.Regex MemberDecl = new(@"^\s*(?:\[[^\]]*\]\s*)*(?:(?:[\w<>\[\],.?]+|\([^()]*\)\??)\s+)+(\w+)\s*(?:<[^>]*>)?\s*\(");   // (2399) (f) 組（タプル）を返す関数も宣言と読む
 
     /// <summary>(2391) 角かっこの中身を括弧の外のコンマで割り、名で試験の印（Fact・Theory・名が Fact か Theory で終わる物）が在るか＝[Trait(…), Fact] も読む。</summary>
     private static bool IsTestAttrList(string inner)
@@ -78,7 +78,7 @@ public class InstrumentsCollectionGuardTests
             if (stack.Count > 0 && stack[^1] is { } top)
             {
                 var md = MemberDecl.Match(s[i]);
-                if (md.Success && !Declares(s[i]) && !types[top].ExprBody) { types[top].LastMember = md.Groups[1].Value; decls.Add((i, md.Groups[1].Value, top)); }   // (2400) (g) 式の本体の続きの行（new Rig( など）は新しい宣言でない
+                if (md.Success && !Declares(s[i]) && !types[top].ExprBody) { types[top].LastMember = md.Groups[1].Value; decls.Add((i, md.Groups[1].Value, top)); }   // (2399) (g) 式の本体の続きの行（new Rig( など）は新しい宣言でない
             }
             if (s[i].Contains("Instruments.Configure("))
             {
@@ -89,7 +89,7 @@ public class InstrumentsCollectionGuardTests
             for (int c = 0; c < s[i].Length; c++)
             {
                 char ch = s[i][c];
-                if (ch == '=' && c + 1 < s[i].Length && s[i][c + 1] == '>' && stack.Count > 0 && stack[^1] is { } eb) types[eb].ExprBody = true;   // (2400) (g) 型の直下の式の本体＝次の ; まで続く（途中の波かっこ＝入れ子の式の本体は関数の終わりでない）
+                if (ch == '=' && c + 1 < s[i].Length && s[i][c + 1] == '>' && stack.Count > 0 && stack[^1] is { } eb) types[eb].ExprBody = true;   // (2399) (g) 型の直下の式の本体＝次の ; まで続く（途中の波かっこ＝入れ子の式の本体は関数の終わりでない）
                 if (ch == '{')
                 {
                     if (pend is { } p) { types.Add(new TypeInfo { Name = p.Name, Decl = p.Line, Parent = stack.LastOrDefault(x => x is not null) }); stack.Add(types.Count - 1); }
@@ -130,11 +130,11 @@ public class InstrumentsCollectionGuardTests
             if (member.Length > 0 && anc >= 0)
             {
                 string tn = types[h].Name, mq = System.Text.RegularExpressions.Regex.Escape(member), tq = System.Text.RegularExpressions.Regex.Escape(tn);
-                var rxSelf = new System.Text.RegularExpressions.Regex(@"(?<![\w.])" + mq + @"\s*\(");   // (2400) 名だけの呼び（. の後ろの同名は別の型の物）
-                const string Qual = @"(?:\w+\s*\.\s*)*";   // (2400) (e) new A.Rig( のように型の前に外側の名を付けた形
-                var rxNew = new System.Text.RegularExpressions.Regex(@"\bnew\s+" + Qual + tq + @"\s*[({]");   // (2400) (c) new Rig { } も
-                var rxTyped = new System.Text.RegularExpressions.Regex(@"\b" + tq + @"\s+\w+\s*=\s*new\s*[({]");   // (2400) (d) Rig r = new(); の型を略した作り
-                var rxQual = new System.Text.RegularExpressions.Regex(@"\b" + System.Text.RegularExpressions.Regex.Escape(types[anc].Name) + @"\s*\.\s*" + mq + @"\s*\(");   // (2400) (a) 外側の名を付けた呼び＝自分の同名の関数があっても外側の物
+                var rxSelf = new System.Text.RegularExpressions.Regex(@"(?<![\w.])" + mq + @"\s*\(");   // (2399) 名だけの呼び（. の後ろの同名は別の型の物）
+                const string Qual = @"(?:\w+\s*\.\s*)*";   // (2399) (e) new A.Rig( のように型の前に外側の名を付けた形
+                var rxNew = new System.Text.RegularExpressions.Regex(@"\bnew\s+" + Qual + tq + @"\s*[({]");   // (2399) (c) new Rig { } も
+                var rxTyped = new System.Text.RegularExpressions.Regex(@"\b" + tq + @"\s+\w+\s*=\s*new\s*[({]");   // (2399) (d) Rig r = new(); の型を略した作り
+                var rxQual = new System.Text.RegularExpressions.Regex(@"\b" + System.Text.RegularExpressions.Regex.Escape(types[anc].Name) + @"\s*\.\s*" + mq + @"\s*\(");   // (2399) (a) 外側の名を付けた呼び＝自分の同名の関数があっても外側の物
                 var rxStatic = new System.Text.RegularExpressions.Regex(@"\b" + tq + @"\s*\.\s*" + mq + @"\s*\(");
                 var rxNewDot = new System.Text.RegularExpressions.Regex(@"\bnew\s+" + Qual + tq + @"\s*(?:\([^)]*\)|\{[^}]*\})\s*\.\s*" + mq + @"\s*\(");
                 var rxVar = new System.Text.RegularExpressions.Regex(@"(?:\b" + tq + @"\s+|\bvar\s+)(\w+)\s*(?:=\s*(?:new\s+" + Qual + tq + @"\b)?|[;,)])");
@@ -143,7 +143,7 @@ public class InstrumentsCollectionGuardTests
                 {
                     var nt = types[n];
                     if (n == h || !nt.OwnsTest || HasTag(orig, nt.Decl) || !Within(n, anc) || n == anc || Within(h, n) || (h != anc && Within(n, h))) continue;
-                    // (2400) 助けの名の持ち主を決める 1 か所：行 k の名だけの呼びは、その行を囲む型（n から anc の手前まで）のどれかが同じ名の関数を直下に持てば自分の物（内側の型だけが持つ名は、外側の型の呼びの持ち主でない）
+                    // (2399) 助けの名の持ち主を決める 1 か所：行 k の名だけの呼びは、その行を囲む型（n から anc の手前まで）のどれかが同じ名の関数を直下に持てば自分の物（内側の型だけが持つ名は、外側の型の呼びの持ち主でない）
                     bool Owned(int k) { int inner = n; for (int j = 0; j < types.Count; j++) if (j != anc && Within(j, n) && types[j].Decl <= k && k <= types[j].End && types[j].Decl >= types[inner].Decl) inner = j; for (int? q = inner; q is { } qq && qq != anc; q = types[qq].Parent) if (decls.Any(d => d.Name == member && d.Owner == qq)) return true; return false; }
                     if (h != anc && types.Where((x, j) => j != n && Within(j, n) && x.Name == tn).Any()) continue;                  // (2395) ① 同じ名の型を自分（か内側）で持つなら、その名は自分の物
                     var vars = new List<string>();
@@ -310,7 +310,7 @@ public class InstrumentsCollectionGuardTests
         Assert.Single(Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    static void Help() =>\n        Instruments.Configure(d, null);\n" + tail).Bad);
     }
 
-    // (2400) c380sm 見のがしていた形 (a)〜(g)。どれも「札つきの A の中の助け／作り物が Configure を呼ぶ」「札なしの入れ子の試験のクラス B が使う」で、形ごとに赤 1 と似た緑 1。
+    // (2399) c380sm 見のがしていた形 (a)〜(g)。どれも「札つきの A の中の助け／作り物が Configure を呼ぶ」「札なしの入れ子の試験のクラス B が使う」で、形ごとに赤 1 と似た緑 1。
     private static string Case(string aBody, string bBody, bool bTag = false)
         => "[Collection(\"Instruments\")]\npublic class A\n{\n" + aBody + "    " + (bTag ? "[Collection(\"Instruments\")]\n    " : "") + "public class B\n    {\n" + bBody + "        [Fact]\n        public void T() { MARK }\n    }\n}\n";
     private static void Red(string text, string call)
