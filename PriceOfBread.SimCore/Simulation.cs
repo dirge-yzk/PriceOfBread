@@ -1527,15 +1527,19 @@ public sealed class Simulation
     /// 工事の枠（UtilityAgent の月の出費）の工賃は満額のまま＝枠は〈値段が戻れば払う約束の大きさ〉、請求は〈今月払う額〉。</summary>
     internal static void AddStateClaim(Producer pr, Region r, World w, ref double claims)
     {
-        if (pr.ConstructionLeft > 0)
-        {
-            double wages = Calendar.PerDayToPerMonth(pr.ConstructionPayPerDay) * World.ConstructionAfford(r, w.Coef);   // 工事の工賃の1か月分×採算率＝今月の進みで払う額（払いは World.StepConstruction＝工賃×採算率×支払い率）
-            claims += wages;
-            if (Instruments.On) Instruments.Claim(w, Instruments.Item.StateConstruction, wages);
-        }
+        claims += StateWageClaim(pr, r, w);
+        claims += StateLossClaim(pr);
+    }
+
+    /// <summary>工事の工賃の1か月分×採算率＝今月の進みで払う額（払いは World.StepConstruction＝工賃×採算率×支払い率）。工事中でなければ 0。</summary>
+    internal static double StateWageClaim(Producer pr, Region r, World w)
+        => pr.ConstructionLeft > 0 ? Calendar.PerDayToPerMonth(pr.ConstructionPayPerDay) * World.ConstructionAfford(r, w.Coef) : 0;
+
+    /// <summary>国営持分の赤字の見込み（先月の損益）。黒字なら 0。</summary>
+    internal static double StateLossClaim(Producer pr)
+    {
         double loss = pr.LastCost - pr.LastRevenue;
-        if (loss > 0) claims += World.StateProfitShare(pr) * loss;   // 国営持分の赤字の見込み（先月の損益）
-        if (Instruments.On && loss > 0) Instruments.Claim(w, Instruments.Item.StateLoss, World.StateProfitShare(pr) * loss);
+        return loss > 0 ? World.StateProfitShare(pr) * loss : 0;
     }
 
     /// <summary>稼働中の州の POP の件数（計算量の台帳の四半期の計数だけが読む＝診断）。</summary>
@@ -1784,39 +1788,19 @@ public sealed class Simulation
         World.LastWelfareCostPerMonth = new MoneyPerMonth(relief.WelfareClaim);
         World.LastPensionCostPerMonth = new MoneyPerMonth(relief.PensionClaim);
         World.Cost[CostLedger.ReliefPops] += relief.SeenPops;   // 計算量の台帳：月初の給付の層
-        double claims = (World.LastInterestPerMonth + World.LastWelfareCostPerMonth + World.LastPensionCostPerMonth + World.LastColonialUpkeepPerMonth).Value;   // claims〔履歴 Simulation.cs#232〕
-        if (Instruments.On) { Instruments.ClaimsBase(World); Instruments.ReliefMonth(World, relief); }
         bool payQuarter = World.IsQuarterEndMonth;
-        if (payQuarter) claims += World.LastTributeOutPerQuarter + World.RecruitBudget;   // 四半期の請求（貢納・招聘の支度金）
-        if (Instruments.On && payQuarter) Instruments.ClaimsQuarter(World);
         double portThr = payQuarter ? World.PortThroughputTotal() : 0;   // portThr〔履歴 Simulation.cs#233〕
-        // 負の関税の輸出補助（清算ごと・清算の末尾の World.Transfer）＝直近の清算の越境の輸出額で見込む（同国の州どうしの売り買いの分は見込みの外）。
-        //   (1823) c245tb 売買方針〈高く買う〉〈安く売る〉の請求の 2 行を消した（台帳 A076）＝この項は負の関税の分だけ。
-        //   ★段3-1（A7）：清算は金建て＝自国通貨へ為替で換算して見込む（清算と同じ守り＝為替≦1e-9 は1）。
-        //   率は払いの側（清算の末尾）と同じ InternationalMarket.TariffRate＝条約港の減率と下限を通した率。
-        double tradeClaim = InternationalMarket.ExportSubsidyClaim(World);
-        // TradeCheapSellSubsidy〔履歴 Simulation.cs#234〕：(1823) A076 で消した
-        claims += tradeClaim;
-        if (Instruments.On) Instruments.Claim(World, Instruments.Item.TradePolicy, tradeClaim);
         // 先月の区分つき StateSpent で見込む行（義務教育・健康保険・工場の材料・民営の補助）は先月の r で払った額＝請求へ戻すには先月の r で割る
         //   （この時点の FiscalFundingRatio＝先月の r。先月 0 なら先月は払っていない＝見込みも 0）。
         double lastRate = World.FiscalFundingRatio.Value;
         double regrow = lastRate > 0 ? 1.0 / lastRate : 0.0;
-        foreach (var r in World.Regions)
-            {
-                if (payQuarter) claims += World.PortStateRequest(r, portThr);
-                claims += r.MilitaryBudget + r.NavalBudget + r.AdminBudget + r.InfraBudget + r.SoldierPayBudget   // SoldierPayBudget〔履歴 Simulation.cs#235〕
-                        + regrow * (Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare])       // 先月の義務教育・健康保険
-                                  + Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]));   // 先月の工場の材料・民営の補助
-                if (Instruments.On) Instruments.ClaimRegion(World, r, regrow, payQuarter, portThr);
-                // 一覧 Region.StateSites＝工事中か BuiltScale>1e-9 の生産者を州の生産者の順に。〔履歴 Simulation.cs#236〕
-                {
-                    r.EnsureSites();
-                    var sites = r.StateSites!;
-                    World.Cost[CostLedger.ClaimProducers] += sites.Length;   // 計算量の台帳（診断）：請求で見る生産者＝国営持分の請求の一覧
-                    foreach (var pr in sites) AddStateClaim(pr, r, World, ref claims);
-                }
-            }
+        // 請求の和は純関数の 1 本（AI の先の読み Fiscal.ShortBeforeNextDecision と同じ物）。州の予算はまだ r を掛ける前＝そのまま（1）で数える。
+        double claims = Fiscal.MonthClaims(World, 1.0, regrow, payQuarter, portThr);   // claims〔履歴 Simulation.cs#232〕
+        // TradeCheapSellSubsidy〔履歴 Simulation.cs#234〕：(1823) A076 で消した
+        // SoldierPayBudget〔履歴 Simulation.cs#235〕
+        // 一覧 Region.StateSites＝工事中か BuiltScale>1e-9 の生産者を州の生産者の順に。〔履歴 Simulation.cs#236〕
+        foreach (var r in World.Regions) World.Cost[CostLedger.ClaimProducers] += r.StateSites!.Length;   // 計算量の台帳（診断）：請求で見る生産者＝国営持分の請求の一覧
+        if (Instruments.On) { Instruments.ClaimsMonth(World, regrow, payQuarter, portThr); Instruments.ReliefMonth(World, relief); }
         double payable = Math.Max(0, World.Treasury.Value) + World.LastRevenuePerMonth.Value;
         // ＞0＝ r＝1 の月の余剰（減債の原資＝Fiscal）・＜0＝払えない請求（＋借越）。負の国庫（記録されない当座借越）は余剰から先に埋める
         //   ＝借越のまま国債を返さない・埋められない借越は赤字（r は Q1 のとおり max(0,国庫) で決める＝国庫0の国の率0→行政0→税収0の行き詰まりを作らない）。
