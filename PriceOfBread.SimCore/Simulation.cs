@@ -511,6 +511,7 @@ public sealed class Simulation
         AddArtisanProducers(producers, artisanIdx: pops.Count - 1);   // 職人の工房（工場との並存レシピ）
         AddAlternateRecipes(producers, new Coefficients());   // AddAlternateRecipes〔履歴 Simulation.cs#35〕
         AddChurchSchool(producers, clergyIdx: 5, new Coefficients());
+        AddCareRecipes(producers, doctorIdx: 8);
         return [new Region
         {
             Id = 0, Name = "フランス本土",
@@ -784,6 +785,7 @@ public sealed class Simulation
         // AddAlternateRecipes〔履歴 Simulation.cs#74〕
         AddAlternateRecipes(producers, coef);   // AddAlternateRecipes〔履歴 Simulation.cs#75〕
         AddChurchSchool(producers, clergyIdx: 6, coef);
+        AddCareRecipes(producers, doctorIdx: 9);
         var region = new Region
         {
             Id = id, Name = city, IsPort = p.Coastal, Resources = resources, Culture = culture, Religion = religion,   // TariffInterest は CheckSecession で実利から毎期算出〔履歴 Simulation.cs#76〕
@@ -1082,11 +1084,22 @@ public sealed class Simulation
         producers.Add(new Producer { GoodId = Catalog.FarmLaborId, Productivity = LaborProductivity * FullChainProductivityScale, Output = pops[peasantIdx].Size * 0.3, MarginalCost = 0.3, LaborPopIndex = peasantIdx, OwnerPopIndex = peasantIdx, RentShare = default });
         // 教育：教師の学校（書籍を使う）。聖職者の学校は AddChurchSchool の別の行。〔履歴 Simulation.cs#110〕
         producers.Add(new Producer { GoodId = Catalog.EducationId, Productivity = 5.0, Output = 1, MarginalCost = SchoolCostPerUnit, LaborPopIndex = teacherIdx, OwnerPopIndex = teacherIdx, RentShare = default, Inputs = [new Input(Catalog.BookId, SchoolMaterialPerUnit)] });
-        // 医療：医者が算出（医薬品を消費）。POPが買い、消費が人口扶養力に効く。供給は希少（1789＝富裕層しか医者にかかれない）。
-        producers.Add(new Producer { GoodId = Catalog.HealthcareId, Productivity = 4.0, Output = 1, MarginalCost = 0.3, LaborPopIndex = doctorIdx, OwnerPopIndex = doctorIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.HealthcareId].Inputs] });
+        // 医療：医者が算出（医薬品を消費）。POPが買う。供給は希少（1789＝富裕層しか医者にかかれない）。昔の診療は死を減らさない＝効くのは末尾の AddCareRecipes の診療だけ。
+        producers.Add(new Producer { GoodId = Catalog.HealthcareId, Productivity = CarePerDoctor, Output = 1, MarginalCost = CareCostPerUnit, LaborPopIndex = doctorIdx, OwnerPopIndex = doctorIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.HealthcareId].Inputs] });
         // 行政：官僚が算出（紙を消費＝文書行政）。国家が買う。初期は不足気味＝近世国家。
         producers.Add(new Producer { GoodId = Catalog.AdminId, Productivity = 3.0, Output = 1, MarginalCost = 0.3, LaborPopIndex = bureaucratIdx, OwnerPopIndex = bureaucratIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.AdminId].Inputs] });
         // 生産性は教育5.0/医療4.0/行政3.0＝希少で高価。〔履歴 Simulation.cs#111〕
+    }
+
+    private const double CarePerDoctor = 4.0;     // 医者 1 人の月の診療（どの作り方も同じ）
+    private const double CareCostPerUnit = 0.3;   // 診療 1 単位の医者の手間（同上）
+
+    /// <summary>発見で開く診療（Catalog.CareRecipes）を並びの末尾に足す。始まりの規模と産出は 0＝役務の作り手は眠らないので、規模が在ると開幕の月に医者が 2 本へ分かれる。
+    /// 発見した月：昔の診療の門が閉じ、この作り手の規模はまだ 0＝その月の診療は 0。月の末に規模が立ち、次の月から医者の全員が移る。</summary>
+    private static void AddCareRecipes(List<Producer> producers, int doctorIdx)
+    {
+        foreach (var (recipe, materials, _) in Catalog.CareRecipes)
+            producers.Add(new Producer { GoodId = Catalog.HealthcareId, RecipeName = recipe, Productivity = CarePerDoctor, Output = 0, Scale = 0, MarginalCost = CareCostPerUnit, LaborPopIndex = doctorIdx, OwnerPopIndex = doctorIdx, RentShare = default, Inputs = [.. materials] });
     }
 
     internal const string ChurchSchoolRecipeName = "教会の学校";
@@ -1320,6 +1333,7 @@ public sealed class Simulation
         producers.Add(new Producer { GoodId = Catalog.DomesticServiceId, Productivity = 1.0, Output = 0, MarginalCost = 0.3, LaborPopIndex = 11, OwnerPopIndex = 11, RentShare = default });
         AddAlternateRecipes(producers, coef);   // AddAlternateRecipes〔履歴 Simulation.cs#144〕
         AddChurchSchool(producers, clergyIdx: 5, coef);
+        AddCareRecipes(producers, doctorIdx: 8);
         var region = new Region
         {
             // 沿岸かどうかは landmass.json の coastal（一次データ）から引く。〔履歴 Simulation.cs#145〕
@@ -1955,7 +1969,7 @@ public sealed class Simulation
 
     /// <summary>
     /// 人口動態（人口転換・§A-3 拡張）：扶養力(carrying capacity)へロジスティック収束＝出生−死亡の純。
-    /// 扶養力＝規定値×(1＋医療−都市化)×労働時間。
+    /// 扶養力＝土台×(1＋医療−都市化＋食の不足＋衛生の不足)×労働時間（CapacityOf）。土台の元の人口は、助走の終わりに開幕の条件で割って置いた値（PlaceOpeningAnchor）。
     /// 戦死で減った人口もこのステップで扶養力へ回復。規模按分で全 pop に適用、符号付き台帳で保存則追跡。頑健（暴走/崩壊しない）。
     /// </summary>
     // 層の中だけで数えた産む力（15〜49 歳の少ない方の性の割合×2）。計器 pop_s の poolK と開幕の年齢の試験が読む＝出生の配りには使わない（出生は CoupleAdults）。〔履歴 Simulation.cs#267〕
@@ -1986,6 +2000,69 @@ public sealed class Simulation
         return s;
     }
 
+    /// <summary>州の診療の効き＝Σ(その月に作った診療×作り方の効き)÷Σ作った診療。作った量が 0 の月は 0＝発見を知っているだけでは効かない。</summary>
+    internal static double CareGain(Region r)
+    {
+        double made = 0, gain = 0;
+        foreach (var p in r.Producers)
+        {
+            if (p.GoodId != Catalog.HealthcareId) continue;
+            double o = p.MadeOutput;
+            if (!(o > 0)) continue;
+            made += o; gain += o * Catalog.CareCapacityGain(p.RecipeName);
+        }
+        return made > 0 ? gain / made : 0;
+    }
+
+    /// <summary>効きの在る診療（Catalog.CareRecipes）の門が 1 つでも開いているか＝開いていない国は、作った量が必ず 0 で答えも 0 なので、州の作り手を 1 周しない（計算の省きだけ・値は同じ）。</summary>
+    private static bool CareOpen(World w)
+    {
+        foreach (int row in Catalog.CareDiscoveryRows) if (row < 0 || Discovery.Known(w.Discovered, row)) return true;
+        return false;
+    }
+
+    /// <summary>医療の項＝Σ州（住民が買えた診療の充足×人数×その州の診療の効き）÷人口。効く診療の門が 1 つも開いていない国は 0。人口の段と開幕の元の人口が同じ物を呼ぶ＝計器の欄 DiagHealthcare は読まない（人口の段が走る前は既定の 0 のまま）。
+    /// scanned＝見た作り手の数（計算量の台帳へ足すのは人口の段だけ）。</summary>
+    internal static double CareTerm(World w, out long scanned)
+    {
+        scanned = 0;
+        if (!CareOpen(w)) return 0;
+        double careSum = 0;
+        foreach (var r in w.Regions)
+        {
+            double rHealth = 0; foreach (var p in r.Pops) rHealth += p.HealthFill * p.Size;
+            if (rHealth > 0) { careSum += rHealth * CareGain(r); scanned += r.Producers.Count; }   // 効きは州ごとに掛ける（国の平均どうしを掛けない）
+        }
+        return careSum / w.TotalPopulation;
+    }
+
+    /// <summary>州の衛生（上下水道＋石鹸）の、人口の重みの平均。人の居ない国は 1。</summary>
+    internal static double SanitationMean(World w)
+    {
+        double sanitSum = 0, sanitPop = 0;
+        foreach (var r in w.Regions) { double rpop = r.SumPopulation(); sanitSum += r.Sanitation(w.Coef) * rpop; sanitPop += rpop; }
+        return sanitPop > 1e-9 ? sanitSum / sanitPop : 1.0;
+    }
+
+    /// <summary>扶養力＝土台×(1＋医療−都市化＋食の充足の不足＋衛生の不足)×労働時間。⚠足す順と、左から (土台×括弧)×労働時間 と掛ける順を変えない＝先に〈括弧×労働時間〉を掛けると最後のビットがずれる。</summary>
+    internal static double CapacityOf(double capacityBaseline, World w, double sanitation, double foodFill, double healthcare)
+    {
+        var c = w.Coef;
+        return capacityBaseline * (1 + healthcare
+                                        - c.UrbanCapacityPenalty * w.UrbanShare + c.FoodCapacityWeight * (foodFill - 1.0)
+                                        + c.SanitationCapacityWeight * w.UrbanShare * (sanitation - 1.0)) * WorkHoursCapacity(w.WorkHoursValue, c);   // WorkHoursCapacity〔履歴 Simulation.cs#285〕
+    }
+
+    /// <summary>開幕の元の人口：開幕の人口を〈今の都市・衛生・労働時間・医者の下で養えている人数〉と読み、扶養力の式を逆に解いて州ごとに 元の人口＝今の人口÷条件 を置く＝同じ悪い条件を 2 度引かない。
+    /// 食だけは足りている（1）と置く＝飢えは慣れて暮らせている条件ではない。元の人口が 0 の州（植民地の格）は 0 のまま・条件が割れない数（1e-9 以下か NaN）なら書かない。
+    /// 今の人口から毎回計算する（2 度呼んでも同じ）。呼ぶのは助走の終わりの 1 回（MultiNationSim.WarmupEconomy）だけ＝助走の無い世界は構築の時の人口のまま。</summary>
+    internal void PlaceOpeningAnchor()
+    {
+        double living = CapacityOf(1.0, World, SanitationMean(World), 1.0, CareTerm(World, out _));
+        if (!(living > 1e-9)) return;   // 否定形＝NaN も書かない側
+        foreach (var r in World.Regions) if (r.AnchorPopulation > 0) r.AnchorPopulation = r.SumPopulation() / living;
+    }
+
     internal void DemographicStep()   // internal＝番人テスト（FamineTests 飢えた植民地の州は…）が月ごとに直接呼ぶ。可視性だけの変更
     {
         double pop = World.TotalPopulation;
@@ -2001,12 +2078,11 @@ public sealed class Simulation
             foreach (var p in World.Regions[ri].Pops) { litSum += p.Literacy * p.Size; healthSum += p.HealthFill * p.Size; foodMet += p.FoodMet; foodNeed += p.FoodNeed; rMet += p.FoodMet; rNeed += p.FoodNeed; }
             regionFoodRaw[ri] = rNeed > 1e-9 ? PoliticalQuantities.Clamp01(rMet / rNeed) : 1.0;
         }
-        // 医療の値は、住民が買えた医者の役務の充足だけで決まる（(2385)・台帳 A150）。社会保障の法と国庫の支払い率からの道は、給付と年金が住民の手持ちを増やす形だけ（薬の保険は医薬品だけに掛かり、医者の役務には直に届かない）。識字も読まない
-        double doctorCare = healthSum / pop;   // 医者の役務（医療財）の消費＝乳児死亡の低下。医者が居ない/買えない社会は人口が伸びにくい
-        // 実医療財の消費(HealthFill)の扱い。〔履歴 Simulation.cs#272〕
-        double healthcare = c.DoctorHealthcareSubstitute * doctorCare;
-        // 福祉の法の無い国でも、買えた医者の役務のぶん乳児死亡が下がる（英の死亡率の低下は福祉国家より 1 世紀早い）。〔履歴 Simulation.cs#273〕
-        // (2385) 上の行へ社会保障の項・頭打ち・下からの支えを戻さない（番人 HealthcareLiteracyGateTests）
+        // 〔履歴 Simulation.cs#272〕〔履歴 Simulation.cs#273〕医療の項＝住民が買えた診療の充足×その州の診療の効き（CareGain）の、人口の重みの平均。社会保障の法・支払い率・識字・政体・発見の有無は直に読まない（番人 HealthcareLiteracyGateTests）。
+        // 法や政体の値が結果へ直に掛かる道を戻さない（AI の言い方・元は台帳 A150 の〈似た物も消す〉）
+        double doctorCare = healthSum / pop;   // 医者の役務の充足（計器の欄だけが読む）
+        double healthcare = CareTerm(World, out long careSeen);
+        if (careSeen > 0) World.Cost[CostLedger.GdpScans] += careSeen;   // 計算量の台帳（診断）：州の作り手を 1 周して作った量を読む＝GDP の和と同じ形なので同じ行に数える
         // 実食料の連結（マルサスの積極的抑制）：主食充足 FoodFill（消費ベース∈[0,1]）が1未満＝凶作/過密/高騰で主食が買えない＝飢饉。
         // 食料は年単位の備蓄でならす（月次の振れを直に死へ変換しない＝餓死は数ヶ月の欠乏で起きる）＝緩やかな移動平均で扶養力に効かせる。
         double prevFood = World.FoodFill;
@@ -2021,16 +2097,12 @@ public sealed class Simulation
         World.FoodFill = PoliticalQuantities.Toward(prevFood, rawFill, c.FoodFillSmoothing);
         // 扶養力：医療(乳児生存)で増、都市化(少子化)で減、過重労働で微減、主食不足で減（飢饉）＝人口転換＋マルサス。
         // 〔履歴 Simulation.cs#275〕〔履歴 Simulation.cs#278〕〔履歴 Simulation.cs#284〕＝工業化度の平均（avgInd）は出生の項ごと (1572) で焼いて消えた。
-        double sanitSum = 0, sanitPop = 0;   // 衛生（上下水道+石鹸+電化）の人口加重。施設の無い世界は各 Fill 既定で sanitation=1.0=中立（較正温存）
         double arableSum = 0, ruralSum = 0;   // 人2b 空き土地の扶養力（下のlandRoom）：耕地と農村人口の全国集計。ArableLand≥1e8（未設定＝較正/最小世界）は除外＝厳密恒等
         // FoodAnchorNetImport で輸入を分子へ算入する（適用は下）。〔履歴 Simulation.cs#274〕
         double stapleNetImport = 0;
         double stapleOutput = 0;   // 人2：全active州の主食(Staple)実産出量の合計（Σ Market[主食].LastProduced）。耕地×農業技術×豊凶を既に内包した「実食料産出量」＝扶養力の食料アンカーの分子
         foreach (var r in World.Regions)
         {
-            double rpop = r.SumPopulation();
-            double rsanit = r.Sanitation(c);
-            sanitSum += rsanit * rpop; sanitPop += rpop;
             // 人2：この州の主食RGO産出を合計（LastProduced＝需要非クランプの実産出。regionLandFactor[耕地逓減]×農業生産性×HarvestFactor×WeatherBandFactor×CropHealth を既に内包＝「耕地×技術×豊凶の代理」）。
             foreach (var g in r.Goods) if (g.Tier == GoodTier.Staple)
             {
@@ -2046,7 +2118,7 @@ public sealed class Simulation
             }
             stapleOutput += r.LastSubsistenceOutput;   // LastSubsistenceOutput〔履歴 Simulation.cs#277〕
         }
-        double sanitation = sanitPop > 1e-9 ? sanitSum / sanitPop : 1.0;
+        double sanitation = SanitationMean(World);
         // 人2（扶養力の食料産出アンカー・大改修スカフォールド→本実装）：現行は capacity＝初期人口(baseline)×有界乗数束のため天井が約2.5倍で 19世紀の人口爆発（英4倍/米23倍）が構造的に不能。〔履歴 Simulation.cs#279〕
         double foodRatioConsumption = foodNeed > 1e-9 ? foodMet / foodNeed : 1.0;   // 消費ベース（需要クランプ・現行経路）
         // B-高1：分子に主食の純輸入を算入（FoodAnchorNetImport=0 で加算項ゼロ＝厳密恒等）。〔履歴 Simulation.cs#280〕
@@ -2073,9 +2145,7 @@ public sealed class Simulation
             ? c.LandRoomFertilityWeight * Math.Max(0, arableSum / ruralSum - 1.0) : 0;
         // 無上限だと米は西部解錠後 landRoom≈3.7＝出生倍率4.7倍→年6.4%成長（史実3.09%・生物学的上限約4%）。〔履歴 Simulation.cs#283〕
         landRoom = Math.Min(landRoom, c.LandRoomFertilityCap);
-        double capacity = capacityBaseline * (1 + c.HealthcareCapacityBonus * healthcare
-                                        - c.UrbanCapacityPenalty * World.UrbanShare + c.FoodCapacityWeight * (World.FoodFill - 1.0)
-                                        + c.SanitationCapacityWeight * World.UrbanShare * (sanitation - 1.0)) * WorkHoursCapacity(World.WorkHoursValue, c);   // WorkHoursCapacity〔履歴 Simulation.cs#285〕
+        double capacity = CapacityOf(capacityBaseline, World, sanitation, World.FoodFill, healthcare);
         if (!(capacity > 1e-9)) return;   // 〔履歴 Simulation.cs#347〕門＝錨 0 かつ耕地の無い世界（較正の小世界・扶養力 0）は人口の段を飛ばす（否定形＝NaN も飛ばす側）
         // popprobe が読む。〔履歴 Simulation.cs#286〕
         World.DiagCapacity = capacity; World.DiagCapacityBaseline = capacityBaseline; World.DiagAnchorBaseline = baseline;   // DiagCapacity〔履歴 Simulation.cs#287〕

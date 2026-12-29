@@ -6,7 +6,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(369) 扶養力の錨を州と一緒に動かす番人。事前登録 measurements/an_20261016_prereg.txt・measurements/ae_20261017_prereg.txt。
-/// 形＝州の定数 <see cref="Region.AnchorPopulation"/>（構築の 1 回だけ写す）。人口の段の錨は今持つ州のその和（(383) で旗 CapacityAnchorFromRegions を既定 1 にして旧の錨 pop − PopulationDelta ごと物理削除した）。
+/// 形＝州の定数 <see cref="Region.AnchorPopulation"/>（構築で州の人口を写し、助走の在る世界は助走の終わりに開幕の条件で割って置き直す＝OpeningCapacityTests。この組の盤は全て助走の無い盤）。人口の段の錨は今持つ州のその和（(383) で旗 CapacityAnchorFromRegions を既定 1 にして旧の錨 pop − PopulationDelta ごと物理削除した）。
 /// 期待値は本体の式から作らず、探りの数（measurements/an_20261016/probe0_open.txt）をリテラルで書く。旧の錨との比べ（開幕の一致）は相対 1e-9 の許容差
 /// （州の和は pop − PopulationDelta とビット一致しえない＝pop は毎月州の和を取り直し・台帳は累積の演算）。
 /// 突然変異で赤になる箇所：人口の段の `baseline += ar.AnchorPopulation`（錨が 0＝anchorUsed が 0）・capacity の門（耕地の無い世界が NaN になる）。</summary>

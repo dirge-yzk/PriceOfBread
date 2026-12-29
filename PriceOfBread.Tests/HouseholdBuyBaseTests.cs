@@ -32,7 +32,8 @@ public class HouseholdBuyBaseTests
     {
         r.Pops = [.. r.Pops, P(PopClass.Peasant, 1, 1e6)];
         int k = r.Pops.Count - 1;
-        r.Producers = [new Producer { GoodId = made, Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = k, OwnerPopIndex = k, RentShare = default, Output = 1, Scale = 1, Inputs = [new Input(input, qty)] }];
+        // 盤の州は全ての発見を知る＝昔の診療は退いて何も買わないので、医療の作り手は〈消毒の診療〉
+        r.Producers = [new Producer { GoodId = made, RecipeName = made == Health ? "消毒の診療" : "", Productivity = 1.0, MarginalCost = 0.1, LaborPopIndex = k, OwnerPopIndex = k, RentShare = default, Output = 1, Scale = 1, Inputs = [new Input(input, qty)] }];
     }
 
     private static void Near(double want, double got, string what) => Assert.True(Math.Abs(want - got) <= 1e-9 * Math.Max(1, Math.Abs(want)), $"{what}：手の数 {want}・実際 {got}");
