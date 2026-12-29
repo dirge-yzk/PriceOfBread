@@ -94,8 +94,17 @@ public class InstrumentsCollectionGuardTests
                     else stack.Add(null);
                     pend = null;
                 }
-                else if (ch == '}') { if (stack[^1] is { } e) types[e].End = i; stack.RemoveAt(stack.Count - 1); }
-                else if (ch == ';') pend = null;
+                else if (ch == '}')
+                {
+                    if (stack[^1] is { } e) types[e].End = i;
+                    stack.RemoveAt(stack.Count - 1);
+                    if (stack.Count > 0 && stack[^1] is { } outer) types[outer].LastMember = "";   // (2395) ③ 関数（かプロパティ）の波かっこを閉じたら直前の関数の名を残さない
+                }
+                else if (ch == ';')
+                {
+                    pend = null;
+                    if (stack.Count > 0 && stack[^1] is { } own) types[own].LastMember = "";      // (2395) ③ 型の直下の文（初期値・式の本体・宣言だけの関数）の終わりでも残さない
+                }
                 else if (ch == '[' && (s[i][..c].Trim().Length == 0 || ";{}]".Contains(s[i][..c].TrimEnd().LastOrDefault())))
                 {
                     int depth = 0, close = -1;
@@ -216,5 +225,20 @@ public class InstrumentsCollectionGuardTests
 
         var mention = Scan("public class A\n{\n    // Instruments.Configure(d, null);\n    string s = \"Instruments.Configure(d, null)\";\n}\n");
         Assert.Equal(0, mention.Types); Assert.Empty(mention.Bad);
+    }
+
+    /// <summary>(2395) c379cg ③：関数 Help の後のプロパティの中の Configure は、直前の関数の名（Help）で助けとして追わない＝B が Help() を呼んでも緑。波かっこを閉じた後・初期値の行の後も名を残さない。助けの関数そのものは赤のまま。</summary>
+    [Fact]
+    public void M5_プロパティや初期値の後に前の関数の名を残さない()
+    {
+        string tail = "    public class B\n    {\n        [Fact]\n        public void T() { Help(); }\n    }\n}\n";
+        var afterProp = Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    static void Help() { }\n    static int P { get { Instruments.Configure(d, null); return 1; } }\n" + tail);
+        Assert.Equal(1, afterProp.Types); Assert.Empty(afterProp.Bad);
+        var afterInit = Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    static void Help() { }\n    static readonly object O = new Func<int>(() => { Instruments.Configure(d, null); return 1; });\n" + tail);
+        Assert.Empty(afterInit.Bad);
+        var afterExpr = Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    static void Help() => Q();\n    static int P => Instruments.Configure(d, null);\n" + tail);
+        Assert.Empty(afterExpr.Bad);
+        Assert.Single(Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    static void Help() { Instruments.Configure(d, null); }\n" + tail).Bad);
+        Assert.Single(Scan("[Collection(\"Instruments\")]\npublic class A\n{\n    static void Help() =>\n        Instruments.Configure(d, null);\n" + tail).Bad);
     }
 }
