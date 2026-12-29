@@ -187,7 +187,7 @@ public static partial class Instruments
         + "\tinlandPotentialShare\ttargetMonthMinMaxShare\tthrottleMeanShare\tportGateOpenCount\tthrottleInlandMeanShare\tthrottlePortMeanShare"   // (1881) c260tt 目標を潜在量の和にした線の機構の 4 列
         + "\tshipTargetIndex\tlandHaulKmIndex"   // 計器の船の目標（海の潜在量の和）・陸の運び（荷×実の km）の和（÷railTargetIndex＝荷 1 単位の陸の脚）
         + "\tfreightLandInNationMonthShareWeightedGoldPerYear"   // (1924) c270tr 戻る額の突き合わせ先＝清算ごとの受け取りの比で重みづけた国の中の陸脚の運賃
-        + "\tshipWantCapPerYear\tshipBoughtOwnCapPerYear\tshipBoughtOtherCapPerYear\tshipShortMoneyCapPerYear\tshipShortStockCapPerYear\tshipBoughtSailCapPerYear\tshipBoughtSteamCapPerYear"   // 商船の買いの行き先（ShipBuy・船の力＝帆船の時間の単位）
+        + "\tshipWantCapPerYear\tshipOrderCapPerYear\tshipReservedCapPerYear\tshipShortMoneyCapPerYear\tshipShortStockCapPerYear\tshipBoughtSailCapPerYear\tshipBoughtSteamCapPerYear"   // 商船の注文と買い（ShipBuy・船の力＝帆船の時間の単位）
         + "\tshipPowerSailTimeEnd\tshipSteamMultEnd\tseaPotentialWeightEnd\tseaHaulKmIndex\tseaPortWaitShareEnd"
         + "\tshipPaidPerYear\tsailInlandRegionMonths\tsailInlandLowRegionMonths\tsailInlandHighRegionMonths\tsailPortRegionMonths\tsailPortLowRegionMonths\tsailPortHighRegionMonths\tsailFellRegionMonths\tsailFellOrderPerStockSum";   // 年の終わりの船の力・汽船の倍・海の潜在量の和・海の運びの和（×2÷潜在量＝荷の平均の海の km）・港で待つ重さの割合
     const string TrStatHeader = "scope\tyear\tnation\tregion\tterrainCode\tlat\tlon\tareaKm2\tareaWithin1000KmKm2\tmeanHaulKm\tmeanHaulWithin1000KmKm\tportFlag\tpopulationK\turbanPopulationK\t"
@@ -715,16 +715,12 @@ public static partial class Instruments
     }
 
     /// <summary>商船の買い（Transport.BuyShips）の行き先の年の和（船の力の単位＝帆船 1 隻は積む重さ、汽船はその倍・漁船と軍艦は入らない）。エンジンが渡す量をそのまま足す。
-    /// Want＝Own＋Other＋ShortMoney＋ShortStock。ShortStock＝買い切れず、買い手の州の値段でまだ払える分（国に在庫が無い）・ShortMoney＝残り（金が足りない）。</summary>
+    /// Want＝欲しい量・Order＝州の市場に立てた注文（払い手の貯蓄で縮めた後）・Got＝届いて買えた分。ShortMoney＝Want−Order（金が足りない）・ShortStock＝Order−Got（州に在庫が無い）。</summary>
     internal sealed class ShipBuy
     {
-        internal double Want, Own, Other, ShortMoney, ShortStock, Sail, Steam;
-        internal void Bought(Region buyer, Region seller, bool steam, double cap)
-        {
-            if (ReferenceEquals(buyer, seller)) Own += cap; else Other += cap;
-            if (steam) Steam += cap; else Sail += cap;
-        }
-        internal void Left(double want, double rem, double payable) { Want += want; ShortStock += payable; ShortMoney += Math.Max(0, rem - payable); }
+        internal double Want, Order, Got, ShortMoney, ShortStock, Sail, Steam;
+        internal void Bought(bool steam, double cap) { if (steam) Steam += cap; else Sail += cap; }
+        internal void Month(double want, double order, double got, double paid) { Want += want; Order += order; Got += got; ShortMoney += want - order; ShortStock += order - got; Paid += paid; }
         /// <summary>商船の払い（代金＋陸の運賃・自国の通貨）の年の和。</summary>
         internal double Paid;
         /// <summary>帆船の値段を割った州×月の数：内陸の 3 つ〔全部・0.1 未満・4 超〕、港の 3 つ〔同じ〕。</summary>
@@ -761,7 +757,7 @@ public static partial class Instruments
     {
         if (w is null) return "nan\tnan\tnan\tnan\tnan\tnan\tnan";
         if (!ShipBuys.TryGetValue(w, out var b)) b = new ShipBuy();
-        return string.Join('\t', F(b.Want), F(b.Own), F(b.Other), F(b.ShortMoney), F(b.ShortStock), F(b.Sail), F(b.Steam));
+        return string.Join('\t', F(b.Want), F(b.Order), F(b.Got), F(b.ShortMoney), F(b.ShortStock), F(b.Sail), F(b.Steam));
     }
 
     const string TrRailHeader = "year\tnation\tregion\tterrainCode\twaterFlag\trailTrackEnd\tneedEnd\tphiEnd\tmonthsCount\tboughtCapPerYear\tlaidCapTimesTerrainPerYear\tg2Rows\tg2Viol\tdecayLossPerYear\twarLossPerYear\t"

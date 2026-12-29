@@ -51,7 +51,7 @@ public class ShipMarketInstrumentTests
         var (_, w, c, b, _, inland) = ShipBuyNationTests.Board(); w.ShipCapacity = 1e9;   // 船は足りている＝商船は買わない
         var (x, y) = (inland[0], b[0]); int nIn = w.Regions.Count(r => !r.IsPort), nPort = w.Regions.Count - nIn;
         x.Markets[Sail].Stock = 18; x.Markets[Sail].LastSold = 2; x.Markets[Sail].LastDemand = 5;
-        ShipBuyNationTests.Step(w, c); x.Markets[Sail].Price = 0.05; y.Markets[Sail].Price = 5; ShipBuyNationTests.Step(w, c);
+        SeaBoard.Month(w, c); x.Markets[Sail].Price = 0.05; y.Markets[Sail].Price = 5; SeaBoard.Month(w, c);
         var v = Instruments.ShipPriceCols(w).Split('\t').Select(s => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
         Assert.Equal(new[] { 0.0, 2 * nIn, 1, 0, 2 * nPort, 0, 1, 1, 0.25 }, v);
         Assert.Equal(new[] { "shipPaidPerYear", "sailInlandRegionMonths", "sailInlandLowRegionMonths", "sailInlandHighRegionMonths", "sailPortRegionMonths", "sailPortLowRegionMonths", "sailPortHighRegionMonths", "sailFellRegionMonths", "sailFellOrderPerStockSum" }, Instruments.TrNatHeader.Split('\t')[^9..]);

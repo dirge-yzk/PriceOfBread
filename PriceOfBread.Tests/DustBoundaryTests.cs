@@ -3,7 +3,7 @@ using PriceOfBread.SimCore;
 using Xunit;
 namespace PriceOfBread.Tests;
 // (2086) c309ds 塵の桁の境界の機構の盤（線 塵・設計 D:/PoB_work/spare_1205/root1219_constr.md 1-4）。
-// 買う口 InternationalMarket.Procure と船の買い Transport.ShipWantPerRegion・BuyShips・国の中の買い ProcureNationalFrom は、
+// 買う口 InternationalMarket.Procure と船の買い Transport.ShipWant・PlanShips・BuyShips・国の中の買い ProcureNationalFrom は、
 // 塵の桁（1e-9 以下）の量も 0 に削らず、正なら買って容量に足す・払いは買った量×値段（大きさで削らない）。
 // 盤面は試験の中で置き、期待の値は盤に置いた数（在庫・貯蓄・値段）から書く（エンジンの出力から作らない）。
 // 旧の形（1e-9 の境界）では D1〜D6 が全て赤・突然変異ごとの赤は measurements/m2100_20261220_prereg_ds.txt の表（(2100) c313ds＝線 塵の 3 回目で写した・D4 にお金の側を足した）。
@@ -78,11 +78,11 @@ public class DustBoundaryTests
         Assert.True(regs > 0, "前提：投資家の居る州が無い");
         double cap = 1e-10 * c.ShipLoadPerUnit / c.TransportDecay;   // 沈んだ分÷1 単位の容量 ≈ 1e-10
         double units = (cap - cap * (1 - c.TransportDecay)) / c.ShipLoadPerUnit;   // 盤の数から手で書く（減耗の率×容量÷1 単位の容量）
-        double per = Transport.ShipWantPerRegion(w, c, cap, cap);
+        double per = Transport.ShipWant(w, c, cap, cap);
         Assert.True(units > 0 && units < 1e-9, $"前提：1 単位の数 {units} が塵でない");
-        Assert.True(per > 0, $"州ごとの 1 単位の数 {per}");
-        double expect = units / regs;
-        Assert.True(System.Math.Abs(per - expect) <= 1e-6 * expect, $"州ごとの 1 単位の数 {per} ≠ {expect}");
+        Assert.True(per > 0, $"国の 1 単位の数 {per}");
+        double expect = units;   // 国で 1 つの量（州の数で割らない）
+        Assert.True(System.Math.Abs(per - expect) <= 1e-6 * expect, $"国の 1 単位の数 {per} ≠ {expect}");
     }
 
     /// <summary>D4：月の歩で船の買い手の貯蓄が塵なら、買えた塵の量も容量に足す（:189 と :123）。
@@ -104,7 +104,9 @@ public class DustBoundaryTests
         var merchants = new System.Collections.Generic.List<Pop>();
         foreach (var r in w.Regions)
         {
-            foreach (int gi in c.ShipGoodIds) { var m = r.Markets[gi]; m.Stock = 1e6; m.Price = 1.0; }
+            r.IsPort = true;   // 港までの陸の運賃を消す（運賃は ShipBuyNationTests の S5 が見る）
+            foreach (int gi in c.ShipGoodIds) { var m = r.Markets[gi]; m.Stock = r.InvestorPopIndex >= 0 ? 1e6 : 0; m.Price = 1.0; }   // 船は投資家の居る州にだけ在る（その州は売り手が居ることを下で確かめる）
+            foreach (var pr in r.Producers) if (r.InvestorPopIndex < 0 && System.Array.IndexOf(c.ShipGoodIds, pr.GoodId) >= 0) pr.Capacity = 0;
             if (r.MerchantPopIndex >= 0) { r.Pops[r.MerchantPopIndex].SetSavings(1e-12); merchants.Add(r.Pops[r.MerchantPopIndex]); }
             if (r.InvestorPopIndex >= 0) { r.Pops[r.InvestorPopIndex].SetSavings(1e-12); buyers++; }
             if (r.InvestorPopIndex < 0) continue;
@@ -126,11 +128,11 @@ public class DustBoundaryTests
         Assert.True(sellersAll >= buyers, $"前提：売り手の数の和 {sellersAll} が投資家の居る州の数 {buyers} より少ない");   // (2100) 対照の件数（追記1）
         Assert.False(Transport.RailBuyGate(w), "前提：鉄道の買い（投資家が払う別の道）が開いている");   // (2100) この月の払いは船の買いだけ
         Assert.True(w.ShipSteamShare.Value == 0, "前提：汽船の割合が正（燃料の買いの道が開く）");
-        double per0 = Transport.ShipWantPerRegion(w, c, Transport.Target(w, c), 0.0);   // (2100) 追記4：州ごとの欲しい量（月の初めの容量 0）
+        double per0 = Transport.ShipWant(w, c, Transport.Target(w, c), 0.0);   // (2100) 追記4：国の欲しい量（月の初めの容量 0）
         Assert.True(per0 >= 1e-12, $"前提：州ごとの欲しい量 {per0:R} が買い手の貯蓄 1e-12÷値段 1 より小さい");
         var sav0 = w.Regions.SelectMany(r => r.Pops).ToDictionary(p => p, p => p.Savings.Value);
         double tr0 = w.Treasury.Value;
-        Transport.Step(w, c);
+        SeaBoard.Month(w, c);
         Assert.True(w.ShipCapacity > 0, $"容量 {w.ShipCapacity}");
         // (2100) 追記1：買った量の和は船の容量の増え÷1 単位の容量（帆船の倍率 1）で読む＝在庫 1e6 から 1e-12 の減りは double で表せない（試験のバグ・観測の量の取り違え）
         Assert.True(w.ShipSteamShare.Value == 0, $"前提：月の後の汽船の割合 {w.ShipSteamShare.Value}（汽船を買った＝倍率が 1 でない）");
@@ -140,8 +142,8 @@ public class DustBoundaryTests
         Assert.True(pay > 0, $"買った量の和 {pay:R}");
         Assert.True(System.Math.Abs(spent - pay) <= 1e-9 * pay, $"商人の貯蓄の減りの和 {spent:R} ≠ 買った量×値段 {pay:R}");
         Assert.True(System.Math.Abs(recv - pay) <= 1e-9 * pay, $"商人の外の受け取りの和 {recv:R} ≠ 買った量×値段 {pay:R}");
-        double payBoard = buyers * 1e-12;   // (2100) 追記4：盤の数から＝投資家の居る州ごとに買い手（商人）の貯蓄 1e-12・値段 1＝貯蓄で払える分だけ買う
-        Assert.True(System.Math.Abs(pay - payBoard) <= 1e-9 * payBoard, $"買った量×値段 {pay:R} ≠ 投資家の居る州の数×買い手の貯蓄 {payBoard:R}");
+        double payBoard = merchants.Count * 1e-12;   // 盤の数から＝払い手は国の全ての商人・1 人の貯蓄 1e-12・値段 1＝貯蓄の和で払える分だけ買う
+        Assert.True(System.Math.Abs(pay - payBoard) <= 1e-9 * payBoard, $"買った量×値段 {pay:R} ≠ 商人の数×1 人の貯蓄 {payBoard:R}");
     }
 
     /// <summary>D5：国の中の買い（線路の足りない分）で売り手の州の在庫が塵（1e-10）でも、買えた量を返す（:322）。運賃の率 0 の源を盤で置く。

@@ -1879,6 +1879,7 @@ public sealed class Simulation
         double lawHoursOutput = LaborSupply.LawHoursOutput(World.WorkHours);
         var taxClaims = Fiscal.ClaimsByRegion(World, World.Coef); int taxRi = -1;   // 先月の税の請求（贅沢の割り当てが引く・州の月が稼ぎと地代の欄を書き替える前に全ての州の分を求める）
         World.StepStateSales();   // 払い下げ＝先月の損益に輸出の代金が載っているうちに（下の環が国内の売上だけで書き直す）
+        var ships = Transport.PlanShips(World, World.Coef, World.ShipCapacity);   // 商船の注文（州の月の市場に立てる・月の中だけの値）
         foreach (var r in World.Regions)
             {
                 taxRi++;
@@ -1890,7 +1891,7 @@ public sealed class Simulation
                     r.Pops[r.SoldierPopIndex].UnemploymentRate = new Share(1.0 - payRate * soldierPayFill);   // 未払い＝国家の支払い率×器の給与の充足の不足（幹部の給与は規定の給与の外＝数えない）
                 r.CompulsoryEduFunding *= payRate; r.InsuranceCoverage *= payRate;
                 if (Instruments.On) Instruments.PreEconomy(World, r);   // Instruments〔履歴 Simulation.cs#250〕
-                EconomyStep.Run(r, World.Coef, lawHoursOutput, World.Bank, World, taxClaims[taxRi]);   // §9-A/B/C（active 地域ごと）〔履歴 Simulation.cs#249〕
+                EconomyStep.Run(r, World.Coef, lawHoursOutput, World.Bank, World, taxClaims[taxRi], ships?.Of(r));   // §9-A/B/C（active 地域ごと）〔履歴 Simulation.cs#249〕
                 // 閾値未満の通常循環では工場を壊さない。〔履歴 Simulation.cs#251〕
                 if (World.Coef.WarLivestockRequisition > 0 && r.LastWarIntensity > 0 && !World.WarmupFrozen)
                     foreach (var lpr in r.Producers)
@@ -1902,7 +1903,7 @@ public sealed class Simulation
                 // 注〔履歴 Simulation.cs#257〕
             }
         ProbeCheck("月次経済");
-        Transport.Step(World, World.Coef);                               // §5.1拡張 輸送容量（鉄道/船を積む→Tradeで交易量を律速）
+        Transport.Step(World, World.Coef, ships);                               // §5.1拡張 輸送容量（鉄道/船を積む→Tradeで交易量を律速）
         ProbeCheck("月次輸送");
         // `ConservationTests` が保存量Dと輸出利潤経路の生存を見る。〔履歴 Simulation.cs#258〕
         ProbeCheck("月次交易");
@@ -2531,9 +2532,7 @@ public sealed class Simulation
     }
 
     /// <summary>(1725) c215te 開幕の海運の容量と船の財の市場の在庫を助走の終わりに解く（呼び手＝MultiNationSim.WarmupEconomy の最後の四半期の後・RebaselineInvariants の前・PlaceSlots の前）。
-    /// 容量＝Transport.ShipFixedPoint（今の買いの規則の不動点）。投資家の居る州ごとに、月の歩と同じ純関数で選んだ船の財（Transport.ShipGoodWanted）の市場の在庫を MarketFlow.TargetStockOf(保ちの買い) に置く。
-    /// 海へ出る港の無い州の在庫は月の歩の売り手に入らない（Transport.SeaPortKm）＝その州には置かず、国の合計を残りの州へ均等に置く。
-    /// 保ちの買い＝Transport.ShipWantPerRegion(目標, 解いた容量〔減耗の前〕)÷倍率＝この容量で月の歩（Transport.BuyShips）が次の月に出す買い（月の歩と解きが同じ 3 本の純関数を読む・(1885) 不動点＝目標で、沈んだ分 d×目標を埋める買い）。
+    /// 容量＝Transport.ShipFixedPoint（今の買いの規則の不動点）。船の財の市場の在庫は、この容量で月の歩が次の月に出す注文（Transport.PlanShips＝月の歩と同じ 1 本。不動点＝目標で、沈む分 d×目標を埋める）の MarketFlow.TargetStockOf に置く。注文の立たない州と財の在庫は触らない。
     /// 在庫の差は前在庫を同じだけ動かして財収支を閉じる（os と同じ外からの置き）。お金は動かさない。他の市場は触らない。新しい状態・倍率・上限と床・持つ表は無い。国の名を読まない＝プレイヤーと AI は同じ。
     /// </summary>
     internal void SolveOpeningTransport()
@@ -2543,21 +2542,15 @@ public sealed class Simulation
         var c = World.Coef;
         double cap = Transport.ShipFixedPoint(World, c);
         World.ShipCapacity = cap;
-        double perGood = Transport.ShipWantPerRegion(World, c, Transport.Target(World, c), cap);   // (1885) c261sr 月の歩と同じく減耗の前の容量を渡す
-        var view = Transport.ViewShips(World, c);
-        int buyers = 0, seats = 0;
-        foreach (var r in World.Regions) if (r.InvestorPopIndex >= 0) { buyers++; if (double.IsFinite(Transport.SeaPortKm(r))) seats++; }
-        double perSeat = seats > 0 ? perGood * ((double)buyers / seats) : 0.0;
-        foreach (var r in World.Regions)
-        {
-            if (r.InvestorPopIndex < 0 || !double.IsFinite(Transport.SeaPortKm(r))) continue;
-            int pick = Transport.ShipGoodWanted(r, c, view);
-            if (pick < 0) continue;
-            var m = r.Markets[pick];
-            double t = MarketFlow.TargetStockOf(c, perSeat * (c.ShipLoadPerUnit / view.Power(c, pick)));
-            m.PrevStock += t - m.Stock;
-            m.Stock = t;
-        }
+        foreach (var o in Transport.PlanShips(World, c, cap)?.Rows ?? [])
+            for (int k = 0; k < o.Q.Length; k++)
+            {
+                if (!(o.Q[k] > 0)) continue;
+                var m = o.R.Markets[c.ShipGoodIds[k]];
+                double t = MarketFlow.TargetStockOf(c, o.Q[k]);
+                m.PrevStock += t - m.Stock;
+                m.Stock = t;
+            }
         if (ins) Instruments.TeAfter(World);
     }
 }

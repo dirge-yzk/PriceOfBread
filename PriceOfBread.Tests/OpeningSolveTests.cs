@@ -25,12 +25,21 @@ public class OpeningSolveTests
     /// <summary>試験が自分で書く在庫の目標（MarketFlow の式の写しではなく、係数と需要から直に）。</summary>
     private static double StockTarget(Coefficients c, Market m) => c.TargetStockBuffer * m.LastDemand;
 
-    /// <summary>(1725) c215te ㉜ の改めで足した：旗 OpeningTransportAtWarmupEnd 1 では助走の最後の四半期の後（助走 1 四半期では os の直後）に、投資家の居る州の帆船
-    /// （汽船の門が閉じた開幕に選ばれる船の財）の市場の在庫を海運の保ちの買いで置き直す＝その市場か（海運の解きの市場か）。</summary>
-    private static bool TeMarket(World w, Region r, int g) => r.InvestorPopIndex >= 0 && g == Catalog.SailingShipId;
+    /// <summary>助走の最後の四半期の後（助走 1 四半期では os の直後）に、海へ出る港の在る州の帆船（汽船の門が閉じた開幕に選ばれる船の財）の市場の在庫を、商船の注文で置き直す＝その市場か（海運の解きの市場か）。</summary>
+    private static bool TeMarket(World w, Region r, int g) => g == Catalog.SailingShipId && double.IsFinite(Transport.SeaPortKm(r));
 
-    /// <summary>(1725) 解いた後の在庫の期待：海運の解きの市場は保ちの買い（OpeningTransportTests.KeepWantOf＝試験の自前の式）・他の市場は os の目標。</summary>
-    private static double StockWant(World w, Region r, int g) => TeMarket(w, r, g) ? w.Coef.TargetStockBuffer * OpeningTransportTests.KeepWantOf(w) : StockTarget(w.Coef, r.Markets[g]);
+    /// <summary>商船の注文の州の重み＝os が置いた在庫＋造船所の〈能力×前の月の材料の届き〉。</summary>
+    private static double Weight(World w, Region r) => StockTarget(w.Coef, r.Markets[Catalog.SailingShipId]) + r.Producers.Where(p => p.GoodId == Catalog.SailingShipId && Discovery.Gate(r, p) > 0).Sum(p => p.Capacity * p.LastInputFill);
+
+    /// <summary>解いた後の在庫の期待：海運の解きの市場は、国の保ちの買い（OpeningTransportTests.KeepWantOf＝試験の自前の式）を重みの比で割った注文の覆い（重みが国じゅうで 0 なら投資家の居る港の州へ均等）・買いの無い国と他の市場は os の目標。</summary>
+    private static double StockWant(World w, Region r, int g)
+    {
+        double os = StockTarget(w.Coef, r.Markets[g]), keep = TeMarket(w, r, g) ? OpeningTransportTests.KeepWantOf(w) : 0;
+        if (!(keep > 0)) return os;
+        var ports = w.Regions.Where(x => TeMarket(w, x, g)).ToArray(); double tot = ports.Sum(x => Weight(w, x));
+        double share = tot > 0 ? Weight(w, r) / tot : r.InvestorPopIndex >= 0 ? 1.0 / ports.Count(x => x.InvestorPopIndex >= 0) : 0;
+        return share > 0 ? w.Coef.TargetStockBuffer * keep * share : os;
+    }
 
     /// <summary>試験が自分で書く貸しの目標。</summary>
     private static (double target, bool repayBinds) LoanTarget(World w)
@@ -69,7 +78,7 @@ public class OpeningSolveTests
             }
         }
         Assert.True(nations >= 30 && markets > 10000, $"対照：調べた国 {nations}・市場 {markets} が少なすぎる");
-        Assert.Equal(invRegions, te);   // 対照：海運の解きの市場は旗 1 で投資家の居る州の数だけ（旗 0 で 0）
+        Assert.Equal(invRegions, te); Assert.True(te >= 100, $"対照：海運の解きの市場 {te} が少なすぎる");
         Assert.True(positive > markets / 10, $"対照：需要のある市場 {positive}/{markets} が少なすぎる（0 ばかりでは式を試せない）");
     }
 

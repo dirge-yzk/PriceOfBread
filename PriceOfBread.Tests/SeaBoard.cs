@@ -22,6 +22,20 @@ internal static class SeaBoard
     /// <summary>州の海の荷を置く：潜在量 p（帆船の時間 p）と、汽船の時間 0.4p になる海の運び。</summary>
     internal static void Pot(Region r, double p) { r.LastTradePotential = p; r.LastSeaHaul = 0.4 * p; r.PortCapacity = 0; }
 
+    /// <summary>商船だけが市場に来る月：国の商船の注文を立て（Transport.PlanShips）、注文の立った州の市場は在庫だけから分け（届いた比＝min(1, 在庫÷注文)・作り 0・ほかの買い手なし）、需要と品切れを 1 度記し、輸送の段（Transport.Step）を 1 回。</summary>
+    internal static Transport.ShipOrders? Month(World w, Coefficients c)
+    {
+        var o = Transport.PlanShips(w, c, w.ShipCapacity);
+        foreach (var row in o?.Rows ?? [])
+            for (int k = 0; k < row.Q.Length; k++)
+            {
+                double q = row.Q[k]; if (!(q > 0)) continue;
+                var m = row.R.Markets[c.ShipGoodIds[k]];
+                m.LastRation = new Share(System.Math.Min(1.0, m.Stock / q)); m.LastDemand += q; m.LastShortage = System.Math.Max(0, q - m.Stock);
+            }
+        Transport.Step(w, c, o); return o;
+    }
+
     /// <summary>試験が自分で足す、国の海の荷が取る帆船の時間（既定の係数の式：運び÷速さ＋(潜在量−設備)×港の月÷2。Transport の関数を呼ばない）。</summary>
     internal static double SailTime(World w)
     {

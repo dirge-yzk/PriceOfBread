@@ -152,7 +152,7 @@ public class SeaHaulTests
                 r.Discovered = w.Discovered; r.Markets[Catalog.SailingShipId].Stock = steam ? 0 : 1e6; r.Markets[Catalog.SteamshipId].Stock = steam ? 1e6 : 0; r.Markets[Catalog.SailingShipId].Price = r.Markets[Catalog.SteamshipId].Price = 1;
                 r.Markets[Catalog.CrudeOilId].LastProduced = 0; foreach (int i in new[] { r.MerchantPopIndex, r.InvestorPopIndex }) if (i >= 0) r.Pops[i].SetSavings(1e9);
             }
-            int g = steam ? Catalog.SteamshipId : Catalog.SailingShipId; double s0 = 0; foreach (var r in w.Regions) s0 += r.Markets[g].Stock; Transport.Step(w, c); double s1 = 0; foreach (var r in w.Regions) s1 += r.Markets[g].Stock; return s0 - s1;
+            int g = steam ? Catalog.SteamshipId : Catalog.SailingShipId; double s0 = 0; foreach (var r in w.Regions) s0 += r.Markets[g].Stock; SeaBoard.Month(w, c); double s1 = 0; foreach (var r in w.Regions) s1 += r.Markets[g].Stock; return s0 - s1;
         }
         double t = 1e4 * (5000 / VSail + PSail), m = (5000 / VSail + PSail) / (5000 / VSteam + PSteam);
         double a = Units(false, out var wa), b = Units(true, out var wb);
@@ -172,7 +172,7 @@ public class SeaHaulTests
         }
         Cargo(w.Regions[0], w.Regions[1], 1000, 7000); w.Regions[0].PortCapacity = 400;
         n.SolveOpeningTransport(); double want = 1000 * 7000 / VSail + (600 + 1000) * PSail / 2;
-        Near(want, w.ShipCapacity, "開幕の船腹＝荷の時間の和"); foreach (var r in w.Regions) r.Markets[Catalog.SailingShipId].Stock = Math.Max(r.Markets[Catalog.SailingShipId].Stock, 100); Transport.Step(w, c); Near(want, w.ShipCapacity, "次の月");
+        Near(want, w.ShipCapacity, "開幕の船腹＝荷の時間の和"); foreach (var r in w.Regions) r.Markets[Catalog.SailingShipId].Stock = Math.Max(r.Markets[Catalog.SailingShipId].Stock, 100); SeaBoard.Month(w, c); Near(want, w.ShipCapacity, "次の月");
     }
 
     // ───────── 清算の盤 ─────────

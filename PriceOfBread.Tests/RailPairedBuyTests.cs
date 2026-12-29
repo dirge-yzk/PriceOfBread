@@ -301,7 +301,7 @@ public class RailPairedBuyTests
     {
         var d0 = w.Regions.ToDictionary(r => r, r => r.Markets.Select(m => (m.LastDemand, m.Stock, m.LastSold)).ToArray());
         double money0 = Money(w);
-        Transport.Step(w, c);
+        SeaBoard.Month(w, c);   // 商船の注文が立てば、在庫から分けて買う（線路だけの盤では Transport.Step と同じ）
         Assert.True(Math.Abs(Money(w) - money0) <= 1e-9 * Math.Max(1.0, money0), $"お金の和 {money0:R}→{Money(w):R}");
         foreach (var r in w.Regions)
             for (int g = 0; g < r.Markets.Length; g++)
@@ -391,6 +391,11 @@ public class RailPairedBuyTests
         w.WorldDiscovered![LocoRow] = false; w.ShipCapacity = 0; w.ShipSteamShare = new Share(0);
         a.IsPort = true;   // 盤面の前提：港の州＝船に港までの陸の運賃が乗らない（内陸の州の運賃は ShipBuyNationTests の S5 が見る）
         foreach (int g in c.ShipGoodIds) foreach (var r in w.Regions) { var m = r.Markets[g]; m.Stock = 0; m.LastProduced = 0; m.LastImport = 0; m.Price = 4; }
+        foreach (var r in w.Regions)
+        {
+            foreach (var p in r.Producers) if (Array.IndexOf(c.ShipGoodIds, p.GoodId) >= 0) p.Capacity = 0;   // 造船所は止まっている
+            if (!ReferenceEquals(r, a) && (r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex) is >= 0 and var i) r.Pops[i].SetSavings(0);   // 払い手は国の全ての商人＝A の商人だけがお金を持つ
+        }
         SeaBoard.Weight(c);
         double target = 0; foreach (var r in w.Regions) { r.LastTradePotential = r.LastLandPotential; r.PortCapacity = 0; target += r.LastTradePotential; }   // 船の目標は海の潜在量
         c.TransportBuildRate = 50 * c.TransportCapPerUnit / target;
