@@ -83,8 +83,10 @@ public class ReportUnitsTests
         var w = Alone(NationConfig.Britain());
         w.Coef.AdminBudgetFrac = new Share(frac);
         w.AdminSpending = 0.1; w.Policy.AdminSpendingTarget = 0.5; w.Policy.TariffTarget = 0;
-        double extra = w.SpendableRevenue() - w.LastRevenuePerMonth.Value;
-        Assert.True(extra > 0, "前提が崩れた：国庫の溜まりが無い");
+        double line = UtilityAgent.OpulenceLineOf(w);
+        w.SetTreasuryRaw(2 * line + 40 * w.LastRevenuePerMonth.Value);   // 国庫は溜まりの線の 2 倍以上
+        double extra = Calendar.PerYearToPerMonth(w.Coef.OpulenceSpendRatePerYear.Value * (w.Treasury.Value - line));   // 溜まりの線を超えた国庫の月の分
+        Assert.True(extra > w.LastRevenuePerMonth.Value && w.LastRevenuePerMonth.Value > 0, $"前提が崩れた：国庫の溜まりの分 {extra}・先月の歳入 {w.LastRevenuePerMonth.Value}");
         var budget = FiscalTables.Budget(w, FiscalFlows.Zero);
         double spendable = new[] { "incomeTax", "progressiveTax", "pollTax", "landTax" }.Sum(k => Row(budget.Income, k).Forecast) + extra;
         double people = w.Regions.Sum(r => r.Pops.Sum(p => p.Size)), water = 0; int bound = 0;
