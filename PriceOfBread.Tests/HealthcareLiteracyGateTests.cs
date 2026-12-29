@@ -8,8 +8,8 @@ namespace PriceOfBread.Tests;
 /// <summary>診療が扶養力へ効く道の番人（fx/doctor・設計 D:/PoB_work/spare_1205/root1229_doctoreffect.md 版 2 §10〈AI の推奨・確認待ち〉・事前登録 measurements/doctor_20261229_prereg.txt [3]）。
 /// 医療の項＝住民が買えた診療の充足×その州で作られた診療の効き、の人口の重みの平均。昔の診療（薬だけ）の効きは 0・消毒の診療（薬＋石鹸）は 0.6。どちらが作られるかは発見〈細菌学〉の門だけが決める。
 /// (1222)(2385) の〈識字の錠・社会保障の項を戻さない〉の番人も兼ねる（T8）。期待は手の数で、本体の表と係数を読まない。
-/// 突然変異で赤：昔の診療の効きを 0.6 に（T1・T3・T4）・0.6×充足 の項を戻す（T1・T3・T4）・効きを 1.2 に（T2・T4・T8）・効きを〈知っているか〉から読む（T3・T4）・国の平均どうしを掛ける（T4）・
-/// 退場の行を消す（T5）・新しい作り手の始まりの規模を 1 に（T6）・項へ社会保障か識字を足す（T8）・作り手の名を保存で落とす（T9）。</summary>
+/// 突然変異で赤：昔の診療の効きを 0.6 に（T3・T4＝知らない国は周を回さないので T1 には出ない）・0.6×充足 の項を戻す（T1・T3・T4）・効きを 1.2 に（T2・T4・T8）・効きを〈知っているか〉から読む（T3・T4）・国の平均どうしを掛ける（T4）・
+/// 退場の行を消す（T5・T5b）・新しい作り手の始まりの規模を 1 に（T6・T6b）・1 国だけの構築の道から外す（T6b）・知らない国でも周を回す（T10）・項へ社会保障か識字を足す（T8）・作り手の名を保存で落とす（T9）。</summary>
 public class HealthcareLiteracyGateTests
 {
     private const string Clean = "消毒の診療";
@@ -104,14 +104,36 @@ public class HealthcareLiteracyGateTests
             double all = 4.0 * r.Pops[r.DoctorPopIndex].Size; if (!(all > 0)) continue; n++;
             Producer old = Care(r, ""), clean = Care(r, Clean);
             w.Discovered[Germ] = false;
-            for (int m = 0; m < 3; m++) { Month(r); Near(all, old.Capacity); Assert.Equal(0.0, clean.Capacity); Assert.Equal(0.0, clean.Output); }
+            for (int m = 0; m < 3; m++) { Month(r, w); Near(all, old.Capacity); Assert.Equal(0.0, clean.Capacity); Assert.Equal(0.0, clean.Output); Assert.Equal(0.0, Simulation.CareGain(r)); }   // 門の閉じた州の効きは 0＝周を省ける前提
             w.Discovered[Germ] = true;
-            Month(r);
+            Month(r, w);
             Assert.Equal(0.0, old.Capacity); Assert.Equal(0.0, old.Output); Assert.Equal(0.0, clean.Capacity);
-            for (int m = 0; m < 3; m++) { Month(r); Near(all, clean.Capacity); Assert.Equal(0.0, old.Capacity); Assert.Equal(0.0, old.Output); Assert.True(clean.Output > 0, "消毒の診療の計画が立たない"); }
+            for (int m = 0; m < 3; m++) { Month(r, w); Near(all, clean.Capacity); Assert.Equal(0.0, old.Capacity); Assert.Equal(0.0, old.Output); Assert.True(clean.Output > 0, "消毒の診療の計画が立たない"); }
         }
         Assert.True(n >= 2, $"前提：医者の居る州が {n}");
-        void Month(Region r) { r.Markets[Catalog.MedicineId].Stock = r.Markets[Catalog.SoapId].Stock = 1e9; EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w); }   // 薬と石鹸は山ほど在る（州どうしの取引を回さないので手で置く）
+    }
+
+    /// <summary>州の 1 か月。薬と石鹸は山ほど在る（州どうしの取引を回さないので手で置く）。</summary>
+    private static void Month(Region r, World w) { r.Markets[Catalog.MedicineId].Stock = r.Markets[Catalog.SoapId].Stock = 1e9; EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w); }
+
+    /// <summary>細菌学を知る国の州が、知らない国の手に移る（州が受け手の国の発見の表を読む＝Territory の割譲と同じ）：移った月は 0、次の月からは昔の診療が医者の全員を使い、消毒の診療は止まる。戻した時も同じ 1 か月の移り。</summary>
+    [Fact]
+    public void T5b_知らない国へ移った州は昔の診療へ戻り_知る国へ返すと消毒の診療へ戻る()
+    {
+        var w = France(); int n = 0; w.Discovered[Germ] = true;
+        var taker = (bool[])w.Discovered.Clone(); taker[Germ] = false;
+        foreach (var r in w.Regions)
+        {
+            double all = 4.0 * r.Pops[r.DoctorPopIndex].Size; if (!(all > 0)) continue; n++;
+            Producer old = Care(r, ""), clean = Care(r, Clean);
+            for (int m = 0; m < 4; m++) Month(r, w); Near(all, clean.Capacity);
+            r.Discovered = taker; Month(r, w);
+            Assert.Equal(0.0, clean.Capacity); Assert.Equal(0.0, clean.Output); Assert.Equal(0.0, old.Capacity); Assert.Equal(0.0, Simulation.CareGain(r));   // 移った月から効き 0＝知らない国は周を省ける
+            for (int m = 0; m < 2; m++) { Month(r, w); Near(all, old.Capacity); Assert.True(old.Output > 0, "昔の診療の計画が立たない"); Assert.Equal(0.0, clean.Capacity); Assert.Equal(0.0, clean.Output); }
+            r.Discovered = w.Discovered; Month(r, w); Month(r, w);
+            Near(all, clean.Capacity); Assert.Equal(0.0, old.Capacity); Assert.Equal(0.0, old.Output);
+        }
+        Assert.True(n >= 2, $"前提：医者の居る州が {n}");
     }
 
     /// <summary>開幕の最初の月：全ての国と州で、昔の診療の能力＝その州の医者×4.0、消毒の診療は 0。作り手はどの州にも 1 つずつ。</summary>
@@ -129,6 +151,37 @@ public class HealthcareLiteracyGateTests
             Near(all, old.Capacity); Assert.Equal(0.0, clean.Capacity); if (all > 0) n++;
         }
         Assert.True(n >= 100, $"前提：医者の居る州が {n}");
+    }
+
+    /// <summary>1 国だけの構築の道（BuildFrance）でも、消毒の診療が 1 本・規模 0・産出 0 で、昔の診療と同じ医者の層を使う（ほかの 2 つの構築の道は T6）。</summary>
+    [Fact]
+    public void T6b_1国だけの構築の道でも消毒の診療が規模0で1本在る()
+    {
+        var w = new Simulation(new Scenario { Seed = 3, Kind = ScenarioKind.France }, new NullAgent()).World;
+        Assert.NotEmpty(w.Regions);
+        foreach (var r in w.Regions)
+        {
+            Producer old = Care(r, ""), clean = Care(r, Clean);
+            Assert.Equal(0.0, clean.Scale); Assert.Equal(0.0, clean.Output); Assert.True(old.Scale > 0);
+            Assert.True(r.DoctorPopIndex >= 0); Assert.Equal(r.DoctorPopIndex, clean.LaborPopIndex); Assert.Equal(r.DoctorPopIndex, clean.OwnerPopIndex); Assert.Equal(r.DoctorPopIndex, old.LaborPopIndex);
+        }
+    }
+
+    /// <summary>州の作り手の周は、効く診療の門が開いた国だけが回し、その件数を計算量の台帳に数える：知る国と知らない国の件数の差＝充足が正の州の作り手の数の和。</summary>
+    [Fact]
+    public void T10_診療の効きの周は知る国だけが回し台帳に数える()
+    {
+        long Seen(bool known, double fill, out long producers)
+        {
+            var sim = new Simulation(NationConfig.France().ToScenario(1), new NullAgent()); var w = sim.World; w.Discovered[Germ] = known;
+            foreach (var p in w.AllPops()) p.HealthFill = fill;
+            foreach (var r in w.Regions) { Set(r, "", known ? 0 : 10); Set(r, Clean, known ? 10 : 0); }
+            producers = w.Regions.Sum(r => (long)r.Producers.Count);
+            long before = w.Cost[CostLedger.GdpScans]; sim.DemographicStep(); return w.Cost[CostLedger.GdpScans] - before;
+        }
+        long no = Seen(false, 0.3, out _), yes = Seen(true, 0.3, out long n), none = Seen(true, 0, out _);
+        Assert.True(n >= 100, $"前提：州の作り手が {n}");
+        Assert.Equal(n, yes - no); Assert.Equal(no, none);
     }
 
     /// <summary>識字・社会保障の法・国庫の支払い率・政体だけを替えても、医療の項は同じ（(1222)(2385)・台帳 A150 の〈似た物も消す〉）。</summary>
