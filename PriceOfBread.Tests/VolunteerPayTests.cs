@@ -225,8 +225,8 @@ public class VolunteerPayTests(ITestOutputHelper output)
     [Fact]
     public void 門8_海の割合が在る国の予測は艦に使える額も比べる段の枠で読む()
     {
-        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL, coef: new Coefficients()) { DiplomacyFrozen = true }; sim.StepQuarter();
-        var w = sim.Nations[0].World; var c = w.Coef; var cap = w.Regions.First(r => r.Id == 0); const double Sea = 0.5, Up = 0.6; int ship = System.Array.IndexOf(c.FleetGoodIds, c.WarshipGoodId);
+        var sim = new MultiNationSim([WorldData.ByName("フランス"), WorldData.ByName("イギリス")], seed: 1789UL, coef: new Coefficients()) { DiplomacyFrozen = true }; sim.StepQuarter();
+        var w = sim.Nations[0].World; var c = w.Coef; for (int i = 0; i < w.Regions.Count; i++) RecruitWageLaborPriceTests.PlaceFood(w.Regions[i], c, 0.1 + 0.9 * i, 0.4); var cap = w.Regions.First(r => r.Id == 0); const double Sea = 0.5, Up = 0.6; int ship = System.Array.IndexOf(c.FleetGoodIds, c.WarshipGoodId);
         Law(w, ConscriptionLaw.Volunteer); w.SetMilitarySpending(new Share(0.3), new Share(Sea)); c.MilitaryCadrePayRatio = 0; c.MilitaryEnvelopeShare = new Share(0.7); c.MaxSoldierFraction = new Share(1e9); Fill(w, c, [0.5, 0.3]);
         cap.NationHasPort = true; w.SelfPower!.NeedSea = 1e9; w.SelfPower.NavySkillMul = 1.0; double hull = cap.GoodOf(c.WarshipGoodId)!.RefPrice;   // 海の必要は払える額よりずっと大きい＝目標の艦隊は予算で決まる
         foreach (var r in w.Regions) { r.FleetUnits = null; foreach (int g in c.FleetGoodIds) r.Markets[g].Price = hull; }

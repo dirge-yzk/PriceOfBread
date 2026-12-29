@@ -70,11 +70,11 @@ public class SoldierPayPassThroughTests
         if (Bits(pay) != Bits(payOther)) Assert.NotEqual(Bits(n0), Bits(EconomyStepNeed(w, c, payOther)));
     }
 
-    /// <summary>空席の在る志願の国：月の請求が州ごとに組んだ給与の和を渡しても、渡さずに組んでも、艦の予算はビットで同じ。席を元の大きさへ戻し、空席の分の給与が立つ盤。</summary>
+    /// <summary>空席の在る志願の国：月の請求が州ごとに組んだ給与の和を渡しても、渡さずに組んでも、艦の予算はビットで同じ。席を大きく置いて空席の分の給与が立ち、艦の発注が予算で切られる盤。</summary>
     [Fact]
     public void 空席の在る志願の国でも渡した給与の和は渡さない道とビットで同じ()
     {
-        var (w, c, _) = Board(ConscriptionLaw.Volunteer); c.MaxSoldierFraction = new Share(0.5); w.LastRevenuePerMonth = new MoneyPerMonth(1e12);
+        var (w, c, _) = Board(ConscriptionLaw.Volunteer); c.MaxSoldierFraction = new Share(0.5); w.SelfPower!.NeedSea = 1e9; w.LastRevenuePerMonth = new MoneyPerMonth(1e12);
         double all = Military.SoldierPayFull(w, c); w.LastRevenuePerMonth = new MoneyPerMonth(1e12 * (all * 1.5 / Military.EnvelopeOf(w, c)));
         var basePay = new double[w.Regions.Count]; double pay = Military.SoldierPay(w, c, w.MilitarySpending.Value, out _, basePay, new double[w.Regions.Count]), plain = PayOf(w, c, false), sum = 0; foreach (double x in basePay) sum += x;
         Assert.True(plain > 0 && pay > 1.2 * plain && Military.EnvelopeOf(w, c) > pay, $"前提が崩れた：空席の分の給与が立たない（{pay:R}／{plain:R}）");
