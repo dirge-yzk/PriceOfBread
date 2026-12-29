@@ -79,7 +79,7 @@ public class WelfareNeedBehaviorTests
     }
 
     /// <summary>国庫が足りない月：給付の請求が国の請求の和に入る＝払える額÷支払い率（請求の和）が、給付を断った同じ盤より、給付の請求の分だけ多い。年金の段は、手持ちを食の代金の 0.95 倍・先月の稼ぎを 2 倍に置く（層としてはほぼ足りる＝1 人ずつ数える人の分だけが立ち、年金の行にも請求が出る）。
-    /// 借りと切り下げの口は閉じる＝払える額は国庫と先月の歳入だけ。⚠突然変異：Simulation の請求の和から社会保障と年金を外す→赤・年金だけを外す→年金の段で赤。</summary>
+    /// 借りと切り下げの口は閉じる＝払える額は国庫と先月の歳入だけ（100）。国債の利払いの請求を 1000 に置く＝給付を断った盤でも、行政・水・軍の請求の大きさに頼らずに支払い率が 1 を割る。⚠突然変異：Simulation の請求の和から社会保障と年金を外す→赤・年金だけを外す→年金の段で赤。</summary>
     [Theory]
     [InlineData(SocialSecurityLaw.PoorLaw)]
     [InlineData(SocialSecurityLaw.Pension)]
@@ -99,7 +99,7 @@ public class WelfareNeedBehaviorTests
                 }
             var one = w.AllPops().First(p => p.IsSoldier && p.Size > 0);
             World.Transfer((w, null), (w, [one], null), w.Treasury.Value, TreasuryCat.OtherOut);   // 国庫を空に（お金は受け手でない兵士の層へ動くだけ）
-            w.LastRevenuePerMonth = new MoneyPerMonth(100);   // 薄い歳入の見込み＝給付が無くても請求の和に届かない盤
+            w.LastRevenuePerMonth = new MoneyPerMonth(100); w.LastInterestPerMonth = new MoneyPerMonth(1000);   // 薄い歳入の見込みと、その 10 倍の利払いの請求＝給付が無くても請求の和に届かない盤
             foreach (var r in w.Regions) if (cut) r.AdminFill = 0;
             w.BorrowCooldownMonths = 99; w.MonetaryLaw = MonetaryStandardLaw.Gold; w.Policy.MonetaryTarget = (int)MonetaryStandardLaw.Gold; w.OnGoldStandard = true; w.Convertibility = 1.0; w.Coef.ConvertibilityDropSpeed = new FractionPerQuarter(0); double dev0 = w.CumulativeDevaluation;
             double payable = System.Math.Max(0, w.Treasury.Value) + w.LastRevenuePerMonth.Value;

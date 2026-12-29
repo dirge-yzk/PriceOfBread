@@ -3216,7 +3216,7 @@ public static class EconomyStep
                 }
                 if (mNeed * c > bf) qty = bf / c;   // 残りの浮動小数の差＝κ＝b÷籠の費用で縮める（予算の恒等式）
             }
-            if (insP && Tg.Pe) Instruments.PeFood(region, i, n, sc.F2Q1, off, sc.F2E, sc.F2Bp, sc.F2Order, qty, mNeed);   // (2254) priceelas_s：食の混ざりの微分（人数の必要を掛ける前の割合から・読むだけ）
+            if (insP && Tg.Pe) Instruments.PeFood(region, i, n, sc.F2Q1, off, sc.F2E, sc.F2Bp, sc.F2Order, qty, mNeed, bf);   // (2254) priceelas_s：食の混ざりの微分（人数の必要を掛ける前の割合から・読むだけ）
             for (int j = 0; j < n; j++) sc.F2Q1[off + j] = qty * sc.F2Q1[off + j];
             mTot += mNeed;
         }

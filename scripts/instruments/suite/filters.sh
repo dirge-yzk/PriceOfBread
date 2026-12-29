@@ -12,9 +12,10 @@ FILTER_R="Category!=FullLength$_r"
 #   呼び手が自分のクラスを足す形： F="$(pob_filter fixed28)|FullyQualifiedName~自分のクラス"  ＝& が | より先に結ぶので、FullLength を外すのは固定の束だけ（足したクラスは FullLength を含むまま）。
 # (1475) c159zs：scan に GoodIdGuardTests・ScalarDeletionTests を足した（README ★(1017)＝㉘ の束の外の走査の番人・10→12 クラス・理由と数の予言は measurements/m1475_*_prereg_zs.txt）。fixed28 は変えていない。
 # (1561) c175zf：fixed28・scan の両方に RetiredNameRosterTests を足した（旧 J1・T0c は両方の束で回っていた・廃止した名の名簿の番人・理由と数の予言は measurements/m1561_*_prereg_zf.txt）。
+# (2395) c379cg：scan に InstrumentsCollectionGuardTests を足した（札の番人＝計器の口を開く試験のクラスの札の走査・14 クラス〔(2396) 数え直し。(1561) の RetiredNameRosterTests を数え落としていた〕・理由と数の予言は measurements/m2395_*_prereg_cg.txt）。fixed28 は変えていない。
 # (1469) c158zp：fixed28 に InstrumentsTests を足した（README ★(818) の走査の番人＋★(1418) の 2 つ＝㉘ の定義のとおり・理由は measurements/m1469_*_prereg_zp.txt）。split_suite.sh の走査の束は pob_filter scan を読む。
 FIXED28_CLASSES="DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests InstrumentsTests ValueCountRatchetTests DerivedValueRatchetTests RetiredNameRosterTests"
-SCAN_CLASSES="IndustrializationReaderTests UnitTypeTests InstrumentsTests WriterRatchetTests DormantIdentityTests TechLevelRemovalTests OnDoubleReadScanTests NextCapitalHomeFirstTests TerritoryTests RevoltIgnitionTests GoodIdGuardTests ScalarDeletionTests RetiredNameRosterTests"
+SCAN_CLASSES="IndustrializationReaderTests UnitTypeTests InstrumentsTests WriterRatchetTests DormantIdentityTests TechLevelRemovalTests OnDoubleReadScanTests NextCapitalHomeFirstTests TerritoryTests RevoltIgnitionTests GoodIdGuardTests ScalarDeletionTests RetiredNameRosterTests InstrumentsCollectionGuardTests"
 INS_PATTERNS="Instrument Famine Fiscal Military Revolt WriterRatchet SecessionTreasuryShare DiscoveryContactMechanism"   # クラスの名でなく名の一部（(1481) c160zh：DiscoveryContactMechanism を足した＝FullLength へ移った〈接触の内訳…〉の代わりの機構の試験・(1475) c159zs：split_suite.sh の ㊴ の束はこの束を pob_filter ins で読む＝古い手書きの字と違い FullLength を外す）
 pob_filter() {
   local k c list out=""

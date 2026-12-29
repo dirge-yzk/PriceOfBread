@@ -1,0 +1,32 @@
+事前登録 (2394) c379pf 計器 priceelas_s の食の弾力の分け（籠の費用が手元に届いたか）＋試験の盤 7 と 9（0 の 306 の②・0 の 493）（恒等の線・key pf）
+基線 m2392（main の頭 b1fd154be）。決めは全て〈AI の推奨・確認待ち〉。この線は ident も腕 B も成績表の腕もヌル腕も回さない（恒等は合流の腕 Z）。出発＝00一覧の起票 0 の 306（残り②）と 0 の 493・前の線の事前登録 measurements/m2390_20261229_prereg_pe.txt。設計の文書は無い。
+着手の時点の結果（この文書の追記ではなく、最初のコミットの前に読んだ事）：PeFood は量＜必要×(1−1e-9) だけで〈縛られた〉を決めていた。籠の費用が手元 bf を超えた層は、ニュートン法 4 回＋最後の縮めで〈費用が手元に合う〉ように解かれ、解いた後の量は必要とほぼ同じになる＝残りの大きさ次第で、縛られた側（弾力 1）にも混ざりの微分にも分かれた。
+
+[1] 恒等・予言 0（世界の軌道は 1 字も変わらない）
+  変わるのは計器の表 priceelas_s の hhElasW と hhFoodNoTVal だけ・食の財（goods.json で nutrition＞0）の行だけ。量＝必要に収まって費用＝手元になった層（ニュートン法が収まった層）が、混ざりの微分から 1 へ移る。移る量は推測（世界を回さない）：食の財の hhElasW は〈下がるか同じ〉が多いと推測（食の混ざりの t·p·(1−s) が 1 を超える層が 1 へ移る時は下がり、1 より小さい層なら上がる＝向きは決め打ちしない）。hhFoodNoTVal（t が作れない層の額）は〈縛られた〉へ移る分だけ減ると推測。
+  ほかの列・ほかの表・軌道は全て一致の予言。EconomyStep.cs は呼び口 1 行（:3219）の中に引数 bf を 1 つ足すだけ（行の数は変えない）。エンジンの値・状態・旗・係数・乱数に触れない。
+
+[2] 変える物と残す物（消す物は無し）
+  ① PeFood（InstrumentsPriceelas.cs:75）の bound を、〈量＜必要×(1−1e-9)〉または〈量×混ざりの単価 ≧ bf×(1−1e-9)〉へ置き換える（旧の判定は残さない）。混ざりの単価＝Σ 割合×買い値÷Σ 割合（渡された割合 q と買い値 bp から計器の中で作る）。幅 1e-9 は割り算と丸めの守りだけ（費用＝bf に解いても丸めで 1 ulp 下に出る）。
+  ② 引数 bf を足す：呼び口（EconomyStep.cs:3219・同じ行）は bf（すぐ上の行で作る〈籠を選ぶ手元〉）を渡す。M3 は b（月初の予算）を渡すと区別が付くことを試験で確かめる。
+  ③ 盤 7（0 の 493）：行ごとの不等式 sellerRows＋yZeroRows≦clearRows は今の作りでは破れない。同じ走りで表 tradeskip（InstrumentsTradeskip.cs は線 ob の持ち物＝読むだけ）と、同じ清算の同じ行だけ（tradeskip の蓄えが閉じた日の前後で priceelas の清算の積算の差）を突き合わせる形へ替える。読んだ事（母集合）：
+     ・tradeskip は年の第 4 四半期の最初の清算だけ・priceelas は年の全ての清算＝母集合が違う（差を取って揃える）。
+     ・揃えると、清算の行の数 clearRows＝tradeskip の rowScan（走査した行）・手取りのある行 dealtRows＝rowDealtCross＋rowDealtDomOnly は等式（ob が出口の種類を足しても、TsExit は変わらず ob の枝の PeRowExit の呼びも同じ行で不変＝等式は保つと読んだ）。
+     ・yZeroRows は等式にできない：xpEndYZero は越境の売り手の組の数で重みづけ・国内だけの売り手の行は 0（走りの予備の読みで、国内だけの行が yZeroRows に入り xpEndYZero に入らない州×財が見つかった）。取れるのは一方向＝xpEndYZero＞0 なら yZeroRows＞0・yZeroRows≦rowNoDeal。M4（数えを抜く）はこの一方向の不等式と等式の clearRows で拾えない場合があり、その時は盤 3（手の数）の赤で拾う（実測は記録に書く）。
+  ④ 盤 9 の題を〈足し続けない〉の意味へ（題だけ・中身は変えない）。
+  ⑤ 既存の PeFood の試験呼び（盤 1・盤 10）に引数 bf を足す（Rich＝手元が十分大きい値＝縛られない側の盤はそのまま）。
+  読み手の grep（PeFood・PeFoodEpsPeek・hhFoodNoTVal・hhElasW）：SimCore は InstrumentsPriceelas.cs と EconomyStep.cs（呼び口のみ）・Tests は InstrumentsPriceelasTests.cs だけ。Runner・App・Display・scripts・SaveGame・POB_COEF に 0 件（scripts は ident.cfg の表の名だけ）。priceelas_s の列の足し引きはしない。
+  他の線との重なり：EconomyStep.cs は呼び口 1 行だけ（c379ob は BilateralMarket.cs・MarketFlow.cs・MultiNationSim.cs）。InstrumentsTradeskip.cs は読むだけ。
+
+[3] 足す試験（PriceOfBread.Tests/InstrumentsPriceelasTests.cs）と突然変異
+  盤 11：量＝必要・費用＝手元の層（手の数の割合 1・1.2・1.5 の財・t＝2）→全ての財で弾力 1（今の判定では混ざりの微分で赤）／丸めの幅の内（手元が費用より 4e-10 大きい）も 1。
+  盤 12：費用が手元より 1% 小さい層→混ざりの微分（1 と違う事を前提に Assert）／量＜必要の層→1（盤 10 も残す）。
+  盤 13：小さい世界の本物の頭（StapleTwoTierHead）を、最も安い籠は買えるが望む籠に届かない手元で通し、解いた後（量≒必要・費用≒bf を前提に確かめる）の層の FoodEps が籠の全ての財で 1（手元は翌月の食の代金を残した bf＜b の盤）。稼ぎの係数は走りの予備の読み（稼ぎ×0.55＝解いた後に量が必要の 1e-15 以内に収まる・0.7 倍以上は量＜必要 1e-7 で終わり区別が付かない）で決めた＝世界の数ではなく試験の盤の置き方。
+  盤 7：上の ③。盤 9：題のみ。
+  突然変異：M1 判定を量＜必要だけへ戻す→盤 11 と盤 13 が赤／M2 判定を全て縛られた側にする→盤 12・盤 10・盤 1 が赤／M3 呼び口で bf の代わりに b を渡す→盤 13 が赤／M4 yZeroRows の数えを 1 行抜く（8 行目ごと）→盤 7（または盤 3）が赤。
+  ソースを走査する番人は足さない。試験の数の予言：Tests 5326 → 5329（盤 11・12・13 の 3 本）。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま・段 2）
+  --rewritten-tables priceelas_s@scripts/instruments/c379pf/chk_pf.py（検算の台本：見出しと行の数と順が同じ・hhElasW と hhFoodNoTVal 以外の列は字で一致・食でない財の行は全列一致・値は有限で 0 以上・変わった行が 1 つ以上）。ほかの表は全て一致の予言。基準の生 D:/PoB_work/keep_2392/base_ins は priceelas_s<種>.tsv（種 1〜10・見出し 1 行＋year の行と warm の行・23 列・右端が yZeroRows）。priceelas_s は S11 の表の名簿に在る（名は変わらない）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。計算量は PeFood の中の掛け算と足し算が 1 層あたり財の数だけ増える＝計器の中・0 秒の予言（割り当て 0）。0 の 306 と 0 の 493 を閉じてよいかは腕 Z の後に決める（②が合えば 0 の 306 は閉じてよい・0 の 493 は盤 7 の形が通れば閉じてよい〈AI の推奨・確認待ち〉）。

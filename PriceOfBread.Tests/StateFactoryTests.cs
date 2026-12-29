@@ -43,7 +43,7 @@ public class StateFactoryTests
     {
         var sim = new Simulation(Fr(seed), new NullAgent());
         sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;
-        sim.World.Coef.InfraBudgetScale = 0;
+        WaterBoard.Stop(sim.World);
         sim.Run(40);
         return sim;
     }

@@ -1,0 +1,66 @@
+# 線 c379cg の全試験の控え（D:/PoB_work/c379cg_work/suite/suite.txt・木 d029c54c0）
+# (1426) split suite 木=/d/PoB_work/wt_c379cg HEAD=d029c54c0 2026-12-29 18:22:43
+list-tests Tests(Category!=FullLength)=5330 分け: H1=36 H2=97 I1=321 I2=425 T1=451 T2=549 R=3451 分けの和=5330 自動の拾い=121 Tests.Ui=531 和=5861 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 16 m 35 s - PriceOfBread.Tests.dll (net10.0) 壁 1008 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    96、スキップ:     1、合計:    97、期間: 10 m 38 s - PriceOfBread.Tests.dll (net10.0) 壁 652 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   321、スキップ:     0、合計:   321、期間: 13 m 35 s - PriceOfBread.Tests.dll (net10.0) 壁 830 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   425、スキップ:     0、合計:   425、期間: 13 m 6 s - PriceOfBread.Tests.dll (net10.0) 壁 801 秒
+Tests T1 rc=0 成功!   -失敗:     0、合格:   451、スキップ:     0、合計:   451、期間: 20 m 28 s - PriceOfBread.Tests.dll (net10.0) 壁 1241 秒
+Tests T2 rc=0 成功!   -失敗:     0、合格:   549、スキップ:     0、合計:   549、期間: 19 m 58 s - PriceOfBread.Tests.dll (net10.0) 壁 1212 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  3446、スキップ:     5、合計:  3451、期間: 17 m 38 s - PriceOfBread.Tests.dll (net10.0) 壁 1074 秒
+Tests(分けた H1 H2 I1 I2 T1 T2 R・同時 7) 壁 1245 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 1306 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   531、スキップ:     0、合計:   531、期間: 4 m 10 s - PriceOfBread.Tests.Ui.dll (net10.0) 壁 261 秒
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 7 m 11 s - PriceOfBread.Tests.dll (net10.0) 壁 438 秒
+savetest・leakhunt 壁 648 秒
+savetest: savetest OK：12四半期後も全56カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし）
+ 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0
+ 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
+ 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 97・合格 96・失敗 0・スキップ 1
+trx tests_I1.trx：合計 321・合格 321・失敗 0・スキップ 0
+trx tests_I2.trx：合計 425・合格 425・失敗 0・スキップ 0
+trx tests_T1.trx：合計 451・合格 451・失敗 0・スキップ 0
+trx tests_T2.trx：合計 549・合格 549・失敗 0・スキップ 0
+trx tests_R.trx：合計 3451・合格 3446・失敗 0・スキップ 5
+trx ui.trx：合計 531・合格 531・失敗 0・スキップ 0
+和：合計 5861・合格 5855・失敗 0・スキップ 6
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.MobilityTests.十分の一税が3割と0の双子は聖職者が国教の側より順に少なく開幕も割るが人は残る;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い;PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない
+--list-tests の数 5861・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=0
+SUITEDONE 2026-12-29 18:47:51
+
+# 自己試験 ss2.txt
+通る：段 1 字
+注意：filters.sh の自動の拾いが 0 件（POB_ROOT=/d/PoB_work/wt_c379cg の PriceOfBread.Tests に組に無い記録用のクラスが無い、か読めない）＝T1・T2 は固定の 5 クラスだけ
+注意：filters.sh の自動の拾いが 0 件（POB_ROOT=/d/PoB_work/wt_c379cg の PriceOfBread.Tests に組に無い記録用のクラスが無い、か読めない）＝T1・T2 は固定の 5 クラスだけ
+通る：μ4（自動の拾いなし）は赤（ 組に無い記録用のクラス[ AbsorptionLiteracyOnlyTests AbsRentInstrumentTests AbsRentMovedTests AgendaInstrumentTests ArmyCmdInstrumentTests ArtisanFamineInstrumentTests BuildAffordPriceLevelTests BuildFillOutsideTests BuildFillSignalTests BuildSeesVacancyTests CapvanInstrumentTests ClearingLazyFillTests ClearingWedgeNonNegativeTests ClsflowFlowSpeedTests ClsflowInstrumentTests CollapseReachTests ConscriptWarGateTests ConservationProbeSerialTests ConvertibilityCoverageTests CurrencyMemoryFadeTests CurrencyReformNoWaitTests DayParallelTests DeletedAc1742Tests DiscoveryClockStockTests DiscStaleInstrumentTests DriftTensionTableTests EmptyLandGainTests EmptyMerchantImportTests EmptyUrbanValueTests EnemyTradeTests ExternalPressureRemovalTests FactionMergeAbsorbTests FactionMergeOnceTests FactorySignalTests FactorySlotLinkTests FarmslotInstrumentTests FarmUnempInstrumentTests FoodFirstTests FoodMixTests ForeignInterestArrearsTests ForeignShareTreatyTests FormationHoldInstrumentTests FreightReadTests FxUnitCompareTests HeirDebtAfterSettleColumnsTests HeirDebtSettledMovedTests InlandPortInstrumentTests InstrumentFixes2275Tests InstrumentFixes2284Tests InstrumentsBuyShadowGateTests InstrumentsCollectionGuardTests InstrumentsFslotTests InstrumentsImcapTests InstrumentsLaborCapTests InstrumentsPeaceVaTests InstrumentsPricecostTests InstrumentsPriceelasTests InstrumentsSlotcmpTests InstrumentsViTests InvadeRationTests InvadeSparesAllyTests LaborPerOutputOfTests LawVoiceStreetWeightTests LuxuryResidualTests MadeOutputClearingTests MarryinInstrumentTests MediationSparesAllyTests MerchantBankruptcyTests MerchantBillTests MerchantFlowInstrumentTests MerchantReceiptTests MiddleExitInstrumentTests MilitancyLossFamineTests MilitancyTargetTermsTests MilWarRemovalTests MintcapInstrumentTests NationalIdeologyWeightInstrumentTests NationShipMaterialColumnTests NationShipSteamShareColumnTests NextFoodBillTests NextFoodKeepTests NonSeatInputFillTests NsrateV1FillTests PbuildInstrumentTests PollTaxInstrumentPriceTests PopCloseShadowTests PopYearInstrumentTests PressReachInstrumentTests PriceFactorFloorRemovalTests PrivateBuildFromProfitTests ProdGuardInstrumentTests ProduceAtClearingTests RegionMoveNotTradeTests RegionPriceRebaseTests ReliefInstrumentTests ReportUnitsTests RuleOrderP1InstrumentTests SatisfactionAbolitionTests SeaLandFreightTests SeizureNoChillTests ServiceDiscoveryGateTests ServiceMonopolyTests SkeletonSignalTests StapleBudgetBindTests StapleLambdaFlowTests StapleSpreadTests StapleTwoSidedTests StapleTwoTierTests StateBuildNetValueInstrumentTests StateCutFirstFlowTests StatePendingBuildTests StateSellerProceedsTests SubsistenceFirstTests SummonByInterestShareTests TakeDustFloorTests TownFedGateTests TradeClearingBoardTests TransferDustRootTests UnificationWarOutlookInstrumentTests UnionHeadsActualTests WarConsumableOrderTests]）
+通る：段 S 正常な出力（lw）で止まらない
+通る：段 S 正常な出力（im）で止まらない
+通る：段 S 正常な出力（CRLF）で止まらない
+通る：段 S（値の違い 303）で止まる
+通る：段 S（最後の行が OK でない）で止まる
+通る：段 S（savetest の出力が無い）で止まる
+通る：段 S（leakhunt の違反）で止まる
+通る：段 S（leakhunt の出力が無い）で止まる
+通る：段 D1 正常な出力で STOP が出ない
+通る：段 D2 前の回の OK だけが残る時に STOP が出る
+通る：段 D3 消す行を外すと D2 の型が通ってしまう＝消す行が効いている
+通る：段 E1 最後まで走っていない終わりは RED
+通る：段 E2 最後まで走った終わりは OK
+  (数 H1=36 H2=97 I1=321 I2=425 T1=451 T2=549 R=3451・和 5330・全体 5330)
+通る：段 2（POB_SPLIT=既定）
+  (2 数 H=133 R=5197・和 5330・全体 5330)
+通る：段 2（POB_SPLIT=2）
+  (数 H1=36 H2=97 I1=321 I2=429 T1=451 T2=549 R=3451・和 5334・全体 5330)
+通る：μ1 は赤（ 重なり 4）
+  (数 H1=36 H2=97 I1=321 I2=425 T1=451 T2=549 R=3455・和 5334・全体 5330)
+通る：μ2 は赤（ 重なり 4）
+  (数 H1=36 H2=97 I1=321 I2=0 T1=642 T2=780 R=3454・和 5330・全体 5330)
+通る：μ3 は赤（ 空[ I2]）
