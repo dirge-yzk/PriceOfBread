@@ -295,30 +295,6 @@ public class MilitaryTests
         return (l, l.ConvertAll(p => p.Savings.Value).ToArray());
     }
 
-    /// <summary>★(140)（2026-09-30・col-16）：植民地の不満は兵への俸給を立てない＝駐留の兵は兵力の購買（兵数×民間の賃金）で払われている＝旧の不満の俸給
-    /// （30×人口ウェイト×不満を兵士の兵力の生産者へ）は同じ兵への2度目の支払いだった。盤面＝英仏の英の双子（植民地格の州の不満 0／0.9）で
-    /// 植民地の月（Colonial.Step）を1回＝請求・国庫の台帳・全ての POP の貯蓄が1ビットも違わない。⚠突然変異「不満の俸給を戻す」で赤。</summary>
-    [Fact]
-    public void 植民地の不満は兵への二重の俸給を立てない()
-    {
-        (double claim, double led, double[] sav) Arm(double militancy)
-        {
-            var sim = TwoNations();
-            var w = sim.Nations[0].World;
-            int n = 0;
-            foreach (var r in w.Regions) if (r.Tier == RegionTier.Colonial) { n++; foreach (var p in r.Pops) p.Militancy = militancy; }
-            Assert.True(n > 0, "前提が崩れた：英に植民地格の州が無い");
-            w.FiscalFundingRatio = new Share(0.7);
-            double led0 = w.TreasuryLedger[(int)TreasuryCat.ColonialUpkeep];
-            Colonial.Step(w, w.Coef);
-            return (w.LastColonialUpkeepPerMonth.Value, w.TreasuryLedger[(int)TreasuryCat.ColonialUpkeep] - led0, SavingsOf(w).sav);
-        }
-        var calm = Arm(0.0); var hot = Arm(0.9);
-        Assert.Equal(calm.claim, hot.claim);
-        Assert.Equal(calm.led, hot.led);
-        Assert.Equal(calm.sav, hot.sav);
-    }
-
     /// <summary>★(140)（2026-09-30）：兵の給与は請求どおりの賃金（徴募の母数の働き盛り1人あたりの月収×国家の支払い率 r＝SoldierPayBudget）で払い、
     /// 兵力の市場の値で払わない（旧＝兵力の参照価格 0.5×物価水準の価格の門で頭を押さえられた市場の値＝兵の給与が請求の 7〜99%）。
     /// 盤面＝仏の双子（同じ種で2四半期）＝月の頭に兵力の市場の値だけを 1/100 と 100 倍にして1か月＝兵士の月の所得が1ビットも違わず、給与の予算（名簿の兵×請求の単価×r）を受け取る。
@@ -405,7 +381,7 @@ public class MilitaryTests
         Assert.True(System.Math.Abs(b.capMan - a.capMan) <= 1e-9 * a.capMan, $"徴兵で首都の州の母数が動いた（{a.capMan} → {b.capMan}）＝兵士と徴募元の単位が違う");
     }
 
-    /// <summary>★国家の調達（補給財・侵攻の物資・海軍の燃料＝Colonial.BuyUpkeepGood）の代金は、その財の生産者の④の持分（地代・国営持分・賃金）へ。旧＝本国の全POP へ頭数。
+    /// <summary>★国家の調達（侵攻の物資・海軍の燃料＝Colonial.BuyUpkeepGood）の代金は、その財の生産者の④の持分（地代・国営持分・賃金）へ。旧＝本国の全POP へ頭数。
     /// 盤面＝英仏の英の双子＝首都で最も多く作られている財を買う量だけが違う。⚠突然変異「全POP へ頭数で配る」で赤。</summary>
     [Fact]
     public void 国家の調達の代金はその財の生産者の持分へ届く()
@@ -420,7 +396,7 @@ public class MilitaryTests
             Assert.True(good >= 0, "前提が崩れた：首都に財の生産者がいない");
             w.FiscalFundingRatio = new Share(1.0);
             cap.Markets[good].Stock = 1e9;
-            Colonial.BuyUpkeepGood(w, cap, good, scale * best, TreasuryCat.ColonialUpkeep);
+            Colonial.BuyUpkeepGood(w, cap, good, scale * best, TreasuryCat.WarCost);
             var (pops, sav) = SavingsOf(w);
             return (w, pops, sav, w.Treasury.Value, good);
         }

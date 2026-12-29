@@ -47,7 +47,7 @@ public class ValueCountRatchetTests
     // 2026-11-25 実測（基 11bfbfcd6）：SimCore 755・Display 48。
     // (1373) 計器（SimCore/Instruments）の .Value を足した（母集合の外だった＝(1369) の穴③）。今の数で固定。
     [Theory]
-    [InlineData("Instruments", 394)]   // (2383) c376sm 項 8：実数へ（398→394）。線の木の実測 392（予言どおり）＋c376hg の InstrumentsUrx.cs の 2 か所を先に見込んだ（合わせた木の実数 394・合流が取り直す）。前の注：線 fx/merchset：商人の荷の借りと破産の表（InstrumentsMbill.cs＝mbill_s・mbilln_s・mbillc_s）が額を〈食の代金の何か月分〉へ直して書く所と、merch_s の商人の行き来の列（377→398＝宣言・合わせた木の実数）。前の注：(台帳 A179) 死んだ兵の遺産の会計の列が層の貯蓄を読み直す 1 か所（ClsEstRead・376→377＝宣言）
+    [InlineData("Instruments", 393)]   // 線 fx/supplyship：請求の計器から植民地の維持費の取り出し 1 か所を消した（394→393・台本の数え）。前の注：(2383) c376sm 項 8：実数へ（398→394）。線の木の実測 392（予言どおり）＋c376hg の InstrumentsUrx.cs の 2 か所を先に見込んだ（合わせた木の実数 394・合流が取り直す）。前の注：線 fx/merchset：商人の荷の借りと破産の表（InstrumentsMbill.cs＝mbill_s・mbilln_s・mbillc_s）が額を〈食の代金の何か月分〉へ直して書く所と、merch_s の商人の行き来の列（377→398＝宣言・合わせた木の実数）。前の注：(台帳 A179) 死んだ兵の遺産の会計の列が層の貯蓄を読み直す 1 か所（ClsEstRead・376→377＝宣言）
     // （台帳 A179 で注へ）[InlineData("Instruments", 376)]   // (2261) 合流（波350）：線 c350pc が消した InstrumentsCenter.cs の 5 か所（381→376・合わせた木の実数）
     // （合流 (2261) で注へ）[InlineData("Instruments", 381)]   // (2217) 合わせた木で数え直して実数へ下げた（前から緩んでいた分を締めた）。(1483) c161pc0：InstrumentsPricecost.cs の取り出し 1 か所（子の労働の割合）。(1472) c159fin：InstrumentsInvfin.cs の取り出し 5 か所（貯蓄・外資の残高・対外資産・与信残高・貸出の率）＝事前登録の予言どおり。(1414) c151wr 項 8：trrail の国の中の買いの罠の州の貯蓄（investor.Savings.Value）の 1 か所
     [InlineData("SimCore", 638)]   // 線 fx/waterbudget：使えるお金の式（World.SpendableRevenueOf）の歳入の取り出しが 2→1（639→638＝宣言・線の木を同じ数え方の台本で数えた）
@@ -59,7 +59,7 @@ public class ValueCountRatchetTests
     // （(2262) で注へ）[InlineData("SimCore", 644)]   // (2261) 合流（波350）：線 c350fm の 1 か所（643→644・合わせた木の実数＝宣言）
     // （合流 (2261) で注へ）[InlineData("SimCore", 643)]   // (2217) 合わせた木で数え直して実数へ下げた（前から緩んでいた分を締めた）。(1484) c161ob：OpeningBake.cs を消した 3 か所（−3＝貯蓄の書き出し 1・埋め込みの表の Lazy の取り出し 2）。(1471) c159ml：SelfPlay の移民制限法の旧の枝 2 つの 3 か所（−3）。(1455) c157hb：Territory.ReceiveScale の旧の枝の 1 か所（−1）。(1408) c150wz 項 5：IndInvestmentFrac を Close へ（−1）
    // (1380) c146rf 束 1：758−6（A2-09 −4・R08 −1・A1-08 −1）＝予言（−7）より 1 多い＝PlayText の 1 か所は補間の文字列の中で元から数えられていなかった。(1369) 合わせた木で数え直した＝wr の基 755＋ut (1363) の +3（PoliticalQuantities.cs の Toward の多重定義 2・Parliament.cs:335 の 1）＝予言どおり（★(764)）
-    [InlineData("Display", 40)]   // (2261) 合流（波350）：線 c350fm が消した 1 か所（41→40・合わせた木の実数）
+    [InlineData("Display", 39)]   // 線 fx/supplyship：予算の表の〈植民地の維持〉の行の 1 か所を消した（40→39・台本の数え）。前の注：(2261) 合流（波350）：線 c350fm が消した 1 か所（41→40・合わせた木の実数）
     // （合流 (2261) で注へ）[InlineData("Display", 41)]   // (2217) 合わせた木で数え直して実数へ下げた（前から緩んでいた分を締めた）。画面の枝 12-15：ProductionFlow の加工先の辞書の取り出し 2 か所を分解へ（−2）・一番足りない投入の配給率 1 か所（＋1）
     public void Valueの取り出しは型の外で増やさない(string place, int baseline)
     {

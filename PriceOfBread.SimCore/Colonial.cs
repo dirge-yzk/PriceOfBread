@@ -4,29 +4,8 @@ public static class Colonial
 {
     internal const double OilViableProductionFrac = 0.25;
 
-    public static void Step(World w, Coefficients c)
-    {
-        int colonies = w.SelfPower?.Colonies ?? 0;
-        var r = w.Region;
-        if (colonies <= 0) { w.LastColonialUpkeepPerMonth = new MoneyPerMonth(0); w.ColonialShipBurden = 0; return; }
-
-        bool ins = Instruments.On;
-        double shipBurden = 0; var (steam, relief) = SteamRelief(w, c);
-        foreach (var cr in w.Regions)
-        {
-            if (cr.Tier != RegionTier.Colonial) continue;
-            double burden = ShipBurdenOf(w, c, cr.Name, cr.SumPopulation());
-            shipBurden += burden; if (ins) Instruments.LandBurden(w, cr, burden, relief);
-        }
-        if (ins) Instruments.LandBurdenEnd(w);
-        w.ColonialShipBurden = shipBurden * relief;
-        w.LastColonialUpkeepPerMonth = new MoneyPerMonth(0);
-        double coalWant = c.ShipFuelRate * steam * OccupiedShipCapacity(w);
-        var (fuelG, fuelWant) = ChooseFuelGood(r, c, coalWant);
-        BuyUpkeepGood(w, r, fuelG, fuelWant);
-    }
-
-    /// <summary>(2331) 植民地 1 か所の補給の船の負担（蒸気の割り引きの前）＝海路の距離÷1 万 km×住民（植民地 1 単位の人口で割る）×ColonyShipOccupyPerDist。月の歩（<see cref="Step"/>）と、AI が国の無い土地を取る前の損得（<see cref="Diplomacy.LandGainOf"/>）が同じこの 1 本を読む。popK＝1,000 人。</summary>
+    /// <summary>AI が国の無い土地を取る前の損得（<see cref="Diplomacy.LandGainOf"/>）だけが読む、植民地 1 か所の補給の船の負担の見込み（蒸気の割り引きの前）＝海路の距離÷1 万 km×住民（植民地 1 単位の人口で割る）×ColonyShipOccupyPerDist。popK＝1,000 人。
+    /// 実際の船は塞がらず、誰も払わない（本国と植民地の荷は、清算がもう海の荷として船を使わせている）。遠くを治める費用の代わりに判断だけが読む例外〔例外 ⑨ 台帳番号待ち〕＝支配度の作り直しで消す。</summary>
     internal static double ShipBurdenOf(World w, Coefficients c, string place, double popK)
     {
         bool suezOpen = w.Diplomacy?.ChokeOpenFor(Diplomacy.SuezId, w.SelfPower) ?? false;
@@ -37,17 +16,11 @@ public static class Colonial
         return c.ColonyShipOccupyPerDist * (km / Diplomacy.DistanceNormKm * Math.Max(0, popK / unitPopK));
     }
 
-    /// <summary>(2331) 船腹の内の汽船の割合と、船の負担に掛ける蒸気の割り引き＝1−汽船の割合×(1−1÷汽船の容量倍)。月の歩と損得の見込みが同じこの 1 本を読む。</summary>
+    /// <summary>(2331) 船腹の内の汽船の割合と、船の負担に掛ける蒸気の割り引き＝1−汽船の割合×(1−1÷汽船の容量倍)。損得の見込みだけが読む。</summary>
     internal static (double Steam, double Relief) SteamRelief(World w, Coefficients c)
     {
         double steam = w.ShipSteamShare.Value, steamMult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId);
         return (steam, steamMult > 1.0 ? (1.0 - steam) + steam / steamMult : 1.0);
-    }
-
-    internal static double OccupiedShipCapacity(World w)
-    {
-        double b = w.ColonialShipBurden;
-        return b > 0 ? w.ShipCapacity * b / (1.0 + b) : 0.0;
     }
 
     internal static bool AbsenteeRgo(Region r, Producer s)
@@ -97,12 +70,11 @@ public static class Colonial
         return (coalG, coalWant);
     }
 
-    internal static double BuyUpkeepGood(World w, Region r, int goodId, double want, TreasuryCat cat = TreasuryCat.ColonialUpkeep)
+    internal static double BuyUpkeepGood(World w, Region r, int goodId, double want, TreasuryCat cat)
     {
         if (!(want > 1e-9) || goodId >= r.Markets.Length) return 0;
         want *= EconomyStep.StatePriceAfford(r, w.Coef, goodId);
         if (!(want > 1e-9)) return 0;
-        if (cat == TreasuryCat.ColonialUpkeep) w.LastColonialUpkeepPerMonth += new MoneyPerMonth(want * Math.Max(r.Markets[goodId].Price, 1e-9));
         want *= w.FiscalFundingRatio.Value;
         if (!(want > 1e-9)) return 0;
         return InternationalMarket.Procure(w, r, goodId, want, null, cat);

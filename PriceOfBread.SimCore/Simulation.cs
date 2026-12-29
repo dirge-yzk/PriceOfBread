@@ -1236,7 +1236,7 @@ public sealed class Simulation
 
 
     /// <summary>
-    /// 入植者が過半数に達した植民地（Colonial.Step §5 が判定）を、宗主の**完全な州**（pop/生産者/市場・RegionTier.Integrated）として実体化する。〔履歴 Simulation.cs#130〕
+    /// 入植者が過半数に達した植民地を、宗主の**完全な州**（pop/生産者/市場・RegionTier.Integrated）として実体化する。〔履歴 Simulation.cs#130〕
     /// </summary>
     internal static Region PromoteColonyToRegion(World w, Coefficients coef, Colony col, RegionTier tier = RegionTier.Integrated)
     {
@@ -1784,7 +1784,7 @@ public sealed class Simulation
         World.LastWelfareCostPerMonth = new MoneyPerMonth(relief.WelfareClaim);
         World.LastPensionCostPerMonth = new MoneyPerMonth(relief.PensionClaim);
         World.Cost[CostLedger.ReliefPops] += relief.SeenPops;   // 計算量の台帳：月初の給付の層
-        double claims = (World.LastInterestPerMonth + World.LastWelfareCostPerMonth + World.LastPensionCostPerMonth + World.LastColonialUpkeepPerMonth).Value;   // claims〔履歴 Simulation.cs#232〕
+        double claims = (World.LastInterestPerMonth + World.LastWelfareCostPerMonth + World.LastPensionCostPerMonth).Value;   // claims〔履歴 Simulation.cs#232〕
         if (Instruments.On) { Instruments.ClaimsBase(World); Instruments.ReliefMonth(World, relief); }
         bool payQuarter = World.IsQuarterEndMonth;
         if (payQuarter) claims += World.LastTributeOutPerQuarter + World.RecruitBudget;   // 四半期の請求（貢納・招聘の支度金）
@@ -1906,8 +1906,8 @@ public sealed class Simulation
         ProbeCheck("月次輸送");
         // `ConservationTests` が保存量Dと輸出利潤経路の生存を見る。〔履歴 Simulation.cs#258〕
         ProbeCheck("月次交易");
-        Colonial.Step(World, World.Coef);                                // §6.1 植民地（船の負担・燃料・本国の不安。交易流入で保存）
-        ProbeCheck("月次植民地");
+        Instruments.LandMonth(World);                                    // 計器（読むだけ）：取った国の無い土地の見張り
+        // 荷を積まない植民地の補給の船（Colonial.Step）は消した（docs/history/Colonial.cs.md の末尾）
         StepMineralDeposits();   // 鉱床〔履歴 Simulation.cs#259〕
         MintGold();                                                      // 鋳造（金鉱→正貨）：金産出の一部が基礎貨幣に（ゴールドラッシュ＝マネー膨張）。〔履歴 Simulation.cs#260〕
         ProbeCheck("月次鋳造");
@@ -2531,8 +2531,9 @@ public sealed class Simulation
     }
 
     /// <summary>(1725) c215te 開幕の海運の容量と船の財の市場の在庫を助走の終わりに解く（呼び手＝MultiNationSim.WarmupEconomy の最後の四半期の後・RebaselineInvariants の前・PlaceSlots の前）。
-    /// 容量＝Transport.ShipFixedPoint（今の買いの規則の不動点）。投資家の居る州ごとに、月の歩と同じ純関数で選んだ船の財（Transport.ShipPick）の市場の在庫を MarketFlow.TargetStockOf(保ちの買い) に置く。
-    /// 保ちの買い＝Transport.ShipWantPerRegion(目標, 解いた容量〔減耗の前〕)÷倍率＝この容量で月の歩（BuyToward）が次の月に出す買い（月の歩と解きが同じ 3 本の純関数を読む・(1885) 不動点＝目標で、沈んだ分 d×目標を埋める買い）。
+    /// 容量＝Transport.ShipFixedPoint（今の買いの規則の不動点）。投資家の居る州ごとに、月の歩と同じ純関数で選んだ船の財（Transport.ShipGoodWanted）の市場の在庫を MarketFlow.TargetStockOf(保ちの買い) に置く。
+    /// 海へ出る港の無い州の在庫は月の歩の売り手に入らない（Transport.SeaPortKm）＝その州には置かず、国の合計を残りの州へ均等に置く。
+    /// 保ちの買い＝Transport.ShipWantPerRegion(目標, 解いた容量〔減耗の前〕)÷倍率＝この容量で月の歩（Transport.BuyShips）が次の月に出す買い（月の歩と解きが同じ 3 本の純関数を読む・(1885) 不動点＝目標で、沈んだ分 d×目標を埋める買い）。
     /// 在庫の差は前在庫を同じだけ動かして財収支を閉じる（os と同じ外からの置き）。お金は動かさない。他の市場は触らない。新しい状態・倍率・上限と床・持つ表は無い。国の名を読まない＝プレイヤーと AI は同じ。
     /// </summary>
     internal void SolveOpeningTransport()
@@ -2543,13 +2544,17 @@ public sealed class Simulation
         double cap = Transport.ShipFixedPoint(World, c);
         World.ShipCapacity = cap;
         double perGood = Transport.ShipWantPerRegion(World, c, Transport.Target(World, c), cap);   // (1885) c261sr 月の歩と同じく減耗の前の容量を渡す
+        var view = Transport.ViewShips(World, c);
+        int buyers = 0, seats = 0;
+        foreach (var r in World.Regions) if (r.InvestorPopIndex >= 0) { buyers++; if (double.IsFinite(Transport.SeaPortKm(r))) seats++; }
+        double perSeat = seats > 0 ? perGood * ((double)buyers / seats) : 0.0;
         foreach (var r in World.Regions)
         {
-            if (r.InvestorPopIndex < 0) continue;
-            var (pick, steamMult) = Transport.ShipPick(r, c, c.ShipGoodIds);
+            if (r.InvestorPopIndex < 0 || !double.IsFinite(Transport.SeaPortKm(r))) continue;
+            int pick = Transport.ShipGoodWanted(r, c, view);
             if (pick < 0) continue;
             var m = r.Markets[pick];
-            double t = MarketFlow.TargetStockOf(c, perGood / (pick == c.ShipTier2GoodId ? steamMult : 1.0));
+            double t = MarketFlow.TargetStockOf(c, perSeat * (c.TransportCapPerUnit / view.Cap(c, pick)));
             m.PrevStock += t - m.Stock;
             m.Stock = t;
         }

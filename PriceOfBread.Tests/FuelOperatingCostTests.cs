@@ -73,7 +73,7 @@ public class FuelOperatingCostTests
         Assert.Equal(money0, r.SumSavings().Value, 6);   // 商人→生産者所有者のpop間移転＝地域の総貯蓄は不変（保存）
     }
 
-    // ★2026-09-26（回4-3・項目8）：船は州ごとに容量あたりの総費用が安い1財だけを欲しがる。
+    // ★2026-09-26（回4-3・項目8）：船は容量あたりの総費用が安い1財だけを欲しがる（売り手は同じ国の一番安い州＝ShipBuyNationTests・この盤は 1 州）。
     //   全ての活動州で帆船(84)と汽船(85)の値段・在庫・生産と、燃料（石炭＝参照価格・重油は高値で二択から外す）をそろえ、
     //   商人と投資家の財布を潤沢にして Transport.Step を直接呼ぶ。frontierTech＝前線技術（汽船の機関の時代係数 era の時計）。
     //   steamKnown＝国が汽船を発見したか（★2026-10-01 段2A＝汽船の解禁度は発見の表の2値＝旧の州の技術 regionTech の傾斜〔(技術−0.5)÷1〕に代わる）。
@@ -84,6 +84,7 @@ public class FuelOperatingCostTests
         var w = sim.World;
         foreach (var r in w.Regions) r.LastTradePotential = 0.08 * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝単独の Simulation は清算を回さず潜在量が 0＝RailInfraTransportTests と同じ均等の潜在量を置く
         w.ShipCapacity = 0;   // 目標との差を最大に＝必ず買いに行く
+        foreach (var r in w.Regions) r.IsPort = true;   // 盤面の前提：船の売り手は海へ出る港を持つ州だけ（単独の仏の 1 州の盤は港の印を持たない）
         w.Discovered[Catalog.DiscoveryRowOf(Catalog.SteamshipId, "")] = steamKnown;   // 州は国の配列を参照する（8四半期の月次で写し済み）
         foreach (var r in w.Regions)
         {
@@ -243,28 +244,6 @@ public class FuelOperatingCostTests
         Assert.Equal(0.0, w.ShipSteamShare.Value);
         Assert.Equal(d0, d1);
         Assert.Equal(st0, st1);
-    }
-
-    /// <summary>★2026-09-28（植民地の費用の側・c1）：植民地の補給線は民間の汽船と同じ状態（汽船の割合）で石炭を焚く。
-    /// 帆走の時代（割合0）は補給線が石炭（と原油）を買わない・割合が上がれば同じ補給線が焚く（旧＝汽船の発明の前から焚いた）。</summary>
-    [Fact]
-    public void 植民地の補給線_帆走の時代は石炭を買わず汽船の割合で焚く()
-    {
-        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 61) { DiplomacyFrozen = true };
-        var w = sim.Nations[0].World;
-        Assert.True(w.SelfPower!.ColonialRegions > 0, "前提が崩れている（英に植民地格の州が無い）");
-        var r = w.Region;
-        w.ShipCapacity = 10_000;   // ★(173) R4：補給線の燃料は占有された船腹の汽船の分（Colonial.OccupiedShipCapacity）＝船腹が要る（構築の直後は容量0）
-        double Fuel() => r.Markets[Catalog.CoalId].LastDemand + r.Markets[Catalog.CrudeOilId].LastDemand;
-        w.ShipSteamShare = new Share(0);   // 帆走だけ（1783年の盤面そのまま）
-        double d0 = Fuel(), st0 = r.Markets[Catalog.CoalId].Stock;
-        Colonial.Step(w, w.Coef);
-        Assert.Equal(d0, Fuel());
-        Assert.Equal(st0, r.Markets[Catalog.CoalId].Stock);
-        w.ShipSteamShare = new Share(1.0); // 同じ補給線を汽船で
-        double d1 = Fuel();
-        Colonial.Step(w, w.Coef);
-        Assert.True(Fuel() > d1, $"汽船の割合1でも補給線が燃料の需要を立てない（{d1} → {Fuel()}）");
     }
 
     [Fact]

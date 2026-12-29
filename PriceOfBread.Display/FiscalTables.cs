@@ -134,7 +134,6 @@ public static class FiscalTables
         double Paid(TreasuryCat cat) => -LedgerOf(f, cat);   // 支出側の払った額（出る＝負なので反転）
         double In(TreasuryCat cat) => LedgerOf(f, cat);      // 収入側の入った額
 
-        double colonialUp = (w.LastColonialUpkeepPerMonth * w.FiscalFundingRatio).Value;
         double tribOut = Calendar.PerQuarterToPerMonth(w.LastTributeOutPerQuarter * w.FiscalFundingRatio.Value);
         double tribIn = Calendar.PerQuarterToPerMonth(w.LastTributeInPerQuarter);
 
@@ -164,7 +163,6 @@ public static class FiscalTables
             Line("pension", "年金の給付", pen, Paid(TreasuryCat.Pension)),
         };
         // 予測の列を持たない項は、予測の合計に足す見込みの額を Forecast に持つ（列は隠す）
-        if (colonialUp > 1e-9 || Paid(TreasuryCat.ColonialUpkeep) > 1e-9) spend.Add(Line("colonial", "植民地の維持", colonialUp, Paid(TreasuryCat.ColonialUpkeep)));   // 予測の列も出す＝見出しの予測は見える行の和（V1）
         if (tribOut > 1e-9 || Paid(TreasuryCat.TributeOut) > 1e-9) spend.Add(Line("tributeOut", "宗主への貢納", tribOut, Paid(TreasuryCat.TributeOut)));
         // 国債の元本の出入り（2026-11-11 作者指示「国債の支払いなどもここに入れる」）＝国庫の台帳の実績（月の差分）をそのまま読む
         double repay = Paid(TreasuryCat.DebtRepay), borrow = In(TreasuryCat.Borrow);
@@ -191,7 +189,7 @@ public static class FiscalTables
 
         // 台帳の区分のうち上の行に属さない物（工場の建設・補助金・戦費など）は、0 でない時だけ行を足す＝実績の合計が台帳と同じ物を数える
         var covered = new HashSet<TreasuryCat> { TreasuryCat.Army, TreasuryCat.Navy, TreasuryCat.Admin, TreasuryCat.Education, TreasuryCat.Welfare, TreasuryCat.EngineerInvite, TreasuryCat.Interest,
-            TreasuryCat.Pension, TreasuryCat.ColonialUpkeep, TreasuryCat.TributeOut, TreasuryCat.DebtRepay, TreasuryCat.Tax, TreasuryCat.StateMonopoly, TreasuryCat.Tariff, TreasuryCat.TributeIn, TreasuryCat.Borrow };
+            TreasuryCat.Pension, TreasuryCat.TributeOut, TreasuryCat.DebtRepay, TreasuryCat.Tax, TreasuryCat.StateMonopoly, TreasuryCat.Tariff, TreasuryCat.TributeIn, TreasuryCat.Borrow };
         foreach (var item in FiscalCatalog.Items)
         {
             if (covered.Contains(item.Cat)) continue;

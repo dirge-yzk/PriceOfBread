@@ -331,3 +331,13 @@
 - BuyToward は船だけになった。貯蓄で買える量を区分の中で解く式（折れ目の並び）は、回ごとに売り手が財に 1 つだけなので要らなくなり、BuyPaired と一緒に消した。
 - 計器 trrail_s の買えた量（procureGotRail・procureGotLoco・paired・unpaired）は、在庫の差でなくエンジンが渡す量から数える（州が同時に買うので、在庫の差から州ごとの量は読めない）。国の在庫の減りとの一致は試験 RailBuyShareTests が見る。natCalls の 3 列は回ごとの買いの数になる。同じ呼びで足す natInvestorSavingsSumPhiLow（貯蓄の和）と natInvestorSavingsZeroCallsPhiLow（貯蓄 0 の数）も、州×財×月ごとでなく回ごとの和と数になる。natNoSellerStockGoodMonths は売り手を選んだ後だけ数えるので旧は 0・新もほぼ 0（同じ回の前の買い手が在庫を塵まで引いた時に立つ＝探りの盤の種 1 で 1 回）。procureGotUnitsPerYear は旧も新も自州の在庫から買えた分だけ（他州の分は natGot の 3 列・全部は procureGotRail＋procureGotLoco）。procureSavingsBind は、貯蓄のほかに、対の相手の財の不足とほかの州の買いで削れた月も数える。procureStockZeroGoodMonths は、旧は〈その州の番が来た時の自州の在庫〉（前の州に取られた後の 0 も数えた）・新は〈月の買いの頭の在庫〉＝基線と比べない列（natCalls の 3 列・procureSavingsBind・natInvestorSavings の 2 列と同じ）。
 - ProcureNationalFrom の〈買う量が 1e-9 以下なら 0〉は〈0 以下なら 0〉へ（分け合いで小さくなった量で対の片方だけが残らないように）。
+
+## (fx/shipbuy) 船を同じ国の一番安い造船の州から買う（枝 fx/shipbuy・設計 root1229_ships.md 版 2 の形オ・AI の推奨・確認待ち）
+- 旧：BuyToward が、投資家の居る州ごとに、自分の州の在庫だけから、自分の州の値段と石炭で選んだ 1 つの財（ShipPick）を買った＝在庫のある造船の州には、その州の割り前だけが届いた。
+- 新：BuyShips が国の全ての買い手を一度に扱う。売り手（ShipSellers）は国の中の船の在庫のある州を 1 容量あたりの費用の安い順に並べた 1 本で、全ての買い手で同じ＝線路の買いのような〈回〉は要らない。汽船の燃料の費用（ShipFuelCost）は、燃料を実際に買う州の平均で国に 1 つ。
+- 港までの脚（SeaPortKm）は、直前の清算が使った港（Region.LastTransitPortName、無ければ自国の港）を読む。運賃と払い先は線路の買いと同じ ProcureNationalFrom（買い手の側の陸の倍率は 0）。
+- 残りの需要の財と、開幕の在庫を置く財は同じ関数（ShipGoodWanted）。開幕の合計と均等の置き方は変えていない。
+- 計数 TransportBuyScans は、船の側だけ〈州×財〉と〈訪ねた売り手×買い手〉を数える（旧＝買い手の州×2 財）。1 種 40 四半期で 73,830→470,917 件＝事前登録の予言 15 万〜30 万を超えた（船の足りない国の買い手が、在庫のある州をほぼ全部訪ねるため〈推測〉）。単価は 0 のまま＝推定の計算量に入らない。
+
+## (fx/supplyship) 船の目標から植民地の船の負担を外す（AI の推奨・確認待ち・2026-12-29）
+- Target＝海の潜在量の和（旧＝×(1＋負担)）。清算と運賃の配りは国の船腹の全部を読む（旧＝÷(1＋負担)）＝使える船の目標は変わらない。ShipFuelPerRegion は船腹の全部の汽船の分（旧＝塞がった船腹の分を除く）。開幕の船（ShipFixedPoint）は Target を読むので、そのまま引き直される。訳と旧の式は Colonial.cs.md の末尾。

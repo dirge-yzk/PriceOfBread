@@ -34,7 +34,7 @@ public class StateProcureLedgerTests
     {
         var s = Board(); var w = s.World; var m = w.Region.Markets[G];
         double ex0 = m.LastExport, sold0 = m.LastSold, dem0 = m.LastDemand, st0 = m.Stock;
-        double got = InternationalMarket.Procure(w, w.Region, G, 5.0, null, TreasuryCat.ColonialUpkeep);
+        double got = InternationalMarket.Procure(w, w.Region, G, 5.0, null, TreasuryCat.WarCost);
         Assert.Equal(5.0, got);   // 手の値：在庫 20 から want 5 を全て買える
         Assert.Equal(BitConverter.DoubleToInt64Bits(ex0), BitConverter.DoubleToInt64Bits(m.LastExport));
         Assert.Equal(sold0 + 5.0, m.LastSold);
@@ -52,7 +52,7 @@ public class StateProcureLedgerTests
             var s = Board(); var w = s.World; var r = w.Region; var m = r.Markets[G];
             m.LastProduced = 30.0;   // (1592) c181im 産出が需要の側 D＋X を覆う盤面（供給＝産出＝上限 D でも D＋X でも同じ）＝旗 PriceSupplyCapWithExport に依らず二重の X を拾う（追記 3）
             if (twiceCounted) { m.LastDemand += 5.0; m.Stock -= 5.0; m.LastExport += 5.0; }   // 手で組んだ二重（需要と輸出の両方へ 5）＝盤面が二重を拾える確かめ
-            else if (viaProcure) InternationalMarket.Procure(w, r, G, 5.0, null, TreasuryCat.ColonialUpkeep);
+            else if (viaProcure) InternationalMarket.Procure(w, r, G, 5.0, null, TreasuryCat.WarCost);
             else { m.LastDemand += 5.0; m.Stock -= 5.0; }
             Assert.True(m.LastProduced >= m.LastDemand + m.LastExport, "前提が崩れた：産出が需要の側を覆わない（上限に依らず流れの項が残る盤面でない）");
             MarketFlow.StepDay(r, w.Coef, 10, null, true);
@@ -73,7 +73,7 @@ public class StateProcureLedgerTests
         int n = 0;
         foreach (var r in w.Regions) foreach (var m in r.Markets) { m.PrevStock = m.Stock; m.LastProduced = m.LastImport = m.LastSold = m.LastExport = 0; n++; }
         Assert.True(n > 10, "前提が崩れた：市場が少なすぎる");
-        double got = InternationalMarket.Procure(w, w.Region, G, 5.0, null, TreasuryCat.ColonialUpkeep);
+        double got = InternationalMarket.Procure(w, w.Region, G, 5.0, null, TreasuryCat.WarCost);
         Assert.True(got > 0, "前提が崩れた：買えていない");
         new GoodsBalance().Check(w);
     }
@@ -120,10 +120,10 @@ public class StateProcureLedgerTests
             var s = Board(); var w = s.World; var r = w.Region; var m = r.Markets[G];
             Row(w);   // 前の数えを空にする
             double px = m.Price;
-            InternationalMarket.Procure(w, r, G, 3.0, null, TreasuryCat.ColonialUpkeep);
-            InternationalMarket.Procure(w, r, G, 2.0, null, TreasuryCat.ColonialUpkeep);
+            InternationalMarket.Procure(w, r, G, 3.0, null, TreasuryCat.WarCost);
+            InternationalMarket.Procure(w, r, G, 2.0, null, TreasuryCat.WarCost);
             w.Tick++;
-            InternationalMarket.Procure(w, r, G, 4.0, null, TreasuryCat.ColonialUpkeep);
+            InternationalMarket.Procure(w, r, G, 4.0, null, TreasuryCat.WarCost);
             double own = 0;
             foreach (var rr in w.Regions) foreach (var mm in rr.Markets) own += mm.LastExport * mm.Price;
             var v = Row(w);

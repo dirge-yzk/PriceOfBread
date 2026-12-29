@@ -5,39 +5,29 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// 植民地の維持費（距離×質量の物理消費）。（植民地POP〔住民・搾取・不満〕と独立は Colony オブジェクトの機構で、試合で一度も回らないので 2026-10-18 に削除した。）
+/// 遠い植民地の補給の船の見込み（AI が国の無い土地を取る前の損得だけが読む）と、輸出作物の不在地主。（植民地POP〔住民・搾取・不満〕と独立は Colony オブジェクトの機構で、試合で一度も回らないので 2026-10-18 に削除した。）
 /// </summary>
 public class ColonialPopTests
 {
-    /// <summary>★2026-09-28（植民地の費用の側・R2）：植民地の維持費（距離の物理消費）と海運占有は、行（州）の数でなく質量（人口ウェイト）で数える。
-    /// 資源の無い遠い前哨（英の前哨の中で最も遠い州）は、それより近い最大の植民地より維持費も海運占有も小さい
+    /// <summary>★2026-09-28（植民地の費用の側・R2）：補給の船の見込み（Colonial.ShipBurdenOf）は、行（州）の数でなく質量（人口ウェイト）で数える。
+    /// 資源の無い遠い前哨（英の前哨の中で最も遠い州）は、それより近い最大の植民地より見込みが小さい
     /// （旧＝行ごとに同じ重み＝遠い前哨の方が大きかった・英1783 の距離の71%が資源の無い前哨16州）。
     /// ⚠この番人は構築時の一括昇格（既定 ColoniesAreRegions=1）の盤面で測る＝植民地格の州。</summary>
     [Fact]
-    public void 維持費と海運占有は行の数でなく質量で数える_資源の無い遠い前哨は近い大植民地より小さい()
+    public void 補給の船の見込みは行の数でなく質量で数える_資源の無い遠い前哨は近い大植民地より小さい()
     {
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 83) { DiplomacyFrozen = true };
         var w = sim.Nations[0].World;
-        w.ShipSteamShare = new Share(1.0);   // 補給線が石炭を焚く状態（帆走の時代は距離の物理消費が0＝比べられない）
-        w.ShipCapacity = 10_000;     // ★(173) R4：補給線の燃料は占有された船腹（容量×占有÷(1＋占有)）の汽船の分＝船腹が要る（構築の直後は容量0）
         double Km(Region r) { var cc = Places.Coord(r.Name); return Geo.SeaDistanceKm(w.Latitude, w.Longitude, cc.Lat, cc.Lon, false, false); }
         var cols = w.Regions.Where(r => r.Tier == RegionTier.Colonial).ToList();
         var outpost = cols.Where(r => r.Resources.Length == 0).OrderByDescending(Km).First();
         var big = cols.Where(r => Km(r) < Km(outpost)).OrderByDescending(r => r.SumPopulation()).First();
         Assert.True(Km(outpost) > Km(big) && outpost.SumPopulation() < big.SumPopulation(),
             $"前提が崩れている（前哨 {outpost.Name} {Km(outpost):F0}km・{outpost.SumPopulation():F0}／大植民地 {big.Name} {Km(big):F0}km・{big.SumPopulation():F0}）");
-        (double Upkeep, double Burden) Only(Region keep)
-        {
-            foreach (var r in cols) r.Tier = r == keep ? RegionTier.Colonial : RegionTier.Integrated;
-            Colonial.Step(w, w.Coef);
-            foreach (var r in cols) r.Tier = RegionTier.Colonial;
-            return (w.LastColonialUpkeepPerMonth.Value, w.ColonialShipBurden);
-        }
-        var o = Only(outpost);
-        var b = Only(big);
-        Assert.True(o.Burden > 0 && o.Upkeep > 0, $"前哨の維持費か海運占有が0（{o}）＝比べられない");
-        Assert.True(o.Burden < b.Burden, $"遠い前哨 {outpost.Name} の海運占有 {o.Burden:G4} が近い大植民地 {big.Name} の {b.Burden:G4} 以上＝行の数で数えている");
-        Assert.True(o.Upkeep < b.Upkeep, $"遠い前哨 {outpost.Name} の維持費の請求 {o.Upkeep:G4} が近い大植民地 {big.Name} の {b.Upkeep:G4} 以上＝行の数で数えている");
+        double Of(Region r) => Colonial.ShipBurdenOf(w, w.Coef, r.Name, r.SumPopulation());
+        double o = Of(outpost), g = Of(big);
+        Assert.True(o > 0, $"前哨の見込みが 0（{o}）＝比べられない");
+        Assert.True(o < g, $"遠い前哨 {outpost.Name} の見込み {o:G4} が近い大植民地 {big.Name} の {g:G4} 以上＝行の数で数えている");
     }
 
     // ===== 2026-10-02 (173) 植民地の残り（R1・c6・R4）の番人 =====
@@ -161,51 +151,4 @@ public class ColonialPopTests
         Assert.True(deficitMonths >= 2, $"赤字の生産者の月が少ない（{deficitMonths}）＝前提の盤面が立っていない");
     }
 
-    /// <summary>★(173) R4①：植民地の補給線は駐留の缶詰を買わない（駐留の兵は兵士 POP で給与から州の食料を買う＝2度食わせない・思想⑨）。
-    /// 盤面＝英仏の英・缶詰を発見済みにして植民地の月（Colonial.Step）を1回＝缶詰の需要が立たない。⚠突然変異「缶詰の請求を戻す」で赤。</summary>
-    [Fact]
-    public void 植民地の補給線は駐留の缶詰を買わない()
-    {
-        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 83) { DiplomacyFrozen = true };
-        var w = sim.Nations[0].World;
-        var r = w.Region;
-        r.Discovered = w.Discovered;
-        foreach (var row in Enumerable.Range(0, Catalog.Discoveries.Length).Where(i => Catalog.Discoveries[i].Good == Catalog.CannedFoodId)) w.Discovered[row] = true;
-        Assert.Equal(1.0, Discovery.GoodGate(r, Catalog.CannedFoodId));
-        w.ShipCapacity = 10_000; w.ShipSteamShare = new Share(1.0);
-        double d0 = r.Markets[Catalog.CannedFoodId].LastDemand;
-        Colonial.Step(w, w.Coef);
-        Assert.Equal(d0, r.Markets[Catalog.CannedFoodId].LastDemand);
-    }
-
-    /// <summary>★(173) R4②③：汽船は補給線の占有を軽くし（占有×((1−割合)＋割合÷容量倍)・容量倍＝ShipTier2CapMult×汽船の解禁度÷機関の時代係数＝民間の船の選び方と同じ）、
-    /// 占有された船腹の汽船の分の燃料を国庫が買う（ShipFuelRate×時代係数×割合×占有された容量）・商人は交易に使える容量の分だけ焚く（2つの和＝船隊の全ての燃料＝2度焚かない）。
-    /// 盤面＝英仏の英・汽船を発見済み・船腹 10,000・汽船の割合 0 と 1。⚠突然変異「占有を軽くしない」「旧の 400×距離×質量の石炭」「商人が全ての船腹を焚く」で赤。</summary>
-    [Fact]
-    public void 汽船は補給線の占有を軽くし占有された船腹の燃料だけを国庫が買う()
-    {
-        var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 83) { DiplomacyFrozen = true };
-        var w = sim.Nations[0].World; var c = w.Coef; var r = w.Region;
-        r.Discovered = w.Discovered;
-        foreach (var row in Enumerable.Range(0, Catalog.Discoveries.Length).Where(i => Catalog.Discoveries[i].Good == Catalog.SteamshipId)) w.Discovered[row] = true;
-        Assert.Equal(1.0, Discovery.GoodGate(r, Catalog.SteamshipId));
-        w.ShipCapacity = 10_000; w.FiscalFundingRatio = new Share(1.0);
-        double mult = c.ShipTier2CapMult;
-        w.ShipSteamShare = new Share(0.0); Colonial.Step(w, c); double b0 = w.ColonialShipBurden;
-        w.ShipSteamShare = new Share(1.0);
-        double coal0 = r.Markets[Catalog.CoalId].LastDemand;
-        Colonial.Step(w, c); double b1 = w.ColonialShipBurden;
-        Assert.True(b0 > 0 && mult > 1, $"前提が崩れた（占有 {b0}・容量倍 {mult}）");
-        Assert.Equal(b0 / mult, b1, 9);
-        double occ = Colonial.OccupiedShipCapacity(w);
-        Assert.Equal(w.ShipCapacity * b1 / (1 + b1), occ, 9);
-        double want = c.ShipFuelRate * 1.0 * occ * EconomyStep.StatePriceAfford(r, c, Catalog.CoalId);
-        Assert.Equal(want, r.Markets[Catalog.CoalId].LastDemand - coal0, 9);
-        // 商人の燃料（Transport の BuyShipFuel）＝交易に使える容量の分だけ。(2188) 買い手の払える量まで記す規則になった＝この盤は量の分けを見るので、買い手の貯蓄が縛らない額を置く
-        foreach (var rg in w.Regions) { int bi = rg.MerchantPopIndex >= 0 ? rg.MerchantPopIndex : rg.InvestorPopIndex; if (bi >= 0) rg.Pops[bi].SetSavings(1e9); }
-        double before = 0; foreach (var rg in w.Regions) before += rg.Markets[Catalog.CoalId].LastDemand;
-        typeof(Transport).GetMethod("BuyShipFuel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.Invoke(null, [w, c]);
-        double after = 0; foreach (var rg in w.Regions) after += rg.Markets[Catalog.CoalId].LastDemand;
-        Assert.Equal(c.ShipFuelRate * (w.ShipCapacity - occ) * 1.0, after - before, 6);
-    }
 }
