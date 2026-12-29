@@ -94,6 +94,17 @@ public class ServicePriceTests
         Assert.Equal(One(30, 1), One(10, 3));
     }
 
+    /// <summary>計算量の台帳：役務の 1 日ずつの歩は、役務と労働の行に数える（財の行は 1 日の単価が違う）。</summary>
+    [Fact]
+    public void 役務の日ごとの歩は_財の行でなく役務と労働の行に数える()
+    {
+        var r = Board(Catalog.AdminId, new Maker(1, 1, 1e9)); var m = r.Markets[Catalog.AdminId]; m.LastDemand = 300; m.LastProduced = 100;
+        var cost = new long[CostLedger.Count];
+        MarketFlow.StepDay(r, new Coefficients(), 30, cost);
+        Assert.Equal(30, cost[CostLedger.PriceDailyRunsSvc]);
+        Assert.Equal(0, cost[CostLedger.PriceDailyRuns]);
+    }
+
     /// <summary>作り手の計画（本体の式）と値段を月ごとに交互に回す。能力が必要の何倍在っても、値段は費用のすぐ上で動かず、作る量は必要に合う。
     /// 採算を月に 1 度だけ読む・釣り合う値段をまたいだまま月を終える・能力を数えない、のどれでも赤（作る量が 0 か桁違いになる）。</summary>
     [Theory]
