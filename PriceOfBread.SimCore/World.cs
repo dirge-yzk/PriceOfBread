@@ -756,7 +756,7 @@ public sealed class World
     internal double PortStateRequest(Region r, double nationThroughput)
     {
         if (WarmupFrozen || !r.IsPort || !Discovery.SteamPower(Discovered)) return 0;
-        if (!(r.LastTradeThrottle < Coef.PortCongestionTarget) || !Transport.PortWaits(r) || r.InvestorPopIndex < 0 || r.InvestorPopIndex >= r.Pops.Count) return 0;
+        if (!Transport.PortHelps(this, r) || r.InvestorPopIndex < 0 || r.InvestorPopIndex >= r.Pops.Count) return 0;
         if (!(nationThroughput > 1e-9) || !(r.LastPortThroughput > 0)) return 0;   // 否定形＝NaN は請求しない
         return Calendar.PerMonthToPerQuarter((AdminSpending * Coef.PortStateFrac.Value * FiscalCapacityPerMonth).Value) * (r.LastPortThroughput / nationThroughput);
     }

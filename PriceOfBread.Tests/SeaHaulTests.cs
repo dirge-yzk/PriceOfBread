@@ -97,20 +97,21 @@ public class SeaHaulTests
     {
         var w = Nation(); var c = w.Coef; int k = 0; foreach (var r in w.Regions) { k++; r.LastTradePotential = 1000 + 37 * k; r.LastSeaHaul = 1_000_003.0 * k; r.PortCapacity = 100 * (k % 5) * (k % 5); }
         w.ShipCapacity = 30000; w.ShipSteamShare = new Share(0.3);
-        long[] Read() => [Bits(Transport.Target(w, c)), Bits(Transport.ShipPower(w, c)), Bits(Transport.ShareBasis(w, c).TotalTime), Bits(Transport.OpenShareBasis(w, c).TotalTime), Bits(Diplomacy.LandRatesOf(w, c).ShipPerBurden)];
+        long[] Read() => [Bits(Transport.Target(w, c)), Bits(Transport.ShipPower(w, c)), Bits(Transport.ShareBasis(w, c).TotalTime), Bits(Diplomacy.LandRatesOf(w, c).ShipPerBurden)];
         var a = Read(); w.Regions.Reverse(); Assert.Equal(a, Read()); Assert.All(a, x => Assert.True(BitConverter.Int64BitsToDouble(x) > 0));
     }
 
-    /// <summary>H22：船が足りず混んでいても、設備が潜在量に届いた港へは投資家も国庫も払わない（もう待ちが無い）。設備が 1 足りなければ両方が払う。</summary>
+    /// <summary>H22：国の船が足りなくても、設備が潜在量に届いた港へは投資家も国庫も払わない（もう待ちが無い）。設備が 1 足りなければ両方が払う。</summary>
     [Theory]
     [InlineData(0, false)]
     [InlineData(1, true)]
     public void H22_待ちの残っていない港へは投資家も国庫も払わない(double shortBy, bool pays)
     {
         var w = Nation(); var c = w.Coef; w.WarmupFrozen = false; w.Discovered[Discovery.SteamRow] = true; w.FiscalCapacityPerMonth = new MoneyPerMonth(100);
-        var r = w.Regions.First(x => x.IsPort && x.InvestorPopIndex >= 0); r.LastTradeThrottle = 0.1; r.LastPortThroughput = 1000; r.LastTradePotential = 500; r.PortCapacity = 500 - shortBy;
-        Assert.Equal(pays, MultiNationSim.PortInvestorGate(w, r, c, false)); Assert.Equal(pays, w.PortStateRequest(r, 1000) > 0);
-        r.LastTradeThrottle = 1.0; Assert.False(MultiNationSim.PortInvestorGate(w, r, c, false)); Assert.Equal(0.0, w.PortStateRequest(r, 1000));   // 混んでいなければ、待ちが在っても払わない（前のまま）
+        var r = w.Regions.First(x => x.IsPort && x.InvestorPopIndex >= 0); r.LastPortThroughput = 1000; r.LastTradePotential = 500; r.PortCapacity = 500 - shortBy;
+        w.ShipCapacity = 1; foreach (var x in w.Regions) x.LastTradeThrottle = 1.0; var cut = w.Regions.First(x => !ReferenceEquals(x, r)); cut.LastTradeThrottle = 0.1;   // 切られたのは別の州＝国の船が足りない
+        Assert.Equal(pays, MultiNationSim.PortInvestorGate(w, r, false)); Assert.Equal(pays, w.PortStateRequest(r, 1000) > 0);
+        cut.LastTradeThrottle = 1.0; Assert.False(MultiNationSim.PortInvestorGate(w, r, false)); Assert.Equal(0.0, w.PortStateRequest(r, 1000));   // 国の船が足りていれば、待ちが在っても払わない
     }
 
     /// <summary>H23：国の荷の km だけを 2 倍にし、船も目標に合わせて増やすと、国の無い土地の船の見込みは変わらない（見込みは船腹そのものでなく、今の船が運べる重さで読む）。帆船だけの国では着手の前と同じ〈重さ×月の減り×値段÷30〉。</summary>
@@ -176,13 +177,13 @@ public class SeaHaulTests
 
     // ───────── 清算の盤 ─────────
 
-    /// <summary>売り手（イギリスの港 s）→買い手（フランスの港 t）。既定の港の月・道の時間は km の荷と同じになるように速さを合わせる。船は手で置く（capS と capT＝両端の海の容量・帆船の時間）。</summary>
+    /// <summary>売り手（イギリスの港 s）→買い手（フランスの港 t）。既定の港の月・道の時間は km の荷と同じになるように速さを合わせる。船は手で置く（capS と capT＝両端の国の船の力・帆船の時間）。</summary>
     private static (SeaLandFreightTests.Bd B, Region S, Region T, double Real) Lane(double km, double capS, double capT, double builtS = 0, double builtT = 0)
     {
         var b = SeaLandFreightTests.Make(); var c = b.Sim.Coef; var uk = b.Sim.Nations[0].World; var fr = b.Sim.Nations[1].World; var s = Ports(uk)[0]; var t = Ports(fr)[0];
         double real = SeaKm(b, s, t); foreach (var x in b.Sim.Nations.Select(n => n.World.Coef).Append(c)) { x.ShipSailKmPerMonth = VSail * real / km; x.ShipSteamKmPerMonth = VSteam * real / km; x.ShipSailPortMonths = PSail; x.ShipSteamPortMonths = PSteam; }
         b.Manual.Add(uk); b.Manual.Add(fr); foreach (var r in b.Node) { r.LastTradePotential = 0; r.LastSeaHaul = 0; r.PortCapacity = 0; }
-        foreach (var (r, w, cap, built) in new[] { (s, uk, capS, builtS), (t, fr, capT, builtT) }) { r.LastTradePotential = 100; r.PortCapacity = built; w.ShipCapacity = cap; w.ShipSteamShare = new Share(0); if (built >= 100) r.LastSeaHaul = 1; }   // 国の取り分は、この 1 州が全部
+        foreach (var (r, w, cap, built) in new[] { (s, uk, capS, builtS), (t, fr, capT, builtT) }) { r.LastTradePotential = 100; r.PortCapacity = built; w.ShipCapacity = cap; w.ShipSteamShare = new Share(0); }
         return (b, s, t, real);
     }
     private static double SeaKm(SeaLandFreightTests.Bd b, Region s, Region t)
@@ -214,7 +215,7 @@ public class SeaHaulTests
         var (b, s, t, _) = Lane(km, 100, 100); Trade(b, s, t, 1e5);
         double got = b.M(t).LastImport * b.W; Near(100 / ((km / VSail + PSail) / 2), got, "通った重さ"); Near(want, got, "設計の数", 1e-3);
         Near(1e5, t.LastTradePotential, "買い手の潜在量（通らなかった荷も）", 1e-6); Near(1e5, s.LastTradePotential, "売り手の潜在量", 1e-6);
-        Near(100 / (1e5 * (km / VSail + PSail) / 2), t.LastTradeThrottle, "律速率＝容量÷時間の潜在量", 1e-6);
+        Near(100 / (1e5 * (km / VSail + PSail) / 2), t.LastTradeThrottle, "律速率＝通った時間 100÷望んだ時間", 1e-6);
     }
 
     /// <summary>H24：売り手の港の設備は待ちの 6 割を消し、買い手の港は設備なし。1 件の荷は端ごとに違う時間を引き、通る重さは小さい側で決まる。</summary>
@@ -230,11 +231,11 @@ public class SeaHaulTests
         Assert.True(120 / useT < 100 / useS, "前提：3 つ目の盤は、残りの多い買い手の側で決まる");
     }
 
-    /// <summary>H20：船腹が目標と同じ国では、設備の在る港も無い港も律速率 1（設備は容量に足されず、待ちの側だけで効く）。船腹が 0.8 倍なら、どの港も 0.8。</summary>
+    /// <summary>H20：船腹が目標と同じ国では、設備の在る港も無い港も律速率 1（設備は船の力に足されず、待ちの側だけで効く）。船腹が 0.8 倍なら、安い売り手の港（重さ 100・時間 T1）が先に全部通って 1、残り 0.8×(T1＋T2)−T1 が次の港（重さ 300・時間 T2）を通る。</summary>
     [Theory]
     [InlineData(1.0)]
     [InlineData(0.8)]
-    public void H20_船腹と目標の比がどの港の律速率にもなる(double fill)
+    public void H20_船腹が目標と同じならどの港も律速率1で足りなければ後の港だけが下がる(double fill)
     {
         var (b, s, t, _) = Lane(5000, 1, 1); var uk = b.Nation(s); var fr = b.Nation(t); var s2 = Ports(uk)[1]; var c = b.Sim.Coef; double km2 = SeaKm(b, s2, t);
         void Place() { b.Sell(s, t, 1.2, 100 / b.W, viaLand: false); b.Sell(s2, t, 1.21, 300 / b.W, viaLand: false); b.Buy(t, 2.0, 400 / b.W); }
@@ -242,7 +243,8 @@ public class SeaHaulTests
         s.PortCapacity = 70;   // s は待ちの 7 割が消える・s2 は設備なし
         uk.ShipCapacity = fill * (Transport.SailTime(s, c) + Transport.SailTime(s2, c)); double t0 = 100 * (5000 / VSail + PSail * 0.3) / 2; Near(t0, Transport.SailTime(s, c), "設備の在る港の時間");
         foreach (var r in b.Node) { var m = b.M(r); m.LastExport = m.LastImport = 0; } foreach (var p in t.Pops) p.Debt = default;
-        Place(); b.Step(); Near(fill, s.LastTradeThrottle, "設備の在る港"); Near(fill, s2.LastTradeThrottle, "設備の無い港"); Near(400 * fill, b.M(t).LastImport * b.W, "通った重さ");
+        double t2 = 300 * (km2 / c.ShipSailKmPerMonth + PSail) / 2, late = (fill * (t0 + t2) - t0) / t2;
+        Place(); b.Step(); Assert.Equal(1.0, s.LastTradeThrottle); Near(late, s2.LastTradeThrottle, "設備の無い港"); Near(100 + 300 * late, b.M(t).LastImport * b.W, "通った重さ"); Assert.True(fill == 1 || late < 0.8, "前提：足りない分は後の港が全部かぶる");
     }
 
     /// <summary>H25：船の無い国の通らなかった荷も、同じ km で海の運びに立つ（両端）。立たなければ、遠い国の船の目標が港の分だけになる。</summary>

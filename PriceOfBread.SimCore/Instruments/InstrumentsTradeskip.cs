@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using TrEntry = (int nation, PriceOfBread.SimCore.Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk);
+using TrEntry = (int nation, PriceOfBread.SimCore.Region r, double lat, double lon, double landKm, int pool, bool linked, double ownLat, double ownLon, bool seaOk);
 namespace PriceOfBread.SimCore;
 
 // 力学の値を 1 つも書かない・乱数を引かない・距離の表（KmOf・PairRisk）を呼ばない（表に副作用を作らない）。〔履歴 InstrumentsTradeskip.cs#1〕
@@ -187,7 +187,7 @@ public static partial class Instruments
         internal void Deal(bool cross) { if (cur < 0) return; if (cross) dealtCross = true; else dealtDom = true; }
 
         /// <summary>走査に入る直前（行の門を全て通った）：売り手の表の越境の売り手を最初に当たった門で数える。</summary>
-        internal void Scan(TrEntry[] tr, int t, double lp, double[] left, double[] capLeft, double baseMul, double wedge, double duty, double cornPen = 0.0, bool[]? enemy = null)
+        internal void Scan(TrEntry[] tr, int t, double lp, double[] left, double[] seaLeft, double baseMul, double wedge, double duty, double cornPen = 0.0, bool[]? enemy = null)
         {
             if (cur < 0) return;
             scanned = true; Add(curBn, curG, TsCol.Scan);
@@ -206,8 +206,8 @@ public static partial class Instruments
                 bool nan = double.IsNaN(ratio);
                 if (!nan) Add(curBn, curG, TsCol.Bin0 + b); else Add(curBn, curG, TsCol.RNaN);
                 if (left[i] <= 1e-12) { Add(curBn, curG, TsCol.XSold); R(RgCol.XSold); if (!nan) Add(curBn, curG, TsCol.GBin0 + b); continue; }
-                if (capLeft[sn] <= 1e-12 || capLeft[t] <= 1e-12) { Add(curBn, curG, TsCol.XCap);   // 海の残りが無い組（陸でつながる組も数える＝組の道は距離の表を呼ばないと分からない）
-                     R(capLeft[sn] <= 1e-12 ? RgCol.XCapSeller : RgCol.XCapBuyer);   // 売り手の容量切れを先に判じる（両方切れなら売り手）＝2 列の和は旧の 1 列と同じ
+                if (seaLeft[tr[sn].pool] <= 1e-12 || seaLeft[tr[t].pool] <= 1e-12) { Add(curBn, curG, TsCol.XCap);   // 海の残りが無い組（陸でつながる組も数える＝組の道は距離の表を呼ばないと分からない）
+                     R(seaLeft[tr[sn].pool] <= 1e-12 ? RgCol.XCapSeller : RgCol.XCapBuyer);   // 売り手の容量切れを先に判じる（両方切れなら売り手）＝2 列の和は旧の 1 列と同じ
                      if (!nan) Add(curBn, curG, TsCol.GBin0 + 10 + b); continue; }
                 double wS2 = wedge;
                 bool wedgeD = false;

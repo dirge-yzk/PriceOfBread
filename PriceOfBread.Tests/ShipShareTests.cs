@@ -1,0 +1,301 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>線 fx/shipshare：国の船を、国の中の全ての港で一緒に使う（設計 root1229_shipshare.md 版 2・事前登録 measurements/fx_shipshare_20261229_prereg.txt の S1〜S19。S8＝SeaLandFreightTests の H1）。
+/// 盤：イギリスとフランス（イギリスの港とフランスの港は陸でつながらない）・関税も口銭も運賃も 0・着値＝売り値。荷の時間は km に依らず、重さ 1 が片端で (5,000÷4,430＋1.1)÷2＝1.11433 か月（5,000 km・設備 0 の値）。
+/// 量は重さで数える（個数×財の重さ）。期待は手の数か、その場の手の式。Transport の関数の値を期待に使わない。</summary>
+[Collection("Instruments")]
+public class ShipShareTests
+{
+    private const double Use = (5000 / 4430.0 + 1.1) / 2;   // 重さ 1 が片端で取る時間
+    private static void Near(double want, double got, string what, double tol = 1e-9) => Assert.True(Math.Abs(got - want) <= tol * Math.Max(1.0, Math.Abs(want)), $"{what}：期待 {want:R}・実際 {got:R}");
+
+    private sealed class Bd
+    {
+        public SeaLandFreightTests.Bd B = null!; public World Uk = null!, Fr = null!; public Region[] U = [], F = [];
+        public Coefficients C => B.Sim.Coef;
+        public double[] Px = [];
+        public void Sell(int g, Region r, double price, double weight) { var m = r.Markets[g]; m.Price = price * Px[g] / B.Fx(r); m.Stock = weight / Catalog.TransportWeight(g); m.TargetStock = 0; m.LastDemand = 0; m.LastProduced = 1e15; }
+        public void Buy(int g, Region r, double weight, double price = 2.0, bool awake = true) { var m = r.Markets[g]; m.Price = price * Px[g] / B.Fx(r); m.Stock = 0; m.TargetStock = weight / Catalog.TransportWeight(g); m.LastDemand = 1e-13; m.LastProduced = 0; m.PrevImport = awake ? 1 : 0; }
+        public double Out(int g, Region r) => r.Markets[g].LastExport * Catalog.TransportWeight(g);
+        public double In(int g, Region r) => r.Markets[g].LastImport * Catalog.TransportWeight(g);
+        /// <summary>市場と借りを空に戻す（潜在量・律速率・船は残す）。</summary>
+        public void Reset()
+        {
+            foreach (var r in B.Node)
+            {
+                foreach (var m in r.Markets) { m.Stock = m.TargetStock = m.LastDemand = m.LastProduced = m.LastExport = m.LastImport = m.PrevImport = m.LastShortage = 0; m.ClearFailLp = 0; }
+                foreach (var p in r.Pops) p.Debt = default;
+            }
+        }
+        public void Step(bool first = true) => B.Sim.Market.Step(B.Sim.Nations, C, firstClearingOfQuarter: first);
+    }
+
+    private static Region[] Ports(World w, bool colonies = false) => w.Regions.Where(r => r.IsPort && (colonies || r.Tier != RegionTier.Colonial) && Climate.CityCoord(r.Name) != default && (colonies || r.MerchantPop is not null)).ToArray();
+
+    private static Bd Make(double ukShips, double frShips, bool realKm = false, double scale = 0)
+    {
+        var b = SeaLandFreightTests.Make(); var d = new Bd { B = b, Uk = b.Sim.Nations[0].World, Fr = b.Sim.Nations[1].World, Px = b.Sim.Market.Price.ToArray() };
+        d.U = Ports(d.Uk); d.F = Ports(d.Fr); Assert.True(d.U.Length >= 3 && d.F.Length >= 2, "盤の前提：港の数");
+        foreach (var c in b.Sim.Nations.Select(n => n.World.Coef).Append(b.Sim.Coef))
+        {
+            c.TransportWeightMarginScale = scale; c.CornLawImportPenalty = 0;
+            c.ShipSailKmPerMonth = realKm ? 4430 : double.PositiveInfinity; c.ShipSteamKmPerMonth = realKm ? 11500 : double.PositiveInfinity; c.ShipSailPortMonths = realKm ? 1.1 : 2 * Use; c.ShipSteamPortMonths = 0.35;
+        }
+        foreach (var w in new[] { d.Uk, d.Fr }) { b.Manual.Add(w); w.ShipSteamShare = new Share(0); foreach (var r in w.Regions) { r.LastTradePotential = 0; r.LastSeaHaul = 0; r.PortCapacity = 0; r.LastTradeThrottle = 1; } }
+        d.Uk.ShipCapacity = ukShips; d.Fr.ShipCapacity = frShips; d.Reset(); return d;
+    }
+
+    /// <summary>重さ 1 の普通の財を、清算の順（値段÷重さの大きい順）で。</summary>
+    private static int[] Goods(Bd d) => d.Uk.Region.Goods.Where(x => !x.IsColonial && !x.NonTradeable && x.Tier != GoodTier.Staple && !x.GrainChain && Catalog.TransportWeight(x.Id) == 1.0
+        && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, x.Id) < 0).OrderByDescending(x => Catalog.RefPrices[x.Id]).ThenBy(x => x.Id).Select(x => x.Id).ToArray();
+
+    /// <summary>同じ国の、陸でつながらない港の組（国内の海の荷）。</summary>
+    private static (Region A, Region B) Overseas(Bd d)
+    {
+        foreach (var w in new[] { d.Uk, d.Fr })
+        {
+            var ps = Ports(w, colonies: true).Where(r => !r.LastPortFrozen && r.Pops.Any(p => p.Size > 1)).ToArray();
+            foreach (var a in ps) foreach (var b in ps)
+                {
+                    var ca = Climate.CityCoord(a.Name); var cb = Climate.CityCoord(b.Name);
+                    if (!ReferenceEquals(a, b) && b.MerchantPop is { Size: > 1 } && double.IsInfinity(PathGraph.LandDistanceKm(ca.Lat, ca.Lon, cb.Lat, cb.Lon))) return (a, b);
+                }
+        }
+        throw new Xunit.Sdk.XunitException("盤の前提：陸でつながらない国内の港の組が無い");
+    }
+
+    [Fact]
+    public void S1_前の荷が0の港も国の船を使える()
+    {
+        var d = Make(200, 1e9); int g = Goods(d)[0]; var (a, b) = (d.U[0], d.U[1]); a.LastTradePotential = 100;   // 前の四半期の荷は港 A だけ
+        d.Sell(g, b, 1.2, 1e6); d.Buy(g, d.F[0], 100); d.Step();
+        Near(100, d.Out(g, b), "港 B から通った重さ（国の船 200÷1.11433＝179 の内）"); Assert.Equal(1.0, b.LastTradeThrottle); Assert.Equal(1.0, a.LastTradeThrottle);
+    }
+
+    [Fact]
+    public void S2_国内の荷は両端の時間の和を1度で引く()
+    {
+        var d = Make(100, 100); int g = Goods(d)[0]; var (a, b) = Overseas(d);
+        d.Sell(g, a, 1.2, 1e6); d.Buy(g, b, 1000); d.Step();
+        Near(44.870, d.In(g, b), "通った重さ（設計の数）", 1e-5); Near(100 / (2 * Use), d.In(g, b), "通った重さ");
+        foreach (var r in new[] { a, b }) { Near(1000, r.LastTradePotential, "望んだ重さ（通らなかった荷も両端に）"); Near(44.870 / 1000, r.LastTradeThrottle, "律速率", 1e-5); }
+    }
+
+    [Fact]
+    public void S3_国をまたぐ荷は両方の国から端ごとに引く()
+    {
+        var d = Make(100, 50); var gs = Goods(d); var (a, b) = (d.U[0], d.F[0]);
+        d.Sell(gs[0], a, 1.2, 1e6); d.Buy(gs[0], b, 1000);
+        d.Step(); Near(44.870, d.In(gs[0], b), "通った重さ（買い手の国の 50 で止まる）", 1e-5);
+        // 売り手の国の残り 50：同じ清算の後の財を、フランスの代わりにイギリスの中で使う
+        var e = Make(100, 50); var (x, y) = Overseas(e); bool ukPair = e.Uk.Regions.Contains(x); Assert.True(ukPair, "盤の前提：イギリスの中の組");
+        e.Sell(gs[0], a = e.U[0], 1.2, 1e6); e.Buy(gs[0], e.F[0], 1000); e.Sell(gs[^1], x, 1.2, 1e6); e.Buy(gs[^1], y, 1000); e.Step();
+        Near(50 / (2 * Use), e.In(gs[^1], y), "後の財の国内の荷（残り 50÷両端の和）");
+    }
+
+    /// <summary>S17：相手の国の船だけが尽きた荷は、自分の国の船が余る側の詰まりではない。売り手の国 100・買い手の国 50・欲しい重さ 1,000 で、売り手の国に 50 残る。売り手の州は、荷は望んだ重さに立つ（船の目標が読む）が、律速率はちょうど 1・港の門は開かない・眠りの買いの行は番の四半期だけ起きる。</summary>
+    [Fact]
+    public void S17_相手の国の船だけが尽きた荷は自分の州の詰まりに入らない()
+    {
+        int na = 0, nb = 0;
+        for (int q = 1; q <= 4; q++)
+        {
+            var d = Make(100, 50); d.C.ClearingIdleSearchQuarters = 4; var gs = Goods(d); var (a, b) = (d.U[0], d.F[0]); ClearingScopeTests.SetCalendar(d.B.Sim, 1800, q);
+            d.Sell(gs[0], a, 1.2, 1e6); d.Buy(gs[0], b, 1000); d.Step(); Near(44.870, d.In(gs[0], b), "通った重さ", 1e-5);
+            Near(1000, a.LastTradePotential, "売り手の望んだ重さ（通らなかった荷も立つ）"); Assert.True(a.LastSeaHaul >= 0); Assert.Equal(1.0, a.LastTradeThrottle); Near(0.04487, b.LastTradeThrottle, "買い手の律速率", 1e-5);
+            Assert.False(Transport.PortHelps(d.Uk, a)); Assert.True(Transport.PortHelps(d.Fr, b)); Assert.True(Transport.PortWaits(a));
+            d.Reset(); d.Uk.ShipCapacity = d.Fr.ShipCapacity = 1e9; ClearingScopeTests.SetCalendar(d.B.Sim, q == 4 ? 1801 : 1800, q % 4 + 1); int g = gs[1];
+            d.Sell(g, d.U[1], 1.2, 1e6); d.Sell(g, d.F[1], 1.2, 1e6); d.Buy(g, a, 10, awake: false); d.Buy(g, b, 10, awake: false); d.Step(); if (d.In(g, a) > 0) na++; if (d.In(g, b) > 0) nb++;
+        }
+        Assert.Equal((1, 4), (na, nb));
+    }
+
+    /// <summary>S18：同じ売り手に、買い手の国の船が尽きた荷と、自分の国の船が尽きた荷の両方が在る。律速率に入るのは後ろの分だけ。
+    /// 前の財：フランスの船 50 で 44.870 通り、155.130 は通らない（イギリスの船は残る）。後の財はイギリスの中の別の港へ：イギリスの残り 150×1.11433−50 を両端の和で割った 52.565 が通り、残りは自分の国の船が尽きた分。</summary>
+    [Fact]
+    public void S18_自分の国の船が尽きた荷だけが律速率を下げる()
+    {
+        var d = Make(150 * Use, 50); var gs = Goods(d); var (x, y) = Overseas(d); Assert.Contains(x, d.Uk.Regions);
+        d.Sell(gs[0], x, 1.2, 200); d.Buy(gs[0], d.F[0], 200); d.Sell(gs[^1], x, 1.2, 100); d.Buy(gs[^1], y, 100); d.Step();
+        double front = 50 / Use, back = (150 * Use - 50) / (2 * Use); Near(front, d.In(gs[0], d.F[0]), "前の財"); Near(back, d.In(gs[^1], y), "後の財"); Near(52.565, back, "後の財（手の数）", 1e-5);
+        Near(300, x.LastTradePotential, "売り手の望んだ重さ"); Near(1 - (100 - back) / 300, x.LastTradeThrottle, "売り手の律速率（自分の国の分だけ）"); Near(back / 100, y.LastTradeThrottle, "買い手の律速率");
+    }
+
+    /// <summary>S19：港の門は国の船で開く。S5 の盤（前の財の港 A は全部通り、後の財の港 B が半分切られる）で、国の船が尽きたので A の門も開く。A の待ちを無くすと（設備 100）、空いた船の時間で B の荷が全部通る。船が余る国と、船の無い国の門は開かない。</summary>
+    [Fact]
+    public void S19_国の船が尽きた時はどの港の待ちを減らしても荷が通る()
+    {
+        double Run(double ships, double built, bool cutOpens)
+        {
+            var d = Make(ships, 1e9); var gs = Goods(d); var (a, b, t) = (d.U[0], d.U[1], d.F[0]); a.LastTradePotential = 100; a.PortCapacity = built;
+            d.Sell(gs[0], a, 1.2, 1e6); d.Buy(gs[0], t, 100); d.Sell(gs[^1], b, 1.2, 1e6); d.Buy(gs[^1], t, 100); d.Step(); Assert.Equal(built, a.PortCapacity);
+            Assert.Equal(cutOpens, Transport.PortHelps(d.Uk, b)); Assert.Equal(cutOpens && built < 100, Transport.PortHelps(d.Uk, a)); if (ships > 0) Assert.Equal(1.0, a.LastTradeThrottle); Assert.False(Transport.PortHelps(d.Fr, t));
+            return d.In(gs[^1], t);
+        }
+        Near(50, Run(150 * Use, 0, true), "A の設備 0"); Near(100, Run(150 * Use, 100, false), "A の設備 100＝A の荷は待たない"); Near(75, Run(125 * Use, 50, true), "A の設備 50・船 125＝A が 50 を使う"); Near(100, Run(201 * Use, 0, false), "船が余る"); Assert.Equal(0.0, Run(0, 0, false));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S4_売り手の国の船が尽きたら同じ国の売り手を全部替え_通らなかった荷に立てる(bool sameTime)
+    {
+        // 着値は A 1.2・B 1.21・C 1.22（A が一番安い）。sameTime＝A の品が、国の残りとちょうど同時に尽きる。着値に距離の分を入れる（40 倍の率）＝売り値だけでは並びが決まらず、B と C が成約の前に候補へ入る。
+        // 距離の分が 0 の盤では、売り値の順に 1 人ずつしか候補に入らず、尽きた後に入る売り手は残りの判定で外れる＝替え忘れの壊しが見えなかった
+        var d = Make(100, 1e9, scale: 40); int g = Goods(d)[0]; var (a, b, c, t) = (d.U[0], d.U[1], d.U[2], d.F[0]); double all = 100 / Use; d.B.G = g; d.B.W = 1; d.B.Unit = d.Px[g];
+        d.B.Sell(a, t, 1.2, sameTime ? all : 50, viaLand: false); d.B.Sell(b, t, 1.21, 100, viaLand: false); d.B.Sell(c, t, 1.22, 100, viaLand: false); d.Buy(g, t, 200); d.Step();
+        if (sameTime) { double w = Catalog.TransportWeight(g); Assert.Equal(1.0, w); Assert.Equal(100 / Transport.SailTimeOf(1, 0, 1, d.C), a.Markets[g].LastExport); Assert.Equal(0.0, a.Markets[g].Stock); }   // 前提：品も残りもちょうど 0
+        double qa = sameTime ? all : 50, qb = all - qa;
+        Near(qa, d.Out(g, a), "A"); Near(qb, d.Out(g, b), "B"); Assert.Equal(0.0, d.Out(g, c)); Near(89.740, d.In(g, t), "通った重さ", 1e-5);
+        Near(qa, a.LastTradePotential, "A の望んだ重さ"); Near(100, b.LastTradePotential, "B の望んだ重さ（通った分＋通らなかった分）"); Near(sameTime ? 10.260 : 50, c.LastTradePotential, "C の望んだ重さ（行の欲しい 200 まで）", 1e-4);
+        Near(89.740, t.LastTradePotential, "買い手の側には通らなかった荷が立たない", 1e-5);
+        Assert.Equal(1.0, a.LastTradeThrottle); Near(qb / 100, b.LastTradeThrottle, "B の律速率"); Assert.Equal(0.0, c.LastTradeThrottle); Assert.Equal(1.0, t.LastTradeThrottle);
+    }
+
+    [Fact]
+    public void S5_S6_後の財から切られ_切られた州だけ律速率が下がる()
+    {
+        var d = Make(150 * Use, 1e9); var gs = Goods(d); var (a, b, t) = (d.U[0], d.U[1], d.F[0]);
+        d.Sell(gs[0], a, 1.2, 1e6); d.Buy(gs[0], t, 100); d.Sell(gs[^1], b, 1.2, 1e6); d.Buy(gs[^1], t, 100); d.Step();
+        Near(100, d.In(gs[0], t), "前の財"); Near(50, d.In(gs[^1], t), "後の財"); Assert.Equal(1.0, a.LastTradeThrottle); Near(0.5, b.LastTradeThrottle, "B の律速率");
+    }
+
+    [Fact]
+    public void S7_石炭はトウモロコシの後に切られる()
+    {
+        var d = Make(150 * Use, 1e9); var (a, b, t) = (d.U[0], d.U[1], d.F[0]); Assert.Equal((1.0, 2.5), (Catalog.TransportWeight(Catalog.MaizeId), Catalog.TransportWeight(Catalog.CoalId)));
+        d.Sell(Catalog.MaizeId, a, 1.2, 1e6); d.Buy(Catalog.MaizeId, t, 100); d.Sell(Catalog.CoalId, b, 1.2, 1e6); d.Buy(Catalog.CoalId, t, 100); d.Step();
+        Near(100, t.Markets[Catalog.MaizeId].LastImport, "トウモロコシ"); Near(20, t.Markets[Catalog.CoalId].LastImport, "石炭 40 の内（重さ 50）");
+    }
+
+    [Fact]
+    public void S9_船の無い国の荷は全部通らず律速率はちょうど0()
+    {
+        var d = Make(0, 0); int g = Goods(d)[0]; var (a, t) = (d.U[0], d.F[0]); d.Sell(g, a, 1.2, 1e6); d.Buy(g, t, 100); d.Step();
+        Assert.Equal(0.0, d.In(g, t)); foreach (var r in new[] { a, t }) { Assert.Equal(0.0, r.LastTradeThrottle); Near(100, r.LastTradePotential, "望んだ重さ"); Assert.True(r.LastSeaHaul > 0); }
+        var e = Make(0, 1e9); e.Sell(g, e.U[0], 1.2, 1e6); e.Buy(g, e.F[0], 100); e.Step(); Assert.Equal(0.0, e.U[0].LastTradeThrottle); Assert.Equal(1.0, e.F[0].LastTradeThrottle);   // 売り手の国だけ船が無い
+        var h = Make(1e9, 0); h.Sell(g, h.U[0], 1.2, 1e6); h.Buy(g, h.F[0], 100); h.Step(); Assert.Equal(1.0, h.U[0].LastTradeThrottle); Assert.Equal(0.0, h.F[0].LastTradeThrottle); Near(100, h.U[0].LastTradePotential, "売り手の望んだ重さ");   // 買い手の国だけ船が無い
+    }
+
+    /// <summary>S9b：荷が多く、海の km も港の待ちもばらばらの盤（帆船 4,430 km/月・港 1.1 か月・道の表の km）。全部切られた州の律速率はちょうど 0（荷ごとに時間へ直して足すと、丸めで 0 を外れ、負にもなる）。</summary>
+    [Fact]
+    public void S9b_荷が多く距離がばらばらでも全部切られた州の律速率はちょうど0()
+    {
+        var d = Make(0, 0, realKm: true); var gs = Goods(d).Take(20).ToArray(); Assert.Equal(20, gs.Length); int k = 0;
+        foreach (var r in d.B.Node) { r.LastTradePotential = 100; r.PortCapacity = 7.3 * (k++ % 11); }
+        foreach (var g in gs) { foreach (var u in d.U) d.Sell(g, u, 1.1 + 0.013 * (k++ % 7), 10 + 3.7 * (k % 13)); foreach (var f in d.F) d.Buy(g, f, 40 + 7.7 * (k++ % 9)); }
+        d.Step(); int n = 0;
+        foreach (var r in d.U.Concat(d.F)) if (r.LastTradePotential != 100) { n++; Assert.Equal(0.0, r.LastTradeThrottle); Assert.True(r.LastSeaHaul > 0); }
+        Assert.True(n >= 6, $"前提：荷の立った州が少ない（{n}）");
+    }
+
+    [Fact]
+    public void S10_番の行の4倍の荷は船が足りれば律速率をちょうど1に保つ()
+    {
+        int turns = 0;
+        for (int q = 1; q <= 4; q++)
+        {
+            var d = Make(150, 1e9); d.C.ClearingIdleSearchQuarters = 4; ClearingScopeTests.SetCalendar(d.B.Sim, 1800, q); int g = Goods(d)[0]; var (a, t) = (d.U[0], d.F[0]);
+            d.Sell(g, a, 1.2, 1e6); d.Buy(g, t, 100, awake: false); d.Step(); Assert.False(a.LastPortFrozen || t.LastPortFrozen);
+            if (d.In(g, t) == 0) continue;
+            turns++; Near(100, d.In(g, t), "通った重さ"); Near(400, a.LastTradePotential, "4 倍で数えた重さ"); Assert.Equal(1.0, a.LastTradeThrottle);
+        }
+        Assert.Equal(1, turns);
+    }
+
+    /// <summary>S11：買い手の港 A（前の財・全部通る）と B（後の財・半分だけ通る）。次の四半期、初めての財の行は、B は毎回・A は 4 四半期に 1 回の番だけ探す。</summary>
+    [Fact]
+    public void S11_切られた州の眠りの行だけが次の四半期に起きる()
+    {
+        int na = 0, nb = 0;
+        for (int q = 1; q <= 4; q++)
+        {
+            var d = Make(1e9, 150 * Use); d.C.ClearingIdleSearchQuarters = 4; var gs = Goods(d); var (s, a, b) = (d.U[0], d.F[0], d.F[1]); ClearingScopeTests.SetCalendar(d.B.Sim, 1800, q);
+            d.Sell(gs[0], s, 1.2, 1e6); d.Buy(gs[0], a, 100); d.Sell(gs[^1], s, 1.2, 1e6); d.Buy(gs[^1], b, 100); d.Step();
+            Assert.Equal(1.0, a.LastTradeThrottle); Near(0.5, b.LastTradeThrottle, "B の律速率");
+            d.Reset(); d.Fr.ShipCapacity = 1e9; ClearingScopeTests.SetCalendar(d.B.Sim, q == 4 ? 1801 : 1800, q % 4 + 1); int g = gs[1];
+            d.Sell(g, s, 1.2, 1e6); d.Buy(g, a, 10, awake: false); d.Buy(g, b, 10, awake: false); d.Step(); if (d.In(g, a) > 0) na++; if (d.In(g, b) > 0) nb++;
+        }
+        Assert.Equal((1, 4), (na, nb));
+    }
+
+    [Fact]
+    public void S12_四半期の2か月目も国の残りは満ちている()
+    {
+        var d = Make(100, 1e9); int g = Goods(d)[0]; var (a, t) = (d.U[0], d.F[0]); d.Sell(g, a, 1.2, 1e6); d.Buy(g, t, 1000); d.Step(); double q1 = d.In(g, t); Near(89.740, q1, "1 か月目", 1e-5);
+        double wait = a.LastTradePotential; d.Reset(); d.Sell(g, a, 1.2, 1e6); d.Buy(g, t, 1000); d.Step(first: false); Near(q1, d.In(g, t), "2 か月目"); Assert.Equal(wait, a.LastTradePotential);
+    }
+
+    /// <summary>S13：国内の荷で、割って掛けた丸めの塵が残る船腹（両端の時間の和は重さの 2.2 倍＝重さで見ると海は開き、この荷は 1e-12 単位も運べない大きさ）でも、残りを使い切った後の荷が両端に立つ。</summary>
+    [Fact]
+    public void S13_国内の荷で丸めの塵が出ても通らなかった荷が両端に立つ()
+    {
+        var d0 = Make(1, 1); int g = Goods(d0)[0]; var one = Transport.SailTimeOf(1, 0, 1, d0.C); double use = one + one; Near(2 * Use, use, "前提：両端の和"); int hit = 0;
+        for (int i = 0; i < 200_000 && hit < 3; i++)
+        {
+            double cap = 4000 + 0.37 * i, q = cap / use, dust = cap - q * use; if (!(dust > 1e-12 && dust / use <= 1e-12)) continue;
+            hit++; var d = Make(cap, cap); var (a, b) = Overseas(d); d.Sell(g, a, 1.2, 1e9); d.Buy(g, b, 1e6); d.Step();
+            Near(q, d.In(g, b), "通った量"); foreach (var r in new[] { a, b }) { Near(1e6, r.LastTradePotential, $"望んだ重さ（船腹 {cap:R}）"); Near(q / 1e6, r.LastTradeThrottle, "律速率"); }
+        }
+        Assert.Equal(3, hit);
+    }
+
+    [Fact]
+    public void S14_州の並びを逆にしても成約も律速率も全ビット同じ()
+    {
+        Dictionary<string, (long, long, long, long)> Run(bool reverse)
+        {
+            var d = Make(300, 260, realKm: true); if (reverse) { d.Uk.Regions.Reverse(); d.Fr.Regions.Reverse(); } int k = 0; var gs = Goods(d).Take(8).ToArray();
+            foreach (var r in d.B.Node) { r.LastTradePotential = 100; r.PortCapacity = 7.3 * (k++ % 11); }
+            foreach (var g in gs) { foreach (var u in d.U) d.Sell(g, u, 1.1 + 0.013 * (k++ % 7), 10 + 3.7 * (k % 13)); foreach (var f in d.F) d.Buy(g, f, 40 + 7.7 * (k++ % 9), 2.0 + 0.01 * (k % 5)); }
+            d.Step(); long X(double v) => BitConverter.DoubleToInt64Bits(v);
+            return d.U.Concat(d.F).ToDictionary(r => r.Name, r => (X(gs.Sum(g => r.Markets[g].LastImport)), X(gs.Sum(g => r.Markets[g].LastExport)), X(r.LastTradePotential), X(r.LastTradeThrottle)));
+        }
+        var a = Run(false); Assert.Equal(a, Run(true)); Assert.Contains(a.Values, v => { double t = BitConverter.Int64BitsToDouble(v.Item4); return t > 0 && t < 1; });
+    }
+
+    /// <summary>S15：世界の盤（7 国・本物の荷）。船が余れば、律速率は全ての州でちょうど 1、海から陸へ替わった荷も通らなかった荷も 0。船が足りない四半期（0.3 倍）は、律速率が 0〜1 の内に収まる（切る式は無い）。</summary>
+    [Fact]
+    public void S15_船が余れば律速率は全てちょうど1で足りなければ0から1の内()
+    {
+        double sea = 0, toLand = 0, cut = 0; bool rich = true; int below = 0, rows = 0;
+        void Look(MultiNationSim sim, int q)
+        {
+            foreach (var n in sim.Nations)
+            {
+                var k = Instruments.CapskipPeek(n.World)!; sea += k[Instruments.CkSeaW]; if (rich) { toLand += k[Instruments.CkToLandW]; cut += k[Instruments.CkCutBuyer] + k[Instruments.CkCutSeller] + k[Instruments.CkSpent]; }
+                foreach (var r in n.World.Regions) { rows++; if (rich) Assert.Equal(1.0, r.LastTradeThrottle); else Assert.InRange(r.LastTradeThrottle, 0.0, 1.0); if (r.LastTradeThrottle < 1) below++; }
+            }
+        }
+        SeaLandFreightTests.Run(1789, false, "capskip_s", Look, before: sim => { foreach (var n in sim.Nations) n.World.ShipCapacity = 1e15; });
+        Assert.True(sea > 0 && rows > 100, "対照"); Assert.Equal((0.0, 0.0, 0), (toLand, cut, below));
+        rich = false; SeaLandFreightTests.Run(1789, false, "capskip_s", Look); Assert.True(below > 0, "対照：足りない盤で切られた州が無い");
+    }
+
+    /// <summary>S16：計器 capskip_s の右端の列。S7 の盤＝トウモロコシ（主食の全部と安い主食）100 と石炭（材料）100 の内 50 が通る。</summary>
+    [Fact]
+    public void S16_計器は通った重さと通らなかった重さを両側と財の組で分ける()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_ssh_" + Guid.NewGuid().ToString("N")); Instruments.Configure(dir, "capskip_s");
+        try
+        {
+            var d = Make(150 * Use, 1e9); foreach (var w in new[] { d.Uk, d.Fr }) { w.WarmupFrozen = false; if (Instruments.CapskipPeek(w) is { } old) Array.Clear(old); }
+            var (a, b, t) = (d.U[0], d.U[1], d.F[0]); d.Sell(Catalog.MaizeId, a, 1.2, 1e6); d.Buy(Catalog.MaizeId, t, 100); d.Sell(Catalog.CoalId, b, 1.2, 1e6); d.Buy(Catalog.CoalId, t, 100); d.Step();
+            double[] uk = Instruments.CapskipPeek(d.Uk)!, fr = Instruments.CapskipPeek(d.Fr)!; int S(int set, int side) => Instruments.CkSet + 4 * set + side;   // 組 0 主食・1 安い主食・2 材料／側 0 通った買い手・1 通った売り手・2 通らない買い手・3 通らない売り手
+            Near(150 * Use, uk[Instruments.CkUsed], "イギリスの使った船の時間"); Near(150 * Use, fr[Instruments.CkUsed], "フランスの使った船の時間"); Assert.Equal((1.0, 0.0), (uk[Instruments.CkSpent], fr[Instruments.CkSpent]));
+            Near(150, uk[Instruments.CkPassS], "通った・売り手"); Near(150, fr[Instruments.CkPassB], "通った・買い手"); Assert.Equal((0.0, 0.0), (uk[Instruments.CkPassB], fr[Instruments.CkPassS]));
+            foreach (int set in new[] { 0, 1 }) { Near(100, uk[S(set, 1)], "主食・通った・売り手"); Near(100, fr[S(set, 0)], "主食・通った・買い手"); Assert.Equal((0.0, 0.0), (uk[S(set, 3)], fr[S(set, 2)])); }
+            Near(50, uk[S(2, 1)], "材料・通った・売り手"); Near(50, fr[S(2, 0)], "材料・通った・買い手"); Near(50, uk[S(2, 3)], "材料・通らない・売り手"); Assert.Equal(0.0, fr[S(2, 2)]);
+            string[] names = ["麦", "小麦粉", "パン", "米", "野菜", "ジャガイモ", "トウモロコシ"], cheap = ["野菜", "ジャガイモ", "トウモロコシ"], mat = ["石炭", "木", "鉄鉱石", "製材", "硝石", "銅鉱", "石灰石"];
+            foreach (var g in d.Uk.Region.Goods) Assert.Equal((names.Contains(g.Name) ? 1 : 0) | (cheap.Contains(g.Name) ? 2 : 0) | (mat.Contains(g.Name) ? 4 : 0), Instruments.SeaLandAcc.SetOf(g));
+            var head = Instruments.CapskipHeaderText.Split('\t'); Assert.Equal(3 + Instruments.CkLen, head.Length); Assert.Equal("materialCutSellerWeight", head[3 + S(2, 3)]); Assert.Equal("cheapStaplePassBuyerWeight", head[3 + S(1, 0)]); Assert.Equal("seaUsedSailTime", head[3 + Instruments.CkUsed]);
+        }
+        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+}

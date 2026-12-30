@@ -2753,7 +2753,7 @@ public static class EconomyStep
                 for (int ip = 0; ip < npop; ip++) { int c = region.Pops[ip].ClassId; if ((uint)c < (uint)bought!.Length) need[ip] += bought[c] * bp; }
         }
         // 港の月割：港を払う四半期の末と同じ門と額（多国の世界だけが港を払う）
-        double portMonth = world is not null && !world.StepsDiplomacy && region.IsPort && MultiNationSim.PortInvestorGate(world, region, coef, warmFrozen)
+        double portMonth = world is not null && !world.StepsDiplomacy && region.IsPort && MultiNationSim.PortInvestorGate(world, region, warmFrozen)
             ? Calendar.PerQuarterToPerMonth(MultiNationSim.PortInvestorQuarter(region.Pops[region.InvestorPopIndex], coef)) : 0;
         for (int ip = 0; ip < npop; ip++)
         {

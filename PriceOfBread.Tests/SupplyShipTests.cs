@@ -76,23 +76,24 @@ public class SupplyShipTests
         var (b, uk, fr, _) = Board();
         var s = Ports(uk)[0]; var t = Ports(fr)[0];
         b.Manual.Add(uk); foreach (var r in uk.Regions) r.LastTradePotential = 0;
-        s.LastTradePotential = 300; uk.ShipCapacity = 100;   // 取り分は s が 1
+        s.LastTradePotential = 300; uk.ShipCapacity = 100;
         b.Sell(s, t, 1.2, 1e6, viaLand: false); b.Buy(t, 2.0, 5e5); b.Step();
         Near(100 / b.W, b.M(t).LastImport, "海の成約（船腹 100÷重さ）");
         Near(100 / s.LastTradePotential, s.LastTradeThrottle, "律速率＝船腹÷海の潜在量");
     }
 
-    /// <summary>計器の列 seaCapSailTimeEnd（海の容量・帆船の時間）の値。船腹 100 を、設備 40 の港（潜在量 100＝待つ荷 60）と植民地の州（300）で分ける＝取り分 1/6 と 5/6。国の和は船腹 100 のまま＝港の設備は容量へ足さない。</summary>
+    /// <summary>計器の列 seaNeedSailTimeEnd（州の海の荷が取る帆船の時間）と regionShareEnd（国の和に占める割合）の値。設備 40 の港（潜在量 100＝待つ荷 60）と植民地の州（300）＝60 と 300・割合 1/6 と 5/6。船は国で 1 つの残りなので、船腹は列に入らない。</summary>
     [Fact]
-    public void K1e_計器の海の容量は船の力の取り分で港の設備を足さない()
+    public void K1e_計器の州の海の荷の時間は港で待つ荷だけを数える()
     {
         var (_, uk, _, cols) = Board();
         foreach (var r in uk.Regions) { r.LastTradePotential = 0; r.PortCapacity = 0; r.LastPortFrozen = false; }
         var s = Ports(uk)[0]; s.LastTradePotential = 100; s.PortCapacity = 40; cols[0].LastTradePotential = 300;
         uk.ShipCapacity = 100;
-        int cap = Array.IndexOf(Instruments.RegionExtraHeaderText.Split('\t'), "seaCapSailTimeEnd"); var rows = Instruments.RegionExtraRows(uk);
-        double Cap(Region r) => double.Parse(rows[r].Split('\t')[cap], System.Globalization.CultureInfo.InvariantCulture);
-        Near(100.0 / 6, Cap(s), "本国の港の海の容量"); Near(500.0 / 6, Cap(cols[0]), "植民地の州の海の容量"); Near(100, uk.Regions.Sum(Cap), "国の和＝船腹 100");
+        var head = Instruments.RegionExtraHeaderText.Split('\t'); int need = Array.IndexOf(head, "seaNeedSailTimeEnd"), share = Array.IndexOf(head, "regionShareEnd"); var rows = Instruments.RegionExtraRows(uk);
+        double Col(Region r, int k) => double.Parse(rows[r].Split('\t')[k], System.Globalization.CultureInfo.InvariantCulture);
+        Near(60, Col(s, need), "本国の港の荷の時間"); Near(300, Col(cols[0], need), "植民地の州の荷の時間"); Near(360, uk.Regions.Sum(r => Col(r, need)), "国の和（船腹 100 に依らない）");
+        Near(60.0 / 360, Col(s, share), "本国の港の割合"); Near(300.0 / 360, Col(cols[0], share), "植民地の州の割合");
     }
 
     [Fact]

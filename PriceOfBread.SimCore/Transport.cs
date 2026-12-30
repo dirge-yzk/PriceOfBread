@@ -40,13 +40,25 @@ public static class Transport
     internal static double WaitShare(Region r)
         => r.LastTradePotential > 0 ? WaitWeight(r) / r.LastTradePotential : r.PortCapacity > 0 ? 0.0 : 1.0;
 
-    /// <summary>港の設備を足せば減る待ちが、まだ残っているか（設備＜潜在量）。港の投資の門（投資家と国庫）が読む＝残っていない港へは、船が足りなくても払わない。</summary>
+    /// <summary>港の設備を足せば減る待ちが、まだ残っているか（設備＜潜在量）。残っていない港へは、船が足りなくても払わない（PortHelps）。</summary>
     internal static bool PortWaits(Region r) => r.PortCapacity < r.LastTradePotential;
+
+    /// <summary>国の船が足りないか：船が在り、四半期の最初の清算で国の船が尽きて荷の通らなかった州が 1 つでも在る。船は国の全ての港が一緒に使うので、どの港の待ちを減らしても、空いた時間はその荷に使える。
+    /// 尽きていない国では、港を足しても通る荷は増えない（減るのは要る船の数だけで、その費用は建設費の約 300 分の 1）。船の無い国では、減らす船の時間が無い。</summary>
+    internal static bool ShipsShort(World w)
+    {
+        if (!(w.ShipCapacity > 0)) return false;
+        foreach (var r in w.Regions) if (r.LastTradeThrottle < 1.0) return true;
+        return false;
+    }
+
+    /// <summary>港の投資の門の盤面の側（投資家と国庫が同じ 1 本を読む）：この港の待ちがまだ残り、国の船が足りない。</summary>
+    internal static bool PortHelps(World w, Region r) => PortWaits(r) && ShipsShort(w);
 
     /// <summary>重さ 1 の荷が片方の端の州から取る帆船の時間（月）＝(海の km÷速さ＋港の待ちの割合×港の月)÷2。両端で 1 回の片道になる。清算の成約がこれで海の残りを引く。</summary>
     internal static double SailTimeOf(double weight, double seaKm, double wait, Coefficients c) => weight * (seaKm / c.ShipSailKmPerMonth + wait * c.ShipSailPortMonths) * 0.5;
 
-    /// <summary>州の海の荷が取る帆船の時間（月の荷×月）＝海の運び÷速さ＋港で待つ重さ×港の月÷2（海の運びは両端に半分ずつ・潜在量は両端に全部＝港の月を半分ずつ）。海の容量の取り分と、割譲の船の移しが読む。</summary>
+    /// <summary>州の海の荷が取る帆船の時間（月の荷×月）＝海の運び÷速さ＋港で待つ重さ×港の月÷2（海の運びは両端に半分ずつ・潜在量は両端に全部＝港の月を半分ずつ）。割譲の船の移しと計器が読む。</summary>
     internal static double SailTime(Region r, Coefficients c) => System.Math.Max(0, r.LastSeaHaul) / c.ShipSailKmPerMonth + WaitWeight(r) * c.ShipSailPortMonths * 0.5;
 
     /// <summary>国の海の荷の仕事の量：Haul＝海の運びの和・Wait＝港で待つ重さの和・Weight＝潜在量の和。時間はこの 3 つの和から出す（州ごとの時間を足さない＝足す数が少なく、州の並びに依りにくい）。</summary>
@@ -71,7 +83,7 @@ public static class Transport
         return new SeaWork(haul, wait, weight);
     }
 
-    /// <summary>国の船の力＝船腹×船腹 1 あたりの働き（帆船の時間の単位）。清算の海の容量と、運賃の配りが読む。</summary>
+    /// <summary>国の船の力＝船腹×船腹 1 あたりの働き（帆船の時間の単位）。清算の海の残り（国ごとに 1 つ・月の清算ごとに満ちる）と、運賃の配りが読む。</summary>
     internal static double ShipPower(World w, Coefficients c) => w.ShipCapacity * SeaWorkOf(w, c).Mix(w.ShipSteamShare, c);
 
     /// <summary>今の船が 1 か月に運べる重さ（両端で数えた重さ＝潜在量と同じ数え方）＝船の力÷荷の重さ 1 あたりの平均の時間。国の荷が遠いほど船も力も増えるので、遠さは消える。荷の無い国は港の月だけで割る。AI の土地の損得の見込みだけが読む。</summary>
@@ -116,26 +128,18 @@ public static class Transport
         mv?.End(r);   // 州の線路は Region.RailTrack に付いて移る＝国の容量を割らない（控えだけ）
     }
 
-    /// <summary>船の側の取り分の基底＝州の帆船の時間（SailTime）の和。州の海の容量＝国の船の力×取り分（港の設備は待ちの側で効いている＝足さない）。海の道の成約だけがこれを使う（陸の荷は値段だけで減る）。</summary>
+    /// <summary>割譲の船の移しの取り分の基底＝州の帆船の時間（SailTime）の和。清算は船を州へ割らない（国の全ての港が 1 つの残りを使う）。</summary>
     internal static (double Even, double TotalTime) ShareBasis(World w, Coefficients c)
     {
         int n = w.Regions.Count; var work = SeaWorkOf(w, c);
         return (n > 0 ? 1.0 / n : 1.0, work.Sail(c));
     }
 
-    /// <summary>清算の海の容量の取り分の基底＝港が凍っていない州（Region.LastPortFrozen を清算の頭が先に書く）だけの和。凍った州は船を使わないので取り分を持たず、残りの州で配り直す（和は 1）。</summary>
-    internal static (double Even, double TotalTime) OpenShareBasis(World w, Coefficients c)
-    {
-        int open = 0; double haul = 0, wait = 0;
-        foreach (var r in w.Regions) if (!r.LastPortFrozen) { open++; haul += System.Math.Max(0, r.LastSeaHaul); wait += WaitWeight(r); }
-        return (open > 0 ? 1.0 / open : 0.0, new SeaWork(haul, wait, 0).Sail(c));
-    }
-
     internal static double SeaShare((double Even, double TotalTime) b, Region r, Coefficients c)
         => b.TotalTime > 1e-9 ? SailTime(r, c) / b.TotalTime : b.Even;
 
     /// <summary>(1137) 鉄道の need の取り分の基底（敷きと清算の φ だけが読む）。州の産出の比（分母＝GdpPerMonth・分子はその取り直しの控え）。
-    /// 取り分の規則は 2 本：清算の海の容量（凍った州を除く OpenShareBasis）・割譲の船の移し（ShareBasis）は帆船の時間の比（SeaShare）、鉄道の need だけがこの基底（別の量を 1 回ずつ数える）。</summary>
+    /// 取り分の規則は 2 本：割譲の船の移し（ShareBasis）は帆船の時間の比（SeaShare）、鉄道の need だけがこの基底（別の量を 1 回ずつ数える）。</summary>
     internal static (double Even, double TotalPot) RailNeedBasis(World w, Coefficients c)
         => (w.Regions.Count > 0 ? 1.0 / w.Regions.Count : 1.0, w.GdpPerMonth.Value);
 

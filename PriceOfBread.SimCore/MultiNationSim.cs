@@ -1213,12 +1213,12 @@ public sealed class MultiNationSim
             foreach (var r in w.Regions)
             {
                 if (!r.IsPort) continue;
-                double capBeforeDecay = r.PortCapacity;   // capBeforeDecay〔履歴 MultiNationSim.cs#135〕
+                // 〔履歴 MultiNationSim.cs#135〕
                 if (!_calendarFrozen) r.PortCapacity = Math.Max(0, _coef.PortDecay.Remaining(r.PortCapacity));   // 減耗（維持に再投資）。★助走中は減耗も拡張も止める＝港湾容量は1783年のまま
                 // 技術ゲート（近代港湾）。〔履歴 MultiNationSim.cs#136〕
-                if (!PortInvestorGate(w, r, _coef, _calendarFrozen)) continue;   // ★助走：港湾も「年月をかけて広がる」能力＝凍結
+                if (!PortInvestorGate(w, r, _calendarFrozen)) continue;   // ★助走：港湾も「年月をかけて広がる」能力＝凍結
                 var ip = r.Pops[r.InvestorPopIndex];
-                double need = Instruments.On ? Instruments.PortCapitalNeed(r, _coef, unitCost, capBeforeDecay - r.PortCapacity) : double.NaN;   // need〔履歴 MultiNationSim.cs#137〕
+                double need = Instruments.On ? Instruments.PortCapitalNeed(r, unitCost) : double.NaN;   // need〔履歴 MultiNationSim.cs#137〕
                 double cCap = PortInvestorQuarter(ip, _coef);          // 資本家ルート
                 double cState = w.PortStateRequest(r, natThr) * w.FiscalFundingRatio.Value;   // cState〔履歴 MultiNationSim.cs#138〕
                 double invest = cCap + cState;
@@ -1234,9 +1234,9 @@ public sealed class MultiNationSim
         }
     }
 
-    /// <summary>港の投資の門（助走でない・蒸気の動力・混んでいる・港の待ちがまだ残っている・投資家が居る）と、投資家が四半期に払う額。港の支払いと贅沢の割り当て（EconomyStep.ResidualLambda）が同じ式を読む。</summary>
-    internal static bool PortInvestorGate(World w, Region r, Coefficients c, bool frozen)
-        => !frozen && Discovery.SteamPower(w.Discovered) && !(r.LastTradeThrottle >= c.PortCongestionTarget) && Transport.PortWaits(r) && r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count;
+    /// <summary>港の投資の門（助走でない・蒸気の動力・国の船が足りない・この港の待ちがまだ残っている・投資家が居る）と、投資家が四半期に払う額。港の支払いと贅沢の割り当て（EconomyStep.ResidualLambda）が同じ式を読む。</summary>
+    internal static bool PortInvestorGate(World w, Region r, bool frozen)
+        => !frozen && Discovery.SteamPower(w.Discovered) && Transport.PortHelps(w, r) && r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count;
     internal static double PortInvestorQuarter(Pop investor, Coefficients c) => c.PortInvestFrac.Value * Math.Max(0, investor.Savings.Value);
 
     private Power? ResolveOwner(string host)

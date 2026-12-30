@@ -101,8 +101,8 @@ public class RealPayTests
         {
             var sim = Board("イギリス"); var w = sim.Nations[0].World;
             w.Discovered[Discovery.SteamRow] = true; w.CostPriceLevel = price;
-            foreach (var r in w.Regions) r.LastTradeThrottle = 1.0;
-            var port = w.Regions.Find(r => r.IsPort && r.InvestorPopIndex >= 0)!;
+            foreach (var r in w.Regions) { r.LastTradeThrottle = 1.0; r.LastTradePotential = 0; }   // ほかの港は待つ荷が無い＝建設は 1 つの港だけ
+            w.ShipCapacity = 1; var port = w.Regions.Find(r => r.IsPort && r.InvestorPopIndex >= 0)!;
             port.LastTradeThrottle = 0; port.LastTradePotential = port.PortCapacity + 1e9; port.LastPortThroughput = 0; w.FiscalFundingRatio = new Share(1.0); w.FiscalCapacityPerMonth = new MoneyPerMonth(0);   // 払い手は投資家だけ
             var investor = port.Pops[port.InvestorPopIndex];
             investor.SetSavings(1e6 * price);

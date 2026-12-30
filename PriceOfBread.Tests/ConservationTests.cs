@@ -930,7 +930,8 @@ public class ConservationTests
             var sim = Uk(); var w = sim.Nations[0].World;
             sim.Coef.PortInvestFrac = new(frac); w.Discovered[Discovery.SteamRow] = true;
             var port = w.Regions.Find(r => r.IsPort && r.InvestorPopIndex >= 0)!;
-            foreach (var r in w.Regions) r.LastTradeThrottle = 1.0;   // 他の港は混雑していない＝建設は1つの港だけ
+            foreach (var r in w.Regions) { r.LastTradeThrottle = 1.0; r.LastTradePotential = 0; }   // 他の港は待つ荷が無い＝建設は1つの港だけ
+            w.ShipCapacity = 1;
             port.LastTradeThrottle = 0; port.LastTradePotential = port.PortCapacity + 1e9; w.FiscalFundingRatio = new Share(1.0);   // 港の待ちが残る＝設備を足せば減る
             Invoke(sim, "StepPorts");
             var (pops, sav) = Sav(w);
@@ -997,7 +998,7 @@ public class ConservationTests
             sim.StepQuarter();
             var w = sim.Nations[0].World;
             w.Discovered[Discovery.SteamRow] = true;
-            foreach (var x in w.Regions) { x.LastTradeThrottle = 1.0; x.LastPortThroughput = 0; }
+            w.ShipCapacity = 1; foreach (var x in w.Regions) { x.LastTradeThrottle = 1.0; x.LastPortThroughput = 0; x.LastTradePotential = 0; }
             var port = w.Regions.Find(x => x.IsPort && x.InvestorPopIndex >= 0)!;
             port.LastTradeThrottle = 0; port.LastPortThroughput = 1000; port.LastTradePotential = port.PortCapacity + 1e9;
             w.FiscalFundingRatio = new Share(r); w.FiscalCapacityPerMonth = new MoneyPerMonth(100);
@@ -1015,22 +1016,14 @@ public class ConservationTests
         Assert.Equal(full.spent * 0.5, half.spent, 6);   // 支払い率の分だけ（量を減らす）
     }
 
-    /// <summary>★(293) 港の州の混雑を解くのに要る建設費 <see cref="Instruments.PortCapitalNeed"/>（計器 port_s の needMoneyAtQuarterEnd・挙動は読まない）。
-    /// 係数は明示（目標 0.9・帆船の港 2 か月＝設備 1 が時間 1 を減らす・速さ 1000・建設費 40）・律速率 0.45・潜在量 1000・設備 200・海の運び 200000・減耗で失った容量 4。
-    /// **期待は手で打った数**（関数の式を写さない）：州の時間＝200＋800＝1000。容量は 450 なので、目標 0.9 には時間 500 へ＝500 を減らす設備 500＋減耗の補填 4＝504 単位×40＝20160。
-    /// 混雑していない（律速率 1）なら不足は負で減耗の 4 を超える＝0・待つ荷が 300 しか無ければ 300 単位まで＝12000・待つ荷が無い・律速率 NaN・港の月 0 は 0。
-    /// ⚠突然変異：港の月の割り算を落とす・減耗の項を落とす（500×40）・待つ荷で止めない・NaN の否定形を外す で赤。</summary>
+    /// <summary>★(293) 港の州の待ちを 0 にするのに要る建設費 <see cref="Instruments.PortCapitalNeed"/>（計器 port_s の needMoneyAtQuarterEnd・挙動は読まない）＝(潜在量−設備)×単価。
+    /// **期待は手で打った数**：潜在量 1000・設備 200・単価 40＝32000。待つ荷が無い（設備が潜在量に届いた・超えた）・潜在量 NaN は 0。⚠突然変異：設備を引かない・NaN の否定形を外す で赤。</summary>
     [Fact]
-    public void 港の混雑を解くのに要る建設費は手で打った数と一致する()
+    public void 港の待ちを0にするのに要る建設費は手で打った数と一致する()
     {
-        static Coefficients C(double port) => new() { PortCongestionTarget = 0.9, ShipSailPortMonths = port, ShipSailKmPerMonth = 1000 };
-        static Region R(double throttle, double potential, double built, double haul) => new() { LastTradeThrottle = throttle, LastTradePotential = potential, PortCapacity = built, LastSeaHaul = haul };
-        Assert.Equal(20160.0, Instruments.PortCapitalNeed(R(0.45, 1000, 200, 200000), C(2), 40.0, 4), 6);
-        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(1.0, 1000, 200, 200000), C(2), 40.0, 4), 9);
-        Assert.Equal(12000.0, Instruments.PortCapitalNeed(R(0.45, 500, 200, 700000), C(2), 40.0, 4), 6);
-        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.45, 200, 200, 200000), C(2), 40.0, 4), 9);
-        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(double.NaN, 1000, 200, 200000), C(2), 40.0, 4), 9);
-        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.45, 1000, 200, 200000), C(0), 40.0, 4), 9);
+        static double Need(double potential, double built) => Instruments.PortCapitalNeed(new Region { LastTradePotential = potential, PortCapacity = built }, 40.0);
+        Assert.Equal(32000.0, Need(1000, 200), 6); Assert.Equal(12000.0, Need(500, 200), 6);
+        Assert.Equal(0.0, Need(200, 200)); Assert.Equal(0.0, Need(100, 200)); Assert.Equal(0.0, Need(double.NaN, 200));
     }
 
     /// <summary>★(223) 国家の港建設の請求は四半期の締め月の請求（払える額と比べて国家の支払い率 r を決める）に入る＝貢納・招聘の支度金・外資の利回りと同じ位置。請求に入れないと
