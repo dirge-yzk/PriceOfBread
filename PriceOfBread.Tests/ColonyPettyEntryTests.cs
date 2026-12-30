@@ -14,7 +14,7 @@ public class ColonyPettyEntryTests
     private static MultiNationSim Two(ulong seed)
         => new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: seed) { DiplomacyFrozen = true };
 
-    /// <summary>州を 1 つ選び、全ての POP を頭数 10・貯蓄 100 にし、労働者・商人・職人・専門職（MeritToIndex）だけ上書きする。所得は頭数あたり 労働者 1・商人 20・職人 20・専門職 100。</summary>
+    /// <summary>州を 1 つ選び、全ての POP を頭数 10・貯蓄 100・借り 0 にし、労働者・商人・職人・専門職（MeritToIndex）だけ上書きする。所得は頭数あたり 労働者 1・商人 20・職人 20・専門職 100。</summary>
     private static (World w, Region r) Craft(double merchantSize, double workerSav, double artisanSize = 7, double meritToSize = 10)
     {
         var sim = Two(1789UL);
@@ -26,7 +26,7 @@ public class ColonyPettyEntryTests
                 && x.MeritFromIndex != x.MerchantPopIndex && x.MeritFromIndex != x.ArtisanPopIndex && x.MeritToIndex != x.MerchantPopIndex && x.MeritToIndex != x.ArtisanPopIndex) { pick = x; break; }
         Assert.NotNull(pick);   // 対照：選べる州が 1 つはある
         var r = pick!;
-        foreach (var p in r.Pops) { p.Size = 10; p.SetSavings(100); }
+        foreach (var p in r.Pops) { p.Size = 10; p.SetSavings(100); p.Debt = default; }   // 借りも盤で置く：四半期の最後の月に着いた荷の手形は、次の清算の頭まで商人の借りに残る＝残すと、軌道しだいで〈借り 0〉の盤にならない
         r.Pops[r.MeritFromIndex].SetSavings(workerSav);
         r.Pops[r.MerchantPopIndex].Size = merchantSize;
         r.Pops[r.ArtisanPopIndex].Size = artisanSize;

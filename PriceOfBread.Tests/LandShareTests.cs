@@ -286,6 +286,15 @@ public class LandShareTests
         Assert.All(us, r => Assert.True(D(r, "landRentActualPeasant" + "PerQuarter") > 0 && D(r, "expectedByClassPeasantPerQuarter") > 0, "アメリカの農民の地代が 0＝持ち主が農民の盤面にならない"));
     }
 
+    /// <summary>不在地主の送金が船に依らず在る盤：本国の州 1 つ（グラスゴー＝石炭と漁獲の産地）を植民地格に置く＝産物は州の中で売れる。ほかの本国の州は本国の格のまま（全部替えると、実際の地代の和が 0 になって比が作れない）。
+    /// 海の向こうの植民地だけに頼ると、船の無い開幕の 2 四半期は産物が積み上がって正味が赤字になり、送金が 0 か、小さな島 1 つの魚の値段しだいになる。</summary>
+    private static void HomeEstate(MultiNationSim sim)
+    {
+        var w = sim.Nations[0].World; var r = w.Regions.Single(x => x.Name == "グラスゴー");
+        Assert.True(!ReferenceEquals(r, w.Region) && r.Tier != RegionTier.Colonial && r.Producers.Any(p => p.IsRgo && Colonial.ExportCrop(p.GoodId) && Array.IndexOf(r.Resources, p.GoodId) >= 0), "前提：本国の首都でない州で、輸出作物の産地を持つ");
+        r.Tier = RegionTier.Colonial;
+    }
+
     /// <summary>(904) T7e：首都の格と送金（末尾に足した 3 列）。首都が本国の格（既定）の盤面＝首都が植民地格だった月数 0・送金が期待へ入らなかった額 0・Tier≠Colonial の月だけ送金を足す規則の差も 1e-12 以下。
     /// 首都の州を植民地格にした盤面＝月数 3・入らなかった額は正（植民地格の州から首都の投資家への送金）・旧の列（送金を常に足す）は実際と合わなくなる（gate895 の破れ：種 7 英 q484 の型）が、新しい規則の差は 1e-12 以下。
     /// 期待は手のリテラルと実際の側の列（landRentActual）から作る＝新しい列どうしで比べない。突然変異「capColonial の判定を外す」で後半が赤。</summary>
@@ -293,15 +302,15 @@ public class LandShareTests
     public void T7e_首都が植民地格の月は送金を期待へ足さない規則の列()
     {
         const ulong seed = 1793UL;
-        string dir = RunIns([WorldData.ByName("イギリス"), WorldData.ByName("アメリカ")], 2, seed);
+        string dir = RunIns([WorldData.ByName("イギリス"), WorldData.ByName("アメリカ")], 2, seed, setup: HomeEstate);
         foreach (var row in Rows(dir, seed).Where(r => r["nation"] == "イギリス"))
         {
             Assert.Equal(0, D(row, "capColonialMonths"));
             Assert.Equal(0, D(row, "remitNotAddedPerQuarter"));
             Assert.True(D(row, "maxRelDiffSlotVsActualTierRule") <= 1e-12, $"本国の格の首都で新しい規則の差 {row["maxRelDiffSlotVsActualTierRule"]}");
-            Assert.True(D(row, "colonialRemitPerQuarter") > 0);
+            Assert.True(D(row, "colonialRemitPerQuarter") > 0, $"q{row["quarter"]} 植民地格の州の送金が 0＝盤面にならない");
         }
-        string dir2 = RunIns([WorldData.ByName("イギリス"), WorldData.ByName("アメリカ")], 2, seed + 1, setup: sim => sim.Nations[0].World.Region.Tier = RegionTier.Colonial);
+        string dir2 = RunIns([WorldData.ByName("イギリス"), WorldData.ByName("アメリカ")], 2, seed + 1, setup: sim => { HomeEstate(sim); sim.Nations[0].World.Region.Tier = RegionTier.Colonial; });
         var uk = Rows(dir2, seed + 1).Where(r => r["nation"] == "イギリス").ToList();
         Assert.Equal(2, uk.Count);
         foreach (var row in uk)
