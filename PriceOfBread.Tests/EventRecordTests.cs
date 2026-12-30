@@ -83,7 +83,7 @@ public class EventRecordTests
                 {
                     int captured = captNames.Count;
                     C(captured > 0 ? EventForm.VictoryColonies : EventForm.Victory, [a, b], [d2, d0, captured, string.Join("・", captNames)],
-                        $"{Y} {A.Name}が{B.Name}に勝利し、{(captured > 0 ? $"植民地{captured}州（{string.Join("・", captNames)}）と" : "")}賠償{d0:F0}を得た");
+                        $"{Y} {A.Name}が{B.Name}に勝利し、{(captured > 0 ? $"植民地{captured}州（{string.Join("・", captNames)}）と" : "")}賠償{d0:F0}（現金と国債）を得た");
                 }
                 C(EventForm.ForeignShareGained, [EventRef.Place(R), a], [d2], $"{Y} {A.Name}が{R.Name}に外国の持分+{d2:P0}を得た");   // (1740) 条約港の 2 つの型を 1 つへ
                 C(EventForm.Vassalized, [a, b], [d2], $"{Y} {A.Name}が{B.Name}を属国にした");

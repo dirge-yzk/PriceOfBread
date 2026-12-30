@@ -145,7 +145,7 @@ public class CollapseEndsWarTests
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!;
         fr.WarExhaustion = 1.0; uk.WarExhaustion = 1.0;
         uk.Nation!.MilitaryReadiness *= 0.1;
-        uk.Nation.FiscalFundingRatio = new Share(0.8);
+        uk.Nation.FiscalFundingRatio = new Share(0.8); uk.Nation.SetTreasuryRaw(1e9);   // 国庫が賠償より大きい＝全額が現金
         var w1 = new War { A = uk, B = fr, PushA = Big, PushB = Big };
         var w2 = new War { A = uk, B = es, PushA = 1, PushB = 1e12 };
         sim.Diplomacy.Wars.Add(w1); sim.Diplomacy.Wars.Add(w2);
@@ -159,7 +159,7 @@ public class CollapseEndsWarTests
         Assert.Empty(sim.Diplomacy.Wars);
         double frGain = Led(fr) - f0, esGain = Led(es) - e0;
         Assert.True(frGain > 0, $"仏が賠償を受け取っていない（{frGain:G6}）");
-        Near(0.2 * uk.Nation.GdpPerMonth.Value * 0.8, frGain + esGain, 1e-9);   // 群で 1 回分（別々なら 2 回分に近い）
+        Near(0.2 * uk.Nation.GdpPerMonth.Value, frGain + esGain, 1e-9);   // 群で 1 回分（別々なら 2 回分に近い）
     }
 
     [Fact]

@@ -312,7 +312,7 @@ public static class Territory
             foreach (var p in r.Pops) { p.Rebase(from, to); Sin += p.Savings; Din += p.Debt; }
             Bin = Sin - Din;
             foreach (var m in r.Markets) { m.Price = m.Price * from.FxRate / to.FxRate; m.ReservationWage = m.ReservationWage * from.FxRate / to.FxRate; }   // 値段の数字も貯蓄と同じ率で先の通貨へ＝金建ての値段と買える量は移る前と同じ（お金の量でない＝台帳に積まない・工事の日払い ConstructionPayPerDay は参照価格の単位＝換算しない）
-            double k = from.FxRate / to.FxRate;   // 先月の帳＝作り手の売上と費用・精算済みの国の支出（次の月初の請求と歳入の基数が読む）。月初に書き直す予算の欄と、画面の累計（教育費・専売益）は換算しない
+            double k = from.FxRate / to.FxRate;   // 先月の帳＝作り手の売上と費用・精算済みの国の支出（次の月初の請求と歳入の基数が読む）。画面の累計（教育費・専売益）は換算しない・月初に書き直す予算の欄は下で 0 にする
             foreach (var pr in r.Producers) { pr.LastRevenue *= k; pr.LastCost *= k; }
             for (int i = 0; i < r.StateSpent.Length; i++) r.StateSpent[i] *= k;
         }
@@ -340,7 +340,7 @@ public static class Territory
                     if (r.ForeignRulers[k] == key) r.ForeignShares[k] = 0;
             }
         }
-        r.NavalBudget = 0; r.NavalOrder = null;
+        r.MilitaryBudget = r.NavalBudget = r.AdminBudget = r.InfraBudget = r.SoldierPayBudget = 0; r.NavalOrder = null;   // 前の国の予算を、新しい国の請求として読ませない（どれも次の月初に書き直す）
         if (backToColony && to?.Diplomacy is { } dg)
         {
             if (tierLeft == RegionTier.Core) dg.SovereignColonialRegions--;
