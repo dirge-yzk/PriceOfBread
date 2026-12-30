@@ -1,0 +1,15 @@
+# 線 c383sm の試験の控え（全試験は回していない。t2 の赤＝項 9 の 1 度目）
+== t1.done.log rc=0 end=2026-12-30 09:37:24
+成功!   -失敗:     0、合格:    11、スキップ:     0、合計:    11、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+== mut.done.log rc=0 end=2026-12-30 09:38:31
+consent1 rc 1 ['失敗!   -失敗:     1、合格:    10、スキップ:     0、合計:    11、期間: 2 s - PriceOfBread.Tests.dll (net10.0)\r']
+noinclusion rc 1 ['失敗!   -失敗:     1、合格:    10、スキップ:     0、合計:    11、期間: 2 s - PriceOfBread.Tests.dll (net10.0)\r']
+pollconsent rc 1 ['失敗!   -失敗:     1、合格:    10、スキップ:     0、合計:    11、期間: 2 s - PriceOfBread.Tests.dll (net10.0)\r']
+== t2.done.log rc=1 end=2026-12-30 09:40:21
+[xUnit.net 00:00:03.45]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M16_局所関数の宣言は囲む波かっこの中だけ自分の物 [FAIL]
+  失敗 PriceOfBread.Tests.InstrumentsCollectionGuardTests.M16_局所関数の宣言は囲む波かっこの中だけ自分の物 [12 ms]
+失敗!   -失敗:     1、合格:    20、スキップ:     0、合計:    21、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== t3.done.log rc=0 end=2026-12-30 09:40:55
+成功!   -失敗:     0、合格:    21、スキップ:     0、合計:    21、期間: 868 ms - PriceOfBread.Tests.dll (net10.0)
+== t4.done.log rc=0 end=2026-12-30 09:47:43
+成功!   -失敗:     0、合格:   343、スキップ:     0、合計:   343、期間: 6 m 11 s - PriceOfBread.Tests.dll (net10.0)
