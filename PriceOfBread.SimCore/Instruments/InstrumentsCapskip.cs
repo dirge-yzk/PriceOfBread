@@ -10,13 +10,20 @@ namespace PriceOfBread.SimCore;
 //   landPotErrMaxShare／landHaulErrMaxShare＝|本体の陸の潜在量／陸の運び−計器の和|÷計器の和・seaPotShortMaxShare＝(計器の海の成約−本体の海の潜在量)÷計器の海の成約・
 //   seaHaulErrMaxShare（右端）＝|本体の海の運び−計器の和|÷計器の和（通った荷は計器が道の表から引いた km、通らなかった荷は本体が渡す km）。
 // 数の列：seaDeals・landDeals＝成約の数（買い手の国）・seaDealsNoRoom＝両端のどちらかで、海の容量が 0 か、すでに容量の 1e-9 倍を超えて使い過ぎているのに海の道だった成約（正しければ 0・残りがほぼ 0 の時の成約は数えない＝容量の超えは seaCapOverMaxShare と seaLeftErrMaxShare が主）・landDealsSeaZero＝両端のどちらかの海の残りが無い（容量の 1e-9 倍まで）時の陸の成約。
+// 右端の 16 列（線 fx/shipshare）：seaUsedSailTime＝四半期の最初の清算で使った船の時間（seaCapSailTime と同じ単位）・seaSpentClearings＝船の力が在るのに国の残りが尽きて終わった清算の数（四半期に 3 回まで）・
+//   seaPassBuyerWeight／seaPassSellerWeight＝最初の清算の海の成約の重さ（買い手の国／売り手の国・休眠の倍を掛ける＝seaCut〜 と同じ数え方。seaWeight は 3 回の清算の和で倍を掛けないので、seaCut〜 とは割れない）・
+//   財の組 3 つ（staple＝主食の全部〔主食の段か穀物の連なり〕・cheapStaple＝野菜・ジャガイモ・トウモロコシ・material＝石炭・木・鉄鉱石・製材・硝石・銅鉱・石灰石）の、通った重さ（Pass）と通らなかった重さ（Cut）を、買い手の国と売り手の国で。
+//   通らない割合＝Cut÷(Pass＋Cut)。2 つの側は別々に読む（足すと国内の荷を 2 度数える）。
 public static partial class Instruments
 {
     internal const string CapskipHeaderText = "quarter\tyear\tnation\tseaCapSailTime\tseaWeight\tlandWeight\tseaToLandWeight\tseaCutSellerWeight\tseaCutBuyerWeight\t"
-        + "seaCapOverMaxShare\tseaLeftErrMaxShare\tlandPotErrMaxShare\tlandHaulErrMaxShare\tseaPotShortMaxShare\tseaDeals\tlandDeals\tseaDealsNoRoom\tlandDealsSeaZero\tseaHaulErrMaxShare";
+        + "seaCapOverMaxShare\tseaLeftErrMaxShare\tlandPotErrMaxShare\tlandHaulErrMaxShare\tseaPotShortMaxShare\tseaDeals\tlandDeals\tseaDealsNoRoom\tlandDealsSeaZero\tseaHaulErrMaxShare\t"
+        + "seaUsedSailTime\tseaSpentClearings\tseaPassBuyerWeight\tseaPassSellerWeight\tstaplePassBuyerWeight\tstaplePassSellerWeight\tstapleCutBuyerWeight\tstapleCutSellerWeight\t"
+        + "cheapStaplePassBuyerWeight\tcheapStaplePassSellerWeight\tcheapStapleCutBuyerWeight\tcheapStapleCutSellerWeight\tmaterialPassBuyerWeight\tmaterialPassSellerWeight\tmaterialCutBuyerWeight\tmaterialCutSellerWeight";
 
     internal const int CkSeaCap = 0, CkSeaW = 1, CkLandW = 2, CkToLandW = 3, CkCutSeller = 4, CkCutBuyer = 5, CkCapOver = 6, CkLeftErr = 7, CkLandErr = 8, CkHaulErr = 9, CkSeaShort = 10,
-        CkSeaDeals = 11, CkLandDeals = 12, CkNoRoom = 13, CkLandSeaZero = 14, CkSeaHaulErr = 15, CkLen = 16;
+        CkSeaDeals = 11, CkLandDeals = 12, CkNoRoom = 13, CkLandSeaZero = 14, CkSeaHaulErr = 15,
+        CkUsed = 16, CkSpent = 17, CkPassB = 18, CkPassS = 19, CkSet = 20, CkSets = 3, CkLen = CkSet + 4 * CkSets;   // CkSet＋4×組＋（0 通った・買い手の側／1 通った・売り手の側／2 通らない・買い手の側／3 通らない・売り手の側）
 
     sealed class CkWorld { public double[]? Q; }
     sealed class CkSink { public System.IO.StreamWriter? W; }
@@ -30,11 +37,13 @@ public static partial class Instruments
     /// <summary>清算 1 回の計器の側の台帳（州の番号＝清算の州の並び）。</summary>
     internal sealed class SeaLandAcc
     {
-        IReadOnlyList<Simulation> nations = []; TrEntry[] tr = []; int tc; bool first;
+        IReadOnlyList<Simulation> nations = []; TrEntry[] tr = []; int tc; bool first; int[] sets = [];   // sets＝財の番号→組（1 主食の全部・2 安い主食・4 材料の和）
         double[] cap = [], sea = [], seaMul = [], land = [], haul = [], seaHaul = [], portHalf = [];   // sea＝海の成約の帆船の時間・seaMul＝海の成約の重さ・seaHaul＝海の運び・portHalf＝重さ 1 の港の待ち（片端・月）
         internal void Begin(IReadOnlyList<Simulation> ns, TrEntry[] t, int n, bool f)
         {
             nations = ns; tr = t; tc = n; first = f;
+            var goods = ns[0].World.Region.Goods; int top = 0; foreach (var g in goods) top = Math.Max(top, g.Id + 1);
+            if (sets.Length < top) { sets = new int[top]; foreach (var g in goods) sets[g.Id] = SetOf(g); }
             if (cap.Length < n) { cap = new double[n]; sea = new double[n]; seaMul = new double[n]; land = new double[n]; haul = new double[n]; seaHaul = new double[n]; portHalf = new double[n]; }
             Array.Clear(sea); Array.Clear(seaMul); Array.Clear(land); Array.Clear(haul); Array.Clear(seaHaul);
             for (int i = 0, k = 0; i < ns.Count; i++)
@@ -53,14 +62,18 @@ public static partial class Instruments
                 }
             }
         }
+        internal static int SetOf(Good g) => (g.Tier == GoodTier.Staple || g.GrainChain ? 1 : 0) | (g.Id is Catalog.VegetableId or Catalog.PotatoId or Catalog.MaizeId ? 2 : 0)
+            | (g.Id is Catalog.CoalId or Catalog.TimberId or Catalog.IronOreId or Catalog.LumberId or Catalog.SaltpeterId or Catalog.CopperOreId or Catalog.LimestoneId ? 4 : 0);
+        void InSets(int t, int g, int side, double wt) { for (int s = sets[g], k = 0; s != 0; s >>= 1, k++) if ((s & 1) != 0) Of(t)[CkSet + 4 * k + side] += wt; }
         double[] Of(int t) { var s = CkWorlds.GetValue(nations[tr[t].nation].World, _ => new CkWorld()); return s.Q ??= new double[CkLen]; }
         /// <summary>成約 1 件：<paramref name="rt"/>＝経路の分解（実の km は計器が道の表から引いた物）・<paramref name="wt"/>＝重さ・<paramref name="mult"/>＝休眠の探しの倍・<paramref name="replaced"/>＝海が使えずに陸の着値で入れ直した候補か。</summary>
-        internal void Deal(int buyer, int seller, in TrRoute rt, double wt, double mult, bool replaced)
+        internal void Deal(int buyer, int seller, in TrRoute rt, double wt, double mult, bool replaced, int g)
         {
             var q = Of(buyer);
             if (rt.Sea)
             {
                 q[CkSeaW] += wt; q[CkSeaDeals]++; if (Over(buyer) || Over(seller)) q[CkNoRoom]++;
+                if (first) { q[CkPassB] += wt * mult; Of(seller)[CkPassS] += wt * mult; InSets(buyer, g, 0, wt * mult); InSets(seller, g, 1, wt * mult); }
                 double legHalf = rt.RealSeaKm / nations[tr[buyer].nation].World.Coef.ShipSailKmPerMonth / 2;
                 sea[buyer] += wt * (legHalf + portHalf[buyer]); sea[seller] += wt * (legHalf + portHalf[seller]);
                 seaHaul[buyer] += wt * mult * rt.RealSeaKm / 2; seaHaul[seller] += wt * mult * rt.RealSeaKm / 2; seaMul[buyer] += wt * mult; seaMul[seller] += wt * mult;
@@ -75,8 +88,8 @@ public static partial class Instruments
         }
         bool Empty(int t) => cap[t] - sea[t] <= 1e-9 * cap[t];
         bool Over(int t) => !(cap[t] > 0) || cap[t] - sea[t] < -1e-9 * cap[t];
-        internal void SellerCut(int t, double wt, double km) { Of(t)[CkCutSeller] += wt; seaHaul[t] += wt * km / 2; }
-        internal void BuyerCut(int t, double wt, double km) { Of(t)[CkCutBuyer] += wt; seaHaul[t] += wt * km / 2; }
+        internal void SellerCut(int t, double wt, double km, int g) { Of(t)[CkCutSeller] += wt; InSets(t, g, 3, wt); seaHaul[t] += wt * km / 2; }
+        internal void BuyerCut(int t, double wt, double km, int g) { Of(t)[CkCutBuyer] += wt; InSets(t, g, 2, wt); seaHaul[t] += wt * km / 2; }
         /// <summary>清算の終わり：本体の海の残り・海と陸の潜在量・陸の運びと突き合わせる（潜在量は四半期の最初の清算だけ）。</summary>
         internal void End(double[] seaLeft, double[] seaPot, double[] seaRun, double[] landPot, double[] landHaul)
         {
@@ -90,6 +103,11 @@ public static partial class Instruments
                 if (!first) continue;
                 Max(q, CkLandErr, Rel(landPot[t], land[t])); Max(q, CkHaulErr, Rel(landHaul[t], haul[t])); Max(q, CkSeaHaulErr, Rel(seaRun[t], seaHaul[t]));
                 Max(q, CkSeaShort, (seaMul[t] - seaPot[t]) / Math.Max(seaMul[t], 1e-9));
+            }
+            for (int t = 0; t < tc;)
+            {   // 国の和（州は国ごとに並ぶ）：使った船の時間（最初の清算だけ）と、残りが尽きて終わったか
+                int a = t; double c1 = 0, s1 = 0; for (; t < tc && tr[t].nation == tr[a].nation; t++) { c1 += cap[t]; s1 += sea[t]; }
+                if (first) Of(a)[CkUsed] += s1; if (c1 > 0 && c1 - s1 <= 1e-9 * c1) Of(a)[CkSpent]++;
             }
             nations = []; tr = [];
         }
