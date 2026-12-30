@@ -142,18 +142,18 @@ public class LuxuryResidualTests
         Is(25, r.Markets[L].PopBought![PopClass.Noble], "贅沢の量", 1e-6); Is(2, r.Markets[Catalog.HealthcareId].PopBought![PopClass.Noble], "医療の量", 1e-5); Is(5, r.Markets[S].PopBought![PopClass.Noble], "家事奉仕の量", 1e-5);
     }
 
-    /// <summary>港の四半期の額 36＝月割 12。門が閉じている（国の船が足りている）州は引かない。</summary>
+    /// <summary>港の四半期の額 36＝月割 12。港の得が 0（建てない）の州は引かない。</summary>
     [Theory]
-    [InlineData(0.5, 18)]
-    [InlineData(1.0, 30)]
-    public void 盤8_港の投資は月割で引く(double throttle, double left)
+    [InlineData(1e9, 18)]
+    [InlineData(0.0, 30)]
+    public void 盤8_港の投資は月割で引く(double gain, double left)
     {
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 1789); var w = sim.Nations[0].World;
         var known = Enumerable.Repeat(true, Math.Max(4096, w.Discovered?.Length ?? 0)).ToArray(); w.Discovered = known; w.WarmupFrozen = false;
         double savings = 36 / w.Coef.PortInvestFrac.Value;
-        var (r, _) = Board(100, 40, savings); r.IsPort = true; w.ShipCapacity = 1; foreach (var x in w.Regions) x.LastTradeThrottle = throttle; r.LastTradePotential = r.PortCapacity + 1; r.InvestorPopIndex = 0;
-        Month(r, 30, w.Coef, w);
-        Orders(r, left * 5 / 6, left / 6, $"混み {throttle}");
+        var (r, _) = Board(100, 40, savings); r.IsPort = true; r.LastTradePotential = r.PortCapacity + 1e9; r.InvestorPopIndex = 0;
+        EconomyStep.Run(r, w.Coef, world: w, taxClaims: [30], ports: new Transport.PortView(gain, 0));
+        Orders(r, left * 5 / 6, left / 6, $"得 {gain}");
     }
 
     [Fact]

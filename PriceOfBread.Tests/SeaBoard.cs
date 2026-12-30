@@ -6,15 +6,18 @@ namespace PriceOfBread.Tests;
 /// 距離を見ない試験は、ここで〈重さ 1 が片端で 1 か月・どの道でも同じ〉に置く＝潜在量・船腹・律速率を、重さの数のまま手で書ける。</summary>
 internal static class SeaBoard
 {
-    /// <summary>重さの盤：速さは無限（km が効かない）・帆船の港 2 か月＝両端で 1 ずつ・汽船 1 隻は帆船 2.5 隻分・石炭なし・1 隻の積む重さ 30。港の設備は待ちを減らすので、盤の側で 0 に置く。</summary>
+    /// <summary>重さの盤：速さは無限（km が効かない）・帆船の港 2 か月＝両端で 1 ずつ・汽船 1 隻は帆船 2.5 隻分・石炭も乗組もなし・1 隻の積む重さ 30。港の設備は待ちを減らすので、盤の側で 0 に置く。</summary>
     internal static void Weight(Coefficients c)
     {
         c.ShipSailKmPerMonth = c.ShipSteamKmPerMonth = double.PositiveInfinity;
-        c.ShipSailPortMonths = 2.0; c.ShipSteamPortMonths = 0.8; c.ShipSteamCoalPerMonth = 0; c.ShipLoadPerUnit = 30.0;
+        c.ShipSailPortMonths = 2.0; c.ShipSteamPortMonths = 0.8; c.ShipSteamCoalPerMonth = 0; c.ShipLoadPerUnit = 30.0; c.ShipCrewPerLoad = 0;
     }
 
     /// <summary>清算が読む係数と、国ごとの係数の両方を重さの盤にする。</summary>
     internal static void Weight(MultiNationSim sim) { Weight(sim.Coef); foreach (var n in sim.Nations) Weight(n.World.Coef); }
+
+    /// <summary>港の設備の得がいつも費用を大きく超える盤（港の月を長く置く）＝足りない分を 1 度に全部建てたい。払いはお金で決まる。製材は使わない（製材の代金と品切れは PortGateTests が見る）。</summary>
+    internal static void PortsPay(params Coefficients[] cs) { foreach (var c in cs) { c.ShipSailPortMonths = c.ShipSteamPortMonths = 1e9; c.PortLumberPerUnit = 0; } }
 
     /// <summary>石炭の費用も見る重さの盤：帆船は上と同じ。汽船は港で待たず（港 0）、時間の全部を海の上で過ごす（速さ 1 km/月）＝荷は <see cref="Pot"/> で置く。汽船 1 隻は帆船 2.5 隻分・月の石炭 0.12。</summary>
     internal static void WeightCoal(Coefficients c) { Weight(c); c.ShipSteamKmPerMonth = 1.0; c.ShipSteamPortMonths = 0; c.ShipSteamCoalPerMonth = 0.12; }

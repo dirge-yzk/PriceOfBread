@@ -398,7 +398,7 @@ public class ShipBuyColumnTests
             ShipBuyNationTests.Put(b[1], Catalog.SailingShipId, 2, 0.6); ShipBuyNationTests.Put(rest[0], Catalog.SteamshipId, 1, 1.0);
             b[0].Pops[b[0].MerchantPopIndex].SetSavings(2.0); b[1].Pops[b[1].MerchantPopIndex].SetSavings(1.0);
             SeaBoard.Month(w, c);
-            var names = Instruments.TrNatHeader.Split('\t')[^21..^14];
+            var names = Instruments.TrNatHeader.Split('\t')[^25..^18];
             var vals = Instruments.ShipBuyCols(w).Split('\t').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
             Assert.Equal(7, vals.Length);
             double order = 300 * 3 / (2.2 * 300 / 135);

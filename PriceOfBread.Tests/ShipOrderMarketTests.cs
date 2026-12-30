@@ -74,9 +74,9 @@ public class ShipOrderMarketTests
             for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
             var m = w.Region.Markets[Sail]; return (m.LastDemand, m.LastRation.Value, w.ShipCapacity);
         }
-        const double pot = 1e4; var a = Month(0); var b = Month(pot); double want = pot * 1.1 / 2 * 0.15 / 55;   // 荷 1e4 が港で 1.1 か月待つ（片端）＝目標・その 0.15 倍を積む重さ 55 の帆船で
+        const double pot = 1e4; var a = Month(0); var b = Month(pot); double want = pot * 1.1 / 2 * 0.15 / 6;   // 荷 1e4 が港で 1.1 か月待つ（片端）＝目標・その 0.15 倍を積む重さ 6 の帆船で
         Assert.True(want > 10 && b.Ration > 0, $"前提：注文 {want}・届いた比 {b.Ration}"); Assert.Equal(0.0, a.Ships);
-        Near(want, b.Demand - a.Demand, "需要に足された注文", 1e-9); Near(want * b.Ration * 55, b.Ships, "船腹", 1e-9);
+        Near(want, b.Demand - a.Demand, "需要に足された注文", 1e-9); Near(want * b.Ration * 6, b.Ships, "船腹", 1e-9);
     }
 
     /// <summary>A11：漁が止まった月の値段。値段 2.0・在庫 20・作り 10 の州で 1 か月、商船の注文 5 なら約 1.61、注文 0 なら約 0.016 へ落ちる（既知の崩れは注文が在る限り起きない）。</summary>

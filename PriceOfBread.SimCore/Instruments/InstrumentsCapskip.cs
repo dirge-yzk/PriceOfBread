@@ -53,7 +53,7 @@ public static partial class Instruments
             Array.Clear(sea); cap[ns.Count] = 0; Array.Clear(seaMul); Array.Clear(land); Array.Clear(haul); Array.Clear(seaHaul);
             for (int i = 0, k = 0; i < ns.Count; i++)
             {
-                var w = ns[i].World; var c = w.Coef; cap[i] = w.ShipCapacity * ShipInsMix(w); if (f && w.Regions.Count > 0) Of(k)[CkSeaCap] += cap[i];
+                var w = ns[i].World; var c = w.Coef; cap[i] = w.ShipCapacity * ShipInsMix(w) * Transport.CrewFill(w, c); if (f && w.Regions.Count > 0) Of(k)[CkSeaCap] += cap[i];
                 foreach (var r in w.Regions)
                 {
                     double p = r.LastTradePotential, left = p > 0 ? (p > r.PortCapacity ? p - Math.Max(0, r.PortCapacity) : 0.0) / p : r.PortCapacity > 0 ? 0.0 : 1.0;

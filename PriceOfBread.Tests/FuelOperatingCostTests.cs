@@ -19,7 +19,7 @@ public class FuelOperatingCostTests
         //   汽船の割合（ShipSteamShare）は燃料の門の外で常に更新する形（2026-09-26）＝「割合0」の主張は外した（割合の正しさは下の番人）。
         var c = new Coefficients();
         // (1803) c239sw 鉄道の運行の石炭（RailCoalRate）はインフラ保守の払いと一緒に消した（代わりの運転費は足さない）。
-        Assert.Equal(0.184, c.ShipSteamCoalPerMonth);
+        Assert.Equal(0.31, c.ShipSteamCoalPerMonth);
         Assert.Equal(0.045, c.AirFuelRate);
         Assert.Equal(0.05, c.MotorFuelRate);
 

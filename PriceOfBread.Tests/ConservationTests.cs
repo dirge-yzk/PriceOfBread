@@ -928,11 +928,10 @@ public class ConservationTests
         (World w, Region port, List<Pop> pops, double[] sav, double treas, double cap) Port(double frac)
         {
             var sim = Uk(); var w = sim.Nations[0].World;
-            sim.Coef.PortInvestFrac = new(frac); w.Discovered[Discovery.SteamRow] = true;
+            sim.Coef.PortInvestFrac = new(frac); w.Discovered[Discovery.SteamRow] = true; SeaBoard.PortsPay(sim.Coef, w.Coef);
             var port = w.Regions.Find(r => r.IsPort && r.InvestorPopIndex >= 0)!;
-            foreach (var r in w.Regions) { r.LastTradeThrottle = 1.0; r.LastTradePotential = 0; }   // 他の港は待つ荷が無い＝建設は1つの港だけ
-            w.ShipCapacity = 1;
-            port.LastTradeThrottle = 0; port.LastTradePotential = port.PortCapacity + 1e9; w.FiscalFundingRatio = new Share(1.0);   // 港の待ちが残る＝設備を足せば減る
+            foreach (var r in w.Regions) r.LastTradePotential = 0;   // 他の港は待つ荷が無い＝建設は1つの港だけ
+            port.LastTradePotential = port.PortCapacity + 1e9; w.FiscalFundingRatio = new Share(1.0);   // 港の待ちが残る＝設備を足せば減る
             Invoke(sim, "StepPorts");
             var (pops, sav) = Sav(w);
             return (w, port, pops, sav, w.Treasury.Value, port.PortCapacity);
@@ -951,7 +950,7 @@ public class ConservationTests
         }
         Assert.True(gotP > 0, "前提が崩れた：港の建設が立っていない");
         Assert.True(Math.Abs(gotP - paidP) <= 1e-9 * Math.Max(1.0, Math.Abs(p1.treas)), $"港：労働者の受け取り {gotP} ≠ 投資家と国庫の払い {paidP}");
-        Assert.True(Math.Abs((p1.cap - p0.cap) * new Coefficients().PortBuildCostPerUnit - gotP) <= 1e-9 * Math.Max(1.0, gotP), "港：容量の伸びが動いた額でない");
+        Assert.True(Math.Abs((p1.cap - p0.cap) * (0.75 * p1.port.Markets[Catalog.LaborId].Price) - gotP) <= 1e-9 * Math.Max(1.0, gotP), "港：容量の伸びが動いた額でない");
 
         // 運河：スエズの技術の門を開き・開通しない建設費にする
         (World w, List<Pop> pops, double[] sav, double progress) Canal(double frac)
@@ -997,10 +996,10 @@ public class ConservationTests
             sim.Diplomacy.Log.Enabled = false;
             sim.StepQuarter();
             var w = sim.Nations[0].World;
-            w.Discovered[Discovery.SteamRow] = true;
-            w.ShipCapacity = 1; foreach (var x in w.Regions) { x.LastTradeThrottle = 1.0; x.LastPortThroughput = 0; x.LastTradePotential = 0; }
+            w.Discovered[Discovery.SteamRow] = true; SeaBoard.PortsPay(sim.Coef, w.Coef);
+            foreach (var x in w.Regions) { x.LastPortThroughput = 0; x.LastTradePotential = 0; }
             var port = w.Regions.Find(x => x.IsPort && x.InvestorPopIndex >= 0)!;
-            port.LastTradeThrottle = 0; port.LastPortThroughput = 1000; port.LastTradePotential = port.PortCapacity + 1e9;
+            port.LastPortThroughput = 1000; port.LastTradePotential = port.PortCapacity + 1e9;
             w.FiscalFundingRatio = new Share(r); w.FiscalCapacityPerMonth = new MoneyPerMonth(100);
             double invSav = port.Pops[port.InvestorPopIndex].Savings.Value;
             double want = w.AdminSpending * w.Coef.PortStateFrac.Value * 100 * Calendar.MonthsPerQuarter * r;   // 単独の混雑した港＝取扱高の比 1
@@ -1044,8 +1043,8 @@ public class ConservationTests
             double b0 = w.TreasuryLedger[(int)TreasuryCat.Devalue];
             for (int d = 0; d < 4; d++)   // 最後の4日（その中に締め月の月決算が1回）：毎日、盤面を置き直す（清算が混雑の旗と取扱高を書き換える）
             {
-                w.Coef.PortStateFrac = new(frac); w.Discovered[Discovery.SteamRow] = true;
-                foreach (var x in w.Regions) { x.LastTradeThrottle = 0; x.LastPortThroughput = x.IsPort ? 1000 : 0; x.LastTradePotential = x.PortCapacity + 1e9; }
+                w.Coef.PortStateFrac = new(frac); SeaBoard.PortsPay(w.Coef); w.Discovered[Discovery.SteamRow] = true;
+                foreach (var x in w.Regions) { x.LastPortThroughput = x.IsPort ? 1000 : 0; x.LastTradePotential = x.PortCapacity + 1e9; }
                 w.FiscalCapacityPerMonth = new MoneyPerMonth(1e6);
                 // 払える額（国庫＋先月の歳入）を 0、国債の利払いの請求を 10 万に置く＝請求は利払いだけで払える額を超え、歳入 0 では借入の門も閉じる＝港の請求が無くても切り下げが立つ
                 double held = Math.Max(0, w.Treasury.Value); var rich = w.Regions[0].Pops[w.Regions[0].InvestorPopIndex];

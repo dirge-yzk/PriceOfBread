@@ -152,21 +152,20 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, double[]> TgtMonth = new();
 
     /// <summary>(1881) c260tt trnation_s の末尾 4 列：inlandPotentialShare（年の終わりの港でない州の潜在量÷全ての州の潜在量）・targetMonthMinMaxShare（月の頭の計器の目標の年の中の最小÷最大）・
-    /// throttleMeanShare（年の終わりの州の LastTradeThrottle の平均）・portGateOpenCount（年の終わりに、国の船が足りず、港の待ちも残る港の州の数）・
+    /// throttleMeanShare（年の終わりの州の LastTradeThrottle の平均）・portGateOpenCount（年の終わりに、港の得が費用を超え、設備が潜在量に足りない港の州の数）・
     /// throttleInlandMeanShare・throttlePortMeanShare（同じ平均を港でない州と港の州に分けた物・州が無ければ nan＝反証役の高：容量が目標の 0.898 倍で止まる張り付きを分けて読む）。国が見つからない行は nan。</summary>
     static string TargetNatCols(World? w)
     {
         if (w is null || w.Regions.Count == 0) return "nan\tnan\tnan\tnan\tnan\tnan";
-        double all = 0, inland = 0, thr = 0, thrIn = 0, thrPort = 0; long gate = 0, nIn = 0, nPort = 0;
+        double all = 0, inland = 0, thr = 0, thrIn = 0, thrPort = 0; long gate = 0, nIn = 0, nPort = 0; var ports = Transport.ViewPorts(w, w.Coef, w.WarmupFrozen);
         foreach (var r in w.Regions)
         {
             double p = r.LastTradePotential > 0 ? r.LastTradePotential : 0.0;
             all += p; if (!r.IsPort) inland += p;
             thr += r.LastTradeThrottle;
             if (r.IsPort) { thrPort += r.LastTradeThrottle; nPort++; } else { thrIn += r.LastTradeThrottle; nIn++; }
-            if (r.IsPort && r.PortCapacity < r.LastTradePotential) gate++;
+            if (r.IsPort && Transport.PortBillOf(w, r, w.Coef, ports, new Share(1.0)).Units > 0) gate++;
         }
-        if (!Transport.ShipsShort(w)) gate = 0;
         double mm = TgtMonth.TryGetValue(w, out var t) && t[1] > 0 ? t[0] / t[1] : double.NaN;
         return F(all > 0 ? inland / all : double.NaN) + "\t" + F(mm) + "\t" + F(thr / w.Regions.Count) + "\t" + L(gate)
             + "\t" + F(nIn > 0 ? thrIn / nIn : double.NaN) + "\t" + F(nPort > 0 ? thrPort / nPort : double.NaN);
@@ -189,7 +188,8 @@ public static partial class Instruments
         + "\tfreightLandInNationMonthShareWeightedGoldPerYear"   // (1924) c270tr 戻る額の突き合わせ先＝清算ごとの受け取りの比で重みづけた国の中の陸脚の運賃
         + "\tshipWantCapPerYear\tshipOrderCapPerYear\tshipReservedCapPerYear\tshipShortMoneyCapPerYear\tshipShortStockCapPerYear\tshipBoughtSailCapPerYear\tshipBoughtSteamCapPerYear"   // 商船の注文と買い（ShipBuy・船の力＝帆船の時間の単位）
         + "\tshipPowerSailTimeEnd\tshipSteamMultEnd\tseaPotentialWeightEnd\tseaHaulKmIndex\tseaPortWaitShareEnd"
-        + "\tshipPaidPerYear\tsailInlandRegionMonths\tsailInlandLowRegionMonths\tsailInlandHighRegionMonths\tsailPortRegionMonths\tsailPortLowRegionMonths\tsailPortHighRegionMonths\tsailFellRegionMonths\tsailFellOrderPerStockSum";   // 年の終わりの船の力・汽船の倍・海の潜在量の和・海の運びの和（×2÷潜在量＝荷の平均の海の km）・港で待つ重さの割合
+        + "\tshipPaidPerYear\tsailInlandRegionMonths\tsailInlandLowRegionMonths\tsailInlandHighRegionMonths\tsailPortRegionMonths\tsailPortLowRegionMonths\tsailPortHighRegionMonths\tsailFellRegionMonths\tsailFellOrderPerStockSum"
+        + "\tcrewWantLaborPerYear\tcrewGotLaborPerYear\tcrewPaidPerYear\tcrewFillShareEnd";   // 年の終わりの船の力・汽船の倍・海の潜在量の和・海の運びの和（×2÷潜在量＝荷の平均の海の km）・港で待つ重さの割合
     const string TrStatHeader = "scope\tyear\tnation\tregion\tterrainCode\tlat\tlon\tareaKm2\tareaWithin1000KmKm2\tmeanHaulKm\tmeanHaulWithin1000KmKm\tportFlag\tpopulationK\turbanPopulationK\t"
         + "factoryOutputValuePerMonth\tgatherOutputValuePerMonth\toutputWeightPerMonth\tname\tvalue\trefValue";
 
@@ -219,7 +219,7 @@ public static partial class Instruments
             foreach (var sn in sim.Nations) if (NameOf(sn.World) == kv.Key) { w = sn.World; break; }
             sk.TrNat.WriteLine(string.Join('\t', TrI(year), kv.Key, w is null ? "nan" : Discovery.RailTransport(w.Discovered) ? "1" : "0", F(n.Paid), F(n.PaidLand), F(n.PaidDomestic), F(n.PaidLandDomestic), F(n.Received), F(n.WKmReal),
                 F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w), RailNatGoodCols(w, n),
-                ShipNatCols(w), TargetNatCols(w), ShipLandCols(w), F(n.LandInMonthWeighted), ShipBuyCols(w), ShipWorkCols(w), ShipPriceCols(w)));
+                ShipNatCols(w), TargetNatCols(w), ShipLandCols(w), F(n.LandInMonthWeighted), ShipBuyCols(w), ShipWorkCols(w), ShipPriceCols(w), ShipCrewCols(w)));
         }
         RailNatClear(sim);   // (1477)
         if (year % TrSnapEveryYears == 0)
@@ -723,6 +723,9 @@ public static partial class Instruments
         internal void Month(double want, double order, double got, double paid) { Want += want; Order += order; Got += got; ShortMoney += want - order; ShortStock += order - got; Paid += paid; }
         /// <summary>商船の払い（代金＋陸の運賃・自国の通貨）の年の和。</summary>
         internal double Paid;
+        /// <summary>乗組：欲しい労働・届いて払えた労働・払った賃金（自国の通貨）の年の和。</summary>
+        internal double CrewWant, CrewGot, Wages;
+        internal void CrewPaid(double want, double got, double paid) { CrewWant += want; CrewGot += got; Wages += paid; }
         /// <summary>帆船の値段を割った州×月の数：内陸の 3 つ〔全部・0.1 未満・4 超〕、港の 3 つ〔同じ〕。</summary>
         internal readonly long[] Px = new long[6];
         /// <summary>帆船の値段が 0.1 を割った（前の月は 0.1 以上）州×月の数と、その前の月の〈注文÷売れる在庫〉の和（在庫 0 の月は足さない）。</summary>
@@ -749,6 +752,13 @@ public static partial class Instruments
         if (w is null) return "nan\tnan\tnan\tnan\tnan\tnan\tnan\tnan\tnan";
         if (!ShipBuys.TryGetValue(w, out var b)) b = new ShipBuy();
         return string.Join('\t', F(b.Paid), L(b.Px[0]), L(b.Px[1]), L(b.Px[2]), L(b.Px[3]), L(b.Px[4]), L(b.Px[5]), L(b.Fell), F(b.FellRatio));
+    }
+    /// <summary>trnation_s の右端の 4 列：乗組の欲しい労働・届いた労働・賃金の年の和と、年の終わりの乗組のそろう割合（国が見つからない行は nan）。</summary>
+    internal static string ShipCrewCols(World? w)
+    {
+        if (w is null) return "nan\tnan\tnan\tnan";
+        if (!ShipBuys.TryGetValue(w, out var b)) b = new ShipBuy();
+        return string.Join('\t', F(b.CrewWant), F(b.CrewGot), F(b.Wages), F(Transport.CrewFill(w, w.Coef)));
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, ShipBuy> ShipBuys = new();
     /// <summary>月の買いの蓄え。trnation_s を書かない走りでは null＝溜めない。</summary>

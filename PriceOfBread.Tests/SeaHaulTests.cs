@@ -8,12 +8,12 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>線 fx/seahaul：海の荷に距離と港の待ちを持たせる（設計 root1229_seahaul.md 版 2 の段 3・事前登録 measurements/fx_seahaul_20261229_prereg.txt の H1〜H26）。
-/// 期待は設計の値（帆船 4,430 km/月・港 1.1 か月、汽船 11,500 km/月・港 0.35 か月・石炭 0.184、1 隻の積む重さ 55）から手で書いた数か、その場の手の式。Transport の関数の値を期待に使わない。
+/// 期待は設計の値（帆船 4,430 km/月・港 1.1 か月、汽船 11,500 km/月・港 0.35 か月・石炭 0.31、1 隻の積む重さ 6・乗組 0.013 は線 fx/portprice）から手で書いた数か、その場の手の式。Transport の関数の値を期待に使わない。
 /// 盤：イギリスとフランス（陸でつながらない）・1 財・重さで数える。海の km は道の表で置き換えられないので、清算の盤では〈速さ〉を（実の km÷置きたい km）倍して、置きたい km の時間にする。</summary>
 [Collection("Instruments")]
 public class SeaHaulTests
 {
-    private const double VSail = 4430, VSteam = 11500, PSail = 1.1, PSteam = 0.35, Load = 55;
+    private const double VSail = 4430, VSteam = 11500, PSail = 1.1, PSteam = 0.35, Load = 6, CoalQ = 0.31, Crew = 0.013;
     private static void Near(double want, double got, string what, double tol = 1e-9) => Assert.True(Math.Abs(got - want) <= tol * Math.Max(1.0, Math.Abs(want)), $"{what}：期待 {want:R}・実際 {got:R}");
     private static long Bits(double x) => BitConverter.DoubleToInt64Bits(x);
     private static Region[] Ports(World w) => w.Regions.Where(r => { var c = Climate.CityCoord(r.Name); return r.IsPort && r.Tier != RegionTier.Colonial && r.MerchantPop is not null && (c.Lat != 0 || c.Lon != 0); }).ToArray();
@@ -22,7 +22,7 @@ public class SeaHaulTests
     public void 値は設計のとおり()
     {
         var c = new Coefficients();
-        Assert.Equal((VSail, VSteam, PSail, PSteam, 0.184, Load), (c.ShipSailKmPerMonth, c.ShipSteamKmPerMonth, c.ShipSailPortMonths, c.ShipSteamPortMonths, c.ShipSteamCoalPerMonth, c.ShipLoadPerUnit));
+        Assert.Equal((VSail, VSteam, PSail, PSteam, CoalQ, Load, Crew), (c.ShipSailKmPerMonth, c.ShipSteamKmPerMonth, c.ShipSailPortMonths, c.ShipSteamPortMonths, c.ShipSteamCoalPerMonth, c.ShipLoadPerUnit, c.ShipCrewPerLoad));
         Assert.Equal(30.0, c.TransportCapPerUnit);   // 線路は前のまま
     }
 
@@ -73,7 +73,7 @@ public class SeaHaulTests
             double q0 = Q(); typeof(Transport).GetMethod("BuyShipFuel", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [w, c]); return Q() - q0;
         }
         double a = Coal(2000), b = Coal(8000);
-        Near(1000 * 0.184 * (2000 / VSteam) / (2000 / VSteam + 0.35), a, "2,000 km の石炭", 1e-6); Near(1000 * 0.184 * 0.332, a, "設計の数", 2e-3); Near(1000 * 0.184 * 0.665, b, "設計の数", 2e-3); Near(2.00, b / a, "比", 5e-3);
+        Near(1000 * CoalQ * (2000 / VSteam) / (2000 / VSteam + 0.35), a, "2,000 km の石炭", 1e-6); Near(1000 * CoalQ * 0.332, a, "設計の数", 2e-3); Near(1000 * CoalQ * 0.665, b, "設計の数", 2e-3); Near(2.00, b / a, "比", 5e-3);
     }
 
     /// <summary>H21：設備が全ての州の潜在量と同じなら港で待たない＝汽船の倍は速さの比 2.596 だけ。港の月をいくつに替えても、倍も買いの費用の比も動かない。</summary>
@@ -83,12 +83,12 @@ public class SeaHaulTests
         (double Mult, double Ratio) Run(double sail, double steam)
         {
             var w = Nation(); var c = w.Coef; c.ShipSailPortMonths = sail; c.ShipSteamPortMonths = steam; Cargo(w.Regions[0], w.Regions[1], 100, 5000); foreach (var r in w.Regions) r.PortCapacity = r.LastTradePotential;
-            w.Discovered[Catalog.DiscoveryRowOf(Catalog.SteamshipId, "")] = true; foreach (var r in w.Regions) { r.Discovered = w.Discovered; r.Markets[Catalog.CrudeOilId].LastProduced = 0; r.Markets[Catalog.CoalId].Price = 0.5; r.Markets[Catalog.SteamshipId].Stock = 1; }
+            w.Discovered[Catalog.DiscoveryRowOf(Catalog.SteamshipId, "")] = true; foreach (var r in w.Regions) { r.Discovered = w.Discovered; r.Markets[Catalog.CrudeOilId].LastProduced = 0; r.Markets[Catalog.CoalId].Price = 0.5; r.Markets[Catalog.SteamshipId].Stock = 1; r.Markets[Catalog.LaborId].Price = 0.5; }
             var v = Transport.ViewShips(w, c); return (v.SteamMult, v.Cost(c, Catalog.SteamshipId, 2.0) / v.Cost(c, Catalog.SailingShipId, 1.0));
         }
         var a = Run(PSail, PSteam); var b = Run(9, 0.1);
         Near(VSteam / VSail, a.Mult, "汽船の倍"); Near(2.596, a.Mult, "設計の数", 5e-4); Assert.Equal(Bits(a.Mult), Bits(b.Mult)); Assert.Equal(Bits(a.Ratio), Bits(b.Ratio));
-        Near((2.0 + 0.184 * 0.5 / 0.02) / (VSteam / VSail), a.Ratio, "買いの費用の比＝(値段＋一生の石炭)÷倍（海にいる割合 1）");
+        double men = Load * Crew * 0.5 / 0.02; Near((2.0 + men + CoalQ * 0.5 / 0.02) / (1.0 + men) / (VSteam / VSail), a.Ratio, "買いの費用の比＝(値段＋一生の乗組＋一生の石炭)÷(帆船の値段＋一生の乗組)÷倍（海にいる割合 1）");
     }
 
     /// <summary>H18：州の並びを逆にしても、目標・船の力・取り分の和・土地の損得の船の費用は全ビット同じ（汽船の混ざった船隊・設備の在る州と無い州）。</summary>
@@ -101,17 +101,17 @@ public class SeaHaulTests
         var a = Read(); w.Regions.Reverse(); Assert.Equal(a, Read()); Assert.All(a, x => Assert.True(BitConverter.Int64BitsToDouble(x) > 0));
     }
 
-    /// <summary>H22：国の船が足りなくても、設備が潜在量に届いた港へは投資家も国庫も払わない（もう待ちが無い）。設備が 1 足りなければ両方が払う。</summary>
+    /// <summary>H22：港の得が大きくても、減った後の設備が潜在量を超える港へは投資家も国庫も払わない（もう待ちが無い）。減った後に 1 足りなければ両方が払う。得が 0 の国は、待ちが在っても払わない。</summary>
     [Theory]
-    [InlineData(0, false)]
+    [InlineData(-1, false)]
     [InlineData(1, true)]
     public void H22_待ちの残っていない港へは投資家も国庫も払わない(double shortBy, bool pays)
     {
         var w = Nation(); var c = w.Coef; w.WarmupFrozen = false; w.Discovered[Discovery.SteamRow] = true; w.FiscalCapacityPerMonth = new MoneyPerMonth(100);
-        var r = w.Regions.First(x => x.IsPort && x.InvestorPopIndex >= 0); r.LastPortThroughput = 1000; r.LastTradePotential = 500; r.PortCapacity = 500 - shortBy;
-        w.ShipCapacity = 1; foreach (var x in w.Regions) x.LastTradeThrottle = 1.0; var cut = w.Regions.First(x => !ReferenceEquals(x, r)); cut.LastTradeThrottle = 0.1;   // 切られたのは別の州＝国の船が足りない
-        Assert.Equal(pays, MultiNationSim.PortInvestorGate(w, r, false)); Assert.Equal(pays, w.PortStateRequest(r, 1000) > 0);
-        cut.LastTradeThrottle = 1.0; Assert.False(MultiNationSim.PortInvestorGate(w, r, false)); Assert.Equal(0.0, w.PortStateRequest(r, 1000));   // 国の船が足りていれば、待ちが在っても払わない
+        var r = w.Regions.First(x => x.IsPort && x.InvestorPopIndex >= 0); r.LastPortThroughput = 1000; r.LastTradePotential = 500; r.PortCapacity = (500 - shortBy) / 0.992; r.Pops[r.InvestorPopIndex].SetSavings(1e6); SeaBoard.PortsPay(c);
+        var v = Transport.ViewPorts(w, c, false); Near(1000, v.Throughput, "取扱高の和"); var bill = Transport.PortBillOf(w, r, c, v, new Share(1.0));
+        Assert.Equal(pays, bill.Investor > 0); Assert.Equal(pays, w.PortStateRequest(r, v) > 0); Near(pays ? 1 : 0, bill.Units, "足したい設備", 1e-9);
+        c.ShipSailPortMonths = 0; v = Transport.ViewPorts(w, c, false); Assert.Equal(0.0, w.PortStateRequest(r, v)); Assert.Equal(0.0, Transport.PortBillOf(w, r, c, v, new Share(1.0)).Investor);
     }
 
     /// <summary>H23：国の荷の km だけを 2 倍にし、船も目標に合わせて増やすと、国の無い土地の船の見込みは変わらない（見込みは船腹そのものでなく、今の船が運べる重さで読む）。帆船だけの国では着手の前と同じ〈重さ×月の減り×値段÷30〉。</summary>
@@ -133,13 +133,13 @@ public class SeaHaulTests
     {
         var w = Nation(); var c = w.Coef; Cargo(w.Regions[0], w.Regions[1], 1000, 6000); w.CostPriceLevel = 1.3; w.ShipCapacity = 900; w.ShipSteamShare = new Share(0.25); w.Region.Markets[Catalog.CrudeOilId].LastProduced = 0;
         double sail = 6000 / VSail + PSail, steam = 6000 / VSteam + PSteam, m = sail / steam, mix = 0.75 + 0.25 * m, sea = 6000 / VSteam / steam;
-        double carry = 900 * mix / (sail / 2), per = 0.75 * 0.02 * Catalog.RefPrices[Catalog.SailingShipId] + 0.25 * (0.02 * Catalog.RefPrices[Catalog.SteamshipId] + 0.184 * sea * Catalog.RefPrices[Catalog.CoalId]);
+        double carry = 900 * mix / (sail / 2), per = 0.75 * 0.02 * Catalog.RefPrices[Catalog.SailingShipId] + 0.25 * (0.02 * Catalog.RefPrices[Catalog.SteamshipId] + CoalQ * sea * Catalog.RefPrices[Catalog.CoalId]);
         double want = carry / 30 * per / mix * 1.3;
         Near(want, Diplomacy.LandRatesOf(w, c).ShipPerBurden, "本体");
         Near(want, (double)typeof(Instruments).GetMethod("LandShipBill", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [w, c])!, "計器");
     }
 
-    /// <summary>H26：買った汽船 1 隻は船腹（積める重さ）へ 55 だけ足し、働きの倍は割合の側で効く。足りない分は船の力で数えるので、汽船は帆船の 1/倍 の隻数で足りる。</summary>
+    /// <summary>H26：買った汽船 1 隻は船腹（積める重さ）へ 6 だけ足し、働きの倍は割合の側で効く。足りない分は船の力で数えるので、汽船は帆船の 1/倍 の隻数で足りる。</summary>
     [Fact]
     public void H26_汽船は帆船と同じ重さを積み_倍の分だけ少ない隻数で足りる()
     {
