@@ -83,37 +83,28 @@ public static class ProductionFlow
     {
         var f = Seats(w, good);
         if (f.Valid || good < 0) return f;
-        double seats = 0, workers = 0, eps = w.Coef.TargetStockFloor;
+        double seats = 0, workers = 0;
         foreach (var rg in w.Regions)
-        {
-            double perW = HeadsPerLabor(rg, Catalog.LaborId, PopClass.Worker, eps), perF = HeadsPerLabor(rg, Catalog.FarmLaborId, PopClass.Peasant, eps), perA = HeadsPerLabor(rg, Catalog.AdvLaborId, PopClass.Engineer, eps);
             foreach (var p in rg.Producers)
             {
                 if (p.GoodId != good || p.Bankrupt) continue;
-                foreach (var inp in p.Inputs)
-                {
-                    double per = inp.GoodId == Catalog.LaborId ? perW : inp.GoodId == Catalog.FarmLaborId ? perF : inp.GoodId == Catalog.AdvLaborId ? perA : 0;
-                    if (!(per > 0)) continue;
-                    seats += p.Capacity * inp.QtyPerOutput * per;
-                    workers += p.MadeOutput * inp.QtyPerOutput * per;   // (2102) c314lb 雇った労働＝作った量×投入の量（使わなかった労働は売り手へ戻る）
-                }
+                seats += LaborHeads(p, p.Capacity);
+                workers += LaborHeads(p, p.MadeOutput);   // (2102) c314lb 雇った労働＝作った量×投入の量（使わなかった労働は売り手へ戻る）
             }
-        }
         return new SeatLine(seats, workers, 0);
     }
 
     /// <summary>労働の財の担い手の階級（工場労働＝労働者・農業労働＝農民・高度労働＝技師）。労働の財でなければ −1。</summary>
     public static int LaborClass(int labId) => labId == Catalog.LaborId ? PopClass.Worker : labId == Catalog.FarmLaborId ? PopClass.Peasant : labId == Catalog.AdvLaborId ? PopClass.Engineer : -1;
 
-    /// <summary>労働 1 単位あたりの人数（その州の担い手の層の人数÷その労働の今月の供給）。供給が事実上無い州は 0。</summary>
-    private static double HeadsPerLabor(Region rg, int labId, int classId, double eps)
+    /// <summary>(2414) c384led 作り手が <paramref name="output"/> を作るのに使う労働を、丸ごと働く 1 人（1 席＝SlotLaborPerHead 単位）の人数へ換算した和。従業員の換算の 1 本（工場の席の数え方と同じ）。
+    /// 旧は労働の担い手の層の人数÷今月の供給＝子・老・自給中・仕事の無い人の頭数も入っていた。</summary>
+    public static double LaborHeads(Producer p, double output)
     {
-        if (labId < 0 || labId >= rg.Markets.Length) return 0;
-        double lp = rg.Markets[labId].LastProduced;
-        if (!(lp > eps)) return 0;   // 生産のページの量の足切り（TargetStockFloor）と同じ
-        double size = 0;
-        foreach (var p in rg.Pops) if (p.ClassId == classId) size += p.Size;
-        return size / lp;
+        double units = 0;
+        foreach (var inp in p.Inputs)
+            if (Catalog.IsLaborGood(inp.GoodId)) units += output * inp.QtyPerOutput;
+        return LaborSupply.FullTimeHeads(units);
     }
 
     /// <summary>席の棒＝労働者（赤＝手工業の側）・機械（青＝工業化の側）・空き（灰）。満ちれば席いっぱい。</summary>
