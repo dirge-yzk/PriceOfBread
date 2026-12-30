@@ -17,7 +17,7 @@ public class LaborClosedTests
     private static (double price, double rw, long runs) Run(bool closedStep, double priceOverRef, double demand, double supply, MinimumWageLaw law = MinimumWageLaw.None, double floorOverPrice = 0)
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        if (law != MinimumWageLaw.None) sim.Run(2);   // 法の床（籠×担い手÷能力）は助走の後でないと 0（同名の旧クラス LaborMarketFormTests は (1175) で消えて main に無い）
+        if (law != MinimumWageLaw.None) sim.Run(2);   // 法の床（籠×担い手÷能力）は助走の後でないと 0（LaborMarketFormTests と同じ）
         var r = sim.World.Region; var c = sim.World.Coef;
         if (law == MinimumWageLaw.None)
             foreach (var g in r.Goods) { var m0 = r.Markets[g.Id]; m0.LastDemand = 0; m0.LastProduced = 0; }   // 他の財は死んだ財（動かさない）。法の床の世界では籠（需要のある主食の値段）が要る＝止めない（他の財は同じに動く）
