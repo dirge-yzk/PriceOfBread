@@ -399,7 +399,6 @@ public class TradeClearingTests
                 need[r] = Math.Max(0, xNeed);   // 払いの安い盤（売り値は買い手の値段の 1/10 ほど）＝先読みは必要の側を切らない（下の対照が上界に届くことで確かめる）
             }
         Assert.True(need.Count >= 2, "調べた買い手の州が少ない " + need.Count);   // (1172) 対照の件数
-        sim.Nations[0].World.ShipCapacity = 0;   // 売り手の国の船も 0＝売り手の側にも通らなかった荷が立つ（どちらの側も、自分の国の船が尽きた時だけ・線 fx/freightcost）
         sim.Market.Step(sim.Nations, sim.Coef);
         double pot = 0, got = 0, maxRatio = 0;
         foreach (var (r, x) in need)
@@ -422,7 +421,7 @@ public class TradeClearingTests
         var (sim, g, seller, seller2, _) = Make(WorldData.ByName("イギリス"), WorldData.ByName("フランス"));
         var uk = sim.Nations[0].World; var w = sim.Nations[1].World;
         Assert.True(uk.Regions.Contains(seller) && uk.Regions.Contains(seller2), "売り手が英の州でない（テスト前提の破れ）");
-        w.ShipCapacity = 0;
+        uk.ShipCapacity = w.ShipCapacity = 0;   // 海の荷は両端のどちらの国の船でも運べる＝閉じるのは両方が 0 の時
         foreach (var n in sim.Nations) foreach (var r in n.World.Regions)
             {
                 foreach (var m in r.Markets) if (!ReferenceEquals(m, r.Markets[g])) { m.LastDemand = 0; m.TargetStock = 0; m.LastProduced = 0; }

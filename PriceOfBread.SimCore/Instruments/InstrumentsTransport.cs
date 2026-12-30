@@ -26,9 +26,9 @@ public static partial class Instruments
     }
     sealed class TrNat
     {
-        public double Paid, PaidLand, PaidDomestic, PaidLandDomestic, Received, WKmReal;
+        public double Paid, PaidLand, PaidDomestic, PaidLandDomestic, Received, ReceivedSea, WKmReal;
         public double LandSellerSideIn, LandBuyerSideIn, LandInToOwnCarriers;   // LandInToOwnCarriers〔履歴 InstrumentsTransport.cs#5〕
-        public double LandInMonthWeighted, PendLand, PendRecv;   // (1924) 月の重み：清算 1 回ごとの〈国の中の陸脚の運賃×その国の受け取り÷世界の受け取り〉の年の和・Pend＝今の清算の溜め
+        public double LandInMonthWeighted, PendLand, PendRecv;   // (1924) 月の重み：清算 1 回ごとの〈国の中の陸脚の運賃×その国の受け取り÷世界の受け取り〉の年の和（海の荷の運賃は運んだ国へ直に渡るので、LandInToOwnCarriers とは一致しない＝腕の木どうしの比べだけに使う）・Pend＝今の清算の溜め
         public bool InPend;
         public double LocoImport;   // (1477) 越境の機関車の成約の量（買い手の国・年の和）
     }
@@ -117,7 +117,7 @@ public static partial class Instruments
         if (!cross) { nb.PaidDomestic += freight; nb.PaidLandDomestic += frLand; }
         else if (good == buyer.Coef.LocoGoodId) nb.LocoImport += qty;   // (1477)
         string sName = NameOf(seller);
-        var ns = ReferenceEquals(sName, a.LastSName) && a.LastS is not null ? a.LastS : (a.LastS = TrNatOf(a, a.LastSName = sName));   // 戻る額＝その国の船腹の比（清算の運賃の配りと同じ値）〔履歴 InstrumentsTransport.cs#12〕
+        var ns = ReferenceEquals(sName, a.LastSName) && a.LastS is not null ? a.LastS : (a.LastS = TrNatOf(a, a.LastSName = sName));   // 戻る額＝この荷の運賃のうち自国の船主が受け取る割合（海の荷は運んだ船の時間の比・陸の荷は船の力の比＝清算の配りと同じ値）〔履歴 InstrumentsTransport.cs#12〕
         ns.LandSellerSideIn += frLandS; ns.LandInToOwnCarriers += frLandS * shipShareSeller;
         nb.LandBuyerSideIn += frLandB; nb.LandInToOwnCarriers += frLandB * shipShareBuyer;
         ns.PendLand += frLandS; nb.PendLand += frLandB;   // (1924) 月の重み用の溜め（TradeDeal の shipShare を写さない）
@@ -132,10 +132,13 @@ public static partial class Instruments
         RailDealSide(m, buyer, buyerR, rt.TerrBuyer * rt.RatioBuyer, rt.EqBook > 0 ? freight * rt.EqLandBuyer / rt.EqBook : 0.0);
     }
 
-    /// <summary>清算の終わりに世界の船腹の比で配った運賃（金建て・国ごと）。<c>BilateralMarket</c> の <c>World.Transfer</c> の直前・読むだけ。</summary>
-    internal static void TradeFreightReceived(InternationalMarket m, World owner, double gold)
+    /// <summary>番人用：国の、買い手として払った運賃・船主の受け取り・その内の自国の船が運んだ海の荷の分（金・年の途中の和）。</summary>
+    internal static (double Paid, double Received, double Sea) FreightPeek(InternationalMarket m, World w) => TrAccs.TryGetValue(m, out var a) && a.Nats.TryGetValue(NameOf(w), out var n) ? (n.Paid, n.Received, n.ReceivedSea) : (0, 0, 0);
+
+    /// <summary>清算の終わりに船主へ渡した運賃（金建て・国ごと。sea＝その内、自国の船が運んだ海の荷の分。残りは陸の荷の袋を船の力の比で配った分）。<c>BilateralMarket</c> の <c>World.Transfer</c> の直前・読むだけ。</summary>
+    internal static void TradeFreightReceived(InternationalMarket m, World owner, double gold, double sea)
     {
-        var a = TrOf(m); var n = TrNatOf(a, NameOf(owner));
+        var a = TrOf(m); var n = TrNatOf(a, NameOf(owner)); n.ReceivedSea += sea;
         if (n.PendRecv > 0) a.FlushPend();   // (1924) 同じ国の 2 度目の配り＝次の清算（運賃が線路の分だけの清算も区切る）
         n.Received += gold; n.PendRecv += gold; a.PendRecvSum += gold; a.PendRecvOpen = true;
         if (!n.InPend) { n.InPend = true; a.Pend.Add(n); }
@@ -189,7 +192,9 @@ public static partial class Instruments
         + "\tshipWantCapPerYear\tshipOrderCapPerYear\tshipReservedCapPerYear\tshipShortMoneyCapPerYear\tshipShortStockCapPerYear\tshipBoughtSailCapPerYear\tshipBoughtSteamCapPerYear"   // 商船の注文と買い（ShipBuy・船の力＝帆船の時間の単位）
         + "\tshipPowerSailTimeEnd\tshipSteamMultEnd\tseaPotentialWeightEnd\tseaHaulKmIndex\tseaPortWaitShareEnd"
         + "\tshipPaidPerYear\tsailInlandRegionMonths\tsailInlandLowRegionMonths\tsailInlandHighRegionMonths\tsailPortRegionMonths\tsailPortLowRegionMonths\tsailPortHighRegionMonths\tsailFellRegionMonths\tsailFellOrderPerStockSum"
-        + "\tcrewWantLaborPerYear\tcrewGotLaborPerYear\tcrewPaidPerYear\tcrewFillShareEnd";   // 年の終わりの船の力・汽船の倍・海の潜在量の和・海の運びの和（×2÷潜在量＝荷の平均の海の km）・港で待つ重さの割合
+        + "\tcrewWantLaborPerYear\tcrewGotLaborPerYear\tcrewPaidPerYear\tcrewFillShareEnd"
+        + "\tfreightReceivedSeaGoldPerYear";   // 自国の船が運んだ海の荷の運賃（freightReceivedGoldPerYear の内。残りは陸の荷の袋の分）
+    // 右端の列の内：年の終わりの船の力・汽船の倍・海の潜在量の和・海の運びの和（×2÷潜在量＝荷の平均の海の km）・港で待つ重さの割合
     const string TrStatHeader = "scope\tyear\tnation\tregion\tterrainCode\tlat\tlon\tareaKm2\tareaWithin1000KmKm2\tmeanHaulKm\tmeanHaulWithin1000KmKm\tportFlag\tpopulationK\turbanPopulationK\t"
         + "factoryOutputValuePerMonth\tgatherOutputValuePerMonth\toutputWeightPerMonth\tname\tvalue\trefValue";
 
@@ -219,7 +224,7 @@ public static partial class Instruments
             foreach (var sn in sim.Nations) if (NameOf(sn.World) == kv.Key) { w = sn.World; break; }
             sk.TrNat.WriteLine(string.Join('\t', TrI(year), kv.Key, w is null ? "nan" : Discovery.RailTransport(w.Discovered) ? "1" : "0", F(n.Paid), F(n.PaidLand), F(n.PaidDomestic), F(n.PaidLandDomestic), F(n.Received), F(n.WKmReal),
                 F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w), RailNatGoodCols(w, n),
-                ShipNatCols(w), TargetNatCols(w), ShipLandCols(w), F(n.LandInMonthWeighted), ShipBuyCols(w), ShipWorkCols(w), ShipPriceCols(w), ShipCrewCols(w)));
+                ShipNatCols(w), TargetNatCols(w), ShipLandCols(w), F(n.LandInMonthWeighted), ShipBuyCols(w), ShipWorkCols(w), ShipPriceCols(w), ShipCrewCols(w), F(n.ReceivedSea)));
         }
         RailNatClear(sim);   // (1477)
         if (year % TrSnapEveryYears == 0)

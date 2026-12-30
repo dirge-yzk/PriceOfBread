@@ -21,6 +21,8 @@ public class SeaLandFreightTests
         public readonly Dictionary<World, double> Sea = []; public readonly HashSet<World> Manual = [];
         /// <summary>州 r の国の船（その国の全ての港が同じ 1 つの残りを使う）。</summary>
         public void Ships(Region r, double weight) => Sea[Nation(r)] = weight;
+        /// <summary>州 r の国だけが船を持ち、両端の分で重さ weight まで運べる（ほかの国の船は 0）＝国をまたぐ荷も国内の荷も、ちょうど weight で尽きる。</summary>
+        public void Only(Region r, double weight) { foreach (var n in Sim.Nations) Sea[n.World] = 0; Ships(r, 2 * weight); }
         public void Place()
         {
             foreach (var n in Sim.Nations)
@@ -110,12 +112,12 @@ public class SeaLandFreightTests
     }
 
     [Fact]
-    public void A2_海の成約は両端の海の容量で止まり続く財は0()
+    public void A2_海の成約は運べる国の海の容量で止まり続く財は0()
     {
         foreach (bool buyerBound in new[] { true, false })
         {
             var b = Make(); var s = Ports(b, Uk)[0]; var t = Ports(b, Fr)[0];
-            b.Ships(buyerBound ? t : s, 100);
+            b.Only(buyerBound ? t : s, 100);
             b.Sell(s, t, 1.2, 1e6, viaLand: false); b.Buy(t, 2.0, 5e5);
             // 続く財（重さあたりの値段が低い＝後に清算する財）も同じ 2 州で欲しがる
             int g2 = Next(b); Other(b, g2, s, t);
@@ -146,7 +148,7 @@ public class SeaLandFreightTests
     {
         // 買い手の港 t：財 G を陸の売り手 l から大きく買い（重さは容量 100 をはるかに超える）、続く財を海の売り手から買う
         var b = Make(); var s = Ports(b, Uk)[0]; var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step();
-        b.Ships(t, 100); int g2 = Next(b);
+        b.Only(t, 100); int g2 = Next(b);
         b.Sell(l, t, 1.2, 1e6, viaLand: true); b.Buy(t, 2.0, 9000); Other(b, g2, s, t); b.Step();
         Eq(9000, b.M(t).LastImport, "陸の成約");
         Eq(Math.Min(300, 100 / Catalog.TransportWeight(g2)), t.Markets[g2].LastImport, "海の成約（容量 100 が丸ごと残っている）");
@@ -155,12 +157,12 @@ public class SeaLandFreightTests
     // ───────── B 候補の入れ替えと値段 ─────────
 
     [Fact]
-    public void B1_陸が最良で海が二番目_買い手の海が0なら海の着値は値段を下げない()
+    public void B1_陸が最良で海が二番目_両端の船が0なら海の着値は値段を下げない()
     {
         foreach (bool open in new[] { false, true })
         {
             var b = Make(); var s = Ports(b, Uk)[0]; var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step();
-            b.Ships(t, open ? 1e6 : 0);
+            if (!open) b.Only(t, 0);
             double f = b.Sell(l, t, 1.2, 1e4, viaLand: true); b.Sell(s, t, 1.25, 1e4, viaLand: false); b.Buy(t, 2.0, 10); b.Step();
             Eq(10, b.M(l).LastExport, "陸の成約"); Eq(0, b.M(s).LastExport, "海の成約");
             Eq(open ? 1.25 : 2.0, b.Paid(t, f), "成約の値段");
@@ -170,44 +172,45 @@ public class SeaLandFreightTests
     }
 
     [Fact]
-    public void B2_海が最良で買い手の海が0なら陸で成約し海の潜在量は買い手の側だけ()
+    public void B2_海が最良で両端の船が0なら陸で成約し海の潜在量は両側に1度ずつ()
     {
-        var b = Make(); var uk = Ports(b, Uk); var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step(); b.Ships(t, 0);
+        var b = Make(); var uk = Ports(b, Uk); var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step(); b.Only(t, 0);
         b.Sell(uk[0], t, 1.2, 100, false); b.Sell(uk[1], t, 1.25, 100, false); double f = b.Sell(l, t, 1.4, 100, true); b.Buy(t, 2.0, 10); b.Step();
         Eq(10, b.M(l).LastExport, "陸の成約"); Eq(2.0, b.Paid(t, f), "成約の値段");
-        Eq(0, b.SeaPot(uk[0]), "一番安い海の売り手（自分の国の船は余る＝立てない・線 fx/freightcost）"); Eq(10, b.SeaPot(t), "買い手"); Eq(0, b.SeaPot(uk[1]), "二番目の海の売り手");
+        Eq(10, b.SeaPot(uk[0]), "一番安い海の売り手"); Eq(10, b.SeaPot(t), "買い手"); Eq(0, b.SeaPot(uk[1]), "二番目の海の売り手");
     }
 
     [Fact]
-    public void B3_途中で買い手の海が尽きると海の候補をまとめて外し残りは陸で成約する()
+    public void B3_途中で船が尽きると海の候補をまとめて外し残りは陸で成約する()
     {
-        var b = Make(); var uk = Ports(b, Uk); var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step(); b.Ships(t, 4 * b.W);
+        var b = Make(); var uk = Ports(b, Uk); var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step(); b.Only(t, 4 * b.W);
         double f1 = b.Sell(uk[0], t, 1.2, 100, false); b.Sell(uk[1], t, 1.25, 100, false); double f2 = b.Sell(l, t, 1.4, 100, true); b.Buy(t, 2.0, 10); b.Step();
         Eq(4, b.M(uk[0]).LastExport, "海の成約"); Eq(6, b.M(l).LastExport, "陸の成約"); Eq(0, b.M(uk[1]).LastExport, "二番目の海の売り手の成約");
         double debt = t.MerchantPop!.Debt.Value * b.Fx(t) / b.Unit;
         Eq(4 * 1.25 / f1 + 6 * 2.0 / f2, debt, "払い（海 4 単位は二番目の着値 1.25・陸 6 単位は買い手の値段 2.0）");
-        Eq(4, b.SeaPot(uk[0]), "一番安い海の売り手（通った 4 だけ＝自分の国の船は余る）"); Eq(10, b.SeaPot(t), "買い手"); Eq(0, b.SeaPot(uk[1]), "二番目の海の売り手");
+        Eq(10, b.SeaPot(uk[0]), "一番安い海の売り手（通った 4＋通らなかった 6）"); Eq(10, b.SeaPot(t), "買い手"); Eq(0, b.SeaPot(uk[1]), "二番目の海の売り手");
         Eq(6, b.LandPot(t), "買い手の陸の潜在量（港の州＝海の荷は陸を通らない）");
     }
 
     /// <summary>B3 の続き：尽きた後に残る海の候補は、陸が最良になった時の二番目にもならない（海 1.2・陸 1.22・海 1.25）。最良の 1 つだけを外す実装なら、陸の値段が使えない海の 1.25 に下がる。</summary>
     [Fact]
-    public void B3b_買い手の海が尽きた後は残りの海の候補が陸の値段を下げない()
+    public void B3b_船が尽きた後は残りの海の候補が陸の値段を下げない()
     {
-        var b = Make(); var uk = Ports(b, Uk); var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step(); b.Ships(t, 4 * b.W);
+        var b = Make(); var uk = Ports(b, Uk); var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step(); b.Only(t, 4 * b.W);
         double f1 = b.Sell(uk[0], t, 1.2, 100, false); b.Sell(uk[1], t, 1.25, 100, false); double f2 = b.Sell(l, t, 1.22, 100, true); b.Buy(t, 2.0, 10); b.Step();
         Eq(4, b.M(uk[0]).LastExport, "海の成約"); Eq(6, b.M(l).LastExport, "陸の成約");
         Eq(4 * 1.22 / f1 + 6 * 2.0 / f2, t.MerchantPop!.Debt.Value * b.Fx(t) / b.Unit, "払い（海 4 単位は二番目の陸 1.22・陸 6 単位は買い手の値段 2.0）");
-        Eq(4, b.SeaPot(uk[0]), "一番安い海の売り手"); Eq(0, b.SeaPot(uk[1]), "陸より高い海の売り手");
+        Eq(10, b.SeaPot(uk[0]), "一番安い海の売り手"); Eq(0, b.SeaPot(uk[1]), "陸より高い海の売り手");
     }
 
     [Fact]
-    public void B4_売り手だけ海が0なら使える海の着値が値段を決め買い手の海の潜在量には立たない()
+    public void B4_船の無い国の中の売り手は外れ_外国の船で運べる海の着値が値段を決める()
     {
-        var b = Make(); var uk = Ports(b, Uk); var (x, t) = SeaPairWithLand(b); var l = LandOnly(Inland(b, Fr)[0]); b.Step(); b.Ships(uk[0], 0);   // x＝買い手と同じ国（海が使える）の港
-        b.Sell(uk[0], t, 1.1, 100, false); double f = b.Sell(l, t, 1.2, 100, true); b.Sell(x, t, 1.25, 100, false); b.Buy(t, 2.0, 10); b.Step();
+        var b = Make(); var uk = Ports(b, Uk); var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step(); b.Ships(t, 0);
+        var x = b.Node.First(r => r.IsPort && b.Nation(r) == b.Nation(t) && !r.LastPortFrozen && double.IsInfinity(PathGraph.LandDistanceKm(Climate.CityCoord(r.Name).Lat, Climate.CityCoord(r.Name).Lon, Climate.CityCoord(t.Name).Lat, Climate.CityCoord(t.Name).Lon)));   // x＝買い手と同じ国の、陸でつながらない港（国の船が 0＝運べない）
+        b.Sell(x, t, 1.1, 100, false); double f = b.Sell(l, t, 1.2, 100, true); b.Sell(uk[0], t, 1.25, 100, false); b.Buy(t, 2.0, 10); b.Step();
         Eq(10, b.M(l).LastExport, "陸の成約"); Eq(1.25, b.Paid(t, f), "成約の値段");
-        Eq(10, b.SeaPot(uk[0]), "海の尽きた売り手"); Eq(0, b.SeaPot(t), "買い手"); Eq(0, b.SeaPot(x), "使えたが選ばれない売り手");
+        Eq(10, b.SeaPot(x), "船の無い国の中の売り手"); Eq(10, b.SeaPot(t), "買い手（海で運びたかった 10）"); Eq(0, b.SeaPot(uk[0]), "使えたが選ばれない売り手");
     }
 
     /// <summary>海の道が選ばれ、陸でもつながるフランスの港の組（海の着値＜陸の着値）。</summary>
@@ -238,7 +241,7 @@ public class SeaLandFreightTests
             if (first) { Eq(10, b.SeaPot(s), "売り手の海の潜在量"); Eq(10, b.SeaPot(t), "買い手の海の潜在量（同じ国＝買い手の海も使えない）"); Eq(10, b.LandPot(s), "売り手の陸の潜在量"); }
             else { foreach (var r in new[] { s, t }) Eq(5, b.SeaPot(r), "2 回目の清算の海の潜在量（前の 0 と 10 の平均）"); Eq(0, b.LandPot(s), "月の清算は陸の潜在量を書かない"); }
         }
-        var c = Make(); { var s = Ports(c, Uk)[0]; var t = Ports(c, Fr)[0]; c.Ships(s, 0); c.Sell(s, t, 1.2, 100, false); c.Buy(t, 5.0, 10); c.Step(); Eq(0, c.M(t).LastImport, "陸でつながらない相手"); Eq(10, c.SeaPot(s), "同・売り手の海の潜在量"); }
+        var c = Make(); { var s = Ports(c, Uk)[0]; var t = Ports(c, Fr)[0]; c.Only(s, 0); c.Sell(s, t, 1.2, 100, false); c.Buy(t, 5.0, 10); c.Step(); Eq(0, c.M(t).LastImport, "陸でつながらない相手"); Eq(10, c.SeaPot(s), "同・売り手の海の潜在量"); }
     }
 
     // ───────── C 海の通らなかった量 ─────────
@@ -246,7 +249,7 @@ public class SeaLandFreightTests
     [Fact]
     public void C1_同じ在庫を買い手の行の数だけ数えない()
     {
-        var b = Make(); var s = Ports(b, Uk)[0]; var ts = Ports(b, Fr).Take(3).ToList(); Assert.Equal(3, ts.Count); b.Ships(s, 0);
+        var b = Make(); var s = Ports(b, Uk)[0]; var ts = Ports(b, Fr).Take(3).ToList(); Assert.Equal(3, ts.Count); b.Only(s, 0);
         b.Sell(s, ts[0], 1.2, 100, false); foreach (var t in ts) b.Buy(t, 9.0, 100); b.Step();
         foreach (var t in ts) Eq(0, b.M(t).LastImport, "成約");
         Eq(100, b.SeaPot(s), "売り手の海の潜在量（300 でない）");
@@ -255,7 +258,8 @@ public class SeaLandFreightTests
     [Fact]
     public void C2_後から海で売れた分は通らなかった量から引く()
     {
-        var b = Make(); var (s, own) = SeaPairWithLand(b); List<Region> ts = [Ports(b, Uk)[0], own]; b.Ships(ts[0], 0);   // 甲＝船の無いイギリスの港・乙＝売り手と同じ国の港（海の道）
+        var b = Make(); var s = Ports(b, Uk)[0]; b.Ships(s, 0);   // 売り手＝船の無いイギリスの港・甲＝同じ国の、陸でつながらない港（運べない）・乙＝フランスの港（フランスの船で運べる）
+        var far = b.Node.First(r => r.IsPort && b.Nation(r) == b.Nation(s) && !r.LastPortFrozen && r.MerchantPop is not null && double.IsInfinity(PathGraph.LandDistanceKm(Climate.CityCoord(r.Name).Lat, Climate.CityCoord(r.Name).Lon, Climate.CityCoord(s.Name).Lat, Climate.CityCoord(s.Name).Lon))); List<Region> ts = [far, Ports(b, Fr)[0]];
         b.Sell(s, ts[1], 1.2, 100, false); b.Buy(ts[0], 9.0, 100); b.Buy(ts[1], 8.0, 100); b.Step();   // 甲の行が先（値段の高い順）
         Eq(0, b.M(ts[0]).LastImport, "甲"); Eq(100, b.M(ts[1]).LastImport, "乙");
         Eq(100, b.SeaPot(s), "売り手の海の潜在量（200 でない）"); Eq(100, b.SeaPot(ts[0]), "甲の海の潜在量"); Eq(100, b.SeaPot(ts[1]), "乙の海の潜在量");
@@ -284,9 +288,9 @@ public class SeaLandFreightTests
     [Fact]
     public void C5_薄い在庫は安い順に欲しい量まで積む()
     {
-        var b = Make(); var uk = Ports(b, Uk); var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step(); b.Ships(uk[0], 0); b.Ships(uk[1], 0);
+        var b = Make(); var uk = Ports(b, Uk); var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step(); b.Only(uk[0], 0);
         b.Sell(uk[0], t, 1.1, 10, false); b.Sell(uk[1], t, 1.15, 40, false); b.Sell(l, t, 1.4, 100, true); b.Buy(t, 2.0, 30); b.Step();
-        Eq(30, b.M(l).LastExport, "陸の成約"); Eq(10, b.SeaPot(uk[0]), "1.1 の売り手"); Eq(20, b.SeaPot(uk[1]), "1.15 の売り手"); Eq(0, b.SeaPot(t), "買い手（海は使える）");
+        Eq(30, b.M(l).LastExport, "陸の成約"); Eq(10, b.SeaPot(uk[0]), "1.1 の売り手"); Eq(20, b.SeaPot(uk[1]), "1.15 の売り手"); Eq(30, b.SeaPot(t), "買い手");
     }
 
     /// <summary>買い手の予算が 5 単位分しか無ければ、海の使えない売り手が 3 つ居ても、通らなかった量は両側とも 5（同じ予算を売り手の数だけ数えない）。</summary>
@@ -339,14 +343,14 @@ public class SeaLandFreightTests
         ClearingScopeTests.SetCalendar(b.Sim, 1800, 2); b.Step(); double pIce = SeaOnly(b, ice, t), pOpen = SeaOnly(b, open, t); ClearingScopeTests.SetCalendar(b.Sim, 1801, 1);
         b.Manual.Add(w); foreach (var r in w.Regions) { r.LastTradePotential = 0; r.LastSeaHaul = 0; }
         ice.LastSeaHaul = 11;
-        ice.LastTradePotential = 300; open.LastTradePotential = 100; w.ShipCapacity = 80;
+        ice.LastTradePotential = 300; open.LastTradePotential = 100; w.ShipCapacity = 160; b.Ships(t, 0);   // 両端の分で 80
         Want(b, open, t, 100 / b.W, pOpen); b.Step();   // 冬
-        Assert.True(ice.LastPortFrozen); Eq(80 / b.W, b.M(t).LastImport, "冬の海の成約（船 80 が全部、凍らない港へ）");
+        Assert.True(ice.LastPortFrozen); Eq(80 / b.W, b.M(t).LastImport, "冬の海の成約（80 ぶんの船が全部、凍らない港へ）");
         Eq(300, ice.LastTradePotential, "凍った港の海の潜在量（前の値）"); Eq(11, ice.LastSeaHaul, "凍った港の海の運び（前の値）"); Assert.Equal(1.0, ice.LastTradeThrottle);
         Eq(100, open.LastTradePotential, "凍らない港の海の潜在量"); Eq(0.8, open.LastTradeThrottle, "凍らない港の律速率");
         Eq(400, Transport.Target(w, w.Coef), "冬の後の船の目標");
         ClearingScopeTests.SetCalendar(b.Sim, 1801, 2); Want(b, ice, t, 1000 / b.W, pIce); b.Step();   // 春の最初の清算
-        Assert.False(ice.LastPortFrozen); Eq(80 / b.W, b.M(t).LastImport, "春の海の成約（国の船 80 の全部）"); Eq(1000, ice.LastTradePotential, "春の海の潜在量");
+        Assert.False(ice.LastPortFrozen); Eq(80 / b.W, b.M(t).LastImport, "春の海の成約（国の船の全部）"); Eq(1000, ice.LastTradePotential, "春の海の潜在量");
     }
 
     [Fact]
@@ -359,7 +363,7 @@ public class SeaLandFreightTests
             Assert.True(ice.LastPortFrozen); b.Manual.Add(b.Sim.Nations[Uk].World); ice.LastTradePotential = 7 * b.W; ice.LastSeaHaul = 11;
             Want(b, ice, t, 10, p); b.Step();
             Eq(0, b.M(t).LastImport, "成約"); Eq(warm ? 10 : 7, b.SeaPot(ice), "凍った港の海の潜在量"); Assert.Equal(1.0, ice.LastTradeThrottle);
-            Eq(0, b.SeaPot(t), "買い手の海の潜在量（買い手の海は使える）"); if (warm) Assert.True(ice.LastSeaHaul > 10 * b.W * 100, "助走の凍った港の海の運び"); else Eq(11, ice.LastSeaHaul, "凍った港の海の運び（前の値）");
+            Eq(warm ? 10 : 0, b.SeaPot(t), "買い手の海の潜在量（助走は季節の外の荷として両端に立つ。冬の凍った港とは、買い手の国の船が余っていても海の道が無い）"); if (warm) Assert.True(ice.LastSeaHaul > 10 * b.W * 100, "助走の凍った港の海の運び"); else Eq(11, ice.LastSeaHaul, "凍った港の海の運び（前の値）");
         }
     }
 

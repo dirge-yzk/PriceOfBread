@@ -21,7 +21,7 @@ public static class Transport
         if (rm is not null) Instruments.ShipMonthEnd(w);
     }
 
-    /// <summary>商船の目標の船腹＝国の海の荷の全部を運ぶ帆船の時間の和÷船腹 1 あたりの働き（今の帆船と汽船の割合）。荷は、この四半期のここまでの清算の平均の、通った荷と、海が使えずに通らなかった荷（四半期の頭では、前の四半期の 3 回の平均）。陸の荷は数えない。本国と植民地の間の荷も、ほかの海の荷と同じにここで 1 度だけ数える。
+    /// <summary>商船の目標の船腹＝国の海の荷の全部を運ぶ帆船の時間の和÷船腹 1 あたりの働き（今の帆船と汽船の割合）。荷は、この四半期のここまでの清算の平均の、通った荷と、海が使えずに通らなかった荷（四半期の頭では、前の四半期の 3 回の平均）。国をまたぐ荷は自分の端の分だけ＝両端の国の目標の和で 1 度。荷は両端のどちらの国の船でも運べる。陸の荷は数えない。本国と植民地の間の荷も、ほかの海の荷と同じにここで 1 度だけ数える。
     /// 荷が 0 の国は 0（買わず減耗だけ）。船だけが読む（鉄道は RailTarget）。</summary>
     internal static double Target(World w, Coefficients c)
     {
@@ -40,7 +40,7 @@ public static class Transport
     internal static double WaitShare(Region r)
         => r.LastTradePotential > 0 ? WaitWeight(r) / r.LastTradePotential : r.PortCapacity > 0 ? 0.0 : 1.0;
 
-    /// <summary>重さ 1 の荷が片方の端の州から取る帆船の時間（月）＝(海の km÷速さ＋港の待ちの割合×港の月)÷2。両端で 1 回の片道になる。清算の成約がこれで海の残りを引く。</summary>
+    /// <summary>重さ 1 の荷が片方の端の州から取る帆船の時間（月）＝(海の km÷速さ＋港の待ちの割合×港の月)÷2。両端で 1 回の片道になる。清算の成約がこれで海の残りを引く（両端の国に船が在れば端ごと・片方の国だけなら、その国が両端の分）。</summary>
     internal static double SailTimeOf(double weight, double seaKm, double wait, Coefficients c) => weight * (seaKm / c.ShipSailKmPerMonth + wait * c.ShipSailPortMonths) * 0.5;
 
     /// <summary>州の海の荷が取る帆船の時間（月の荷×月）＝海の運び÷速さ＋港で待つ重さ×港の月÷2（海の運びは両端に半分ずつ・潜在量は両端に全部＝港の月を半分ずつ）。割譲の船の移しと計器が読む。</summary>
@@ -68,7 +68,7 @@ public static class Transport
         return new SeaWork(haul, wait, weight);
     }
 
-    /// <summary>国の船の力＝船腹×船腹 1 あたりの働き（帆船の時間の単位）×乗組のそろう割合。清算の海の残り（国ごとに 1 つ・月の清算ごとに満ちる）と、運賃の配りが読む。船の目標（Target）は乗組を読まない＝人の足りない国が船を買い増さない。</summary>
+    /// <summary>国の船の力＝船腹×船腹 1 あたりの働き（帆船の時間の単位）×乗組のそろう割合。清算の海の残り（国ごとに 1 つ・月の清算ごとに満ちる）と、陸の荷の運賃の配りが読む（海の荷の運賃は、運んだ国の船主が受け取る）。船の目標（Target）は乗組を読まない＝人の足りない国が船を買い増さない。</summary>
     internal static double ShipPower(World w, Coefficients c) => w.ShipCapacity * SeaWorkOf(w, c).Mix(w.ShipSteamShare, c) * CrewFill(w, c);
 
     /// <summary>乗組のそろう割合＝Σ州（乗組の割り×前の月にその州で労働の届いた比）×(払い手の貯蓄が 1 か月の乗組の代金に足りる割合)。船か乗組の無い盤は 1。前の月の配り率を読む＝新しい状態は持たない。</summary>
@@ -90,7 +90,7 @@ public static class Transport
         return c.ShipCrewPerLoad * wage;
     }
 
-    /// <summary>今の船が 1 か月に運べる重さ（両端で数えた重さ＝潜在量と同じ数え方）＝船の力÷荷の重さ 1 あたりの平均の時間。国の荷が遠いほど船も力も増えるので、遠さは消える。荷の無い国は港の月だけで割る。AI の土地の損得の見込みだけが読む。</summary>
+    /// <summary>今の船が 1 か月に運べる重さ（両端で数えた重さ＝潜在量と同じ数え方）＝船の力÷荷の重さ 1 あたりの平均の時間。国の荷が遠いほど船も力も増えるので、遠さは消える。荷の無い国は港の月だけで割る。AI の土地の損得の見込みだけが読む。〔例外 ⑨ 台帳番号待ち〕の見込みの内：自国の船だけを数え、相手の国の船で運べる分は見ない（船の少ない国の見込みは低く出る）。</summary>
     internal static double CarryWeight(World w, Coefficients c, in SeaWork work)
     {
         double t = work.Sail(c), per = t > 0 && work.Weight > 0 ? t / work.Weight : c.ShipSailPortMonths * 0.5;

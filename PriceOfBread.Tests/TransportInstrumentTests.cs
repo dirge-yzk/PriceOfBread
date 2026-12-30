@@ -143,8 +143,8 @@ public class TransportInstrumentTests
             }
             Assert.True(toOwnAll > 0 && toOwnAll < inAll, $"戻る額 {toOwnAll}・国の中の陸脚の運賃 {inAll}（4 国の試験では 0 < 戻る額 < 国の中の運賃）");
             Assert.True(toOwnAll < recvAll, "戻る額は受け取った運賃の和より小さい");
-            // 国ごと：〈戻る額÷国の中の陸脚の運賃〉は、その国の船腹の比（受け取った運賃÷世界の受け取り）の時間平均に近い＝売り手側にも買い手側にも〈その国自身の〉比を掛けた証拠
-            //   （売り手と買い手の比を取り違えると、国の中の運賃に相手国の比が掛かって、この国の比から外れる）。2 つの量は別の経路（成約の位置の積／清算の終わりの配り）で、重みが違うので完全には一致しない。
+            // 国ごと（線 fx/shipbuy3 で書き直した）：海の荷の運賃は運んだ国の船主へ直に渡る＝〈戻る額÷国の中の陸脚の運賃〉は、世界の受け取りの比で重みづけた値（旧の配り方なら一致した列）と一致しない。見るのは、どちらも正で、海の荷の受け取りが受け取りの全部を超えない事だけ。
+            //   売り手と買い手の比の取り違えは、合成の盤（ShipShareTests の S28＝どの国も自分の船が運んだ荷の運賃だけを受け取る）が見る。
             var inBy = new Dictionary<string, double>(); var ownBy = new Dictionary<string, double>(); var recvBy = new Dictionary<string, double>();
             foreach (var r in nr)
             {
@@ -154,7 +154,7 @@ public class TransportInstrumentTests
                 recvBy[nm] = recvBy.GetValueOrDefault(nm) + Col(nh, r, "freightReceivedGoldPerYear");
             }
             double recvTot = recvBy.Values.Sum(); int shareChecked = 0, shareOff = 0; var shareMsg = new List<string>();
-            // (1924) c270tr：戻る額を、清算ごとの受け取りの比（計器が配りの額から組む別の経路）で重みづけた国の中の陸脚の運賃の和（新しい列）と 1e-6 で突き合わせる。
+            // (1924) c270tr：戻る額を、清算ごとの受け取りの比（計器が配りの額から組む別の経路）で重みづけた国の中の陸脚の運賃の和と比べる。
             //   旧の（1725）の段〈年ごとの比の平均と 5% の幅〉は、月の中で比が動く分の差で mt の木のプロイセンが外れた（−5.75%）ので消した。母集合（sh0 が 3% 以上の国）・Assert の文は前のまま。
             var mwBy = new Dictionary<string, double>();
             foreach (var r in nr) { string nm0 = Str(nh, r, "nation"); mwBy[nm0] = mwBy.GetValueOrDefault(nm0) + Col(nh, r, "freightLandInNationMonthShareWeightedGoldPerYear"); }
@@ -164,11 +164,11 @@ public class TransportInstrumentTests
                 if (!(inBy[nm] > 0) || sh0 < 0.03) continue;
                 double mw = mwBy.GetValueOrDefault(nm);
                 double ratio = ownBy[nm] / inBy[nm]; shareMsg.Add($"{nm} 戻る/国の中={ratio:F4}・月の重み/国の中={mw / inBy[nm]:F4}・受取の割合（6 年の和）={sh0:F4}");
-                if (Math.Abs(ownBy[nm] - mw) > 1e-6 * Math.Max(Math.Abs(mw), 1e-12)) shareOff++;
+                double sea = nr.Where(r => Str(nh, r, "nation") == nm).Sum(r => Col(nh, r, "freightReceivedSeaGoldPerYear")); if (!(ownBy[nm] > 0 && mw > 0 && sea > 0 && sea <= recvBy[nm] * (1 + 1e-9))) shareOff++;
                 shareChecked++;
             }
             Assert.True(shareChecked >= 2, "船腹の比が 3% 以上で陸脚の運賃のある国が 2 つ未満＝比の突き合わせが空: " + string.Join(" ／ ", shareMsg));
-            Assert.True(shareOff == 0, "戻る額÷国の中の陸脚の運賃が、その国の船腹の比から外れた国がある：" + string.Join(" ／ ", shareMsg));
+            Assert.True(shareOff == 0, "自国の船主へ戻る額か、海の荷の受け取りが、範囲の外の国がある：" + string.Join(" ／ ", shareMsg));
         }
         finally { restore(); }
     }
@@ -560,7 +560,7 @@ public class TransportInstrumentTests
             });
             Assert.Contains(nr, r => Col(nh, r, "shipReservedCapPerYear") > 0);
             Assert.All(nr, r => { Assert.True(Col(nh, r, "railGoodProducedQtyPerYear") >= 0); Assert.True(Col(nh, r, "locoImportQtyPerYear") >= 0); });
-            Assert.Equal(new[] { "railGateWorldFlag", "railGoodProducedQtyPerYear", "locoImportQtyPerYear", "railGoodStockEnd", "locoStockEnd", "shipCapacityEnd", "shipFillShare", "inlandPotentialShare", "targetMonthMinMaxShare", "throttleMeanShare", "portGateOpenCount", "throttleInlandMeanShare", "throttlePortMeanShare", "shipTargetIndex", "landHaulKmIndex", "freightLandInNationMonthShareWeightedGoldPerYear", "shipWantCapPerYear", "shipOrderCapPerYear", "shipReservedCapPerYear", "shipShortMoneyCapPerYear", "shipShortStockCapPerYear", "shipBoughtSailCapPerYear", "shipBoughtSteamCapPerYear", "shipPowerSailTimeEnd", "shipSteamMultEnd", "seaPotentialWeightEnd", "seaHaulKmIndex", "seaPortWaitShareEnd", "shipPaidPerYear", "sailInlandRegionMonths", "sailInlandLowRegionMonths", "sailInlandHighRegionMonths", "sailPortRegionMonths", "sailPortLowRegionMonths", "sailPortHighRegionMonths", "sailFellRegionMonths", "sailFellOrderPerStockSum", "crewWantLaborPerYear", "crewGotLaborPerYear", "crewPaidPerYear", "crewFillShareEnd" }, nh[^41..]);   // (1716) c212ts 末に海運の 2 列を足した・(1881) c260tt 末に目標の機構の 4 列を足した
+            Assert.Equal(new[] { "railGateWorldFlag", "railGoodProducedQtyPerYear", "locoImportQtyPerYear", "railGoodStockEnd", "locoStockEnd", "shipCapacityEnd", "shipFillShare", "inlandPotentialShare", "targetMonthMinMaxShare", "throttleMeanShare", "portGateOpenCount", "throttleInlandMeanShare", "throttlePortMeanShare", "shipTargetIndex", "landHaulKmIndex", "freightLandInNationMonthShareWeightedGoldPerYear", "shipWantCapPerYear", "shipOrderCapPerYear", "shipReservedCapPerYear", "shipShortMoneyCapPerYear", "shipShortStockCapPerYear", "shipBoughtSailCapPerYear", "shipBoughtSteamCapPerYear", "shipPowerSailTimeEnd", "shipSteamMultEnd", "seaPotentialWeightEnd", "seaHaulKmIndex", "seaPortWaitShareEnd", "shipPaidPerYear", "sailInlandRegionMonths", "sailInlandLowRegionMonths", "sailInlandHighRegionMonths", "sailPortRegionMonths", "sailPortLowRegionMonths", "sailPortHighRegionMonths", "sailFellRegionMonths", "sailFellOrderPerStockSum", "crewWantLaborPerYear", "crewGotLaborPerYear", "crewPaidPerYear", "crewFillShareEnd", "freightReceivedSeaGoldPerYear" }, nh[^42..]);   // (1716) c212ts 末に海運の 2 列を足した・(1881) c260tt 末に目標の機構の 4 列を足した
         }
         finally { restore(); }
     }

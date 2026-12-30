@@ -197,7 +197,7 @@ public class OverbuyAheadTests
     public void T19_通らなかった量は一番安い払いで止まる(double farPrice)
     {
         var b = SeaLandFreightTests.Make(); var t = Ports(b, Fr)[0]; var by = Ports(b, Uk).OrderBy(r => b.F(r, t, false)).ToList(); var near = by[0]; var far = by[^1];
-        var fr = Costly(b, t, far, 3.0); b.Sim.Coef.TransportWeightMarginScale = 0; b.Ships(t, 0);
+        var fr = Costly(b, t, far, 3.0); b.Sim.Coef.TransportWeightMarginScale = 0; b.Only(t, 0);
         double p = 6.8 / (1.3 + fr(near)), payFar = farPrice * p * (1.3 + fr(far)); Assert.True(payFar > 1.15 * 6.8, $"盤の前提：払いが分かれない（{payFar}）");
         Seller(b, near, t, p, 1e9); Seller(b, far, t, farPrice * p, 1e9); Buyer(b, t, 8, 1000); b.Step();
         double lo = Star(8, 6.8 * 1.031, 0, Need(8)), hi = Star(8, 6.8 * 0.97, 0, Need(8)), hiFar = Star(8, payFar * 0.97, 0, Need(8));

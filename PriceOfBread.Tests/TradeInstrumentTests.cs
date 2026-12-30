@@ -203,12 +203,12 @@ public class TradeInstrumentTests
     {
         // 状態 0＝買い手（国 0）・状態 1〜4＝売り手（国 1）。lp＝1.0。
         var tr = new (int nation, Region r, double lat, double lon, double landKm, int pool, bool linked, double ownLat, double ownLon, bool seaOk)[5];
-        for (int i = 0; i < 5; i++) tr[i] = (i == 0 ? 0 : 1, null!, 0, 0, 0, i, true, 0, 0, true);   // 海の残りの番号＝州ごとに別に置く
+        for (int i = 0; i < 5; i++) tr[i] = (i == 0 ? 0 : 1, null!, 0, 0, 0, i < 2 ? i : i + 1, true, 0, 0, true);   // 海の残りの番号＝州ごとに別に置く（2＝国の数は、凍った港の番号なので空ける）
         Instruments.TsAcc Board(double[] prices, double baseMul, double duty, out double[] left, out double[] cap)
         {
             var a = new Instruments.TsAcc { Nn = 2, Gc = 1, C = new int[2 * 1 * (int)Instruments.TsCol.Count], NoSell = new int[1] };
             a.GoodBegin(prices.Length); for (int i = 0; i < prices.Length; i++) a.AddSeller(i + 1, prices[i]);
-            left = Enumerable.Repeat(1.0, prices.Length).ToArray(); cap = Enumerable.Repeat(1.0, 5).ToArray();
+            left = Enumerable.Repeat(1.0, prices.Length).ToArray(); cap = Enumerable.Repeat(1.0, 6).ToArray();
             a.Row(0, 0); a.Scan(tr, 0, 1.0, left, cap, baseMul, duty /* wedge＝duty（(1823) 売買方針の楔を消した）*/, duty); a.End(0);
             return a;
         }
@@ -244,10 +244,10 @@ public class TradeInstrumentTests
     private static Instruments.TsAcc Board2(double[] tarEff, double cornPen, double duty, double baseMul, double[] prices, double[]? capLeft = null, double lp = 1.0)
     {
         var tr = new (int nation, Region r, double lat, double lon, double landKm, int pool, bool linked, double ownLat, double ownLon, bool seaOk)[5];
-        for (int i = 0; i < 5; i++) tr[i] = (i == 0 ? 0 : 1, null!, 0, 0, 0, i, true, 0, 0, true);
+        for (int i = 0; i < 5; i++) tr[i] = (i == 0 ? 0 : 1, null!, 0, 0, 0, i < 2 ? i : i + 1, true, 0, 0, true);
         var a = new Instruments.TsAcc { Nn = 2, Gc = 1, C = new int[2 * (int)Instruments.TsCol.Count], NoSell = new int[1], D = new double[6], TarEff = tarEff };
         a.GoodBegin(prices.Length); for (int i = 0; i < prices.Length; i++) a.AddSeller(i + 1, prices[i]);
-        var left = Enumerable.Repeat(1.0, prices.Length).ToArray(); var cap = capLeft ?? Enumerable.Repeat(1.0, 5).ToArray();
+        var left = Enumerable.Repeat(1.0, prices.Length).ToArray(); var cap = capLeft ?? Enumerable.Repeat(1.0, 6).ToArray();
         a.Row(0, 0); a.Scan(tr, 0, lp, left, cap, baseMul, duty, duty, cornPen); a.End(0);
         return a;
     }
@@ -309,7 +309,7 @@ public class TradeInstrumentTests
     [Fact]
     public void G7_門ごとの値段の比の度数は旧の度数と件数に合う()
     {
-        var (dir, sim, restore) = Run(16, before: s => { foreach (var n in s.Nations) n.World.CornLaws = ReformLevel.Full; });
+        var (dir, sim, restore) = Run(16, before: s => { foreach (var n in s.Nations) { n.World.CornLaws = ReformLevel.Full; n.World.ShipCapacity *= 0.3; } });
         try
         {
             var t = Read(dir, "tradeskip"); int rows = 0; double cap = 0, wedge = 0;
@@ -378,11 +378,11 @@ public class TradeInstrumentTests
         finally { restore(); }
     }
 
-    /// <summary>G9：門の順（容量→楔）。容量が 0 の売り手は楔にも落ちる値段でも xCap に数える（楔→容量の順に替えると xWedge になる）。</summary>
+    /// <summary>G9：門の順（容量→楔）。両端の国の船がどちらも 0 の売り手は楔にも落ちる値段でも xCap に数える（楔→容量の順に替えると xWedge になる）。</summary>
     [Fact]
     public void G9_門の順は容量が楔より先()
     {
-        var capZero = new double[] { 1, 0, 1, 1, 1 };   // 最初の売り手（状態 1）の容量が 0
+        var capZero = new double[] { 0, 0, -1, 1, 1, 1 };   // 買い手と、最初の売り手（状態 1）の国の船が 0。次の売り手の国には在る（−1 は凍った港の番号）
         var a = Board2([0.4, 0], 0.1, 0.4, 1.05, [0.8, 0.8], capZero);   // 0.8×(1.05＋0.4)＝1.16≧1＝楔でも落ちる
         Assert.Equal(1, Gt(a, Instruments.TsCol.XCap)); Assert.Equal(1, Gt(a, Instruments.TsCol.XWedge));
         Assert.Equal(1, a.C[(int)Instruments.TsCol.GBin0 + 10 + 2]);   // xCapBin の 0.8÷1.0（境 0.8 以上 0.9 未満＝k=2）

@@ -41,7 +41,7 @@ public class SellerTariffReachTests
         }
         if (capGenoaQty > 0)
         {
-            var w = sim.Nations[0].World; w.ShipCapacity = capGenoaQty * Catalog.TransportWeight(g);
+            var w = sim.Nations[0].World; w.ShipCapacity = 2 * capGenoaQty * Catalog.TransportWeight(g); sim.Nations[1].World.ShipCapacity = 0;   // ジェノヴァの船が両端の分を運ぶ
             sim.Coef.LandSeaCostRatio = 1e6;   // 陸の着値が買い手の値段を超える＝容量の縛る海の道だけの盤（陸の荷は量で切られない）
             SeaBoard.Weight(sim); foreach (var r in w.Regions) r.PortCapacity = 0;   // 重さの盤（港の待ちが全部残る）
             foreach (var n in sim.Nations) foreach (var r in n.World.Regions) foreach (var o in r.Markets)

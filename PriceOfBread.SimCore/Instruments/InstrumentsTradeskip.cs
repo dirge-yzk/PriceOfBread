@@ -206,8 +206,8 @@ public static partial class Instruments
                 bool nan = double.IsNaN(ratio);
                 if (!nan) Add(curBn, curG, TsCol.Bin0 + b); else Add(curBn, curG, TsCol.RNaN);
                 if (left[i] <= 1e-12) { Add(curBn, curG, TsCol.XSold); R(RgCol.XSold); if (!nan) Add(curBn, curG, TsCol.GBin0 + b); continue; }
-                double shut = Catalog.SeaWeight(curG) > 0 ? 1e-12 : -0.5;   /* 海を自分で走る船は残り 0 でも通る＝凍った港（−1）だけが閉じる */ if (seaLeft[tr[sn].pool] <= shut || seaLeft[tr[t].pool] <= shut) { Add(curBn, curG, TsCol.XCap);   // 海の残りが無い組（陸でつながる組も数える＝組の道は距離の表を呼ばないと分からない）
-                     R(seaLeft[tr[sn].pool] <= shut ? RgCol.XCapSeller : RgCol.XCapBuyer);   // 売り手の容量切れを先に判じる（両方切れなら売り手）＝2 列の和は旧の 1 列と同じ
+                double wSea = Catalog.SeaWeight(curG); if (!InternationalMarket.SeaPair(seaLeft, Nn, tr[t].pool, tr[sn].pool, wSea)) { Add(curBn, curG, TsCol.XCap);   // 海の残りが無い組（陸でつながる組も数える＝組の道は距離の表を呼ばないと分からない）
+                     R(!InternationalMarket.SeaOpen(seaLeft[tr[sn].pool], wSea) ? RgCol.XCapSeller : RgCol.XCapBuyer);   // 海が閉じるのは、両端のどちらの国の船も尽きた時か、どちらかの港が凍った時。売り手の側を先に判じる（両方切れなら売り手）＝買い手の列に立つのは買い手の港だけが凍った時
                      if (!nan) Add(curBn, curG, TsCol.GBin0 + 10 + b); continue; }
                 double wS2 = wedge;
                 bool wedgeD = false;

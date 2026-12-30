@@ -218,20 +218,20 @@ public class SeaHaulTests
         Near(100 / (1e5 * (km / VSail + PSail) / 2), t.LastTradeThrottle, "律速率＝通った時間 100÷望んだ時間", 1e-6);
     }
 
-    /// <summary>H24：売り手の港の設備は待ちの 6 割を消し、買い手の港は設備なし。1 件の荷は端ごとに違う時間を引き、通る重さは小さい側で決まる。</summary>
+    /// <summary>H24：売り手の港の設備は待ちの 6 割を消し、買い手の港は設備なし。1 件の荷は端ごとに違う時間を引く。両端のどちらの国の船でも運べるので、通る重さは 船の時間の和÷両端の時間の和（線 fx/shipbuy3・旧は小さい側で決まった）。片方の国だけが船を持つ盤でも同じ。</summary>
     [Fact]
     public void H24_両端の設備が違えば端ごとに違う時間を引く()
     {
         double useS = (5000 / VSail + PSail * 0.4) / 2, useT = (5000 / VSail + PSail) / 2;
-        foreach (var (capS, capT) in new[] { (100.0, 1e6), (1e6, 100.0), (100.0, 120.0) })
+        foreach (var (capS, capT) in new[] { (100.0, 0.0), (0.0, 100.0), (100.0, 120.0) })
         {
             var (b, s, t, _) = Lane(5000, capS, capT, builtS: 60); Trade(b, s, t, 1e5);
-            Near(Math.Min(capS / useS, capT / useT), b.M(t).LastImport * b.W, $"通った重さ（残り {capS} と {capT}）");
+            Near((capS + capT) / (useS + useT), b.M(t).LastImport * b.W, $"通った重さ（残り {capS} と {capT}）");
         }
-        Assert.True(120 / useT < 100 / useS, "前提：3 つ目の盤は、残りの多い買い手の側で決まる");
+        Assert.True(120 / useT < 100 / useS, "前提：3 つ目の盤は、残りの多い買い手の側が先に尽きる");
     }
 
-    /// <summary>H20：船腹が目標と同じ国では、設備の在る港も無い港も律速率 1（設備は船の力に足されず、待ちの側だけで効く）。船腹が 0.8 倍なら、安い売り手の港（重さ 100・時間 T1）が先に全部通って 1、残り 0.8×(T1＋T2)−T1 が次の港（重さ 300・時間 T2）を通る。</summary>
+    /// <summary>H20：船腹が目標と同じ国では、設備の在る港も無い港も律速率 1（設備は船の力に足されず、待ちの側だけで効く）。船腹が 0.8 倍なら、安い売り手の港（重さ 100・両端の時間 T1）が先に全部通って 1、残り 0.8×(T1＋T2)−T1 が次の港（重さ 300・両端の時間 T2）を通る。買い手の国に船は無く、イギリスの船が両端の分を運ぶ。</summary>
     [Theory]
     [InlineData(1.0)]
     [InlineData(0.8)]
@@ -241,9 +241,9 @@ public class SeaHaulTests
         void Place() { b.Sell(s, t, 1.2, 100 / b.W, viaLand: false); b.Sell(s2, t, 1.21, 300 / b.W, viaLand: false); b.Buy(t, 2.0, 400 / b.W); }
         uk.ShipCapacity = fr.ShipCapacity = 1e9; s2.LastTradePotential = 1; Place(); b.Step(); Near(100, s.LastTradePotential, "前提"); Near(300, s2.LastTradePotential, "前提"); Assert.True(km2 > 0);
         s.PortCapacity = 70;   // s は待ちの 7 割が消える・s2 は設備なし
-        uk.ShipCapacity = fill * (Transport.SailTime(s, c) + Transport.SailTime(s2, c)); double t0 = 100 * (5000 / VSail + PSail * 0.3) / 2; Near(t0, Transport.SailTime(s, c), "設備の在る港の時間");
+        uk.ShipCapacity = fill * (Transport.SailTime(s, c) + Transport.SailTime(s2, c) + Transport.SailTime(t, c)); fr.ShipCapacity = 0; double t0 = 100 * (5000 / VSail + PSail * 0.3) / 2; Near(t0, Transport.SailTime(s, c), "設備の在る港の時間"); t0 += 100 * (5000 / VSail + PSail) / 2;
         foreach (var r in b.Node) { var m = b.M(r); m.LastExport = m.LastImport = 0; } foreach (var p in t.Pops) p.Debt = default;
-        double t2 = 300 * (km2 / c.ShipSailKmPerMonth + PSail) / 2, late = (fill * (t0 + t2) - t0) / t2;
+        double t2 = 300 * (km2 / c.ShipSailKmPerMonth + PSail), late = (fill * (t0 + t2) - t0) / t2;
         Place(); b.Step(); Assert.Equal(1.0, s.LastTradeThrottle); Near(late, s2.LastTradeThrottle, "設備の無い港"); Near(100 + 300 * late, b.M(t).LastImport * b.W, "通った重さ"); Assert.True(fill == 1 || late < 0.8, "前提：足りない分は後の港が全部かぶる");
     }
 
@@ -275,22 +275,21 @@ public class SeaHaulTests
         Assert.Equal(1, turns);
     }
 
-    /// <summary>H27：海の残りを割って掛けると、丸めの塵が残る船腹が在る（重さでは開いて見え、この荷の時間では 1e-12 単位も運べない大きさ）。その船腹でも、残りを使い切った後の荷は通らなかった荷として立つ：どちらの側も、自分の国の海が尽きた時だけ（線 fx/freightcost・買い手の側は (2378) の決まり 1d・盤 B4 と同じ）＝相手の国の海だけが尽きた側は通った分だけ。</summary>
+    /// <summary>H27：海の残りを割って掛けると、丸めの塵が残る船腹が在る（重さでは開いて見え、この荷の時間では 1e-12 単位も運べない大きさ）。その船腹でも、残りを使い切った後の荷は、両端に通らなかった荷として立つ（船は片方の国だけに在り、両端の分を運ぶ）。</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void H27_海の残りに丸めの塵が出る船腹でも通らなかった荷が立つ(bool buyerEnd)
     {
         const double km = 20000, weight = 1e5; int hit = 0;
-        var (b0, s0, t0, _) = Lane(km, 1, 1); double w = b0.W, use = Transport.SailTimeOf(w, SeaKm(b0, s0, t0), 1.0, b0.Sim.Coef); Near(w * (km / VSail + PSail) / 2, use, "前提：1 単位の時間");
+        var (b0, s0, t0, _) = Lane(km, 1, 1); double w = b0.W, end = Transport.SailTimeOf(w, SeaKm(b0, s0, t0), 1.0, b0.Sim.Coef), use = end + end; Near(w * (km / VSail + PSail), use, "前提：1 単位の両端の時間");
         for (int i = 0; i < 100_000 && hit < 3; i++)
         {
             double cap = w * (4000 + 0.37 * i), q = cap / use, dust = cap - q * use;
             if (!(dust > 1e-12 * Math.Max(1e-9, w) && dust / use <= 1e-12)) continue;   // 塵の出る船腹だけ
-            hit++; var (b, s, t, _) = Lane(km, buyerEnd ? 1e12 : cap, buyerEnd ? cap : 1e12); Trade(b, s, t, weight);
+            hit++; var (b, s, t, _) = Lane(km, buyerEnd ? 0 : cap, buyerEnd ? cap : 0); Trade(b, s, t, weight);
             Near(q, b.M(t).LastImport, "通った量"); Assert.True(q * w < 0.5 * weight, "前提：船が足りない");
-            Near(buyerEnd ? q * w : weight, s.LastTradePotential, $"売り手の潜在量（船腹 {cap:R}・{(buyerEnd ? "通った荷だけ" : "通らなかった荷も")}）", 1e-6);
-            Near(buyerEnd ? weight : q * w, t.LastTradePotential, $"買い手の潜在量（船腹 {cap:R}・{(buyerEnd ? "通らなかった荷も" : "通った荷だけ")}）", buyerEnd ? 1e-6 : 1e-9);
+            foreach (var r in new[] { s, t }) Near(weight, r.LastTradePotential, $"望んだ重さ（船腹 {cap:R}・通らなかった荷も）", 1e-6);
         }
         Assert.Equal(3, hit);
     }
