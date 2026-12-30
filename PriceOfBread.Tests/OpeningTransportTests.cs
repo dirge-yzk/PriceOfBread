@@ -249,7 +249,7 @@ public class OpeningTransportTests
                 if (r.InvestorPopIndex >= 0) r.Pops[r.InvestorPopIndex].SetSavings(1e9);
             }
             double cap0 = w.ShipCapacity;
-            SeaBoard.Month(w, c);
+            SeaBoard.Month(w, c, yards: true);   // 造船所の今月の作りも在庫に入る：注文の割りは〈在庫＋作れる量〉の比なので、作りを足さない盤では、在庫がほぼ 0 で造船所の在る州が在庫を超える小さな注文を受ける
             Assert.True(Near(w.ShipCapacity, cap0, 1e-9), $"{w.Region.Name}: 1 か月で {cap0}→{w.ShipCapacity}（相対 {(w.ShipCapacity - cap0) / cap0}）");
         }
         Assert.True(nations >= 50, $"対照：国 {nations} が少なすぎる");

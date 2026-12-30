@@ -170,12 +170,12 @@ public class SeaLandFreightTests
     }
 
     [Fact]
-    public void B2_海が最良で買い手の海が0なら陸で成約し海の潜在量は一番安い海の売り手だけ()
+    public void B2_海が最良で買い手の海が0なら陸で成約し海の潜在量は買い手の側だけ()
     {
         var b = Make(); var uk = Ports(b, Uk); var t = Ports(b, Fr)[0]; var l = LandOnly(Inland(b, Fr)[0]); b.Step(); b.Ships(t, 0);
         b.Sell(uk[0], t, 1.2, 100, false); b.Sell(uk[1], t, 1.25, 100, false); double f = b.Sell(l, t, 1.4, 100, true); b.Buy(t, 2.0, 10); b.Step();
         Eq(10, b.M(l).LastExport, "陸の成約"); Eq(2.0, b.Paid(t, f), "成約の値段");
-        Eq(10, b.SeaPot(uk[0]), "一番安い海の売り手"); Eq(10, b.SeaPot(t), "買い手"); Eq(0, b.SeaPot(uk[1]), "二番目の海の売り手");
+        Eq(0, b.SeaPot(uk[0]), "一番安い海の売り手（自分の国の船は余る＝立てない・線 fx/freightcost）"); Eq(10, b.SeaPot(t), "買い手"); Eq(0, b.SeaPot(uk[1]), "二番目の海の売り手");
     }
 
     [Fact]
@@ -186,7 +186,7 @@ public class SeaLandFreightTests
         Eq(4, b.M(uk[0]).LastExport, "海の成約"); Eq(6, b.M(l).LastExport, "陸の成約"); Eq(0, b.M(uk[1]).LastExport, "二番目の海の売り手の成約");
         double debt = t.MerchantPop!.Debt.Value * b.Fx(t) / b.Unit;
         Eq(4 * 1.25 / f1 + 6 * 2.0 / f2, debt, "払い（海 4 単位は二番目の着値 1.25・陸 6 単位は買い手の値段 2.0）");
-        Eq(10, b.SeaPot(uk[0]), "一番安い海の売り手（通った 4＋通らなかった 6）"); Eq(10, b.SeaPot(t), "買い手"); Eq(0, b.SeaPot(uk[1]), "二番目の海の売り手");
+        Eq(4, b.SeaPot(uk[0]), "一番安い海の売り手（通った 4 だけ＝自分の国の船は余る）"); Eq(10, b.SeaPot(t), "買い手"); Eq(0, b.SeaPot(uk[1]), "二番目の海の売り手");
         Eq(6, b.LandPot(t), "買い手の陸の潜在量（港の州＝海の荷は陸を通らない）");
     }
 
@@ -198,7 +198,7 @@ public class SeaLandFreightTests
         double f1 = b.Sell(uk[0], t, 1.2, 100, false); b.Sell(uk[1], t, 1.25, 100, false); double f2 = b.Sell(l, t, 1.22, 100, true); b.Buy(t, 2.0, 10); b.Step();
         Eq(4, b.M(uk[0]).LastExport, "海の成約"); Eq(6, b.M(l).LastExport, "陸の成約");
         Eq(4 * 1.22 / f1 + 6 * 2.0 / f2, t.MerchantPop!.Debt.Value * b.Fx(t) / b.Unit, "払い（海 4 単位は二番目の陸 1.22・陸 6 単位は買い手の値段 2.0）");
-        Eq(10, b.SeaPot(uk[0]), "一番安い海の売り手"); Eq(0, b.SeaPot(uk[1]), "陸より高い海の売り手");
+        Eq(4, b.SeaPot(uk[0]), "一番安い海の売り手"); Eq(0, b.SeaPot(uk[1]), "陸より高い海の売り手");
     }
 
     [Fact]
@@ -304,13 +304,13 @@ public class SeaLandFreightTests
     }
 
     /// <summary>(2383)〔例外 崖の決まり 3 A146〕交戦中の組の売り手は、海の残りの判定より前に飛ばす（BilateralMarket.cs の敵の組の行）：買い手の海の残りが 0 で、海の着値（1.2）が買い手の値段（2.0）より安く、陸の道が無い盤。
-    /// 買えるはずの無い荷を海の通らなかった量に立てない＝交戦中は両側の潜在量が 0。対照＝同じ盤で戦争だけ外すと両側とも 50（買い手の欲しい量）。突然変異「飛ばしを海の残りの判定の後ろへ」で、交戦中も 50 が立って赤。</summary>
+    /// 買えるはずの無い荷を海の通らなかった量に立てない＝交戦中は両側の潜在量が 0。対照＝同じ盤で戦争だけ外すと両側とも 50（買い手の欲しい量・売り手の国の船も 0 に置く）。突然変異「飛ばしを海の残りの判定の後ろへ」で、交戦中も 50 が立って赤。</summary>
     [Fact]
     public void C7_交戦中の売り手は海の残りの判定より前に飛ばし_通らなかった量を立てない()
     {
         foreach (bool war in new[] { true, false })
         {
-            var b = Make(); var s = Ports(b, Uk)[0]; var t = Ports(b, Fr)[0]; b.Ships(t, 0);
+            var b = Make(); var s = Ports(b, Uk)[0]; var t = Ports(b, Fr)[0]; b.Ships(t, 0); b.Ships(s, 0);
             if (war) b.Sim.Diplomacy.Wars.Add(new War { A = b.Sim.Nations[Uk].World.SelfPower!, B = b.Sim.Nations[Fr].World.SelfPower! });
             b.Sell(s, t, 1.2, 100, false); b.Buy(t, 2.0, 50); b.Step();
             Eq(0, b.M(t).LastImport, war ? "交戦中の成約" : "平時の成約（買い手の海は 0）");

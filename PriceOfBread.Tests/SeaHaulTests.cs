@@ -275,7 +275,7 @@ public class SeaHaulTests
         Assert.Equal(1, turns);
     }
 
-    /// <summary>H27：海の残りを割って掛けると、丸めの塵が残る船腹が在る（重さでは開いて見え、この荷の時間では 1e-12 単位も運べない大きさ）。その船腹でも、残りを使い切った後の荷は通らなかった荷として立つ：売り手の側はどちらの端が尽きても、買い手の側は買い手の海が尽きた時だけ（(2378) の決まり 1d・盤 B4 と同じ＝買い手の海が開いていれば、買い手の側は通った分だけ）。</summary>
+    /// <summary>H27：海の残りを割って掛けると、丸めの塵が残る船腹が在る（重さでは開いて見え、この荷の時間では 1e-12 単位も運べない大きさ）。その船腹でも、残りを使い切った後の荷は通らなかった荷として立つ：どちらの側も、自分の国の海が尽きた時だけ（線 fx/freightcost・買い手の側は (2378) の決まり 1d・盤 B4 と同じ）＝相手の国の海だけが尽きた側は通った分だけ。</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -289,7 +289,7 @@ public class SeaHaulTests
             if (!(dust > 1e-12 * Math.Max(1e-9, w) && dust / use <= 1e-12)) continue;   // 塵の出る船腹だけ
             hit++; var (b, s, t, _) = Lane(km, buyerEnd ? 1e12 : cap, buyerEnd ? cap : 1e12); Trade(b, s, t, weight);
             Near(q, b.M(t).LastImport, "通った量"); Assert.True(q * w < 0.5 * weight, "前提：船が足りない");
-            Near(weight, s.LastTradePotential, $"売り手の潜在量（船腹 {cap:R}・通らなかった荷も）", 1e-6);
+            Near(buyerEnd ? q * w : weight, s.LastTradePotential, $"売り手の潜在量（船腹 {cap:R}・{(buyerEnd ? "通った荷だけ" : "通らなかった荷も")}）", 1e-6);
             Near(buyerEnd ? weight : q * w, t.LastTradePotential, $"買い手の潜在量（船腹 {cap:R}・{(buyerEnd ? "通らなかった荷も" : "通った荷だけ")}）", buyerEnd ? 1e-6 : 1e-9);
         }
         Assert.Equal(3, hit);

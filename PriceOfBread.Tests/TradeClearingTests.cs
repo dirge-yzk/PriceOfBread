@@ -399,6 +399,7 @@ public class TradeClearingTests
                 need[r] = Math.Max(0, xNeed);   // 払いの安い盤（売り値は買い手の値段の 1/10 ほど）＝先読みは必要の側を切らない（下の対照が上界に届くことで確かめる）
             }
         Assert.True(need.Count >= 2, "調べた買い手の州が少ない " + need.Count);   // (1172) 対照の件数
+        sim.Nations[0].World.ShipCapacity = 0;   // 売り手の国の船も 0＝売り手の側にも通らなかった荷が立つ（どちらの側も、自分の国の船が尽きた時だけ・線 fx/freightcost）
         sim.Market.Step(sim.Nations, sim.Coef);
         double pot = 0, got = 0, maxRatio = 0;
         foreach (var (r, x) in need)
