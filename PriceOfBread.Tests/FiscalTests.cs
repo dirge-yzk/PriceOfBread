@@ -1656,6 +1656,18 @@ public class FiscalTests
         Assert.True(Fiscal.AdminDistanceMean(w) > 1.3, "前提が崩れた：平均の割増が小さい");
         Assert.Equal(claim, w.LastAdminClaimPerMonth.Value);   // 同じ式・同じ順＝ビット一致
     }
+    /// <summary>行政費の請求の純関数 <see cref="Fiscal.AdminClaim"/>＝割合×段×基数×距離の割増の平均。割増の重みを 0 にした盤（平均＝1）で期待は手の数 0.5×0.4×1000×1＝200。
+    /// ⚠突然変異「関数の中の割合を 1.1 倍にする」で赤。</summary>
+    [Fact]
+    public void 行政費の請求の純関数は手の数を返す()
+    {
+        var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
+        w.Coef.DistanceWarDecay = 0;
+        w.Coef.AdminBudgetFrac = new Share(0.5);
+        Assert.Equal(1.0, Fiscal.AdminDistanceMean(w));
+        Assert.Equal(200.0, Fiscal.AdminClaim(w, w.Coef, 0.4, 1000.0), 9);
+    }
+
     /// <summary>★(804) 行政の距離の割増の純関数 <see cref="Fiscal.AdminDistanceMulOfKm"/>：1＋減衰の重み×距離 km÷1万km（距離が正でない・有限でないときは 1）。期待は手で書いた値。
     /// ⚠突然変異「減衰の重みを落とす」「IsFinite を外す」「km&gt;0 を外す」「÷1万を×1万にする」で赤。</summary>
     [Theory]

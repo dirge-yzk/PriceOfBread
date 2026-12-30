@@ -73,6 +73,37 @@ public class ReportUnitsTests
         Near(w.LastAdminClaimPerMonth.Value, forecast, 1e-6);
     }
 
+    /// <summary>行政費の見込みは行政費の段の目標を読み、今の段を読まない（本体の決算は今の段）。盤面＝今の段 0.2・目標 0.8 の盤と、今の段も目標も 0.8 の盤で見込みが同じ・今の段も目標も 0.2 の盤とは違う（行政の分だけを見るため上下水道は止める）。
+    /// ⚠突然変異「画面に今の段を渡す」で赤。</summary>
+    [Fact]
+    public void 行政費の見込みは段の目標を読み今の段を読まない()
+    {
+        double Forecast(double now, double target)
+        {
+            var w = Alone(NationConfig.Britain());
+            w.TaxRate = new Share(0.1); w.Policy.IncomeTaxTarget = 0.1;
+            w.Policy.TariffTarget = 0;
+            w.AdminSpending = now; w.Policy.AdminSpendingTarget = target;
+            WaterBoard.Stop(w);
+            return Row(FiscalTables.Budget(w, FiscalFlows.Zero).Spend, "admin").Forecast;
+        }
+        double mixed = Forecast(0.2, 0.8), both = Forecast(0.8, 0.8), low = Forecast(0.2, 0.2);
+        Assert.True(both > 0 && low > 0, "前提が崩れた：行政費の見込みが立っていない");
+        Near(both, mixed, 1e-9);
+        Assert.True(mixed > 2.0 * low, $"目標 0.8 の見込み {mixed} が目標 0.2 の見込み {low} の 2 倍に届かない（今の段を読んでいる）");
+    }
+
+    /// <summary>行政費の請求の式は Fiscal.AdminClaim の 1 本だけ＝Display に割合の係数 AdminBudgetFrac の字が残らない（式の写しを戻すと赤）。
+    /// ⚠突然変異「画面に式の写しを戻す」で赤。</summary>
+    [Fact]
+    public void 行政費の式の写しが画面に無い()
+    {
+        var root = System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.Display");
+        var hits = System.IO.Directory.EnumerateFiles(root, "*.cs", System.IO.SearchOption.AllDirectories)
+            .Where(f => System.IO.File.ReadAllText(f).Contains("AdminBudgetFrac")).ToList();
+        Assert.True(hits.Count == 0, "Display に AdminBudgetFrac の字が残っている：" + string.Join(", ", hits));
+    }
+
     /// <summary>行政費の見込みは、上下水道の予算の分だけ、水道局の無い盤より大きい（実績の行政費には水の払いが入っている）。段は目標を読み、使えるお金は見込みの歳入＋国庫の溜まりの分。
     /// ⚠突然変異「画面に水を足さない」「段の目標でなく今の段を読む」「国庫の溜まりの分を落とす」で赤。</summary>
     [Theory]
