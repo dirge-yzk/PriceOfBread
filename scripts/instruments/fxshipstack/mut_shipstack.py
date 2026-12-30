@@ -16,7 +16,7 @@ SHARE = [
  ('国をまたぐ荷を売り手の国から引かない', 'S3_', B, [(' if (poolS != poolT) seaLeft[poolS] = SeaLeft(seaLeft[poolS], useS, qA); }', ' }')]),
  ('尽きた時に、その売り手だけを替える', 'S4_', B, [('!(buyerOut || tr[sellers[candS[k]].Node].pool == poolS)', '!(buyerOut || candS[k] == bestA)')]),
  ('〈売り切れていない時だけ〉の条件を残す', 'S4_', B, [('if (buyerOut || sellerOut)', 'if (buyerOut || sellerOut && !gone)')]),
- ('律速率を国の船の力÷国の荷にする', 'S5_S6_', B, [(TH, 'double all6 = 0; for (int k = rowOff[tr[t].nation]; k < rowOff[tr[t].nation + 1]; k++) all6 += seaHaulNew[k] / c.ShipSailKmPerMonth + potNew[k] * seaWait[k] * c.ShipSailPortMonths * 0.5; tr[t].r.LastTradeThrottle = !ice && all6 > 1e-9 ? Math.Min(1.0, Transport.ShipPower(nations[tr[t].nation].World, c) / all6) : 1.0;')]),
+ ('律速率を国の船の力÷国の荷にする', 'S5_S6_', B, [(TH, '{ double all6 = 0; for (int k6 = rowOff[tr[t].nation]; k6 < rowOff[tr[t].nation + 1]; k6++) all6 += seaHaulNew[k6] / c.ShipSailKmPerMonth + potNew[k6] * seaWait[k6] * c.ShipSailPortMonths * 0.5; tr[t].r.LastTradeThrottle = !ice && all6 > 1e-9 ? Math.Min(1.0, Transport.ShipPower(nations[tr[t].nation].World, c) / all6) : 1.0; }')]),
  ('律速率を船の力÷望んだ時間のまま', 'S10_', B, [(TH, 'tr[t].r.LastTradeThrottle = !ice && potTime > 1e-9 ? Math.Min(1.0, Transport.ShipPower(nations[tr[t].nation].World, c) / potTime) : 1.0;')]),
  ('財の並びを逆に', 'S5_S6_ S7_', B, [('dens[b].CompareTo(dens[a])', 'dens[a].CompareTo(dens[b])')]),
  ('凍った州に国の番号を渡す', 'H2_', B, [('r.LastPortFrozen ? nn : i, linked', 'i, linked')]),

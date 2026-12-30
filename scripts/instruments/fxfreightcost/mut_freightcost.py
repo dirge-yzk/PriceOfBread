@@ -1,12 +1,13 @@
 """fx/freightcost 突然変異の台本（段 1＝船と港が数える海の荷を、四半期の清算の平均の実の荷にする）。
 使い方：python -I -X utf8 mut_freightcost.py <使い捨ての木（この枝の写し）> <出力の表> [番号の並び 例 c1,c2,s3] ／ 番号の代わりに check＝宛て先だけを見る。
-c＝この線の壊し 17 件。ほかの 76 件は fxshipstack の表をそのまま読み、この線で字か意味の変わった 7 件だけ下の FIX で替える（a6 と a7＝〈順番待ちの倍を落とす〉は、倍を戻す壊しへ・a5 は売り手の側の km を落とす壊しへ・s12 と s14 と k25 は字だけ・s15 は赤になる盤を足しただけ）。走らせ方・対照・当たりの決まりは fxshipstack の台本と同じ物を使う。"""
+c＝この線の壊し 17 件。ほかの 76 件は fxshipstack の表をそのまま読み、この線で字か意味の変わった 8 件だけ下の FIX で替える（s7 は予定の盤だけ＝番の行の荷が 1 倍になり、S10 の盤〔船が足りる〕ではこの壊しも 1 を返す。後の財だけが半分切られる盤が見る・a6 と a7＝〈順番待ちの倍を落とす〉は、倍を戻す壊しへ・a5 は売り手の側の km を落とす壊しへ・s12 と s14 と k25 は字だけ・s15 は赤になる盤を足しただけ）。走らせ方・対照・当たりの決まりは fxshipstack の台本と同じ物を使う。"""
 import os, sys, types
 HERE = os.path.dirname(os.path.abspath(__file__)); P = os.path.join(HERE, '..', 'fxshipstack', 'mut_shipstack.py'); SRC = open(P, encoding='utf-8').read(); MARK = "\nif __name__ == '__main__':"; assert SRC.count(MARK) == 1
 m = types.ModuleType('mut_shipstack'); m.__file__ = P; exec(compile(SRC.split(MARK)[0], 'mut_shipstack.py', 'exec'), m.__dict__); B = m.B; MUT = m.MUT
 OWN = 'seaOwnH[ps] += q * ks.SeaKm(pn, t, rowBase + pn);'; SEA = 'double wSea = qA * Ws;'; WC = 'double wC = q * Ws, hC = wC * kmP * 0.5;'; MEAN = 'k <= 1 ? x : mean + (x - mean) / k;'; FAIL = 'if (!dealtRow && !(wantSellQ + wantBuyQ > 0)) m.ClearFailLp = lp;'
 CS = ' cutPot[nS] += wS; cutHaul[nS] += hS;'; PICK = '(needS && (rmSeen[k] & 1) == 0) || '; TAKE = 'if (needS && (rmSeen[pick] & 1) == 0)'
 FIX = {
+ 's7': (m.MUT['s7'][0], 'S5_S6_ S11_', B, m.MUT['s7'][3]),
  's12': (m.MUT['s12'][0], 'S5_S6_ S9_', B, [(CS, '')]),
  's14': (m.MUT['s14'][0], 'S9b_', B, [(m.CB, m.MUT['s14'][3][0][1]), (CS, ' cutPot[nS] += hS / c.ShipSailKmPerMonth + wS * seaWait[nS] * c.ShipSailPortMonths * 0.5;'), (m.CT, 'cutTime = cutPot[t];')]),
  's15': ('相手の国の船だけが尽きた荷まで、売り手の側へ立てる', 'S17_ S18_ B2_ S25_ S26_', B, m.MUT['s15'][3]),
