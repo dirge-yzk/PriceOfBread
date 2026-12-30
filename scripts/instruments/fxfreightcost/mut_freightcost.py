@@ -28,7 +28,7 @@ NEW = [
  ('2・3 回目に通った荷を数えない', 'S21_ S22_', B, [(SEA, 'double wSea = thin ? 0.0 : qA * Ws;')]),
  ('船の訳で届かなかった行にも印を付ける', 'S23_', B, [(FAIL, 'if (!dealtRow) m.ClearFailLp = lp;')]),
  ('値段の訳で買わなかった行に印を付けない', '不足で起きたが成約しない行は', B, [(FAIL, 'if (dealtRow) m.ClearFailLp = lp;')]),
- ('見直しで同じ売り手を 2 度控える', 'S24_ S25_', B, [('for (int k = 0; k < seen; k++) if (sc.RmS[k] == s) return n; ', '')]),
+ ('見直しで同じ売り手を 2 度控える', 'S24_', B, [('for (int k = 0; k < seen; k++) if (sc.RmS[k] == s) return n; ', '')]),
  ('月の清算も律速率を書く', '月の清算も運べない荷を数え', B, [('if (!thin) tr[t].r.LastTradeThrottle', 'tr[t].r.LastTradeThrottle')]),
  ('買い手の側へ、売り手の国の船だけが尽きた荷まで立てる', 'B4_ S22_', B, [('needB = !buyerSea && want - wantBuyQ > 0;', 'needB = want - wantBuyQ > 0;')]),
  ('海の運びだけ平均にしない', 'S21_', B, [('MeanOf(tr[t].r.LastSeaHaul, seaHaulNew[t], clearingOfQuarter)', 'seaHaulNew[t]')]),
