@@ -393,7 +393,7 @@ public static class Transport
         {
             var b = ShareBasis(w, c); double labor = c.ShipCrewPerLoad * capBefore, wages = capBefore * CrewCost(w, c), paid = wages > held ? held / wages : 1.0;
             foreach (var r in ById(w)) { double hands = labor * SeaShare(b, r, c) * paid; if (hands > 0) crew.Add((r, hands)); }
-            held = System.Math.Max(0, held - wages);
+            held = System.Math.Max(0, held - wages);   // 〔例外 比率 台帳番号待ち〕乗組の代金を船の注文より先に取り置く（今ある船を動かす費用が先。全部を同じ比で縮めるには、清算まで縮みの比を覚える欄が要る）
         }
         if (!(want > 0) && !double.IsNaN(want)) return crew.Count > 0 ? new ShipOrders([], new double[n], 0, 0, crew) : null;   // NaN は先へ通す（州の需要の記帳に出る＝毒を隠さない）
         var view = ViewShips(w, c);
