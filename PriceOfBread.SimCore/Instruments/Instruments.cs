@@ -1350,7 +1350,7 @@ public static partial class Instruments
         var a = PortAccs.GetValue(r, _ => new PortAcc());
         a.Before = r.PortCapacity; a.Gain = gain; a.UnitCost = unitCost; a.Keep = Transport.PortKeepCost(w, w.Coef, unitCost);
         a.Want = Transport.PortWant(r.PortCapacity, r.LastTradePotential, a.Gain, a.Keep, unitCost, w.Coef); a.Money = PortMoney(w);
-        a.Lost = r.PortCapacity * w.Coef.PortDecay.Of; a.Gap = r.LastTradePotential - (r.PortCapacity - a.Lost); a.Rate = Calendar.PerMonthToPerQuarter(a.Gain - a.Keep) / unitCost;   // 計器の側の式＝門の形を別に引き直す材料（引き算の丸めを読み手へ持ち出さない）
+        a.Lost = w.Coef.PortDecay.LostOf(r.PortCapacity); a.Gap = r.LastTradePotential - (r.PortCapacity - a.Lost); a.Rate = Calendar.PerMonthToPerQuarter(a.Gain - a.Keep) / unitCost;   // 計器の側の式＝門の形を別に引き直す材料（引き算の丸めを読み手へ持ち出さない）
     }
     /// <summary>試験用：州の港の蓄え（減る前の設備・得・持つ費用・建設費・足したい設備・お金のずれの割合・足りない分・減った分・詰める率）。</summary>
     internal static double[]? PortPeek(Region r) => PortAccs.TryGetValue(r, out var a) ? [a.Before, a.Gain, a.Keep, a.UnitCost, a.Want, a.Drift, a.Gap, a.Lost, a.Rate] : null;

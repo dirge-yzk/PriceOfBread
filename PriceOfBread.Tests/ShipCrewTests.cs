@@ -7,6 +7,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>線 fx/portprice：商船の乗組（船腹 1 に労働 月 0.013・設計 root1230_portgate.md 版 3 の §5-2・§5-3・§5-10・盤 Q1 と Q2）。
 /// 盤：フランス 1 国（ShipBuyNationTests.Board＝重さの盤・1 隻の船の力 30・港 b[0] だけに荷）。乗組だけを 0.013 に戻す。期待は手の数。</summary>
+[Collection("Instruments")]
 public class ShipCrewTests
 {
     private const int Sail = Catalog.SailingShipId, Steam = Catalog.SteamshipId, L = Catalog.LaborId;
@@ -105,5 +106,21 @@ public class ShipCrewTests
         Transport.OpenPorts(w, c); Assert.All(w.Regions, r => Assert.Equal(7, r.PortCapacity));
         w.Discovered[Discovery.SteamRow] = true; n.SolveOpeningTransport(); Assert.Equal((1000.0, 0.0, 0.0), (b[0].PortCapacity, b[1].PortCapacity, rest[0].PortCapacity));
         Near(1500, w.ShipCapacity, "船腹＝待つ荷だけの時間（重さ 1 が 1 か月）");
+    }
+
+    /// <summary>計器の開幕の表：港を置いた後の待ちで目標を計るので、見込みの船腹 1,000（荷 2,000 のうち港で待つ 1,000）が、置かれた船腹と同じになる。</summary>
+    [Fact]
+    public void 開幕の計器の見込みは置かれた船腹と同じ()
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_crew_" + Guid.NewGuid().ToString("N")); Instruments.Configure(dir, "*");
+        try
+        {
+            var (n, w, _, b, _, _) = ShipBuyNationTests.Board(); foreach (var r in w.Regions) { r.LastSeaHaul = 0; r.PortCapacity = 0; r.Markets[L].Price = 0.5; r.Markets[Catalog.LumberId].Price = 0.7; r.Markets[Sail].Price = 10; }
+            SeaBoard.Pot(b[0], 1000); SeaBoard.Pot(b[1], 1000); b[1].Markets[Catalog.LumberId].Price = 1e4; w.GovBondRatePerYear = new RatePerYear(0); w.Discovered[Discovery.SteamRow] = true; n.SolveOpeningTransport();
+            var st = typeof(Instruments).GetMethod("S", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static, [typeof(World)])!.Invoke(null, [w])!;
+            var row = ((string)st.GetType().GetField("TeRow", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)!.GetValue(st)!).Split('\t').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            Assert.Equal(1000, b[0].PortCapacity); Near(1000, w.ShipCapacity, "船腹"); Near(1000, row[2], "計器の目標", 1e-6); Near(1000, row[3], "計器の見込み", 1e-6); Near(1000, row[4], "置かれた船腹", 1e-6);
+        }
+        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 }

@@ -2,7 +2,11 @@
 1 つずつ入れて PortGateTests・ShipCrewTests・SeaHaulTests を回し、予定（設計 root1230_portgate.md §7 の〈壊し〉と、乗組・開幕の足し）の盤が赤になるかを書く。書き換えはファイルごと元へ戻す。"""
 import re, subprocess, sys
 T, OUT = sys.argv[1:3]; S = 'PriceOfBread.SimCore/'
-TR, E, M, W, D = (S + x + '.cs' for x in ('Transport', 'EconomyStep', 'MultiNationSim', 'World', 'Diplomacy'))
+TR, E, M, W, D, I = (S + x + '.cs' for x in ('Transport', 'EconomyStep', 'MultiNationSim', 'World', 'Diplomacy', 'Simulation'))
+SOLVE = '''        var c = World.Coef;
+        Transport.OpenPorts(World, c);   // 開幕の港＝門の行き着く所。その待ちで船腹を解く（計器の目標も同じ待ちで計る）
+        if (ins) Instruments.TeBefore(World);
+'''
 WANT = 'return System.Math.Min(gap, built - left + gap * System.Math.Min(1.0, Calendar.PerMonthToPerQuarter(gain - keep) / unitCost));'
 SPLIT = 'return new(units, unit, investor * f, state * f);'
 MUT = [
@@ -29,7 +33,9 @@ MUT = [
  ('1 人だけが賃金を払う', '乗組は労働の市場で', TR, 'InternationalMarket.PaySales((w, payers), r, Catalog.LaborId, got * m.Price * f, w);', 'InternationalMarket.PaySales((w, payers.GetRange(0, 1)), r, Catalog.LaborId, got * m.Price * f, w);'),
  ('船の代金が乗組の分まで使う', 'Q1b_', TR, 'held = System.Math.Max(0, held - wages);', ''),
  ('開幕の港で費用を見ない', '開幕の港は', TR, 'r.InvestorPopIndex >= 0 && view.Gain > PortKeepCost(w, c, PortUnitCost(r, c)) ?', 'r.InvestorPopIndex >= 0 ?'),
- ('土地の損得に乗組を入れない', 'H23', D, 'perShip += c.ShipCrewPerLoad * c.ShipLoadPerUnit * Catalog.RefPrices[Catalog.LaborId];', ''),
+ ('土地の損得を重さ 6 の船で数える', 'H23_ H23b_', D, 'Transport.CarryWeight(w, c, work) / c.TransportCapPerUnit;', 'Transport.CarryWeight(w, c, work) / c.ShipLoadPerUnit;'),
+ ('国庫の分の製材の代金を払わない', 'P11b_ P2_P3_P11', M, 'Catalog.LumberId, 0, wood * stateShare, (w, null)', 'Catalog.LumberId, 0, 0, (w, null)'),
+ ('開幕の計器を港の前に読む', '開幕の計器', I, SOLVE, SOLVE.replace('        if (ins) Instruments.TeBefore(World);\n', '').replace('        var c = World.Coef;\n', '        if (ins) Instruments.TeBefore(World);\n        var c = World.Coef;\n')),
 ]
 if __name__ == '__main__':
     F = '|'.join('FullyQualifiedName~PriceOfBread.Tests.' + x + '.' for x in ('PortGateTests', 'ShipCrewTests', 'SeaHaulTests'))

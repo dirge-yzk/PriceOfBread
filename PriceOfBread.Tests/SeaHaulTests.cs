@@ -114,7 +114,7 @@ public class SeaHaulTests
         c.ShipSailPortMonths = 0; v = Transport.ViewPorts(w, c, false); Assert.Equal(0.0, w.PortStateRequest(r, v)); Assert.Equal(0.0, Transport.PortBillOf(w, r, c, v, new Share(1.0)).Investor);
     }
 
-    /// <summary>H23：国の荷の km だけを 2 倍にし、船も目標に合わせて増やすと、国の無い土地の船の見込みは変わらない（見込みは船腹そのものでなく、今の船が運べる重さで読む）。帆船だけの国では〈重さ×(月の減り×値段＋乗組)÷1 隻の積む重さ〉。</summary>
+    /// <summary>H23：国の荷の km だけを 2 倍にし、船も目標に合わせて増やすと、国の無い土地の船の見込みは変わらない（見込みは船腹そのものでなく、今の船が運べる重さで読む）。帆船だけの国では着手の前と同じ〈重さ×月の減り×値段÷30〉。</summary>
     [Fact]
     public void H23_土地の損得の船の見込みは国の荷の遠さに依らない()
     {
@@ -124,17 +124,17 @@ public class SeaHaulTests
             cap = w.ShipCapacity = fill * 2000 * (km / VSail + PSail) / 2; return Diplomacy.LandRatesOf(w, c).ShipPerBurden;   // 目標＝荷 1,000 の片道の時間
         }
         double a = Rate(5000, 0.8, out double ca), b = Rate(10000, 0.8, out double cb);
-        Near(0.8 * 2000 * (0.02 * Catalog.RefPrices[Catalog.SailingShipId] + Load * Crew * 0.5) / Load * 1.7, a, "0.8×潜在量の和 2,000×(0.02×値段＋乗組)÷6×物価"); Near(a, b, "km 2 倍"); Assert.True(cb > 1.3 * ca, "前提：船腹は増えている");
+        Near(0.8 * 2000 * 0.02 * Catalog.RefPrices[Catalog.SailingShipId] / 30 * 1.7, a, "0.8×潜在量の和 2,000×0.02×値段÷30×物価"); Near(a, b, "km 2 倍"); Assert.True(cb > 1.3 * ca, "前提：船腹は増えている");
     }
 
-    /// <summary>汽船の混ざった船隊の見込み：今の船が運べる重さを重さ 6 の帆船の隻数で数え、混ざった 1 隻の費用（代金の減り＋海の上の石炭）を、混ざった 1 隻の働きで割る。本体と計器の両方が手の数に合う。</summary>
+    /// <summary>汽船の混ざった船隊の見込み：今の船が運べる重さを重さ 30 の帆船の隻数で数え、混ざった 1 隻の費用（代金の減り＋海の上の石炭）を、混ざった 1 隻の働きで割る。本体と計器の両方が手の数に合う。</summary>
     [Fact]
     public void H23b_汽船の混ざった船隊の見込みは手の数と計器に合う()
     {
         var w = Nation(); var c = w.Coef; Cargo(w.Regions[0], w.Regions[1], 1000, 6000); w.CostPriceLevel = 1.3; w.ShipCapacity = 900; w.ShipSteamShare = new Share(0.25); w.Region.Markets[Catalog.CrudeOilId].LastProduced = 0;
         double sail = 6000 / VSail + PSail, steam = 6000 / VSteam + PSteam, m = sail / steam, mix = 0.75 + 0.25 * m, sea = 6000 / VSteam / steam;
-        double carry = 900 * mix / (sail / 2), per = 0.75 * 0.02 * Catalog.RefPrices[Catalog.SailingShipId] + 0.25 * (0.02 * Catalog.RefPrices[Catalog.SteamshipId] + CoalQ * sea * Catalog.RefPrices[Catalog.CoalId]) + Load * Crew * 0.5;
-        double want = carry / Load * per / mix * 1.3;
+        double carry = 900 * mix / (sail / 2), per = 0.75 * 0.02 * Catalog.RefPrices[Catalog.SailingShipId] + 0.25 * (0.02 * Catalog.RefPrices[Catalog.SteamshipId] + CoalQ * sea * Catalog.RefPrices[Catalog.CoalId]);
+        double want = carry / 30 * per / mix * 1.3;
         Near(want, Diplomacy.LandRatesOf(w, c).ShipPerBurden, "本体");
         Near(want, (double)typeof(Instruments).GetMethod("LandShipBill", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [w, c])!, "計器");
     }

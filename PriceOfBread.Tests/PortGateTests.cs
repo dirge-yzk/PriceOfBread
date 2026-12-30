@@ -115,6 +115,27 @@ public class PortGateTests
         Assert.True(Math.Abs(b.Money) <= 1e-9 * 1e6);
     }
 
+    /// <summary>P11b：製材の作り手が居る州では、製材の代金 4.9 が作り手の売上に全部入り、賃金と持ち主の取り分に割れる（商人へは行かない）。投資家 2.94 と国庫 1.96 の両方の分が届き、人の貯蓄と国庫の和は動かない。</summary>
+    [Fact]
+    public void P11b_製材の代金は作り手の売上と賃金と取り分になる()
+    {
+        double Run(bool makers, out double revenue, out double wages, out double merchant, out double money, out double state)
+        {
+            var (sim, w, c, port) = Board(); var ip = port.Pops[port.InvestorPopIndex]; ip.SetSavings(60 / 0.04); port.LastPortThroughput = 1000; w.FiscalCapacityPerMonth = new MoneyPerMonth(40 / (w.AdminSpending * 0.15 * 3)); w.SetTreasuryRaw(1e5);
+            var m = port.Markets[Catalog.LumberId]; m.Stock = 1e6; var ps = port.Producers.Where(p => p.GoodId == Catalog.LumberId && p.LaborPopIndex >= 0 && p.OwnerPopIndex >= 0).ToList(); Assert.NotEmpty(ps);
+            for (int i = 0; i < ps.Count; i++) { ps[i].Output = i == 0 ? 10 : 0; ps[i].LastInputFill = 1; ps[i].RentShare = new Share(0.25); ps[i].LastRevenue = ps[i].LastCost = 0; }
+            if (!makers) port.Producers.RemoveAll(p => p.GoodId == Catalog.LumberId);
+            port.Producers.RemoveAll(p => p.GoodId == Catalog.LaborId);   // 工賃は商人へ＝製材の代金と分けて読む
+            var mp = port.Pops[port.MerchantPopIndex]; var lp = port.Pops[ps[0].LaborPopIndex]; if (!(lp.Size > 1)) lp.Size = 1; double money0 = Money(w), m0 = mp.Savings.Value, t0 = w.Treasury.Value, l0 = lp.Savings.Value;
+            typeof(MultiNationSim).GetMethod("StepPorts", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(sim, null);
+            revenue = ps.Sum(p => p.LastRevenue); wages = ps.Sum(p => p.LastCost); merchant = mp.Savings.Value - m0; money = Money(w) - money0; state = t0 - w.Treasury.Value; Assert.NotSame(lp, mp); Assert.True(!makers || lp.Savings.Value > l0, "製材の働き手に賃金が届かない"); return port.PortCapacity;
+        }
+        double a = Run(true, out double rev, out double wage, out double mer, out double sum, out double st), b = Run(false, out double rev0, out _, out double mer0, out double sum0, out double st0);
+        Near(28, a, "設備", 1e-6); Near(a, b, "作り手の有無で設備は同じ", 1e-9); Near(4.9, rev, "作り手の売上＝製材 7×0.7", 1e-6); Assert.Equal(0.0, rev0); Near(0.75 * 4.9, wage, "賃金＝持ち主の取り分 0.25 の残り", 1e-6);
+        Near(10.5, mer, "商人へは労働 21×0.5 だけ", 1e-6); Near(15.4, mer0, "作り手が居なければ全部が商人へ", 1e-6); Near(6.16, st0, "国庫", 1e-6); Assert.True(st > 0 && st <= st0 + 1e-9, $"国庫の払い {st}（国の取り分が戻る分だけ小さくてよい）");
+        Assert.True(Math.Abs(sum) <= 1e-9 * 1e6 && Math.Abs(sum0) <= 1e-9 * 1e6, $"お金の和が {sum}・{sum0} 動いた");
+    }
+
     /// <summary>P5・P7・P8b：減った後の設備が潜在量を超える港は 0。船の値段が 100 倍なら足りない分ちょうど 1,000・払い 550。設備 1,000・潜在量 1,000 なら減った 8 を埋めて 4.4。</summary>
     [Fact]
     public void P5_P7_P8b_足りない分で止まる()

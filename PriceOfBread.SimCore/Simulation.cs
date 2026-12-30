@@ -2539,9 +2539,9 @@ public sealed class Simulation
     internal void SolveOpeningTransport()
     {
         bool ins = Instruments.On;
-        if (ins) Instruments.TeBefore(World);
         var c = World.Coef;
-        Transport.OpenPorts(World, c);   // 開幕の港＝門の行き着く所。その待ちで船腹を解く
+        Transport.OpenPorts(World, c);   // 開幕の港＝門の行き着く所。その待ちで船腹を解く（計器の目標も同じ待ちで計る）
+        if (ins) Instruments.TeBefore(World);
         double cap = Transport.ShipFixedPoint(World, c);
         World.ShipCapacity = cap;
         foreach (var o in Transport.PlanShips(World, c, cap)?.Rows ?? [])
