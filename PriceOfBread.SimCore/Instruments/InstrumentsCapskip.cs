@@ -18,7 +18,8 @@ namespace PriceOfBread.SimCore;
 //   navalShipForeignQty＝外国から来た軍艦の類（軍艦・装甲艦・弩級戦艦）・shipSeaSpentSeaQty と shipSeaSpentLandQty＝買い手の国の海の残りが（容量の 1e-9 倍まで）無い時の成約で外国から届いた船（5 財）を、海の道と陸の道で。
 //   shipSeaPotentialWeight＝海の潜在量の内、船（5 財）という荷の重さ（通った分は両端・通らなかった分は立てた端。最初の清算だけ・休眠の倍を含む）。船が海を自分で走る今の決まりでは 0（基準の木とだけ比べる）。
 // 右端の 5 列（線 fx/freightcost・四半期の 3 回の清算の和・倍は掛けない＝実の荷）：seaCapAllSailTime＝国の海の容量・seaUsedAllSailTime＝使った船の時間・seaWantAllSailTime＝通った荷と通らなかった荷の、国の州の端の時間の和（÷seaCapAllSailTime＝船の詰まり）・
-//   seaCutBuyerAllWeight／seaCutSellerAllWeight＝通らなかった重さ（買い手の国／売り手の国）。休眠の倍を込めた今までの重さの列（seaCut〜・seaPass〜・財の組）は、前の木と同じ数え方のまま＝本体の潜在量とは別の数え方。
+//   seaCutBuyerAllWeight／seaCutSellerAllWeight＝通らなかった重さ（買い手の国／売り手の国）。この 5 列の通らなかった分は、本体の潜在量と同じ〈その国の船が尽きた分〉だけ。
+//   今までの重さの列（seaCut〜・seaPass〜・財の組）は、前の木と同じ数え方のまま（休眠の倍を込め、売り手の側には買い手の国の船だけが尽きた荷も入る）＝3 つの木で比べる列で、本体の潜在量とは別の数え方。
 public static partial class Instruments
 {
     internal const string CapskipHeaderText = "quarter\tyear\tnation\tseaCapSailTime\tseaWeight\tlandWeight\tseaToLandWeight\tseaCutSellerWeight\tseaCutBuyerWeight\t"
@@ -103,7 +104,7 @@ public static partial class Instruments
         }
         bool Empty(int t) { int p = Pool(t); return cap[p] - sea[p] <= 1e-9 * cap[p]; }
         bool Over(int t) { int p = Pool(t); return !(cap[p] > 0) || cap[p] - sea[p] < -1e-9 * cap[p]; }
-        /// <summary>通らなかった荷：wt＝重さ・old＝休眠の倍を掛けた重さ（四半期の最初の清算だけの、今までの列）。</summary>
+        /// <summary>通らなかった荷：wt＝その州の国の船が尽きた分の重さ・old＝今までの列へ足す重さ（休眠の倍を掛け、売り手の側は相手の国の船だけが尽きた分も入る。四半期の最初の清算だけ）。</summary>
         internal void SellerCut(int t, double wt, double old, double km, int g) { Of(t)[CkCutSAll] += wt; seaHaul[t] += wt * km / 2; if (!first) return; Of(t)[CkCutSeller] += old; if (IsShip(g)) Of(t)[CkShipPot] += old; InSets(t, g, 3, old); }
         internal void BuyerCut(int t, double wt, double old, double km, int g) { Of(t)[CkCutBAll] += wt; seaHaul[t] += wt * km / 2; if (!first) return; Of(t)[CkCutBuyer] += old; if (IsShip(g)) Of(t)[CkShipPot] += old; InSets(t, g, 2, old); }
         /// <summary>清算の終わり：本体の海の残り・海と陸の潜在量・陸の運びと突き合わせる（陸は四半期の最初の清算だけ）。</summary>

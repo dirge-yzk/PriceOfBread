@@ -277,7 +277,7 @@ public class ShipShareTests
         rich = false; SeaLandFreightTests.Run(1789, false, "capskip_s", Look); Assert.True(below > 0, "対照：足りない盤で切られた州が無い");
     }
 
-    // ── 線 fx/freightcost 段 1：船と港が数える荷を実の荷にする（設計 root1230_freightcost.md 版 2・盤 F7・F8・F18〜F21・F22（S17・S18・S25＝相手の国の船だけが尽きた荷は立てない）。期待は手の数）
+    // ── 線 fx/freightcost 段 1：船と港が数える荷を実の荷にする（設計 root1230_freightcost.md 版 2・盤 F7・F8・F18〜F21・F22（S17・S18・S25＝相手の国の船だけが尽きた荷は立てない）・F23（S26＝船の余る国の売り手も欲しい量を使う）。期待は手の数）
 
     /// <summary>S20（F7）：4 四半期に 1 回だけ探す行の荷 100。海の潜在量は両端に 100、内陸の買い手の陸の脚は 4 倍の 400 のまま。計器の今までの列（通った重さ）は 4 倍のまま＝前の木と比べられる。</summary>
     [Fact]
@@ -349,6 +349,25 @@ public class ShipShareTests
         d.Reset(); d.Fr.ShipCapacity = 0; d.Sell(g, a, 1.2, 30); d.Sell(g, b, 1.21, 1e6); d.Buy(g, t, 200); d.Step(first: false); Assert.Equal(0.0, d.In(g, t));
         Near(50, a.LastTradePotential, "A（100 と 0 の平均）"); Assert.Equal(0.0, b.LastTradePotential); Near(150, t.LastTradePotential, "買い手（100 と 200 の平均）");
     }
+
+    /// <summary>S26（F23）：買い手 y と高い売り手 x の国（イギリス）は船 0、安い売り手 a の国（フランス）は船が余る。欲しい 100 は、買い手の船が在れば a から来る荷＝x の船を増やしても動かないので、x の側には a で足りない分だけが立つ。
+    /// a が 100 を全部出せる盤では x は 0、a が 40 しか出せない盤では x は 60。a の側は自分の国の船が余るので 0。計器の今までの列は、船の訳を分けない前の木の数え方＝a の国の売り手の側にも立つ。</summary>
+    [Theory]
+    [InlineData(1e6, 100, 0)]
+    [InlineData(40, 40, 60)]
+    public void S26_買い手の国に船が無い時は船の余る安い売り手が欲しい量を先に使う(double avail, double fromA, double fromX) => With(() =>
+    {
+        var d = Make(0, 1e9); int g = Goods(d)[0]; var a = d.F[0]; bool Apart(Region p, Region q) { var cp = Climate.CityCoord(p.Name); var cq = Climate.CityCoord(q.Name); return double.IsInfinity(PathGraph.LandDistanceKm(cp.Lat, cp.Lon, cq.Lat, cq.Lon)); }
+        var ps = Ports(d.Uk, colonies: true).Where(r => !r.LastPortFrozen && r.Pops.Any(p => p.Size > 1)).ToArray(); var y = ps.First(r => r.MerchantPop is { Size: > 1 } && Apart(a, r) && ps.Any(s => Apart(s, r))); var x = ps.First(r => Apart(r, y));   // 3 つの港はどれも買い手と陸でつながらない
+        Awake(d);
+        d.Sell(g, a, 1.2, avail); d.Sell(g, x, 1.21, 1e6); d.Buy(g, y, 100); d.Step(); Assert.Equal(0.0, d.In(g, y));
+        Near(100, y.LastTradePotential, "買い手"); Assert.Equal(0.0, a.LastTradePotential); Near(fromX, x.LastTradePotential, "高い売り手（安い売り手で足りない分だけ）");
+        Assert.Equal((1.0, fromX > 0 ? 0.0 : 1.0, 0.0), (a.LastTradeThrottle, x.LastTradeThrottle, y.LastTradeThrottle));
+        double[] uk = Instruments.CapskipPeek(d.Uk)!, fr = Instruments.CapskipPeek(d.Fr)!;
+        Near(fromA, fr[Instruments.CkCutSeller], "今までの列・安い売り手の国"); Near(fromX, uk[Instruments.CkCutSeller], "今までの列・高い売り手の国"); Near(100, uk[Instruments.CkCutBuyer], "今までの列・買い手の国");
+        Assert.Equal(0.0, fr[Instruments.CkCutSAll]); Near(fromX, uk[Instruments.CkCutSAll], "自分の国の船が尽きた分の列・売り手"); Near(100, uk[Instruments.CkCutBAll], "同・買い手");
+        foreach (var q in new[] { uk, fr }) Assert.True(q[Instruments.CkSeaHaulErr] <= 1e-9 && q[Instruments.CkSeaShort] <= 1e-9, "海の運びと潜在量の突き合わせ");
+    });
 
     private static void Awake(Bd d) { foreach (var w in new[] { d.Uk, d.Fr }) { w.WarmupFrozen = false; if (Instruments.CapskipPeek(w) is { } old) Array.Clear(old); } }
     private static void With(Action body)
