@@ -1,0 +1,18 @@
+(2411) c383sm 事前登録（key＝t：試験・注・読み手だけ・SimCore のコードの字の差 0 行・行の数の差 0）
+※順序の外れ：項 2〜8 の 6 コミットを先に作り、この事前登録は後から足した（コミットの順は事前登録が最初でない）。項の中身は指示のとおりで、結果を見た後の変更は無い。
+
+[1] 恒等・予言 0。ident・腕 B・成績表の腕・ヌル腕は回さない（key t）。フルスイートも回さず、ビルドと走査の束（fixed28 scan）と関係する試験だけ。
+[2] 消す物と残す物
+  消す物：無し（コードの値・旗・係数は消さない）。
+  項 1 BillBackTaxTests.cs：新しい盤 1 本（既定の重み 0.35・声 1／0／.15 の 3 層）。式 Fiscal.cs:389-393・所得税と累進税にだけ掛かる。人頭税・土地税・十分の一税には掛けない（AssessPop の kPoll・kLand と TitheClaim を読んだ）。
+  項 2・3 EconomyStep.cs の要約の注（行の数は同じ）。ProfitFactor の〈ゲート＞0 のとき〉を外す・PrivateIndPerConstruction の逆数の言い方を 1 通りに。
+  項 4 LaborClosedTests.cs:20 の注：LaborMarketFormTests は (1175) の c116cl で消えて main に無い（grep 0 件）＝注からクラス名を外す。旗の名残の試験の名の別名での残りは見つからない＝〈実在しない〉。
+  項 5 WriterRatchetTests.cs:842 の注（宣言 0 の行・(2365) の許し 800 件 CostZeroDeclaredAllow と (2408) のログ）。件数の行・Assert は触らない。
+  項 6 PhantomProductionTests.cs のログの字（州→作り手）。数は同じ。
+  項 7 scripts/instruments/c343cg/read_cg.py：線の量（LINES）か十分の一税の行が 0 本なら理由を書いて 2 で終わる。
+  項 8 scripts/instruments/c382dp/dp_read.py：--cost が無いと OPEN（終了 2）。
+  項 9 InstrumentsCollectionGuardTests.cs：Scan の局所関数の宣言（囲む波かっこの中だけ）・名前空間つきの外側の名・Other.Rig r = new(); の 3 形を直し、自己試験 M16〜M18 と M14 の 1 つの期待（new X.A.Rig() 緑→赤）。
+  読み手の grep：消す名が無いので 0。他の線との重なり：WriterRatchetTests.cs の件数の行は sea が触る＝触らない。
+[3] 足す試験：BillBackTaxTests 1（+1）・InstrumentsCollectionGuardTests 3（M16〜M18・+3）＝合計 +4（Tests 5441→5445 の予言）。突然変異：項 1＝同意を 1 に固定／声から算入率を落とす／人頭税に同意を掛ける→赤 3 本（実測）。項 9＝普通の呼び（if・foreach・for）が赤のままを M16 に置く。項 9 が 1 度で通らなければ項ごと外す。
+[4] 腕 Z に渡す宣言：無し（SimCore のコードの字の差 0）。
+[5] 採る条件：ビルドと走査の束が緑・関係する試験が緑・EconomyStep.cs の行の数の差 0。
