@@ -1129,7 +1129,7 @@ public sealed partial class InternationalMarket
                                 {
                                     rmSeen[pick] |= 1;
                                     double q = Math.Min(Math.Min(left[ps], (budget[t] - wantSellPay) / unitP), want - wantSellQ);
-                                    if (q > 0) { seaWant[ps] += q; seaWantW[ps] += q * potW; if (!SeaOpen(seaLeft[tr[pn].pool], Ws)) { seaOwnW[ps] += q; seaOwnH[ps] += q * ks.SeaKm(pn, t, rowBase + pn); } wantSellQ += q; wantSellPay += q * unitP; }
+                                    if (q > 0) { seaWant[ps] += q; seaWantW[ps] += q * potW; if (!SeaOpen(seaLeft[tr[pn].pool], Ws)) { seaOwnW[ps] += q; seaOwnH[ps] += q * ks.SeaKm(pn, t, rowBase + pn); } ls?.Pick(t, pn, q * Ws, SeaOpen(seaLeft[poolT], Ws) || SeaOpen(seaLeft[tr[pn].pool], Ws), g); wantSellQ += q; wantSellPay += q * unitP; }
                                 }
                                 if (needB && (rmSeen[pick] & 2) == 0)
                                 {
@@ -1293,7 +1293,7 @@ public sealed partial class InternationalMarket
             {   // 売り手の側の締め：通らなかった量どうし（買い手の行ごとに足した seaWant の和）を、出せた量から海で出た量を引いた残りで切る＝同じ在庫を買い手の行の数だけ数えず、海で通った量と合わせても、清算の頭に出せた量を超えない（海で通らず陸へ替えた荷は、海と陸の潜在量に 1 度ずつ立つ）
                 if (!(seaWant[s] > 0)) continue;
                 double kS = Math.Min(seaWant[s], Math.Max(0, sellers[s].Stock - seaOut[s])) * Ws / seaWant[s], wS = kS * seaOwnW[s], hS = kS * seaOwnH[s] * 0.5; int nS = sellers[s].Node;   // 締めの比 kS は全部の分から出し、売り手の国の船が尽きた分に同じ比で掛ける
-                potNew[nS] += wS; seaHaulNew[nS] += hS; cutPot[nS] += wS; cutHaul[nS] += hS; ls?.SellerCut(nS, wS, kS * seaWantW[s], seaOwnW[s] > 0 ? seaOwnH[s] / seaOwnW[s] : 0.0, g);
+                ls?.SellerFull(nS, kS * seaWant[s]); potNew[nS] += wS; seaHaulNew[nS] += hS; cutPot[nS] += wS; cutHaul[nS] += hS; ls?.SellerCut(nS, wS, kS * seaWantW[s], seaOwnW[s] > 0 ? seaOwnH[s] / seaOwnW[s] : 0.0, g);
             }
             costC[CostLedger.ClearingAheadSteps] += ahead.Steps; costC[CostLedger.ClearingAheadSolves] += ahead.Solves; ahead.Steps = 0; ahead.Solves = 0;
             costC[CostLedger.ClearingFills] += nFill; costC[CostLedger.ClearingSkipsLB] += nEvalLB;

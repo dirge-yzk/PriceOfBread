@@ -27,11 +27,12 @@ public static partial class Instruments
         + "seaUsedSailTime\tseaSpentClearings\tseaPassBuyerWeight\tseaPassSellerWeight\tstaplePassBuyerWeight\tstaplePassSellerWeight\tstapleCutBuyerWeight\tstapleCutSellerWeight\t"
         + "cheapStaplePassBuyerWeight\tcheapStaplePassSellerWeight\tcheapStapleCutBuyerWeight\tcheapStapleCutSellerWeight\tmaterialPassBuyerWeight\tmaterialPassSellerWeight\tmaterialCutBuyerWeight\tmaterialCutSellerWeight\t"
         + "merchantShipSeaQty\tmerchantShipLandQty\tmerchantShipSeaInlandQty\tnavalShipForeignQty\tshipSeaSpentSeaQty\tshipSeaSpentLandQty\tshipSeaPotentialWeight\t"
-        + "seaCapAllSailTime\tseaUsedAllSailTime\tseaWantAllSailTime\tseaCutBuyerAllWeight\tseaCutSellerAllWeight";
+        + "seaCapAllSailTime\tseaUsedAllSailTime\tseaWantAllSailTime\tseaCutBuyerAllWeight\tseaCutSellerAllWeight\t"
+        + "seaCutOneFleetWeight\tneedHomePassWeight\tneedHomeCutWeight\tneedImportPassWeight\tneedImportCutWeight\tseaCutSellerFullWeight";
 
     internal const int CkSeaCap = 0, CkSeaW = 1, CkLandW = 2, CkToLandW = 3, CkCutSeller = 4, CkCutBuyer = 5, CkCapOver = 6, CkLeftErr = 7, CkLandErr = 8, CkHaulErr = 9, CkSeaShort = 10,
         CkSeaDeals = 11, CkLandDeals = 12, CkNoRoom = 13, CkLandSeaZero = 14, CkSeaHaulErr = 15,
-        CkUsed = 16, CkSpent = 17, CkPassB = 18, CkPassS = 19, CkSet = 20, CkSets = 3, CkShipSea = CkSet + 4 * CkSets, CkShipLand = CkShipSea + 1, CkShipInland = CkShipSea + 2, CkNaval = CkShipSea + 3, CkSpentSea = CkShipSea + 4, CkSpentLand = CkShipSea + 5, CkShipPot = CkShipSea + 6, CkCapAll = CkShipSea + 7, CkUsedAll = CkCapAll + 1, CkWantAll = CkCapAll + 2, CkCutBAll = CkCapAll + 3, CkCutSAll = CkCapAll + 4, CkLen = CkCapAll + 5;   // CkSet＋4×組＋（0 通った・買い手の側／1 通った・売り手の側／2 通らない・買い手の側／3 通らない・売り手の側）
+        CkUsed = 16, CkSpent = 17, CkPassB = 18, CkPassS = 19, CkSet = 20, CkSets = 3, CkShipSea = CkSet + 4 * CkSets, CkShipLand = CkShipSea + 1, CkShipInland = CkShipSea + 2, CkNaval = CkShipSea + 3, CkSpentSea = CkShipSea + 4, CkSpentLand = CkShipSea + 5, CkShipPot = CkShipSea + 6, CkCapAll = CkShipSea + 7, CkUsedAll = CkCapAll + 1, CkWantAll = CkCapAll + 2, CkCutBAll = CkCapAll + 3, CkCutSAll = CkCapAll + 4, CkOneFleet = CkCapAll + 5, CkNeed = CkCapAll + 6, CkFull = CkCapAll + 10, CkLen = CkCapAll + 11;   // CkSet＋4×組＋（0 通った・買い手の側／1 通った・売り手の側／2 通らない・買い手の側／3 通らない・売り手の側）
 
     sealed class CkWorld { public double[]? Q; }
     sealed class CkSink { public System.IO.StreamWriter? W; }
@@ -81,6 +82,7 @@ public static partial class Instruments
                 q[CkSeaW] += sw; q[CkSeaDeals]++; if (sw > 0 ? Over(buyer) || Over(seller) : tr[buyer].r.LastPortFrozen || tr[seller].r.LastPortFrozen) q[CkNoRoom]++;   // 自分で走る船は残り 0 でも通る＝凍った港だけを数える
                 if (first) { q[CkPassB] += sw * mult; Of(seller)[CkPassS] += sw * mult; InSets(buyer, g, 0, sw * mult); InSets(seller, g, 1, sw * mult); }
                 double legHalf = rt.RealSeaKm / nations[tr[buyer].nation].World.Coef.ShipSailKmPerMonth / 2;
+                if ((sets[g] & 5) != 0) q[CkNeed + (tr[seller].nation == tr[buyer].nation ? 0 : 2)] += sw;
                 sea[Pool(buyer)] += sw * (legHalf + portHalf[buyer]); sea[Pool(seller)] += sw * (legHalf + portHalf[seller]);
                 seaHaul[buyer] += sw * rt.RealSeaKm / 2; seaHaul[seller] += sw * rt.RealSeaKm / 2; seaMul[buyer] += sw; seaMul[seller] += sw;   // 海の潜在量と海の運びに休眠の倍は掛からない
                 if (!tr[buyer].r.IsPort) { land[buyer] += wt * mult; haul[buyer] += wt * mult * rt.RealLandBuyerKm; }
@@ -102,6 +104,9 @@ public static partial class Instruments
             if (IsNaval(g)) q[CkNaval] += n; else if (bySea) { q[CkShipSea] += n; if (!tr[buyer].r.IsPort) q[CkShipInland] += n; } else q[CkShipLand] += n;
             if (cap[i] - sea[i] <= 1e-9 * cap[i]) q[bySea ? CkSpentSea : CkSpentLand] += n;   // この成約の前の残り（港の凍った州も、国の残りで読む）
         }
+        // 右端の 6 列（腕の比べ用・枝 fx/shipbuy3 と同じ式。最後の 1 列は、売り手の側の、どちらの国の船が尽きた分も入れた実の荷〔締めた後〕）
+        internal void Pick(int buyer, int seller, double wt, bool open, int g) { var q = Of(buyer); if (open) q[CkOneFleet] += wt; if ((sets[g] & 5) != 0) q[CkNeed + (tr[seller].nation == tr[buyer].nation ? 1 : 3)] += wt; }
+        internal void SellerFull(int t, double wt) => Of(t)[CkFull] += wt;
         bool Empty(int t) { int p = Pool(t); return cap[p] - sea[p] <= 1e-9 * cap[p]; }
         bool Over(int t) { int p = Pool(t); return !(cap[p] > 0) || cap[p] - sea[p] < -1e-9 * cap[p]; }
         /// <summary>通らなかった荷：wt＝その州の国の船が尽きた分の重さ・old＝今までの列へ足す重さ（休眠の倍を掛け、売り手の側は相手の国の船だけが尽きた分も入る。四半期の最初の清算だけ）。</summary>
