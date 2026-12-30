@@ -152,19 +152,19 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, double[]> TgtMonth = new();
 
     /// <summary>(1881) c260tt trnation_s の末尾 4 列：inlandPotentialShare（年の終わりの港でない州の潜在量÷全ての州の潜在量）・targetMonthMinMaxShare（月の頭の計器の目標の年の中の最小÷最大）・
-    /// throttleMeanShare（年の終わりの州の LastTradeThrottle の平均）・portGateOpenCount（年の終わりに港の州で LastTradeThrottle＜PortCongestionTarget の州の数）・
+    /// throttleMeanShare（年の終わりの州の LastTradeThrottle の平均）・portGateOpenCount（年の終わりに、港の得が費用を超え、設備が潜在量に足りない港の州の数）・
     /// throttleInlandMeanShare・throttlePortMeanShare（同じ平均を港でない州と港の州に分けた物・州が無ければ nan＝反証役の高：容量が目標の 0.898 倍で止まる張り付きを分けて読む）。国が見つからない行は nan。</summary>
     static string TargetNatCols(World? w)
     {
         if (w is null || w.Regions.Count == 0) return "nan\tnan\tnan\tnan\tnan\tnan";
-        double all = 0, inland = 0, thr = 0, thrIn = 0, thrPort = 0; long gate = 0, nIn = 0, nPort = 0;
+        double all = 0, inland = 0, thr = 0, thrIn = 0, thrPort = 0; long gate = 0, nIn = 0, nPort = 0; var ports = Transport.ViewPorts(w, w.Coef, w.WarmupFrozen);
         foreach (var r in w.Regions)
         {
             double p = r.LastTradePotential > 0 ? r.LastTradePotential : 0.0;
             all += p; if (!r.IsPort) inland += p;
             thr += r.LastTradeThrottle;
             if (r.IsPort) { thrPort += r.LastTradeThrottle; nPort++; } else { thrIn += r.LastTradeThrottle; nIn++; }
-            if (r.IsPort && r.LastTradeThrottle < w.Coef.PortCongestionTarget) gate++;
+            if (r.IsPort && Transport.PortBillOf(w, r, w.Coef, ports, new Share(1.0)).Units > 0) gate++;
         }
         double mm = TgtMonth.TryGetValue(w, out var t) && t[1] > 0 ? t[0] / t[1] : double.NaN;
         return F(all > 0 ? inland / all : double.NaN) + "\t" + F(mm) + "\t" + F(thr / w.Regions.Count) + "\t" + L(gate)
@@ -186,8 +186,10 @@ public static partial class Instruments
         + "\tinlandPotentialShare\ttargetMonthMinMaxShare\tthrottleMeanShare\tportGateOpenCount\tthrottleInlandMeanShare\tthrottlePortMeanShare"   // (1881) c260tt 目標を潜在量の和にした線の機構の 4 列
         + "\tshipTargetIndex\tlandHaulKmIndex"   // 計器の船の目標（海の潜在量の和）・陸の運び（荷×実の km）の和（÷railTargetIndex＝荷 1 単位の陸の脚）
         + "\tfreightLandInNationMonthShareWeightedGoldPerYear"   // (1924) c270tr 戻る額の突き合わせ先＝清算ごとの受け取りの比で重みづけた国の中の陸脚の運賃
-        + "\tshipWantCapPerYear\tshipBoughtOwnCapPerYear\tshipBoughtOtherCapPerYear\tshipShortMoneyCapPerYear\tshipShortStockCapPerYear\tshipBoughtSailCapPerYear\tshipBoughtSteamCapPerYear"   // 商船の買いの行き先（ShipBuy・船の力＝帆船の時間の単位）
-        + "\tshipPowerSailTimeEnd\tshipSteamMultEnd\tseaPotentialWeightEnd\tseaHaulKmIndex\tseaPortWaitShareEnd";   // 年の終わりの船の力・汽船の倍・海の潜在量の和・海の運びの和（×2÷潜在量＝荷の平均の海の km）・港で待つ重さの割合
+        + "\tshipWantCapPerYear\tshipOrderCapPerYear\tshipReservedCapPerYear\tshipShortMoneyCapPerYear\tshipShortStockCapPerYear\tshipBoughtSailCapPerYear\tshipBoughtSteamCapPerYear"   // 商船の注文と買い（ShipBuy・船の力＝帆船の時間の単位）
+        + "\tshipPowerSailTimeEnd\tshipSteamMultEnd\tseaPotentialWeightEnd\tseaHaulKmIndex\tseaPortWaitShareEnd"
+        + "\tshipPaidPerYear\tsailInlandRegionMonths\tsailInlandLowRegionMonths\tsailInlandHighRegionMonths\tsailPortRegionMonths\tsailPortLowRegionMonths\tsailPortHighRegionMonths\tsailFellRegionMonths\tsailFellOrderPerStockSum"
+        + "\tcrewWantLaborPerYear\tcrewGotLaborPerYear\tcrewPaidPerYear\tcrewFillShareEnd";   // 年の終わりの船の力・汽船の倍・海の潜在量の和・海の運びの和（×2÷潜在量＝荷の平均の海の km）・港で待つ重さの割合
     const string TrStatHeader = "scope\tyear\tnation\tregion\tterrainCode\tlat\tlon\tareaKm2\tareaWithin1000KmKm2\tmeanHaulKm\tmeanHaulWithin1000KmKm\tportFlag\tpopulationK\turbanPopulationK\t"
         + "factoryOutputValuePerMonth\tgatherOutputValuePerMonth\toutputWeightPerMonth\tname\tvalue\trefValue";
 
@@ -217,7 +219,7 @@ public static partial class Instruments
             foreach (var sn in sim.Nations) if (NameOf(sn.World) == kv.Key) { w = sn.World; break; }
             sk.TrNat.WriteLine(string.Join('\t', TrI(year), kv.Key, w is null ? "nan" : Discovery.RailTransport(w.Discovered) ? "1" : "0", F(n.Paid), F(n.PaidLand), F(n.PaidDomestic), F(n.PaidLandDomestic), F(n.Received), F(n.WKmReal),
                 F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w), RailNatGoodCols(w, n),
-                ShipNatCols(w), TargetNatCols(w), ShipLandCols(w), F(n.LandInMonthWeighted), ShipBuyCols(w), ShipWorkCols(w)));
+                ShipNatCols(w), TargetNatCols(w), ShipLandCols(w), F(n.LandInMonthWeighted), ShipBuyCols(w), ShipWorkCols(w), ShipPriceCols(w), ShipCrewCols(w)));
         }
         RailNatClear(sim);   // (1477)
         if (year % TrSnapEveryYears == 0)
@@ -713,16 +715,50 @@ public static partial class Instruments
     }
 
     /// <summary>商船の買い（Transport.BuyShips）の行き先の年の和（船の力の単位＝帆船 1 隻は積む重さ、汽船はその倍・漁船と軍艦は入らない）。エンジンが渡す量をそのまま足す。
-    /// Want＝Own＋Other＋ShortMoney＋ShortStock。ShortStock＝買い切れず、買い手の州の値段でまだ払える分（国に在庫が無い）・ShortMoney＝残り（金が足りない）。</summary>
+    /// Want＝欲しい量・Order＝州の市場に立てた注文（払い手の貯蓄で縮めた後）・Got＝届いて買えた分。ShortMoney＝Want−Order（金が足りない）・ShortStock＝Order−Got（州に在庫が無い）。</summary>
     internal sealed class ShipBuy
     {
-        internal double Want, Own, Other, ShortMoney, ShortStock, Sail, Steam;
-        internal void Bought(Region buyer, Region seller, bool steam, double cap)
+        internal double Want, Order, Got, ShortMoney, ShortStock, Sail, Steam;
+        internal void Bought(bool steam, double cap) { if (steam) Steam += cap; else Sail += cap; }
+        internal void Month(double want, double order, double got, double paid) { Want += want; Order += order; Got += got; ShortMoney += want - order; ShortStock += order - got; Paid += paid; }
+        /// <summary>商船の払い（代金＋陸の運賃・自国の通貨）の年の和。</summary>
+        internal double Paid;
+        /// <summary>乗組：欲しい労働・届いて払えた労働・払った賃金（自国の通貨）の年の和。</summary>
+        internal double CrewWant, CrewGot, Wages;
+        internal void CrewPaid(double want, double got, double paid) { CrewWant += want; CrewGot += got; Wages += paid; }
+        /// <summary>帆船の値段を割った州×月の数：内陸の 3 つ〔全部・0.1 未満・4 超〕、港の 3 つ〔同じ〕。</summary>
+        internal readonly long[] Px = new long[6];
+        /// <summary>帆船の値段が 0.1 を割った（前の月は 0.1 以上）州×月の数と、その前の月の〈注文÷売れる在庫〉の和（在庫 0 の月は足さない）。</summary>
+        internal long Fell; internal double FellRatio;
+    }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, double[]> SailPrev = new();   // 州の前の月の帆船の〔値段・注文・売れる在庫〕（計器だけ）
+    /// <summary>月の輸送の段の終わり（Transport.Step の末尾・読むだけ）：帆船の値段の底と天井の月を数える。</summary>
+    internal static void ShipMonthEnd(World w)
+    {
+        if (ShipBuyOf(w) is not { } b) return;
+        foreach (var r in w.Regions)
         {
-            if (ReferenceEquals(buyer, seller)) Own += cap; else Other += cap;
-            if (steam) Steam += cap; else Sail += cap;
+            if (Catalog.SailingShipId >= r.Markets.Length) continue;   // 船の財の市場が無い州（食だけの玩具の世界）は数えない
+            var m = r.Markets[Catalog.SailingShipId]; double p = m.Price; int o = r.IsPort ? 3 : 0;
+            if (!SailPrev.TryGetValue(r, out var v)) SailPrev.Add(r, v = [double.NaN, 0, 0]);
+            b.Px[o]++; if (p < 0.1) b.Px[o + 1]++; if (p > 4) b.Px[o + 2]++;
+            if (p < 0.1 && v[0] >= 0.1) { b.Fell++; if (v[2] > 0) b.FellRatio += v[1] / v[2]; }
+            v[0] = p; v[1] = m.LastDemand; v[2] = m.Stock + m.LastSold;
         }
-        internal void Left(double want, double rem, double payable) { Want += want; ShortStock += payable; ShortMoney += Math.Max(0, rem - payable); }
+    }
+    /// <summary>trnation_s の右端の 9 列（国が見つからない行は nan・歩の無い国は 0）。</summary>
+    internal static string ShipPriceCols(World? w)
+    {
+        if (w is null) return "nan\tnan\tnan\tnan\tnan\tnan\tnan\tnan\tnan";
+        if (!ShipBuys.TryGetValue(w, out var b)) b = new ShipBuy();
+        return string.Join('\t', F(b.Paid), L(b.Px[0]), L(b.Px[1]), L(b.Px[2]), L(b.Px[3]), L(b.Px[4]), L(b.Px[5]), L(b.Fell), F(b.FellRatio));
+    }
+    /// <summary>trnation_s の右端の 4 列：乗組の欲しい労働・届いた労働・賃金の年の和と、年の終わりの乗組のそろう割合（国が見つからない行は nan）。</summary>
+    internal static string ShipCrewCols(World? w)
+    {
+        if (w is null) return "nan\tnan\tnan\tnan";
+        if (!ShipBuys.TryGetValue(w, out var b)) b = new ShipBuy();
+        return string.Join('\t', F(b.CrewWant), F(b.CrewGot), F(b.Wages), F(Transport.CrewFill(w, w.Coef)));
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, ShipBuy> ShipBuys = new();
     /// <summary>月の買いの蓄え。trnation_s を書かない走りでは null＝溜めない。</summary>
@@ -732,7 +768,7 @@ public static partial class Instruments
     {
         if (w is null) return "nan\tnan\tnan\tnan\tnan\tnan\tnan";
         if (!ShipBuys.TryGetValue(w, out var b)) b = new ShipBuy();
-        return string.Join('\t', F(b.Want), F(b.Own), F(b.Other), F(b.ShortMoney), F(b.ShortStock), F(b.Sail), F(b.Steam));
+        return string.Join('\t', F(b.Want), F(b.Order), F(b.Got), F(b.ShortMoney), F(b.ShortStock), F(b.Sail), F(b.Steam));
     }
 
     const string TrRailHeader = "year\tnation\tregion\tterrainCode\twaterFlag\trailTrackEnd\tneedEnd\tphiEnd\tmonthsCount\tboughtCapPerYear\tlaidCapTimesTerrainPerYear\tg2Rows\tg2Viol\tdecayLossPerYear\twarLossPerYear\t"
@@ -765,7 +801,7 @@ public static partial class Instruments
         }
     }
     /// <summary>(1386) region_s の末尾 7 列の見出し（RegionProdHeaderText の後）。</summary>
-    internal const string RegionExtraHeaderText = "seaCapSailTimeEnd\ttradeThrottleEnd\tregionShareEnd\tworkerSinkShareEnd\tstapleImportPerMonth\tstapleProducedPerMonth\tgdpOutputShareEnd";
+    internal const string RegionExtraHeaderText = "seaNeedSailTimeEnd\ttradeThrottleEnd\tregionShareEnd\tworkerSinkShareEnd\tstapleImportPerMonth\tstapleProducedPerMonth\tgdpOutputShareEnd";
 
     /// <summary>(1392) workerSinkShareEnd の閾＝投入の充足 LastInputFill がこれ未満の生産者を吸い込みと数える（0.05＝c147bb の定義のまま）。</summary>
     internal const double WorkerSinkFillThreshold = 0.05;
@@ -815,28 +851,27 @@ public static partial class Instruments
         return y;
     }
 
-    /// <summary>(1386) region_s の末尾 7 列（州ごとの値を tab で連ねた文字列）。seaCapSailTimeEnd は海の容量（帆船の時間）・regionShareEnd は船の時間の取り分で、国ごとに OpenShareBasis を 1 回だけ作る（港の凍った州は容量も取り分も 0）。gdpOutputShareEnd は w.GdpPerMonth を呼ばない（台帳と控えを動かさない）。</summary>
+    /// <summary>(1386) region_s の末尾 7 列（州ごとの値を tab で連ねた文字列）。seaNeedSailTimeEnd は州の海の荷が取る帆船の時間（計器の式）・regionShareEnd はその国の和に占める割合（荷の無い国は均等。港の凍った州も分母と分子に入る＝前の荷のまま）。船の残りは国で 1 つなので、州の海の容量は無い。gdpOutputShareEnd は w.GdpPerMonth を呼ばない（台帳と控えを動かさない）。</summary>
     internal static Dictionary<Region, string> RegionExtraRows(World w)
     {
         var res = new Dictionary<Region, string>(w.Regions.Count, ReferenceEqualityComparer.Instance);
-        var basis = Transport.OpenShareBasis(w, w.Coef); double power = Transport.ShipPower(w, w.Coef);
+        double need = ShipInsWork(w).Sail;
         double tot = 0; var outs = new double[w.Regions.Count];
         for (int i = 0; i < outs.Length; i++) { outs[i] = RegionOutputRef(w.Regions[i]); tot += outs[i]; }
         for (int i = 0; i < outs.Length; i++)
         {
             var r = w.Regions[i]; var (imp, prod) = StapleFlows(r);
-            double sh = r.LastPortFrozen ? 0.0 : Transport.SeaShare(basis, r, w.Coef);
-            res[r] = string.Join('\t', F(r.LastPortFrozen ? 0.0 : power * sh), F(r.LastTradeThrottle), F(sh), F(WorkerSinkShare(r)), F(imp), F(prod), F(tot > 1e-9 ? outs[i] / tot : double.NaN));
+            double own = ShipInsTimeOf(r, w.Coef), sh = need > 1e-9 ? own / need : 1.0 / w.Regions.Count;
+            res[r] = string.Join('\t', F(own), F(r.LastTradeThrottle), F(sh), F(WorkerSinkShare(r)), F(imp), F(prod), F(tot > 1e-9 ? outs[i] / tot : double.NaN));
         }
         return res;
     }
     static string L(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>港の州の混雑を解くのに要る建設費（計器の側の式・本体は読まない）。設備 1 が減らす帆船の時間＝港の月÷2。律速率を目標まで上げるのに減らす時間＝州の時間×(1−律速率÷目標)。もう待つ荷が無い所まで（設備＝潜在量）で止まる。unitCost＝容量 1 単位の名目の建設費（本体と同じ値を呼び手が渡す）。</summary>
-    internal static double PortCapitalNeed(Region r, Coefficients c, double unitCost, double lostCapacity)
+    /// <summary>港の州の待ちを 0 にするのに要る建設費（計器の側の式・本体は読まない）＝(海の潜在量−港の設備)×容量 1 単位の名目の建設費（本体と同じ値を呼び手が渡す）。</summary>
+    internal static double PortCapitalNeed(Region r, double unitCost)
     {
-        if (!(c.ShipSailPortMonths > 0)) return 0;
-        double units = Math.Min(r.LastTradePotential - r.PortCapacity, ShipInsTimeOf(r, c) * (1 - r.LastTradeThrottle / c.PortCongestionTarget) / (c.ShipSailPortMonths / 2) + lostCapacity);
+        double units = r.LastTradePotential - r.PortCapacity;
         return units > 0 ? units * unitCost : 0;   // 否定形＝NaN は払わない
     }
 }

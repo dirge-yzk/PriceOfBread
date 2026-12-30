@@ -21,7 +21,6 @@ MU = [  # 名・クラス・予言（門→赤の件数）・直し
  ('mu4 NotTrade を何もしない形にする', ['RegionMoveNotTradeTests'], {'G6': 3}, [('World.cs', '{ _prevTradeFlow += d; if', '{ if')]),
  ('mu5 建国の収穫の行を消す', ['NewMapCarryOverTests'], {'G8暦': 1}, [('Simulation.cs', ' World.HarvestFactor = parent.World.HarvestFactor;', '')]),
  ('mu6 売り手の条件を main の形へ戻す', ['StateSellerProceedsTests'], {'G10': 1}, [('InternationalMarket.cs', 'if (r is null && !(stateCut > 0)) return 0;', 'if (r is null) return 0;')]),
- ('mu7 港の単価から物価を外す', ['RealPayTests'], {'G4': 1}, [('MultiNationSim.cs', '_coef.PortBuildCostPerUnit * w.CostPriceLevel;', '_coef.PortBuildCostPerUnit;')]),
  ('mu8 招聘の費用から物価を外す', ['RealPayTests'], {'G3': 1}, [('MultiNationSim.cs', '_coef.RecruitCostPerHead * dst.CostPriceLevel * premium;', '_coef.RecruitCostPerHead * premium;')]),
  ('mu9 移る州の値段の換算を外す', ['RegionPriceRebaseTests'], {'G7値段': 2}, [('Territory.cs', 'm.Price = m.Price * from.FxRate / to.FxRate; m.ReservationWage = m.ReservationWage * from.FxRate / to.FxRate;', '')]),
  ('mu10 人の月の流れの換算を外す', ['RegionPriceRebaseTests'], {'G7流れ': 2, 'G7税': 2, 'G7贅沢': 2}, [('Model.cs', 'double k = from.FxRate / to.FxRate;', 'double k = 1.0;')]),

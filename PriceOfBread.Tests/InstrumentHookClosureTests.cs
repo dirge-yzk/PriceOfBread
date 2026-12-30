@@ -354,7 +354,7 @@ public class InstrumentHookClosureTests
         try
         {
             // 1) 清算の頭の口 SeaLandBegin：CkWorlds に国の鍵が入るか・台帳を返さないか
-            var tr = sim.Nations.SelectMany((n, i) => n.World.Regions.Select(x => (i, x, 0.0, 0.0, 0.0, 0.0, true, 0.0, 0.0, true))).ToArray();
+            var tr = sim.Nations.SelectMany((n, i) => n.World.Regions.Select(x => (i, x, 0.0, 0.0, 0.0, i, true, 0.0, 0.0, true))).ToArray();
             foreach (var n in sim.Nations) n.World.WarmupFrozen = false;
             Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
             Assert.Null(Instruments.SeaLandBegin(sim.Market, sim.Nations, tr, tr.Length, true));

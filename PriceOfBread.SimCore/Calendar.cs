@@ -40,6 +40,10 @@ public static class Calendar
     public static double PerQuarterToPerYear(double perQuarter) => perQuarter * QuartersPerYear;
     public static double PerMonthToPerDay(double perMonth) => perMonth / DaysPerMonth;
     public static double PerDayToPerMonth(double perDay) => perDay * DaysPerMonth;
+    /// <summary>年の率を月の率の数へ。</summary>
+    public static double MonthlyOf(RatePerYear perYear) => PerYearToPerMonth(perYear.Value);
+    /// <summary>四半期に減る割合を月あたりの割合の数へ（÷3）。</summary>
+    public static double MonthlyOf(FractionPerQuarter perQuarter) => perQuarter.Value / MonthsPerQuarter;
     public static RatePerMonth PerYearToPerMonth(RatePerYear perYear) => new(PerYearToPerMonth(perYear.Value));
     public static RatePerYear PerMonthToPerYear(RatePerMonth perMonth) => new(PerMonthToPerYear(perMonth.Value));
     public static RatePerMonth PerQuarterToPerMonth(RatePerQuarter perQuarter) => new(PerQuarterToPerMonth(perQuarter.Value));

@@ -40,6 +40,7 @@ public class MerchantBillTests
                 && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, g.Id) < 0);
             _wp = Sim.Market.Price[_g.Id];
             foreach (var n in Sim.Nations) { NoTax(n.World); n.World.Tariff = costs ? 0.2 : 0; n.World.ShipCapacity = 1e9; foreach (var r in n.World.Regions) { r.RailTrack = 1e9; All.Add(r); } }
+            Sim.Coef.ShipCrewPerLoad = 0;   // 船の賃金は見ない盤（10 億の船腹の乗組は雇えず、運賃の配りが国ごとに偏る）
             Seller = All.First(r => r.IsPort);
             Buyer = All.First(r => !ReferenceEquals(r, Seller) && r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count && r.Pops[r.MerchantPopIndex].Size > 1e-6
                 && !Sim.Nations.Any(n => n.World.Regions.Contains(r) && n.World.Regions.Contains(Seller)));   // 国をまたぐ取引（関税が掛かる）

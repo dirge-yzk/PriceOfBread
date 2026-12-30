@@ -753,14 +753,14 @@ public sealed class World
     /// <summary>
     /// ⚠既定0＝LastRevenue をそのまま返す（浮動小数点演算を足さない厳密恒等）。〔履歴 World.cs#152〕
     /// </summary>
-    internal double PortStateRequest(Region r, double nationThroughput)
+    internal double PortStateRequest(Region r, in Transport.PortView view) => Transport.PortBillOf(this, r, Coef, view, new Share(1.0)).State;
+    /// <summary>国庫が四半期に港へ出してよい額＝行政費の予算の行×国の港の取扱高の比。払うのは要る額まで（Transport.PortBillOf）。</summary>
+    internal double PortStateBudget(Region r, double nationThroughput)
     {
-        if (WarmupFrozen || !r.IsPort || !Discovery.SteamPower(Discovered)) return 0;
-        if (!(r.LastTradeThrottle < Coef.PortCongestionTarget) || !Transport.PortWaits(r) || r.InvestorPopIndex < 0 || r.InvestorPopIndex >= r.Pops.Count) return 0;
         if (!(nationThroughput > 1e-9) || !(r.LastPortThroughput > 0)) return 0;   // 否定形＝NaN は請求しない
         return Calendar.PerMonthToPerQuarter((AdminSpending * Coef.PortStateFrac.Value * FiscalCapacityPerMonth).Value) * (r.LastPortThroughput / nationThroughput);
     }
-    /// <summary>国の港の州の取扱高の和（<see cref="PortStateRequest"/> の分母）。</summary>
+    /// <summary>国の港の州の取扱高の和（<see cref="PortStateBudget"/> の分母）。</summary>
     internal double PortThroughputTotal()
     {
         double t = 0;

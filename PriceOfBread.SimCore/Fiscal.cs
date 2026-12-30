@@ -311,8 +311,8 @@ public static class Fiscal
 
     /// <summary>月の請求の和（国の状態を変えない。書くのは州の工事の一覧の作り直し EnsureSites だけ）。月初の決算（Simulation）と AI の先の読みが同じこの 1 本を読む。足す順は変えない（和のビット）。
     /// 州の予算はそのまま数える（月初は r を掛ける前・AI の先の読みは先月の r がちょうど 1 の時だけ呼ばれる）。regrow＝先月払った額（StateSpent）を請求へ戻す数（1÷先月の r・r＝0 なら 0）。
-    /// payQuarter＝四半期の締め月（貢納・招聘の支度金・港の請求が足される）。portThr＝国の港の取扱高の和（締め月だけ読む）。</summary>
-    internal static double MonthClaims(World w, double regrow, bool payQuarter, double portThr)
+    /// payQuarter＝四半期の締め月（貢納・招聘の支度金・港の請求が足される）。ports＝国の港の建設を決める読み（Transport.ViewPorts・締め月だけ読む）。</summary>
+    internal static double MonthClaims(World w, double regrow, bool payQuarter, in Transport.PortView ports)
     {
         double claims = (w.LastInterestPerMonth + w.LastWelfareCostPerMonth + w.LastPensionCostPerMonth).Value;
         if (payQuarter) claims += w.LastTributeOutPerQuarter + w.RecruitBudget;   // 四半期の請求（貢納・招聘の支度金）
@@ -321,7 +321,7 @@ public static class Fiscal
         claims += InternationalMarket.ExportSubsidyClaim(w);
         foreach (var r in w.Regions)
         {
-            if (payQuarter) claims += w.PortStateRequest(r, portThr);
+            if (payQuarter) claims += w.PortStateRequest(r, ports);
             claims += r.MilitaryBudget + r.NavalBudget + r.AdminBudget + r.InfraBudget + r.SoldierPayBudget
                     + regrow * (Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare])       // 先月の義務教育・健康保険
                               + Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]));   // 先月の工場の材料・民営の補助
@@ -338,7 +338,7 @@ public static class Fiscal
     {
         if (!(w.LastRevenuePerMonth > default(MoneyPerMonth))) return false;
         if (w.AtWarNow && BorrowGateOpen(w, w.Coef)) return false;
-        double claims = (Calendar.MonthsPerQuarter - 1) * MonthClaims(w, 1, false, 0) + MonthClaims(w, 1, true, w.PortThroughputTotal());
+        double claims = (Calendar.MonthsPerQuarter - 1) * MonthClaims(w, 1, false, default) + MonthClaims(w, 1, true, Transport.ViewPorts(w, w.Coef, w.WarmupFrozen));
         return w.Treasury.Value + Calendar.PerMonthToPerQuarter(w.LastRevenuePerMonth.Value) < claims;
     }
 

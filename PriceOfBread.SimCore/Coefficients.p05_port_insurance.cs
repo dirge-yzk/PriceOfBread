@@ -5,12 +5,12 @@ namespace PriceOfBread.SimCore;
 public sealed partial class Coefficients
 {
     // === 港湾容量（国家プロジェクト＋資本家参入）。運河(StepCanals)を雛形に、港州の取扱容量を投資で積む。港0なら従来挙動。多国シム専用（StepPorts）===
-    public RatePerQuarter PortInvestFrac = new(0.04);       // 資本家が毎四半期 港へ投じる州投資家貯蓄の割合（混雑時のみ＝採算ゲート）
+    public RatePerQuarter PortInvestFrac = new(0.04);       // 資本家が毎四半期 港へ投じてよい州投資家貯蓄の割合（払うのは、港の得が費用を超え、要る設備の分まで＝Transport.PortBillOf）
     public Share PortStateFrac = new(0.15);        // 国家が港建設に投じる裁量余剰（FiscalCapacityPerMonth＝純税収から利払い・行政・軍需の請求を引いた余り）のシェア＝行政費予算の一部
-    public double PortBuildCostPerUnit = 40.0; // 港容量1単位の建設費（物価1の時の額・自己費用の物価水準を掛ける。資本/国庫→自州popへ還流＝保存）
+    public double PortLaborPerUnit = 0.75;     // 港の設備 1（月に重さ 1 の荷を待ちなしで扱う）の建設の労働。製材と合わせて、参照の値段でハル・西インド・リバプールのドック 3 つの相乗平均 0.61 に近い 0.59
+    public double PortLumberPerUnit = 0.25;    // 同じく製材
     public FractionPerQuarter PortDecay = FractionPerQuarter.FromQuarter(0.008);           // 港湾の四半期減耗（維持に再投資が要る＝持続需要）
     public double PortFeeRate = 0.01;          // 港湾料率＝海路の成約の額×これを港の1端ごとに港所有者(地元投資家)へ（商人仲介料とは別＝施設使用料）
-    public double PortCongestionTarget = 0.9;  // この律速率(LastTradeThrottle)未満＝港/船腹が交易を絞っている＝拡張の採算が立つ（混雑ゲート）
 
     public double ColoniesForFullColonial = 3.0;  // 植民地の数がこれで満額になる目盛り（入手率ではない・読み手は SelfPlay.cs の植民地防衛の重み・(1984) Colonial.cs の本国の不安の重みは消した）
     public double WhitePeaceScore = 0.25;         // 戦勝点がこれ未満の講和は白紙（得るものなし）

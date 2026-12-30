@@ -18,7 +18,7 @@ public class TaxBeforeShortfallTests
         var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "イギリス" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var w = sim.Nations[0].World;
         Clear(w);
-        Assert.Equal(0.0, Fiscal.MonthClaims(w, 1, true, w.PortThroughputTotal()));   // 前提：載せる前の請求は 0
+        Assert.Equal(0.0, Fiscal.MonthClaims(w, 1, true, Ports(w)));   // 前提：載せる前の請求は 0
         w.SetTreasuryRaw(treasury); w.LastRevenuePerMonth = new MoneyPerMonth(revenue);
         w.FiscalFundingRatio = new Share(rate);
         w.Regions[0].AdminBudget = adminClaim * rate;   // 決算は州の予算に支払い率を掛けて残す
@@ -53,6 +53,8 @@ public class TaxBeforeShortfallTests
     [InlineData(1600.0, 2)]   // 1,600＋7,500−9,000＝＋100 → 保つ
     public void 次の決めまでに足りなくなる国だけが1段上げる(double treasury, int want)
         => Assert.Equal(want, Decide(Board(treasury, 2500, 3000).w));
+
+    private static Transport.PortView Ports(World w) => Transport.ViewPorts(w, w.Coef, w.WarmupFrozen);
 
     [Fact]
     public void 払えなくなった後と重なっても上がるのは1段だけ()
@@ -136,7 +138,7 @@ public class TaxBeforeShortfallTests
         child.SetTreasuryRaw(0); child.SetStateMonopolyTier(Tier0);
         r.StateSpent[(int)TreasuryCat.Welfare] = 100;   // 親の時の先月の支出＝請求に入る
         Assert.Equal(0.0, child.LastRevenuePerMonth.Value); Assert.Equal(1.0, child.FiscalFundingRatio.Value);
-        Assert.True(Fiscal.MonthClaims(child, 1, false, 0) >= 100, "前提が崩れた：請求が無い＝足りないと読みようがない");
+        Assert.True(Fiscal.MonthClaims(child, 1, false, default) >= 100, "前提が崩れた：請求が無い＝足りないと読みようがない");
         Assert.Equal(Tier0, Decide(child));
         child.LastRevenuePerMonth = new MoneyPerMonth(1);   // 歳入の数が出た後は、同じ盤で上げる
         child.BorrowCooldownMonths = 12;   // 独立戦争の最中＝門を閉じて、戦争中の待ちを外す
@@ -151,10 +153,10 @@ public class TaxBeforeShortfallTests
         var uk = sim.Nations[1].World; Clear(uk);
         var r = w.Regions[0];
         r.MilitaryBudget = 1000; r.NavalBudget = 200; r.AdminBudget = 300; r.InfraBudget = 40; r.SoldierPayBudget = 500; r.StateSpent[(int)TreasuryCat.Welfare] = 70;
-        double c0 = Fiscal.MonthClaims(uk, 1, false, 0), k = w.FxRate / uk.FxRate;
-        Assert.Equal(2110.0, Fiscal.MonthClaims(w, 1, false, 0));
+        double c0 = Fiscal.MonthClaims(uk, 1, false, default), k = w.FxRate / uk.FxRate;
+        Assert.Equal(2110.0, Fiscal.MonthClaims(w, 1, false, default));
         Territory.TransferRegion(w, uk, r, Territory.Rehoming.Ceded, false);
-        Assert.Equal(70 * k, Fiscal.MonthClaims(uk, 1, false, 0) - c0, 6);
+        Assert.Equal(70 * k, Fiscal.MonthClaims(uk, 1, false, default) - c0, 6);
     }
 
     [Fact]
@@ -181,15 +183,15 @@ public class TaxBeforeShortfallTests
         r.MilitaryBudget = 64; r.NavalBudget = 128; r.AdminBudget = 256; r.InfraBudget = 512; r.SoldierPayBudget = 1024;
         r.StateSpent[(int)TreasuryCat.Education] = 2048; r.StateSpent[(int)TreasuryCat.Welfare] = 4096; r.StateSpent[(int)TreasuryCat.FactoryBuild] = 8192; r.StateSpent[(int)TreasuryCat.Subsidy] = 16384;
         r.StateSpent[(int)TreasuryCat.StateMonopoly] = 65536;   // 請求でない区分は数えない
-        Assert.Equal(32759.0, Fiscal.MonthClaims(w, 1, true, 0));
-        Assert.Equal(32759.0 - 48, Fiscal.MonthClaims(w, 1, false, 0));            // 締め月でない＝貢納 16 と支度金 32 が抜ける
-        Assert.Equal(32759.0 + 30720, Fiscal.MonthClaims(w, 2, true, 0));          // 先月の支出の 4 項（和 30,720）だけが 2 倍
+        Assert.Equal(32759.0, Fiscal.MonthClaims(w, 1, true, default));
+        Assert.Equal(32759.0 - 48, Fiscal.MonthClaims(w, 1, false, default));            // 締め月でない＝貢納 16 と支度金 32 が抜ける
+        Assert.Equal(32759.0 + 30720, Fiscal.MonthClaims(w, 2, true, default));          // 先月の支出の 4 項（和 30,720）だけが 2 倍
         // 工事中の工賃と、国営持分の赤字は、計器の写しと同じ 2 つの関数から来る
-        var p = r.Producers[0]; double before = Fiscal.MonthClaims(w, 1, false, 0);
+        var p = r.Producers[0]; double before = Fiscal.MonthClaims(w, 1, false, default);
         p.ConstructionLeft = 5; p.ConstructionPayPerDay = 3;
         double wage = 3 * 30 * World.ConstructionAfford(r, w.Coef);
         Assert.True(wage > 0, "前提が崩れた：工賃が 0");
-        Assert.Equal(before + wage, Fiscal.MonthClaims(w, 1, false, 0), 6);
+        Assert.Equal(before + wage, Fiscal.MonthClaims(w, 1, false, default), 6);
     }
 
     /// <summary>州ごとの請求のうち、上の盤が置かない 2 つ：四半期の港の請求（締め月だけ・自国の取扱高の割合で 1 回）と、国営の持分の赤字（黒字なら 0）。</summary>
@@ -202,13 +204,15 @@ public class TaxBeforeShortfallTests
         w.FiscalCapacityPerMonth = new MoneyPerMonth(1000); w.AdminSpending = 0.5; w.Coef.PortStateFrac = new Share(0.2);
         foreach (var x in w.Regions) x.LastPortThroughput = 0;
         r.LastTradeThrottle = 0.1; r.LastPortThroughput = 100; r.LastTradePotential = 500; r.PortCapacity = 0;
-        Assert.Equal(75.0, Fiscal.MonthClaims(w, 1, true, 400), 9);    // 3 か月×0.5×0.2×1,000×（100÷400）
-        Assert.Equal(0.0, Fiscal.MonthClaims(w, 1, false, 400));       // 締め月でない
+        r.Pops[r.InvestorPopIndex].SetSavings(0); var view = new Transport.PortView(1e6, 400);   // 港の得が費用を超え、投資家は払えない＝足りない設備の代金は予算の行より大きい
+        Assert.True(500 * Transport.PortUnitCost(r, w.Coef) > 75, "前提が崩れた：要る額が予算の行より小さい");
+        Assert.Equal(75.0, Fiscal.MonthClaims(w, 1, true, view), 9);    // 3 か月×0.5×0.2×1,000×（100÷400）
+        Assert.Equal(0.0, Fiscal.MonthClaims(w, 1, false, view));       // 締め月でない
         var p = r.Producers[0]; p.LandShares = null; p.Scale = 100; p.BuiltScale = 25; r.SitesDirty = true;   // 国の持分 4 分の 1
         p.LastCost = 900; p.LastRevenue = 500;
-        Assert.Equal(100.0, Fiscal.MonthClaims(w, 1, false, 400), 9);  // 赤字 400×0.25
+        Assert.Equal(100.0, Fiscal.MonthClaims(w, 1, false, view), 9);  // 赤字 400×0.25
         p.LastRevenue = 1300;
-        Assert.Equal(0.0, Fiscal.MonthClaims(w, 1, false, 400));       // 黒字は請求でない
+        Assert.Equal(0.0, Fiscal.MonthClaims(w, 1, false, view));       // 黒字は請求でない
     }
 
     [Fact]
@@ -222,9 +226,9 @@ public class TaxBeforeShortfallTests
         for (int i = 0; i < 2; i++)
         {
             World a = sim.Nations[i].World, b = back.Nations[i].World;
-            double ca = Fiscal.MonthClaims(a, 1, true, a.PortThroughputTotal());
+            double ca = Fiscal.MonthClaims(a, 1, true, Ports(a));
             Assert.True(ca > 0 && a.Regions.Sum(r => r.AdminBudget) > 0, "前提が崩れた：請求が 0");
-            Assert.Equal(ca, Fiscal.MonthClaims(b, 1, true, b.PortThroughputTotal()));
+            Assert.Equal(ca, Fiscal.MonthClaims(b, 1, true, Ports(b)));
             foreach (var w in new[] { a, b }) w.SetTreasuryRaw(0);
             foreach (var w in new[] { a, b }) w.LastRevenuePerMonth = new MoneyPerMonth(0.5 * ca / 3);   // 足りなくなる側へ置く
             Assert.True(Fiscal.ShortBeforeNextDecision(a));

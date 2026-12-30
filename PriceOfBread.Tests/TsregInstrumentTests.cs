@@ -29,9 +29,9 @@ public class TsregInstrumentTests
         int gc = Catalog.Goods.Length, bread = Catalog.BreadId;
         Assert.True(IsStaple(Catalog.Goods[bread].Name));
         var inland = new Region { Name = "内陸", IsPort = false }; var port = new Region { Name = "港", IsPort = true }; var seller = new Region { Name = "売り手", IsPort = true };
-        var tr = new (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[]
+        var tr = new (int nation, Region r, double lat, double lon, double landKm, int pool, bool linked, double ownLat, double ownLon, bool seaOk)[]
         {
-            (0, inland, 0, 0, 0, 1, true, 0, 0, true), (0, port, 0, 0, 0, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 1, true, 0, 0, true),
+            (0, inland, 0, 0, 0, 0, true, 0, 0, true), (0, port, 0, 0, 0, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 2, true, 0, 0, true),   // 海の残りの番号 0（尽きた）・1・2
         };
         var a = new Instruments.TsAcc { Nn = 2, Gc = gc, Names = ["甲", "乙"], NoSell = new int[gc] };
         a.C = new int[2 * gc * (int)Instruments.TsCol.Count];
@@ -59,9 +59,9 @@ public class TsregInstrumentTests
     {
         int gc = Catalog.Goods.Length, bread = Catalog.BreadId;
         var buyer = new Region { Name = "買い手", IsPort = true }; var seller = new Region { Name = "売り手", IsPort = true };
-        var tr = new (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[]
+        var tr = new (int nation, Region r, double lat, double lon, double landKm, int pool, bool linked, double ownLat, double ownLon, bool seaOk)[]
         {
-            (0, buyer, 0, 0, 0, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 1, true, 0, 0, true),
+            (0, buyer, 0, 0, 0, 0, true, 0, 0, true), (1, seller, 0, 0, 0, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 2, true, 0, 0, true),
         };
         var a = new Instruments.TsAcc { Nn = 2, Gc = gc, Names = ["甲", "乙"], NoSell = new int[gc] };
         a.C = new int[2 * gc * (int)Instruments.TsCol.Count];
@@ -96,7 +96,11 @@ public class TsregInstrumentTests
         try
         {
             Instruments.Phase(sim, Seed, "open"); sim.StartWarmup(); Instruments.Phase(sim, Seed, "warm");
-            for (int q = 0; q < 24; q++) { sim.StepQuarter(); Instruments.Quarter(sim, Seed, q); }
+            for (int q = 0; q < 24; q++)
+            {
+                foreach (var n in sim.Nations) if (n.World.Quarter == Calendar.QuartersPerYear) n.World.ShipCapacity *= 0.02;   // 前提の置き方（線 fx/shipshare）：表の書く第 4 四半期に船を足りなくする。前は、船の余る国でも州の取り分が尽きて止まる組が軌道の中に在った
+                sim.StepQuarter(); Instruments.Quarter(sim, Seed, q);
+            }
             Instruments.Close(sim);
             var ts = Read(dir, "tradeskip"); var rg = Read(dir, "tsreg");
             int Ti(string n) { int i = Array.IndexOf(ts.H, n); Assert.True(i >= 0, n); return i; }

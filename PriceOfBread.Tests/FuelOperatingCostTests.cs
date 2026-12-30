@@ -19,7 +19,7 @@ public class FuelOperatingCostTests
         //   汽船の割合（ShipSteamShare）は燃料の門の外で常に更新する形（2026-09-26）＝「割合0」の主張は外した（割合の正しさは下の番人）。
         var c = new Coefficients();
         // (1803) c239sw 鉄道の運行の石炭（RailCoalRate）はインフラ保守の払いと一緒に消した（代わりの運転費は足さない）。
-        Assert.Equal(0.184, c.ShipSteamCoalPerMonth);
+        Assert.Equal(0.31, c.ShipSteamCoalPerMonth);
         Assert.Equal(0.045, c.AirFuelRate);
         Assert.Equal(0.05, c.MotorFuelRate);
 
@@ -73,9 +73,9 @@ public class FuelOperatingCostTests
         Assert.Equal(money0, r.SumSavings().Value, 6);   // 商人→生産者所有者のpop間移転＝地域の総貯蓄は不変（保存）
     }
 
-    // ★2026-09-26（回4-3・項目8）：船は容量あたりの総費用が安い1財だけを欲しがる（売り手は同じ国の一番安い州＝ShipBuyNationTests・この盤は 1 州）。
+    // ★2026-09-26（回4-3・項目8）：船は容量あたりの総費用が安い1財だけを欲しがる（州への割りは ShipBuyNationTests・この盤は 1 州）。
     //   全ての活動州で帆船(84)と汽船(85)の値段・在庫・生産と、燃料（石炭＝参照価格・重油は高値で二択から外す）をそろえ、
-    //   商人と投資家の財布を潤沢にして Transport.Step を直接呼ぶ。frontierTech＝前線技術（汽船の機関の時代係数 era の時計）。
+    //   商人と投資家の財布を潤沢にして、商船だけが市場に来る月（SeaBoard.Month）を回す。frontierTech＝前線技術（汽船の機関の時代係数 era の時計）。
     //   steamKnown＝国が汽船を発見したか（★2026-10-01 段2A＝汽船の解禁度は発見の表の2値＝旧の州の技術 regionTech の傾斜〔(技術−0.5)÷1〕に代わる）。
     static Simulation ShipWorld(ulong seed, Coefficients coef, double sailPrice, double steamPrice, bool steamSupplied, double frontierTech = 0.0, double coalPrice = -1, bool steamKnown = true)
     {
@@ -117,7 +117,7 @@ public class FuelOperatingCostTests
         var coef = new Coefficients();
         var sim = ShipWorld(51, coef, sailPrice, steamPrice, steamSupplied: true);
         var (s0, t0) = ShipDemand(sim.World);
-        Transport.Step(sim.World, coef);
+        SeaBoard.Month(sim.World, coef);
         var (s1, t1) = ShipDemand(sim.World);
         if (sailWins) { Assert.True(s1 > s0, "帆船の需要が立っていない"); Assert.Equal(t0, t1); }
         else { Assert.True(t1 > t0, "汽船の需要が立っていない"); Assert.Equal(s0, s1); }
@@ -129,7 +129,7 @@ public class FuelOperatingCostTests
         var coef = new Coefficients();
         var sim = ShipWorld(52, coef, sailPrice: 10.0, steamPrice: 0.01, steamSupplied: false);   // 値段だけなら汽船が圧倒的に安い
         var (s0, t0) = ShipDemand(sim.World);
-        Transport.Step(sim.World, coef);
+        SeaBoard.Month(sim.World, coef);
         var (s1, t1) = ShipDemand(sim.World);
         Assert.Equal(t0, t1);                          // 作れない船の需要は0（旧＝在庫0でも汽船の需要を立てていた）
         Assert.True(s1 > s0, "帆船の需要が立っていない");
@@ -144,7 +144,7 @@ public class FuelOperatingCostTests
         var coef = new Coefficients();
         var sim = ShipWorld(60, coef, sailPrice: 10.0, steamPrice: 0.01, steamSupplied: true, steamKnown: false);   // 在庫も生産もあり値段だけなら汽船が圧倒的に安いが、国は汽船を未発見
         var (s0, t0) = ShipDemand(sim.World);
-        Transport.Step(sim.World, coef);
+        SeaBoard.Month(sim.World, coef);
         var (s1, t1) = ShipDemand(sim.World);
         Assert.Equal(t0, t1);
         Assert.True(s1 > s0, "帆船の需要が立っていない");
@@ -163,7 +163,7 @@ public class FuelOperatingCostTests
             stock0 += r.Markets[Catalog.SteamshipId].Stock; money0 += r.SumSavings().Value;
             if (r.InvestorPopIndex >= 0) buyers0 += r.Pops[r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex].Savings.Value;
         }
-        Transport.Step(w, coef);
+        SeaBoard.Month(w, coef);
         double stock1 = 0, money1 = 0, buyers1 = 0;
         foreach (var r in w.Regions)
         {
@@ -195,7 +195,7 @@ public class FuelOperatingCostTests
             money0 += r.SumSavings().Value;
         }
         Assert.True(owned > 0, "汽船の生産者が居ない世界ではテストにならない");
-        Transport.Step(w, coef);
+        SeaBoard.Month(w, coef);
         double money1 = 0;
         foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) money1 += r.SumSavings().Value;
         Assert.True(System.Math.Abs(money1 - money0) <= 1e-12 * money0 + 1e-6, $"金が保存されていない（{money0:R} → {money1:R}）");
@@ -219,7 +219,7 @@ public class FuelOperatingCostTests
                 stock85 += r.Markets[Catalog.SteamshipId].Stock;
             }
             if (k % 4 == 3) { const double wear = 0.3; w.ShipCapacity *= 1.0 - wear; steamCap *= 1.0 - wear; }   // 戦災（Diplomacy の輸送容量の戦災と同じ一律の掛け算）
-            Transport.Step(w, coef);
+            SeaBoard.Month(w, coef);
             double stock85b = 0;
             foreach (var r in w.Regions) stock85b += r.Markets[Catalog.SteamshipId].Stock;
             steamCap = steamCap * (1 - coef.TransportDecay) + (stock85 - stock85b) * coef.ShipLoadPerUnit;

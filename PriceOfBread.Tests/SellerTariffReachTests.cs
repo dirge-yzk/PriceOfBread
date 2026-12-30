@@ -15,7 +15,7 @@ public class SellerTariffReachTests
     static bool OrdinaryGood(Good g) => !g.IsColonial && !g.NonTradeable && g.Tier != GoodTier.Staple && !g.GrainChain
         && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, g.Id) < 0;
 
-    /// <summary>2 国の盤：<paramref name="sells"/> が真の州だけが安く在庫が厚い・<paramref name="buys"/> が真の州だけが在庫 0 で需要が深い・ほかの州は需要も在庫も 0。清算を 1 回だけ回す。<paramref name="capGenoaQty"/> が正なら、ジェノヴァの運べる量をその個数に絞り、ほかの財の在庫を 0 にして潜在量をこの財だけにする。</summary>
+    /// <summary>2 国の盤：<paramref name="sells"/> が真の州だけが安く在庫が厚い・<paramref name="buys"/> が真の州だけが在庫 0 で需要が深い・ほかの州は需要も在庫も 0。清算を 1 回だけ回す。<paramref name="capGenoaQty"/> が正なら、ジェノヴァの国の船をその個数の分に絞り、ほかの財の在庫を 0 にして潜在量をこの財だけにする。</summary>
     static (MultiNationSim Sim, int Good) Clear(double tariffGenoa, double tariffTuscany, double buyerPrice, Func<Region, bool> sells, Func<Region, bool> buys, double capGenoaQty = 0)
     {
         var sim = new MultiNationSim([WorldData.ByName("ジェノヴァ"), WorldData.ByName("トスカーナ")], seed: 1789) { DiplomacyFrozen = true };
@@ -118,6 +118,6 @@ public class SellerTariffReachTests
         var s = sim.Nations[0].World.Regions[0];
         Assert.Equal(50.0, s.Markets[g].LastExport, 6);   // 前提：容量が縛っている（量は関税に依らず 50）
         Assert.Equal(Surplus, s.LastTradePotential / Catalog.TransportWeight(g), 6);
-        Assert.Equal(50.0 / Surplus, s.LastTradeThrottle, 9);
+        Assert.Equal((Surplus - 350.0) / Surplus, s.LastTradeThrottle, 9);   // 通った 50÷望んだ 400（通らなかった 350）
     }
 }

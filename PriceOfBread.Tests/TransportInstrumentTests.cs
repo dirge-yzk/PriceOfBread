@@ -550,17 +550,17 @@ public class TransportInstrumentTests
             foreach (var r in frW.Regions) { sr += r.Markets[c.RailGoodId].Stock; sl += r.Markets[c.LocoGoodId].Stock; }
             Near(sr, Col(nh, nrow, "railGoodStockEnd")); Near(sl, Col(nh, nrow, "locoStockEnd"));
             Assert.True(sr + sl > 0, "対照：仏の線路の財と機関車の在庫が 0");
-            // 商船の買いの行き先：欲しい量＝自分の州＋他の州＋金が足りない＋国に在庫が無い・買えた量＝帆船＋汽船
+            // 商船の注文と買い：欲しい量＝買えた量＋金が足りない＋州に在庫が無い・買えた量＝帆船＋汽船
             Assert.All(nr, r =>
             {
                 double Ship(string k) => Col(nh, r, k);
-                double got = Ship("shipBoughtOwnCapPerYear") + Ship("shipBoughtOtherCapPerYear"), want = Ship("shipWantCapPerYear");
+                double got = Ship("shipReservedCapPerYear"), want = Ship("shipWantCapPerYear");
                 Assert.True(Math.Abs(got + Ship("shipShortMoneyCapPerYear") + Ship("shipShortStockCapPerYear") - want) <= 1e-6 * Math.Max(1.0, want), $"船の買いの行き先の和が欲しい量 {want} に合わない");
                 Assert.True(Math.Abs(Ship("shipBoughtSailCapPerYear") + Ship("shipBoughtSteamCapPerYear") - got) <= 1e-6 * Math.Max(1.0, got), $"帆船と汽船の和が買えた量 {got} に合わない");
             });
-            Assert.Contains(nr, r => Col(nh, r, "shipBoughtOwnCapPerYear") + Col(nh, r, "shipBoughtOtherCapPerYear") > 0);
+            Assert.Contains(nr, r => Col(nh, r, "shipReservedCapPerYear") > 0);
             Assert.All(nr, r => { Assert.True(Col(nh, r, "railGoodProducedQtyPerYear") >= 0); Assert.True(Col(nh, r, "locoImportQtyPerYear") >= 0); });
-            Assert.Equal(new[] { "railGateWorldFlag", "railGoodProducedQtyPerYear", "locoImportQtyPerYear", "railGoodStockEnd", "locoStockEnd", "shipCapacityEnd", "shipFillShare", "inlandPotentialShare", "targetMonthMinMaxShare", "throttleMeanShare", "portGateOpenCount", "throttleInlandMeanShare", "throttlePortMeanShare", "shipTargetIndex", "landHaulKmIndex", "freightLandInNationMonthShareWeightedGoldPerYear", "shipWantCapPerYear", "shipBoughtOwnCapPerYear", "shipBoughtOtherCapPerYear", "shipShortMoneyCapPerYear", "shipShortStockCapPerYear", "shipBoughtSailCapPerYear", "shipBoughtSteamCapPerYear", "shipPowerSailTimeEnd", "shipSteamMultEnd", "seaPotentialWeightEnd", "seaHaulKmIndex", "seaPortWaitShareEnd" }, nh[^28..]);   // (1716) c212ts 末に海運の 2 列を足した・(1881) c260tt 末に目標の機構の 4 列を足した
+            Assert.Equal(new[] { "railGateWorldFlag", "railGoodProducedQtyPerYear", "locoImportQtyPerYear", "railGoodStockEnd", "locoStockEnd", "shipCapacityEnd", "shipFillShare", "inlandPotentialShare", "targetMonthMinMaxShare", "throttleMeanShare", "portGateOpenCount", "throttleInlandMeanShare", "throttlePortMeanShare", "shipTargetIndex", "landHaulKmIndex", "freightLandInNationMonthShareWeightedGoldPerYear", "shipWantCapPerYear", "shipOrderCapPerYear", "shipReservedCapPerYear", "shipShortMoneyCapPerYear", "shipShortStockCapPerYear", "shipBoughtSailCapPerYear", "shipBoughtSteamCapPerYear", "shipPowerSailTimeEnd", "shipSteamMultEnd", "seaPotentialWeightEnd", "seaHaulKmIndex", "seaPortWaitShareEnd", "shipPaidPerYear", "sailInlandRegionMonths", "sailInlandLowRegionMonths", "sailInlandHighRegionMonths", "sailPortRegionMonths", "sailPortLowRegionMonths", "sailPortHighRegionMonths", "sailFellRegionMonths", "sailFellOrderPerStockSum", "crewWantLaborPerYear", "crewGotLaborPerYear", "crewPaidPerYear", "crewFillShareEnd" }, nh[^41..]);   // (1716) c212ts 末に海運の 2 列を足した・(1881) c260tt 末に目標の機構の 4 列を足した
         }
         finally { restore(); }
     }

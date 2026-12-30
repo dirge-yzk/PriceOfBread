@@ -72,7 +72,7 @@ public class TradeSkipC4Tests
     {
         var a = new Instruments.TsAcc { Nn = 2, Gc = 1, Names = ["x", "y"], C = new int[2 * (int)Instruments.TsCol.Count], NoSell = new int[1], D = new double[6] };
         // 州 0〜5：0 載る・1 在庫≦目標・2 と 4 その他（載らない理由が計器に見えない）・3 その他（国 1）・5 連結なし
-        var tr = new (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[6];
+        var tr = new (int nation, Region r, double lat, double lon, double landKm, int pool, bool linked, double ownLat, double ownLon, bool seaOk)[6];
         for (int i = 0; i < 6; i++) tr[i] = (i == 3 ? 1 : 0, null!, 0, 0, 0, 1, i != 5, 0, 0, true);
         var mk = new Market[6]; var lp = new double[6];
         for (int i = 0; i < 6; i++) { mk[i] = new Market { Stock = 10, TargetStock = i == 1 ? 10 : 2 }; lp[i] = 1.0; }
@@ -109,7 +109,7 @@ public class TradeSkipC4Tests
     public void C4b_行の終わりの理由は組の数だけ該当の列へ足される()
     {
         var a = new Instruments.TsAcc { Nn = 1, Gc = 1, Names = ["x"], C = new int[(int)Instruments.TsCol.Count], NoSell = new int[1], D = new double[3] };
-        var tr = new (int nation, Region r, double lat, double lon, double landKm, double cap, bool linked, double ownLat, double ownLon, bool seaOk)[3];
+        var tr = new (int nation, Region r, double lat, double lon, double landKm, int pool, bool linked, double ownLat, double ownLon, bool seaOk)[3];
         for (int i = 0; i < 3; i++) tr[i] = (i == 0 ? 0 : 1, null!, 0, 0, 0, 1, true, 0, 0, true);   // 買い手＝国 0・売り手の州 1・2＝国 1（越境）
         a.GoodBegin(2); a.AddSeller(1, 1.0); a.AddSeller(2, 1.0);
         a.Row(0, 0);
