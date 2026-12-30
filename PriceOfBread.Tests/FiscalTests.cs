@@ -1668,6 +1668,23 @@ public class FiscalTests
         Assert.Equal(200.0, Fiscal.AdminClaim(w, w.Coef, 0.4, 1000.0), 9);
     }
 
+    /// <summary>(2423) 行政費の月の請求は今の段を読む（目標の段でない）：割増の重み 0（平均 1）・割合 .5・今の段 .2・目標 .8 で財政の段を 1 回踏む。期待は手の数＝.5×.2×基数（基数は LastRevenuePerMonth）。目標の段なら 4 倍になる。
+    /// ⚠突然変異「Fiscal.cs の AdminClaim の呼びに今の段 w.AdminSpending でなく目標の段を渡す」で赤。</summary>
+    [Fact]
+    public void 行政費の請求は目標でなく今の段を読む()
+    {
+        var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
+        w.Coef.DistanceWarDecay = 0;
+        w.Coef.AdminBudgetFrac = new Share(0.5);
+        w.AdminSpending = 0.2; w.Policy.AdminSpendingTarget = 0.8;
+        w.FiscalFundingRatio = new Share(1.0); TaxedFiscal.Step(w, w.Coef);
+        double b = w.LastRevenuePerMonth.Value;
+        Assert.True(b > 0, "前提が崩れた：歳入の基数が正でない");
+        Assert.Equal(1.0, Fiscal.AdminDistanceMean(w));
+        Assert.Equal(0.5 * 0.2 * b, w.LastAdminClaimPerMonth.Value, 9);
+        Assert.NotEqual(0.5 * 0.8 * b, w.LastAdminClaimPerMonth.Value, 9);
+    }
+
     /// <summary>★(804) 行政の距離の割増の純関数 <see cref="Fiscal.AdminDistanceMulOfKm"/>：1＋減衰の重み×距離 km÷1万km（距離が正でない・有限でないときは 1）。期待は手で書いた値。
     /// ⚠突然変異「減衰の重みを落とす」「IsFinite を外す」「km&gt;0 を外す」「÷1万を×1万にする」で赤。</summary>
     [Theory]
