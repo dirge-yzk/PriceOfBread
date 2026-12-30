@@ -33,7 +33,7 @@ public class RailPairedBuyTests
         sim.StepQuarter();
         var w = sim.Nations[0].World; var c = w.Coef;
         foreach (var r in w.Regions) r.LastLandPotential = 0.08 * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝最初の四半期の清算は潜在量を書かない（0）＝RailInfraTransportTests と同じ均等の潜在量を置く
-        c.ShipFuelRate = 0;
+        c.ShipSteamCoalPerMonth = 0;
         w.ShipCapacity = 1e18;
         Assert.NotNull(w.WorldDiscovered);
         Assert.False(ReferenceEquals(w.WorldDiscovered, w.Discovered), "前提：世界の和が自国の発見と同じ配列");
@@ -391,7 +391,8 @@ public class RailPairedBuyTests
         w.WorldDiscovered![LocoRow] = false; w.ShipCapacity = 0; w.ShipSteamShare = new Share(0);
         a.IsPort = true;   // 盤面の前提：港の州＝船に港までの陸の運賃が乗らない（内陸の州の運賃は ShipBuyNationTests の S5 が見る）
         foreach (int g in c.ShipGoodIds) foreach (var r in w.Regions) { var m = r.Markets[g]; m.Stock = 0; m.LastProduced = 0; m.LastImport = 0; m.Price = 4; }
-        double target = 0; foreach (var r in w.Regions) { r.LastTradePotential = r.LastLandPotential; target += r.LastTradePotential; }   // 船の目標は海の潜在量
+        SeaBoard.Weight(c);
+        double target = 0; foreach (var r in w.Regions) { r.LastTradePotential = r.LastLandPotential; r.PortCapacity = 0; target += r.LastTradePotential; }   // 船の目標は海の潜在量
         c.TransportBuildRate = 50 * c.TransportCapPerUnit / target;
         a.Markets[Catalog.SailingShipId].Stock = stock;
         a.Pops[a.MerchantPopIndex].SetSavings(savings);
@@ -419,7 +420,7 @@ public class RailPairedBuyTests
             if (r.MerchantPopIndex >= 0 || r.InvestorPopIndex >= 0) buyers++;
             r.Markets[Catalog.CoalId].Stock = 0; r.Markets[Catalog.CoalId].Price = 5; r.Markets[Catalog.CrudeOilId].Price = 1e6; r.Markets[Catalog.CrudeOilId].LastProduced = 0;
         }
-        c.ShipFuelRate = 40.0 * buyers / (1e18 * (1 - c.TransportDecay));
+        SeaBoard.WeightCoal(c); SeaBoard.Pot(a, 1); c.ShipSteamCoalPerMonth = 40.0 * buyers * c.ShipLoadPerUnit / (1e18 * (1 - c.TransportDecay));   // 汽船 1e18÷30 隻・時間の全部が海の上
         a.Markets[Catalog.CoalId].Stock = stock;
         a.Pops[a.MerchantPopIndex].SetSavings(savings);
         var d = StepDemand(w, c);

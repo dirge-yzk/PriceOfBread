@@ -51,11 +51,17 @@ public sealed partial class Coefficients
 
     // --- 輸送・物流（§5.1拡張：港・鉄道・船。世界市場は港州のみ、内陸は鉄道で港経由。容量不足→購入量限界縮小→価格上昇）---
     public double TransportDecay = 0.02;            // 鉄道/船容量の月次減耗（維持に投資が要る＝持続需要）
-    public double TransportCapPerUnit = 30.0;       // 鉄道/船 1単位の購入が積む容量
+    public double TransportCapPerUnit = 30.0;       // 線路と機関車 1 単位の購入が積む容量（船は ShipLoadPerUnit）
     public double TransportBuildRate = 0.15;        // 容量ギャップを毎月詰める速さ（投資の上限割合）
     public int[] ShipGoodIds = [Catalog.SailingShipId, Catalog.SteamshipId];            // 帆船(tier1)・汽船(tier2)
     public int ShipTier2GoodId = Catalog.SteamshipId;                // 汽船＝tier2輸送船（蒸気船）
-    public double ShipTier2CapMult = 2.5;           // tier2輸送船は1単位あたり容量が大（蒸気船は帆船より高速・大容量＝海運の革命）
+    // 船の時間＝荷の重さ×(海の km÷速さ＋港の待ち×港の月)。速さは同じ海・同じ年代の対（1863〜69 年のリバプール→ニューヨーク 38.8 日と 14.9 日）・港の月は片道 1 回につき（19 世紀後半の寄港の記録）。出どころと弱さは docs/history/Coefficients.p04_trade.cs.md
+    public double ShipSailKmPerMonth = 4430.0;      // 帆船の速さ（km/月）
+    public double ShipSteamKmPerMonth = 11500.0;    // 汽船の速さ（km/月）
+    public double ShipSailPortMonths = 1.1;         // 帆船の港の月（片道 1 回・設備なし）
+    public double ShipSteamPortMonths = 0.35;       // 汽船の港の月（片道 1 回・設備なし）
+    public double ShipSteamCoalPerMonth = 0.184;    // 汽船 1 隻が海の上で 1 か月に焚く石炭（港では焚かない）
+    public double ShipLoadPerUnit = 55.0;           // 船 1 単位（帆船も汽船も）が積める重さ。単位の言い換え＝開幕の荷を、距離を読まなかった前と同じ隻数が運ぶ値
 
     // --- 移民の機会と着地（国家間移民の行き先の機会＝Territory.Opportunity。★回1-2・2026-09-27：ゲーム外からの国際移民＝世界プールは削除＝MigrationStayHome も削除）---
     public double OpportunityWageWeight = 0.2;       // 州の労働価格プレミアム（1人あたり月次所得の対国平均比＝Region.WagePremium）1あたり移民機会の上乗せ（Opportunity ×(1+これ×(premium−1))）

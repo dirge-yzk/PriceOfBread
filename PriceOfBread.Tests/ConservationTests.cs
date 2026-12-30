@@ -272,7 +272,7 @@ public class ConservationTests
         Assert.True(run.DebtBreaks.Count == 0, $"{run.DebtBreaks.Count} 件：\n" + string.Join("\n", run.DebtBreaks.Take(8)));
     }
 
-    /// <summary>★輸送の容量は州と一緒に移る（2026-09-30 (118)）：割譲（Territory.TransferRegion）で、出ていく州の取り分（清算と同じ規則 Transport.RegionShare）の
+    /// <summary>★輸送の容量は州と一緒に移る（2026-09-30 (118)）：割譲（Territory.TransferRegion）で、出ていく州の取り分（清算と同じ規則 Transport.SeaShare）の
     /// 鉄道と船が受け手へ移る＝両国の和は変わらない・送り手の残る州の容量は前と同じ（潜在量比例）・汽船の割合は容量で加重して混ざる。
     /// 建国（SpawnSecededNations）の新しい国は移った州の容量を持って生まれる（旧＝船腹0・鉄道0）。⚠突然変異「移さない」「建国で受け取らない」「汽船の割合を混ぜない」で赤。</summary>
     [Fact]
@@ -282,17 +282,17 @@ public class ConservationTests
         var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;
         uk.ShipCapacity = 1000; uk.ShipSteamShare = new Share(0.5);
         fr.ShipCapacity = 200; fr.ShipSteamShare = new Share(0.0);
-        int k = 0; foreach (var q in uk.Regions) q.LastTradePotential = ++k;   // 州ごとに違う潜在量（清算の配分の入力）
+        int k = 0; foreach (var q in uk.Regions) { q.LastTradePotential = ++k; q.LastSeaHaul = 5000.0 * (k % 3); q.PortCapacity = 0; }   // 州ごとに違う潜在量と海の運び（清算の配分の入力）
         // ★(1097) 鉄道は州の線路（準備の書き方・旗 RailByRegion は (1702) で焼き込み済み）。英の州の線路は潜在量の比と違う形（k²）で和 400＝旧の規則（送り手の容量×取り分）とは違う値が移る盤面
         double kk = 0; int k2 = 0; foreach (var q in uk.Regions) { ++k2; kk += k2 * k2; }
         k2 = 0; foreach (var q in uk.Regions) { ++k2; q.RailTrack = 400.0 * k2 * k2 / kk; }
         foreach (var q in fr.Regions) q.RailTrack = 0;
         var r = uk.Regions.Find(x => x.Id != 0)!;
-        var b = Transport.ShareBasis(uk);
-        double sh = Transport.RegionShare(b, r);
+        var b = Transport.ShareBasis(uk, uk.Coef);
+        double sh = Transport.SeaShare(b, r, uk.Coef);
         Assert.True(sh > 0 && sh < 1, $"前提が崩れた：取り分が 0..1 の内側でない（{sh}）");
         var rest = new System.Collections.Generic.Dictionary<Region, double>();
-        foreach (var q in uk.Regions) if (q != r) rest[q] = uk.ShipCapacity * Transport.RegionShare(b, q);
+        foreach (var q in uk.Regions) if (q != r) rest[q] = uk.ShipCapacity * Transport.SeaShare(b, q, uk.Coef);
         double tr0 = r.RailTrack;   // ★(1097) 移る州の線路（移しの前）
         Assert.True(Math.Abs(tr0 - 400.0 * sh) > 1e-6, $"前提が崩れた：州の線路が送り手の容量×取り分と同じ（{tr0}）＝旧と新の規則を見分けられない");
         Territory.TransferRegion(uk, fr, r, Territory.Rehoming.Ceded);
@@ -302,14 +302,14 @@ public class ConservationTests
         Assert.Equal(tr0, fr.RailCapacity, 9);   // ★(1097) 移った州の線路がそのまま移る（§0-2 ★(1096) ①で書き換えた・旧＝送り手の容量×取り分 400×sh〔(118) の推奨の規則〕）
         Assert.Equal(tr0, r.RailTrack);
         Assert.Equal(0.5 * 1000.0 * sh / (200.0 + 1000.0 * sh), fr.ShipSteamShare.Value, 12);
-        var b2 = Transport.ShareBasis(uk);
-        foreach (var (q, before) in rest) Assert.Equal(before, uk.ShipCapacity * Transport.RegionShare(b2, q), 9);   // 残る州の容量は前と同じ
+        var b2 = Transport.ShareBasis(uk, uk.Coef);
+        foreach (var (q, before) in rest) Assert.Equal(before, uk.ShipCapacity * Transport.SeaShare(b2, q, uk.Coef), 9);   // 残る州の容量は前と同じ
 
         // 建国：新しい国は出ていく州の取り分の容量を持って生まれる
         double ship0 = uk.ShipCapacity, rail0 = uk.RailCapacity;
         var sec = uk.Regions.Find(x => x.Id != 0 && x != r)!;
         double secT0 = sec.RailTrack;   // ★(1097) 建国で出ていく州の線路
-        double sh2 = Transport.RegionShare(Transport.ShareBasis(uk), sec);
+        double sh2 = Transport.SeaShare(Transport.ShareBasis(uk, uk.Coef), sec, uk.Coef);
         int n0 = sim.Nations.Count;
         uk.PendingSecessionWars = [sec];
         sim.SpawnSecededNations();
@@ -931,7 +931,7 @@ public class ConservationTests
             sim.Coef.PortInvestFrac = new(frac); w.Discovered[Discovery.SteamRow] = true;
             var port = w.Regions.Find(r => r.IsPort && r.InvestorPopIndex >= 0)!;
             foreach (var r in w.Regions) r.LastTradeThrottle = 1.0;   // 他の港は混雑していない＝建設は1つの港だけ
-            port.LastTradeThrottle = 0; w.FiscalFundingRatio = new Share(1.0);
+            port.LastTradeThrottle = 0; port.LastTradePotential = port.PortCapacity + 1e9; w.FiscalFundingRatio = new Share(1.0);   // 港の待ちが残る＝設備を足せば減る
             Invoke(sim, "StepPorts");
             var (pops, sav) = Sav(w);
             return (w, port, pops, sav, w.Treasury.Value, port.PortCapacity);
@@ -999,7 +999,7 @@ public class ConservationTests
             w.Discovered[Discovery.SteamRow] = true;
             foreach (var x in w.Regions) { x.LastTradeThrottle = 1.0; x.LastPortThroughput = 0; }
             var port = w.Regions.Find(x => x.IsPort && x.InvestorPopIndex >= 0)!;
-            port.LastTradeThrottle = 0; port.LastPortThroughput = 1000;
+            port.LastTradeThrottle = 0; port.LastPortThroughput = 1000; port.LastTradePotential = port.PortCapacity + 1e9;
             w.FiscalFundingRatio = new Share(r); w.FiscalCapacityPerMonth = new MoneyPerMonth(100);
             double invSav = port.Pops[port.InvestorPopIndex].Savings.Value;
             double want = w.AdminSpending * w.Coef.PortStateFrac.Value * 100 * Calendar.MonthsPerQuarter * r;   // 単独の混雑した港＝取扱高の比 1
@@ -1016,20 +1016,21 @@ public class ConservationTests
     }
 
     /// <summary>★(293) 港の州の混雑を解くのに要る建設費 <see cref="Instruments.PortCapitalNeed"/>（計器 port_s の needMoneyAtQuarterEnd・挙動は読まない）。
-    /// 係数は明示（目標 0.9・容量→取扱高 2.0・建設費 40）・律速率 0.4・潜在量 1000・減耗で失った容量 4。
-    /// **期待は手で打った数**（関数の式を写さない）：目標へ上げる不足 (0.9−0.4)×1000＝500 を容量 1 単位が 2 だけ足すので 250 単位＋減耗の補填 4＝254 単位×40＝10160。
-    /// 混雑していない（律速率 0.95）なら不足は負で減耗の 4 を超える＝0・潜在量 0 なら減耗の補填だけ 4×40＝160・律速率 NaN と容量→取扱高 0 は 0。
-    /// ⚠突然変異：容量→取扱高の割り算を落とす（504×40）・減耗の項を落とす（250×40）・NaN の否定形を外す で赤。</summary>
+    /// 係数は明示（目標 0.9・帆船の港 2 か月＝設備 1 が時間 1 を減らす・速さ 1000・建設費 40）・律速率 0.45・潜在量 1000・設備 200・海の運び 200000・減耗で失った容量 4。
+    /// **期待は手で打った数**（関数の式を写さない）：州の時間＝200＋800＝1000。容量は 450 なので、目標 0.9 には時間 500 へ＝500 を減らす設備 500＋減耗の補填 4＝504 単位×40＝20160。
+    /// 混雑していない（律速率 1）なら不足は負で減耗の 4 を超える＝0・待つ荷が 300 しか無ければ 300 単位まで＝12000・待つ荷が無い・律速率 NaN・港の月 0 は 0。
+    /// ⚠突然変異：港の月の割り算を落とす・減耗の項を落とす（500×40）・待つ荷で止めない・NaN の否定形を外す で赤。</summary>
     [Fact]
     public void 港の混雑を解くのに要る建設費は手で打った数と一致する()
     {
-        var c = new Coefficients { PortCongestionTarget = 0.9, PortCapToThroughput = 2.0 };
-        static Region R(double throttle, double potential) => new Region { LastTradeThrottle = throttle, LastTradePotential = potential };
-        Assert.Equal(10160.0, Instruments.PortCapitalNeed(R(0.4, 1000), c, 40.0, 4), 9);
-        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.95, 1000), c, 40.0, 4), 9);
-        Assert.Equal(160.0, Instruments.PortCapitalNeed(R(0.4, 0), c, 40.0, 4), 9);
-        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(double.NaN, 1000), c, 40.0, 4), 9);
-        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.4, 1000), new Coefficients { PortCongestionTarget = 0.9, PortCapToThroughput = 0 }, 40.0, 4), 9);
+        static Coefficients C(double port) => new() { PortCongestionTarget = 0.9, ShipSailPortMonths = port, ShipSailKmPerMonth = 1000 };
+        static Region R(double throttle, double potential, double built, double haul) => new() { LastTradeThrottle = throttle, LastTradePotential = potential, PortCapacity = built, LastSeaHaul = haul };
+        Assert.Equal(20160.0, Instruments.PortCapitalNeed(R(0.45, 1000, 200, 200000), C(2), 40.0, 4), 6);
+        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(1.0, 1000, 200, 200000), C(2), 40.0, 4), 9);
+        Assert.Equal(12000.0, Instruments.PortCapitalNeed(R(0.45, 500, 200, 700000), C(2), 40.0, 4), 6);
+        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.45, 200, 200, 200000), C(2), 40.0, 4), 9);
+        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(double.NaN, 1000, 200, 200000), C(2), 40.0, 4), 9);
+        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.45, 1000, 200, 200000), C(0), 40.0, 4), 9);
     }
 
     /// <summary>★(223) 国家の港建設の請求は四半期の締め月の請求（払える額と比べて国家の支払い率 r を決める）に入る＝貢納・招聘の支度金・外資の利回りと同じ位置。請求に入れないと
@@ -1051,7 +1052,7 @@ public class ConservationTests
             for (int d = 0; d < 4; d++)   // 最後の4日（その中に締め月の月決算が1回）：毎日、盤面を置き直す（清算が混雑の旗と取扱高を書き換える）
             {
                 w.Coef.PortStateFrac = new(frac); w.Discovered[Discovery.SteamRow] = true;
-                foreach (var x in w.Regions) { x.LastTradeThrottle = 0; x.LastPortThroughput = x.IsPort ? 1000 : 0; }
+                foreach (var x in w.Regions) { x.LastTradeThrottle = 0; x.LastPortThroughput = x.IsPort ? 1000 : 0; x.LastTradePotential = x.PortCapacity + 1e9; }
                 w.FiscalCapacityPerMonth = new MoneyPerMonth(1e6);
                 // 払える額（国庫＋先月の歳入）を 0、国債の利払いの請求を 10 万に置く＝請求は利払いだけで払える額を超え、歳入 0 では借入の門も閉じる＝港の請求が無くても切り下げが立つ
                 double held = Math.Max(0, w.Treasury.Value); var rich = w.Regions[0].Pops[w.Regions[0].InvestorPopIndex];

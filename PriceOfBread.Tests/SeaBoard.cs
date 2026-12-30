@@ -1,0 +1,33 @@
+using PriceOfBread.SimCore;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>海の荷の時間を手の数に置く盤の道具（本体の道からは呼ばない）。船の時間は km と港の待ちで決まる（<see cref="SeaHaulTests"/> が既定の係数で見る）ので、
+/// 距離を見ない試験は、ここで〈重さ 1 が片端で 1 か月・どの道でも同じ〉に置く＝潜在量・船腹・律速率を、重さの数のまま手で書ける。</summary>
+internal static class SeaBoard
+{
+    /// <summary>重さの盤：速さは無限（km が効かない）・帆船の港 2 か月＝両端で 1 ずつ・汽船 1 隻は帆船 2.5 隻分・石炭なし・1 隻の積む重さ 30。港の設備は待ちを減らすので、盤の側で 0 に置く。</summary>
+    internal static void Weight(Coefficients c)
+    {
+        c.ShipSailKmPerMonth = c.ShipSteamKmPerMonth = double.PositiveInfinity;
+        c.ShipSailPortMonths = 2.0; c.ShipSteamPortMonths = 0.8; c.ShipSteamCoalPerMonth = 0; c.ShipLoadPerUnit = 30.0;
+    }
+
+    /// <summary>清算が読む係数と、国ごとの係数の両方を重さの盤にする。</summary>
+    internal static void Weight(MultiNationSim sim) { Weight(sim.Coef); foreach (var n in sim.Nations) Weight(n.World.Coef); }
+
+    /// <summary>石炭の費用も見る重さの盤：帆船は上と同じ。汽船は港で待たず（港 0）、時間の全部を海の上で過ごす（速さ 1 km/月）＝荷は <see cref="Pot"/> で置く。汽船 1 隻は帆船 2.5 隻分・月の石炭 0.12。</summary>
+    internal static void WeightCoal(Coefficients c) { Weight(c); c.ShipSteamKmPerMonth = 1.0; c.ShipSteamPortMonths = 0; c.ShipSteamCoalPerMonth = 0.12; }
+
+    /// <summary>州の海の荷を置く：潜在量 p（帆船の時間 p）と、汽船の時間 0.4p になる海の運び。</summary>
+    internal static void Pot(Region r, double p) { r.LastTradePotential = p; r.LastSeaHaul = 0.4 * p; r.PortCapacity = 0; }
+
+    /// <summary>試験が自分で足す、国の海の荷が取る帆船の時間（既定の係数の式：運び÷速さ＋(潜在量−設備)×港の月÷2。Transport の関数を呼ばない）。</summary>
+    internal static double SailTime(World w)
+    {
+        double s = 0; var c = w.Coef;
+        foreach (var r in w.Regions)
+            s += System.Math.Max(0, r.LastSeaHaul) / c.ShipSailKmPerMonth + System.Math.Max(0, System.Math.Max(0, r.LastTradePotential) - System.Math.Max(0, r.PortCapacity)) * c.ShipSailPortMonths / 2;
+        return s;
+    }
+}

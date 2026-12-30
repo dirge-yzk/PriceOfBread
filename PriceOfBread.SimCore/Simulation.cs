@@ -2627,7 +2627,7 @@ public sealed class Simulation
             int pick = Transport.ShipGoodWanted(r, c, view);
             if (pick < 0) continue;
             var m = r.Markets[pick];
-            double t = MarketFlow.TargetStockOf(c, perSeat * (c.TransportCapPerUnit / view.Cap(c, pick)));
+            double t = MarketFlow.TargetStockOf(c, perSeat * (c.ShipLoadPerUnit / view.Power(c, pick)));
             m.PrevStock += t - m.Stock;
             m.Stock = t;
         }

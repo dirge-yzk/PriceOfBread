@@ -756,7 +756,7 @@ public sealed class World
     internal double PortStateRequest(Region r, double nationThroughput)
     {
         if (WarmupFrozen || !r.IsPort || !Discovery.SteamPower(Discovered)) return 0;
-        if (!(r.LastTradeThrottle < Coef.PortCongestionTarget) || r.InvestorPopIndex < 0 || r.InvestorPopIndex >= r.Pops.Count) return 0;
+        if (!(r.LastTradeThrottle < Coef.PortCongestionTarget) || !Transport.PortWaits(r) || r.InvestorPopIndex < 0 || r.InvestorPopIndex >= r.Pops.Count) return 0;
         if (!(nationThroughput > 1e-9) || !(r.LastPortThroughput > 0)) return 0;   // 否定形＝NaN は請求しない
         return Calendar.PerMonthToPerQuarter((AdminSpending * Coef.PortStateFrac.Value * FiscalCapacityPerMonth).Value) * (r.LastPortThroughput / nationThroughput);
     }
@@ -837,7 +837,7 @@ public sealed class World
     public double SilverReserveQty { get; internal set; }
     public double GoldReserveQty { get; internal set; }
     public double RailCapacity => Transport.RailTrackSum(this);   // 鉄道輸送容量（内陸→港）。〔履歴 World.cs#172〕
-    public double ShipCapacity { get; internal set; }          // 海運輸送容量（港→世界市場）。船財の投資で積む
+    public double ShipCapacity { get; internal set; }          // 船腹＝国の商船が積める重さの和（帆船も汽船も 1 単位＝ShipLoadPerUnit）。働きは Transport.ShipPower（帆船の時間）
     // ShipCapacity は帆船と汽船の合算で購入後に区別が消えるため、燃料需要の按分にこの1本だけ状態を持つ（在庫の中身は記憶が無いと導けない）。〔履歴 World.cs#173〕
     public Share ShipSteamShare { get; internal set; }
     public double LossFinanced { get; internal set; }          // 累積：損失で貯蓄が負になり信用で埋めた額（有限責任の負債化）。慢性赤字の可視化＝隠蔽しない

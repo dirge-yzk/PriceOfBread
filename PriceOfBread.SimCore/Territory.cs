@@ -283,7 +283,7 @@ public static class Territory
         MoneyStock S = r.SumSavings(), D = default; double P = r.SumPopulation();
         foreach (var p in r.Pops) D += p.Debt;
         MoneyStock B = S - D;
-        double sh = Transport.RegionShare(Transport.ShareBasis(from), r);
+        double sh = Transport.SeaShare(Transport.ShareBasis(from, from.Coef), r, from.Coef);
         if (!(sh > 0)) sh = 0;
         Transport.NoteRailMove(from, r);
         double ship = from.ShipCapacity * sh;

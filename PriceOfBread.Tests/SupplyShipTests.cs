@@ -75,30 +75,31 @@ public class SupplyShipTests
     {
         var (b, uk, fr, _) = Board();
         var s = Ports(uk)[0]; var t = Ports(fr)[0];
-        s.PortCapacity = 0; s.LastTradePotential = 300; uk.ShipCapacity = 100;   // 取り分は s が 1
+        b.Manual.Add(uk); foreach (var r in uk.Regions) r.LastTradePotential = 0;
+        s.LastTradePotential = 300; uk.ShipCapacity = 100;   // 取り分は s が 1
         b.Sell(s, t, 1.2, 1e6, viaLand: false); b.Buy(t, 2.0, 5e5); b.Step();
         Near(100 / b.W, b.M(t).LastImport, "海の成約（船腹 100÷重さ）");
         Near(100 / s.LastTradePotential, s.LastTradeThrottle, "律速率＝船腹÷海の潜在量");
     }
 
-    /// <summary>止める線 L3 が読む計器の列 seaCapEnd の値。船腹 100 を海の潜在量 100 と 300 の 2 州で分け（取り分 0.25 と 0.75）、港の設備は 7 と 0＝25＋7 と 75＋0。</summary>
+    /// <summary>計器の列 seaCapSailTimeEnd（海の容量・帆船の時間）の値。船腹 100 を、設備 40 の港（潜在量 100＝待つ荷 60）と植民地の州（300）で分ける＝取り分 1/6 と 5/6。国の和は船腹 100 のまま＝港の設備は容量へ足さない。</summary>
     [Fact]
-    public void K1e_計器の海の容量は船腹の全部の取り分と港の設備の和()
+    public void K1e_計器の海の容量は船の力の取り分で港の設備を足さない()
     {
         var (_, uk, _, cols) = Board();
         foreach (var r in uk.Regions) { r.LastTradePotential = 0; r.PortCapacity = 0; r.LastPortFrozen = false; }
-        var s = Ports(uk)[0]; s.LastTradePotential = 100; s.PortCapacity = 7; cols[0].LastTradePotential = 300;
-        uk.ShipCapacity = 100; Assert.Equal(1.0, uk.Coef.PortCapToThroughput);
-        int cap = Array.IndexOf(Instruments.RegionExtraHeaderText.Split('\t'), "seaCapEnd"); var rows = Instruments.RegionExtraRows(uk);
+        var s = Ports(uk)[0]; s.LastTradePotential = 100; s.PortCapacity = 40; cols[0].LastTradePotential = 300;
+        uk.ShipCapacity = 100;
+        int cap = Array.IndexOf(Instruments.RegionExtraHeaderText.Split('\t'), "seaCapSailTimeEnd"); var rows = Instruments.RegionExtraRows(uk);
         double Cap(Region r) => double.Parse(rows[r].Split('\t')[cap], System.Globalization.CultureInfo.InvariantCulture);
-        Near(32, Cap(s), "本国の港の海の容量"); Near(75, Cap(cols[0]), "植民地の州の海の容量"); Near(107, uk.Regions.Sum(Cap), "国の和＝船腹 100＋港の設備 7");
+        Near(100.0 / 6, Cap(s), "本国の港の海の容量"); Near(500.0 / 6, Cap(cols[0]), "植民地の州の海の容量"); Near(100, uk.Regions.Sum(Cap), "国の和＝船腹 100");
     }
 
     [Fact]
     public void K1b_運賃は船腹の比で受け取り植民地の多さで減らない()
     {
         var (b, uk, fr, _) = Board();
-        b.Sim.Coef.FreightRatePer10Mm = 0.10; uk.ShipCapacity = 300; fr.ShipCapacity = 100;
+        b.Sim.Coef.FreightRatePer10Mm = 0.10; b.Manual.Add(uk); b.Manual.Add(fr); uk.ShipCapacity = 300; fr.ShipCapacity = 100;
         var pu = Ports(uk); var pf = Ports(fr); var (s, t) = (pu[0], pf[0]);
         var u = uk.Regions.First(r => r != s && r.MerchantPop is { Size: > 0 }).MerchantPop!; var v = fr.Regions.First(r => r != t && r.MerchantPop is { Size: > 0 }).MerchantPop!;   // 荷を売り買いしない州の商人＝運賃だけが入る
         u.SetSavings(0); v.SetSavings(0);
@@ -113,12 +114,11 @@ public class SupplyShipTests
     public void K1c_汽船の燃料は船腹の全部の分を商人が買い国庫は買わない()
     {
         var (_, uk, _, _) = Board(); var c = uk.Coef;
-        uk.ShipCapacity = 10_000; uk.ShipSteamShare = new Share(1.0);
+        SeaBoard.WeightCoal(c); SeaBoard.Pot(uk.Region, 1); uk.ShipCapacity = 10_000; uk.ShipSteamShare = new Share(1.0);
         foreach (var r in uk.Regions) { int i = r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex; if (i >= 0) r.Pops[i].SetSavings(1e9); }
         double Coal() => uk.Regions.Sum(r => r.Markets[Catalog.CoalId].LastDemand);
         double d0 = Coal(), t0 = uk.Treasury.Value;
         typeof(Transport).GetMethod("BuyShipFuel", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [uk, c]);
-        Assert.Equal(0.0016, c.ShipFuelRate);
-        Near(16.0, Coal() - d0, "石炭の需要（0.0016×10,000）"); Assert.Equal(Bits(t0), Bits(uk.Treasury.Value));
+        Near(40.0, Coal() - d0, "石炭の需要（10,000÷30 隻×0.12・時間の全部が海の上の盤）"); Assert.Equal(Bits(t0), Bits(uk.Treasury.Value));
     }
 }

@@ -47,7 +47,7 @@ public class RailBuyShareTests
         sim.StepQuarter();
         var w = sim.Nations[0].World; var c = w.Coef;
         foreach (var r in w.Regions) r.LastLandPotential = 0.08 * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);
-        c.ShipFuelRate = 0; w.ShipCapacity = 1e18;
+        c.ShipSteamCoalPerMonth = 0; w.ShipCapacity = 1e18;
         w.WorldDiscovered![Discovery.LocomotiveRow] = true;
         foreach (var r in w.Regions)
         {

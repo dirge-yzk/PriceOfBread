@@ -5,7 +5,7 @@ namespace PriceOfBread.SimCore;
 
 public static class SaveGame
 {
-    private const string Magic = "POBSIM4";
+    private const string Magic = "POBSIM5";   // 5＝船腹の単位が積める重さに替わった（前のセーブを読むと船が黙って減った世界になる）
 
     public static void Save(MultiNationSim sim, Stream stream)
     {

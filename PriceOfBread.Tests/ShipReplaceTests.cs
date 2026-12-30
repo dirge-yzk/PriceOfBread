@@ -18,8 +18,8 @@ public class ShipReplaceTests
     {
         var n = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true }.Nations[0];
         var w = n.World;
-        int k = 0;
-        foreach (var r in w.Regions) r.LastTradePotential = 1000.0 * ++k;
+        int k = 0; SeaBoard.Weight(w.Coef);
+        foreach (var r in w.Regions) { r.LastTradePotential = 1000.0 * ++k; r.PortCapacity = 0; }
         foreach (var r in w.Regions)
         {
             var sail = r.Markets[Catalog.SailingShipId]; var steam = r.Markets[Catalog.SteamshipId];
@@ -129,7 +129,7 @@ public class ShipReplaceTests
         double bought = s0 - SailStock(w2);
         Assert.True(bought > 0, "対照：次の月の買いが 0");
         Assert.True(Near(keepSum, bought, 1e-9), $"開幕の保ちの買いの和 {keepSum}・次の月の買い {bought}");
-        double want = D * t / c2.TransportCapPerUnit;   // 不動点 T で沈む d×T を埋める（差の項 0）
+        double want = D * t / 30.0;   // 不動点 T で沈む d×T を埋める（差の項 0）
         Assert.True(Near(bought, want, 1e-9), $"次の月の買い {bought}・試験の式 d×目標÷1 単位 {want}");
     }
 }
