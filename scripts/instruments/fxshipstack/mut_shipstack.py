@@ -53,7 +53,7 @@ def lost(): return [f'{k} {n}：{a[:50]} が {c} か所' for k, (n, w, f, ed) in
 if __name__ == '__main__':
     if L := lost(): print('台本の誤り：' + '\n'.join(L)); sys.exit(2)
     if len(sys.argv) > 3 and sys.argv[3] == 'check': print(f'壊し {len(MUT) - 1} 件・場所は全て 1 つ'); sys.exit(0)
-    todo = ['n0'] + [k for k in (sys.argv[3].split(',') if len(sys.argv) > 3 else MUT) if k != 'n0']; F = '|'.join(f'FullyQualifiedName~PriceOfBread.Tests.{x}.' for x in CLS); green = False; good = 0; env = {**os.environ, 'DOTNET_CLI_UI_LANGUAGE': 'en'}
+    todo = ['n0'] + [k for k in (sys.argv[3].split(',') if len(sys.argv) > 3 else MUT) if k != 'n0']; F = '|'.join(f'FullyQualifiedName~PriceOfBread.Tests.{x}.' for x in CLS); green = False; hits = 0; env = {**os.environ, 'DOTNET_CLI_UI_LANGUAGE': 'en'}
     def say(x): print(x, flush=True); open(OUT, 'a', encoding='utf-8', newline='\n').write(x + '\n')
     for k in todo:
         name, want, f, ed = MUT[k]; p = f'{T}/{f}'; b = open(p, 'rb').read() if f else b''; x = b.decode('utf-8')
@@ -66,6 +66,6 @@ if __name__ == '__main__':
         s = r.stdout.decode('utf-8', 'replace'); red = sorted({m.group(1) for l in s.splitlines() if (m := re.match(r'\s*Failed PriceOfBread\.Tests\.\w+\.([^\s(]+)', l))}); m = re.search(r'Total:\s*(\d+)', s); n = int(m[1]) if m else 0
         err = sorted(set(re.findall(r'error CS[^\[]*', s)))[:2]
         if k == 'n0': green = n > 0 and not red and r.returncode == 0; say(f'n0 {name}\t試験 {n}・赤 {len(red)}\t{"緑" if green else "★緑でない＝壊しは数えない"}\t{" ".join(x[:24] for x in red)}{err or ""}'); continue
-        ok = green and n > 0 and not err and all(any(x.startswith(w) for x in red) for w in want.split()); good += ok
+        ok = green and n > 0 and not err and all(any(x.startswith(w) for x in red) for w in want.split()); hits += ok
         say(f'{k} {name}\t予定 {want}\t試験 {n}・赤 {" ".join(x[:24] for x in red) or "無し"}\t{"予定どおり" if ok else "★違う"}{err or ""}')
-    say(f'結び：壊し {len(todo) - 1}・予定の盤が赤 {good}・対照 {"緑" if green else "緑でない"}＝{"期待どおり" if green and good == len(todo) - 1 else "★期待どおりでない"}'); sys.exit(0 if green and good == len(todo) - 1 else 1)
+    say(f'結び：壊し {len(todo) - 1}・予定の盤が赤 {hits}・対照 {"緑" if green else "緑でない"}＝{"期待どおり" if green and hits == len(todo) - 1 else "★期待どおりでない"}'); sys.exit(0 if green and hits == len(todo) - 1 else 1)
