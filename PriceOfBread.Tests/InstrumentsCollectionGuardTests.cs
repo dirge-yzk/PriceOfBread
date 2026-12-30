@@ -117,6 +117,17 @@ public class InstrumentsCollectionGuardTests
                 }
             }
         }
+        // (2411) 波かっこの対（開く行・閉じる行・深さ）と、行の頭の深さ。局所関数の宣言の範囲＝それを直に囲む波かっこの中だけ
+        var blk = new List<(int Open, int OpenCol, int Close, int CloseCol, int Depth)>(); var lineDepth = new int[s.Length]; var blkStack = new Stack<int>();
+        for (int i = 0; i < s.Length; i++)
+        {
+            lineDepth[i] = blkStack.Count;
+            for (int c = 0; c < s[i].Length; c++)
+            {
+                if (s[i][c] == '{') { blk.Add((i, c, int.MaxValue, 0, blkStack.Count)); blkStack.Push(blk.Count - 1); }
+                else if (s[i][c] == '}' && blkStack.Count > 0) { int t = blkStack.Pop(); blk[t] = (blk[t].Open, blk[t].OpenCol, i, c, blk[t].Depth); }
+            }
+        }
         var seen = new HashSet<int>(); var bad = new List<(int, string)>();
         foreach (var (line, chain, member) in calls)
         {
@@ -136,20 +147,39 @@ public class InstrumentsCollectionGuardTests
                 var encl = new List<string>(); if (h != anc) for (int? q = types[h].Parent; q is { } qq; q = types[qq].Parent) { encl.Add(System.Text.RegularExpressions.Regex.Escape(types[qq].Name)); if (qq == anc) break; }
                 string qn = string.Join("|", encl), Qual = encl.Count == 0 ? "" : @"(?:(?:" + qn + @")\s*\.\s*)*", QualReq = encl.Count == 0 ? "(?!)" : @"(?:(?:" + qn + @")\s*\.\s*)+";
                 var rxNew = new System.Text.RegularExpressions.Regex(@"\bnew\s+" + Qual + tq + @"\s*[({]");   // (2399) (c) new Rig { } も
-                var rxTyped = new System.Text.RegularExpressions.Regex(@"\b" + tq + @"\s+\w+\s*=\s*new\s*[({]");   // (2399) (d) Rig r = new(); の型を略した作り
+                string Ns = @"(?:\w+\s*\.\s*)*?";   // (2411) ② 名前空間の前置き（O.A.Rig の O.）。外側の名 A を必ず含む形にだけ付ける＝new Other.Rig( は別の型のまま
+                var rxTyped = new System.Text.RegularExpressions.Regex(@"(?<![\w.])(?:" + Qual + "|" + Ns + QualReq + ")" + tq + @"\s+\w+\s*=\s*new\s*[({]");   // (2411) ③ Other.Rig r = new(); は別の型＝前に . を許さない   // (2399) (d) Rig r = new(); の型を略した作り
                 var rxQual = new System.Text.RegularExpressions.Regex(@"\b" + System.Text.RegularExpressions.Regex.Escape(types[anc].Name) + @"\s*\.\s*" + mq + @"\s*\(");   // (2399) (a) 外側の名を付けた呼び＝自分の同名の関数があっても外側の物
                 var rxStatic = new System.Text.RegularExpressions.Regex(@"(?<![\w.])" + Qual + tq + @"\s*\.\s*" + mq + @"\s*\(");   // (2404) (b) Other.Rig.Help( は別の型
-                var rxNewQ = new System.Text.RegularExpressions.Regex(@"\bnew\s+" + QualReq + tq + @"\s*[({]");   // (2404) (c) 自分の Rig を持つ型が外側の名を付けて作る new A.Rig(
-                var rxStaticQ = new System.Text.RegularExpressions.Regex(@"(?<![\w.])" + QualReq + tq + @"\s*\.\s*" + mq + @"\s*\(");
+                var rxNewQ = new System.Text.RegularExpressions.Regex(@"\bnew\s+" + Ns + QualReq + tq + @"\s*[({]");   // (2404) (c) 自分の Rig を持つ型が外側の名を付けて作る new A.Rig(
+                var rxStaticQ = new System.Text.RegularExpressions.Regex(@"(?<![\w.])" + Ns + QualReq + tq + @"\s*\.\s*" + mq + @"\s*\(");
                 var rxNewDot = new System.Text.RegularExpressions.Regex(@"\bnew\s+" + Qual + tq + @"\s*(?:\([^)]*\)|\{[^}]*\})\s*\.\s*" + mq + @"\s*\(");
-                var rxVar = new System.Text.RegularExpressions.Regex(@"(?:\b" + tq + @"\s+|\bvar\s+)(\w+)\s*(?:=\s*(?:new\s+" + Qual + tq + @"\b)?|[;,)])");
+                var rxVar = new System.Text.RegularExpressions.Regex(@"(?:(?<![\w.])(?:" + Qual + "|" + Ns + QualReq + ")" + tq + @"\s+|\bvar\s+)(\w+)\s*(?:=\s*(?:new\s+" + Qual + tq + @"\b)?|[;,)])");
                 bool Within(int node, int outer) { for (int? q = node; q is { } qq; q = types[qq].Parent) if (qq == outer) return true; return false; }
                 for (int n = 0; n < types.Count; n++)
                 {
                     var nt = types[n];
                     if (n == h || !nt.OwnsTest || HasTag(orig, nt.Decl) || !Within(n, anc) || n == anc || Within(h, n) || (h != anc && Within(n, h))) continue;
                     // (2399) 助けの名の持ち主を決める 1 か所：行 k の名だけの呼びは、その行を囲む型（n から anc の手前まで）のどれかが同じ名の関数を直下に持てば自分の物（内側の型だけが持つ名は、外側の型の呼びの持ち主でない）
-                    bool Owned(int k) { int inner = n; for (int j = 0; j < types.Count; j++) if (j != anc && Within(j, n) && types[j].Decl <= k && k <= types[j].End && types[j].Decl >= types[inner].Decl) inner = j; for (int? q = inner; q is { } qq && qq != anc; q = types[qq].Parent) if (decls.Any(d => d.Name == member && d.Owner == qq)) return true; return false; }
+                    bool Owned(int k) { int inner = n; for (int j = 0; j < types.Count; j++) if (j != anc && Within(j, n) && types[j].Decl <= k && k <= types[j].End && types[j].Decl >= types[inner].Decl) inner = j; for (int? q = inner; q is { } qq && qq != anc; q = types[qq].Parent) if (decls.Any(d => d.Name == member && d.Owner == qq)) return true; return LocalOwns(n, k); }
+                    // (2411) ① 局所関数：型 n の関数の中の 〈型の語 名( 引数 ) {〉か〈=>〉は宣言。範囲は、それを直に囲む波かっこの行の内だけ（名前だけの呼び・return Help(); ・if (ok) Help(); は宣言でない）
+                    bool LocalOwns(int tn0, int k)
+                    {
+                        var rxLoc = new System.Text.RegularExpressions.Regex(@"(?<![\w.])(?!(?:return|new|else|await|throw|yield|case|using|if|while|for|foreach|switch|lock)\b)[\w<>\[\],?]+(?:\s*\.\s*\w+)*\s+" + mq + @"\s*(?:<[^<>()]*>)?\s*\([^()]*\)\s*(?:\{|=>)");
+                        for (int j = types[tn0].Decl; j <= Math.Min(types[tn0].End, s.Length - 1); j++)
+                        {
+                            var lm = rxLoc.Match(s[j] + "\n" + (j + 1 < s.Length ? s[j + 1] : "")); if (!lm.Success || lm.Index >= s[j].Length) continue;   // 波かっこを次の行へ置く書き方も
+                            int best = -1;   // 宣言の字の位置を含む、一番内側の波かっこ（型の本体より深い物＝関数の中）
+                            for (int bi = 0; bi < blk.Count; bi++)
+                            {
+                                var q = blk[bi];
+                                bool after = q.Open < j || (q.Open == j && q.OpenCol < lm.Index), before = q.Close > j || (q.Close == j && q.CloseCol > lm.Index);
+                                if (after && before && q.Depth >= lineDepth[types[tn0].Decl] + 1 && (best < 0 || q.Depth >= blk[best].Depth)) best = bi;
+                            }
+                            if (best >= 0 && blk[best].Open <= k && k <= blk[best].Close) return true;
+                        }
+                        return false;
+                    }
                     bool ownName = h != anc && types.Where((x, j) => j != n && Within(j, n) && x.Name == tn).Any();                  // (2395) ① 同じ名の型を自分（か内側）で持つなら、その名は自分の物。(2404) (c) ただし外側の名を付けた作りは A の物
                     var vars = new List<string>();
                     if (!ownName)
@@ -160,7 +190,7 @@ public class InstrumentsCollectionGuardTests
                     {
                         bool hit = ownName ? (member == tn && rxNewQ.IsMatch(s[k])) || rxStaticQ.IsMatch(s[k])
                             : h == anc ? (rxSelf.IsMatch(s[k]) && !Owned(k)) || rxQual.IsMatch(s[k]) || rxNewDot.IsMatch(s[k]) || vars.Any(v => System.Text.RegularExpressions.Regex.IsMatch(s[k], @"\b" + System.Text.RegularExpressions.Regex.Escape(v) + @"\s*\.\s*" + mq + @"\s*\("))   // (2404) (a) A の静的でない助けを A の値（new A().Help( ・A a の a.Help( ）で呼ぶ
-                            : (member == tn && (rxNew.IsMatch(s[k]) || rxTyped.IsMatch(s[k]))) || rxStatic.IsMatch(s[k]) || rxNewDot.IsMatch(s[k])
+                            : (member == tn && (rxNew.IsMatch(s[k]) || rxNewQ.IsMatch(s[k]) || rxTyped.IsMatch(s[k]))) || rxStatic.IsMatch(s[k]) || rxStaticQ.IsMatch(s[k]) || rxNewDot.IsMatch(s[k])
                               || vars.Any(v => System.Text.RegularExpressions.Regex.IsMatch(s[k], @"\b" + System.Text.RegularExpressions.Regex.Escape(v) + @"\s*\.\s*" + mq + @"\s*\("));
                         if (hit && !bad.Contains((k + 1, nt.Name))) bad.Add((k + 1, nt.Name));
                     }
@@ -399,11 +429,11 @@ public class InstrumentsCollectionGuardTests
         Green(Case(a, "", true), "new A().Help();");
     }
 
-    /// <summary>(b) 偽の赤を緑に：別の型の new Other.Rig()・Other.Rig の呼びは緑（外側の名 A だけを前に付けてよい）。1 行で書いた内側の型の同名の関数は B の宣言の行でも赤にしない。局所関数の同じ名は偽の赤のまま（0 の 486）。</summary>
+    /// <summary>(b) 偽の赤を緑に：別の型の new Other.Rig()・Other.Rig の呼びは緑（外側の名 A だけを前に付けてよい）。1 行で書いた内側の型の同名の関数は B の宣言の行でも赤にしない。局所関数の同じ名は M16 で緑にした。</summary>
     [Fact]
     public void M14_別の型の作りと1行の内側の型は赤にしない()
     {
-        Green(Case(RigA, ""), "var r = new Other.Rig();"); Green(Case(RigA, ""), "var r = new X.A.Rig();");
+        Green(Case(RigA, ""), "var r = new Other.Rig();"); Red(Case(RigA, ""), "var r = new X.A.Rig();");   // (2411) 名前空間つきの A.Rig は赤（M17）
         Red(Case(RigA, ""), "var r = new A.Rig();");
         string t = Case(HelpA, "        sealed class Inner { public void Help() { } }\n");
         Green(t, "new Inner().Help();"); Green(t, ""); Red(t, "Help();");
@@ -418,5 +448,48 @@ public class InstrumentsCollectionGuardTests
     {
         string t = Case(RigA, "        sealed class Rig { }\n");
         Red(t, "var r = new A.Rig();"); Green(t, "var r = new Rig();"); Green(t, "var r = new Other.Rig();"); Green(t, "");
+    }
+
+    /// <summary>(2411) ① 局所関数：型の関数の中に 〈型の語 名( 引数 ) { か =>〉と宣言した名は、その波かっこの中の呼びだけ自分の物＝緑。波かっこの外の呼び・return Help(); ・var x = Help(); ・if (ok) Help(); などの普通の呼びは赤のまま。</summary>
+    [Fact]
+    public void M16_局所関数の宣言は囲む波かっこの中だけ自分の物()
+    {
+        string t = Case(HelpA, "");
+        Green(t, "void Help() { } Help();"); Green(t, "int Help() => 1; var x = Help();"); Green(t, "Help(); void Help() { }");   // 局所関数は宣言の前から呼べる
+        Green(t, "void Help() { if (ok) Help(); }");
+        Red(t, "Help();"); Red(t, "return Help();"); Red(t, "var x = Help();"); Red(t, "if (ok) Help();"); Red(t, "foreach (var x in xs) Help();"); Red(t, "for (int i = 0; i < 3; i++) Help();");
+        // 別の関数の局所関数は T の呼びを隠さない（T だけが赤・U は緑）
+        Red(Case(HelpA, "        void U() { void Help() { } Help(); }\n"), "Help();");
+        // 複数行：宣言の波かっこを閉じた後の同じ関数の呼びも自分の物＝緑
+        Green(Case(HelpA, "        void U()\n        {\n            void Help()\n            {\n            }\n            Help();\n        }\n"), "");
+        // 内側の波かっこの中で宣言した名は、その外の呼びに効かない（U の呼びが赤）
+        var u = Scan(Case(HelpA, "        void U()\n        {\n            {\n                void Help() { }\n            }\n            Help();\n        }\n").Replace("MARK", ""));
+        var one = Assert.Single(u.Bad); Assert.Equal("B", one.Type);
+    }
+
+    /// <summary>(2411) ② 名前空間つき：new X.A.Rig( ・X.A.H.Help( は外側の A の物＝赤。外側の名 A を含まない new Other.Rig( ・X.Other.Rig( ・Other.H.Help( は別の型＝緑。</summary>
+    [Fact]
+    public void M17_名前空間を付けた外側の名の作りと呼びは赤()
+    {
+        string t = Case(RigA, "");
+        Red(t, "var r = new X.A.Rig();"); Red(t, "var r = new O.X.A.Rig();"); Red(t, "var r = new A.Rig();"); Red(t, "var r = new X.A.Rig { };");
+        Green(t, "var r = new Other.Rig();"); Green(t, "var r = new X.Other.Rig();"); Green(t, "var r = new X.Other();"); Green(t, "");
+        string h = Case("    static class H\n    {\n        public static void Help() { Instruments.Configure(d, null); }\n    }\n", "");
+        Red(h, "X.A.H.Help();"); Red(h, "A.H.Help();"); Red(h, "H.Help();"); Green(h, "Other.H.Help();"); Green(h, "X.Other.H.Help();");
+        string own = Case("    static class H\n    {\n        public static void Help() { Instruments.Configure(d, null); }\n    }\n", "        static class H { }\n");   // 自分の H を持つ B：名前空間つきの A.H だけ外側の物
+        Red(own, "X.A.H.Help();"); Red(own, "A.H.Help();"); Green(own, "H.Help();");
+        Green(Case(RigA, "        sealed class Rig { }\n"), "var r = new Rig();"); Red(Case(RigA, "        sealed class Rig { }\n"), "var r = new X.A.Rig();");
+    }
+
+    /// <summary>(2411) ③ Other.Rig r = new(); は別の型の略した作り＝緑（Rig の前に . が在る）。A.Rig r = new(); ・X.A.Rig r = new(); ・Rig r = new(); は赤。別の型の値の呼び（Other.Rig r = new Other.Rig(); r.Run();）も緑。</summary>
+    [Fact]
+    public void M18_別の型の略した作りと値の呼びは赤にしない()
+    {
+        string t = Case(RigA, "");
+        Green(t, "Other.Rig r = new();"); Green(t, "X.Rig r = new();"); Green(t, "X.Other.Rig r = new();"); Green(t, "string r = new();"); Green(t, "");
+        Red(t, "Rig r = new();"); Red(t, "A.Rig r = new();"); Red(t, "X.A.Rig r = new();");
+        string v = Case("    sealed class Rig\n    {\n        public void Run() { Instruments.Configure(d, null); }\n    }\n", "");
+        Green(v, "Other.Rig r = new Other.Rig(); r.Run();"); Green(v, "X.Other.Rig r = new X.Other.Rig(); r.Run();");
+        Red(v, "Rig r = new Rig(); r.Run();"); Red(v, "A.Rig r = new A.Rig(); r.Run();"); Red(v, "var r = new A.Rig(); r.Run();");
     }
 }
