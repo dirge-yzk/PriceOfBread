@@ -1,0 +1,30 @@
+事前登録 (2390) c378pe 値段の弾力の計器 priceelas_s の直し（助走の行を最後の 1 月だけにする・清算の列の意味・売れる量 0 の売り手だけの行・不等式の主張）（恒等の線・key pe）
+基線 m2388（main の頭 3a5096d2c）。決めは全て〈AI の推奨・確認待ち〉。この線は ident も腕 B も成績表の腕もヌル腕も回さない（恒等は合流の腕 Z）。出発＝00一覧の起票 0 の 306（(2254) の反証の高と中）。
+
+[1] 恒等・予言 0（世界の軌道は 1 字も変わらない）
+  変わるのは計器の表 priceelas_s だけ：①warm の行の値（前は助走の全ての月の和・今は最後の 1 月）②右端に列 yZeroRows を 1 本足す（22 → 23 列・並びは変えない）。
+  ほかの表と軌道は一致の予言。呼び口（EconomyStep.cs・BilateralMarket.cs）の行は変えない・エンジンに欄・旗・係数を足さない・乱数を引かない。state は計器の中の PeReg の印 1 つだけ。
+  比べる相手＝着手前のコミット。前の warm の行は助走の全ての月の和＝前の基線（m2388）の warm の行と直に比べない。
+
+[2] 変える物と残す物（消す物は無し）
+  ① InstrumentsPriceelas.cs の PeReg.WarmTick（助走は World.Tick を進めない＝Simulation.cs:1434 の通り、月が替わっても消えなかった）を、助走の月の終わりの印 WarmMonthEnded に替える。
+     PeClose が助走の間に印を立てて戻る・次の PeMarket（助走の呼び）が印を見て前の月の W を捨てる。WarmTick の読み手は SimCore の中の 2 行だけ（grep 済み・Tests・scripts・Runner・App・Display に 0 件）。
+  ② 食の予算に縛られた層の弾力 1：PeFood は縛られた層に 1 を書く・PeRow は縛られた行（demand<desired）を先に 1 とする。層が縛られて行が縛られない時は FoodEps＝1 を読む。NaN は縛られない層でだけ出る＝抜ける道は読んで 0 件。試験 1 本（盤 10）を足して〈済み〉と報告する。
+  ③ 列 shortRows の意味を見出しの注へ書く（LastShortage＝輸入を引く前の、州の清算の足りない量）。
+  ④ 列 yZeroRows を右端へ（PcL 5→6・PeRowExit の why==YZero かつ手取りなしの行）。sellerRows の中身は変えない。
+  ⑤ 盤 7 の合計どうしの不等式（shortRows≦clearRows など）を、行ごとの不等式（sellerRows＋yZeroRows≦clearRows・dealtRows≦sellerRows・shortRows≦clearRows）と、盤 3 の手の数の等式へ替える。
+  読み手の grep（priceelas・shortRows・PeHeaderText・WarmTick）：SimCore は InstrumentsPriceelas.cs・Instruments.cs・InstrumentsTg.cs（選ぶ名）・BilateralMarket.cs と EconomyStep.cs（呼び口のみ）・Tests は InstrumentsPriceelasTests.cs・InstrumentHookClosureTests.cs（名簿）・BankruptReentryShortageTests.cs（LastShortage の別の読み）。scripts は ident.cfg と s11_tables.txt が表の名だけ（列を読む読み手は 0）。
+  他の線との重なり：wb（国の水の予算）と sm（札の番人）とは持ち主のファイルが重ならない。
+
+[3] 足す試験（PriceOfBread.Tests/InstrumentsPriceelasTests.cs）と突然変異
+  盤 3 の拡張：yZeroRows＝手の数 1（YZero で手取りなし 1・Dealt・PriceHigh・CapMid・Budget の行は 0）。
+  盤 7：行ごとの不等式（上の⑤）。盤 8：助走の月を PeMarket と PeClose の呼びで手で並べ、最後の月の額と合う・2 か月の和と違う。
+  盤 9：助走を実際に通す小さい世界（WarmupEconomy を 3 四半期）で、warm の行の額が助走の月数に比例して増えない（四半期ごとの控えの比が 1 に近い・旧は 1:2:3）。
+  盤 10：食の縛られた層は縛られない行でも弾力 1 を重みに書く・縛られない層は混ざりの微分。
+  突然変異：M1 PeClose の印を立てない→盤 8・盤 9 が赤／M2 yZeroRows の条件 why==YZero を外す→盤 3 が赤／M3 yZero を取引のある行にも数える（!dealt を外す）→盤 3 が赤／M4 食の縛られた層に混ざりの微分を入れる→盤 10 が赤／M5 清算の行の数え（a[o]+=1）を外す→盤 3・盤 7 が赤。
+  ソースを走査する番人：足さない。試験の数の予言：Tests 5314 → 5316（盤 9・盤 10 の 2 本）。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま・段 2）
+  宣言＝priceelas_s の warm の行の値（助走の最後の 1 月だけ）と、足した列 yZeroRows（見出しの 1 行）。priceelas_s の year の行の値は列 yZeroRows 以外一致の予言。ほかの表は全て一致の予言。priceelas_s は S11 の表の名簿に在る（名は変わらない）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。計算量は計器の中の印 1 つと列 1 本＝0 秒の予言（割り当て 0）。

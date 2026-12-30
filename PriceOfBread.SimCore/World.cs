@@ -768,11 +768,12 @@ public sealed class World
         return t;
     }
 
-    public double SpendableRevenue()
+    public double SpendableRevenue() => SpendableRevenueOf(LastRevenuePerMonth.Value);
+    internal double SpendableRevenueOf(double revenue)   // 歳入が revenue の月に使えるお金＝歳入＋溜まりの線を超えた国庫の分（予算表の見込みは見込みの歳入を渡す）
     {
-        if (Coef.OpulenceSpendRatePerYear.Value <= 0) return LastRevenuePerMonth.Value;
+        if (Coef.OpulenceSpendRatePerYear.Value <= 0) return revenue;
         double line = UtilityAgent.OpulenceLineOf(this);   // line〔履歴 World.cs#153〕
-        return LastRevenuePerMonth.Value + Calendar.PerYearToPerMonth(Coef.OpulenceSpendRatePerYear.Value * Math.Max(0, Treasury.Value - line));
+        return revenue + Calendar.PerYearToPerMonth(Coef.OpulenceSpendRatePerYear.Value * Math.Max(0, Treasury.Value - line));
     }
     public double LastImportValue { get; internal set; }   // 月の流れ＝直近の清算1回（1か月）の輸入額（世界価格建て）＝関税予想の課税ベース
     public double LastExportValue { get; internal set; }   // 月の流れ＝直近の清算1回（1か月）の輸出額（世界価格建て）〔履歴 World.cs#154〕
