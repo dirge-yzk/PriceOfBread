@@ -2,10 +2,10 @@
 #   python -I -X utf8 sea_read.py <線の M の畳み> <線の S11 の畳み> --base <基準の M の畳み> <基準の S11 の畳み> [--cost <M の .cost> <S11 の .cost>] [--selftest]
 #   畳み＝fold_sea.py <生> <先>。まとめて回すのは read_sea.sh。基準＝基線 m2409（keep_2409）。
 # 【止める線】（事前登録 measurements/m2410_20261230_prereg_sea.txt の [6]。結果の後に動かさない。L1 は保留の線、L2・L4・L5 は狙いの量の線＝1 つでも当たれば採らない）
-#   L1 破綻・行き詰まり・異常・非有限の値が線に 1 つでも在る。計算の推定（1 試合）が M か S11 で 280 秒を超える（セーブ・保存・漏れは全試験が読む）
+#   L1 破綻・行き詰まり・非有限の値・異常が線に 1 つでも在る（異常は、損失 financing の率の旗の行を除いた数＝元の登録 14 の読み。除いた試合の数は記録に並べる）。計算の推定（1 試合）が M か S11 で 280 秒を超える（セーブ・保存・漏れは全試験が読む）
 #   L2 単体の盤か突然変異が期待どおりでない＝ここでは読まない（全試験と measurements/m2410_20261230_mut_sea.tsv）
 #   L4 四半期 268（1850 年）の清の植民地格の州が、線の種の平均で 5 を超える
-#   L5 ①開幕の解きの後の船腹÷目標が、1 から 1e-6 より離れる国が線に在る　②1790 年（年の札）の世界の海の成約の重さの 線÷基準 が 0.8〜1.2 の外。〈種の平均どうしの比〉と〈同じ番号の種どうしの比の平均〉（元の登録の読み）の両方で読み、どちらかが外なら当たり
+#   L5 ①開幕の解きの後の船腹÷目標が、1 から 1e-6 より離れる国が線に在る（本体と計器の式の突き合わせ＝作りの上で 1。機構が働いた証拠に数えない）　②1790 年（年の札）の世界の海の成約の重さの 線÷基準 が 0.8〜1.2 の外。〈種の平均どうしの比〉と〈同じ番号の種どうしの比の平均〉（元の登録の読み）の両方で読み、どちらかが外なら当たり
 #   L4 と L5②は、種 1〜10 と種 1〜20 の両方で読み、どちらかで当たれば当たり
 # 【種 1〜20 の弱さ】積む力 55 を決めるのに使った種の番号＝L5②は独立の確かめにならない（独立の側は種 131〜135 の 1.042〔arms72〕）
 # 【採る前に調べる】（止める線ではない・終了の番号に入れない）①1830〜72 年に始まる戦争の数の倍の 95% の幅の下の端が 1 を超える→船の在庫との因果を 1 回調べる　②海で通らなかった重さ÷海の荷の重さが、1850 年か 1870 年に同じく 1 を超える→船の取り分の線（fx/shipshare）へ数を足す
@@ -59,11 +59,16 @@ def world(T, who, s):
     if not o['live'][0] or not o['live'][268] or not o['live'][664]: bad(f'{who} 種 {s}：四半期 0・268・664 の国の行が無い'); return None
     if QN not in o['live'][268]: o['cp.col', 268, QN] = 0.0; o['cp.names', 268, QN] = '（清が無い）'
     return o
+def odd(b):
+    """成績表の字 → (異常の数〔損失 financing の率の旗を除く〕, 損失 financing の試合の数)。SelfPlay は、率が閾値を超えた試合ごとに異常を 1 行だけ足し、同じ条件の試合の数を要注意フラグに書く。残りが負（字の食い違い）なら None"""
+    t = re.search(r'異常総数: (\d+)', b); m = re.search(r'損失financing率が高い：(\d+)/\d+ 試合', b); k = int(m[1]) if m else 0
+    return (int(t[1]) - k if t and int(t[1]) >= k else None), k
 def sheet(p, who):
     """成績表と計算量の台帳 → (並べる 1 行, 3 行の {名: (件数, 秒)}, 推定の秒)"""
     if not os.path.exists(p): bad(f'{who}：{p} が無い'); return '', {}, math.nan
     c = text(p); g = lambda q, t: (lambda m: m[1] if m else None)(re.search(q, t)); k = p[:-5]; b = text(k) if os.path.exists(k) else ''; line = who.startswith('ss')
-    B = {x: g(q, b) for x, q in (('破綻', r'破綻（未完走）: (\d+)/'), ('行き詰まり', r'デッドロック発生: (\d+)/'), ('異常', r'異常総数: (\d+)'), ('ハーネス不合格の試合', r'ハーネス不合格を含む試合: (\d+)/'))}
+    B = {x: g(q, b) for x, q in (('破綻', r'破綻（未完走）: (\d+)/'), ('行き詰まり', r'デッドロック発生: (\d+)/'), ('ハーネス不合格の試合', r'ハーネス不合格を含む試合: (\d+)/'))}
+    B['異常'], loss = odd(b)
     if None in B.values(): bad(f'{who} の成績表に、要る行が無い（{k}）')
     elif int(B['破綻']) or int(B['行き詰まり']) or int(B['異常']): (HIT if line else BAD).append(f'L1 {who}：破綻 {B["破綻"]}・行き詰まり {B["行き詰まり"]}・異常 {B["異常"]}')
     if f'各{QS}四半期' not in c: bad(f'{who}：計算量の台帳の条件が {QS} 四半期でない')
@@ -75,7 +80,7 @@ def sheet(p, who):
     e = num(g(r'推定の計算量（1試合）: ([\d.]+) 秒', c))
     if not e > 0 or len(R) != len(COST): bad(f'{who}：計算量の推定か清算の 3 行が無い')
     elif line and e > 280: HIT.append(f'L1 {who}：計算の推定 {e:.1f} 秒 > 280')
-    return '・'.join(f'{x} {v}' for x, v in B.items()) + f'・推定 {e:.1f} 秒', R, e
+    return '・'.join(f'{x} {v}' for x, v in B.items()) + f'・損失 financing の率の旗 {loss} 試合（記録だけ）・推定 {e:.1f} 秒', R, e
 def stop():
     for x in BAD[:40]: print('★★決められない ' + x)
     for x in HIT[:20]: print('（線の側で見えている当たり）' + x)
@@ -98,7 +103,7 @@ def lines(A, B, K, E):
         print(f'  {"★" if h else "○"} L5 ② {lab}：1790 年の世界の海の荷の重さ 線÷基準 平均どうし {m:.3f}・同じ番号の種の比の平均 {r:.3f}（線 0.8〜1.2 の外・種ごと {" ".join(f"{x:.2f}" for x in v)}）'); h and HIT.append(f'L5② {lab} {m:.3f}・{r:.3f}')
     print('    （この種は 55 を決めるのに使った＝独立の確かめでない。主に読むのは種 131〜135 の 1.042〔arms72〕）')
     x = [(abs(v / t - 1) if t > 0 else abs(v), s, n) for s in SEEDS for n, ok, t, v in A[s]['os'] if ok == '1']; w = max(x); h = not w[0] <= 1e-6
-    print(f'  {"★" if h else "○"} L5 ①：開幕の船腹÷目標−1 の一番大きい国 {w[0]:.2g}（種 {w[1]}・{w[2]}・線 1e-6・解いた国 {len(x) / len(SEEDS):.0f}）'); h and HIT.append(f'L5① {w[2]} {w[0]:.2g}')
+    print(f'  {"★" if h else "○"} L5 ①（本体と計器の式の突き合わせ）：開幕の船腹÷目標−1 の一番大きい国 {w[0]:.2g}（種 {w[1]}・{w[2]}・線 1e-6・解いた国 {len(x) / len(SEEDS):.0f}）'); h and HIT.append(f'L5① {w[2]} {w[0]:.2g}')
     if K: a, b = (sum(K[w][t][1] for t in COST) for w in ('ss', 'sb')); print(f'  記録（L6 は短い走りの線）：清算の 3 行の秒の和 基準 {b:.2f}→線 {a:.2f}＝{a / b:.3f} 倍｜' + '・'.join(f'{t} 件数 {K["ss"][t][0] / K["sb"][t][0]:.3f} 倍' for t in COST))
 def wars(W):
     """戦争の数を始まりの年で 3 つに分ける。攻めた国・同じ組の繰り返し・消えた国（設計の予言に無い動き）"""
@@ -218,7 +223,9 @@ def selftest(base):
     T = (('そのまま', lambda A: None, set()), ('清 5 州', col(5.0), set()), ('清 5.1 州', col(5.1), {'L4'}), ('海の荷 1.19 倍', sea(1.19), set()), ('海の荷 1.21 倍', sea(1.21), {'L5②'}), ('海の荷 0.79 倍', sea(.79), {'L5②'}), ('種 1〜10 だけ 1.3 倍', sea(1.3, T10), {'L5②'}), ('開幕 1e-7 のずれ', os1(1e-7), set()), ('開幕 1e-5 のずれ', os1(1e-5), {'L5①'}))
     ok = 0
     for n, f, want in T: got = set(run(f)); ok += got == want; print(('○' if got == want else '★'), n, '期待', want or '鳴らない', '実際', got or '鳴らない')
-    print(f'自己の試し {ok}/{len(T)}'); return 0 if ok == len(T) else 1
+    U = (('異常 0', '異常総数: 0\n', (0, 0)), ('損失の旗だけ 2', '異常総数: 2\n  ⚠ 損失financing率が高い：2/10 試合（ピーク率', (0, 2)), ('損失 2 とほかの異常 1', '異常総数: 3\n  ⚠ 損失financing率が高い：2/10 試合（ピーク率', (1, 2)), ('ほかの異常 1', '異常総数: 1\n', (1, 0)), ('字の食い違い', '異常総数: 1\n  ⚠ 損失financing率が高い：2/10 試合', (None, 2)), ('行が無い', '', (None, 0)))
+    for n, b, want in U: got = odd(b); ok += got == want; print(('○' if got == want else '★'), '異常の数え', n, '期待', want, '実際', got)
+    print(f'自己の試し {ok}/{len(T) + len(U)}'); return 0 if ok == len(T) + len(U) else 1
 if __name__ == '__main__':
     R = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'measurements')); BCOST = [f'{R}/b10_20261230_m2409_ins.cost', f'{R}/b10s11_20261230_m2409_ins.cost']
     a = sys.argv[1:]; take = lambda k: ([a.pop(a.index(k) + 1) for _ in (0, 1)], a.remove(k))[0] if k in a else None

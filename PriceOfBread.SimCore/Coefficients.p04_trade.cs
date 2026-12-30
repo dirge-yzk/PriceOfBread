@@ -55,7 +55,7 @@ public sealed partial class Coefficients
     public double TransportBuildRate = 0.15;        // 容量ギャップを毎月詰める速さ（投資の上限割合）
     public int[] ShipGoodIds = [Catalog.SailingShipId, Catalog.SteamshipId];            // 帆船(tier1)・汽船(tier2)
     public int ShipTier2GoodId = Catalog.SteamshipId;                // 汽船＝tier2輸送船（蒸気船）
-    // 船の時間＝荷の重さ×(海の km÷速さ＋港の待ち×港の月)。速さは同じ海・同じ年代の対（1863〜69 年のリバプール→ニューヨーク 38.8 日と 14.9 日）・港の月は片道 1 回につき（19 世紀後半の寄港の記録）。出どころと弱さは docs/history/Coefficients.p04_trade.cs.md
+    // 船の時間＝荷の重さ×(海の km÷速さ＋港の待ち×港の月)。速さは同じ海・同じ年代の対（1863〜69 年のリバプール→ニューヨーク 38.8 日と 14.9 日）・港の月は片道 1 回につき（19 世紀後半の寄港の記録）を〈設備なし〉の値として置く＝元の標本は設備の在る港なので、設備の分を二重に引く疑いがある（向きは両方の船で同じ）。出どころと弱さは docs/history/Coefficients.p04_trade.cs.md
     public double ShipSailKmPerMonth = 4430.0;      // 帆船の速さ（km/月）
     public double ShipSteamKmPerMonth = 11500.0;    // 汽船の速さ（km/月）
     public double ShipSailPortMonths = 1.1;         // 帆船の港の月（片道 1 回・設備なし）
