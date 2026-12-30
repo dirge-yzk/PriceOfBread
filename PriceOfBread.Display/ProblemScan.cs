@@ -176,7 +176,7 @@ public static class ProblemScan
         foreach (var l in PopTables.ClassLines(w))
         {
             string rowKey = "class." + l.ClassId;
-            if (l.Unemployed > 0) o.Add(new ProblemItem(ProblemKind.Unemployment, "unemp|" + l.ClassId, l.Name, l.Unemployed, Unit.People, Page.Population, "pop.classes", rowKey, "", l.Unemployed, Unit.People, l.Size > 0 ? Math.Min(1.0, l.Unemployed / l.Size) : null));
+            if (l.Unemployed > 0) o.Add(new ProblemItem(ProblemKind.Unemployment, "unemp|" + l.ClassId, l.Name, l.Unemployed, Unit.People, Page.Population, "pop.classes", rowKey, "", l.Unemployed, Unit.People, l.Size > 0 ? Math.Min(1.0, l.UnempRate) : null));
             double mil = l.Militancy * l.Size;
             if (mil > 0) o.Add(new ProblemItem(ProblemKind.Discontent, "milit|" + l.ClassId, l.Name, mil, Unit.People, Page.Population, "pop.classes", rowKey, "", mil, Unit.People, Math.Min(1.0, l.Militancy)));
         }

@@ -40,6 +40,7 @@ internal static class Tg
     internal static bool PopYear = true;   // (2054) popyear_s
     internal static bool Marryin = true;   // (2196) marryin_s
     internal static bool Farmslot = true;   // (2224) farmslot_s
+    internal static bool Timeuse = true;   // (2414) timeuse_s
     internal static bool Paysale = true;
     internal static bool Portch = true;
     internal static bool Facfloor2 = true;   // (1435)
@@ -106,6 +107,7 @@ internal static class Tg
         PopYear = Instruments.Wants("popyear_s");   // (2054)
         Marryin = Instruments.Wants("marryin_s");   // (2196)
         Farmslot = Instruments.Wants("farmslot_s");   // (2224)
+        Timeuse = Instruments.Wants("timeuse_s");   // (2414)
         Paysale = Instruments.Wants("paysale2_s");
         Capvan = Instruments.Wants("capvan_s");   // (1736)
         Pe = Instruments.Wants("priceelas_s") || Instruments.Wants("pebudget_s");   // (2254)

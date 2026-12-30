@@ -1,7 +1,7 @@
 ﻿# ★★★ CURRENT — 今の基線（⚠ 常に上書き・★ 追記しない）
 
 > ★ **次の一手**：`docs/202609/00_未着手_部分実装_差し戻し_一覧_20260906.md` の〈次の波（波NNN〜）〉の行のうち波の番号が最大の行（済んだ行は `docs/history/00_一覧_書庫_20261222.md`・何を入れたかは実装ログの末尾の節）。
-> ★ 今の基線は m2412（木 a71369191・種 1〜20 が同じ木・`measurements/b10_20261230_m2412_ins`〔M〕・`b10s11_20261230_m2412_ins`〔S11〕・`b5_20261230_m2412`〔素〕・`ng2412_20261230`・生 D:/PoB_work/keep_2412 の base_ins と a11）。セーブの印は POBSIM5（前のセーブは開けない）。m2409 との違いは、region_s の seaCapEnd→seaCapSailTimeEnd、capskip_s の seaCapPerMonth→seaCapSailTime と右端の 1 列、trnation_s の右端の 5 列。名が同じまま単位が替わったのは shipCapacityEnd・shipTargetIndex・船の買いの 7 列・osolve_s の船の列・regionShareEnd＝直に比べない。m2405 との違いは、mbilln_s の healthcareQ の意味（医療の項そのもの＝充足×その月に作った診療の効き。前は 0.5×充足）だけ（表の名と見出しは同じ）＝直に比べない。世界の人口と実質の産出の水準が下がった（1850 年に約 .83 倍・1949 年に約 .94 倍。1 人あたりはほぼ同じ）＝量で書いた起票は数え直す。m2400 との違いは、priceelas_s の右端の列 hhCornerVal と食の行の hhElasW の意味（角の額を含まない）、relief_s の held と shortfall（これから取る税を引いた後）、lux_s の taxTaken（同じ月の頭に取った額）、flow_s の十分の一税と領主の取り分（giveIncome→give）＝直に比べない。それより前の基線との違いは、00一覧の〈次の波〉の行の〈表の変わり〉。
+> ★ 今の基線は m2416（木 e72b4c437・種 1〜20 が同じ木・`measurements/b10_20261230_m2416_ins`〔M〕・`b10s11_20261230_m2416_ins`〔S11〕・`b5_20261230_m2416`〔素〕・`ng2416_20261230`・生 D:/PoB_work/keep_2416 の base_ins と a11）。セーブの印は POBSIM5（前のセーブは開けない）。m2412 との違いは、表 timeuse_s が増えた事と、意味が替わった列＝cpeace_s の支払い率と賠償の列・peaceva_s の repAmount（現金だけ→現金と国債の和）・nation_s の monopolyPushHitCount＝直に比べない。m2409 との違いは、region_s の seaCapEnd→seaCapSailTimeEnd、capskip_s の seaCapPerMonth→seaCapSailTime と右端の 1 列、trnation_s の右端の 5 列。名が同じまま単位が替わったのは shipCapacityEnd・shipTargetIndex・船の買いの 7 列・osolve_s の船の列・regionShareEnd＝直に比べない。世界の人口と実質の産出の水準は (2409) で下がった（1850 年に約 .83 倍・1949 年に約 .94 倍。1 人あたりはほぼ同じ）＝量で書いた前の起票は数え直す。それより前の基線との違いは、00一覧の〈次の波〉の行の〈表の変わり〉。
 > ★ **触らない所**：連結の回が走っている間は main の作業ツリー・他の担当の worktree・台帳・名簿・覚え書き。D: と E: の削除の許可は下。
 > ⚠ これは【今の数値】の 1 枚。セッションを開いたら README §1 の次にここを読む。
 
@@ -17,5 +17,5 @@
 
 | ★ 項目 | ⚠ 値 | ★ 出典 |
 |---|---|---|
-| ★ **最終更新（main へ合流済み）** | ⚠ **2026-12-30（(2412) 合流（波383・検診の回）＝恒等の線 c383sm〔(2411) 課税への同意を既定の重みで見張る盤と、注と読み手の直し〕と、挙動の線 c383sea〔(2410) 海の荷を、重さ×（海の距離÷速さ＋港の待ち）で数え、港の設備を船の代わりにしない〕を採った＝新しい基線 m2412・外した線は無い・残る保留は前からの rf・al・gm・名簿の残 289）** 詳細は実装ログ (2412)。 |
-| 数（試験・国・州・財） | ⚠ 試験 **6000**（Category!=FullLength・`ident.cfg` の TESTS_NONFULL）＋FullLength **6**（TESTS_FULL）・国 **61**・州 **308**（本国州 227＋植民地起源 81）・財 **122**（主食 5・日用品 24・奢侈品 12・中間財 55・生産財 18・サービス 8） | `scripts/instruments/ident/ident.cfg`・`world.json`・`goods.json`（数を変える合流がこの行だけ直す） |
+| ★ **最終更新（main へ合流済み）** | ⚠ **2026-12-30（(2416) 合流（波384）＝恒等の線 c384led〔(2414) 時間の帳と階級の窓の〈時間〉の棒・従業員と失業者の数え方〕、試験と読み手の線 c384sml〔(2415)〕、挙動の線 c384rep〔(2413) AI は足りなくなる前に専売を 1 段上げ、賠償は国庫に在る分だけ現金で残りは国債〕を採った＝新しい基線 m2416・外した線は無い・残る保留は前からの rf・al・gm・名簿の残 289）** 詳細は実装ログ (2416)。 |
+| 数（試験・国・州・財） | ⚠ 試験 **6057**（Category!=FullLength・`ident.cfg` の TESTS_NONFULL）＋FullLength **6**（TESTS_FULL）・国 **61**・州 **308**（本国州 227＋植民地起源 81）・財 **122**（主食 5・日用品 24・奢侈品 12・中間財 55・生産財 18・サービス 8） | `scripts/instruments/ident/ident.cfg`・`world.json`・`goods.json`（数を変える合流がこの行だけ直す） |

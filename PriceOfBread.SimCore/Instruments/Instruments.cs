@@ -319,6 +319,19 @@ public static partial class Instruments
         if (Live(w) is not { } st) return;
         st.Claim[(int)Item.TributeOutQ] = w.LastTributeOutPerQuarter; st.Claim[(int)Item.RecruitQ] = w.RecruitBudget;
     }
+    /// <summary>月初の請求の写し（本体の和 Fiscal.MonthClaims と同じ項を同じ順に、項ごとに積む）。和との差は claimItemGapPerMonth の列に出る。</summary>
+    internal static void ClaimsMonth(World w, double regrow, bool payQuarter, in Transport.PortView ports)
+    {
+        if (Live(w) is null) return;
+        ClaimsBase(w);
+        if (payQuarter) ClaimsQuarter(w);
+        Claim(w, Item.TradePolicy, InternationalMarket.ExportSubsidyClaim(w));
+        foreach (var r in w.Regions)
+        {
+            ClaimRegion(w, r, regrow, payQuarter, ports);
+            foreach (var pr in r.StateSites!) { Claim(w, Item.StateConstruction, Simulation.StateWageClaim(pr, r, w)); Claim(w, Item.StateLoss, Simulation.StateLossClaim(pr)); }
+        }
+    }
     /// <summary>請求の1項（足している行の横で、足した額をそのまま写す）。</summary>
     internal static void Claim(World w, Item it, double amount)
     {
@@ -436,7 +449,7 @@ public static partial class Instruments
     /// <summary>
     /// 〔履歴 Instruments.cs#126〕
     /// </summary>
-    internal static void MonopolyPush(World w, double burden, double p, double u, bool hit) { var st = S(w); st.PushBurden = burden; st.PushP = p; st.PushU = u; st.PushHit = hit ? 1 : 0; }
+    internal static void MonopolyPush(World w, double burden, double p, double u, bool hit) { var st = S(w); st.PushBurden = burden; st.PushP = p; st.PushU = u; st.PushHit = hit ? 1 : 0; } internal static int MonopolyPushHitOf(World w) => S(w).PushHit;   // 試験の読み口
 
     /// <summary>借りる前（月初の払える額と余剰が決まった所）。</summary>
     internal static void PreBorrow(World w, double payable, double spare)
@@ -1802,7 +1815,7 @@ public static partial class Instruments
         PopCloseTable(sim, seed, q);   // (1261) popclose_s
         PopYearTable(sim, seed);   // (2054) popyear_s
         MarryinTable(sim, seed);   // (2196) marryin_s
-        FarmslotTable(sim, seed);   // (2224) farmslot_s
+        FarmslotTable(sim, seed); TimeuseTable(sim, seed);   // (2224) farmslot_s・(2414) timeuse_s
         foreach (var cp in sim.Diplomacy.Chokepoints)   // Chokepoints〔履歴 Instruments.cs#329〕
             if (cp.IsCanal && cp.IsOpen && !sk.CanalOpened.ContainsKey(cp.Id)) sk.CanalOpened[cp.Id] = (q, sim.Nations.Count > 0 ? sim.Nations[0].World.Year : 0);
     }
@@ -1868,7 +1881,7 @@ public static partial class Instruments
         PopCloseClose(sim);   // (1261) popclose_s
         PopYearClose(sim);   // (2054) popyear_s
         MarryinClose(sim);   // (2196) marryin_s
-        FarmslotClose(sim);   // (2224) farmslot_s
+        FarmslotClose(sim); TimeuseClose(sim);   // (2224) farmslot_s・(2414) timeuse_s
         CessClose(sim, sk.Seed);   // CessClose〔履歴 Instruments.cs#366〕
         CedeClose(sim, sk.Seed);   // CedeClose〔履歴 Instruments.cs#367〕
         sk.DiscContact?.Dispose(); sk.DiscContact = null;   // Dispose〔履歴 Instruments.cs#369〕

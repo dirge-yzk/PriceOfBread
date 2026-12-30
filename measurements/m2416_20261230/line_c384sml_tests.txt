@@ -1,0 +1,18 @@
+# 線 c384sml の試験の控え（D:/PoB_work/c384sml_work）
+== t1
+成功!   -失敗:     0、合格:    21、スキップ:     0、合計:    21、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== t2
+成功!   -失敗:     0、合格:    22、スキップ:     0、合計:    22、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== t3
+成功!   -失敗:     0、合格:   344、スキップ:     0、合計:   344、期間: 7 m 30 s - PriceOfBread.Tests.dll (net10.0)
+成功!   -失敗:     0、合格:    13、スキップ:     0、合計:    13、期間: 8 s - PriceOfBread.Tests.Ui.dll (net10.0)
+== mut_result
+range 失敗!   -失敗:     3、合格:    19、スキップ:     0、合計:    22、期間: 1 s - PriceOfBread.Tests.dll (net10.0) / [xUnit.net 00:00:02.66]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M16_局所�;[xUnit.net 00:00:02.67]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M7_内側�;[xUnit.net 00:00:02.68]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M14_別の�;
+word_when 失敗!   -失敗:     1、合格:    21、スキップ:     0、合計:    22、期間: 814 ms - PriceOfBread.Tests.dll (net10.0) / [xUnit.net 00:00:01.75]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M19_型の�;
+word_and 失敗!   -失敗:     1、合格:    21、スキップ:     0、合計:    22、期間: 978 ms - PriceOfBread.Tests.dll (net10.0) / [xUnit.net 00:00:02.06]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M19_型の�;
+word_or 失敗!   -失敗:     1、合格:    21、スキップ:     0、合計:    22、期間: 1 s - PriceOfBread.Tests.dll (net10.0) / [xUnit.net 00:00:03.37]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M19_型の�;
+word_is 失敗!   -失敗:     1、合格:    21、スキップ:     0、合計:    22、期間: 1 s - PriceOfBread.Tests.dll (net10.0) / [xUnit.net 00:00:02.75]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M19_型の�;
+word_in 失敗!   -失敗:     1、合格:    21、スキップ:     0、合計:    22、期間: 1 s - PriceOfBread.Tests.dll (net10.0) / [xUnit.net 00:00:02.47]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M19_型の�;
+ns 失敗!   -失敗:     4、合格:    18、スキップ:     0、合計:    22、期間: 955 ms - PriceOfBread.Tests.dll (net10.0) / [xUnit.net 00:00:02.13]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M18_別の�;[xUnit.net 00:00:02.15]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M14_別の�;[xUnit.net 00:00:02.15]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M17_名前�;[xUnit.net 00:00:02.29]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M15_自分�;
+qualnew 失敗!   -失敗:     1、合格:    21、スキップ:     0、合計:    22、期間: 819 ms - PriceOfBread.Tests.dll (net10.0) / [xUnit.net 00:00:01.81]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M18_別の�;
+done

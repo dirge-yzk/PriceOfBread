@@ -665,16 +665,6 @@ public partial class GameViewModel
         OnPropertyChanged(nameof(ProdRegionHeadTip));   // 州別の見出しのホバー（工業化の州別上位8）＝get-only なので追従には通知が要る
     }
 
-    private double LaborRate(Region rg, int labId, int classId)
-    {
-        if (labId >= rg.Markets.Length) return 0;
-        double lp = rg.Markets[labId].LastProduced;
-        if (!(lp > QtyEps)) return 0;   // 労働の供給が事実上0の州＝人数への換算率を作らない（否定形＝NaN も0へ）
-        double size = 0;
-        foreach (var p in rg.Pops) if (p.ClassId == classId) size += p.Size;
-        return size / lp;
-    }
-
     private ProdDetail? BuildProdDetail(double[] prod, double[] sold, double[] subsRate)
     {
         int gi = _prodSelGood;
@@ -733,21 +723,12 @@ public partial class GameViewModel
             var pr = World.FindFactory(rg, gi);
             // 失業者の列は廃止（B15・州全体の値で財に依らず同じだった）。
             // 従業員（作者フィードバック2026-08-10 項目6）＝この州でこの財を作る全生産者の労働投入を人数へ換算した和。
-            // 換算率は失業率の定義と整合する LaborRate（労働popの人数 ÷ 今月供給した労働units）＝旧・設備欄の全国「従業員」と同じ式の州版。
+            // (2414) c384led 換算は丸ごと働く 1 人（1 席＝SlotLaborPerHead 単位）＝工場の席の数え方と同じ 1 本（ProductionFlow.LaborHeads）。旧の担い手の層の人数÷今月の供給は、子・老・自給中・仕事の無い人も数えていた。
             double empR = 0;
+            foreach (var p2 in rg.Producers)
             {
-                double perW = LaborRate(rg, Catalog.LaborId, PopClass.Worker), perF = LaborRate(rg, Catalog.FarmLaborId, PopClass.Peasant), perA = LaborRate(rg, Catalog.AdvLaborId, PopClass.Engineer);
-                foreach (var p2 in rg.Producers)
-                {
-                    if (p2.GoodId != gi || p2.Bankrupt) continue;
-                    foreach (var inp in p2.Inputs)
-                    {
-                        double units = p2.MadeOutput * inp.QtyPerOutput;   // (2102) c314lb 雇った労働＝作った量×投入の量（使わなかった労働は売り手へ戻る）
-                        if (inp.GoodId == Catalog.LaborId) empR += units * perW;
-                        else if (inp.GoodId == Catalog.FarmLaborId) empR += units * perF;
-                        else if (inp.GoodId == Catalog.AdvLaborId) empR += units * perA;
-                    }
-                }
+                if (p2.GoodId != gi || p2.Bankrupt) continue;
+                empR += ProductionFlow.LaborHeads(p2, p2.MadeOutput);   // (2102) c314lb 雇った労働＝作った量×投入の量（使わなかった労働は売り手へ戻る）
             }
             double surplusRate = SurplusRate(m.LastProduced, m.LastSold);   // 生産に対する比（項目3）。絶対量はツールチップへ
             // 生産コスト（作者 2026-12-17「材料価格には現在採用レシピのコストを表示。すなわち原材料でも労働力コストが表示されるようにする」）＝

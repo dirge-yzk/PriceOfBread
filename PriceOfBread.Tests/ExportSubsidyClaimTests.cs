@@ -30,8 +30,15 @@ public class ExportSubsidyClaimTests
     [Fact]
     public void 月初の請求はこの1本を呼び生の関税から組まない()
     {
-        string s = File.ReadAllText(Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.SimCore", "Simulation.cs"));
-        Assert.Contains("InternationalMarket.ExportSubsidyClaim(World)", s);
-        Assert.DoesNotContain("-World.Tariff", s);
+        static string Read(string f) => File.ReadAllText(Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.SimCore", f));
+        static int Count(string s, string x) => s.Split(x).Length - 1;
+        string sim = Read("Simulation.cs"), fis = Read("Fiscal.cs");
+        Assert.Equal(1, Count(sim, "double claims = Fiscal.MonthClaims(World,"));   // 月初の決算は、請求の和の 1 本を読む
+        int at = fis.IndexOf("internal static double MonthClaims(", StringComparison.Ordinal);
+        Assert.True(at >= 0, "請求の和の関数が無い");
+        string body = fis[at..fis.IndexOf("\n    }\n", at, StringComparison.Ordinal)];
+        Assert.Equal(1, Count(body, "claims += InternationalMarket.ExportSubsidyClaim(w);"));   // 請求の和の中で 1 回だけ足す
+        Assert.Equal(0, Count(sim, "ExportSubsidyClaim("));   // 月初の側でもう 1 度足さない
+        foreach (string s in new[] { sim, fis }) { Assert.DoesNotContain("-World.Tariff", s); Assert.DoesNotContain("-w.Tariff", s); }
     }
 }

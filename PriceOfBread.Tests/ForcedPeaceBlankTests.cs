@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>★(821) 線 c65md：旗 <see cref="Coefficients.ForcedPeaceBlankOverCollapse"/>（列強の調停の戦争は崩壊の上書きを通らず白紙で終える）の番人＝機構と不変条件。
 /// 盤面＝<see cref="CollapsePeaceTests"/> と同じ置き方（敗者イギリスが厭戦の崩壊の線・1 本目はフランスと〔イギリスは B〕・2 本目はスペインと〔イギリスは A〕）。
-/// 期待値は賠償の式のリテラル：ReparationGdpFraction（0.2）×敗者の GdpPerMonth×戦勝点 1（崩壊の満額を [-1,1] に切った値）×支払い率 r（本体の式も計器の式も呼ばない）。
+/// 期待値は賠償の式のリテラル：ReparationGdpFraction（0.2）×敗者の GdpPerMonth×戦勝点 1（崩壊の満額を [-1,1] に切った値）・国庫が足りる盤＝全額が現金（本体の式も計器の式も呼ばない）。
 /// ⚠突然変異〈歩の分けを外す〉〈調停の戦争の崩壊を満額で上書きする〉〈調停の戦争を持つ敗者の戦争を前走査で全て数えない〉〈分けを調停でない戦争にも当てる〉で赤の見込み（measurements/m821_20261104_mutation.txt）。</summary>
 [Collection("Instruments")]
 public class ForcedPeaceBlankTests
@@ -23,7 +23,7 @@ public class ForcedPeaceBlankTests
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!;
         foreach (var p in new[] { fr, uk, es }) p.WarExhaustion = 0;
         uk.WarExhaustion = 1.0;                    // 敗者は崩壊（閾値以上）
-        uk.Nation!.FiscalFundingRatio = new Share(0.8);
+        uk.Nation!.FiscalFundingRatio = new Share(0.8); uk.Nation.SetTreasuryRaw(1e9);   // 先月の支払い率は賠償に掛からない・国庫は賠償より大きい＝全額が現金
         var w1 = new War { A = fr, B = uk, PushA = 3e12, PushB = 1, ForcedPeace = forced1, Score = 0 };   // 調停＝戦勝点 0 で立てる（ExecuteMediation と同じ置き方）
         sim.Diplomacy.Wars.Add(w1);
         War? w2 = null;
@@ -44,7 +44,7 @@ public class ForcedPeaceBlankTests
         Assert.Empty(sim.Diplomacy.Wars);
         Assert.True(System.Math.Abs(w1.Score) >= 1.0, $"旗 0 で調停の戦争が崩壊で上書きされていない（{w1.Score:G6}）");
         Assert.True(uk.GdpPerMonth.Value > 0, "前提が崩れた：敗者の GdpPerMonth が 0");
-        Close(0.2 * uk.GdpPerMonth.Value * uk.Nation!.FiscalFundingRatio.Value, Led(fr) - f0);
+        Close(0.2 * uk.GdpPerMonth.Value, Led(fr) - f0);
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public class ForcedPeaceBlankTests
         Assert.True(System.Math.Abs(w2!.Score) >= 1.0, $"調停でない戦争の崩壊の上書きが消えた（{w2.Score:G6}）");
         Assert.True(System.Math.Abs(w1.Score) < sim.Coef.WhitePeaceScore, $"調停の戦争の戦勝点が白紙の線を超えた（{w1.Score:G6}）");
         Assert.Equal(0.0, Led(fr) - f0);
-        Close(0.2 * uk.GdpPerMonth.Value * uk.Nation!.FiscalFundingRatio.Value, Led(es) - e0);   // 集合は 1 本＝単独の満額（取り分で割らない）
+        Close(0.2 * uk.GdpPerMonth.Value, Led(es) - e0);   // 集合は 1 本＝単独の満額（取り分で割らない）
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public class ForcedPeaceBlankTests
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!; var ru = sim.Nations[3].World.SelfPower!;
         foreach (var p in new[] { fr, uk, es, ru }) p.WarExhaustion = 0;
         uk.WarExhaustion = 1.0;
-        uk.Nation!.FiscalFundingRatio = new Share(0.8);
+        uk.Nation!.FiscalFundingRatio = new Share(0.8); uk.Nation.SetTreasuryRaw(1e9);   // 先月の支払い率は賠償に掛からない・国庫は賠償より大きい＝全額が現金
         var w1 = new War { A = fr, B = uk, PushA = 3e12, PushB = 1, ForcedPeace = true, Score = 0 };
         var w2 = new War { A = uk, B = es, PushA = 1, PushB = 1e12 };
         var w3 = new War { A = ru, B = uk, PushA = 2e12, PushB = 1 };
@@ -99,7 +99,7 @@ public class ForcedPeaceBlankTests
         Assert.Equal(0.0, Led(fr) - f0);
         double ge = Led(es) - e0, gr = Led(ru) - r0;
         Assert.True(ge > 0 && gr > 0, $"取り分が 0 の勝者が出た（{ge:G6}/{gr:G6}）");
-        Close(0.2 * uk.GdpPerMonth.Value * uk.Nation!.FiscalFundingRatio.Value, ge + gr);   // 1 回分（2 本で 2 倍にならない）
+        Close(0.2 * uk.GdpPerMonth.Value, ge + gr);   // 1 回分（2 本で 2 倍にならない）
     }
 
     [Fact]

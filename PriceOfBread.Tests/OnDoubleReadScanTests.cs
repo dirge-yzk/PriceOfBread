@@ -38,8 +38,7 @@ public class OnDoubleReadScanTests
         ["SelfPlay.cs::Apply#0"] = 7,
         ["SelfPlay.cs::Run#0"] = 4,
         ["Simulation.cs::QuarterStart#0"] = 3,
-        ["Simulation.cs::AddStateClaim#0"] = 2,
-        ["Simulation.cs::MonthSettle#0"] = 15,
+        ["Simulation.cs::MonthSettle#0"] = 12,   // (2413) 枝 fx/taxrep3：請求の和を純関数 Fiscal.MonthClaims へ括り出し、計器の写しを月初の 1 行（ClaimsMonth）にまとめた：15→12（AddStateClaim の 2 は 0＝行を消した）
         ["Simulation.cs::DemographicStep#0"] = 5,
         ["Territory.cs::TransferRegion#0"] = 4,   // (1706) 返りの型を double にして走査が関数名を読めた。(1973) 計器の呼び ClsXfer の On の読みを ClsXferIfOn（計器の中）へ移して 5→4
         ["World.cs::TriggerEpidemic#0"] = 3,
