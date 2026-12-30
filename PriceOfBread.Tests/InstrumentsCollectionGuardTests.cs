@@ -166,7 +166,7 @@ public class InstrumentsCollectionGuardTests
                     // (2411) ① 局所関数：型 n の関数の中の 〈型の語 名( 引数 ) {〉か〈=>〉は宣言。範囲は、それを直に囲む波かっこの行の内だけ（名前だけの呼び・return Help(); ・if (ok) Help(); は宣言でない）
                     bool LocalOwns(int tn0, int k)
                     {
-                        var rxLoc = new System.Text.RegularExpressions.Regex(@"(?<![\w.])(?!(?:return|new|else|await|throw|yield|case|using|if|while|for|foreach|switch|lock|when|and|or|is|in)\b)[\w<>\[\],?]+(?:\s*\.\s*\w+)*\s+" + mq + @"\s*(?:<[^<>()]*>)?\s*\([^()]*\)\s*(?:\{|=>)");
+                        var rxLoc = new System.Text.RegularExpressions.Regex(@"(?<![\w.])(?!(?:return|new|else|await|throw|yield|case|using|if|while|for|foreach|switch|lock|when|and|or|is|in)\b)[A-Za-z_][\w<>\[\],?]*(?:\s*\.\s*\w+)*\s+" + mq + @"\s*(?:<[^<>()]*>)?\s*\([^()]*\)\s*(?:\{|=>)");
                         for (int j = types[tn0].Decl; j <= Math.Min(types[tn0].End, s.Length - 1); j++)
                         {
                             var lm = rxLoc.Match(s[j] + "\n" + (j + 1 < s.Length ? s[j + 1] : "")); if (!lm.Success || lm.Index >= s[j].Length) continue;   // 波かっこを次の行へ置く書き方も
@@ -506,5 +506,10 @@ public class InstrumentsCollectionGuardTests
         string t = Case(HelpA, "");
         foreach (var w in new[] { "when", "and", "or", "is", "in" }) Red(t, "var q = k switch { 1 " + w + " Help() => 1, _ => 2 };");
         Green(t, "int Help() => 1; var q = k switch { 1 when Help() => 1, _ => 2 };");   // 本当に宣言してあれば緑
+        // (2419) 型の語の頭は字か下線：比べる記号（> <）は型の語でない＝〈when n > Help() =>〉〈when n < Help() =>〉の呼びも赤のまま（頭を [\w<>...] で読むと > を型の語と数えて見のがす）
+        Red(t, "var q = k switch { int n when n > Help() => 1, _ => 2 };"); Red(t, "var q = k switch { int n when n < Help() => 1, _ => 2 };");
+        // 総称・配列・null つき・下線の頭・名前空間つきの型の宣言は今までどおり宣言（緑）。組の型（(int,int) Help()）は前から宣言と読まれない（型の語に括弧と空白が入らない）＝この線では足さない
+        Green(t, "List<int> Help() => null; var x = Help();"); Green(t, "int[] Help() => null; var x = Help();"); Green(t, "string? Help() => null; var x = Help();");
+        Green(t, "Dictionary<int,int> Help() => null; var x = Help();"); Green(t, "_T Help() => null; var x = Help();"); Green(t, "System.String Help() { return null; } var x = Help();");
     }
 }
