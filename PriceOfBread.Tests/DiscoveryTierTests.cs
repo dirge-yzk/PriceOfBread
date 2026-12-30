@@ -1,4 +1,5 @@
 using PriceOfBread.SimCore;
+using System;
 using Xunit;
 
 namespace PriceOfBread.Tests;
@@ -123,7 +124,7 @@ public class DiscoveryTierTests
         sim.StepQuarter();
         var w = Nation(sim, "清");
         for (int r = 0; r < w.Discovered.Length; r++) w.Discovered[r] = false;
-        var sail = w.Region.Markets[Catalog.SailingShipId]; if (!(sail.LastDemand > 0)) sail.LastDemand = 1;   // (fx/freightcost) 盤面の前提（軌道に依る前提）：代わられる帆船に需要が在る。船が足りている月は商船の注文が 0 で、汽船の点が出ない＝段の話ではない
+        const int Sail = Catalog.SailingShipId; var sail = w.Region.Markets[Sail]; sail.LastDemand = Math.Max(1, sail.LastDemand); sail.LastProduced = Math.Max(1, sail.LastProduced); w.DiscoveryPrice![Sail] = 10 * Catalog.RefPrices[Sail];   // (fx/freightcost) 盤面の前提（軌道に依る前提）：代わられる帆船に需要と作りが在り、値段が高い。船が足りている月は商船の注文が 0 で、汽船の点が出ない＝段の話ではない
         var contact = new double[Catalog.Discoveries.Length]; System.Array.Fill(contact, 1e6);
         var view = DiscoveryPremise.OpenClock(new Discovery.WorldView(contact));   // ★(474) 技術力は最大＝時計 S＝1・自国の項 C＝1（旧は w.TechLevel＝50）
         var coef = w.Coef;
@@ -153,6 +154,7 @@ public class DiscoveryTierTests
                 if (sc.Score >= Discovery.GateScore) Assert.True(w.Discovered[r], $"{Catalog.Discoveries[r].Name}：段 {TierByEdges(Catalog.Discoveries[r].Name)} は {k} 回目までに開くはず");
             }
         }
-        Assert.True(w.Discovered[Row("ラジオ")] && w.Discovered[Row("弩級戦艦")], "5 回の判定で段 2 のラジオと最も深い段 3 の弩級戦艦まで開くはず");
+        var last = Discovery.Evaluate(w, view, coef); string At(string n) => $"{n}＝{(w.Discovered[Row(n)] ? "開" : $"点 {last[Row(n)].Score:F1}")}";
+        Assert.True(w.Discovered[Row("ラジオ")] && w.Discovered[Row("弩級戦艦")], $"5 回の判定で段 2 のラジオと最も深い段 3 の弩級戦艦まで開くはず（{At("電化製品")}・{At("ラジオ")}・{At("汽船")}・{At("装甲艦")}・{At("弩級戦艦")}）");
     }
 }
