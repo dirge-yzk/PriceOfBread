@@ -19,6 +19,7 @@ public static class Transport
             w.ShipSteamShare = new Share(s >= 0 ? System.Math.Min(1.0, s) : 0.0);
         }
         if (c.ShipSteamCoalPerMonth > 0) BuyShipFuel(w, c);
+        if (rm is not null) Instruments.ShipMonthEnd(w);
     }
 
     /// <summary>商船の目標の船腹＝国の海の荷の全部を運ぶ帆船の時間の和÷船腹 1 あたりの働き（今の帆船と汽船の割合）。荷は前の四半期の最初の清算の、通った荷と、海が使えずに通らなかった荷。陸の荷は数えない。本国と植民地の間の荷も、ほかの海の荷と同じにここで 1 度だけ数える。
@@ -361,7 +362,7 @@ public static class Transport
                 b.Rem = System.Math.Max(0, b.Rem - x);   // 割り当てで引く（買えた量の丸めを次の売り手へ回さない）
                 b.Bud = b.Short && f >= 1.0 ? 0.0 : System.Math.Max(0, b.Bud - q * s.Src.Unit);
                 if (!(add > 0)) continue;
-                w.ShipCapacity += add; addTotal += add;
+                w.ShipCapacity += add; addTotal += add; if (rec is not null) rec.Paid += got * s.Src.Unit;
                 rec?.Bought(b.R, from, s.Good == c.ShipTier2GoodId, got * s.Power);
                 if (s.Good == c.ShipTier2GoodId) addSteam += add;
             }
