@@ -1,0 +1,18 @@
+(2415) c384sml 事前登録（key＝t：試験・読み手・試験の名だけ・SimCore の差 0 行）
+載せ直しの線：項 1 は枝 origin/c383sm の f2b0e6a28（(2411) 項 9）を cherry-pick して始めた（コミット ad2e96fed）。前の形との違いは下の〔載せ直しの追記〕。
+※順序の外れ：cherry-pick のコミットが先に在り、この事前登録は 2 番目（cherry-pick は指示の出発）。1 度目の走り（cherry-pick のまま・足す前）は、この事前登録を書く前に回して結果を見ている（赤 0・合格 21）。その後に足した物は〔3〕の M19 と名前空間つきの A 自身の値の赤だけで、門と母集合は変えていない。
+
+[1] 恒等・予言 0。ident・腕 B・成績表の腕・ヌル腕は回さない（key t）。フルスイートも回さず、ビルドと走査の束（fixed28 scan）と関係する試験・道具の自己確かめだけ。
+[2] 消す物と残す物
+  消す物：消えた旗の値 2 を名に持つ試験の名の語（項 5）だけ。LaborMarketFormTests.cs:20 〈崖の撤去が2なら〉・:60 〈世界の崖の撤去が2でも〉。名を指す所の grep（SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・docs〔history を除く〕・台帳）は 0 件（measurements の昔の試験の一覧に名が残る＝過去の記録なので触らない）。
+  残す物：項 2〜4 は道具の動きの直し（消す名は無い）。Assert と盤は変えない。
+  項 1 PriceOfBread.Tests/InstrumentsCollectionGuardTests.cs（Scan の局所関数・名前空間つきの外側の名・Other.Rig r = new();）。項 2 scripts/instruments/c343cg/read_cg.py（十分の一税の行が 0 本でもほかの線と記録を印字してから 2）＋自己試験 selftest_cg.py。項 3 scripts/instruments/c382dp/dp_read.py の頭の注＋両経路の確かめ check_cost.sh。項 4 scripts/instruments/c383sea/read_sea.sh の fold()＋確かめ check_fold.sh。項 5 は上。
+  他の線との重なり：c384rep・c384led は SimCore と WriterRatchetTests・Instruments.cs。この線の持ち物（試験 2 ファイルと読み手 3 本）とは重ならない。EventRecord・Runner・App・Display は触れない。
+[3] 足す試験と突然変異
+  項 1（InstrumentsCollectionGuardTests）：M16・M17・M18 は cherry-pick で入った（+3）。M14 の 1 つの期待が緑→赤。この線の足し：M19（when・and・or・is・in は局所関数の型の語でない・+1）と、M17・M18 へ名前空間つきの A 自身の値（X.A x = new X.A(); x.Help(); ・var r = new X.A.Rig(); r.Run();）の赤。後者は rxVar と rxNewDot の作りの前置きに名前空間を許す直し（QualNew）。
+  件数の予言：Tests 5468→5472（+4＝M16〜M19）・Tests.Ui 532→532・合計 6000→6004。FullLength・スキップは同じ。
+  突然変異（どれも自己試験が赤になること）：①範囲の限り〈blk[best].Open <= k && k <= blk[best].Close〉を消す ②除く語を 1 つずつ抜く（when・and・or・is・in の 5 本） ③名前空間つきの読みを消す（Ns を空に・QualNew を空に）。
+  1 度で通らなければ項ごと外す：1 度目の走り（cherry-pick の形・足す前）の印と赤の数は報告に書く。足した後の走りは 2 度目の確かめで、1 度目とは別に書く。
+  道具の確かめ：項 2＝selftest_cg.py（5 本・読み手を前の形に戻すと 3 本が赤）。項 3＝check_cost.sh（keep_2412 の生で 渡す側 終了 0・渡さない側 終了 2）。項 4＝check_fold.sh（5 本・前の形に戻すと 3 本が赤）。
+[4] 合流の腕 Z に渡す宣言：無し（SimCore の字の差 0・試験と scripts だけ）。
+[5] 採る条件：ビルドと走査の束が緑・InstrumentsCollectionGuardTests と LaborMarketFormTests が緑・上の道具の確かめが通る。
