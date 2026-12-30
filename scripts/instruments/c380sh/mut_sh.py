@@ -1,6 +1,7 @@
 # (2397) c380sh の突然変異：使い捨ての木で 1 件ずつ当てて、赤のはずのクラスだけを回し、戻す（事前登録 measurements/m2397_20261229_prereg_sh.txt の [A5]）
 #   python -I -X utf8 mut_sh.py <使い捨ての木> <出力の置き場> <番,番…|all>
 # 変え方は元の枝の台本と同じ（船の買い m1〜m18＝E:/PoB_work/shipbuy_ans/mut.py・補給の船 n1〜n9＝E:/PoB_work/supply70/full70/mut.py）。替えた所＝n9 の字だけ（計器の門を計器の中へ移したため）。
+# 旧い形の物：船の買い m1〜m18 の宛て先は fx/shipmarket（商船の注文を市場に立てる線）が消した＝その木では当たらない。今の台本は scripts/instruments/fxshipmarket/mut_shipmarket.py。
 # old＝着手前の本体（391031532 の Transport.cs と Simulation.cs を当てる）。補給の船を消した木ではビルドできないので、中間の頭の木だけで回す。
 import re, subprocess, sys
 W, OUT, pick = sys.argv[1:4]

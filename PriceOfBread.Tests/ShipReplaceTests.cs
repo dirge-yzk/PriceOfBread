@@ -57,7 +57,7 @@ public class ShipReplaceTests
         for (int m = 0; m < 120; m++) { old *= 1.0 - D; old += (t - old) * R; }
         Assert.True(Math.Abs(old / t - R / (1.0 - (1.0 - R) * (1.0 - D))) <= 1e-4, $"前提：旧の式の容量÷目標 {old / t}");
         w.ShipCapacity = 0;
-        for (int m = 0; m < 120; m++) Transport.Step(w, c);
+        for (int m = 0; m < 120; m++) SeaBoard.Month(w, c);
         double ratio = w.ShipCapacity / t;
         Assert.True(Math.Abs(ratio - 1.0) <= 1e-6, $"120 か月の後の容量÷目標 {ratio}（旧の式なら {old / t}）");
     }
@@ -71,7 +71,7 @@ public class ShipReplaceTests
         Assert.True(Near(fp, t, 1e-12), $"不動点 {fp}・試験の目標 {t}");
         w.ShipCapacity = fp;
         double s0 = SailStock(w);
-        Transport.Step(w, c);
+        SeaBoard.Month(w, c);
         Assert.True(Near(w.ShipCapacity, fp, 1e-9), $"1 か月で {fp}→{w.ShipCapacity}");
         Assert.True(s0 - SailStock(w) > 0, "対照：沈んだ分を埋める買いが無い");
     }
@@ -84,7 +84,7 @@ public class ShipReplaceTests
         double cap0 = 1.05 * t;
         w.ShipCapacity = cap0;
         double s0 = SailStock(w);
-        Transport.Step(w, c);
+        SeaBoard.Month(w, c);
         double want = cap0 + R * (t - cap0);
         Assert.True(Near(w.ShipCapacity, want, 1e-9), $"1.05 倍の容量の 1 か月の後 {w.ShipCapacity}・試験の式 {want}");
         Assert.True(w.ShipCapacity < cap0, "容量が月の初めより増えた");
@@ -93,7 +93,7 @@ public class ShipReplaceTests
         double cap2 = 1.2 * TargetOf(w2);   // r÷(r−d)＝1.1538 倍以上
         w2.ShipCapacity = cap2;
         double s2 = SailStock(w2);
-        Transport.Step(w2, w2.Coef);
+        SeaBoard.Month(w2, w2.Coef);
         Assert.Equal(s2, SailStock(w2));
         Assert.True(Near(w2.ShipCapacity, cap2 * (1.0 - D), 1e-12), $"1.2 倍の容量の 1 か月の後 {w2.ShipCapacity}");
     }
@@ -105,10 +105,10 @@ public class ShipReplaceTests
         double t = TargetOf(w);
         foreach (var r in w.Regions) r.InvestorPopIndex = -1;
         Assert.Equal(0.0, Transport.ShipFixedPoint(w, c));
-        Assert.Equal(0.0, Transport.ShipWantPerRegion(w, c, t, 0.5 * t));
+        Assert.Equal(0.0, Transport.ShipWant(w, c, t, 0.5 * t));
         w.ShipCapacity = 0.5 * t;
         double s0 = SailStock(w);
-        Transport.Step(w, c);
+        SeaBoard.Month(w, c);
         Assert.Equal(s0, SailStock(w));
         Assert.True(Near(w.ShipCapacity, 0.5 * t * (1.0 - D), 1e-12), $"容量 {w.ShipCapacity}");
     }
@@ -125,7 +125,7 @@ public class ShipReplaceTests
         var w2 = Nation().World; var c2 = w2.Coef;
         w2.ShipCapacity = Transport.ShipFixedPoint(w2, c2);
         double s0 = SailStock(w2);
-        Transport.Step(w2, c2);
+        SeaBoard.Month(w2, c2);
         double bought = s0 - SailStock(w2);
         Assert.True(bought > 0, "対照：次の月の買いが 0");
         Assert.True(Near(keepSum, bought, 1e-9), $"開幕の保ちの買いの和 {keepSum}・次の月の買い {bought}");

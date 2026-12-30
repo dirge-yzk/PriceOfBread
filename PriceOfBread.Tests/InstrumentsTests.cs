@@ -1302,7 +1302,7 @@ public class InstrumentsTests
     /// ★(272) 合流・反証役 v#1（(271) の後に Credit.cs と Politics.cs の行がずれ、<c>scripts/instruments/flow262/route_names.py</c> の鍵が
     /// 移し方の呼び出しでない行や隣の逆向きの <c>Transfer</c> を指していた＝<c>flow_s</c> の与信の経路に逆の名前が付いた）の番人。
     /// 鍵（ファイル, 行）ごとに今の木の <c>PriceOfBread.SimCore/&lt;ファイル&gt;</c> のその行を開き、移し方の呼び出し
-    /// （<c>Transfer(</c>・<c>Blend(</c>・<c>PaySales(</c>・<c>Procure(</c>・<c>GiveGold(</c>・<c>TakeGold(</c>）を含むことを確かめる。期待はソースの本文（鍵の表とは別の出所）。
+    /// （<c>Transfer(</c>・<c>Blend(</c>・<c>PaySales(</c>・<c>Procure(</c>・<c>GiveGold(</c>・<c>TakeGold(</c>・<c>Take(</c>＝呼び手の位置を PaySales へ渡す在庫の引き渡し）を含むことを確かめる。期待はソースの本文（鍵の表とは別の出所）。
     /// ⚠限界：隣り合う2行がどちらも移し方の呼び出し（Credit.cs の貸しと回収など）のときの1行のずれは捕まえない（行の本文の照合は表を2枚にするので入れていない）。
     /// 突然変異＝Credit.cs の鍵を (271) の前の 162／173／239 に戻す、で赤。
     /// ★2026-10-17（開発の高速化・挙動は変えない）：鍵の表は <c>route_anchors.tsv</c>（ファイル・呼び出しの行のコードの文字列〔// より前・前後の空白を除く〕・名前・注）へ移した＝
@@ -1321,7 +1321,7 @@ public class InstrumentsTests
             .Select(c => (File: c[0], Anchor: c[1])).ToList();
         Assert.True(keys.Count >= 60, $"鍵が少なすぎる（{keys.Count}）＝表の読み方が壊れた");
         Assert.Equal(keys.Count, keys.Distinct().Count());
-        string[] calls = ["Transfer(", "Blend(", "PaySales(", "Procure(", "GiveGold(", "TakeGold("];
+        string[] calls = ["Transfer(", "Blend(", "PaySales(", "Procure(", "GiveGold(", "TakeGold(", ".Take("];
         static string Code(string x) { int k = x.IndexOf("//", StringComparison.Ordinal); return (k >= 0 ? x[..k] : x).Trim(); }
         var bad = new List<string>();
         foreach (var g in keys.GroupBy(k => k.File))

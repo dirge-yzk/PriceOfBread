@@ -77,7 +77,7 @@ public class OpeningTransportTests
             var w = n.World; nations++;
             Ample(w);
             double cap0 = w.ShipCapacity;
-            Transport.Step(w, w.Coef);
+            SeaBoard.Month(w, w.Coef);
             Assert.True(Near(w.ShipCapacity, cap0, 1e-9), $"{w.Region.Name}: 1 か月で {cap0}→{w.ShipCapacity}（相対 {(w.ShipCapacity - cap0) / cap0}）");
         }
         Assert.True(nations >= 50, $"対照：国 {nations} が少なすぎる");
@@ -124,7 +124,7 @@ public class OpeningTransportTests
             Assert.True(want > 0, $"{w.Region.Name}: 対照：不動点が 0");
             Assert.True(Near(w.ShipCapacity, want, 1e-12), $"{w.Region.Name}: 容量 {w.ShipCapacity} ≠ 不動点 {want}");
             Ample(w);
-            Transport.Step(w, w.Coef);
+            SeaBoard.Month(w, w.Coef);
             Assert.True(Near(w.ShipCapacity, want, 1e-9), $"{w.Region.Name}: 1 か月で {want}→{w.ShipCapacity}");
         }
     }
@@ -141,7 +141,7 @@ public class OpeningTransportTests
             var mc = new MoneyConservation(w);
             new GoodsBalance().Check(w);
             double sav0 = 0; foreach (var r in w.Regions) foreach (var p in r.Pops) sav0 += p.Savings.Value;
-            double tre0 = w.Treasury.Value, cap0 = w.ShipCapacity, st0 = SailStockInv(w);
+            double tre0 = w.Treasury.Value, cap0 = w.ShipCapacity, st0 = SailStockAtPorts(w);
             n.SolveOpeningTransport();
             mc.Check(w);
             new GoodsBalance().Check(w);
@@ -149,7 +149,7 @@ public class OpeningTransportTests
             Assert.True(BitConverter.DoubleToInt64Bits(sav0) == BitConverter.DoubleToInt64Bits(sav1), $"{w.Region.Name}: 貯蓄の和 {sav0}→{sav1}");
             Assert.True(BitConverter.DoubleToInt64Bits(tre0) == BitConverter.DoubleToInt64Bits(w.Treasury.Value), $"{w.Region.Name}: 国庫 {tre0}→{w.Treasury.Value}");
             if (w.ShipCapacity != cap0) moved++;
-            if (SailStockInv(w) != st0) stocked++;
+            if (SailStockAtPorts(w) != st0) stocked++;
         }
         Assert.True(moved >= 50, $"対照：容量が動いた国 {moved} が少なすぎる");
         Assert.True(stocked >= 30, $"対照：帆船の在庫が動いた国 {stocked} が少なすぎる");
@@ -170,7 +170,7 @@ public class OpeningTransportTests
         sim.Nations[0].SolveOpeningTransport();
         Assert.Equal(0.0, w.ShipCapacity);
         Assert.Equal(stock0, w.Regions.Select(r => BitConverter.DoubleToInt64Bits(r.Markets[Catalog.SailingShipId].Stock)).ToArray());   // 買い手の無い州の在庫は触らない
-        Transport.Step(w, w.Coef);
+        SeaBoard.Month(w, w.Coef);
         Assert.Equal(0.0, w.ShipCapacity);
     }
 
@@ -186,17 +186,18 @@ public class OpeningTransportTests
 
     private static readonly Lazy<MultiNationSim> TeOn = new(() => SharedRunGuard.Register("OpeningTransportTests.TeOn", WarmTe()));
 
-    /// <summary>試験が自分で書く保ちの買い（州ごと・帆船の数／月）：(1885) c261sr 不動点で沈む分〈不動点−(1−d)×不動点〉と目標へ詰める〈(目標−不動点)×r〉の和を 1 単位の容量と投資家の居る州の数で割る。</summary>
+    /// <summary>試験が自分で書く保ちの買い（国で 1 つ・帆船の数／月）：(1885) c261sr 不動点で沈む分〈不動点−(1−d)×不動点〉と目標へ詰める〈(目標−不動点)×r〉の和を 1 単位の容量で割る。</summary>
     internal static double KeepWantOf(World w)
     {
         var c = w.Coef;
         int inv = w.Regions.Count(r => r.InvestorPopIndex >= 0);
         if (inv == 0) return 0.0;
         double fp = FixedOf(w);
-        return (fp - (1.0 - c.TransportDecay) * fp + (TargetOf(w) - fp) * c.TransportBuildRate) / c.ShipLoadPerUnit / inv;
+        return (fp - (1.0 - c.TransportDecay) * fp + (TargetOf(w) - fp) * c.TransportBuildRate) / c.ShipLoadPerUnit;
     }
 
-    private static double SailStockInv(World w) => w.Regions.Where(r => r.InvestorPopIndex >= 0).Sum(r => r.Markets[Catalog.SailingShipId].Stock);
+    /// <summary>海へ出る港の在る州（自分が港か、港への道を持つ）の帆船の在庫の和。開幕の解きは、国の保ちの買いを注文と同じ割りでこの州へ置く（割りの重みは ShipBuyNationTests の A2〜A15）。</summary>
+    private static double SailStockAtPorts(World w) => w.Regions.Where(r => double.IsFinite(Transport.SeaPortKm(r))).Sum(r => r.Markets[Catalog.SailingShipId].Stock);
 
     [Fact]
     public void TE1_助走の終わりの容量は不動点の式と同じ()
@@ -238,8 +239,8 @@ public class OpeningTransportTests
                 if (r.InvestorPopIndex < 0) continue;
                 regions++;
                 Assert.True(Discovery.GoodGate(r, c.ShipTier2GoodId) == 0, $"対照：{r.Name} で汽船の門が開いている（帆船を選ぶ前提）");
-                Assert.True(Near(r.Markets[Catalog.SailingShipId].Stock, c.TargetStockBuffer * keep, 1e-9), $"{w.Region.Name}/{r.Name}: 帆船の在庫 {r.Markets[Catalog.SailingShipId].Stock} ≠ 保ちの買い {keep}");
             }
+            Assert.True(Near(SailStockAtPorts(w), c.TargetStockBuffer * keep, 1e-9), $"{w.Region.Name}: 帆船の在庫の和 {SailStockAtPorts(w)} ≠ 保ちの買い {keep} の覆い");
             foreach (var r in w.Regions)
             {
                 var sail = r.Markets[Catalog.SailingShipId];
@@ -248,7 +249,7 @@ public class OpeningTransportTests
                 if (r.InvestorPopIndex >= 0) r.Pops[r.InvestorPopIndex].SetSavings(1e9);
             }
             double cap0 = w.ShipCapacity;
-            Transport.Step(w, c);
+            SeaBoard.Month(w, c);
             Assert.True(Near(w.ShipCapacity, cap0, 1e-9), $"{w.Region.Name}: 1 か月で {cap0}→{w.ShipCapacity}（相対 {(w.ShipCapacity - cap0) / cap0}）");
         }
         Assert.True(nations >= 50, $"対照：国 {nations} が少なすぎる");
@@ -297,9 +298,7 @@ public class OpeningTransportTests
             double want = FixedOf(w), keep = KeepWantOf(w);
             Assert.True(want > 0 && keep > 0, $"{w.Region.Name}: 対照：不動点 {want}・保ちの買い {keep}");
             Assert.True(Near(w.ShipCapacity, want, 1e-12), $"{w.Region.Name}: 容量 {w.ShipCapacity} ≠ 不動点 {want}");
-            foreach (var r in w.Regions)
-                if (r.InvestorPopIndex >= 0)
-                    Assert.True(Near(r.Markets[Catalog.SailingShipId].Stock, w.Coef.TargetStockBuffer * keep, 1e-9), $"{w.Region.Name}/{r.Name}: 帆船の在庫 ≠ 保ちの買い");
+            Assert.True(Near(SailStockAtPorts(w), w.Coef.TargetStockBuffer * keep, 1e-9), $"{w.Region.Name}: 帆船の在庫の和 {SailStockAtPorts(w)} ≠ 保ちの買い {keep} の覆い");
         }
     }
 

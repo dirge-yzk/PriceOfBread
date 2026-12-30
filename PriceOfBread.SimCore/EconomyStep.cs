@@ -738,7 +738,7 @@ public static class EconomyStep
 
     /// <param name="taxClaims">この月の頭に取った税の請求の満額（POP の並び・Fiscal.TaxBook.ByRegion＝先月の稼ぎに掛かった分）。null は 0。</param>
     /// <param name="lawHoursOutput">労働時間の法が全員に届いた時の、工場の労働力の出来の倍（<see cref="LaborSupply.LawHoursOutput"/>）。1.0＝何もしない。掛かるのは工場の労働力の財を作る行だけ（台帳 A145）。</param>
-    public static void Run(Region region, Coefficients coef, double lawHoursOutput = 1.0, Bank? bank = null, World? world = null, double[]? taxClaims = null)
+    public static void Run(Region region, Coefficients coef, double lawHoursOutput = 1.0, Bank? bank = null, World? world = null, double[]? taxClaims = null, double[]? shipOrder = null)
     {
         Prefetch(region);   // ★(spr) R1 先読み（読むだけ・値を書かない＝恒等。Prefetch の注）
         // SubstMonthHead〔履歴 EconomyStep.cs#75〕・SubsistenceHead〔履歴 EconomyStep.cs#76〕：(2104) c315ss 自給の頭は土地の逓減の後へ移した（計器の段 2 の焼きの頭は列ごと消した）
@@ -1563,6 +1563,8 @@ public static class EconomyStep
             // コア需要（消費・工場投入・建設投資・軍需）＝通常の比例配給。〔履歴 EconomyStep.cs#229〕
             double coreDemand = p2 ? popDemand : popDemand + inputNeed[gi] + investDemand[gi] + militaryDemand[gi] + rebelDemand[gi]   // coreDemand〔履歴 EconomyStep.cs#230〕
                               + inputTrickle[gi];
+            double shipOrd = 0;   // 国の商船の注文（船の財だけ・Transport.PlanShips）＝軍艦の材と同じ段で、同じ比で分ける
+            if (shipOrder is not null && !p2) for (int k = 0; k < shipOrder.Length; k++) if (coef.ShipGoodIds[k] == gi) { shipOrd = shipOrder[k]; coreDemand += shipOrd; }
             if (!p2) ProduceAtClearing(region, gi, sleep, ration, scratch, world, insOn, ref lagN, ref cntProd);   // (2061) c303lb この財の作り手は、先に清算した投入のその月の配り率で作る
             double available = p2 ? m.Stock : m.Stock + scratch.Made[gi];   // (1714) 2 回目の在庫＝1 回目の残り・(2061) 売るのはその月に作った量だけ（旧＝在庫＋計画の和）
             bool twoL = !p2 && scratch.R1On && gi == Catalog.LaborId;
@@ -1754,6 +1756,7 @@ public static class EconomyStep
             m.Stock = Math.Max(0, available - sold); if (p2) scratch.F2Sold2[gi] = sold;   // 優先配分の浮動小数点残差で極微の負になりうる（−1e−15）。非負へクランプ（物理で負になれない量の丸めの留め）
             m.LastProduced = scratch.Made[gi]; if (!p2) scratch.Cleared[gi] = true; if (food && !p2) { scratch.F2Avail1[gi] = available; scratch.F2CoreSold1[gi] = coreSold; scratch.F2CoreDem1[gi] = coreDemand; }   // (2061) LastProduced＝その月に作った量（旧＝計画の和）
             m.LastSold = p2 ? m.LastSold + sold : sold;
+            if (shipOrd > 0) { double held = shipOrd * rationNow; m.Stock += held; m.LastSold -= held; }   // 商船に届いた分は在庫に取り置く（代金は州の月の後の Transport.BuyShips が払う＝売り上げには入れない）
             if (twoL) { m.LastSold += scratch.S1; m.LastDemand += scratch.CycOrd; }   // (2061) 労働力の 1 段目の売りと注文を帳へ戻す
             if (p2 && coi == f2S + f2N - 1) p2Done = true;
             m.LastRation = new Share(p2 ? (scratch.F2CoreDem1[gi] + totalDemand > 1e-12 ? (scratch.F2CoreSold1[gi] + sold) / (scratch.F2CoreDem1[gi] + totalDemand) : (scratch.F2Avail1[gi] > 1e-12 ? 1.0 : 0)) : ration[gi]);   // 財別の配給率を記帳（生産タブの材別「供給:n%」が読む唯一の出所）。純記帳＝力学の読み手なし

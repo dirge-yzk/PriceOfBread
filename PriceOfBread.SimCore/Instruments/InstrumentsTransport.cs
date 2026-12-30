@@ -187,8 +187,9 @@ public static partial class Instruments
         + "\tinlandPotentialShare\ttargetMonthMinMaxShare\tthrottleMeanShare\tportGateOpenCount\tthrottleInlandMeanShare\tthrottlePortMeanShare"   // (1881) c260tt 目標を潜在量の和にした線の機構の 4 列
         + "\tshipTargetIndex\tlandHaulKmIndex"   // 計器の船の目標（海の潜在量の和）・陸の運び（荷×実の km）の和（÷railTargetIndex＝荷 1 単位の陸の脚）
         + "\tfreightLandInNationMonthShareWeightedGoldPerYear"   // (1924) c270tr 戻る額の突き合わせ先＝清算ごとの受け取りの比で重みづけた国の中の陸脚の運賃
-        + "\tshipWantCapPerYear\tshipBoughtOwnCapPerYear\tshipBoughtOtherCapPerYear\tshipShortMoneyCapPerYear\tshipShortStockCapPerYear\tshipBoughtSailCapPerYear\tshipBoughtSteamCapPerYear"   // 商船の買いの行き先（ShipBuy・船の力＝帆船の時間の単位）
-        + "\tshipPowerSailTimeEnd\tshipSteamMultEnd\tseaPotentialWeightEnd\tseaHaulKmIndex\tseaPortWaitShareEnd";   // 年の終わりの船の力・汽船の倍・海の潜在量の和・海の運びの和（×2÷潜在量＝荷の平均の海の km）・港で待つ重さの割合
+        + "\tshipWantCapPerYear\tshipOrderCapPerYear\tshipReservedCapPerYear\tshipShortMoneyCapPerYear\tshipShortStockCapPerYear\tshipBoughtSailCapPerYear\tshipBoughtSteamCapPerYear"   // 商船の注文と買い（ShipBuy・船の力＝帆船の時間の単位）
+        + "\tshipPowerSailTimeEnd\tshipSteamMultEnd\tseaPotentialWeightEnd\tseaHaulKmIndex\tseaPortWaitShareEnd"
+        + "\tshipPaidPerYear\tsailInlandRegionMonths\tsailInlandLowRegionMonths\tsailInlandHighRegionMonths\tsailPortRegionMonths\tsailPortLowRegionMonths\tsailPortHighRegionMonths\tsailFellRegionMonths\tsailFellOrderPerStockSum";   // 年の終わりの船の力・汽船の倍・海の潜在量の和・海の運びの和（×2÷潜在量＝荷の平均の海の km）・港で待つ重さの割合
     const string TrStatHeader = "scope\tyear\tnation\tregion\tterrainCode\tlat\tlon\tareaKm2\tareaWithin1000KmKm2\tmeanHaulKm\tmeanHaulWithin1000KmKm\tportFlag\tpopulationK\turbanPopulationK\t"
         + "factoryOutputValuePerMonth\tgatherOutputValuePerMonth\toutputWeightPerMonth\tname\tvalue\trefValue";
 
@@ -218,7 +219,7 @@ public static partial class Instruments
             foreach (var sn in sim.Nations) if (NameOf(sn.World) == kv.Key) { w = sn.World; break; }
             sk.TrNat.WriteLine(string.Join('\t', TrI(year), kv.Key, w is null ? "nan" : Discovery.RailTransport(w.Discovered) ? "1" : "0", F(n.Paid), F(n.PaidLand), F(n.PaidDomestic), F(n.PaidLandDomestic), F(n.Received), F(n.WKmReal),
                 F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w), RailNatGoodCols(w, n),
-                ShipNatCols(w), TargetNatCols(w), ShipLandCols(w), F(n.LandInMonthWeighted), ShipBuyCols(w), ShipWorkCols(w)));
+                ShipNatCols(w), TargetNatCols(w), ShipLandCols(w), F(n.LandInMonthWeighted), ShipBuyCols(w), ShipWorkCols(w), ShipPriceCols(w)));
         }
         RailNatClear(sim);   // (1477)
         if (year % TrSnapEveryYears == 0)
@@ -714,16 +715,40 @@ public static partial class Instruments
     }
 
     /// <summary>商船の買い（Transport.BuyShips）の行き先の年の和（船の力の単位＝帆船 1 隻は積む重さ、汽船はその倍・漁船と軍艦は入らない）。エンジンが渡す量をそのまま足す。
-    /// Want＝Own＋Other＋ShortMoney＋ShortStock。ShortStock＝買い切れず、買い手の州の値段でまだ払える分（国に在庫が無い）・ShortMoney＝残り（金が足りない）。</summary>
+    /// Want＝欲しい量・Order＝州の市場に立てた注文（払い手の貯蓄で縮めた後）・Got＝届いて買えた分。ShortMoney＝Want−Order（金が足りない）・ShortStock＝Order−Got（州に在庫が無い）。</summary>
     internal sealed class ShipBuy
     {
-        internal double Want, Own, Other, ShortMoney, ShortStock, Sail, Steam;
-        internal void Bought(Region buyer, Region seller, bool steam, double cap)
+        internal double Want, Order, Got, ShortMoney, ShortStock, Sail, Steam;
+        internal void Bought(bool steam, double cap) { if (steam) Steam += cap; else Sail += cap; }
+        internal void Month(double want, double order, double got, double paid) { Want += want; Order += order; Got += got; ShortMoney += want - order; ShortStock += order - got; Paid += paid; }
+        /// <summary>商船の払い（代金＋陸の運賃・自国の通貨）の年の和。</summary>
+        internal double Paid;
+        /// <summary>帆船の値段を割った州×月の数：内陸の 3 つ〔全部・0.1 未満・4 超〕、港の 3 つ〔同じ〕。</summary>
+        internal readonly long[] Px = new long[6];
+        /// <summary>帆船の値段が 0.1 を割った（前の月は 0.1 以上）州×月の数と、その前の月の〈注文÷売れる在庫〉の和（在庫 0 の月は足さない）。</summary>
+        internal long Fell; internal double FellRatio;
+    }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, double[]> SailPrev = new();   // 州の前の月の帆船の〔値段・注文・売れる在庫〕（計器だけ）
+    /// <summary>月の輸送の段の終わり（Transport.Step の末尾・読むだけ）：帆船の値段の底と天井の月を数える。</summary>
+    internal static void ShipMonthEnd(World w)
+    {
+        if (ShipBuyOf(w) is not { } b) return;
+        foreach (var r in w.Regions)
         {
-            if (ReferenceEquals(buyer, seller)) Own += cap; else Other += cap;
-            if (steam) Steam += cap; else Sail += cap;
+            if (Catalog.SailingShipId >= r.Markets.Length) continue;   // 船の財の市場が無い州（食だけの玩具の世界）は数えない
+            var m = r.Markets[Catalog.SailingShipId]; double p = m.Price; int o = r.IsPort ? 3 : 0;
+            if (!SailPrev.TryGetValue(r, out var v)) SailPrev.Add(r, v = [double.NaN, 0, 0]);
+            b.Px[o]++; if (p < 0.1) b.Px[o + 1]++; if (p > 4) b.Px[o + 2]++;
+            if (p < 0.1 && v[0] >= 0.1) { b.Fell++; if (v[2] > 0) b.FellRatio += v[1] / v[2]; }
+            v[0] = p; v[1] = m.LastDemand; v[2] = m.Stock + m.LastSold;
         }
-        internal void Left(double want, double rem, double payable) { Want += want; ShortStock += payable; ShortMoney += Math.Max(0, rem - payable); }
+    }
+    /// <summary>trnation_s の右端の 9 列（国が見つからない行は nan・歩の無い国は 0）。</summary>
+    internal static string ShipPriceCols(World? w)
+    {
+        if (w is null) return "nan\tnan\tnan\tnan\tnan\tnan\tnan\tnan\tnan";
+        if (!ShipBuys.TryGetValue(w, out var b)) b = new ShipBuy();
+        return string.Join('\t', F(b.Paid), L(b.Px[0]), L(b.Px[1]), L(b.Px[2]), L(b.Px[3]), L(b.Px[4]), L(b.Px[5]), L(b.Fell), F(b.FellRatio));
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, ShipBuy> ShipBuys = new();
     /// <summary>月の買いの蓄え。trnation_s を書かない走りでは null＝溜めない。</summary>
@@ -733,7 +758,7 @@ public static partial class Instruments
     {
         if (w is null) return "nan\tnan\tnan\tnan\tnan\tnan\tnan";
         if (!ShipBuys.TryGetValue(w, out var b)) b = new ShipBuy();
-        return string.Join('\t', F(b.Want), F(b.Own), F(b.Other), F(b.ShortMoney), F(b.ShortStock), F(b.Sail), F(b.Steam));
+        return string.Join('\t', F(b.Want), F(b.Order), F(b.Got), F(b.ShortMoney), F(b.ShortStock), F(b.Sail), F(b.Steam));
     }
 
     const string TrRailHeader = "year\tnation\tregion\tterrainCode\twaterFlag\trailTrackEnd\tneedEnd\tphiEnd\tmonthsCount\tboughtCapPerYear\tlaidCapTimesTerrainPerYear\tg2Rows\tg2Viol\tdecayLossPerYear\twarLossPerYear\t"
