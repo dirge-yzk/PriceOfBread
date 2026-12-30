@@ -3,7 +3,8 @@ namespace PriceOfBread.SimCore.Display;
 /// <summary>階級の表の 1 行（全国の同じ階級の POP を集約した物）。割合は 0〜1・人数は千人。吹き出しの文は本体の目録の側で組む（書式は <see cref="DisplayFormat"/>）。</summary>
 public sealed record ClassLine(int ClassId, string Name, int Layer, double Size, double Share, double Unemployed, double UnempRate,
     double Militancy, double Literacy, double LeanNone, double LeanConservative, double LeanLiberal, double LeanSocialist,
-    string Tip, string? MilitancyTip, string Privileges, string? PrivilegeTip, string? LayerTip, double Discontent = 0, string? DiscontentTip = null);
+    string Tip, string? MilitancyTip, string Privileges, string? PrivilegeTip, string? LayerTip, double Discontent = 0, string? DiscontentTip = null,
+    LaborSupply.TimeUse? Time = null);   // (2414) c384led Time＝時間の帳（労働の財を売らない階級は null＝帯を出さない）
 
 /// <summary>州の表の 1 行。割合は 0〜1・人数は千人。<see cref="Rule"/>＝支配度の 4 区分（国家・在地・外国・無統治）。</summary>
 public sealed record RegionLine(string Name, double Population, double Unemployed, double FoodFill, double HousingFill, bool HousingShown, IReadOnlyList<(string Name, double Share)> Rule, bool IsPort, double PortCapacity, double RailTrack);
@@ -102,6 +103,44 @@ public static class PopTables
 
     // ===== 階級の表 =====
 
+    /// <summary>POP の失業の率（兵士の〈失業〉＝給与の未払いの割合は失業に数えない＝0）。階級の表・州の表・吹き出しが読む唯一の取り出し口。</summary>
+    private static double UnempRateOf(Pop p) => p.IsSoldier ? 0.0 : p.UnemploymentRate.Value;
+
+    /// <summary>(2414) c384led 階級の時間の帳＝同じ階級の POP の時間を、層の人数×その人の割合で重みを付けて平均した物。1 つも労働を売る POP が無ければ null。</summary>
+    private static LaborSupply.TimeUse? ClassTime(World w, List<(Region Rg, Pop P)> members)
+    {
+        var sum = new LaborSupply.WeekTime[5]; var wt = new double[5]; double size = 0; bool any = false;
+        foreach (var (rg, p) in members)
+        {
+            var t = LaborSupply.TimeUseOf(w, rg, p);
+            if (t is null) continue;
+            any = true; size += p.Size;
+            var ts = new[] { t.ManWork, t.ManOld, t.WomanWork, t.WomanOld, t.Child };
+            var sh = new[] { t.ManWorkShare, t.ManOldShare, t.WomanWorkShare, t.WomanOldShare, t.ChildShare };
+            for (int k = 0; k < 5; k++) { double h = p.Size * sh[k]; sum[k] += ts[k] * h; wt[k] += h; }
+        }
+        if (!any || !(size > 1e-9)) return null;
+        var m = new LaborSupply.WeekTime[5];
+        for (int k = 0; k < 5; k++) m[k] = wt[k] > 1e-12 ? sum[k] * (1.0 / wt[k]) : default;
+        return new LaborSupply.TimeUse(m[0], m[1], m[2], m[3], m[4], wt[0] / size, wt[1] / size, wt[2] / size, wt[3] / size, wt[4] / size);
+    }
+
+    /// <summary>(2414) c384led 時間の棒（満ちる長さ＝起きている 112 時間）＝雇われ（青）・自営（赤）・家事と自給（黒系）・学校（緑）・仕事なし（灰）。休みは塗らずに残す。帯の無い階級は空の棒。</summary>
+    public static BarCell TimeBar(LaborSupply.WeekTime? t)
+        => t is not { } x ? new BarCell([], 0.0)
+            : new BarCell([(x.Employed, BarInk.Good), (x.SelfEmployed, BarInk.Bad), (x.Unpaid, BarInk.Disorder), (x.School, BarInk.Done), (x.Idle, BarInk.Empty)], LaborSupply.AwakeWeekHours);
+
+    private static string Hours(double h) => h.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>階級の行の詳細（吹き出し）の男・女・子の 3 行。見出しは 雇われ・自営・家事と自給・学校・仕事なし・休み だけ（数は週の時間）。</summary>
+    private static string TimeTip(LaborSupply.TimeUse t)
+    {
+        string s = "";
+        foreach (var (who, x) in new[] { ("男", t.Men), ("女", t.Women), ("子", t.Child) })
+            s += $"\n{who}　雇われ {Hours(x.Employed)}　自営 {Hours(x.SelfEmployed)}　家事と自給 {Hours(x.Unpaid)}　学校 {Hours(x.School)}　仕事なし {Hours(x.Idle)}　休み {Hours(x.Rest)}";
+        return s;
+    }
+
     /// <summary>全国の同じ階級の POP を集約した行（階級は最初に現れた順・層ごとにまとめる）。</summary>
     public static IReadOnlyList<ClassLine> ClassLines(World w)
     {
@@ -135,7 +174,7 @@ public static class PopTables
             var members = agg[cid];
             var first = members[0].P;
             if (!(members.Sum(m => m.P.Size) > 1e-9)) continue;   // 人数 0 の階級は行にしない（不満度などが 0% に見える）
-            double size = 0, sav = 0, earned = 0, milW = 0, disW = 0, litW = 0, femW = 0, childW = 0, oldW = 0, unempW = 0;
+            double size = 0, sav = 0, earned = 0, milW = 0, disW = 0, litW = 0, femW = 0, childW = 0, oldW = 0, unempW = 0, seekW = 0;
             double leanC = 0, leanL = 0, leanS = 0;
             double mLoss = 0, mFamine = 0;
             double milTgtW = 0, livRefW = 0, livNowW = 0;   // 闘争度の向かう先・不満度の元（慣れた暮らしと今の暮らし）＝人口加重
@@ -147,7 +186,8 @@ public static class PopTables
                 disW += Politics.Discontent(w, w.Coef, p) * p.Size; litW += p.Literacy * p.Size;
                 double a20 = p.AgeShare(20, double.PositiveInfinity);   // 女性比＝20歳以上のうちの女性・子供比＝15歳未満・老年比＝60歳以上
                 femW += (a20 > 1e-300 ? p.AgeShare(20, double.PositiveInfinity, 1) / a20 : 0) * p.Size; childW += p.AgeShare(0, 15) * p.Size; oldW += p.AgeShare(60, double.PositiveInfinity) * p.Size;
-                if (!p.IsSoldier) unempW += p.UnemploymentRate.Value * p.Size;   // 兵士の〈失業〉＝給与の未払いの割合＝失業者に数えない
+                unempW += UnempRateOf(p) * p.Size;   // 兵士の〈失業〉＝給与の未払いの割合＝失業者に数えない
+                if (!p.IsSoldier) seekW += LaborSupply.JobSeekers(rg, p, w.Coef, UnempRateOf(p));   // (2414) c384led 失業者＝働きに出る人×率（失業保険と同じ数え方）
                 mLoss += p.MilLoss * p.Size; mFamine += p.MilFamine * p.Size;
                 milTgtW += PoliticalQuantities.Clamp01(p.MilLoss + p.MilFamine) * p.Size;   // POP ごとの目標＝Politics.Step と同じ和と同じ切り詰め（平均してから切ると和が目標を超える）
                 livRefW += (p.LivingRef < 0 ? p.Satisfaction : p.LivingRef) * p.Size; livNowW += p.Satisfaction * p.Size;   // Politics.LivingWant の 2 項
@@ -161,11 +201,13 @@ public static class PopTables
                        + $"\n所得：{DisplayFormat.Money(earned)}　貯蓄：{DisplayFormat.Money(sav)}　借金：{DisplayFormat.Money(debt)}";
             foreach (var (rg, p) in members.Where(m => m.P.Size > 0.5).OrderByDescending(m => m.P.Size))
             {
-                double un = p.IsSoldier ? 0 : p.Size * p.UnemploymentRate.Value;
+                double un = p.IsSoldier ? 0 : LaborSupply.JobSeekers(rg, p, w.Coef, UnempRateOf(p));
                 tip += $"\n{rg.Name}：{DisplayFormat.PopK(p.Size)}" + (un > 0.5 ? $"（失業{DisplayFormat.PopK(un)}）" : "");
             }
             tip += $"\n女性：{DisplayFormat.Share(fem)}　子供：{DisplayFormat.Share(child)}　老年：{DisplayFormat.Share(old)}"
                  + $"\n失業率：{DisplayFormat.Share(unemp)}" + (parliamentActive ? $"　支持政党：{party}" : "");
+            var timeUse = ClassTime(w, members);   // (2414) c384led
+            if (timeUse is not null) tip += TimeTip(timeUse);
             // 闘争度の要因内訳（全国 size 加重の各寄与・多い順・0.5% 未満は省略）。頭の 1 行＝今の値と向かう先（2026-12-06 作者「向かう先がパーセントで見える」）
             var milb = new List<(string Label, double V)>
             {
@@ -179,9 +221,9 @@ public static class PopTables
             double leanNone = Math.Max(0, size - (leanC + leanL + leanS));   // 差で取る＝4 列の合計は常に規模と一致する
             var (held, privTip) = PrivilegeCells(w, cid);
             int layer = PlayText.ClassLayerOf(first);
-            lines.Add(new ClassLine(cid, first.ClassName, layer, size, popTotal > 1e-9 ? size / popTotal : 0, size * unemp, unemp,
+            lines.Add(new ClassLine(cid, first.ClassName, layer, size, popTotal > 1e-9 ? size / popTotal : 0, seekW, unemp,
                 milAvg, litAvg, leanNone * inv, leanC * inv, leanL * inv, leanS * inv, tip, milTip, held, privTip, LayerTip(layer), disW * inv,
-                $"不満度 {DisplayFormat.Share(disW * inv)}\n慣れた暮らし {DisplayFormat.Share(livRefW * inv)}\n今の暮らし {DisplayFormat.Share(livNowW * inv)}"));   // 不満度＝慣れた暮らしから今の暮らしへの落ち（Politics.Discontent・2026-12-06 作者「不満度は以前出ていた」）
+                $"不満度 {DisplayFormat.Share(disW * inv)}\n慣れた暮らし {DisplayFormat.Share(livRefW * inv)}\n今の暮らし {DisplayFormat.Share(livNowW * inv)}", timeUse));   // 不満度＝慣れた暮らしから今の暮らしへの落ち（Politics.Discontent・2026-12-06 作者「不満度は以前出ていた」）
         }
         return lines.Select((l, i) => (l, i)).OrderBy(t => t.l.Layer).ThenBy(t => t.i).Select(t => t.l).ToList();   // 層ごとにまとめる（層の中は最初に現れた順）
     }
@@ -197,6 +239,7 @@ public static class PopTables
             Col.Text<ClassLine>("name", "階級", l => l.Name, l => l.Tip),
             Col.Text<ClassLine>("size", "規模", l => $"{DisplayFormat.PopK(l.Size)}（{DisplayFormat.Share(l.Share)}）"),
             Col.Text<ClassLine>("unemployed", "失業者", l => { string a = arrow?.Invoke(l, "unemployed") ?? ""; return l.UnempRate > 0.005 ? $"{DisplayFormat.PopK(l.Unemployed)}（{DisplayFormat.Share(l.UnempRate)}）{a}" : "—"; }),   // 丸めて 0% の階級は「—」。矢印の差分は表示の有無に依らず全階級で採る
+            Col.Bar<ClassLine>("time", "時間", l => TimeBar(l.Time?.Mean)),   // (2414) c384led 時間の帳（10 歳以上の平均）
             Col.Text<ClassLine>("discontent", "不満度", l => $"{DisplayFormat.Share(l.Discontent)}{arrow?.Invoke(l, "discontent")}", l => l.DiscontentTip),
             Col.Text<ClassLine>("militancy", "闘争度", l => $"{DisplayFormat.Share(l.Militancy)}{arrow?.Invoke(l, "militancy")}", l => l.MilitancyTip),
             Col.Number<ClassLine>("literacy", "識字率", Unit.Share, l => l.Literacy),
@@ -240,7 +283,7 @@ public static class PopTables
         foreach (var rg in w.Regions)
         {
             double un = 0;
-            foreach (var p in rg.Pops) if (!p.IsSoldier) un += p.Size * p.UnemploymentRate.Value;   // 兵士の〈失業〉＝給与の未払いの割合＝失業者に数えない
+            foreach (var p in rg.Pops) if (!p.IsSoldier) un += LaborSupply.JobSeekers(rg, p, w.Coef, UnempRateOf(p));   // 兵士の〈失業〉＝給与の未払いの割合＝失業者に数えない・(2414) c384led 働きに出る人×率
             lines.Add(new RegionLine(rg.Name, rg.SumPopulation(), un, rg.FoodFill, rg.HousingFill, w.Coef.HousingNeedPerUrban > 0, RuleParts(rg), rg.IsPort, rg.PortCapacity, rg.RailTrack));
         }
         return lines.Select((l, i) => (l, i)).OrderByDescending(t => t.l.Population).ThenBy(t => t.i).Select(t => t.l).ToList();
