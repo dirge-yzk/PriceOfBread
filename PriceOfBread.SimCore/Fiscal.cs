@@ -309,7 +309,7 @@ public static class Fiscal
 
     internal static double BorrowTicket(double nominalGdp, Coefficients c) => Math.Max(0, nominalGdp) * c.BorrowFractionOfGdp.Value;
 
-    /// <summary>月の請求の和（純関数＝何も書かない）。月初の決算（Simulation）と AI の先の読みが同じこの 1 本を読む。足す順は変えない（和のビット）。
+    /// <summary>月の請求の和（国の状態を変えない。書くのは州の工事の一覧の作り直し EnsureSites だけ）。月初の決算（Simulation）と AI の先の読みが同じこの 1 本を読む。足す順は変えない（和のビット）。
     /// 州の予算はそのまま数える（月初は r を掛ける前・AI の先の読みは先月の r がちょうど 1 の時だけ呼ばれる）。regrow＝先月払った額（StateSpent）を請求へ戻す数（1÷先月の r・r＝0 なら 0）。
     /// payQuarter＝四半期の締め月（貢納・招聘の支度金・港の請求が足される）。portThr＝国の港の取扱高の和（締め月だけ読む）。</summary>
     internal static double MonthClaims(World w, double regrow, bool payQuarter, double portThr)

@@ -1118,7 +1118,7 @@ public sealed class UtilityAgent : INationAgent
         {
             int curTier = w.StateMonopolyTier;
             bool shortSoon = !(fiscalStress > 0) && Fiscal.ShortBeforeNextDecision(w);   // まだ払えているが、次の決めまでに自前の金が足りなくなる
-            if (Instruments.On) Instruments.MonopolyPush(w, InterestBurdenStressOf(w), double.NaN, double.NaN, shortSoon);   // p・u は NaN・当たり＝先月は全部払えていて、足りなくなると読んだ決め
+            if (Instruments.On) Instruments.MonopolyPush(w, InterestBurdenStressOf(w), double.NaN, double.NaN, shortSoon);   // p・u は NaN・当たり＝先月は全部払えていて、足りなくなると読んだ決め（段がもう最大などで変わらない決めも含む）
             if (fiscalStress > 0 || shortSoon) stateMonopTier = Math.Max(stateMonopTier, curTier + 1);   // 払えなくなった後か、次の決めまでに払えなくなる時に 1 段
             else if (w.Treasury.Value > FiscalBufferOf(w)) stateMonopTier = Math.Max(stateMonopTier, curTier - 1);
             else stateMonopTier = Math.Max(stateMonopTier, curTier);

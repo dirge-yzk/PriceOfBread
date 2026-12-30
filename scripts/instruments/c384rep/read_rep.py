@@ -12,6 +12,8 @@
 #   6 9 国の〈月初の負の国庫の額÷その月の歳入〉の和が基線の .1 倍を超える ／ 7 9 国の切り下げの和（各国の通貨の額をそのまま足す）が基線の .2 倍を超える
 #   8 国債の不履行が起きた種（9 国）が、各組で基線より 3 種以上多い ／ 9 推定の計算量（20 種の平均）が 280 秒を超える
 #   10 arms52 の止める線の全部（arms52_read.py の関数を 1 字も変えずに呼ぶ・同じ種どうしの比の中央・両方の組）
+# 【線の分け方】（登録の追記 2）保留の線＝1・9／狙いの量＝6・7（6 は乙・7 は主に乙）／世界の数だが、この回の指示が〈止める〉と名指した線＝2・3・4・8・10。どれも当たれば終了 1＝採らない。結びの行で 3 つに分けて出す。線 8 に届かない不履行は記録の先頭に書いて採る。
+# 【甲が働いたか】9 国で甲が立って段が上がった決めが 0 なら、止める線の内でも終了 3（甲だけの腕が無く、線 6・7 はほぼ乙だけで内に入りうる）。立った回数は、段が変わらない決めも含む。
 # 【訳を読むまで採らない】世界の飢えの死が、線 2 には当たらなくても、20 種の和で 1.12 倍を超える。甲だけの腕は合流に無い＝〈甲だけがフランスの線を両方の組で越えたら〉の決めは読めない。
 # 【止めて読む】arms52 の読む線を両方の組で越えた＝終了 3（採否は決めない・報告に書く）
 # 【終了の番号】0＝どれにも当たらない／3＝止める線は内・上の決めに当たった／1＝止める線のどれか／2＝決められない（列や表の欠け・違う生の畳み・基線の側の壊れ・基線の分母が 0）
@@ -33,7 +35,7 @@ BAD = []; OPEN = []; HIT = {}; READ = {}; TEXT = {'badCols', 'nation', 'cls', 'l
 rd = lambda p: open(p, encoding='utf-8', errors='replace').read(); FLAT = {a: [0, 0, 0] for a in ARMS}; CO = {a: [] for a in ARMS}; NAN = C.Counter(); NCOL = {a: [] for a in ARMS}; OVER = C.Counter(); RED = {a: set() for a in ARMS}
 # 種ごとに畳んだ数（読みながら足す＝表の行は持たない）
 V = {a: C.defaultdict(float) for a in ARMS}   # (名, 種, 国など…) → 和
-REP = {a: [] for a in ARMS}; SUM52 = {a: {} for a in ARMS}; NEWS = {a: C.defaultdict(set) for a in ARMS}
+JH = []; REP = {a: [] for a in ARMS}; SUM52 = {a: {} for a in ARMS}; NEWS = {a: C.defaultdict(set) for a in ARMS}
 def take(a, t, x):
     v, s, n, y = V[a], int(x['s']), x.get('nation'), int(x['year']) if 'year' in x else None
     if t == 'nat':
@@ -59,6 +61,7 @@ def take(a, t, x):
         if y >= 1784: v['reg', s, n, x['region'], x['tier'] == 'Colonial'] += x['famineK']
     elif t == 'wld':
         y = 1783 + int(x['q']) // 4; NEWS[a]['q', s].add(int(x['q'])); v['wp', s, y] += x['popK'] / 4; v['wf', s, y] += x['foodPop'] / 4; v['ws', s, y] += x['soldK'] / 4
+    elif t == 'hit': JH.append((s, int(x['q']), n, x['formula'], x['short'], x['up']))
     elif t == 'rep': REP[a].append((s, x['loser'], x['claimOrOld'], x['moved'], x['payFirst']))
     if t in ('nat', 'fis'):
         NEWS[a][t, s].add(y)
@@ -78,7 +81,7 @@ def seed(a, s):
     except (OSError, ValueError): BAD.append(f'{NM[a]} 種 {s}：畳みが無い'); return
     if k.get('raw') != norm(RAW[a][i]): BAD.append(f'{NM[a]} 種 {s}：違う生の畳み（{k.get("raw")}）'); return
     try:
-        for t in ('chk', 'nat', 'fis', 'doc', 'fam', 'reg', 'rep', 'wld'):
+        for t in ('chk', 'nat', 'fis', 'doc', 'fam', 'reg', 'rep', 'wld', *(('hit',) if a == 'kr' else ())):
             with open(f'{d}/{t}.tsv', encoding='utf-8') as q:
                 r = csv.reader(q, delimiter='\t'); h = next(r)
                 for w in r:
@@ -105,6 +108,7 @@ if not BAD:
             BAD += [f'{a} 種 {s}：{t} に無い年' for t in ('nat', 'fis') if NEWS[a][t, s] != set(range(1783, 1950))]
             if set(N9) - NEWS[a]['open', s]: BAD.append(f'{a} 種 {s}：財政の表に開幕の国が無い {sorted(set(N9) - NEWS[a]["open", s])}')
     if any(FLAT['m']) or NAN['m'] or OVER['m']: BAD.append(f'基線の側の壊れ {FLAT["m"]}・数でない値 {NAN["m"]}・人口の帳 {OVER["m"]}')
+    if len(JH) != sum(v for k, v in V['kr'].items() if k[0] == 'hitAll' and k[2] in N9): BAD.append(f'甲の決めの表 {len(JH)} 行と、国の表の甲が立った四半期の数が違う')
 if BAD: print('決められない：' + '／'.join(BAD[:30])); print('結び：決められない'); sys.exit(2)
 print('〔破綻・行き詰まり・異常〕と数でない値と人口の帳のずれ：' + '｜'.join(f'{NM[a]} {FLAT[a]}・{NAN[a]}・{OVER[a]}' for a in ARMS) + '｜硬性の門の赤：' + '｜'.join(f'{NM[a]} {sorted(RED[a]) or "無し"}' for a in ARMS))
 for a in ('kr',):
@@ -149,6 +153,12 @@ print('\n【止める線】線÷基線 m2412（種 1〜10・種 11〜20。★＝
 print('　 〈甲だけがフランスの線を両方の組で越えたら訳を読むまで採らない〉の決め＝甲だけの腕が無いので読めない')
 S20 = div(fam('kr', None), fam('m', None)); F2 = S20 > FW and 2 not in HIT; print(('\n★ ' if S20 > FW else '\n　 ') + f'世界の飢えの死・20 種の和（線） {sh(S20)}（{FW} 超なら、線 2 に当たらなくても訳を読むまで採らない）')
 if F2: READ['世界の飢えの死が 20 種の和で線を越えた'] = [sh(S20)]
+UP = sum(x[5] for x in JH)
+def jh(L): K = [x for x in L if x[4] >= 0]; b = sum(x[4] for x in K); return f'立った決め {len(L)}・段が上がった {sum(x[5] for x in L):g}・続く 3 か月に本当に足りない月が在った {b:g}/{len(K)}（{100 * b / len(K):.0f}%）・式を引き直しても足りない {sum(x[3] for x in K):g}/{len(K)}' if K else f'立った決め {len(L)}・段が上がった {sum(x[5] for x in L):g}・割合は数えられない'
+print(('★ ' if not UP else '　 ') + '甲が働いたか（9 国・種 1〜20）：' + jh(JH) + '。段を上げた後の数なので、基線の 79%（302 のうち 240）より低くなりうる')
+for g in N9:
+    if L := [x for x in JH if x[2] == g]: print(f'　　 {g}：在る種 {len({x[0] for x in L})}・{jh(L)}')
+if not UP: READ['甲で段が上がった決めが 0（甲が働いていない）'] = ['0']
 # ---- 必ず並べる
 three = lambda h: '\t'.join(h(a) for a in ARMS); bar = '\t'.join(NM[a] for a in ARMS)
 print('\n【必ず並べる】飢えの死（千人・20 種の和）：世界と国ごと × 期間'); print('国\t期間\t' + bar + '\t線÷基線')
@@ -199,4 +209,5 @@ for y in (1849, 1899, 1949): row(f'世界の人口 {y} 年÷基線', sm('kr', 'w
 row('フランスの飢えの死÷基線', div(fam('kr', FR), fam('m', FR)), .8, 2.0); row('不履行の在る種（9 国）の増え', len({s for s, g in NEWS['kr']['dft'] if g in N9}) - len({s for s, g in NEWS['m']['dft'] if g in N9}), -2, 2); row('計算の時間の増え（秒・揺れる機械の上の数）', COSTM['kr'] - COSTM['m'], -3.3, 3.3)
 st = lambda T: '／'.join(f'{k}（{"・".join(v[:6])}{f" ほか {len(v) - 6}" if len(v) > 6 else ""}）' for k, v in sorted(T.items(), key=lambda z: str(z[0]).zfill(3)))
 print('終了 0 でも〈フランスに害が無い〉とは書かない：上の【訳を読む材料】の、増えた種の数と種ごとの比の中央を報告に書く')
+CLS = (('保留の線', (1, 9)), ('狙いの量', (6, 7)), ('世界の数・この回の指示が止めると名指した線', (2, 3, 4, 8, 10))); print('当たった線の分け：' + ('｜'.join(f'{t} ' + '・'.join(str(n) for n in g if n in HIT) for t, g in CLS if set(g) & set(HIT)) or '無し'))
 print('結び：' + ('当たった線 ' + st(HIT) if HIT else '止める線に当たらない（線 5 は読めない）') + ('｜決められない：' + '・'.join(OPEN) if OPEN else '') + ('｜★訳を読むまで採らない' if F2 else '') + ('｜止めて読む ' + st(READ) if READ else '')); sys.exit(1 if HIT else 2 if OPEN else 3 if READ else 0)
