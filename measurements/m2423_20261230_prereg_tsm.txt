@@ -1,0 +1,53 @@
+(2423) c386tsm 事前登録（波386・基線 m2420・木 6835aede8・main の頭 c21e73d0d）  key=t（試験と道具の小物だけ・SimCore・Display・App・Runner の差 0 行）
+出発：前の判定（波385）の起票の案〈0 の 523〉の①②③⑤。元の線は c385tsm〔(2419)〕。項③のコミット 43890e411 は合流が 11258f90d で戻した。決めは全て〈AI の推奨・確認待ち〉。
+
+[1] 世界は動かない（SimCore・Display・App・Runner の .cs の差 0 行）。腕 Z・M・S11・フルスイートは回さない（key t＝ビルドと走査の束＋道具の自己試験）。変わる物は試験と監視の道具だけ。
+
+[2] 項と置き換える物
+ 項1 札の番人の型の語：InstrumentsCollectionGuardTests.cs LocalOwns の rxLoc。旧＝型の語を [\w<>\[\],?]+ と読み、when n > Help() => の > を型の語と読んで見のがす。
+   新（前の波の直し〔頭を字か下線に限るだけ〕が List<(int,int)> Help() などを読めなくした＝その轍を避ける）：
+   型の語＝（頭が字か下線の語〔丸かっこを含んでよい〕）か（直前が ) か [ の記号の語）。当たった語は TypeWordPaired（山かっこは同じ行の語の前の開き d0 を数え、語が d0 を下回らず語の中で開けた分を残さない・丸かっこは語の中で合う・閉じが余ってよいのは山かっこの中だけ）で対を確かめ、合わなければ次の当たりへ進む。
+   旧との違いの訳：旧の Dictionary<string, string> Row() は string> を語と読む＝新は山かっこの外で開いた < を d0 に数えるので同じく読める。
+   前の波の教訓 3＝旧と新を同じ字に当てた表（下）と、Tests・Tests.Ui の全 .cs の全行の件数。
+ 項2 行政費：FiscalTests.cs〈行政費の請求の純関数は手の数を返す〉の隣に〈行政費の請求は目標でなく今の段を読む〉1 本。盤＝割増の重み 0・割合 .5・今の段 .2・目標 .8・財政の段 1 回。期待＝.5×.2×B（B＝LastRevenuePerMonth・正を前提の Assert）。目標の段なら .5×.8×B。
+ 項3 州別の失業率：Tests.Ui/PlayHarnessTests.cs〈失業の節は…〉に州別の行の Assert。州ごとの期待＝.4412905×Σ(率×人数)・分母＝.4412905×州の兵でない人の和（手の数。Runner/PlayFacts.cs の書き手を呼ばない）。
+ 項4 計器の列 workHoursLawCode：scalars_s の列は残す。mon/fixtures/make_fixtures.py の scalars の合成の入力へ列を足し（N2 だけ 40 年ごとに 3→2→1→0＝段 0→3・ほかは 3）、selftest.py の ABSENT へ 労働時間|段1〜3・全段（出てはいけない＝制定が各段である）と突然変異 hcode_off（an_mon.py の lawlevel 'hcode' で 3−番号 を番号のままにする）を足す。
+ 重なり：他の線のファイルに触れない。入れない物は指示のとおり（0 の 523 の④・0 の 480 の残り・0 の 514・0 の 520・0 の 507・0 の 506・mutate.py）。0 の 480 の残り＝LaborMarketFormTests.cs は (2415) の 99fcd58eb で直っており今の木に当たりが無い＝閉じてよい。
+
+[3] 足す試験と突然変異（予言＝赤になるのは名指した行だけ）
+ 項1：M19 に正の側（List<(int,int)>・(int,int)[]・Discovery.Terms[]・Dictionary<string, string>・List<int>・string?・System.Collections.Generic.List<(int, int)>）が緑、負の側（when n > Help()・when n> Help()・when n < Help()・when n <> Help()）が赤。突然変異 3 本（対の確かめを外す・記号頭の許しを外す・頭の縛りを外す）で M19 だけが赤。1 度で通らなければこの項だけを外す（試しは 2 回目＝次に外れたら起票を閉じる案を書く）。
+ 項2：Fiscal.cs:85 の AdminClaim の呼びへ w.Policy.AdminSpendingTarget を渡す→当該の 1 本が赤。
+ 項3：PlayFacts.cs の州別の分母を x.Population へ戻す→当該の 1 本が赤。
+ 項4：selftest の突然変異 hcode_off が〈赤(合格)〉。ほかの突然変異・期待は変わらず〈自己試験：全て通る〉。
+ 試験の本数の予言：Tests 5534→5535（項2 が +1）・Tests.Ui 535 のまま（項3 は既存の 1 本へ Assert を足す）・項1 は既存の M19 へ足す＝+0。合計 6069→6070。走査の番人（fixed28 scan）は緑。
+
+[旧と新を同じ字に当てた表（名＝Help・同じ行の中の読み。python 写しで引いた・C# の正規表現と同じ作り）]
+行	期待	旧	新
+List<int> Help() {	宣言	読む	読む
+int[] Help() {	宣言	読む	読む
+string? Help() {	宣言	読む	読む
+Dictionary<int,int> Help() {	宣言	読む	読む
+_T Help() {	宣言	読む	読む
+System.String Help() {	宣言	読む	読む
+List<(int,int)> Help() {	宣言	読む	読む
+(int,int)[] Help() {	宣言	読む	読む
+Discovery.Terms[] Help() {	宣言	読む	読む
+var q = k switch { 1 when n > Help() => 1, _ => 2 };	宣言でない	読む	読まない
+var q = k switch { 1 when n < Help() => 1, _ => 2 };	宣言でない	読む	読まない
+var q = k switch { 1 when n> Help() => 1, _ => 2 };	宣言でない	読む	読まない
+var q = k switch { 1 when Help() => 1, _ => 2 };	宣言でない	読まない	読まない
+var q = k switch { 1 and Help() => 1, _ => 2 };	宣言でない	読まない	読まない
+var q = k switch { 1 or Help() => 1, _ => 2 };	宣言でない	読まない	読まない
+var q = k switch { 1 is Help() => 1, _ => 2 };	宣言でない	読まない	読まない
+var q = k switch { 1 in Help() => 1, _ => 2 };	宣言でない	読まない	読まない
+var q = k switch { 1 when n <> Help() => 1, _ => 2 };	宣言でない	読む	読まない
+Dictionary<string, string> Help() {	宣言	読む	読む
+return Help();	宣言でない	読まない	読まない
+if (ok) Help();	宣言でない	読まない	読まない
+if (ok) Help() {	宣言でない	読まない	読まない
+void Help() {	宣言	読む	読む
+int Help() => 1;	宣言	読む	読む
+  旧のみで読める行・新のみで読める行の全数：Tests と Tests.Ui の全 .cs の全行に、名を \w+ として当てた。旧が読む 8,389 行・旧のみ 47（コメント・Assert・var の式・呼び・new の初期化・文字列の中の見本＝宣言は 0）・新のみ 1（Assert.True の式の行＝読み過ぎ側の 1 行・後ろに波かっこか => が続く局所関数の形でなく、宣言の読みに影響しない）。旧に読めて新に読めない局所関数の宣言＝0 件。
+
+[4] 腕 Z に渡す宣言：なし（SimCore の差 0 行）。
+[5] 採る条件：全試験の緑（走査の束・当該の試験・mon の自己試験）・SimCore/Display/App/Runner の差 0 行（git diff --stat）。
