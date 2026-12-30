@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedSeaHaul", new Regex(@"\b(ShipTier2CapMult|ShipFuelRate|PortCapToThroughput|SteamRelief|seaCapEnd|seaCapPerMonth)\b", RegexOptions.Compiled), "2026-12-29", "線 fx/seahaul（〈AI の推奨・確認待ち〉・設計 root1229_seahaul.md 版 2 の段 3）：海の荷を重さ×（km÷速さ＋港の待ち）の時間で数え、汽船の固定の倍 2.5・容量あたりの燃料 0.0016・港の設備を容量へ足す 1.0・蒸気の割り引きを消した。計器の列は単位が船の時間に替わったので名も替えた（seaCapSailTimeEnd・seaCapSailTime）"),
         ("DeletedDoctorEffect", new Regex(@"\b(DoctorHealthcareSubstitute|HealthcareCapacityBonus)\b", RegexOptions.Compiled), "2026-12-29", "fx/doctor・設計 root1229_doctoreffect 版 2・名簿 134・163（〈AI の推奨・確認待ち〉）：どの時代の医者も扶養力を最大 0.6 押し上げる係数 2 本。値打ちは消えたのでなく、表 CareRecipes の消毒の診療の効き 0.6（発見〈細菌学〉の後だけ）へ付け替え＝扶養力を消す計画（9-2）で消す。"),
         ("DeletedVintage2386", new Regex(@"\b(OldVintageCapital|StrandedVintage|ProductiveIndustrialization|LaborFloorOffGate)\b", RegexOptions.Compiled), "2026-12-29", "(2386) c377dm 名簿 4 の残りと旗 LaborFloorOffGate（値 2.0・0 より大きいかだけを読む＝条件は常に真・作者 2026-10-20「理由のない底よりは、底なしの方が健全です。」で既定 2）。名簿 4 の残り（〈AI の推奨・確認待ち〉）：旧世代の設備の 2 欄と、それを足し引きする稼働の量。書き手は減価の 2 行だけで開幕から常に 0 だった＝欄・読み・画面の札ごと消した"),
         ("DeletedHc2385", new Regex(@"\bHealthcareRealGate\b", RegexOptions.Compiled), "2026-12-23", "台帳 A150・名簿 290・515・(2385) c377hc（〈AI の推奨・確認待ち〉）：医療の値から〈社会保障×支払い率〉の項と〈医者の役務÷0.5〉の頭打ちを係数ごと消した（医療の値＝0.5×医者の役務の充足の 1 行）。社会保障が医者の役務へ届くのは、給付と年金が手持ちを増やす道だけ（薬の保険は医薬品だけで、直には届かない）。"),

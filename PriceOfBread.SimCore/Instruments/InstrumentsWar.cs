@@ -179,13 +179,14 @@ public static partial class Instruments
     /// <summary>船の負担 1 あたりの月の船の代金と汽船の燃料（計器の側の組み直し）。燃料の財は Colonial.ChooseFuelGood の決まりを写す：船隊の全部が 1 か月に要る量の 4 分の 1 を超える原油の産出があり、同じ熱量の値段が石炭より安ければ原油。</summary>
     static double LandShipBill(World w, Coefficients c)
     {
-        double steam = Colonial.SteamRelief(w, c).Steam;
-        double free = w.ShipCapacity, coalQ = c.ShipFuelRate * steam, ratio = c.ColonyFuelOilEnergyRatio; var oil = w.Region.Markets[Catalog.CrudeOilId]; var coal = w.Region.Markets[Catalog.CoalId];
-        double fuel = ratio > 0 && oil.LastProduced > 0.25 * coalQ * w.ShipCapacity / ratio && oil.Price < coal.Price * ratio ? Catalog.RefPrices[Catalog.CrudeOilId] / ratio : Catalog.RefPrices[Catalog.CoalId];
-        return free * w.CostPriceLevel * (c.TransportDecay / c.TransportCapPerUnit * ((1 - steam) * Catalog.RefPrices[Catalog.SailingShipId] + steam * Catalog.RefPrices[Catalog.SteamshipId] / c.ShipTier2CapMult) + coalQ * fuel);
+        double steam = ShipInsSteam(w), mix = ShipInsMix(w), ratio = c.ColonyFuelOilEnergyRatio; var x = ShipInsWork(w); var oil = w.Region.Markets[Catalog.CrudeOilId]; var coal = w.Region.Markets[Catalog.CoalId];
+        double carry = w.ShipCapacity * mix / (x.Sail > 0 && x.Pot > 0 ? x.Sail / x.Pot : c.ShipSailPortMonths / 2);   // 今の船が運べる重さ（潜在量と同じ数え方）
+        double coalShip = x.Steam > 0 ? c.ShipSteamCoalPerMonth * x.Haul / c.ShipSteamKmPerMonth / x.Steam : 0;   // 汽船 1 隻の月の石炭
+        double fuel = ratio > 0 && oil.LastProduced > 0.25 * coalShip * steam * w.ShipCapacity / c.ShipLoadPerUnit / ratio && oil.Price < coal.Price * ratio ? Catalog.RefPrices[Catalog.CrudeOilId] / ratio : Catalog.RefPrices[Catalog.CoalId];
+        return carry / c.TransportCapPerUnit * w.CostPriceLevel * ((1 - steam) * c.TransportDecay * Catalog.RefPrices[Catalog.SailingShipId] + steam * (c.TransportDecay * Catalog.RefPrices[Catalog.SteamshipId] + coalShip * fuel)) / mix;
     }
 
-    /// <summary>(2331) 国の無い土地の損得の見込みを計器の側で組む（エンジンの LandRatesOf・LandGainOf・ShipBurdenOf を呼ばない。SteamRelief からは状態の汽船の割合だけを読み、割り引きは自分で組む。右端の 1 列だけが本体の値で、比べる相手・設計 root1226_emptyland.md 版 4 と root1227_emptyland3.md の式）。国のある標的は nan。</summary>
+    /// <summary>(2331) 国の無い土地の損得の見込みを計器の側で組む（エンジンの LandRatesOf・LandGainOf・ShipBurdenOf を呼ばない。右端の 1 列だけが本体の値で、比べる相手・設計 root1226_emptyland.md 版 4 と root1227_emptyland3.md の式）。国のある標的は nan。</summary>
     static string InvadeLandCols(Coefficients c, Power self, Power t, LandWatch wait)
     {
         if (t.Nation is not null || self.Nation is not { Diplomacy: { } d } w) return LandBlank;
@@ -197,7 +198,7 @@ public static partial class Instruments
                     farmK += p.Size;
                     farmTax += Fiscal.AssessPop(w, c, p, p.LastEarnedPerMonth.Value, voice, w.TaxRate.Value, w.ProgressiveTax, w.PollTax, w.LandTax).Total;
                 }
-        double steam = Colonial.SteamRelief(w, c).Steam, mult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId), relief = mult > 1 ? 1 - steam * (1 - 1 / mult) : 1, taxM = 0, burden = 0;
+        double taxM = 0, burden = 0;
         foreach (var col in t.ColonyList)
         {
             wait.Names.Add(col.Name);
@@ -205,7 +206,7 @@ public static partial class Instruments
             taxM += farmK > 0 ? col.PopSize * farmTax / farmK * (Places.RuleOf(col.Name) is { } rule ? CedeDelivery(rule[0], rule[1], 0, c) : CedeDelivery(0, 1, 0, c)) : 0;
             burden += known ? col.PopSize / d.ColonyUnitPop * c.ColonyShipOccupyPerDist * Geo.SeaDistanceKm(w.Latitude, w.Longitude, lat, lon, d.ChokeOpenFor(Diplomacy.SuezId, self), d.ChokeOpenFor(Diplomacy.PanamaId, self)) / 10_000.0 : 0;
         }
-        return "\t" + F(taxM) + "\t" + F(burden * relief * LandShipBill(w, c)) + "\t" + F(burden) + "\t" + F(Diplomacy.LandGainOf(w, t, c, Diplomacy.LandRatesOf(w, c)).Net);
+        return "\t" + F(taxM) + "\t" + F(burden * LandShipBill(w, c)) + "\t" + F(burden) + "\t" + F(Diplomacy.LandGainOf(w, t, c, Diplomacy.LandRatesOf(w, c)).Net);
     }
     /// <summary>(2193) World.Invade の頭（門を通った後・屈服か開戦の前）：余り・投射・抵抗・緊張・脅威を除いた緊張と、(2331) 国の無い土地の損得の見込みを計器の側で組んで持つ。</summary>
     internal static void InvadeGateBefore(Diplomacy d, Coefficients c, Power self, Power t)

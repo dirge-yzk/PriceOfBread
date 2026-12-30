@@ -18,7 +18,7 @@ public class CapSkipSellerPotentialTests
     /// <summary>売り手 n 州（英の港・価格 0.5・0.6…×世界の値段）・買い手は仏の 1 州。英の州の潜在量は最後の売り手だけ 1＝他の売り手は容量 0。</summary>
     private static Bd Make(int nSellers)
     {
-        var (sim, g, sellers, buyersAll) = ClearingScopeTests.Board(nSellers, c => { c.PortCapToThroughput = 0; });
+        var (sim, g, sellers, buyersAll) = ClearingScopeTests.Board(nSellers); SeaBoard.Weight(sim);
         ClearingScopeTests.SetCalendar(sim, 1800, 1);
         var uk = sim.Nations[0].World;
         Assert.True(sellers.All(s => uk.Regions.Contains(s)), "売り手が英の州でない（盤面の前提の破れ）");
@@ -31,8 +31,9 @@ public class CapSkipSellerPotentialTests
                 if (sellers.Contains(r) || ReferenceEquals(r, buyer)) continue;
                 var m = r.Markets[g]; m.LastDemand = 0; m.TargetStock = 0; m.Stock = 0; m.Price = wp;   // 買い手は 1 州だけ
             }
+        foreach (var n in sim.Nations) foreach (var r in n.World.Regions) { r.PortCapacity = 0; r.LastSeaHaul = 0; }   // 重さの盤（港の待ちが全部残る）
         foreach (var r in uk.Regions) r.LastTradePotential = 0;
-        sellers[^1].LastTradePotential = 1.0;   // 英の船腹の取り分は最後の売り手だけ＝他の売り手の容量は 0（港の上乗せ 0）
+        sellers[^1].LastTradePotential = 1.0;   // 英の船腹の取り分は最後の売り手だけ＝他の売り手の容量は 0
         return new Bd(sim, g, sellers, buyer, uk);
     }
 
@@ -48,8 +49,8 @@ public class CapSkipSellerPotentialTests
         return Math.Max(0, xNeed);
     }
 
-    /// <summary>州の海の容量（港の上乗せ 0 の盤＝国の船×海の潜在量の取り分）。清算の前の盤面で読む。</summary>
-    private static double SeaCap(World w, Region r) => Transport.SeaCapacity(w.ShipCapacity, Transport.RegionShare(Transport.ShareBasis(w), r), 0);
+    /// <summary>州の海の容量（重さの盤＝国の船×海の潜在量の取り分）。清算の前の盤面で読む。</summary>
+    private static double SeaCap(World w, Region r) => w.ShipCapacity * Transport.SeaShare(Transport.ShareBasis(w, w.Coef), r, w.Coef);
 
     private static void Clear(Bd b) => b.Sim.Market.Step(b.Sim.Nations, b.Sim.Coef, firstClearingOfQuarter: true);
 
@@ -120,7 +121,7 @@ public class CapSkipSellerPotentialTests
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
-    /// <summary>買い手の国の船腹を、買い手の容量が X_lp の 1/4 になるように置く（容量は船腹に比例＝港の上乗せ 0）。比は同じ盤面を船腹 1 で 1 回清算して読む。</summary>
+    /// <summary>買い手の国の船腹を、買い手の容量が X_lp の 1/4 になるように置く（容量は船腹に比例）。比は同じ盤面を船腹 1 で 1 回清算して読む。</summary>
     private static Bd MakeBuyerCapped()
     {
         var p = Make(2); var bwP = p.Sim.Nations.First(n => n.World.Regions.Contains(p.Buyer)).World;

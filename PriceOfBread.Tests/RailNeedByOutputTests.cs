@@ -16,19 +16,19 @@ public class RailNeedByOutputTests
         var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var w = sim.Nations[0].World; var c = w.Coef;   // 国ごとの Coef
         sim.StepQuarter();   // 産出が載った盤面
-        int k = 0; foreach (var r in w.Regions) r.LastTradePotential = ++k;   // 潜在量の比は州ごとに違う（産出の比と離す）
+        int k = 0; foreach (var r in w.Regions) { r.LastTradePotential = ++k; r.LastSeaHaul = 0; r.PortCapacity = 0; }   // 潜在量の比は州ごとに違う（産出の比と離す）
         var b = Transport.RailNeedBasis(w, c);
         double tot = 0; foreach (var r in w.Regions) tot += r.OutputRefValue();
         Assert.True(tot > 0, "前提：産出の和が 0");
         Assert.Equal(w.GdpPerMonth.Value, b.TotalPot);
         int checkedN = 0, differ = 0;
-        var pot = Transport.ShareBasis(w);
+        var pot = Transport.ShareBasis(w, c);
         foreach (var r in w.Regions)
         {
             double want = r.OutputRefValue() / w.GdpPerMonth.Value;
             double got = Transport.RailNeedShare(w, b, r);
             Assert.True(BitConverter.DoubleToInt64Bits(want) == BitConverter.DoubleToInt64Bits(got), $"{r.Name}：取り分 {got}・産出の比 {want}");
-            if (Math.Abs(got - Transport.RegionShare(pot, r)) > 1e-6 * Math.Max(got, 1e-12)) differ++;
+            if (Math.Abs(got - Transport.SeaShare(pot, r, c)) > 1e-6 * Math.Max(got, 1e-12)) differ++;
             checkedN++;
         }
         Assert.True(checkedN > 5, "調べた州 " + checkedN);

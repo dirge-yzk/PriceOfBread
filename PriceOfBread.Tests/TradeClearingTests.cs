@@ -415,13 +415,13 @@ public class TradeClearingTests
         Assert.Equal(100.0 * wg, seller.LastTradePotential, 6);
     }
 
-    /// <summary>海の運べない盤：英の港の 2 州が売り手（在庫は厚い）・仏の全ての州が買い手・仏の船 0・港の上乗せ 0・ほかの財は動かない。</summary>
+    /// <summary>海の運べない盤：英の港の 2 州が売り手（在庫は厚い）・仏の全ての州が買い手・仏の船 0・ほかの財は動かない。</summary>
     private static (MultiNationSim Sim, int G, Region Seller, Region Seller2, World Buyer, List<Region> Fr) SeaBlocked()
     {
         var (sim, g, seller, seller2, _) = Make(WorldData.ByName("イギリス"), WorldData.ByName("フランス"));
         var uk = sim.Nations[0].World; var w = sim.Nations[1].World;
         Assert.True(uk.Regions.Contains(seller) && uk.Regions.Contains(seller2), "売り手が英の州でない（テスト前提の破れ）");
-        sim.Coef.PortCapToThroughput = 0; w.ShipCapacity = 0;
+        w.ShipCapacity = 0;
         foreach (var n in sim.Nations) foreach (var r in n.World.Regions)
             {
                 foreach (var m in r.Markets) if (!ReferenceEquals(m, r.Markets[g])) { m.LastDemand = 0; m.TargetStock = 0; m.LastProduced = 0; }

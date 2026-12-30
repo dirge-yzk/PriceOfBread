@@ -21,13 +21,13 @@ public class ShipBuyNationTests
     {
         var n = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true }.Nations[0];
         var w = n.World; var c = w.Coef;
-        Assert.Equal(Cap, c.TransportCapPerUnit); Assert.Equal(SteamCap, c.TransportCapPerUnit * c.ShipTier2CapMult);
-        Assert.Equal(0.15, c.TransportBuildRate); Assert.Equal(0.02, c.TransportDecay); Assert.Equal(0.0016, c.ShipFuelRate);
+        SeaBoard.WeightCoal(c);   // 重さの盤：帆船 1 隻の船の力 30・汽船 75・汽船 1 隻の月の石炭 0.12（船の力 1 あたり 0.0016）
+        Assert.Equal(Cap, c.ShipLoadPerUnit); Assert.Equal(0.15, c.TransportBuildRate); Assert.Equal(0.02, c.TransportDecay);
         foreach (var r in w.Regions)
         {
             foreach (int g in new[] { Sail, Steam }) { var m = r.Markets[g]; m.Stock = 0; m.LastProduced = 0; m.LastImport = 0; m.LastDemand = 0; m.Price = 1.0; }
             r.Markets[Coal].Price = 0.5; r.Markets[Coal].Stock = 0; r.Markets[Catalog.CrudeOilId].LastProduced = 0;   // 燃料は石炭だけ
-            r.LastTradePotential = 0; r.LastLandPotential = 0; r.RailTrack = 0;
+            SeaBoard.Pot(r, 0); r.LastLandPotential = 0; r.RailTrack = 0;
         }
         w.ShipCapacity = 0; w.ShipSteamShare = new Share(0);
         w.Discovered[Catalog.DiscoveryRowOf(Steam, "")] = steamKnown;
@@ -38,7 +38,7 @@ public class ShipBuyNationTests
         var inland = w.Regions.Where(r => !r.IsPort && r.PortLandKm > 0).OrderBy(r => r.Id).ToArray();
         foreach (var r in w.Regions) if (!b.Contains(r)) r.InvestorPopIndex = -1;
         foreach (var r in b) r.Pops[r.MerchantPopIndex].SetSavings(1e9);
-        b[0].LastTradePotential = 2000;   // 国の目標 2000
+        SeaBoard.Pot(b[0], 2000);   // 国の目標 2000
         return (n, w, c, b, rest, inland);
     }
 
@@ -89,7 +89,7 @@ public class ShipBuyNationTests
             Put(b[0], Sail, 100, sailPx); Put(b[1], Steam, 100, 1.0);
             Transport.Step(w, c);
             bool steam = sailPx > 30 * (1.0 / 75 + fuel);
-            Near(Want * Cap, w.ShipCapacity, "船の容量");
+            Near(steam ? Want * Cap / 2.5 : Want * Cap, w.ShipCapacity, "船腹（汽船なら 4 隻×30）");
             Near(steam ? 100 - Want * Cap / SteamCap : 100, b[1].Markets[Steam].Stock, "汽船の在庫");
             Near(steam ? 100 : 100 - Want, b[0].Markets[Sail].Stock, "帆船の在庫");
             Assert.Equal(steam ? 1.0 : 0.0, w.ShipSteamShare.Value);
@@ -217,13 +217,13 @@ public class ShipBuyNationTests
     [Fact]
     public void S7b_燃料の選びは次に買う州ごとの量で決まる()
     {
-        const double fleet = 1e6;   // 船の容量＝目標（沈んだ分 2% だけを買う＝667 単位）
+        const double fleet = 1e6;   // 船の力＝目標（沈んだ分 2% だけを買う＝667 単位）
         foreach (bool steamFleet in new[] { false, true })
         {
             var (_, w, c, b, rest, _) = Board(steamKnown: true);
             Assert.True(0.0016 * 0.98 * fleet / w.Regions.Count > 6, "前提：汽船だけの船隊の州ごとの燃料の量が小さすぎる");
             foreach (var r in w.Regions) { r.Markets[Catalog.CrudeOilId].LastProduced = 1; r.Markets[Catalog.CrudeOilId].Price = 0.1; }
-            w.ShipCapacity = fleet; w.ShipSteamShare = new Share(steamFleet ? 1 : 0); b[0].LastTradePotential = fleet;
+            w.ShipCapacity = steamFleet ? fleet / 2.5 : fleet; w.ShipSteamShare = new Share(steamFleet ? 1 : 0); SeaBoard.Pot(b[0], fleet);
             Put(rest[0], Steam, 1e4, 1.0); Put(rest[1], Sail, 1e4, 1.0);   // 1 容量あたり：帆船 0.0333・汽船は原油なら 0.0133＋0.0053・石炭なら 0.0133＋0.04
             Transport.Step(w, c);
             double units = 0.02 * fleet / Cap;
@@ -317,7 +317,7 @@ public class ShipBuyNationTests
     }
 }
 
-/// <summary>国×年の表 trnation_s の右端の 7 列（商船の買いの行き先）の中身を、手の数と 1 列ずつ比べる。盤は ShipBuyNationTests と同じで、7 つの値が全て違う＝列の取り違えはどれも赤になる。</summary>
+/// <summary>国×年の表 trnation_s の 7 列（商船の買いの行き先・船の力の単位）の中身を、手の数と 1 列ずつ比べる。盤は ShipBuyNationTests と同じで、7 つの値が全て違う＝列の取り違えはどれも赤になる。</summary>
 [Collection("Instruments")]
 public class ShipBuyColumnTests
 {
@@ -335,7 +335,7 @@ public class ShipBuyColumnTests
             ShipBuyNationTests.Put(b[1], Catalog.SailingShipId, 2, 0.6); ShipBuyNationTests.Put(rest[0], Catalog.SteamshipId, 1, 1.0);
             b[0].Pops[b[0].MerchantPopIndex].SetSavings(3.1);
             Transport.Step(w, c);
-            var names = Instruments.TrNatHeader.Split('\t')[^7..];
+            var names = Instruments.TrNatHeader.Split('\t')[^12..^5];
             var vals = Instruments.ShipBuyCols(w).Split('\t').Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
             Assert.Equal(7, vals.Length);
             foreach (var (name, expect) in new[] { ("shipWantCapPerYear", 300.0), ("shipBoughtOwnCapPerYear", 30.0), ("shipBoughtOtherCapPerYear", 105.0), ("shipShortMoneyCapPerYear", 22.5),

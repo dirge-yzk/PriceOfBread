@@ -18,13 +18,68 @@ public static class Transport
             double s = (w.ShipSteamShare.Value * shipBefore + steamAdd) / w.ShipCapacity;
             w.ShipSteamShare = new Share(s >= 0 ? System.Math.Min(1.0, s) : 0.0);
         }
-        if (c.ShipFuelRate > 0) BuyShipFuel(w, c);
+        if (c.ShipSteamCoalPerMonth > 0) BuyShipFuel(w, c);
     }
 
-    /// <summary>商船の目標＝州の海の潜在量の和（前の四半期の最初の清算の LastTradePotential＝海の道で通った荷と、海が使えずに通らなかった荷の重さ）。陸の荷は数えない。本国と植民地の間の荷も、ほかの海の荷と同じにここで 1 度だけ数える。
-    /// 潜在量が 0 の国は 0（買わず減耗だけ）。係数なし（潜在量と容量は同じ単位＝律速率は容量÷潜在量）。船だけが読む（鉄道は RailTarget）。</summary>
+    /// <summary>商船の目標の船腹＝国の海の荷の全部を運ぶ帆船の時間の和÷船腹 1 あたりの働き（今の帆船と汽船の割合）。荷は前の四半期の最初の清算の、通った荷と、海が使えずに通らなかった荷。陸の荷は数えない。本国と植民地の間の荷も、ほかの海の荷と同じにここで 1 度だけ数える。
+    /// 荷が 0 の国は 0（買わず減耗だけ）。船だけが読む（鉄道は RailTarget）。</summary>
     internal static double Target(World w, Coefficients c)
-        => ShareBasis(w).TotalPot;
+    {
+        var work = SeaWorkOf(w, c);
+        return work.Sail(c) / work.Mix(w.ShipSteamShare, c);
+    }
+
+    /// <summary>州の海の荷のうち、港で待つ重さ＝海の潜在量−港の設備が待ちなしで通す分（設備 1＝月に重さ 1）。帆船も汽船も同じ＝設備は荷の扱いを速くする物で、船の種類を選ばない。</summary>
+    internal static double WaitWeight(Region r)
+    {
+        double p = System.Math.Max(0, r.LastTradePotential);
+        return p - System.Math.Min(System.Math.Max(0, r.PortCapacity), p);
+    }
+
+    /// <summary>州の港の待ちの割合（0＝全部が待ちなし・1＝設備なし）。荷がまだ無い州は、設備が在れば 0・無ければ 1。清算の頭と計器が読む。</summary>
+    internal static double WaitShare(Region r)
+        => r.LastTradePotential > 0 ? WaitWeight(r) / r.LastTradePotential : r.PortCapacity > 0 ? 0.0 : 1.0;
+
+    /// <summary>港の設備を足せば減る待ちが、まだ残っているか（設備＜潜在量）。港の投資の門（投資家と国庫）が読む＝残っていない港へは、船が足りなくても払わない。</summary>
+    internal static bool PortWaits(Region r) => r.PortCapacity < r.LastTradePotential;
+
+    /// <summary>重さ 1 の荷が片方の端の州から取る帆船の時間（月）＝(海の km÷速さ＋港の待ちの割合×港の月)÷2。両端で 1 回の片道になる。清算の成約がこれで海の残りを引く。</summary>
+    internal static double SailTimeOf(double weight, double seaKm, double wait, Coefficients c) => weight * (seaKm / c.ShipSailKmPerMonth + wait * c.ShipSailPortMonths) * 0.5;
+
+    /// <summary>州の海の荷が取る帆船の時間（月の荷×月）＝海の運び÷速さ＋港で待つ重さ×港の月÷2（海の運びは両端に半分ずつ・潜在量は両端に全部＝港の月を半分ずつ）。海の容量の取り分と、割譲の船の移しが読む。</summary>
+    internal static double SailTime(Region r, Coefficients c) => System.Math.Max(0, r.LastSeaHaul) / c.ShipSailKmPerMonth + WaitWeight(r) * c.ShipSailPortMonths * 0.5;
+
+    /// <summary>国の海の荷の仕事の量：Haul＝海の運びの和・Wait＝港で待つ重さの和・Weight＝潜在量の和。時間はこの 3 つの和から出す（州ごとの時間を足さない＝足す数が少なく、州の並びに依りにくい）。</summary>
+    internal readonly record struct SeaWork(double Haul, double Wait, double Weight)
+    {
+        /// <summary>帆船で全部を運ぶ時間の和。</summary>
+        internal double Sail(Coefficients c) => Haul / c.ShipSailKmPerMonth + Wait * c.ShipSailPortMonths * 0.5;
+        /// <summary>汽船で全部を運ぶ時間の和。</summary>
+        internal double Steam(Coefficients c) => Haul / c.ShipSteamKmPerMonth + Wait * c.ShipSteamPortMonths * 0.5;
+        /// <summary>汽船 1 隻が帆船の何隻分の仕事をするか＝時間の和の比。荷の無い国は、港の月の比。</summary>
+        internal double SteamMult(Coefficients c) { double t = Steam(c); return t > 0 ? Sail(c) / t : c.ShipSailPortMonths / c.ShipSteamPortMonths; }
+        /// <summary>船腹 1 あたりの働き（帆船＝1）。steam＝船腹の内の汽船の割合。</summary>
+        internal double Mix(Share steam, Coefficients c) { double s = steam.Value; return 1.0 - s + s * SteamMult(c); }
+        /// <summary>汽船の時間の内、海にいる割合（石炭を焚く割合）。荷の無い国は 0。</summary>
+        internal double AtSeaShare(Coefficients c) { double t = Steam(c); return t > 0 ? Haul / c.ShipSteamKmPerMonth / t : 0.0; }
+    }
+
+    internal static SeaWork SeaWorkOf(World w, Coefficients c)
+    {
+        double haul = 0, wait = 0, weight = 0;
+        foreach (var r in w.Regions) { haul += System.Math.Max(0, r.LastSeaHaul); wait += WaitWeight(r); weight += System.Math.Max(0, r.LastTradePotential); }
+        return new SeaWork(haul, wait, weight);
+    }
+
+    /// <summary>国の船の力＝船腹×船腹 1 あたりの働き（帆船の時間の単位）。清算の海の容量と、運賃の配りが読む。</summary>
+    internal static double ShipPower(World w, Coefficients c) => w.ShipCapacity * SeaWorkOf(w, c).Mix(w.ShipSteamShare, c);
+
+    /// <summary>今の船が 1 か月に運べる重さ（両端で数えた重さ＝潜在量と同じ数え方）＝船の力÷荷の重さ 1 あたりの平均の時間。国の荷が遠いほど船も力も増えるので、遠さは消える。荷の無い国は港の月だけで割る。AI の土地の損得の見込みだけが読む。</summary>
+    internal static double CarryWeight(World w, Coefficients c, in SeaWork work)
+    {
+        double t = work.Sail(c), per = t > 0 && work.Weight > 0 ? t / work.Weight : c.ShipSailPortMonths * 0.5;
+        return w.ShipCapacity * work.Mix(w.ShipSteamShare, c) / per;
+    }
 
     /// <summary>鉄道の目標＝州の陸の潜在量の和（正の物・LastLandPotential＝陸の道で通った荷と、海の道で通った荷のうち内陸の端の州の分）。
     /// 月の歩の線路の買い（Step）と清算の φ の need（BilateralMarket の railTgtN）が読む。</summary>
@@ -61,32 +116,26 @@ public static class Transport
         mv?.End(r);   // 州の線路は Region.RailTrack に付いて移る＝国の容量を割らない（控えだけ）
     }
 
-    /// <summary>州の海の容量（1 か月の清算が運べる重さ・純関数）＝国の船×海の潜在量の取り分＋港の設備。港の州も内陸の州も同じ式。海の道の成約だけがこれを使う（陸の荷は値段だけで減る）。</summary>
-    internal static double SeaCapacity(double shipCapNat, double share, double portBonus) => shipCapNat * share + portBonus;
-
-    /// <summary>船と港の側の取り分の基底＝州の海の潜在量の和。</summary>
-    internal static (double Even, double TotalPot) ShareBasis(World w)
+    /// <summary>船の側の取り分の基底＝州の帆船の時間（SailTime）の和。州の海の容量＝国の船の力×取り分（港の設備は待ちの側で効いている＝足さない）。海の道の成約だけがこれを使う（陸の荷は値段だけで減る）。</summary>
+    internal static (double Even, double TotalTime) ShareBasis(World w, Coefficients c)
     {
-        int activeCount = w.Regions.Count;
-        double evenShare = activeCount > 0 ? 1.0 / activeCount : 1.0;
-        double totalPot = 0;
-        foreach (var r in w.Regions) totalPot += System.Math.Max(0, r.LastTradePotential);
-        return (evenShare, totalPot);
+        int n = w.Regions.Count; var work = SeaWorkOf(w, c);
+        return (n > 0 ? 1.0 / n : 1.0, work.Sail(c));
     }
 
     /// <summary>清算の海の容量の取り分の基底＝港が凍っていない州（Region.LastPortFrozen を清算の頭が先に書く）だけの和。凍った州は船を使わないので取り分を持たず、残りの州で配り直す（和は 1）。</summary>
-    internal static (double Even, double TotalPot) OpenShareBasis(World w)
+    internal static (double Even, double TotalTime) OpenShareBasis(World w, Coefficients c)
     {
-        int open = 0; double totalPot = 0;
-        foreach (var r in w.Regions) if (!r.LastPortFrozen) { open++; totalPot += System.Math.Max(0, r.LastTradePotential); }
-        return (open > 0 ? 1.0 / open : 0.0, totalPot);
+        int open = 0; double haul = 0, wait = 0;
+        foreach (var r in w.Regions) if (!r.LastPortFrozen) { open++; haul += System.Math.Max(0, r.LastSeaHaul); wait += WaitWeight(r); }
+        return (open > 0 ? 1.0 / open : 0.0, new SeaWork(haul, wait, 0).Sail(c));
     }
 
-    internal static double RegionShare((double Even, double TotalPot) b, Region r)
-        => b.TotalPot > 1e-9 ? System.Math.Max(0, r.LastTradePotential) / b.TotalPot : b.Even;
+    internal static double SeaShare((double Even, double TotalTime) b, Region r, Coefficients c)
+        => b.TotalTime > 1e-9 ? SailTime(r, c) / b.TotalTime : b.Even;
 
     /// <summary>(1137) 鉄道の need の取り分の基底（敷きと清算の φ だけが読む）。州の産出の比（分母＝GdpPerMonth・分子はその取り直しの控え）。
-    /// 取り分の規則は 2 本：清算の海の容量（凍った州を除く OpenShareBasis）・割譲の船の移し（ShareBasis）は海の潜在量の比（RegionShare）、鉄道の need だけがこの基底（別の量を 1 回ずつ数える）。</summary>
+    /// 取り分の規則は 2 本：清算の海の容量（凍った州を除く OpenShareBasis）・割譲の船の移し（ShareBasis）は帆船の時間の比（SeaShare）、鉄道の need だけがこの基底（別の量を 1 回ずつ数える）。</summary>
     internal static (double Even, double TotalPot) RailNeedBasis(World w, Coefficients c)
         => (w.Regions.Count > 0 ? 1.0 / w.Regions.Count : 1.0, w.GdpPerMonth.Value);
 
@@ -106,10 +155,10 @@ public static class Transport
     /// <summary>汽船の燃料を買う州か（商人か投資家の居る州）。燃料の買いと、船の選びの燃料の費用が同じ物を読む。</summary>
     private static bool BuysShipFuel(Region r) => (r.MerchantPopIndex >= 0 || r.InvestorPopIndex >= 0) && Catalog.CoalId < r.Markets.Length;
 
-    /// <summary>汽船の燃料の、州ごとの月の量（石炭の単位）。船隊に汽船が無いか、買う州が無ければ 0。</summary>
+    /// <summary>汽船の燃料の、州ごとの月の量（石炭の単位）＝汽船の隻数×1 隻の海の上の石炭×海にいる割合。船隊に汽船が無いか、荷が無いか、買う州が無ければ 0。</summary>
     private static double ShipFuelPerRegion(World w, Coefficients c)
     {
-        double totalWant = c.ShipFuelRate * w.ShipCapacity * w.ShipSteamShare.Value;
+        double totalWant = c.ShipSteamCoalPerMonth * SeaWorkOf(w, c).AtSeaShare(c) * (w.ShipCapacity * w.ShipSteamShare.Value / c.ShipLoadPerUnit);
         if (!(totalWant > 1e-9)) return 0;
         int regCount = 0;
         foreach (var r in w.Regions) if ((r.MerchantPopIndex >= 0 || r.InvestorPopIndex >= 0)) regCount++;
@@ -129,11 +178,12 @@ public static class Transport
         }
     }
 
-    /// <summary>汽船 1 容量あたりの一生の燃料の費用（国で 1 つ）＝燃料を買う州の、選んだ燃料の〈石炭 1 単位分の値段〉の平均×月の燃料÷月の減り。
+    /// <summary>汽船 1 隻の一生の燃料の費用（国で 1 つ）＝燃料を買う州の、選んだ燃料の〈石炭 1 単位分の値段〉の平均×1 隻の月の燃料（海にいる割合を掛けた物）÷月の減り。
     /// 売り手の州の石炭の値段は読まない。燃料の選びに渡す量は次に買う州ごとの量（船隊に汽船が無い間は 1）。足す順は州の番号の順。</summary>
     internal static double ShipFuelCost(World w, Coefficients c)
     {
-        if (!(c.ShipFuelRate > 0)) return 0;
+        double perShip = c.ShipSteamCoalPerMonth * SeaWorkOf(w, c).AtSeaShare(c);
+        if (!(perShip > 0)) return 0;
         double per = ShipFuelPerRegion(w, c);
         if (!(per > 0)) per = 1.0;
         double sum = 0; int n = 0;
@@ -143,7 +193,7 @@ public static class Transport
             var (fuelG, qty) = Colonial.ChooseFuelGood(r, c, per);
             sum += r.Markets[fuelG].Price * (qty / per); n++;
         }
-        return n == 0 ? 0 : c.ShipFuelRate * (sum / n) / c.TransportDecay;
+        return n == 0 ? 0 : perShip * (sum / n) / c.TransportDecay;
     }
 
     /// <summary>国の州を番号の順に並べた写し（足す順を州の並びに依らなくする）。</summary>
@@ -168,13 +218,14 @@ public static class Transport
     /// <summary>(1725) c215te 減耗の後の海運の容量（純関数）。月の歩（Step）と開幕の解き（Simulation.SolveOpeningTransport）が同じこの 1 本を読む。</summary>
     internal static double ShipAfterDecay(double cap, Coefficients c) => System.Math.Max(0, cap * (1 - c.TransportDecay));
 
-    /// <summary>(1725) c215te 船の買いの州ごとの量（1 単位の数・純関数）。(1885) c261sr ＝〈この月に沈んだ分（減耗の前の容量 capBefore−減耗の後の容量）＋(目標−capBefore)×建てる速さ〉÷1 単位の容量÷投資家の居る州の数。
+    /// <summary>(1725) c215te 船の買いの州ごとの量（帆船の隻数・純関数）。(1885) c261sr ＝〈この月に沈んだ分（減耗の前の容量 capBefore−減耗の後の容量）＋(目標−capBefore)×建てる速さ〉×船腹 1 あたりの働き÷帆船 1 隻の積む重さ÷投資家の居る州の数。
+    /// 働き（帆船と汽船の割合の混ぜ）を掛けるのは、足りない分を帆船の仕事で数えるため＝汽船で買えば隻数は汽船の倍だけ少なくて済む。
     /// 買い切れる時の月の後の容量＝capBefore＋r×(目標−capBefore)＝不動点が目標ちょうど（旧〈(目標−減耗の後の容量)×r〉は 0.898×目標に止まった）。容量が目標の r÷(r−d) 倍以上なら 0（船を売らない）。
     /// 1 単位の数が 0 以下か投資家の居る州が無ければ 0（(2100) c313ds 塵の桁の崖 1e-9 を消した）。月の歩（BuyShips）と開幕の解き（解いた容量の保ちの買い）が同じこの 1 本を読む。</summary>
     internal static double ShipWantPerRegion(World w, Coefficients c, double target, double capBefore)
     {
         double sunk = capBefore - ShipAfterDecay(capBefore, c);
-        double gapUnits = (sunk + (target - capBefore) * c.TransportBuildRate) / c.TransportCapPerUnit;
+        double gapUnits = (sunk + (target - capBefore) * c.TransportBuildRate) * SeaWorkOf(w, c).Mix(w.ShipSteamShare, c) / c.ShipLoadPerUnit;
         if (gapUnits <= 0) return 0;
         int regCount = 0;
         foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) regCount++;
@@ -191,18 +242,18 @@ public static class Transport
         return own.Name.Length > 0 ? own.LandKm : double.PositiveInfinity;
     }
 
-    /// <summary>船の市場の、国で 1 つの読み：SteamMult＝汽船の容量の倍（門が閉じれば 0）・Fuel＝汽船 1 容量あたりの燃料の費用・SailOn と SteamOn＝国のどこかの州に在庫か流れ（前の月の産出＋輸入）のある財。</summary>
+    /// <summary>船の市場の、国で 1 つの読み：SteamMult＝汽船 1 隻が帆船の何隻分か（門が閉じれば 0）・Fuel＝汽船 1 隻の一生の燃料の費用・SailOn と SteamOn＝国のどこかの州に在庫か流れ（前の月の産出＋輸入）のある財。</summary>
     internal readonly record struct ShipView(double SteamMult, double Fuel, bool SailOn, bool SteamOn)
     {
-        /// <summary>1 単位の容量。</summary>
-        internal double Cap(Coefficients c, int g) => c.TransportCapPerUnit * (g == c.ShipTier2GoodId ? SteamMult : 1.0);
-        /// <summary>1 容量あたりの費用＝代金÷1 単位の容量＋燃料（汽船だけ）。売り手の並びと残りの需要の財の選びが同じこの 1 本を読む。</summary>
-        internal double Cost(Coefficients c, int g, double unit) => unit / Cap(c, g) + (g == c.ShipTier2GoodId ? Fuel : 0.0);
+        /// <summary>1 隻の船の力（帆船の時間の単位）＝積む重さ×汽船の倍。</summary>
+        internal double Power(Coefficients c, int g) => c.ShipLoadPerUnit * (g == c.ShipTier2GoodId ? SteamMult : 1.0);
+        /// <summary>船の力 1 あたりの費用＝(代金＋燃料〔汽船だけ〕)÷1 隻の船の力。売り手の並びと残りの需要の財の選びが同じこの 1 本を読む。</summary>
+        internal double Cost(Coefficients c, int g, double unit) => (unit + (g == c.ShipTier2GoodId ? Fuel : 0.0)) / Power(c, g);
     }
 
     internal static ShipView ViewShips(World w, Coefficients c)
     {
-        double steamMult = c.ShipTier2CapMult * Discovery.GoodGate(w.Region, c.ShipTier2GoodId);
+        double steamMult = SeaWorkOf(w, c).SteamMult(c) * Discovery.GoodGate(w.Region, c.ShipTier2GoodId);
         bool sail = false, steam = false;
         foreach (var r in w.Regions)
             foreach (int g in c.ShipGoodIds)
@@ -216,7 +267,7 @@ public static class Transport
         return new ShipView(steamMult, steam ? ShipFuelCost(w, c) : 0.0, sail, steam);
     }
 
-    /// <summary>州が欲しがる船の財＝国のどこかに在庫か流れのある財のうち、この州の値段で 1 容量あたりが一番安い物（無ければ帆船）。買い切れなかった残りの需要の記帳と、開幕の解き（Simulation.SolveOpeningTransport）が読む。</summary>
+    /// <summary>州が欲しがる船の財＝国のどこかに在庫か流れのある財のうち、この州の値段で船の力 1 あたりが一番安い物（無ければ帆船）。買い切れなかった残りの需要の記帳と、開幕の解き（Simulation.SolveOpeningTransport）が読む。</summary>
     internal static int ShipGoodWanted(Region r, Coefficients c, in ShipView v)
     {
         int pick = -1, sail = -1; double best = 0;
@@ -232,10 +283,10 @@ public static class Transport
         return pick >= 0 ? pick : sail;
     }
 
-    /// <summary>船の売り手 1 つ＝州×財。Cost＝1 容量あたりの費用（港までの陸の運賃と燃料を含む）・Src＝代金と運賃の率（買いの側 ProcureNationalFrom に渡す）。</summary>
-    internal readonly record struct ShipSeller(int Good, double Cap, double Cost, NationalSrc Src);
+    /// <summary>船の売り手 1 つ＝州×財。Power＝1 隻の船の力・Cost＝船の力 1 あたりの費用（港までの陸の運賃と燃料を含む）・Src＝代金と運賃の率（買いの側 ProcureNationalFrom に渡す）。</summary>
+    internal readonly record struct ShipSeller(int Good, double Power, double Cost, NationalSrc Src);
 
-    /// <summary>国の中の船の売り手を 1 容量あたりの費用の安い順に並べる（同じ費用は州の番号の順・買わない）。買い手の州の場所は費用に入らない＝船は港から自分で走る。
+    /// <summary>国の中の船の売り手を船の力 1 あたりの費用の安い順に並べる（同じ費用は州の番号の順・買わない）。買い手の州の場所は費用に入らない＝船は港から自分で走る。
     /// 内陸の州は、港までの陸の運賃（線路の買いと同じ率・距離は清算と同じ港まで・倍率は清算の港までの脚と同じ売り手の州の陸の倍率）が代金に乗る。海へ出る港の無い州は入らない。</summary>
     internal static List<ShipSeller> ShipSellers(World w, Coefficients c, in ShipView v)
     {
@@ -258,21 +309,21 @@ public static class Transport
                     double fr = c.FreightRatePer10Mm * (km * k) / Diplomacy.DistanceNormKm;
                     src = new NationalSrc(r, m.Price * (1.0 + fr), fr, k, railK, 0, 0);
                 }
-                l.Add(new ShipSeller(g, v.Cap(c, g), v.Cost(c, g, src.Unit), src));
+                l.Add(new ShipSeller(g, v.Power(c, g), v.Cost(c, g, src.Unit), src));
             }
         }
         l.Sort((x, y) => { int d = x.Cost.CompareTo(y.Cost); if (d == 0) d = x.Src.Src!.Id.CompareTo(y.Src.Src!.Id); return d != 0 ? d : x.Good.CompareTo(y.Good); });
         return l;
     }
 
-    /// <summary>船の買い手の州 1 つの、この月の控え（月の歩の中だけ）。Rem＝まだ欲しい量（容量の単位）・Bud＝月の初めの貯蓄から使った分を引いた残り・X＝今の売り手への注文（容量の単位）・Short＝その注文が貯蓄で決まった。</summary>
+    /// <summary>船の買い手の州 1 つの、この月の控え（月の歩の中だけ）。Rem＝まだ欲しい量（船の力＝帆船の時間の単位）・Bud＝月の初めの貯蓄から使った分を引いた残り・X＝今の売り手への注文（船の力）・Short＝その注文が貯蓄で決まった。</summary>
     private sealed class ShipBuyer(Region r, Pop payer, double want)
     {
         internal readonly Region R = r; internal readonly Pop Payer = payer;
         internal double Rem = want, Bud = Budget(payer), X; internal bool Short;
     }
 
-    /// <summary>船の買い（国の容量へ足す）。買い手＝投資家の居る州（量は均等・払うのは商人、居なければ投資家）、売り手＝同じ国の船の在庫のある州を 1 容量あたりの費用の安い順（ShipSellers）。
+    /// <summary>船の買い（国の船腹へ、買った隻数×積む重さを足す）。買い手＝投資家の居る州（量は均等・払うのは商人、居なければ投資家）、売り手＝同じ国の船の在庫のある州を船の力 1 あたりの費用の安い順（ShipSellers）。欲しい量は船の力で数える。戻り値＝足した船腹と、その内の汽船。
     /// 売り手の並びは全ての買い手で同じ＝安い売り手から順に、買い手ごとの〈残りの量〉と〈残りの貯蓄で払える量〉の小さい方を足し、在庫が足りなければ全員を同じ比で縮める。足す順は州の番号の順＝結果は州の並びに依らない（線路のある内陸の売り手の運賃だけは、国の産出の和と線路の目標の和を州の並びのまま足すので、並びを変えると丸めの桁が動きうる）。貯蓄は月の初めの額で読む。
     /// 需要の記帳：買えた分は売り手の州（Procure が記す）。買い切れず、まだ払える残りは買い手の州の 1 つの財（ShipGoodWanted）に記す＝品切れの合図。払えない残りは記さない。</summary>
     private static (double Total, double Steam) BuyShips(World w, Coefficients c, double target, double shipPreDecay)
@@ -283,7 +334,7 @@ public static class Transport
         var buyers = new List<ShipBuyer>();
         foreach (var r in ById(w))
             if (r.InvestorPopIndex >= 0)
-                buyers.Add(new ShipBuyer(r, r.Pops[r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex], perUnit * c.TransportCapPerUnit));
+                buyers.Add(new ShipBuyer(r, r.Pops[r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex], perUnit * c.ShipLoadPerUnit));
         var view = ViewShips(w, c);   // 残りの需要の財の候補は、買う前の盤で読む
         var rec = Instruments.On ? Instruments.ShipBuyOf(w) : null;
         w.Cost[CostLedger.TransportBuyScans] += w.Regions.Count * c.ShipGoodIds.Length;   // 計算量の台帳（診断）：売り手の並びで見た州×財と、下の売り手×買い手（計算に触れない）
@@ -294,39 +345,39 @@ public static class Transport
             double ask = 0;
             foreach (var b in buyers)
             {
-                double can = b.Bud / s.Src.Unit * s.Cap;
+                double can = b.Bud / s.Src.Unit * s.Power;
                 b.Short = can < b.Rem;
                 b.X = b.Short ? can : b.Rem;
                 if (!(b.X > 0)) b.X = 0;
                 ask += b.X;
             }
             if (!(ask > 0)) break;   // 全員が買い終えたか、貯蓄が尽きた
-            double stock = from.Markets[s.Good].Stock * s.Cap, f = stock < ask ? stock / ask : 1.0;
+            double stock = from.Markets[s.Good].Stock * s.Power, f = stock < ask ? stock / ask : 1.0;
             foreach (var b in buyers)
             {
                 if (!(b.X > 0)) continue;
-                double x = b.X * f, q = x / s.Cap;
-                double add = ProcureNationalFrom(w, s.Good, q, b.Payer, s.Src) * s.Cap;
+                double x = b.X * f, q = x / s.Power;
+                double got = ProcureNationalFrom(w, s.Good, q, b.Payer, s.Src), add = got * c.ShipLoadPerUnit;
                 b.Rem = System.Math.Max(0, b.Rem - x);   // 割り当てで引く（買えた量の丸めを次の売り手へ回さない）
                 b.Bud = b.Short && f >= 1.0 ? 0.0 : System.Math.Max(0, b.Bud - q * s.Src.Unit);
                 if (!(add > 0)) continue;
                 w.ShipCapacity += add; addTotal += add;
-                rec?.Bought(b.R, from, s.Good == c.ShipTier2GoodId, add);
+                rec?.Bought(b.R, from, s.Good == c.ShipTier2GoodId, got * s.Power);
                 if (s.Good == c.ShipTier2GoodId) addSteam += add;
             }
         }
         foreach (var b in buyers)
         {
             int g = ShipGoodWanted(b.R, c, view);
-            double cap = view.Cap(c, g), noted = 0;
+            double power = view.Power(c, g), noted = 0;
             if (!(b.Rem <= 0) && g >= 0)
             {
                 var m = b.R.Markets[g];
-                double q = b.Rem / cap;
+                double q = b.Rem / power;
                 noted = m.Price > 0 ? System.Math.Min(q, b.Bud / m.Price) : q;
                 m.LastDemand += noted;
             }
-            rec?.Left(perUnit * c.TransportCapPerUnit, b.Rem, noted * cap);
+            rec?.Left(perUnit * c.ShipLoadPerUnit, b.Rem, noted * power);
         }
         return (addTotal, addSteam);
     }

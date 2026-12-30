@@ -132,7 +132,7 @@ public class OverbuyAheadTests
     public void T7_着いた荷は次の月に損を出さずに売れる()
     {
         var b = SeaLandFreightTests.Make(); var c = b.Sim.Coef; var s = Ports(b, Uk)[0]; var t = Ports(b, Fr)[0]; const double d = 1000;
-        c.FreightRatePer10Mm = 2.0; b.Nation(t).Tariff = 0.3; b.Nation(s).ShipCapacity = 1;
+        c.FreightRatePer10Mm = 2.0; b.Nation(t).Tariff = 0.3;
         foreach (double f in new[] { 1.4, 1.6, 2.0 })
         {
             c.TransportWeightMarginScale = 40.0; Factor(b, s, t, f); Seller(b, s, t, 0.5, 1e9); Buyer(b, t, 20, d); b.Step();
@@ -163,7 +163,7 @@ public class OverbuyAheadTests
     [Fact]
     public void T10_通らなかった量も売る月の値段で止まる()
     {
-        var b = SeaLandFreightTests.Make(); var s = Ports(b, Uk)[0]; var t = Ports(b, Fr)[0]; s.PortCapacity = 0; t.PortCapacity = 0;
+        var b = SeaLandFreightTests.Make(); var s = Ports(b, Uk)[0]; var t = Ports(b, Fr)[0]; b.Cap[s] = 0; b.Cap[t] = 0;
         Factor(b, s, t, 1.2); Seller(b, s, t, 12, 1e9); Buyer(b, t, 20, 1000); b.Step();
         Assert.Equal(0.0, b.M(t).LastImport); Assert.InRange(b.SeaPot(t) / 1000, 0.11, 0.15); Assert.Equal(b.SeaPot(t), b.SeaPot(s), 6);
     }
@@ -197,7 +197,7 @@ public class OverbuyAheadTests
     public void T19_通らなかった量は一番安い払いで止まる(double farPrice)
     {
         var b = SeaLandFreightTests.Make(); var t = Ports(b, Fr)[0]; var by = Ports(b, Uk).OrderBy(r => b.F(r, t, false)).ToList(); var near = by[0]; var far = by[^1];
-        var fr = Costly(b, t, far, 3.0); b.Sim.Coef.TransportWeightMarginScale = 0; t.PortCapacity = 0;
+        var fr = Costly(b, t, far, 3.0); b.Sim.Coef.TransportWeightMarginScale = 0; b.Cap[t] = 0;
         double p = 6.8 / (1.3 + fr(near)), payFar = farPrice * p * (1.3 + fr(far)); Assert.True(payFar > 1.15 * 6.8, $"盤の前提：払いが分かれない（{payFar}）");
         Seller(b, near, t, p, 1e9); Seller(b, far, t, farPrice * p, 1e9); Buyer(b, t, 8, 1000); b.Step();
         double lo = Star(8, 6.8 * 1.031, 0, Need(8)), hi = Star(8, 6.8 * 0.97, 0, Need(8)), hiFar = Star(8, payFar * 0.97, 0, Need(8));
@@ -236,7 +236,7 @@ public class OverbuyAheadTests
         var b = SeaLandFreightTests.Make(); var (s, t) = SeaLandFreightTests.SeaPairWithLand(b);
         Factor(b, s, t, 1.2); double fs = b.F(s, t, false), fl = b.F(s, t, true), pay1 = 12 / fs, pay2 = 12 / fl;
         Assert.True(pay2 < 0.95 * pay1, $"盤の前提：陸の払いが下がらない（{pay1} → {pay2}）");
-        t.PortCapacity = 50 * b.W; Seller(b, s, t, 0.5, 1e9); Buyer(b, t, 12, 1000); b.Step();
+        b.Cap[t] = 50 * b.W; Seller(b, s, t, 0.5, 1e9); Buyer(b, t, 12, 1000); b.Step();
         double lo = Star(12, pay2 * 1.031, 0, Need(12)), hi = Star(12, pay2 * 0.97, 0, Need(12)), sea = Star(12, pay1 * 0.97, 0, Need(12)), got = b.M(t).Stock / 1000;
         Assert.True(lo > sea, $"盤の前提：海と陸の止まる所が分かれない（{sea}・{lo}）"); Assert.InRange(got, lo, hi);
     }

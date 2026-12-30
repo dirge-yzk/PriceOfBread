@@ -1,0 +1,29 @@
+n0 壊さない（組 A の対照）	試験 61・赤 0	緑	
+m1 km を両端に丸ごと（予定 H1）	試験 26・赤 5	予定の盤が赤	SeaHaulTests.H1_H2_荷の時間は遠さと港の待ちの両端に半分ずつ(km: 2000, want: 77.599999999999994)・SeaHaulTests.H1_H2_荷の時間は遠さと港の待ちの両端に半分ずつ(km: 8000, want: 145.30000000000001)・SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 0.80000000000000004)・SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 1)・SeaHaulTests.H25b_順番待ちの行の荷は運びも同じ倍で立つ(ships: 1000000000)
+m2 港の月を抜く（州の時間）（予定 H2・H4）	試験 26・赤 18	予定の盤が赤	SeaHaulTests.H15_開幕の解きの次の月に船腹が動かない・SeaHaulTests.H19_同じ仕事の帆船と汽船は同じ運賃を受け取る・SeaHaulTests.H1_H2_荷の時間は遠さと港の待ちの両端に半分ずつ(km: 2000, want: 77.599999999999994)・SeaHaulTests.H1_H2_荷の時間は遠さと港の待ちの両端に半分ずつ(km: 8000, want: 145.30000000000001)・SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 0.80000000000000004)・SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 1)・SeaHaulTests.H23_土地の損得の船の見込みは国の荷の遠さに依らない・SeaHaulTests.H23b_汽船の混ざった船隊の見込みは手の数と計器に合う・SeaHaulTests.H24_両端の設備が違えば端ごとに違う時間を引く・SeaHaulTests.H25_通らなかった荷も海の運びに立つ・SeaHaulTests.H26_汽船は帆船と同じ重さを積み_倍の分だけ少ない隻数で足りる・SeaHaulTests.H27_海の残りに丸めの塵が出る船腹でも通らなかった荷が立つ(buyerEnd: False)・SeaHaulTests.H27_海の残りに丸めの塵が出る船腹でも通らなかった荷が立つ(buyerEnd: True)・SeaHaulTests.H3_遠い荷ほど同じ船で少なく通る(km: 2000, want: 128.90000000000001)・SeaHaulTests.H3_遠い荷ほど同じ船で少なく通る(km: 8000, want: 68.799999999999997)・SeaHaulTests.H4_汽船の倍は荷の遠さから出る(km: 2000, want: 2.9609999999999999)・SeaHaulTests.H4_汽船の倍は荷の遠さから出る(km: 8000, want: 2.7789999999999999)・SeaHaulTests.H5_港の設備は待つ荷を減らす
+m3 残りを重さで引く（予定 H3）	試験 26・赤 7	予定の盤が赤	SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 0.80000000000000004)・SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 1)・SeaHaulTests.H24_両端の設備が違えば端ごとに違う時間を引く・SeaHaulTests.H27_海の残りに丸めの塵が出る船腹でも通らなかった荷が立つ(buyerEnd: False)・SeaHaulTests.H27_海の残りに丸めの塵が出る船腹でも通らなかった荷が立つ(buyerEnd: True)・SeaHaulTests.H3_遠い荷ほど同じ船で少なく通る(km: 2000, want: 128.90000000000001)・SeaHaulTests.H3_遠い荷ほど同じ船で少なく通る(km: 8000, want: 68.799999999999997)
+m4 汽船の倍を 2.5 に戻す（予定 H4）	試験 26・赤 5	予定の盤が赤	SeaHaulTests.H19_同じ仕事の帆船と汽船は同じ運賃を受け取る・SeaHaulTests.H21_待ちが無ければ港の月は何にも効かない・SeaHaulTests.H26_汽船は帆船と同じ重さを積み_倍の分だけ少ない隻数で足りる・SeaHaulTests.H4_汽船の倍は荷の遠さから出る(km: 2000, want: 2.9609999999999999)・SeaHaulTests.H4_汽船の倍は荷の遠さから出る(km: 8000, want: 2.7789999999999999)
+m5 港の設備を容量へ足す（予定 H20）	試験 26・赤 2	予定の盤が赤	SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 0.80000000000000004)・SeaHaulTests.H24_両端の設備が違えば端ごとに違う時間を引く
+m6 設備を待ちから引かない（予定 H5）	試験 26・赤 6	予定の盤が赤	SeaHaulTests.H15_開幕の解きの次の月に船腹が動かない・SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 0.80000000000000004)・SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 1)・SeaHaulTests.H21_待ちが無ければ港の月は何にも効かない・SeaHaulTests.H24_両端の設備が違えば端ごとに違う時間を引く・SeaHaulTests.H5_港の設備は待つ荷を減らす
+m7 石炭を海にいる割合なしで焚く（予定 H6）	試験 26・赤 2	予定の盤が赤	SeaHaulTests.H23b_汽船の混ざった船隊の見込みは手の数と計器に合う・SeaHaulTests.H6_汽船の石炭は海にいる割合に比例する
+m8 凍った時に運びへ 0 を書く（予定 SeaLandFreightTests.H1・SeaLandFreightTests.H2）	試験 27・赤 2	予定の盤が赤	SeaLandFreightTests.H1_凍った港は海の潜在量を残し船の取り分は凍らない港が使い春に戻る・SeaLandFreightTests.H2_助走では凍った港の海の荷が通らなかった荷として立ち_ふだんの冬は前の値が残る
+m9 運賃を船腹の比で配る（予定 H19）	試験 26・赤 1	予定の盤が赤	SeaHaulTests.H19_同じ仕事の帆船と汽船は同じ運賃を受け取る
+m10 律速率の分母を重さのまま（予定 H20）	試験 26・赤 4	予定の盤が赤	SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 0.80000000000000004)・SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 1)・SeaHaulTests.H3_遠い荷ほど同じ船で少なく通る(km: 2000, want: 128.90000000000001)・SeaHaulTests.H3_遠い荷ほど同じ船で少なく通る(km: 8000, want: 68.799999999999997)
+m11a 港の門を足さない（投資家）（予定 H22）	試験 26・赤 1	予定の盤が赤	SeaHaulTests.H22_待ちの残っていない港へは投資家も国庫も払わない(shortBy: 0, pays: False)
+m11b 港の門を足さない（国庫）（予定 H22）	試験 26・赤 1	予定の盤が赤	SeaHaulTests.H22_待ちの残っていない港へは投資家も国庫も払わない(shortBy: 0, pays: False)
+m12 見込みが船腹をそのまま読む（予定 H23）	試験 26・赤 2	予定の盤が赤	SeaHaulTests.H23_土地の損得の船の見込みは国の荷の遠さに依らない・SeaHaulTests.H23b_汽船の混ざった船隊の見込みは手の数と計器に合う
+m13a 通らなかった荷の運びを足さない（買い手）（予定 H25）	試験 26・赤 4	予定の盤が赤	SeaHaulTests.H25_通らなかった荷も海の運びに立つ・SeaHaulTests.H25b_順番待ちの行の荷は運びも同じ倍で立つ(ships: 0)・SeaHaulTests.H3_遠い荷ほど同じ船で少なく通る(km: 2000, want: 128.90000000000001)・SeaHaulTests.H3_遠い荷ほど同じ船で少なく通る(km: 8000, want: 68.799999999999997)
+m13b 通らなかった荷の運びを足さない（売り手）（予定 H25）	試験 26・赤 3	予定の盤が赤	SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 0.80000000000000004)・SeaHaulTests.H25_通らなかった荷も海の運びに立つ・SeaHaulTests.H25b_順番待ちの行の荷は運びも同じ倍で立つ(ships: 0)
+m14 買った汽船を力のまま船腹へ足す（予定 H26）	試験 26・赤 1	予定の盤が赤	SeaHaulTests.H26_汽船は帆船と同じ重さを積み_倍の分だけ少ない隻数で足りる
+m15 港の待ちを両端で同じに読む（予定 H24）	試験 26・赤 3	予定の盤が赤	SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 0.80000000000000004)・SeaHaulTests.H20_船腹と目標の比がどの港の律速率にもなる(fill: 1)・SeaHaulTests.H24_両端の設備が違えば端ごとに違う時間を引く
+m16a 順番待ちの倍を落とす（売り手の通らなかった荷の km）（予定 H25b）	試験 26・赤 1	予定の盤が赤	SeaHaulTests.H25b_順番待ちの行の荷は運びも同じ倍で立つ(ships: 0)
+m16b 順番待ちの倍を落とす（買い手の通らなかった荷の運び）（予定 H25b）	試験 26・赤 1	予定の盤が赤	SeaHaulTests.H25b_順番待ちの行の荷は運びも同じ倍で立つ(ships: 0)
+m16c 順番待ちの倍を落とす（通った荷の運び）（予定 H25b）	試験 26・赤 1	予定の盤が赤	SeaHaulTests.H25b_順番待ちの行の荷は運びも同じ倍で立つ(ships: 1000000000)
+m17 海の残りの塵を残す（予定 H27(buyerEnd: False)・H27(buyerEnd: True)）	試験 26・赤 2	予定の盤が赤	SeaHaulTests.H27_海の残りに丸めの塵が出る船腹でも通らなかった荷が立つ(buyerEnd: False)・SeaHaulTests.H27_海の残りに丸めの塵が出る船腹でも通らなかった荷が立つ(buyerEnd: True)
+x0 壊さない（組 B の対照）	試験 5・赤 0	緑	
+x1 買い手の海が開いていても買い手の側へ書く（予定 H27(buyerEnd: False)・SeaLandFreightTests.B4）	試験 53・赤 5	予定の盤が赤	SeaHaulTests.H27_海の残りに丸めの塵が出る船腹でも通らなかった荷が立つ(buyerEnd: False)・SeaLandFreightTests.B4_売り手だけ海が0なら使える海の着値が値段を決め買い手の海の潜在量には立たない・SeaLandFreightTests.B5_海が使えなくても陸でつながる相手とは陸の着値で成約する・SeaLandFreightTests.C5_薄い在庫は安い順に欲しい量まで積む・SeaLandFreightTests.H2_助走では凍った港の海の荷が通らなかった荷として立ち_ふだんの冬は前の値が残る
+x2 番でない行の眠りの印を付けない（予定 ClearingScopeTests.番でない）	試験 1・赤 1	予定の盤が赤	ClearingScopeTests.番でない不足だけの行は2回目の清算で走査し直さず自州価格が上がれば起きる
+x3 値上がりでも起きない（予定 ClearingScopeTests.番でない）	試験 1・赤 1	予定の盤が赤	ClearingScopeTests.番でない不足だけの行は2回目の清算で走査し直さず自州価格が上がれば起きる
+x4 月の列を 1 つずらす（予定 InstrumentsPeaceVaTests.月の列）	試験 6・赤 1	予定の盤が赤	InstrumentsPeaceVaTests.月の列は単独で選んでも全表の走りと一致し通しの月で年と組になる
+x5 計器が世界を動かす（予定 InstrumentsPeaceVaTests.月の列）	試験 6・赤 1	予定の盤が赤	InstrumentsPeaceVaTests.月の列は単独で選んでも全表の走りと一致し通しの月で年と組になる
+結び：壊し 26・数えた 26・予定の盤が赤 26・対照 n0 緑・x0 緑＝期待どおり

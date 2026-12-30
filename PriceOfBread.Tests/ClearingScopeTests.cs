@@ -64,7 +64,7 @@ public class ClearingScopeTests
     private static void NextMonth(int g, List<Region> sellers, List<Region> buyers)
     {
         foreach (var r in sellers) { var m = r.Markets[g]; m.LastExport = 0; m.LastImport = 0; }
-        foreach (var r in sellers.Concat(buyers)) r.LastTradePotential = 0;   // ★(407) 最初の清算が書いた潜在量で 2 回目の清算の容量の取り分が偏らない（旧の旗 TransportShareByPotential=0 の代わり）
+        foreach (var r in sellers.Concat(buyers)) r.LastTradePotential = r.LastSeaHaul = 0;   // ★(407) 最初の清算が書いた潜在量と海の運びで 2 回目の清算の容量の取り分が偏らない（旧の旗 TransportShareByPotential=0 の代わり）
         foreach (var r in buyers) { var m = r.Markets[g]; m.PrevImport = 1; m.LastImport = 0; m.LastExport = 0; m.Stock = 0; }
     }
 
@@ -158,7 +158,7 @@ public class ClearingScopeTests
             WakeByShortage(buyers, g);
             sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
             foreach (var r in sellers) { var m = r.Markets[g]; m.LastExport = 0; m.LastImport = 0; }
-            foreach (var r in sellers.Concat(buyers)) r.LastTradePotential = 0;   // ★(407) 最初の清算が書いた潜在量で 2 回目の清算の容量の取り分が偏らない（旧の旗 TransportShareByPotential=0 の代わり）
+            foreach (var r in sellers.Concat(buyers)) r.LastTradePotential = r.LastSeaHaul = 0;   // ★(407) 最初の清算が書いた潜在量と海の運びで 2 回目の清算の容量の取り分が偏らない（旧の旗 TransportShareByPotential=0 の代わり）
             foreach (var r in buyers) { var m = r.Markets[g]; m.PrevImport = 0; m.LastImport = 0; m.LastExport = 0; m.Stock = 0; m.LastShortage = 1; m.Price *= priceUp; }
             sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
             var set = new HashSet<int>();
@@ -442,7 +442,7 @@ public class ClearingScopePriceTests
         if (K == 0) buyer.Markets[g].ClearPartners = null;   // 覚えの無い行の対照
         double lp = buyer.Markets[g].Price;
         foreach (var r in sellers) { var m = r.Markets[g]; m.LastExport = 0; m.LastImport = 0; }
-        foreach (var r in sellers.Append(buyer)) r.LastTradePotential = 0;   // ★(407) 最初の清算が書いた潜在量で 2 回目の清算の容量の取り分が偏らない
+        foreach (var r in sellers.Append(buyer)) r.LastTradePotential = r.LastSeaHaul = 0;   // ★(407) 最初の清算が書いた潜在量と海の運びで 2 回目の清算の容量の取り分が偏らない
         { var m = buyer.Markets[g]; m.PrevImport = 1; m.LastImport = 0; m.LastExport = 0; m.Stock = 0; }
         if (K > 0 && xStockSlack >= 0) sellers[xi].Markets[g].Stock = sellers[xi].Markets[g].TargetStock + xStockSlack;   // 覚えの相手は少ししか売れない
         // 払った額＝買い手の州の家計の貯蓄の減り＋負債の増え（不足分の貸しは貯蓄と負債を同じだけ増やす）。2 回目の清算の前後だけで読む。
