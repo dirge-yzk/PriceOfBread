@@ -948,7 +948,9 @@ public class PlayHarnessTests
         civ[0].UnemploymentRate = new Share(0.2); civ[1].UnemploymentRate = new Share(0.5);
         var soldier = w.AllPops().FirstOrDefault(p => p.IsSoldier);
         if (soldier is not null) soldier.UnemploymentRate = new Share(0.9);   // 兵士の〈失業〉は数えない
-        double expectUn = 0.2 * civ[0].Size + 0.5 * civ[1].Size;
+        // (2414) c384led 失業者＝働きに出る人×率（標準の人口・食の充足 1＝女の参加 0.4 で 15〜64 歳の男 0.29648＋女 0.29648×0.4＋0.75×(0.02497＋0.02497×0.4)＝0.4412905）。旧は層の人数×率
+        foreach (var p in civ) { p.Ages = Pop.StdAges(); p.FoodNeed = 0; p.NeedTotal = 0; }
+        double expectUn = 0.4412905 * (0.2 * civ[0].Size + 0.5 * civ[1].Size);
         double civPop = w.AllPops().Where(p => !p.IsSoldier).Sum(p => p.Size);
         var sb = new System.Text.StringBuilder();
         PlayFacts.AppendUnemployment(sb, w);

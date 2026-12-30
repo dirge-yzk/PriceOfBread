@@ -17,9 +17,9 @@ public class TimeUseDisplayTests
     [Fact]
     public void D1_従業員の換算は丸ごと働く1人_労働の投入だけを数える()
     {
-        var p = new Producer { GoodId = 5, Inputs = [new Input(Catalog.LaborId, 0.5), new Input(Catalog.FarmLaborId, 0.5), new Input(1, 3.0)] };
+        var p = new Producer { GoodId = Catalog.IronOreId, Inputs = [new Input(Catalog.LaborId, 0.5), new Input(Catalog.FarmLaborId, 0.5), new Input(Catalog.CoalId, 3.0)] };
         Assert.Equal(2.0, ProductionFlow.LaborHeads(p, 14.0), 12);   // 14×0.5÷7＝1 を 2 つ・労働でない投入は数えない
-        Assert.Equal(0.0, ProductionFlow.LaborHeads(new Producer { GoodId = 5 }, 14.0), 12);
+        Assert.Equal(0.0, ProductionFlow.LaborHeads(new Producer { GoodId = Catalog.IronOreId }, 14.0), 12);
     }
 
     [Fact]
