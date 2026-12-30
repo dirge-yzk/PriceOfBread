@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>線 fx/shipmarket の計器：capskip_s の右端の 7 列（外国から来た船の道）と trnation_s の右端の 9 列（商船の払いと帆船の値段の底）。期待は手の数。</summary>
+/// <summary>線 fx/shipmarket の計器：capskip_s の右端の 7 列（外国から来た船の道。その右に線 fx/freightcost の 5 列）と trnation_s の右端の 9 列（商船の払いと帆船の値段の底）。期待は手の数。</summary>
 [Collection("Instruments")]
 public class ShipMarketInstrumentTests
 {
@@ -40,7 +40,7 @@ public class ShipMarketInstrumentTests
         Assert.Equal((0.0, 0.0), (f[Instruments.CkSpentSea], f[Instruments.CkSpentLand])); Assert.Equal((0.0, 0.0), (u[Instruments.CkShipSea], u[Instruments.CkNaval]));
         Assert.Equal((0.0, 0.0), (u[Instruments.CkShipPot], f[Instruments.CkShipPot]));   // 船は海を自分で走る＝海の潜在量に立たない
         var head = Instruments.CapskipHeaderText.Split('\t'); Assert.Equal(3 + Instruments.CkLen, head.Length);
-        Assert.Equal(new[] { "merchantShipSeaQty", "merchantShipLandQty", "merchantShipSeaInlandQty", "navalShipForeignQty", "shipSeaSpentSeaQty", "shipSeaSpentLandQty", "shipSeaPotentialWeight" }, head[^7..]);
+        Assert.Equal(new[] { "merchantShipSeaQty", "merchantShipLandQty", "merchantShipSeaInlandQty", "navalShipForeignQty", "shipSeaSpentSeaQty", "shipSeaSpentLandQty", "shipSeaPotentialWeight" }, head[(3 + Instruments.CkShipSea)..(3 + Instruments.CkCapAll)]);
         Assert.Equal("shipSeaPotentialWeight", head[3 + Instruments.CkShipPot]); Assert.Equal("navalShipForeignQty", head[3 + Instruments.CkNaval]);
     });
 

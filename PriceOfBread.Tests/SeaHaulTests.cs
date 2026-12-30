@@ -256,11 +256,11 @@ public class SeaHaulTests
         Near(100 * (6000 / VSail + PSail) / 2, Transport.Target(b.Nation(s), b.Sim.Coef), "目標");
     }
 
-    /// <summary>H25b：順番待ちの行（前の月の輸入も不足も無い行）は 4 四半期に 1 回だけ探し、その荷は 4 倍で立つ。海の運びも同じ 4 倍＝両端の海の運び÷潜在量は km の半分のまま（船が無くて通らなかった荷も、通った荷も）。</summary>
+    /// <summary>H25b：順番待ちの行（前の月の輸入も不足も無い行）は 4 四半期に 1 回だけ探し、その荷は実の量（1 倍）で立つ（線 fx/freightcost・旧は 4 倍）。両端の海の運び÷潜在量は km の半分のまま（船が無くて通らなかった荷も、通った荷も）。</summary>
     [Theory]
     [InlineData(0.0)]
     [InlineData(1e9)]
-    public void H25b_順番待ちの行の荷は運びも同じ倍で立つ(double ships)
+    public void H25b_順番待ちの行の荷は運びも潜在量も実の量で立つ(double ships)
     {
         int turns = 0;
         for (int q = 1; q <= 4; q++)
@@ -270,7 +270,7 @@ public class SeaHaulTests
             Assert.False(s.LastPortFrozen || t.LastPortFrozen, "前提：港が凍らない");
             if (!(t.LastTradePotential > 0)) continue;   // 番でない四半期
             turns++; Near(ships > 0 ? 100 : 0, b.M(t).LastImport * b.W, "通った重さ");
-            foreach (var r in new[] { s, t }) { Near(400, r.LastTradePotential, "潜在量は 4 倍"); Near(real / 2, r.LastSeaHaul / r.LastTradePotential, "海の運び÷潜在量＝km の半分"); }
+            foreach (var r in new[] { s, t }) { Near(100, r.LastTradePotential, "潜在量は 1 倍"); Near(real / 2, r.LastSeaHaul / r.LastTradePotential, "海の運び÷潜在量＝km の半分"); }
         }
         Assert.Equal(1, turns);
     }

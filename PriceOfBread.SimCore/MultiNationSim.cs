@@ -684,7 +684,7 @@ public sealed class MultiNationSim
         {
             int monthIdx = Calendar.MonthIndexOfMonthEndDay(_dayInQuarter);   // 0 or 1（2＝四半期末は下の既存呼び出し）
             ProbeSnap();
-            { long t1 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm = StageTimer.Begin(); Market.Step(Nations, _coef, clearingQuarter, firstClearingOfQuarter: monthIdx == 0); SmoothTradeValues(); StageTimer.End(StageTimer.MarketStep, tm); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t1); }
+            { long t1 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm = StageTimer.Begin(); Market.Step(Nations, _coef, clearingQuarter, firstClearingOfQuarter: monthIdx == 0, clearingOfQuarter: monthIdx + 1); SmoothTradeValues(); StageTimer.End(StageTimer.MarketStep, tm); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t1); }
             ProbeDiff("国際市場(月)");
         }
         // 順序は変えない。〔履歴 MultiNationSim.cs#76〕
@@ -704,7 +704,7 @@ public sealed class MultiNationSim
                 RewirePorts();   // 講和の割譲の直後＝この下の運河と清算が、動いた後の地図を読む（外交を止めた助走では地図は動かない）
             }
             long tCan = StageTimer.Begin(); StepCanals(); StageTimer.End(StageTimer.Canals, tCan); ProbeDiff("運河");   // 運河：各国の資本家が建設（§B）
-            { long t2 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm2 = StageTimer.Begin(); Market.Step(Nations, _coef, clearingQuarter, firstClearingOfQuarter: false); SmoothTradeValues(); StageTimer.End(StageTimer.MarketStep, tm2); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t2); } ProbeDiff("国際市場");          // 国際市場：州と州の二国間清算（実経路・比較優位）。四半期の第3清算＝累計を続ける（リセットしない）
+            { long t2 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm2 = StageTimer.Begin(); Market.Step(Nations, _coef, clearingQuarter, firstClearingOfQuarter: false, clearingOfQuarter: Calendar.MonthsPerQuarter); SmoothTradeValues(); StageTimer.End(StageTimer.MarketStep, tm2); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t2); } ProbeDiff("国際市場");          // 国際市場：州と州の二国間清算（実経路・比較優位）。四半期の第3清算＝累計を続ける（リセットしない）
             StepPorts(); ProbeDiff("港湾");                             // 港湾容量：混雑する港州を国家＋資本家が拡張（Market.Step の取扱高/律速を見て投資。〔履歴 MultiNationSim.cs#81〕
             ProbeDiff("海上保険");                // 海上保険：商人pop基金で通商破壊損失を分散（平時=保険料・封鎖時=保険金。〔履歴 MultiNationSim.cs#82〕（(1873) 保険料も消した＝この区切りに機構は無く、計器の区切りの名だけ残す）
             // 移民は総量保存だが時間の流れ（暦を止めた助走で人を動かさない）。〔履歴 MultiNationSim.cs#83〕

@@ -1,0 +1,32 @@
+"""fx/freightcost 突然変異の台本（段 1＝船と港が数える海の荷を、四半期の清算の平均の実の荷にする）。
+使い方：python -I -X utf8 mut_freightcost.py <使い捨ての木（この枝の写し）> <出力の表> [番号の並び 例 c1,c2,s3] ／ 番号の代わりに check＝宛て先だけを見る。
+c＝この線の壊し 14 件。ほかの 76 件は fxshipstack の表をそのまま読み、この線で字か意味の変わった 4 件だけ下の FIX で替える（a6 と a7＝〈順番待ちの倍を落とす〉は、倍を戻す壊しへ・a5 は売り手の側の km を落とす壊しへ・k25 は字だけ）。走らせ方・対照・当たりの決まりは fxshipstack の台本と同じ物を使う。"""
+import os, sys, types
+HERE = os.path.dirname(os.path.abspath(__file__)); P = os.path.join(HERE, '..', 'fxshipstack', 'mut_shipstack.py'); SRC = open(P, encoding='utf-8').read(); MARK = "\nif __name__ == '__main__':"; assert SRC.count(MARK) == 1
+m = types.ModuleType('mut_shipstack'); m.__file__ = P; exec(compile(SRC.split(MARK)[0], 'mut_shipstack.py', 'exec'), m.__dict__); B = m.B; MUT = m.MUT
+OWN = 'double hP = q * ks.SeaKm(pn, t, rowBase + pn);'; SEA = 'double wSea = qA * Ws;'; WC = 'double wC = q * Ws, hC = wC * kmP * 0.5;'; MEAN = 'k <= 1 ? x : mean + (x - mean) / k;'; FAIL = 'if (!dealtRow && !(wantSellQ + wantBuyQ > 0)) m.ClearFailLp = lp;'
+FIX = {
+ 'a5': ('通らなかった荷の km を落とす（売り手）', 'H25_', B, [(OWN, 'double hP = 0 * q * ks.SeaKm(pn, t, rowBase + pn);')]),
+ 'a6': ('順番待ちの倍を戻す（買い手の通らなかった荷）', 'H25b_', B, [(WC, 'double wC = q * Ws * potW, hC = wC * kmP * 0.5;')]),
+ 'a7': ('順番待ちの倍を戻す（通った荷の運びだけ）', 'H25b_', B, [(m.HS, 'double hS = wSea * potW * seaKmA * 0.5;')]),
+ 'k25': ('船の海の潜在量を立てる', 'B1_', B, [(SEA, 'double wSea = qA * Wg;')]),
+}
+MUT.update(FIX)
+NEW = [
+ ('順番待ちの倍を戻す（通った荷）', 'S10_ S20_', B, [(SEA, 'double wSea = qA * Ws * potW;')]),
+ ('順番待ちの倍を戻す（売り手の通らなかった荷）', 'H25b_', B, [('wS = kS * seaWant[s], hS', 'wS = kS * seaWantW[s], hS')]),
+ ('陸の脚の倍まで落とす', 'S20_', B, [('double wA = qA * Wg * potW;', 'double wA = qA * Wg;')]),
+ ('平均でなく最後の清算を書く', 'S21_', B, [(MEAN, 'x;')]),
+ ('四半期の頭で書き直さない', 'S21_', B, [(MEAN, 'mean + (x - mean) / 3;')]),
+ ('何回目かを渡さない（いつも 2 回目）', 'S21_', 'PriceOfBread.SimCore/InternationalMarket.cs', [('firstClearingOfQuarter ? 1 : clearingOfQuarter);', 'firstClearingOfQuarter ? 1 : 2);')]),
+ ('2・3 回目の通らない荷を捨てる（売り手）', 'S22_ S24_', B, [('if (!(seaWant[s] > 0)) continue;', 'if (thin || !(seaWant[s] > 0)) continue;')]),
+ ('2・3 回目の通らない荷を捨てる（買い手）', 'S22_ S25_', B, [('needB = !buyerSea && want - wantBuyQ > 0;', 'needB = !thin && !buyerSea && want - wantBuyQ > 0;')]),
+ ('2・3 回目に通った荷を数えない', 'S21_ S22_', B, [(SEA, 'double wSea = thin ? 0.0 : qA * Ws;')]),
+ ('船の訳で届かなかった行にも印を付ける', 'S23_', B, [(FAIL, 'if (!dealtRow) m.ClearFailLp = lp;')]),
+ ('値段の訳で買わなかった行に印を付けない', '不足で起きたが成約しない行は', B, [(FAIL, 'if (dealtRow) m.ClearFailLp = lp;')]),
+ ('見直しで同じ売り手を 2 度控える', 'S24_ S25_', B, [('for (int k = 0; k < seen; k++) if (sc.RmS[k] == s) return n; ', '')]),
+ ('月の清算も律速率を書く', '月の清算も運べない荷を数え', B, [('if (!thin) tr[t].r.LastTradeThrottle', 'tr[t].r.LastTradeThrottle')]),
+ ('海の運びだけ平均にしない', 'S21_', B, [('MeanOf(tr[t].r.LastSeaHaul, seaHaulNew[t], clearingOfQuarter)', 'seaHaulNew[t]')]),
+]
+MUT.update({f'c{i}': r for i, r in enumerate(NEW, 1)}); m.CLS = (*m.CLS, 'TradeClearingTests')
+if __name__ == '__main__': exec(compile(MARK + SRC.split(MARK)[1], 'mut_shipstack.py', 'exec'), {**m.__dict__, '__name__': '__main__'})

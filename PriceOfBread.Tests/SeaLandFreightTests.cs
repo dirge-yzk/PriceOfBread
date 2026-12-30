@@ -236,7 +236,7 @@ public class SeaLandFreightTests
             Assert.Equal(0.0, t.LastPortThroughput);   // 港を通らない＝陸の道として払い、記す
             Assert.Equal(s.Name, t.LastLandPartnerName);
             if (first) { Eq(10, b.SeaPot(s), "売り手の海の潜在量"); Eq(10, b.SeaPot(t), "買い手の海の潜在量（同じ国＝買い手の海も使えない）"); Eq(10, b.LandPot(s), "売り手の陸の潜在量"); }
-            else { Eq(0, b.SeaPot(s), "月の清算は潜在量を書かない"); Eq(0, b.LandPot(s), "同"); }
+            else { foreach (var r in new[] { s, t }) Eq(5, b.SeaPot(r), "2 回目の清算の海の潜在量（前の 0 と 10 の平均）"); Eq(0, b.LandPot(s), "月の清算は陸の潜在量を書かない"); }
         }
         var c = Make(); { var s = Ports(c, Uk)[0]; var t = Ports(c, Fr)[0]; c.Ships(s, 0); c.Sell(s, t, 1.2, 100, false); c.Buy(t, 5.0, 10); c.Step(); Eq(0, c.M(t).LastImport, "陸でつながらない相手"); Eq(10, c.SeaPot(s), "同・売り手の海の潜在量"); }
     }

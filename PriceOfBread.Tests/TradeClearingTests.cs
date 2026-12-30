@@ -460,12 +460,12 @@ public class TradeClearingTests
         Assert.True(Imported(c, gc) > 1e-9, "四半期の最初の清算で眠っている行が起きなかった");
     }
 
-    /// <summary>★月の清算は潜在量を書かず、運べない組の着値を計算しない（2026-09-30 (130) 計算量の予算・(2378) c375lf で書き直し）：
-    /// 潜在量（海・陸・陸の運び）と律速率は四半期の最初の清算だけが書く。月の清算で、海が使えず陸でもつながらない売り手しか居ない行は成約 0・着値の充填 0・印は今の自州価格。
+    /// <summary>★月の清算も、海が使えずに通らなかった荷を海の潜在量へ数える（線 fx/freightcost・〈AI の推奨・確認待ち〉・旧＝2026-09-30 (130) は計算量のため数えなかった）：
+    /// 海の潜在量は四半期の清算の平均。陸の潜在量・陸の運び・律速率は四半期の最初の清算だけが書く。海が使えず陸でもつながらない売り手しか居ない行は成約 0・印は立てない（次の月に探し直す）。
     /// 陸でつながる売り手が 1 州あれば、買い手の海が 0 でも月の清算で成約する（買い手の海 0 で行を終えない）。
-    /// ⚠突然変異「月の清算も潜在量を書く」「買い手の海 0 で行を終える」「運べない組も充填する」「回さない行に印を付けない」で赤。</summary>
+    /// ⚠突然変異「月の清算が海の潜在量を書かない」「月の清算も律速率と陸を書く」「買い手の海 0 で行を終える」「運べなかった行に印を付ける」で赤。</summary>
     [Fact]
-    public void 月の清算は潜在量を書かず運べない組を充填せず陸の売り手からは買う()
+    public void 月の清算も運べない荷を数え陸の売り手からは買う()
     {
         var (sim, g, seller, seller2, w, fr) = SeaBlocked();
         long Fills() => sim.CostTotals()[CostLedger.ClearingFills];
@@ -474,23 +474,24 @@ public class TradeClearingTests
         Assert.True(Fills() > f0, "四半期の最初の清算で運べない行が回っていない（テスト前提の破れ）");
         var pot = fr.ToDictionary(r => r, r => (r.LastTradePotential, r.LastTradeThrottle, r.LastLandPotential, r.LastLandHaul));
         Assert.True(fr.Any(r => r.LastTradePotential > 1e-9), "運べない買い手の潜在量が0（テスト前提の破れ）");
-        void Wake() { foreach (var r in fr) { var m = r.Markets[g]; m.PrevImport = 0; m.LastShortage = 100; m.Price *= 1.01; m.LastDemand = 6000; } }   // 月の清算で起きる行・欲しい量も増やす（書けば潜在量が変わる）
+        void Wake() { foreach (var r in fr) { var m = r.Markets[g]; m.PrevImport = 0; m.LastShortage = 100; m.Price *= 1.01; m.LastDemand = 6000; } }   // 月の清算で起きる行・欲しい量も増やす（海の潜在量の平均が変わる）
         foreach (var r in fr) Assert.Equal(0.0, r.Markets[g].LastImport);
         Wake(); long f1 = Fills();
         sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
-        Assert.Equal(f1, Fills());   // 運べない組の着値の充填が0
+        Assert.True(Fills() > f1, "月の清算で運べない組の着値を読んでいない"); int more = 0;
         foreach (var r in fr)
         {
-            Assert.Equal(pot[r], (r.LastTradePotential, r.LastTradeThrottle, r.LastLandPotential, r.LastLandHaul));   // 月の清算は潜在量を書かない
-            Assert.Equal(r.Markets[g].Price * w.FxRate, r.Markets[g].ClearFailLp);   // 印＝今の自州価格
+            Assert.Equal((pot[r].LastTradeThrottle, pot[r].LastLandPotential, pot[r].LastLandHaul), (r.LastTradeThrottle, r.LastLandPotential, r.LastLandHaul));   // 月の清算は律速率と陸を書かない
+            if (pot[r].LastTradePotential > 0) { more++; Assert.True(r.LastTradePotential > pot[r].LastTradePotential, $"{r.Name}：月の清算の荷が平均に入らない"); Assert.Equal(0.0, r.Markets[g].ClearFailLp); }   // 船の訳で通らなかった行に印は立たない
             Assert.Equal(0.0, r.Markets[g].LastImport);
         }
+        Assert.True(more > 0, "対照：通らなかった荷の在る行が無い");
         // 陸でつながる売り手（仏の 1 州）を足す
         var land = fr[0]; { var m = land.Markets[g]; m.Price = 0.3 * sim.Market.Price[g] / w.FxRate; m.Stock = 1e5; m.TargetStock = 0; m.LastDemand = 1; m.LastProduced = 1e6; }
         Wake(); { var m = land.Markets[g]; m.Price = 0.3 * sim.Market.Price[g] / w.FxRate; m.LastDemand = 1; m.LastShortage = 0; }
         sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
         Assert.True(fr.Skip(1).Count(r => r.Markets[g].LastImport > 1.0) >= 2, "買い手の海が 0 だと、陸でつながる売り手からも買えない");
-        foreach (var r in fr) Assert.Equal(pot[r].LastTradePotential, r.LastTradePotential);
+        foreach (var r in fr) Assert.Equal((pot[r].LastTradeThrottle, pot[r].LastLandPotential, pot[r].LastLandHaul), (r.LastTradeThrottle, r.LastLandPotential, r.LastLandHaul));
         foreach (var r in fr.Skip(1)) r.Markets[g].Stock = 0;   // 着いた荷を空にして、もう 1 度欲しがらせる
         sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
         Assert.Contains(fr, r => r.LastLandPotential > 0); Assert.Contains(fr, r => r.LastTradePotential != pot[r].LastTradePotential);   // 四半期の最初の清算は書く

@@ -9,10 +9,10 @@ namespace PriceOfBread.Tests;
 /// <summary>(434) 清算の片方向の錠（読む線 (411) 問い 2・測る前の登録 measurements/cl_20261019_prereg.txt）の番人。
 /// 番でなくて飛ばした眠る行は潜在量の加算の手前で飛ばされ、<c>LastTradePotential</c> が番の行が見た分だけに過小に記帳される。
 /// (ii)＝買い手の州が前の四半期の最初の清算で律速だった行は番でなくても走査する。
-/// ①＝番の標本として走査した行の潜在量を N 倍で記帳する（両端・(ii) が起こした行は重み 1）。
+/// ①＝番の標本として走査した行の〈海の〉潜在量は 1 倍＝実の荷だけ（線 fx/freightcost・〈AI の推奨・確認待ち〉・旧は N 倍。番でない行の荷は、その四半期には動かないので、船と港の荷に数えない）。陸の潜在量は N 倍のまま（ShipShareTests の S20）。
 /// どちらも 2026-10-19 (434) に点火し、c201fc で旗（ClearingIdleThrottledScan・ClearingIdlePotentialReweight）を焼き込んだ＝旗 0 の盤面を固定していた番人は、律速率 1（律速でない）の盤面へ移した。ここは機構が働いていること（ゲート緑の嘘を避ける）を見る。期待値は N=1 の最初の清算で成約する買い手の集合と、係数 N の側から書く（計器の計算とは別の出所）。
 /// ★(1577) c178tb：計器の積算の口は消した＝潜在量は買い手の州の <c>LastTradePotential</c> をエンジンから直に読み、飛ばした行は成約した買い手の集合の差で数える。
-/// ⚠突然変異（測った）：律速の条件を落とす／NaN を律速から外す／重みを落とす／重みを買い手側だけにする／(ii) の起こした行にも重みを掛ける／旗 0 でも N 倍にする。</summary>
+/// ⚠突然変異（測った）：律速の条件を落とす／NaN を律速から外す／海の荷に N 倍を戻す（両端・片端）。</summary>
 public class ClearingThrottleScanTests
 {
     private const int N = 4;
@@ -95,7 +95,7 @@ public class ClearingThrottleScanTests
     }
 
     // ============================================================================================
-    // ① 番の標本の行の潜在量は N 倍（両端）・(ii) が起こした行は重み 1
+    // ① 番の標本の行も、(ii) が起こした行も、海の潜在量は 1 倍（両端）
 
     private sealed record PotRun(double[] Pot, double Sum);
 
@@ -128,7 +128,7 @@ public class ClearingThrottleScanTests
     }
 
     [Fact]
-    public void 番の標本の行はN倍で記帳され番でない行は潜在量を足さず両端の和が合う()
+    public void 番の標本の行の海の荷は1倍で記帳され番でない行は潜在量を足さず両端の和が合う()
     {
         int q = QuarterWithSampleRows();
         var one = Run(q, 1, _ => 1.0);   // 全ての行が走査される＝重み 1 の基準
@@ -136,25 +136,25 @@ public class ClearingThrottleScanTests
         int rows = 0, silent = 0;
         for (int i = 0; i < on.Pot.Length; i++)
         {
-            if (on.Pot[i] > 1e-9) { Near(N * one.Pot[i], on.Pot[i], $"買い手 {i}＝番の標本の行は N 倍"); rows++; }
+            if (on.Pot[i] > 1e-9) { Near(one.Pot[i], on.Pot[i], $"買い手 {i}＝番の標本の行も 1 倍"); rows++; }
             else if (one.Pot[i] > 1e-9) silent++;
         }
         Assert.True(rows >= 1, "番の標本の行が無い（盤面の前提の破れ）");
         Assert.True(silent >= 1, "番でない行が無い＝全ての行が番だった（盤面の前提の破れ）");
-        // 両端：番の標本の行が足す潜在量の和（売り手の州の分も）は重み N
+        // 両端：番の標本の行が足す潜在量の和（売り手の州の分も）は重み 1
         Assert.True(on.Sum > 1e-9 && one.Sum > 1e-9, "潜在量が記帳されていない（盤面の前提の破れ）");
-        // 手の算術：全ての州の和＝（番の標本の行が足す分）×N ＋（番でない行が足す分＝0）。番の標本の行だけを残した重み 1 の基準（idleN=1）の和を自分で組む。
-        //   行は買い手の州と売り手の州の両方へ足す＝売り手の州の分（基準の和−買い手の分）も N 倍でなければ両端の和は合わない。
+        // 手の算術：全ての州の和＝（番の標本の行が足す分）＋（番でない行が足す分＝0）。番の標本の行だけを残した重み 1 の基準（idleN=1）の和を自分で組む。
+        //   行は買い手の州と売り手の州の両方へ足す＝売り手の州の分（基準の和−買い手の分）も 1 倍でなければ両端の和は合わない。
         var sample = Enumerable.Range(0, on.Pot.Length).Where(i => on.Pot[i] > 1e-9).ToHashSet();
         var base1 = Run(q, 1, _ => 1.0, sample);
         double sellerPart = base1.Sum - base1.Pot.Sum();
         Assert.True(sellerPart > 1e-9, $"売り手の州へ足された潜在量が無い（盤面の前提の破れ・{sellerPart:R}）");
         Assert.True(one.Sum > base1.Sum + 1e-9, "番でない行の分が基準に無い＝番の標本だけの基準になっていない（盤面の前提の破れ）");
-        Near(N * base1.Sum, on.Sum, "全ての州の潜在量の和＝番の標本の行の分の N 倍（買い手と売り手の両端）");
+        Near(base1.Sum, on.Sum, "全ての州の潜在量の和＝番の標本の行の分（買い手と売り手の両端）");
     }
 
     [Fact]
-    public void 律速の州が起こした行は重み1のまま()
+    public void 律速の州が起こした行も番の行も重み1()
     {
         int q = QuarterWithSampleRows();
         var all = NoSleep();
@@ -166,7 +166,7 @@ public class ClearingThrottleScanTests
         for (int i = 0; i < on.Pot.Length; i++)
         {
             if (thrSet.Contains(i)) { Near(one.Pot[i], on.Pot[i], $"買い手 {i}＝律速の州が起こした行は重み 1"); if (on.Pot[i] > 1e-9) thrRows++; }
-            else if (on.Pot[i] > 1e-9) { Near(N * one.Pot[i], on.Pot[i], $"買い手 {i}＝律速でない番の行は N 倍"); sampleRows++; }
+            else if (on.Pot[i] > 1e-9) { Near(one.Pot[i], on.Pot[i], $"買い手 {i}＝律速でない番の行も重み 1"); sampleRows++; }
         }
         Assert.True(thrRows >= 1, "律速の州の行が潜在量を足していない（盤面の前提の破れ）");
         // 全ての買い手が律速なら重みは全て 1

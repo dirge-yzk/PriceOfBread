@@ -33,7 +33,7 @@ public class ShipShareTests
                 foreach (var p in r.Pops) p.Debt = default;
             }
         }
-        public void Step(bool first = true) => B.Sim.Market.Step(B.Sim.Nations, C, firstClearingOfQuarter: first);
+        public void Step(bool first = true, int k = 2) => B.Sim.Market.Step(B.Sim.Nations, C, firstClearingOfQuarter: first, clearingOfQuarter: k);
     }
 
     private static Region[] Ports(World w, bool colonies = false) => w.Regions.Where(r => r.IsPort && (colonies || r.Tier != RegionTier.Colonial) && Climate.CityCoord(r.Name) != default && (colonies || r.MerchantPop is not null)).ToArray();
@@ -195,7 +195,7 @@ public class ShipShareTests
     }
 
     [Fact]
-    public void S10_番の行の4倍の荷は船が足りれば律速率をちょうど1に保つ()
+    public void S10_番の行の荷は1倍で立ち船が足りれば律速率はちょうど1()
     {
         int turns = 0;
         for (int q = 1; q <= 4; q++)
@@ -203,7 +203,7 @@ public class ShipShareTests
             var d = Make(150, 1e9); d.C.ClearingIdleSearchQuarters = 4; ClearingScopeTests.SetCalendar(d.B.Sim, 1800, q); int g = Goods(d)[0]; var (a, t) = (d.U[0], d.F[0]);
             d.Sell(g, a, 1.2, 1e6); d.Buy(g, t, 100, awake: false); d.Step(); Assert.False(a.LastPortFrozen || t.LastPortFrozen);
             if (d.In(g, t) == 0) continue;
-            turns++; Near(100, d.In(g, t), "通った重さ"); Near(400, a.LastTradePotential, "4 倍で数えた重さ"); Assert.Equal(1.0, a.LastTradeThrottle);
+            turns++; Near(100, d.In(g, t), "通った重さ"); Near(100, a.LastTradePotential, "1 倍で数えた重さ"); Assert.Equal(1.0, a.LastTradeThrottle);
         }
         Assert.Equal(1, turns);
     }
@@ -275,6 +275,86 @@ public class ShipShareTests
         SeaLandFreightTests.Run(1789, false, "capskip_s", Look, before: sim => { foreach (var n in sim.Nations) n.World.ShipCapacity = 1e15; });
         Assert.True(sea > 0 && rows > 100, "対照"); Assert.Equal((0.0, 0.0, 0), (toLand, cut, below));
         rich = false; SeaLandFreightTests.Run(1789, false, "capskip_s", Look); Assert.True(below > 0, "対照：足りない盤で切られた州が無い");
+    }
+
+    // ── 線 fx/freightcost 段 1：船と港が数える荷を実の荷にする（設計 root1230_freightcost.md 版 2・盤 F7・F8・F18〜F21。期待は手の数）
+
+    /// <summary>S20（F7）：4 四半期に 1 回だけ探す行の荷 100。海の潜在量は両端に 100、内陸の買い手の陸の脚は 4 倍の 400 のまま。計器の今までの列（通った重さ）は 4 倍のまま＝前の木と比べられる。</summary>
+    [Fact]
+    public void S20_番の行の荷は海では1倍_陸の脚では4倍で立つ() => With(() =>
+    {
+        int turns = 0;
+        for (int q = 1; q <= 4; q++)
+        {
+            var d = Make(1e9, 1e9); d.C.ClearingIdleSearchQuarters = 4; ClearingScopeTests.SetCalendar(d.B.Sim, 1800, q); int g = Goods(d)[0]; var a = d.U[0];
+            var t = d.Fr.Regions.First(r => !r.IsPort && r.Tier != RegionTier.Colonial && r.MerchantPop is not null && Climate.CityCoord(r.Name) != default); Awake(d);
+            d.Sell(g, a, 1.2, 1e6); d.Buy(g, t, 100, awake: false); d.Step(); if (d.In(g, t) == 0) continue;
+            turns++; Near(100, d.In(g, t), "通った重さ"); Near(100, a.LastTradePotential, "売り手の海"); Near(100, t.LastTradePotential, "買い手の海"); Near(400, t.LastLandPotential, "買い手の陸の脚");
+            Near(400, Instruments.CapskipPeek(d.Uk)![Instruments.CkPassS], "計器の今までの列"); Assert.True(Instruments.CapskipPeek(d.Uk)![Instruments.CkSeaHaulErr] <= 1e-9, "海の運びの突き合わせ");
+        }
+        Assert.Equal(1, turns);
+    });
+
+    /// <summary>S21（F8）：3 回の清算の荷 60・90・120 → 平均は 60→75→90。次の四半期の最初の清算（40）は書き直す。海の運びも同じ平均（km の半分の比が動かない）。</summary>
+    [Fact]
+    public void S21_海の潜在量は四半期の清算の平均()
+    {
+        var d = Make(1e9, 1e9); int g = Goods(d)[0]; var (a, t) = (d.U[0], d.F[0]); double per = 0;
+        foreach (var (k, want, mean) in new[] { (1, 60.0, 60.0), (2, 90, 75), (3, 120, 90), (1, 40, 40) })
+        {
+            d.Reset(); d.Sell(g, a, 1.2, 1e6); d.Buy(g, t, want); d.Step(k == 1, k); Near(want, d.In(g, t), "通った重さ");
+            foreach (var r in new[] { a, t }) { Near(mean, r.LastTradePotential, $"{k} 回目までの平均"); if (per == 0) per = r.LastSeaHaul / mean; Assert.True(per > 0); Near(per, r.LastSeaHaul / r.LastTradePotential, "海の運び÷潜在量"); }
+        }
+    }
+
+    /// <summary>S22（F18）：望む荷が船の 2 倍で、3 回とも同じ。足りない側の国の目標は、船の力のちょうど 2 倍（2・3 回目の通らなかった荷を捨てると 4÷3 倍）。計器の右端の 5 列も同じ盤で読む。</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S22_3回とも船が半分なら目標は船の力の2倍(bool sellerShort) => With(() =>
+    {
+        var d = Make(sellerShort ? 100 * Use : 1e9, sellerShort ? 1e9 : 100 * Use); int g = Goods(d)[0]; var (a, t) = (d.U[0], d.F[0]); var w = sellerShort ? d.Uk : d.Fr; Awake(d);
+        for (int k = 1; k <= 3; k++)
+        {
+            d.Reset(); d.Sell(g, a, 1.2, 1e6); d.Buy(g, t, 200); d.Step(k == 1, k); Near(100, d.In(g, t), $"{k} 回目に通った重さ");
+            Near(2, Transport.Target(w, d.C) / Transport.ShipPower(w, d.C), $"{k} 回目の後の目標÷船の力");
+        }
+        Near(200, a.LastTradePotential, "売り手の望んだ重さ"); Near(sellerShort ? 100 : 200, t.LastTradePotential, "買い手の望んだ重さ（自分の国の海が尽きた時だけ、通らなかった荷が立つ）");
+        var q = Instruments.CapskipPeek(w)!; Near(300 * Use, q[Instruments.CkCapAll], "容量の和"); Near(300 * Use, q[Instruments.CkUsedAll], "使った時間の和"); Near(600 * Use, q[Instruments.CkWantAll], "望んだ時間の和");
+        Near(300, q[sellerShort ? Instruments.CkCutSAll : Instruments.CkCutBAll], "通らなかった重さの和"); Near(100, q[sellerShort ? Instruments.CkCutSeller : Instruments.CkCutBuyer], "今までの列は最初の清算だけ"); Assert.Equal(3.0, q[Instruments.CkSpent]);
+    });
+
+    /// <summary>S23（F19）：船が無くて 1 つも届かなかった行（不足だけで起きる行）は、値段が上がらなくても、船が在れば次の月に買う。</summary>
+    [Fact]
+    public void S23_船の訳で届かなかった行は次の月に探し直す()
+    {
+        var d = Make(0, 1e9); int g = Goods(d)[0]; var (a, t) = (d.U[0], d.F[0]); d.Sell(g, a, 1.2, 1e6); d.Buy(g, t, 100, awake: false); t.Markets[g].LastShortage = 1; d.Step();
+        Assert.Equal(0.0, d.In(g, t)); Assert.Equal(0.0, t.Markets[g].ClearFailLp); d.Uk.ShipCapacity = 1e9; d.Step(first: false); Near(100, d.In(g, t), "2 か月目に通った重さ");
+    }
+
+    /// <summary>S24（F20）：先月の相手 A（出せる量 30）だけの探しで足りずに全部の売り手を見直す時、A の通らなかった荷を 2 度数えない。欲しい 200＝A 30＋B 170。1 回目は A の 100 だけなので、2 回の平均は A 65・B 85。</summary>
+    [Fact]
+    public void S24_相手を絞った探しと見直しで同じ荷を2度数えない()
+    {
+        var d = Make(1e9, 1e9); int g = Goods(d)[0]; var (a, b, t) = (d.U[0], d.U[1], d.F[0]); d.Sell(g, a, 1.2, 1e6); d.Buy(g, t, 100); d.Step(); Assert.Same(a, Assert.Single(t.Markets[g].ClearPartners!));
+        d.Reset(); d.Uk.ShipCapacity = 0; d.Sell(g, a, 1.2, 30); d.Sell(g, b, 1.21, 1e6); d.Buy(g, t, 200); d.Step(first: false); Assert.Equal(0.0, d.In(g, t));
+        Near(65, a.LastTradePotential, "A"); Near(85, b.LastTradePotential, "B");
+    }
+
+    /// <summary>S25（F21）：買い手の国に船が無い時も、2 か月目の通らなかった荷が両端に 1 度だけ立つ（相手を絞った探し→見直しの順でも、欲しい 200 を超えない）。</summary>
+    [Fact]
+    public void S25_買い手の国に船が無い月も両端に1度だけ立つ()
+    {
+        var d = Make(1e9, 1e9); int g = Goods(d)[0]; var (a, b, t) = (d.U[0], d.U[1], d.F[0]); d.Sell(g, a, 1.2, 1e6); d.Buy(g, t, 100); d.Step();
+        d.Reset(); d.Fr.ShipCapacity = 0; d.Sell(g, a, 1.2, 30); d.Sell(g, b, 1.21, 1e6); d.Buy(g, t, 200); d.Step(first: false); Assert.Equal(0.0, d.In(g, t));
+        Near(65, a.LastTradePotential, "A"); Near(85, b.LastTradePotential, "B"); Near(150, t.LastTradePotential, "買い手（100 と 200 の平均）");
+    }
+
+    private static void Awake(Bd d) { foreach (var w in new[] { d.Uk, d.Fr }) { w.WarmupFrozen = false; if (Instruments.CapskipPeek(w) is { } old) Array.Clear(old); } }
+    private static void With(Action body)
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_sfc_" + Guid.NewGuid().ToString("N")); Instruments.Configure(dir, "capskip_s");
+        try { body(); } finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
     /// <summary>S16：計器 capskip_s の右端の列。S7 の盤＝トウモロコシ（主食の全部と安い主食）100 と石炭（材料）100 の内 50 が通る。</summary>
