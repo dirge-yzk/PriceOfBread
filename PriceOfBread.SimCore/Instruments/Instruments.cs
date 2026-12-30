@@ -1789,7 +1789,7 @@ public static partial class Instruments
         PopCloseTable(sim, seed, q);   // (1261) popclose_s
         PopYearTable(sim, seed);   // (2054) popyear_s
         MarryinTable(sim, seed);   // (2196) marryin_s
-        FarmslotTable(sim, seed);   // (2224) farmslot_s
+        FarmslotTable(sim, seed); TimeuseTable(sim, seed);   // (2224) farmslot_s・(2414) timeuse_s
         foreach (var cp in sim.Diplomacy.Chokepoints)   // Chokepoints〔履歴 Instruments.cs#329〕
             if (cp.IsCanal && cp.IsOpen && !sk.CanalOpened.ContainsKey(cp.Id)) sk.CanalOpened[cp.Id] = (q, sim.Nations.Count > 0 ? sim.Nations[0].World.Year : 0);
     }
@@ -1855,7 +1855,7 @@ public static partial class Instruments
         PopCloseClose(sim);   // (1261) popclose_s
         PopYearClose(sim);   // (2054) popyear_s
         MarryinClose(sim);   // (2196) marryin_s
-        FarmslotClose(sim);   // (2224) farmslot_s
+        FarmslotClose(sim); TimeuseClose(sim);   // (2224) farmslot_s・(2414) timeuse_s
         CessClose(sim, sk.Seed);   // CessClose〔履歴 Instruments.cs#366〕
         CedeClose(sim, sk.Seed);   // CedeClose〔履歴 Instruments.cs#367〕
         sk.DiscContact?.Dispose(); sk.DiscContact = null;   // Dispose〔履歴 Instruments.cs#369〕

@@ -120,11 +120,17 @@ public static class LaborSupply
         return new WeekTime(emp, selfEmp, unpaid, idle, school, AwakeWeekHours - busy);
     }
 
-    /// <summary>層の時間の帳（男・女・子の 3 つの時間と、それぞれの人の割合＝層の人数に対する割合）。10 歳以上の平均は <see cref="Mean"/>。</summary>
-    public sealed record TimeUse(WeekTime Men, WeekTime Women, WeekTime Child, double MenShare, double WomenShare, double ChildShare)
+    /// <summary>層の時間の帳：15〜64 歳の男・65 歳以上の男・15〜64 歳の女・65 歳以上の女・10〜14 歳の子の 5 つの時間と、それぞれの人の割合（層の人数に対する割合）。
+    /// 男・女は老いを混ぜた物、<see cref="Old"/> は 65 歳以上の男女、<see cref="Mean"/> は 10 歳以上の平均（人数で重みを付ける）。</summary>
+    public sealed record TimeUse(WeekTime ManWork, WeekTime ManOld, WeekTime WomanWork, WeekTime WomanOld, WeekTime Child,
+                                 double ManWorkShare, double ManOldShare, double WomanWorkShare, double WomanOldShare, double ChildShare)
     {
+        public WeekTime Men => Mix(ManWork, ManWorkShare, ManOld, ManOldShare);
+        public WeekTime Women => Mix(WomanWork, WomanWorkShare, WomanOld, WomanOldShare);
+        public WeekTime Old => Mix(ManOld, ManOldShare, WomanOld, WomanOldShare);
+        public double MenShare => ManWorkShare + ManOldShare;
+        public double WomenShare => WomanWorkShare + WomanOldShare;
         public double Heads => MenShare + WomenShare + ChildShare;
-        /// <summary>10 歳以上の平均（人数で重みを付ける）。</summary>
         public WeekTime Mean => Heads > 1e-12 ? (Men * MenShare + Women * WomenShare + Child * ChildShare) * (1.0 / Heads) : default;
     }
 
@@ -177,9 +183,9 @@ public static class LaborSupply
         double manW = Pop.AgeShareOfSpan(p.Ages, AgeSpan.Work15To65, 0), manO = Pop.AgeShareOfSpan(p.Ages, AgeSpan.Old65Up, 0);
         double womW = Pop.AgeShareOfSpan(p.Ages, AgeSpan.Work15To65, 1), womO = Pop.AgeShareOfSpan(p.Ages, AgeSpan.Old65Up, 1);
         double kid = Pop.AgeShareOfSpan(p.Ages, AgeSpan.Child10To15, -1);
-        var man = Mix(TimeOf(Person.Man, false, earn, part, childRate, attend, oldF, sh, employedOfSold), manW, TimeOf(Person.Man, true, earn, part, childRate, attend, oldF, sh, employedOfSold), manO);
-        var wom = Mix(TimeOf(Person.Woman, false, earn, part, childRate, attend, oldF, sh, employedOfSold), womW, TimeOf(Person.Woman, true, earn, part, childRate, attend, oldF, sh, employedOfSold), womO);
-        return new TimeUse(man, wom, TimeOf(Person.Child, false, earn, part, childRate, attend, oldF, sh, employedOfSold), manW + manO, womW + womO, kid);
+        return new TimeUse(TimeOf(Person.Man, false, earn, part, childRate, attend, oldF, sh, employedOfSold), TimeOf(Person.Man, true, earn, part, childRate, attend, oldF, sh, employedOfSold),
+            TimeOf(Person.Woman, false, earn, part, childRate, attend, oldF, sh, employedOfSold), TimeOf(Person.Woman, true, earn, part, childRate, attend, oldF, sh, employedOfSold),
+            TimeOf(Person.Child, false, earn, part, childRate, attend, oldF, sh, employedOfSold), manW, manO, womW, womO, kid);
     }
 
     private static WeekTime Mix(WeekTime a, double wa, WeekTime b, double wb)
