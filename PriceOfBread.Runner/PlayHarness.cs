@@ -401,7 +401,7 @@ internal static class PlayHarness
                 savings += p.Savings.Value;
                 byClass.TryGetValue(p.ClassId, out var acc);
                 byClass[p.ClassId] = (acc.size + p.Size, acc.lit + p.Literacy * p.Size,
-                                      acc.sat + p.Satisfaction * p.Size, acc.mil + p.Militancy * p.Size, acc.sav + p.Savings.Value);
+                                      acc.sat + p.NeedFill * p.Size, acc.mil + p.Militancy * p.Size, acc.sav + p.Savings.Value);
             }
         }
         double N = Math.Max(1, pop);
@@ -412,7 +412,7 @@ internal static class PlayHarness
         if (PlayText.IsEnded(w)) AppendEnding(sb, sim, w);
         sb.AppendLine($"政体 {PlayText.PolityRegimeJa(PowerAffinity.PolityFromShares(w))}（画面の政体＝権力の取り分からの導出・内部の政体 {w.Polity}）　正統性 {w.Legitimacy:P0}　自由度 {w.Freedom:F2}　交戦 {(w.AtWarNow ? "★あり" : "なし")}");
         if (PlayFacts.ParliamentLine(w) is { Length: > 0 } parl) sb.AppendLine(parl);   // (2234) 総選挙の結果と次の選挙（画面の議会の節と同じ World の値）
-        sb.AppendLine($"人口 {pop:N0}（都市 {urbanPop / N:P1}）　識字 {lit / N:P1}　生活水準 {NationalScore.MeanSatisfaction(w):F3}　闘争度 {Politics.AvgMassMilitancy(w):F3}　政治意識 {cons / N:F3}");   // ★2026-09-26（sweep-13）：生活水準と闘争度は画面・帯と同じ大衆の母集団（エンジンの1本）＝旧は全POPの別の数
+        sb.AppendLine($"人口 {pop:N0}（都市 {urbanPop / N:P1}）　識字 {lit / N:P1}　生活水準 {NationalScore.MeanNeedFill(w):F3}　闘争度 {Politics.AvgMassMilitancy(w):F3}　政治意識 {cons / N:F3}");   // ★2026-09-26（sweep-13）：生活水準と闘争度は画面・帯と同じ大衆の母集団（エンジンの1本）＝旧は全POPの別の数
         // ★(410) 00-HARN の残り：闘争度は 4 本の目標の和（クランプ前）へ速さ σ で追う在庫＝ヘッダーの闘争度と和は一致しない。画面の階級のホバーと同じ名前・同じ 0.5% 未満の省略。
         sb.AppendLine($"闘争度の目標の内訳（大衆・人口加重・和は在庫が追う先）： {MilParts(milMass, massSize)}");
         sb.AppendLine($"国庫 {PlayFacts.MoneyN0(w.Treasury.Value)}　名目GDP {w.NominalGdpPerMonth:N0}　pop貯蓄計 {PlayFacts.MoneyN0(savings)}");
@@ -539,7 +539,7 @@ internal static class PlayHarness
         if (PlayText.ExhaustionShown(w.AtWarNow, sp.WarExhaustion)) AppendExplain(sb, w, "厭戦", "Exhaustion", v => v.ToString("P0"), $"{sp.WarExhaustion:P0}");
         sb.AppendLine("  闘争度（階級の層ごとの平均）： " + string.Join(" ", PlayText.ClassLayerMeans(w, p => p.Militancy).Select(x => $"{x.Layer} {x.Mean:P0}")));
         sb.AppendLine("  識字（階級の層ごとの平均）： " + string.Join(" ", PlayText.ClassLayerMeans(w, p => p.Literacy).Select(x => $"{x.Layer} {x.Mean:P0}")));
-        sb.AppendLine("  満足度（階級の層ごとの平均）： " + string.Join(" ", PlayText.ClassLayerMeans(w, p => p.Satisfaction).Select(x => $"{x.Layer} {x.Mean:P0}")));
+        sb.AppendLine("  充足（階級の層ごとの平均）： " + string.Join(" ", PlayText.ClassLayerMeans(w, p => p.NeedFill).Select(x => $"{x.Layer} {x.Mean:P0}")));
         sb.AppendLine("  政治資本： " + PlayText.PoliticalCapitalTip(w).Replace("\n", "　"));
         sb.AppendLine("  国力の内訳（自国）： " + PlayText.ScoreBreakdownText(w).Replace("\n", "　"));
 

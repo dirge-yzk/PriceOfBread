@@ -548,7 +548,7 @@ public class StapleTwoTierTests
             n++;
             Assert.True(s.FoodFill < f.FoodFill - 0.1, $"{where}：前提が崩れた（{s.ClassName} の FoodFill 足りた月 {f.FoodFill}・飢饉の月 {s.FoodFill}）");
             Assert.True(s.NeedMet <= f.NeedMet + 1e-9 * Math.Max(1.0, f.NeedTotal), $"{where}：飢饉の月に浮いた主食の代金が日用品へ流れた（{s.ClassName} の NeedMet 足りた月 {f.NeedMet:R}・飢饉の月 {s.NeedMet:R}）");
-            Assert.True(s.Satisfaction <= f.Satisfaction + 1e-9, $"{where}：飢饉の月に満足度が上がった（{s.ClassName} {f.Satisfaction:R}→{s.Satisfaction:R}）");
+            Assert.True(s.NeedFill <= f.NeedFill + 1e-9, $"{where}：飢饉の月に満足度が上がった（{s.ClassName} {f.NeedFill:R}→{s.NeedFill:R}）");
         }
         Assert.True(n >= 3, $"{where}：判定した POP が少ない {n}");
     }

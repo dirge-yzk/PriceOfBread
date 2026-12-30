@@ -154,10 +154,10 @@ public static class NationalScore
     public static double Finance(World w) =>
         w.Bank is { } b && w.TotalPopulation > 1 ? Math.Clamp(b.Loans.Value / (w.TotalPopulation * FinancePerCapitaDivisor), 0, FinanceCap) : 0;
 
-    public static double MeanSatisfaction(World w)
+    public static double MeanNeedFill(World w)
     {
         double s = 0, n = 0;
-        foreach (var p in w.AllPops()) if (Politics.IsMassPop(p)) { s += p.Satisfaction * p.Size; n += p.Size; }
+        foreach (var p in w.AllPops()) if (Politics.IsMassPop(p)) { s += p.NeedFill * p.Size; n += p.Size; }
         return n > 0 ? s / n : 0;
     }
 }

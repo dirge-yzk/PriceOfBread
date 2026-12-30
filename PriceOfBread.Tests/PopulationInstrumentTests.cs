@@ -189,7 +189,7 @@ public class PopulationInstrumentTests
         foreach (var n in sim.Nations)
         {
             var w = n.World; A(w.Treasury.Value); A(w.TotalMoney.Value); A(w.GovDebt.Value); A(w.PriceLevel); A(w.TotalPopulation); A(w.DiagBirths); A(w.DiagDeaths); A(w.PopulationDelta);
-            foreach (var r in w.Regions) { A(r.SumPopulation()); A(r.SumSavings().Value); foreach (var m in r.Markets) { A(m.Price); A(m.Stock); } foreach (var p in r.Pops) { A(p.Savings.Value); A(p.Satisfaction); A(p.Size); A(p.Literacy); foreach (var ag in p.Ages) A(ag); } }
+            foreach (var r in w.Regions) { A(r.SumPopulation()); A(r.SumSavings().Value); foreach (var m in r.Markets) { A(m.Price); A(m.Stock); } foreach (var p in r.Pops) { A(p.Savings.Value); A(p.NeedFill); A(p.Size); A(p.Literacy); foreach (var ag in p.Ages) A(ag); } }
         }
         return d;
     }

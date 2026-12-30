@@ -47,7 +47,7 @@ public class FactionFloorRegionTests
         double n = ps.Sum(p => p.Size);
         double drop = s / (0.8 * n);
         Assert.InRange(drop, 0.0, 1.25);   // D≦1（クランプに当たらない）
-        foreach (var p in ps) p.LivingRef = p.Satisfaction + drop;
+        foreach (var p in ps) p.LivingRef = p.NeedFill + drop;
     }
 
     /// <summary>大衆の頭数が大きい順の州 2 つ。</summary>
@@ -81,7 +81,7 @@ public class FactionFloorRegionTests
         SetCell(a, 0.3 * RegionPop(a)); SetCell(b, 0.02 * RegionPop(b));
         Assert.True(0.02 * RegionPop(b) < 0.01 * w.TotalPopulation, "前提：州 b の組は国の 1% 未満");
         var before = FactionSnapshot.Compute(w).Count;
-        foreach (var r in w.Regions) foreach (var p in r.Pops) p.LivingRef = p.Satisfaction + (p.LivingRef - p.Satisfaction) * 1e-6;
+        foreach (var r in w.Regions) foreach (var p in r.Pops) p.LivingRef = p.NeedFill + (p.LivingRef - p.NeedFill) * 1e-6;
         var cl = FactionSnapshot.ComputeClusters(w, false, null);
         Assert.Equal(2, cl.Count);   // 対照の件数：組は 2 つとも残る（参加 > 0）
         var after = FactionSnapshot.Compute(w).Count;
@@ -156,7 +156,7 @@ public class FactionFloorRegionTests
                 p.Militancy = 0; p.Consciousness = 0; p.Literacy = 0; p.SetFill(0.5); p.LivingRef = 0.5; p.CoreEthnicShare = new Share(1);
                 Array.Clear(p.IdeologyShares); p.IdeologyShares[Lib] = 1.0;   // 全ての POP が同じ思想＝郷勇 0
             }
-        foreach (var p in Mass(a)) { p.LivingRef = p.Satisfaction + 0.7; p.Militancy = mil; }
+        foreach (var p in Mass(a)) { p.LivingRef = p.NeedFill + 0.7; p.Militancy = mil; }
     }
 
     /// <summary>T-A：小さい州の大衆（参政権なし・政治意識 0・識字 0・生活の失望・闘争度 mil）を 90 四半期置く。戻り値＝勢力ができたか・結束の最大・蜂起の数。</summary>

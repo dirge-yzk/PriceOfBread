@@ -140,7 +140,7 @@ public class PolicyPoliticsTests
     }
 
     // ==== 満足度の母集団＝闘争度・不満度と同じ述語（2026-09-25）==========================================================
-    //   ⚠機構だけを見る：満足度の唯一の実装 NationalScore.MeanSatisfaction と、その読み手（MeanSatisfactionPol・Credit の avgSat・
+    //   ⚠機構だけを見る：満足度の唯一の実装 NationalScore.MeanNeedFill と、その読み手（MeanSatisfactionPol・Credit の avgSat・
     //     Validation の満足度）が、闘争度・不満度と同じ母集団（大衆＝閉鎖階級・近代エリート・兵士を除く）を見ること。
     //     旧＝満足度だけが全POP（分子と分母の非対称）。閾値の水準（分位の写像）は帯が見る＝ここでは見ない。
 
@@ -170,18 +170,18 @@ public class PolicyPoliticsTests
     public void 満足度の母集団は闘争度と同じ述語である()
     {
         var (sim, w) = MixedClassBoard(massBase: 0.3, others: 0.95);
-        double sat = NationalScore.MeanSatisfaction(w);
+        double sat = NationalScore.MeanNeedFill(w);
         // 満足度と闘争度を pop ごとに同じ値へ置いた＝母集団と人口加重が同じなら2つの集計はビット単位で一致する
         Assert.Equal(Politics.AvgMassMilitancy(w), sat);
         // 空洞の検査でない：全POPで平均すると別の値になる盤面である（大衆以外に 0.95 を置いた）
         double s = 0, n = 0;
-        foreach (var p in w.AllPops()) { s += p.Satisfaction * p.Size; n += p.Size; }
+        foreach (var p in w.AllPops()) { s += p.NeedFill * p.Size; n += p.Size; }
         Assert.True(System.Math.Abs(s / n - sat) > 1e-3, $"前提が崩れた：全POPの平均 {s / n:F6} と大衆の平均 {sat:F6} が区別できない");
         // 閉鎖階級・近代エリート・兵士の満足度をどう動かしても1ビットも動かない
         foreach (var p in w.AllPops()) if (p.Closed || p.IsModernElite || p.IsSoldier) p.SetFill(0.0);
-        Assert.Equal(sat, NationalScore.MeanSatisfaction(w));
+        Assert.Equal(sat, NationalScore.MeanNeedFill(w));
         // 読み手＝ハーネスの満足度（Validation）も同じ実装を通る（旧＝全POPの手書きの複製）
-        Assert.Equal(sat, Metrics.Compute(sim).Nations[0].MeanSatisfaction);
+        Assert.Equal(sat, Metrics.Compute(sim).Nations[0].MeanNeedFill);
     }
 
     [Fact]
@@ -265,7 +265,7 @@ public class PolicyPoliticsTests
         Assert.Equal(d1 * pop2, 参加の総和(w2).Size, 6);
 
         // 記憶を持たない側＝盤面（参照点）を戻せば参加もその場で戻る（ストックなら戻らない）＝D 0＝参加 0（闘争度 0.20 は残っても数えない）
-        foreach (var r in w1.Regions) foreach (var p in r.Pops) p.LivingRef = p.Satisfaction;
+        foreach (var r in w1.Regions) foreach (var p in r.Pops) p.LivingRef = p.NeedFill;
         Assert.Equal(0.0, 参加の総和(w1).Size, 6);
     }
 

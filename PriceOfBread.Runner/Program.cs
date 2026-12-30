@@ -887,7 +887,7 @@ Console.WriteLine($"〇 完走(保存則): 合格 — {met.Year}年まで保存�
 // --- 各国の指標 ---
 Console.WriteLine($"{"国",-10}{"満足",6}{"床%",6}{"天井%",6}{"中間%",6}{"都市%",6}{"識字",6}{"植民地",6}");
 foreach (var n in met.Nations)
-    Console.WriteLine($"{n.Name,-10}{n.MeanSatisfaction,6:F2}" +
+    Console.WriteLine($"{n.Name,-10}{n.MeanNeedFill,6:F2}" +
                       $"{n.PriceFloorFrac * 100,6:F0}{n.PriceCeilFrac * 100,6:F0}{n.PriceMidFrac * 100,6:F0}" +
                       $"{n.UrbanShare * 100,6:F0}{n.MeanLiteracy,6:F2}{n.Colonies,6}");
 

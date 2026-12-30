@@ -53,7 +53,7 @@ public class FactionMergeOnceTests
         double n = ps.Sum(p => p.Size);
         double drop = s / (0.8 * n);
         Assert.InRange(drop, 0.0, 1.25);
-        foreach (var p in ps) p.LivingRef = p.Satisfaction + drop;
+        foreach (var p in ps) p.LivingRef = p.NeedFill + drop;
     }
 
     /// <summary>大衆の頭数が最大の州 a と、その次に大きく a から 0.9×合流の距離の内にある州 b。</summary>

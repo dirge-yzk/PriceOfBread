@@ -98,9 +98,9 @@ public class DiscontentReaderTests
         {
             switch (i++ % 3)
             {
-                case 0: p.LivingRef = p.Satisfaction + 1.0; p.Militancy = 0.2; hi += p.Size; break;
-                case 1: p.LivingRef = p.Satisfaction + 0.625; p.Militancy = 0.5; mid += p.Size; break;
-                default: p.LivingRef = p.Satisfaction + 0.25; p.Militancy = 0.8; lo += p.Size; break;
+                case 0: p.LivingRef = p.NeedFill + 1.0; p.Militancy = 0.2; hi += p.Size; break;
+                case 1: p.LivingRef = p.NeedFill + 0.625; p.Militancy = 0.5; mid += p.Size; break;
+                default: p.LivingRef = p.NeedFill + 0.25; p.Militancy = 0.8; lo += p.Size; break;
             }
         }
         Assert.True(hi > 0 && mid > 0 && lo > 0);

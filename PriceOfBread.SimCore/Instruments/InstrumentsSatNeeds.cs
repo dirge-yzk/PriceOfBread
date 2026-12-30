@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
 //   食料以外の必要（Pop.NeedMet÷NeedTotal）を、財の格（日用品・嗜好品・その他）に分けて人口で重みづけて貯める＝EconomyStep.Run の必要の台帳の行（NeedMet・NeedTotal を足す所）の直後の 1 呼び。
 //   Instruments.On の時だけ呼ばれる。力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（累計は計器の ConditionalWeakTable）。助走の月は数えない。
 //   重み＝その月の POP の大きさ（呼びの時点）。四半期の 3 か月ぶんの分子・分母を足し、表の行で比にする（月の途中の POP の大きさの変化は重みへそのまま入る＝限界）。
-//   食料の充足 foodFill は四半期の末の POP の値（直近の月）＝日用品などの 3 か月の比とは時点が違う（限界）。満足度は NationalScore.MeanSatisfaction。
+//   食料の充足 foodFill は四半期の末の POP の値（直近の月）＝日用品などの 3 か月の比とは時点が違う（限界）。満足度は NationalScore.MeanNeedFill。
 public static partial class Instruments
 {
     internal const string SatNeedsHeaderText = "year\tq\tnation\tpopK\tsatisfaction\tfoodFillLastMonth"
@@ -63,7 +63,7 @@ public static partial class Instruments
             double mAll = a.Met[0] + a.Met[1] + a.Met[2], tAll = a.Total[0] + a.Total[1] + a.Total[2];
             sb.Clear();
             sb.Append(I(yearLabel)).Append('\t').Append(I(q)).Append('\t').Append(NameOf(w)).Append('\t').Append(FR(popK))
-              .Append('\t').Append(FR(NationalScore.MeanSatisfaction(w))).Append('\t').Append(foodNeed > 1e-9 ? FR(foodMet / foodNeed) : "nan");
+              .Append('\t').Append(FR(NationalScore.MeanNeedFill(w))).Append('\t').Append(foodNeed > 1e-9 ? FR(foodMet / foodNeed) : "nan");
             for (int k = 0; k < 3; k++) sb.Append('\t').Append(FR(a.Met[k])).Append('\t').Append(FR(a.Total[k]));
             for (int k = 0; k < 3; k++) sb.Append('\t').Append(a.Total[k] > 1e-9 ? FR(a.Met[k] / a.Total[k]) : "nan");
             sb.Append('\t').Append(tAll > 1e-9 ? FR(mAll / tAll) : "nan");
