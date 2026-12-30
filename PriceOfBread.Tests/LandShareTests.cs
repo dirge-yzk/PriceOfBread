@@ -299,8 +299,8 @@ public class LandShareTests
             Assert.Equal(0, D(row, "capColonialMonths"));
             Assert.Equal(0, D(row, "remitNotAddedPerQuarter"));
             Assert.True(D(row, "maxRelDiffSlotVsActualTierRule") <= 1e-12, $"本国の格の首都で新しい規則の差 {row["maxRelDiffSlotVsActualTierRule"]}");
-            Assert.True(D(row, "colonialRemitPerQuarter") > 0);
         }
+        var remits = Rows(dir, seed).Where(r => r["nation"] == "イギリス").Select(r => D(r, "colonialRemitPerQuarter")).ToList(); Assert.True(remits.Any(x => x > 0), $"前提：送金の在る四半期が無い（{string.Join(" ", remits)}）");   // 不在地主の産地が黒字の四半期だけ正（どの四半期かは軌道に依る）
         string dir2 = RunIns([WorldData.ByName("イギリス"), WorldData.ByName("アメリカ")], 2, seed + 1, setup: sim => sim.Nations[0].World.Region.Tier = RegionTier.Colonial);
         var uk = Rows(dir2, seed + 1).Where(r => r["nation"] == "イギリス").ToList();
         Assert.Equal(2, uk.Count);

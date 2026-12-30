@@ -26,7 +26,7 @@ public class ColonyPettyEntryTests
                 && x.MeritFromIndex != x.MerchantPopIndex && x.MeritFromIndex != x.ArtisanPopIndex && x.MeritToIndex != x.MerchantPopIndex && x.MeritToIndex != x.ArtisanPopIndex) { pick = x; break; }
         Assert.NotNull(pick);   // 対照：選べる州が 1 つはある
         var r = pick!;
-        foreach (var p in r.Pops) { p.Size = 10; p.SetSavings(100); }
+        foreach (var p in r.Pops) { p.Size = 10; p.SetSavings(100); p.Debt = default; }   // 借り 0 の盤（四半期の末に、前の月の荷の借りが残る州が在る）
         r.Pops[r.MeritFromIndex].SetSavings(workerSav);
         r.Pops[r.MerchantPopIndex].Size = merchantSize;
         r.Pops[r.ArtisanPopIndex].Size = artisanSize;

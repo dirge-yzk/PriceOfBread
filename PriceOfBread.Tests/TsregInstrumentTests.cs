@@ -31,14 +31,14 @@ public class TsregInstrumentTests
         var inland = new Region { Name = "内陸", IsPort = false }; var port = new Region { Name = "港", IsPort = true }; var seller = new Region { Name = "売り手", IsPort = true };
         var tr = new (int nation, Region r, double lat, double lon, double landKm, int pool, bool linked, double ownLat, double ownLon, bool seaOk)[]
         {
-            (0, inland, 0, 0, 0, 0, true, 0, 0, true), (0, port, 0, 0, 0, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 2, true, 0, 0, true),   // 海の残りの番号 0（尽きた）・1・2
+            (0, inland, 0, 0, 0, 2, true, 0, 0, true), (0, port, 0, 0, 0, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 3, true, 0, 0, true),   // 海の残りの番号：2＝国の数＝凍った港（内陸の州の出口が凍っている）・1・3
         };
         var a = new Instruments.TsAcc { Nn = 2, Gc = gc, Names = ["甲", "乙"], NoSell = new int[gc] };
         a.C = new int[2 * gc * (int)Instruments.TsCol.Count];
         a.GoodBegin(1); a.AddSeller(2, 1.0);
         var m = new Market { LastDemand = 3, LastImport = 1, LastShortage = 2 };
-        double[] left = [5.0]; double[] capLeft = [0.0, 10.0, 10.0];
-        // 内陸の行：買い手の容量 0 → xCap
+        double[] left = [5.0]; double[] capLeft = [10.0, 10.0, -1.0, 10.0];
+        // 内陸の行：買い手の出口が凍っている（売り手の国の船が在っても運べない） → xCap
         a.Row(0, bread, inland, m); a.Scan(tr, 0, 100.0, left, capLeft, 1.0, 0.0, 0.0); a.Exit(Instruments.TsExit.CapMid);
         // 港の行：容量あり・売り手の値段が高く楔を通る（xPass）
         a.Row(0, bread, port, m); a.Scan(tr, 1, 100.0, left, capLeft, 1.0, 0.0, 0.0); a.Exit(Instruments.TsExit.Dealt);
@@ -55,13 +55,13 @@ public class TsregInstrumentTests
         Assert.Equal(1, a.At(0, bread, Instruments.TsCol.XCap)); Assert.Equal(1, a.At(0, other, Instruments.TsCol.XCap));
     }
 
-    private static Instruments.TsAcc.RegRec RunOne(double[] capLeft, Market m)
+    private static Instruments.TsAcc.RegRec RunOne(int buyerPool, int sellerPool, double[] capLeft, Market m)
     {
         int gc = Catalog.Goods.Length, bread = Catalog.BreadId;
         var buyer = new Region { Name = "買い手", IsPort = true }; var seller = new Region { Name = "売り手", IsPort = true };
         var tr = new (int nation, Region r, double lat, double lon, double landKm, int pool, bool linked, double ownLat, double ownLon, bool seaOk)[]
         {
-            (0, buyer, 0, 0, 0, 0, true, 0, 0, true), (1, seller, 0, 0, 0, 1, true, 0, 0, true), (1, seller, 0, 0, 0, 2, true, 0, 0, true),
+            (0, buyer, 0, 0, 0, buyerPool, true, 0, 0, true), (1, seller, 0, 0, 0, 1, true, 0, 0, true), (1, seller, 0, 0, 0, sellerPool, true, 0, 0, true),
         };
         var a = new Instruments.TsAcc { Nn = 2, Gc = gc, Names = ["甲", "乙"], NoSell = new int[gc] };
         a.C = new int[2 * gc * (int)Instruments.TsCol.Count];
@@ -71,16 +71,19 @@ public class TsregInstrumentTests
     }
 
     [Fact]
-    public void T4_売り手だけの容量切れは_xCapSeller_に付き買い手の列には付かない()
+    public void T4_両端の船が尽きた組と売り手の港だけが凍った組は_xCapSeller_に付き_片方の船だけが尽きた組はどちらにも付かない()
     {
-        var r = RunOne([10.0, 10.0, 0.0], new Market { LastDemand = 3 });   // 買い手の節（0）は余り・売り手の節（2）は容量 0
-        Assert.Equal(1, r.C[(int)Instruments.RgCol.XCapSeller]); Assert.Equal(0, r.C[(int)Instruments.RgCol.XCapBuyer]);
+        foreach (var (pool, cap, want) in new[] { (3, new[] { 0.0, 10, -1, 0 }, 1), (2, [10.0, 10, -1, 10], 1), (3, [10.0, 10, -1, 0], 0), (3, [0.0, 10, -1, 10], 0) })   // 2＝国の数＝凍った港の番号
+        {
+            var r = RunOne(0, pool, cap, new Market { LastDemand = 3 });
+            Assert.Equal(want, r.C[(int)Instruments.RgCol.XCapSeller]); Assert.Equal(0, r.C[(int)Instruments.RgCol.XCapBuyer]); Assert.Equal(1 - want, r.C[(int)Instruments.RgCol.XPass]);
+        }
     }
 
     [Fact]
-    public void T5_買い手だけの容量切れは_xCapBuyer_に付き_import_は前の月の値から取る()
+    public void T5_買い手の港だけが凍った組は_xCapBuyer_に付き_import_は前の月の値から取る()
     {
-        var r = RunOne([0.0, 10.0, 10.0], new Market { LastDemand = 3, LastImport = 1, PrevImport = 4 });
+        var r = RunOne(2, 3, [10.0, 10.0, -1.0, 10.0], new Market { LastDemand = 3, LastImport = 1, PrevImport = 4 });
         Assert.Equal(1, r.C[(int)Instruments.RgCol.XCapBuyer]); Assert.Equal(0, r.C[(int)Instruments.RgCol.XCapSeller]);
         Assert.Equal(4.0, r.Imp);   // 清算の頭で LastImport は 0 に戻る＝直前の清算の輸入は PrevImport
     }

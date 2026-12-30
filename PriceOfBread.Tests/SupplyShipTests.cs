@@ -76,10 +76,10 @@ public class SupplyShipTests
         var (b, uk, fr, _) = Board();
         var s = Ports(uk)[0]; var t = Ports(fr)[0];
         b.Manual.Add(uk); foreach (var r in uk.Regions) r.LastTradePotential = 0;
-        s.LastTradePotential = 300; uk.ShipCapacity = 100;
+        s.LastTradePotential = 300; uk.ShipCapacity = 200; b.Ships(t, 0);   // イギリスの船だけが両端の分を運ぶ＝重さ 100 まで
         b.Sell(s, t, 1.2, 1e6, viaLand: false); b.Buy(t, 2.0, 5e5); b.Step();
-        Near(100 / b.W, b.M(t).LastImport, "海の成約（船腹 100÷重さ）");
-        Near(100 / s.LastTradePotential, s.LastTradeThrottle, "律速率＝船腹÷海の潜在量");
+        Near(100 / b.W, b.M(t).LastImport, "海の成約（船腹 200÷両端の 2÷重さ）");
+        Near(100 / s.LastTradePotential, s.LastTradeThrottle, "律速率＝通った重さ÷海の潜在量");
     }
 
     /// <summary>計器の列 seaNeedSailTimeEnd（州の海の荷が取る帆船の時間）と regionShareEnd（国の和に占める割合）の値。設備 40 の港（潜在量 100＝待つ荷 60）と植民地の州（300）＝60 と 300・割合 1/6 と 5/6。船は国で 1 つの残りなので、船腹は列に入らない。</summary>

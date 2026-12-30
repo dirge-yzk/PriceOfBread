@@ -37,6 +37,7 @@ public class MeritRiseRatioTests
                     || i == rr.ArtisanPopIndex || (i == rr.MerchantPopIndex && !ReferenceEquals(rr, reg)))
                     rr.Pops[i].SetSavings(0);
         var mt = reg.Pops[reg.MerchantPopIndex];
+        foreach (var p in reg.Pops) p.Debt = default;   // 借り 0 の盤（手の式の持ち金は貯蓄だけ。四半期の末に、前の月の荷の借りが残る州が在る）
         mt.EarnedPerMonth = new MoneyPerMonth(0); mt.LastEarnedPerMonth = new MoneyPerMonth(0);   // 旧の線を平民の平均だけで決める
         return (w, reg);
     }
