@@ -1456,14 +1456,14 @@ public class FiscalTests
         Assert.Equal(t0 + 1000, fr.Treasury.Value, 6);
     }
 
-    /// <summary>★国家間の移転の未払いは対外債（作者裁定 Q6・B5・段3-3）：貢納と賠償の払えない分（1−r）は払い手の国債（対外）になり、受け手の国の対外債権になる
+    /// <summary>★国家間の移転の未払いは対外債（作者裁定 Q6・B5・段3-3）：貢納の払えない分（1−r）と、賠償のうち国庫に無い分は、払い手の国債（対外）になり、受け手の国の対外債権になる
     /// （為替で換算）。国内の保有の台帳は割れない（国内元本は動かない）。払った分は移し方の1本（為替で換算）。
     /// ⚠突然変異「未払いを記録しない」（貢納・賠償それぞれ）で赤。</summary>
     [Fact]
     public void 貢納と賠償の払えない分は払い手の対外債と受け手の国の債権になる()
     {
         var sim = FrozenWorld("イギリス", "フランス");
-        var coef = new Coefficients { ColonyCaptureBudget = 0 };   // 講和で植民地を動かさない（割譲州の保有の振替を混ぜない）
+        var coef = new Coefficients { ColonyCaptureBudget = 0, ConcertReparationRestraint = 0 };   // 講和で植民地を動かさない（割譲州の保有の振替を混ぜない）・会議の削りなし
         var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;
         uk.ExchangeRate = 1.0; fr.ExchangeRate = 0.5;
         // (1) 貢納：仏が英の属国・仏の r＝0.25
@@ -1480,14 +1480,16 @@ public class FiscalTests
         Assert.Equal(cl + 0.75 * claim * 0.5, uk.ForeignBondClaims.Value, 6);
         new BondLedger().Check(fr);
         sim.Diplomacy.RemoveDependency(uk.SelfPower!, fr.SelfPower!);
-        // (2) 賠償：英が仏に勝つ（割譲の線の下）・仏の r＝0.4
-        fr.FiscalFundingRatio = new Share(0.4);
+        // (2) 賠償：英が仏に勝つ（割譲の線の下）・仏の国庫は 50＝現金は 50 だけ（先月の r 0.4 は掛からない）
+        fr.FiscalFundingRatio = new Share(0.4); fr.SetTreasuryRaw(50);
+        double claimed = 0.2 * fr.SelfPower!.GdpPerMonth.Value * 0.5;   // 0.2×GDP×戦勝点
+        Assert.True(claimed > 100, $"前提が崩れた：賠償 {claimed:G6} が国庫の 50 より十分に大きくない");
         tU = uk.Treasury.Value; tF = fr.Treasury.Value; fd = fr.ForeignDebt.Value; cl = uk.ForeignBondClaims.Value;
         sim.Diplomacy.ResolvePeace(coef, new War { A = uk.SelfPower!, B = fr.SelfPower!, Score = 0.5 });
         double rep = tF - fr.Treasury.Value;
-        Assert.True(rep > 0, "前提が崩れた：賠償が払われていない");
+        Assert.Equal(50.0, rep, 9); Assert.Equal(0.0, fr.Treasury.Value, 9);
         Assert.Equal(tU + rep * 0.5, uk.Treasury.Value, 6);
-        double unpaid = rep / 0.4 * 0.6;
+        double unpaid = claimed - 50;
         Assert.True(Math.Abs(fr.ForeignDebt.Value - fd - unpaid) <= 1e-9 * Math.Max(1.0, unpaid), $"仏の対外債の増え {fr.ForeignDebt.Value - fd} ≠ 賠償の未払い {unpaid}");
         Assert.True(Math.Abs(uk.ForeignBondClaims.Value - cl - unpaid * 0.5) <= 1e-9 * Math.Max(1.0, unpaid), "英の債権が賠償の未払いの金の値打ちだけ増えていない");
         new BondLedger().Check(fr);

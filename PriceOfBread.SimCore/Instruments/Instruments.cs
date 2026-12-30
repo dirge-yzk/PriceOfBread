@@ -319,6 +319,19 @@ public static partial class Instruments
         if (Live(w) is not { } st) return;
         st.Claim[(int)Item.TributeOutQ] = w.LastTributeOutPerQuarter; st.Claim[(int)Item.RecruitQ] = w.RecruitBudget;
     }
+    /// <summary>月初の請求の写し（本体の和 Fiscal.MonthClaims と同じ項を同じ順に、項ごとに積む）。和との差は claimItemGapPerMonth の列に出る。</summary>
+    internal static void ClaimsMonth(World w, double regrow, bool payQuarter, double portThr)
+    {
+        if (Live(w) is null) return;
+        ClaimsBase(w);
+        if (payQuarter) ClaimsQuarter(w);
+        Claim(w, Item.TradePolicy, InternationalMarket.ExportSubsidyClaim(w));
+        foreach (var r in w.Regions)
+        {
+            ClaimRegion(w, r, regrow, payQuarter, portThr);
+            foreach (var pr in r.StateSites!) { Claim(w, Item.StateConstruction, Simulation.StateWageClaim(pr, r, w)); Claim(w, Item.StateLoss, Simulation.StateLossClaim(pr)); }
+        }
+    }
     /// <summary>請求の1項（足している行の横で、足した額をそのまま写す）。</summary>
     internal static void Claim(World w, Item it, double amount)
     {
@@ -436,7 +449,7 @@ public static partial class Instruments
     /// <summary>
     /// 〔履歴 Instruments.cs#126〕
     /// </summary>
-    internal static void MonopolyPush(World w, double burden, double p, double u, bool hit) { var st = S(w); st.PushBurden = burden; st.PushP = p; st.PushU = u; st.PushHit = hit ? 1 : 0; }
+    internal static void MonopolyPush(World w, double burden, double p, double u, bool hit) { var st = S(w); st.PushBurden = burden; st.PushP = p; st.PushU = u; st.PushHit = hit ? 1 : 0; } internal static int MonopolyPushHitOf(World w) => S(w).PushHit;   // 試験の読み口
 
     /// <summary>借りる前（月初の払える額と余剰が決まった所）。</summary>
     internal static void PreBorrow(World w, double payable, double spare)
