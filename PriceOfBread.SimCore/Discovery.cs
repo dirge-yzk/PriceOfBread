@@ -4,7 +4,7 @@ public enum DiscoveryField { Idea, Process, Weapon, Product }
 
 public enum WarDomain { None, Land, Sea, Air }
 
-public readonly record struct DiscoveryRow(string Name, int Good, string Recipe, DiscoveryField Field, int Decade, WarDomain Domain = WarDomain.None, int Replaces = Catalog.ReplacesOwn, string After = "");
+public readonly record struct DiscoveryRow(string Name, int Good, string Recipe, DiscoveryField Field, int Decade, WarDomain Domain = WarDomain.None, int Replaces = Catalog.ReplacesOwn, string After = "", bool ByBook = false);   // ByBook＝本で伝わる：運び手の財が 1 つも無い役務の製法（番人 BookReachTests が表と決まりの一致を見張る）
 
 public static class Discovery
 {
@@ -165,6 +165,17 @@ public static class Discovery
     private static readonly int[] SpreadSlots = Enumerable.Range(0, Catalog.Discoveries.Length).Select(r => System.Array.IndexOf(SpreadRows, r)).ToArray();
     public static int SpreadSlot(int row) => row >= 0 && row < SpreadSlots.Length ? SpreadSlots[row] : -1;
     public static bool IsSpread(DiscoveryField f) => f is DiscoveryField.Idea;   // (1931) c272js 制度の分野（株式会社の 1 行だけ）を消した
+
+    // 役務の技は荷では運べず、人と本で運ぶ＝運び手の財が 1 つも無い役務の製法（ByBook の行）は、思想と同じ到達（取引×両国の新聞と識字）を接触に足して読む。
+    /// <summary>本で伝わる製法の行（表の順）。到達の並び <see cref="World.SpreadReach"/> は、思想の行 <see cref="SpreadRows"/> の後ろにこの行が続く。</summary>
+    public static readonly int[] BookRows = Enumerable.Range(0, Catalog.Discoveries.Length).Where(r => Catalog.Discoveries[r].ByBook).ToArray();
+    private static readonly int[] BookSlots = Enumerable.Range(0, Catalog.Discoveries.Length).Select(r => System.Array.IndexOf(BookRows, r) is >= 0 and var i ? SpreadRows.Length + i : -1).ToArray();
+    public static int BookSlot(int row) => row >= 0 && row < BookSlots.Length ? BookSlots[row] : -1;
+    public static readonly int ReachSlots = SpreadRows.Length + BookRows.Length;
+    /// <summary>製法の放つ強さ＝知っていれば 1・知らなければ 0（思想は持つ人の割合＝<see cref="SpreadSource"/>）。</summary>
+    internal static double BookSource(World a, int slot) => Known(a.Discovered, BookRows[slot - SpreadRows.Length]) ? 1.0 : 0.0;
+    /// <summary>製法の行に届いた知識。本で伝わらない行と、並びの短い古いセーブは 0。</summary>
+    internal static double BookReach(double[]? reach, int row) => BookSlot(row) is >= 0 and var s && reach is not null && s < reach.Length ? reach[s] : 0.0;
 
     internal static double SpreadSource(World a, int slot, double[] nat)
     {
@@ -545,7 +556,7 @@ public static class Discovery
                 }
             }
             double need = double.IsPositiveInfinity(s) ? TermMax : Saturate(s, half);   // 自国の力 0＝比が無限大＝飽和の端（∞÷∞ を作らない）
-            double x = contact is not null && row < contact.Length ? contact[row] : 0;
+            double x = (contact is not null && row < contact.Length ? contact[row] : 0) + BookReach(reach, row);
             double trans = Saturate(x, c.DiscoveryContactHalf);
             res[row] = new Terms(tech, need, trans);
         }
