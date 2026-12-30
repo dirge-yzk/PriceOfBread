@@ -3,9 +3,10 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を作らない。〔履歴 InstrumentsIdn.cs#1〕
 public static partial class Instruments
 {
+    static readonly int GermRow = Catalog.DiscoveryRowNamed("細菌学");
     internal static string IdnHeaderText()
         => "quarter\tyear\tnation\tpopK\tknownSoc\tknownCom\tknownImp\tknownFas\twageShare\twageUnmet\tworkerSupplyFill\townerTake\tsComNew\tworkerMil\tcolonialShare\tcrisis\tpopMil\tsFasOld\tstanding\tscoreNow\tdecline\tsFasNew"
-         + "\tneedSoc\tneedCom\tneedImp\tneedFas\ttechSoc\ttechCom\ttechImp\ttechFas\ttransSoc\ttransCom\ttransImp\ttransFas";
+         + "\tneedSoc\tneedCom\tneedImp\tneedFas\ttechSoc\ttechCom\ttechImp\ttechFas\ttransSoc\ttransCom\ttransImp\ttransFas\tknownGerm\treachGerm\ttransGerm";   // 右の端の 3 列＝細菌学：知っているか・届いた知識（到達）・伝わりの点
 
 // (1578) c178dl S02-058：思想の板（8 欄）。エンジンが読むのは Decline の式（Discovery.ScoreDecline）だけ＝他の 7 欄の式は計器だけが読むのでここへ移した（式は同じ）。
     internal readonly record struct IdeaBoard(double WageShare, double WageUnmet, double OwnerTake, double Decline, double WorkerMil, double ColonialShare, double PopMil, double WorkerSupplyFill);
@@ -59,14 +60,14 @@ public static partial class Instruments
         var k = w.Discovered;
         string K(int row) => Discovery.Known(k, row) ? "1" : "0";
         string T(int row, int part) => row < 0 || row >= terms.Length ? "nan" : F(part == 0 ? terms[row].Tech : part == 1 ? terms[row].Need : terms[row].Transmit);
-        int rs = Discovery.SocialismRow, rc = Discovery.CommunismRow, ri = Discovery.ImperialismRow, rf = Discovery.FascismRow;
+        int rg = GermRow, rs = Discovery.SocialismRow, rc = Discovery.CommunismRow, ri = Discovery.ImperialismRow, rf = Discovery.FascismRow;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var cols = new[]
         {
             q.ToString(inv), w.Year.ToString(inv), NameOf(w), F(popK), K(rs), K(rc), K(ri), K(rf),
             F(b.WageShare), F(b.WageUnmet), F(b.WorkerSupplyFill), F(b.OwnerTake), F(ComStrength(b)), F(b.WorkerMil), F(b.ColonialShare),
             F(crisis), F(b.PopMil), F(crisis * b.PopMil), F(w.ScoreStanding), view?.ScoreNow is { } sn ? F(sn) : "nan", F(b.Decline), F(Discovery.FasStrength(crisis, b.PopMil, b.Decline)),
-            T(rs, 1), T(rc, 1), T(ri, 1), T(rf, 1), T(rs, 0), T(rc, 0), T(ri, 0), T(rf, 0), T(rs, 2), T(rc, 2), T(ri, 2), T(rf, 2),
+            T(rs, 1), T(rc, 1), T(ri, 1), T(rf, 1), T(rs, 0), T(rc, 0), T(ri, 0), T(rf, 0), T(rs, 2), T(rc, 2), T(ri, 2), T(rf, 2), K(rg), F(Discovery.BookReach(w.SpreadReach, rg)), T(rg, 2),
         };
         IdnPending.GetOrCreateValue(w).Add(string.Join('\t', cols));
     }
