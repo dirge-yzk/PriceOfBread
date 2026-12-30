@@ -1,0 +1,34 @@
+(2414) c384led 事前登録（時間の帳と階級の窓の帯・台帳 A184・設計 D:/PoB_work/spare_1205/root1230_paidunpaid.md の §1-1・§1-2・§4 の線 3）
+〈AI の推奨・確認待ち〉。木＝origin/main 06d329fbb から切った枝 c384led（worktree D:/PoB_work/wt_c384led）。画面は未確認・見た目は作者があとで見る。
+
+[1] 恒等・予言 0。結果（SimCore の経済・政治の値）は変えない。変わるのは、画面の表（階級の表の失業者の数・工場や農場の従業員の数）と、画面と計器だけが読む控え 1 つと、新しい表 timeuse_s。
+    key は p（SimCore のコードを変える恒等）。ident・腕 B・成績表の腕・ヌル腕は回さない。フルスイートは最後の木で 1 回。
+    変わる箇所（旧と新で食い違う数）：Display の失業者の数（階級の表・問題の一覧・州の表）と従業員の数だけ＝エンジンの出力ではない。エンジンは新しい控えを読まない（読み手の番人の試験を 1 本）。
+    EconomyStep.cs は控えを書く 2 行だけを足す（月の頭の 0 埋めの行の隣に 1・自給の割合を層へ書く行の隣に 1）。足す順・式は触らない。計器の経路は呼んだ行番号を鍵に持つ＝この 2 行の分だけ EconomyStep.cs の後ろの行がずれる（腕 Z の既知の揺れ・報告に実測を書く）。
+
+[2] 作る物・消す物と残す物
+  作る（SimCore）
+    LaborSupply.cs：純関数 TimeShares（作り手の行から 自給・売れた・仕事なし の割合）・TimeOf（1 週 112 時間を 雇われ・自営・家事と自給・学校・仕事なし・休み へ）・読み口 TimeUseOf（World・州・層）・JobSeekers（働きに出る人×失業の率）・FullTimeHeads（1 席 SlotLaborPerHead 単位＝丸ごと働く 1 人）。ChildLaborRate の中の就学の式を SchoolAttend へ括り出す（同じ式＝同じ値）。
+    Model.cs：Pop.SubsistenceUnits（保存に載せない控え・毎月書き直す・読むのは画面と計器だけ）。理由（決まり⑩）：自給の時間 T は月の作業用の入れ物（Scratch.SsT）にしか無く月の終わりに消える。層の人数÷頭数や失業の率から逆に解くと、失業 0 の月に解けず、人口の動き（出生・死・移り）が混ざる。
+    EconomyStep.cs：控えの 0 埋め 1 行・書き込み 1 行。
+    Instruments/InstrumentsTimeuse.cs＋InstrumentsTg.cs の門 Timeuse＋Instruments.cs の呼び口 1 行：表 timeuse_s（年末・本国と植民地の別・農民と工場労働者と技師×男女子老の 6 つの時間・農民の行に地代のうち農民へ渡る割合 1 列）。
+  作る（画面）
+    Display/PopTables.cs：階級の窓に棒の列〈時間〉1 列（満ちる長さ 112・10 歳以上の平均・休みは塗らない）と、行の詳細（階級の名の吹き出し）に男・女・子の 3 行。見出しは 雇われ・自営・家事と自給・学校・仕事なし・休み だけ。色は BarInk の既存の 5 色（雇われ＝Good 青・自営＝Bad 赤・家事と自給＝Disorder 黒系・学校＝Done 緑・仕事なし＝Empty 灰）＝新しい色は作らない。労働の財を売らない階級は帯を出さない（空の棒）。
+    Display/ProductionFlow.cs・App/ViewModels/GameViewModel.Production.cs：従業員の換算を 1 本へ（ProductionFlow.HeadsOfLabor＝作った量×投入の量÷FullTimeHeads）。消す＝ProductionFlow.HeadsPerLabor・GameViewModel.LaborRate（2 つの写し）。
+    Display/PopTables.cs・ProblemScan.cs：失業者の数＝働きに出る人×失業の率（失業保険 Fiscal.AloneShare と同じ数え方）。失業率の列は今のまま。ProblemScan の比は UnempRate を読む（失業者÷規模では換算が変わるため）。
+  消す物：Display の HeadsPerLabor・App の LaborRate（上の 2 つの写し）。ほかは消さない。
+    消さない理由：Pop.SubsistenceShare（エンジンが読む）・LaborSupply.PeakWeekHours（疲れの式が読む）・失業率の列・EconomyStep の自給の式。
+  読み手の grep（origin/main）：HeadsPerLabor＝Display/ProductionFlow.cs の 2 行のみ・LaborRate＝App/ViewModels/GameViewModel.Production.cs の 3 行のみ（SimCore・Runner・Tests・scripts・measurements・POB_COEF・SaveGame に 0）。LaborClass は Display の読み手を残す。
+  他の線との重なり：c384rep（財政の束）は Coefficients.cs と財政のファイル。c384sml は札の番人と小物。Instruments.cs の呼び口 1 行・Coefficients 0 行。Model.cs の欄 1 つ。重なりに数えない物を除き 0。
+  ValueCountRatchetTests：新しい .Value を SimCore・Display・Instruments に足さない（型を通す・Display は既存の失業の率の取り出し 2 か所を 1 か所へ寄せた分で相殺）。表は上げない。
+
+[3] 足す試験と突然変異
+  TimeUseTests（Tests）：手の盤 6 行（農民の男 5.04/20.16/14.3/31.5/0/41・農民の女 参加 .40 と .65・工場の男 8 時間・65 歳以上・工場の子）・休みを除いた和が女 63 以下・男 71 以下（法が縛らない 15〜64 歳の女はちょうど 63）・人口だけ 1 割増やした写しで自給の割合が動かない・能力 0 の層で数でない値が出ない・従業員の換算が席の数え方に合う（1 席＝1 人）・エンジンは控えを読まない（ソース走査の番人）・計器の表 timeuse_s（列と行）・階級の窓の帯（5 色・休みは塗らない・売らない階級は空）・失業者の数。期待は手の数か設計の式（エンジンの関数を呼ばない）。
+  突然変異（それぞれ予定の盤が赤）：女の家事を 63×.60 で固定／仕事が無い分を家事へ／法を農民へ／自給を家事にも足す／鉱山の分を自営へ戻す／自給の割合を頭数÷人口で出す。
+  件数の予言：Tests＋24 前後（理論の行を 1 本ずつ数える）。結果の後に実測へ取り直す（〈結果の後の取り直し〉と名乗る）。
+  点検：変える量や消す量を読む式＝従業員の換算（旧：層の人数÷供給の単位）。旧は供給の単位に子・老・自給中の人の頭数も入る＝新は 1 席 7 単位＝1 人。1900 年の農民のうち従業員と出る割合は 0.90〜0.94→0.24〜0.44・工場労働者は 0.74〜0.88→0.46〜0.60（設計の計算）。
+
+[4] 合流の腕 Z に渡す宣言：--added-tables timeuse_s --tests-delta <実測>。S11 の表の名簿（133）へ timeuse_s を足すかは合流が決める。
+[5] 採る条件：腕 Z が〈判定: 恒等〉・フルスイート赤 0・突然変異が全て赤。
+
+悪い側（先頭に書く）：①従業員と失業者の数が目に見えて減る（人が減ったのではない）②〈仕事なし〉は同じ画面の失業の率より大きい（賃金が安くて出さなかった分を含む）③小作と畑の雇われは〈自営〉に出る（農民の雇われは鉱山の分だけ）④豊作で余って売った分の手間も〈自給〉に数える ⑤男の家事 8 時間と学校 36 時間は日本の史料から置いた画面だけの数 ⑥子の家の手伝いは家事に出ない。
