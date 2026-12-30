@@ -949,14 +949,17 @@ public class PlayHarnessTests
         var soldier = w.AllPops().FirstOrDefault(p => p.IsSoldier);
         if (soldier is not null) soldier.UnemploymentRate = new Share(0.9);   // 兵士の〈失業〉は数えない
         // (2414) c384led 失業者＝働きに出る人×率（標準の人口・食の充足 1＝女の参加 0.4 で 15〜64 歳の男 0.29648＋女 0.29648×0.4＋0.75×(0.02497＋0.02497×0.4)＝0.4412905）。旧は層の人数×率
-        foreach (var p in civ) { p.Ages = Pop.StdAges(); p.FoodNeed = 0; p.NeedTotal = 0; }
+        // (2419) 率の分母も働きに出る人の和（どの層も標準に置けば 0.4412905×非兵士の人数）。前は兵士を除く全人口と全人口＝前の率（失業者÷兵士を除く人口）は 0.4412905 倍だった
+        foreach (var p in w.AllPops().Where(p => !p.IsSoldier)) { p.Ages = Pop.StdAges(); p.FoodNeed = 0; p.NeedTotal = 0; }
         double expectUn = 0.4412905 * (0.2 * civ[0].Size + 0.5 * civ[1].Size);
         double civPop = w.AllPops().Where(p => !p.IsSoldier).Sum(p => p.Size);
+        double seekers = 0.4412905 * civPop;
         var sb = new System.Text.StringBuilder();
         PlayFacts.AppendUnemployment(sb, w);
         string text = sb.ToString();
         Assert.Contains($"失業者 {expectUn:N0}", text);
-        Assert.Contains($"失業率 {expectUn / civPop:P1}（兵士を除く人口", text);
+        Assert.Contains($"失業率 {expectUn / seekers:P1}（働きに出る人 {seekers:N0} に対して）", text);
+        Assert.DoesNotContain("全人口", text);
         Assert.Contains("---- 失業 ----", text);
     }
 
