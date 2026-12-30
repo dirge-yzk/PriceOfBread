@@ -99,4 +99,58 @@ public class BillBackTaxTests
         Assert.Equal(default, keep.Tax(w, reg, ci)); crim.ClassId = was;
         w.FiscalEnabled = false; Assert.Equal(default, keep.Tax(w, reg, mi));
     }
+
+    /// <summary>課税への同意の重みを既定の 0.35 のまま置いた盤（(2411) 0 の 506 の残り）：同意＝1−0.35×(1−声)・声＝選挙権の声×算入率。所得税と累進税にだけ掛かり、人頭税・土地税・十分の一税には掛からない。
+    /// 選挙権は None：領主の層（閉じている・女を 0 に置いた）は声 1・普通の層（門 0）は声 0＝同意 .65・近代エリート（門 .3・女を 0 に置いた・算入率 .5）は声 .15＝同意 .7025。
+    /// 期待は手の数（支配の配り mul .705・取り分 .195）で、BillKeep.Tax と TaxBook の請求の両方と比べる。
+    /// ⚠突然変異：同意を 1 に固定／声から算入率を落とす／人頭税にも同意を掛ける→赤。</summary>
+    [Fact]
+    public void 課税への同意は既定の重みで所得税と累進税にだけ声に応じて掛かる()
+    {
+        var sim = new Simulation(NationConfig.France().ToScenario(17), new NullAgent()); sim.Run(1);
+        var w = sim.World; var c = w.Coef;
+        Assert.Equal(0.35, c.TaxConsentWeight);
+        w.Polity = Polity.Republic; w.Suffrage = Suffrage.None;
+        w.TaxRate = new Share(0.10); w.ProgressiveTax = 0.20; w.PollTax = 0.5; w.LandTax = 0.30;
+        double tithe = c.TitheRate.Value * Privileges.TitheDegree(w, c); Assert.True(tithe > 0, $"前提が崩れた：十分の一税の率 {tithe}");
+        double pollHead = c.PollTaxRate * w.CostPriceLevel; Assert.True(pollHead > 0);
+        Assert.Equal(MigrantNativeSuffrageLaw.None, w.MigrantNativeSuffrage);
+        Region? reg = null; Pop? lord = null, mass = null, elite = null;
+        foreach (var r in w.Regions)
+        {
+            if (r.Tier == RegionTier.Colonial) continue;
+            var l = r.Pops.FirstOrDefault(p => p.ClassId == PopClass.Noble && !p.IsSoldier && p.Size > 1e-9); if (l is null) continue;
+            var o = r.Pops.Where(p => p != l && p.ClassId != PopClass.Noble && !p.IsSoldier && !p.IsCriminal && p.Size > 1e-9).Take(2).ToArray(); if (o.Length < 2) continue;
+            reg = r; lord = l; mass = o[0]; elite = o[1]; break;
+        }
+        Assert.True(reg is not null, "前提が崩れた：領主と 2 つの層の居る州が無い");
+        reg!.Rule = [0.5, 0.4, 0.0, 0.0]; reg.AdminFill = 0.5;
+        lord!.Closed = true; lord.IsModernElite = false; mass!.Closed = false; mass.IsModernElite = false; elite!.Closed = false; elite.IsModernElite = true;
+        foreach (var p in new[] { lord, elite }) for (int b = 0; 2 * b + 1 < p.Ages.Length; b++) { p.Ages[2 * b] = 1; p.Ages[2 * b + 1] = 0; }   // 21 歳以上に女が 0＝声の女の分が 1
+        lord.CoreEthnicShare = new Share(1.0); mass.CoreEthnicShare = new Share(1.0); elite.CoreEthnicShare = new Share(0.5);
+        lord.EarnedPerMonth = new MoneyPerMonth(300); mass.EarnedPerMonth = new MoneyPerMonth(40); elite.EarnedPerMonth = new MoneyPerMonth(120);
+        lord.LandRentPerMonth = new MoneyPerMonth(200); lord.LandTaxBasisAdjPerMonth = new MoneyPerMonth(-20);
+        mass.LandRentPerMonth = new MoneyPerMonth(15); mass.LandTaxBasisAdjPerMonth = new MoneyPerMonth(5);
+        elite.LandRentPerMonth = new MoneyPerMonth(60); elite.LandTaxBasisAdjPerMonth = new MoneyPerMonth(0);
+        double mul = 0.705, cut = 0.195;
+        var keep = Fiscal.BillKeep.Of(w, reg, tithe);
+        Assert.True(Math.Abs(keep.Mul - mul) <= 1e-12 && Math.Abs(keep.CutFrac - cut) <= 1e-12, $"配り：届き {keep.Mul:R}（手 {mul}）・取り分 {keep.CutFrac:R}（手 {cut}）");
+        var book = Fiscal.TaxBook.Of(w, c);
+        double sub = c.ModernEliteSubCensusVoice;
+        var voice = new System.Collections.Generic.Dictionary<Pop, double> { [lord] = 1.0, [mass] = 0.0, [elite] = sub * 0.5 };
+        int seenLow = 0;
+        foreach (var p in new[] { lord, mass, elite })
+        {
+            double consent = 1.0 - 0.35 * (1.0 - voice[p]); if (consent < 1.0) seenLow++;
+            double share = mul + (p == lord ? 0 : cut), e = p.EarnedPerMonth.Value;
+            double inc = 0.10 * e * consent, prog = (p.IsModernElite || p.Closed) ? 0.20 * e * consent : 0, poll = p.IsCommoner ? 0.5 * pollHead * p.Size : 0, land = 0.30 * (p.LandRentPerMonth.Value + p.LandTaxBasisAdjPerMonth.Value);
+            double th = !p.Closed && !p.IsModernElite ? tithe * e : 0;
+            double wantFixed = (poll + land) * share, wantEarned = (inc + prog) * share + th;
+            var got = keep.Tax(w, reg, reg.Pops.IndexOf(p));
+            Assert.True(Math.Abs(got.Fixed - wantFixed) <= 1e-9 * (1 + wantFixed) && Math.Abs(got.OnEarned - wantEarned) <= 1e-9 * (1 + wantEarned), $"{p.ClassId}（同意 {consent}）：固定 {got.Fixed:R}（手 {wantFixed:R}）・稼ぎ {got.OnEarned:R}（手 {wantEarned:R}）");
+            double claim = book.Claims[book.Scan.Pops.IndexOf(p)].Claims;
+            Assert.True(Math.Abs(claim - (wantFixed + wantEarned)) <= 1e-9 * (1 + claim), $"{p.ClassId}：請求の表 {claim:R}（手の和 {wantFixed + wantEarned:R}）");
+        }
+        Assert.True(seenLow == 2 && mass.IsCommoner, $"前提が崩れた：同意が 1 未満の層 {seenLow}（手の数では 2 つ）");
+    }
 }

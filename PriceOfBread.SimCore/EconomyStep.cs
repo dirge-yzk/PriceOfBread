@@ -2434,7 +2434,7 @@ public static class EconomyStep
         => need > Eps ? PoliticalQuantities.Clamp01(got / need) : whenNoNeed;
 
     /// <summary>
-    /// 返す値＝基準の束の費用（建設の賃金と物価を含む）÷州の年所得（中で作る 1 点あたりの束の数＝所得÷束の費用の逆数・資本産出比は 1 年に焼き込んだ・(2305)）。所得 0 なら IndPerConstruction。〔履歴 EconomyStep.cs#372〕
+    /// 束の数＝州の年所得÷基準の束の費用（建設の賃金と物価を含む）。返す値はその逆数（資本産出比は 1 年に焼き込んだ・(2305)）。所得 0 なら IndPerConstruction。〔履歴 EconomyStep.cs#372〕
     /// </summary>
     internal static double PrivateIndPerConstruction(Region region, Coefficients coef)
     {
@@ -2568,7 +2568,7 @@ public static class EconomyStep
     }
 
     /// <summary>
-    /// ゲート＞0 のとき**人力の労働力・農業労働力**（IsHumanLaborSupply）だけ崖（隠れた最低賃金＝自己費用×物価水準）を外す。〔履歴 EconomyStep.cs#375〕
+    /// **人力の労働力・農業労働力**（IsHumanLaborSupply）だけ崖（隠れた最低賃金＝自己費用×物価水準）を外す。〔履歴 EconomyStep.cs#375〕
     /// </summary>
     internal static double ProfitFactor(Producer s, double price, double mc, Coefficients coef)
     {

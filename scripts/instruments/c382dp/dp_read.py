@@ -97,7 +97,7 @@ def main():
     if '--cost' in opt:
         ct = [float(re.search(r'推定の計算量（1試合）: ([\d.]+) 秒', open(f, encoding='utf-8-sig').read())[1]) for f in opt['--cost']]; print(f'線 7：推定 {sum(ct) / 2:.1f} 秒（M と S11 {ct}・線 280）')
         if sum(ct) / 2 > 280: HIT[7] = [f'{sum(ct) / 2:.1f} 秒']
-    else: print('線 7：--cost が無い＝読んでいない')
+    else: print('線 7：--cost が無い＝読んでいない'); OPEN.append('線 7（--cost が無い＝読んでいない）')
     # 線 9
     nat = lambda a, s, y: {k.split('|')[1]: v for k, v in T[a][s]['N'].items() if k.startswith(f'{y}|')}
     def fall(a, s): p, r = nat(a, s, 1783), nat(a, s, 1819); b = [g for g in p if g in r and p[g] > 0]; d = [g for g in b if r[g] < p[g]]; return len(b), d, sum(p[g] for g in d) / sum(p[g] for g in b)

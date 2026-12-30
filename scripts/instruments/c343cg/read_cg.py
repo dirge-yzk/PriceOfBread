@@ -78,6 +78,11 @@ def st(d):
     if not v: return float('nan'), float('nan'), 0
     m = sum(v) / len(v); return m, sum((x - m) ** 2 for x in v) / max(1, len(v) - 1), len(v)
 a = load(A); b = a if A == B else load(B)
+# (2411) 当たる行が 0 本の時は〈行なし〉や nan で終わらせず、理由を書いて 2（決められない）で終わる：線の量（LINES）と十分の一税の受け取りの行が、腕と基準の両方に在ること
+_bad = [f'{w}の{k} {y} 年が 0 種' for w, r in (('腕', a), ('基準', b)) for k, y, _ in LINES if st(r[k, y])[2] == 0]
+_bad += [f'{w}の十分の一税の受け取りの行が 0 本（Fiscal.cs の行 {TL[d]}・生 {d}）' for w, d, r in (('腕', A, a), ('基準', B, b)) if not r['十分の一税の受け取り（月）', YS[0]] and not any(r['十分の一税の受け取り（月）', y] for y in YS)]
+if _bad:
+    print('決められない：' + '／'.join(dict.fromkeys(_bad))); sys.exit(2)
 print(f'腕 {A} 基準 {B} 種 1〜10・清')
 for k, y, lim in LINES:
     ma, mb, vb = st(a[k, y])[0], *st(b[k, y])[:2]
