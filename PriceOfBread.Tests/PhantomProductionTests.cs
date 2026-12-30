@@ -195,7 +195,7 @@ public class PhantomProductionTests(ITestOutputHelper output)
                         $"{n.World.SelfPower?.Name}／{region.Name}／{Catalog.Goods[s.GoodId].Name} は技術ゲート0なのに操業規模 {s.Scale}");
                 }
             }
-        output.WriteLine($"見た州 {heldBefore.Count}・この四半期に組み立てられて外した州 {fresh.Count}（{string.Join("・", fresh)}）・0化 {zeroed}・据置 {kept}・読み飛ばし（開→閉）持ち主が替わった州 {skipMoved}／同じ持ち主 {skipSame}・鋼の据置を見のがした（閉→開で持ち主が替わった）{steelMissed}");
+        output.WriteLine($"見た州 {heldBefore.Count}・この四半期に組み立てられて外した州 {fresh.Count}（{string.Join("・", fresh)}）・0化 {zeroed}・据置 {kept}・読み飛ばし（開→閉）持ち主が替わった州の作り手 {skipMoved}／同じ持ち主の作り手 {skipSame}・鋼の据置を見のがした（閉→開で持ち主が替わった）{steelMissed}");
         Assert.True(zeroed > 100 && kept > 10, $"ハーネスが空回りしている（0化 {zeroed}／据置 {kept}）");
     }
 
