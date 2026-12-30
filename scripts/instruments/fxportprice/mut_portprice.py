@@ -9,7 +9,7 @@ MUT = [
  ('壊さない（対照）', '', '', '', ''),
  ('減った分の埋めを落とす', 'P5_P7_P8_ P5_P7_P8b', TR, WANT, WANT.replace('built - left + gap', 'gap')),
  ('人の不足を船の目標に入れる', 'Q1_', TR, 'return work.Sail(c) / work.Mix(w.ShipSteamShare, c);', 'return work.Sail(c) / work.Mix(w.ShipSteamShare, c) / System.Math.Max(1e-9, CrewFill(w, c));'),
- ('持つ費用を引き忘れる', 'P2_P3_P11 P5_P7_P8_', TR, WANT, WANT.replace('(gain - keep)', 'gain')),
+ ('持つ費用を引き忘れる', 'P2_P3_P11 P5_P7_P8_', TR, WANT, WANT.replace('(gain - keep)', '(gain)')),
  ('港の月を両端で数える', 'P1_ P2_得', TR, 'return gain * 0.5;', 'return gain;'),
  ('減る前の設備で足りない分を計る', 'P5_P7_P8_ P5_P7_P8b', TR, 'gap = potential - left;', 'gap = potential - built;'),
  ('片方の財布を先に使い切る', 'P2_P3_P11', TR, SPLIT, 'return new(units, unit, System.Math.Min(investor, due), System.Math.Min(state, System.Math.Max(0, due - investor)));'),
