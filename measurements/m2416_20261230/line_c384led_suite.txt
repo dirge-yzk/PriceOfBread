@@ -1,0 +1,38 @@
+# 線 c384led の全試験の控え（D:/PoB_work/c384led_suite・木 383cd51a2・赤 4 は後のコミット ffa0f1d34 で直した）
+# (1426) split suite 木=/d/PoB_work/wt_c384led HEAD=383cd51a2 2026-12-30 12:59:49
+list-tests Tests(Category!=FullLength)=5485 分け: H1=36 H2=97 I1=322 I2=428 T1=579 T2=505 R=3518 分けの和=5485 自動の拾い=126 Tests.Ui=535 和=6020 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 9 m 48 s - PriceOfBread.Tests.dll (net10.0) 壁 598 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    96、スキップ:     1、合計:    97、期間: 11 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 676 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   322、スキップ:     0、合計:   322、期間: 12 m 45 s - PriceOfBread.Tests.dll (net10.0) 壁 775 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   428、スキップ:     0、合計:   428、期間: 14 m 1 s - PriceOfBread.Tests.dll (net10.0) 壁 850 秒
+Tests T1 rc=0 成功!   -失敗:     0、合格:   579、スキップ:     0、合計:   579、期間: 16 m 53 s - PriceOfBread.Tests.dll (net10.0) 壁 1021 秒
+Tests T2 rc=0 成功!   -失敗:     0、合格:   505、スキップ:     0、合計:   505、期間: 17 m 49 s - PriceOfBread.Tests.dll (net10.0) 壁 1077 秒
+Tests R rc=1 失敗!   -失敗:     3、合格:  3510、スキップ:     5、合計:  3518、期間: 15 m 46 s - PriceOfBread.Tests.dll (net10.0) 壁 957 秒
+Tests(分けた H1 H2 I1 I2 T1 T2 R・同時 7) 壁 1082 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 1198 秒
+  失敗 PriceOfBread.Tests.MoneyFieldCarryTests.国境を越えて人が移ると同じ決まりでお金は受け手の通貨になる [286 ms]
+  失敗 PriceOfBread.Tests.MoneyFieldCarryTests.国内で人が移ると全ての数の欄は量なら人数の割合で動き1人あたりなら人数で混ざる [1 ms]
+  失敗 PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない [54 s]
+Tests.Ui rc=1 失敗!   -失敗:     1、合格:   534、スキップ:     0、合計:   535、期間: 3 m 34 s - PriceOfBread.Tests.Ui.dll (net10.0) 壁 230 秒
+  失敗 PriceOfBread.Tests.PlayHarnessTests.失業の節は置いた失業率から手で数えた失業者と率を出す [64 ms]
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 7 m 17 s - PriceOfBread.Tests.dll (net10.0) 壁 444 秒
+savetest・leakhunt 壁 594 秒
+savetest: savetest OK：12四半期後も全55カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 97・合格 96・失敗 0・スキップ 1
+trx tests_I1.trx：合計 322・合格 322・失敗 0・スキップ 0
+trx tests_I2.trx：合計 428・合格 428・失敗 0・スキップ 0
+trx tests_T1.trx：合計 579・合格 579・失敗 0・スキップ 0
+trx tests_T2.trx：合計 505・合格 505・失敗 0・スキップ 0
+trx tests_R.trx：合計 3518・合格 3510・失敗 3・スキップ 5
+trx ui.trx：合計 535・合格 534・失敗 1・スキップ 0
+和：合計 6020・合格 6010・失敗 4・スキップ 6
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない;PriceOfBread.Tests.MoneyFieldCarryTests.国内で人が移ると全ての数の欄は量なら人数の割合で動き1人あたりなら人数で混ざる;PriceOfBread.Tests.MoneyFieldCarryTests.国境を越えて人が移ると同じ決まりでお金は受け手の通貨になる;PriceOfBread.Tests.PlayHarnessTests.失業の節は置いた失業率から手で数えた失業者と率を出す
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.MobilityTests.十分の一税が3割と0の双子は聖職者が国教の側より順に少なく開幕も割るが人は残る;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い;PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない
+--list-tests の数 6020・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=3
+SUITEDONE 2026-12-30 13:21:24
