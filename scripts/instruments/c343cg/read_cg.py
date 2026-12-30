@@ -1,5 +1,6 @@
 # (2223) c343cg の読み手：清の開幕の聖職者を約 100 万人にした後の、清の世界の数（種 1〜10）。
 # 使い方：python -I -X utf8 read_cg.py <腕の生> <基準の生> [<腕の木> <基準の木>]（基準だけを見る時は同じ道を 2 回）
+# 終了：0＝読めた／2＝決められない（線の量が 0 種なら何も印字せず 2・十分の一税の受け取りの行だけが 0 本ならほかの線と記録を印字してから 2）。自己試験は selftest_cg.py。
 # 十分の一税の受け取り：flow_s の聖職者（classId 6）の Fiscal.cs の行のうち、sourceLine がその生を作った木の Fiscal.cs の十分の一税の移し方の行に当たる物だけ（kind は give か giveIncome＝(2401) より前は giveIncome・後は give）。
 #   木は省くとこのリポジトリの今の木＝m2405 以降の生。それより前の生は、その回の Fiscal.cs を含む木（git show で取り出した写しの根）を渡す。
 # 年の値＝その年の最初の四半期の末（人数・貯蓄・稼ぎ・識字・就学）か、その年の値（教育の作った量・値段・教える割合）。
@@ -78,9 +79,9 @@ def st(d):
     if not v: return float('nan'), float('nan'), 0
     m = sum(v) / len(v); return m, sum((x - m) ** 2 for x in v) / max(1, len(v) - 1), len(v)
 a = load(A); b = a if A == B else load(B)
-# (2411) 当たる行が 0 本の時は〈行なし〉や nan で終わらせず、理由を書いて 2（決められない）で終わる：線の量（LINES）と十分の一税の受け取りの行が、腕と基準の両方に在ること
+# (2411)(2415) 線の量（LINES）の行が 0 種なら、割れないので理由を書いて 2（決められない）で終わる。十分の一税の受け取りの行が 0 本の時は、ほかの線と記録を最後まで印字してから 2 で終わる（受け取りの行だけが欠けた生でも、ほかの数は読める）
 _bad = [f'{w}の{k} {y} 年が 0 種' for w, r in (('腕', a), ('基準', b)) for k, y, _ in LINES if st(r[k, y])[2] == 0]
-_bad += [f'{w}の十分の一税の受け取りの行が 0 本（Fiscal.cs の行 {TL[d]}・生 {d}）' for w, d, r in (('腕', A, a), ('基準', B, b)) if not r['十分の一税の受け取り（月）', YS[0]] and not any(r['十分の一税の受け取り（月）', y] for y in YS)]
+_tb = [f'{w}の十分の一税の受け取りの行が 0 本（Fiscal.cs の行 {TL[d]}・生 {d}）' for w, d, r in (('腕', A, a), ('基準', B, b)) if not r['十分の一税の受け取り（月）', YS[0]] and not any(r['十分の一税の受け取り（月）', y] for y in YS)]
 if _bad:
     print('決められない：' + '／'.join(dict.fromkeys(_bad))); sys.exit(2)
 print(f'腕 {A} 基準 {B} 種 1〜10・清')
@@ -97,3 +98,5 @@ for k in seen:
         w = 2.101 * math.sqrt(va / na + vb / nb) if na and nb else float('nan')
         v = [x for x in a.get((k, y), {}).values() if x == x]
         print(f'記録 {k} {y} {ma:.4g}/{mb:.4g} 比 {ma/mb if mb else float("nan"):.2f} 差 {ma-mb:.3g} 幅 {w:.3g}{" *" if abs(ma-mb) > w else ""}・種の幅 {min(v):.4g}〜{max(v):.4g}（{na} 種）' if v else f'記録 {k} {y} 行なし/{mb:.4g}')
+if _tb:
+    print('決められない：' + '／'.join(dict.fromkeys(_tb)) + '（ほかの線と記録は上に印字した）'); sys.exit(2)
