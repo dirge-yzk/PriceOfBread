@@ -2,9 +2,16 @@
 # (2410) 海の荷の線の読みを 1 回で：畳み 4 つ（済んだ物は飛ばす）→ 読み。post_arms.sh の lines の dp_read の替わり。
 #   bash scripts/instruments/c383sea/read_sea.sh <線の M の生> <線の S11 の生> <M の成績表> <S11 の成績表> <畳みの置き場（D: の作業フォルダ）> <読みの書き出し先>
 #   基準は環境 BASE（既定 D:/PoB_work/keep_2409）の base_ins と a11。基準の畳みは <畳みの置き場>/sb_M・sb_S11。糸の数は POST_POOL（既定 5）。1 つ約 1 分・置き場は 4 つで約 50MB
+#   畳みを飛ばすのは、置き場の ok の道と生の印（nation_s1.tsv の更新時刻）が今の生と同じ時だけ（check_fold.sh が両側を確かめる）
 set -u
 MI=$1; SI=$2; MC=$3; SC=$4; F=$5; O=$6; B=${BASE:-D:/PoB_work/keep_2409}; H="$(cd "$(dirname "$0")" && pwd -W)"; PY="python -I -X utf8"; export POST_POOL=${POST_POOL:-5}
-fold() { [ -f "$2/ok" ] || { $PY "$H/fold_sea.py" "$1" "$2" > "$2.log" 2>&1 && echo ok > "$2/ok"; } || { echo "畳みが止まった $1（$2.log）"; exit 2; }; }
+# (2415) 畳みの印 ok に〈生の道＋生の印（nation_s1.tsv の更新時刻）〉を書く。同じ道で同じ印なら飛ばし、違えば（測り直した・別の生）畳み直す。前の形の印（ok だけ）は 1 度だけ畳み直す。
+fold() {
+  local S; S="$1 $(stat -c %Y "$1/nation_s1.tsv" 2>/dev/null)"
+  [ -f "$2/ok" ] && [ "$(cat "$2/ok")" = "$S" ] && return 0
+  rm -f "$2/ok"; mkdir -p "$2"
+  $PY "$H/fold_sea.py" "$1" "$2" > "$2.log" 2>&1 && echo "$S" > "$2/ok" || { echo "畳みが止まった $1（$2.log）"; exit 2; }
+}
 mkdir -p "$F" "$(dirname "$O")"
 fold "$B/base_ins" "$F/sb_M"; fold "$B/a11" "$F/sb_S11"; fold "$MI" "$F/ss_M"; fold "$SI" "$F/ss_S11"
 $PY "$H/sea_read.py" "$F/ss_M" "$F/ss_S11" --base "$F/sb_M" "$F/sb_S11" --cost "$MC.cost" "$SC.cost" > "$O" 2>&1; rc=$?
