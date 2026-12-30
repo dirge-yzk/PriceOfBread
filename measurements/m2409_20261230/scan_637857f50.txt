@@ -1,0 +1,3 @@
+# (2409) 走査の束（filters.sh の fixed28＋scan・木 637857f50）
+
+成功!   -失敗:     0、合格:   340、スキップ:     0、合計:   340、期間: 4 m 42 s - PriceOfBread.Tests.dll (net10.0)
