@@ -4,8 +4,8 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>fx/taxrep 乙：賠償は、敗者の国庫に在る分だけ現金で払い、残りは勝者への国債になる（Diplomacy.PayReparations の 1 本）。
-/// 同じ束の勝者には同じ率（国庫÷賠償の和）で現金を払う。期待は手の数。突然変異は measurements/taxrep_20261230_mut.tsv。</summary>
+/// <summary>(2413) 乙（枝 fx/taxrep3）：賠償は、敗者の国庫に在る分だけ現金で払い、残りは勝者への国債になる（Diplomacy.PayReparations の 1 本）。
+/// 同じ束の勝者には同じ率（国庫÷賠償の和）で現金を払う。期待は手の数。突然変異は measurements/m2413_20261230_mut_rep.tsv。</summary>
 [Collection("Instruments")]
 public class ReparationCashTests
 {

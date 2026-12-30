@@ -336,10 +336,10 @@ public static class Fiscal
     /// 歳入がまだ無い国（生まれてから最初の決算の前）は偽＝親の時の予算だけが残っていて、比べる歳入が無い。先月の支払い率がちょうど 1 の決めだけが呼ぶ（割った国は逼迫の枝が上げる）ので、州の予算は請求の額そのもの。招聘の支度金は決めの後で積まれるので、ここではいつも 0。</summary>
     internal static bool ShortBeforeNextDecision(World w)
     {
-        if (!(w.LastRevenuePerMonth.Value > 0)) return false;
+        if (!(w.LastRevenuePerMonth > default(MoneyPerMonth))) return false;
         if (w.AtWarNow && BorrowGateOpen(w, w.Coef)) return false;
         double claims = (Calendar.MonthsPerQuarter - 1) * MonthClaims(w, 1, false, 0) + MonthClaims(w, 1, true, w.PortThroughputTotal());
-        return w.Treasury.Value + Calendar.PerMonthToPerQuarter(w.LastRevenuePerMonth.Value) < claims;
+        return (w.Treasury + Calendar.MonthsPerQuarter * Calendar.OneMonthOf(w.LastRevenuePerMonth)).Value < claims;
     }
 
     internal static double Borrow(World w, Coefficients c, double spare)

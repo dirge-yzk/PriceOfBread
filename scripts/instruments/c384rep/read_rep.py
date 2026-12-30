@@ -23,7 +23,7 @@ sp = importlib.util.spec_from_file_location('r52', f'{H}/arms52_read.py'); R5 = 
 A = sys.argv[1:]; B = ['D:/PoB_work/keep_2412/base_ins', 'D:/PoB_work/keep_2412/a11', f'{H}/../../../measurements/b10_20261230_m2412_ins', f'{H}/../../../measurements/b10s11_20261230_m2412_ins']
 if '--base' in A: i = A.index('--base'); B = A[i + 1:i + 5]; A = A[:i] + A[i + 5:]
 if len(A) != 5 or len(B) != 4: print('決められない：渡す物は〈線の M の生・S11 の生・M の成績表・S11 の成績表・畳みの置き場〉'); sys.exit(2)
-RAW = {'m': B[:2], 'kr': A[:2]}; TAB = {'m': B[2:], 'kr': A[2:4]}; FOLD = {'m': A[4] + '/base', 'kr': A[4] + '/line'}; norm = lambda p: os.path.normcase(os.path.abspath(p)).replace('\\', '/')
+RAW = {'m': B[:2], 'kr': A[:2]}; TAB = {'m': B[2:], 'kr': A[2:4]}; FOLD = {'m': os.environ.get('REP_BASEFOLD') or A[4] + '/base', 'kr': A[4] + '/line'}; norm = lambda p: os.path.normcase(os.path.abspath(p)).replace('\\', '/')
 ARMS = ('m', 'kr'); NM = {'m': '基線', 'kr': '線'}; ALL = tuple(range(1, 21)); GP = (tuple(range(1, 11)), tuple(range(11, 21))); FR = 'フランス'
 N9 = (FR, 'イギリス', '清', '日本', 'ロシア', 'プロイセン', 'アメリカ', 'オーストリア', 'オスマン'); YS = (1849, 1899, 1913, 1949); PW = {1849: .985, 1899: .97, 1913: .97, 1949: .97}; FOOD = .995; FW = 1.12
 FL = {'オーストリア': 1.56, 'オスマン': 1.54, FR: 1.66, 'ネーデルラント': 2.07}

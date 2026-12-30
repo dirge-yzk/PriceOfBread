@@ -4,9 +4,9 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>fx/taxrep 甲：AI は、払えなくなる前（次の決めまでの 3 か月に、国庫＋歳入が請求に足りなくなる時）に専売を 1 段上げる。
+/// <summary>(2413) 甲（枝 fx/taxrep3）：AI は、払えなくなる前（次の決めまでの 3 か月に、国庫＋歳入が請求に足りなくなる時）に専売を 1 段上げる。
 /// 盤＝フランスとイギリスの 2 国。フランスの請求の項を全て 0 に消してから、手で置いた数だけを載せる。期待は手の数（国庫＋3×歳入−3×月の請求−四半期の請求）。
-/// 突然変異は measurements/taxrep_20261230_mut.tsv。</summary>
+/// 突然変異は measurements/m2413_20261230_mut_rep.tsv。</summary>
 [Collection("Instruments")]
 public class TaxBeforeShortfallTests
 {
@@ -190,6 +190,25 @@ public class TaxBeforeShortfallTests
         double wage = 3 * 30 * World.ConstructionAfford(r, w.Coef);
         Assert.True(wage > 0, "前提が崩れた：工賃が 0");
         Assert.Equal(before + wage, Fiscal.MonthClaims(w, 1, false, 0), 6);
+    }
+
+    /// <summary>州ごとの請求のうち、上の盤が置かない 2 つ：四半期の港の請求（締め月だけ・自国の取扱高の割合で 1 回）と、国営の持分の赤字（黒字なら 0）。</summary>
+    [Fact]
+    public void 港の請求と国営の持分の赤字も1回ずつ数える()
+    {
+        var (_, w) = Board(0, 1e6, 0);
+        var r = w.Regions.First(x => x.IsPort && x.InvestorPopIndex >= 0);
+        w.WarmupFrozen = false; w.Discovered[Discovery.SteamRow] = true;
+        w.FiscalCapacityPerMonth = new MoneyPerMonth(1000); w.AdminSpending = 0.5; w.Coef.PortStateFrac = new Share(0.2);
+        foreach (var x in w.Regions) x.LastPortThroughput = 0;
+        r.LastTradeThrottle = 0.1; r.LastPortThroughput = 100; r.LastTradePotential = 500; r.PortCapacity = 0;
+        Assert.Equal(75.0, Fiscal.MonthClaims(w, 1, true, 400), 9);    // 3 か月×0.5×0.2×1,000×（100÷400）
+        Assert.Equal(0.0, Fiscal.MonthClaims(w, 1, false, 400));       // 締め月でない
+        var p = r.Producers[0]; p.LandShares = null; p.Scale = 100; p.BuiltScale = 25; r.SitesDirty = true;   // 国の持分 4 分の 1
+        p.LastCost = 900; p.LastRevenue = 500;
+        Assert.Equal(100.0, Fiscal.MonthClaims(w, 1, false, 400), 9);  // 赤字 400×0.25
+        p.LastRevenue = 1300;
+        Assert.Equal(0.0, Fiscal.MonthClaims(w, 1, false, 400));       // 黒字は請求でない
     }
 
     [Fact]
