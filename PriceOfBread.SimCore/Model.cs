@@ -108,6 +108,8 @@ public sealed class Pop
     public double[] IdeologyShares = new double[Ideologies.Count];
     public bool Closed;
     [System.NonSerialized] public double SubsistenceShare;
+    /// <summary>(2414) c384led 自分の畑と変換に取った労働の単位（その月の Scratch.SsT の控え＝月の終わりに消える物を画面と計器のために残す）。毎月書き直す・保存に載せない・エンジンは読まない（読み手は LaborSupply.TimeUseOf だけ）。</summary>
+    [System.NonSerialized] internal double SubsistenceUnits;
     public bool IsModernElite;
     public bool IsSoldier;
     public bool IsCommoner => !Closed && !IsSoldier;

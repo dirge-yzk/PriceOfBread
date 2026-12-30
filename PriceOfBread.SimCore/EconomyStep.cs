@@ -120,7 +120,7 @@ public static class EconomyStep
     private static void SubsistenceHead(Region region, Scratch sc, double[] demandGate, byte[] dormant, double regionLandFactor, int ng)
     {
         var pops = region.Pops;
-        for (int i = 0; i < pops.Count; i++) pops[i].SubsistenceShare = 0.0;
+        for (int i = 0; i < pops.Count; i++) { pops[i].SubsistenceShare = 0.0; pops[i].SubsistenceUnits = 0.0; }
         if (sc.StapleSelf.Length < ng) sc.StapleSelf = new double[ng];
         if (sc.SsF.Length < ng) { sc.SsF = new double[ng]; sc.SsNp = new double[ng]; sc.SsRow = new bool[ng]; }
         double[] self = sc.StapleSelf, nP = sc.SsNp; bool[] row = sc.SsRow;
@@ -1019,7 +1019,7 @@ public static class EconomyStep
         {   // (2104) c315ss 自給の割合 α＝取れた量÷要る労働（取り切れば 1・L*＝0 なら 0）を農家の層へ。豊作の余り F＝α×N′×(h−ĥ)×y を作物の財の
             //   その月に作った量（市場へ出る量）・売上の分けの分母・見込みの和の 3 つへ足す（売る道＝設計 §1-3 の案 A・代金は売上の分けの後に農家の層へ）。
             double a = scratch.SsL > 0 ? (scratch.SsRem <= 0 ? 1.0 : scratch.SsT / scratch.SsL) : 0.0;
-            if (scratch.SsFi >= 0) region.Pops[scratch.SsFi].SubsistenceShare = a;
+            if (scratch.SsFi >= 0) { region.Pops[scratch.SsFi].SubsistenceShare = a; region.Pops[scratch.SsFi].SubsistenceUnits = scratch.SsT; }   // (2414) c384led 時間の帳の控え
             double over = scratch.SsH - scratch.SsHh;
             if (a > 0 && over > 0)
                 foreach (var g in region.Goods)
