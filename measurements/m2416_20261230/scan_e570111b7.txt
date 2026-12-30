@@ -1,0 +1,3 @@
+# (2416) 走査の番人（pob_filter fixed28 scan）を記録のコミット e570111b7 で回した（16:41〜16:46・Tests だけ。Tests.Ui は全試験 e72b4c437 の後に .cs の差 0 行）
+rc=0 end=2026-12-30 16:46:48
+成功!   -失敗:     0、合格:   344、スキップ:     0、合計:   344、期間: 5 m 16 s - PriceOfBread.Tests.dll (net10.0)
