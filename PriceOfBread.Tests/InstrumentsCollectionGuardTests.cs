@@ -148,13 +148,14 @@ public class InstrumentsCollectionGuardTests
                 string qn = string.Join("|", encl), Qual = encl.Count == 0 ? "" : @"(?:(?:" + qn + @")\s*\.\s*)*", QualReq = encl.Count == 0 ? "(?!)" : @"(?:(?:" + qn + @")\s*\.\s*)+";
                 var rxNew = new System.Text.RegularExpressions.Regex(@"\bnew\s+" + Qual + tq + @"\s*[({]");   // (2399) (c) new Rig { } も
                 string Ns = @"(?:\w+\s*\.\s*)*?";   // (2411) ② 名前空間の前置き（O.A.Rig の O.）。外側の名 A を必ず含む形にだけ付ける＝new Other.Rig( は別の型のまま
+                string QualNew = h == anc ? @"(?:\w+\s*\.\s*)*" : "(?:" + Qual + "|" + Ns + QualReq + ")";   // (2415) 作りと型の前置き：自分が札の型 A なら名前空間だけ（X.A x = new X.A();）・作り物ならその外側の名（名前空間つきも）
                 var rxTyped = new System.Text.RegularExpressions.Regex(@"(?<![\w.])(?:" + Qual + "|" + Ns + QualReq + ")" + tq + @"\s+\w+\s*=\s*new\s*[({]");   // (2411) ③ Other.Rig r = new(); は別の型＝前に . を許さない   // (2399) (d) Rig r = new(); の型を略した作り
                 var rxQual = new System.Text.RegularExpressions.Regex(@"\b" + System.Text.RegularExpressions.Regex.Escape(types[anc].Name) + @"\s*\.\s*" + mq + @"\s*\(");   // (2399) (a) 外側の名を付けた呼び＝自分の同名の関数があっても外側の物
                 var rxStatic = new System.Text.RegularExpressions.Regex(@"(?<![\w.])" + Qual + tq + @"\s*\.\s*" + mq + @"\s*\(");   // (2404) (b) Other.Rig.Help( は別の型
                 var rxNewQ = new System.Text.RegularExpressions.Regex(@"\bnew\s+" + Ns + QualReq + tq + @"\s*[({]");   // (2404) (c) 自分の Rig を持つ型が外側の名を付けて作る new A.Rig(
                 var rxStaticQ = new System.Text.RegularExpressions.Regex(@"(?<![\w.])" + Ns + QualReq + tq + @"\s*\.\s*" + mq + @"\s*\(");
-                var rxNewDot = new System.Text.RegularExpressions.Regex(@"\bnew\s+" + Qual + tq + @"\s*(?:\([^)]*\)|\{[^}]*\})\s*\.\s*" + mq + @"\s*\(");
-                var rxVar = new System.Text.RegularExpressions.Regex(@"(?:(?<![\w.])(?:" + Qual + "|" + Ns + QualReq + ")" + tq + @"\s+|\bvar\s+)(\w+)\s*(?:=\s*(?:new\s+" + Qual + tq + @"\b)?|[;,)])");
+                var rxNewDot = new System.Text.RegularExpressions.Regex(@"\bnew\s+" + QualNew + tq + @"\s*(?:\([^)]*\)|\{[^}]*\})\s*\.\s*" + mq + @"\s*\(");
+                var rxVar = new System.Text.RegularExpressions.Regex(@"(?:(?<![\w.])" + QualNew + tq + @"\s+|\bvar\s+)(\w+)\s*(?:=\s*(?:new\s+" + QualNew + tq + @"\b)?|[;,)])");
                 bool Within(int node, int outer) { for (int? q = node; q is { } qq; q = types[qq].Parent) if (qq == outer) return true; return false; }
                 for (int n = 0; n < types.Count; n++)
                 {
@@ -165,7 +166,7 @@ public class InstrumentsCollectionGuardTests
                     // (2411) ① 局所関数：型 n の関数の中の 〈型の語 名( 引数 ) {〉か〈=>〉は宣言。範囲は、それを直に囲む波かっこの行の内だけ（名前だけの呼び・return Help(); ・if (ok) Help(); は宣言でない）
                     bool LocalOwns(int tn0, int k)
                     {
-                        var rxLoc = new System.Text.RegularExpressions.Regex(@"(?<![\w.])(?!(?:return|new|else|await|throw|yield|case|using|if|while|for|foreach|switch|lock)\b)[\w<>\[\],?]+(?:\s*\.\s*\w+)*\s+" + mq + @"\s*(?:<[^<>()]*>)?\s*\([^()]*\)\s*(?:\{|=>)");
+                        var rxLoc = new System.Text.RegularExpressions.Regex(@"(?<![\w.])(?!(?:return|new|else|await|throw|yield|case|using|if|while|for|foreach|switch|lock|when|and|or|is|in)\b)[\w<>\[\],?]+(?:\s*\.\s*\w+)*\s+" + mq + @"\s*(?:<[^<>()]*>)?\s*\([^()]*\)\s*(?:\{|=>)");
                         for (int j = types[tn0].Decl; j <= Math.Min(types[tn0].End, s.Length - 1); j++)
                         {
                             var lm = rxLoc.Match(s[j] + "\n" + (j + 1 < s.Length ? s[j + 1] : "")); if (!lm.Success || lm.Index >= s[j].Length) continue;   // 波かっこを次の行へ置く書き方も
@@ -185,7 +186,7 @@ public class InstrumentsCollectionGuardTests
                     if (!ownName)
                         for (int k = nt.Decl; k <= Math.Min(nt.End, s.Length - 1); k++)
                             foreach (System.Text.RegularExpressions.Match vm in rxVar.Matches(s[k]))
-                                if (vm.Value.StartsWith("var") ? vm.Value.Contains("new") && System.Text.RegularExpressions.Regex.IsMatch(vm.Value, @"new\s+" + Qual + tq + @"\b") : true) vars.Add(vm.Groups[1].Value);
+                                if (vm.Value.StartsWith("var") ? vm.Value.Contains("new") && System.Text.RegularExpressions.Regex.IsMatch(vm.Value, @"new\s+" + QualNew + tq + @"\b") : true) vars.Add(vm.Groups[1].Value);
                     for (int k = nt.Decl; k <= Math.Min(nt.End, s.Length - 1); k++)
                     {
                         bool hit = ownName ? (member == tn && rxNewQ.IsMatch(s[k])) || rxStaticQ.IsMatch(s[k])
@@ -491,5 +492,19 @@ public class InstrumentsCollectionGuardTests
         string v = Case("    sealed class Rig\n    {\n        public void Run() { Instruments.Configure(d, null); }\n    }\n", "");
         Green(v, "Other.Rig r = new Other.Rig(); r.Run();"); Green(v, "X.Other.Rig r = new X.Other.Rig(); r.Run();");
         Red(v, "Rig r = new Rig(); r.Run();"); Red(v, "A.Rig r = new A.Rig(); r.Run();"); Red(v, "var r = new A.Rig(); r.Run();");
+        Red(v, "X.A.Rig r = new X.A.Rig(); r.Run();"); Red(v, "var r = new X.A.Rig(); r.Run();");   // (2415) 名前空間つきの作りの値の呼び
+        // (2415) A 自身の値：名前空間つきの型と作り（X.A x = new X.A(); x.Help();）も赤・別の型の値は緑
+        string a = "    void Help() { Instruments.Configure(d, null); }\n";
+        Red(Case(a, ""), "X.A x = new X.A(); x.Help();"); Red(Case(a, ""), "var x = new X.A(); x.Help();"); Red(Case(a, ""), "new X.A().Help();");
+        Green(Case(a, ""), "X.Other x = new X.Other(); x.Help();"); Green(Case(a, ""), "var x = new X.Other(); x.Help();");
+    }
+
+    /// <summary>(2415) 局所関数の宣言と読まない語：when・and・or・is・in の後ろの 〈Help() =>〉は式の一部で宣言でない＝赤のまま（型の語に数えると、呼びを自分の物と読んで見のがす）。</summary>
+    [Fact]
+    public void M19_型の語でない語の後ろの式は局所関数の宣言と読まない()
+    {
+        string t = Case(HelpA, "");
+        foreach (var w in new[] { "when", "and", "or", "is", "in" }) Red(t, "var q = k switch { 1 " + w + " Help() => 1, _ => 2 };");
+        Green(t, "int Help() => 1; var q = k switch { 1 when Help() => 1, _ => 2 };");   // 本当に宣言してあれば緑
     }
 }
