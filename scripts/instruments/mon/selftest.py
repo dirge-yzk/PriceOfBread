@@ -35,6 +35,7 @@ ABSENT = [
     ('7', '侵略'), ('7', '借入'),
     ('8', 'N3|B3'),
     ('5', 'N6|H1'),
+    ('1', '労働時間|段1'), ('1', '労働時間|段2'), ('1', '労働時間|段3'), ('1', '労働時間|全段'),   # (2423) workHoursLawCode：N2 が 3→0 と短くなる＝制定が各段である
 ]
 NGM9_PRESENT = ['N4']; NGM9_ABSENT = ['N2', 'N3']
 # 追加の検査（文字列）：(項目, 鍵, 詳細に含まれる文字)
@@ -65,7 +66,7 @@ MUTATIONS = {   # 変異 → 赤になるはずの検査の説明（項目別・
     'chronic_years': '③(慢性の年数)', 'pc_drop': '③Pc', 'pb_war': '③Pb', 'key_one': '③⑤⑧(鍵の一般の段)', 'd2_one': '④D2', 'd3_zero': '④D3', 'h2_one': '⑤H2', 'freeze_one': '⑥',
     'verb_one': '⑦', 'b2_inv': '⑧', 'window_zero': '⑨(窓)', 'ev_defeat': '⑨敗戦', 'ev_civil': '⑨内戦', 'ev_epi': '⑨疫病', 'ev_collapse': '⑨崩壊', 'fasc_last': '⑩',
     # (660) 第 2 段で足した 5 本
-    'denom_guard': '⑤(分母のガード)', 'lawchg_off': '⑥(法の変化の検出)', 'b1_inv': '⑧B1(不等号)', 'b1_excl_off': '⑧B1(②に載る物を除く規則)', 'thr_swap': '②③⑤⑧(特定と一般の閾値の取り違え)',
+    'hcode_off': '①(労働時間の番号→段の向き・3−番号)', 'denom_guard': '⑤(分母のガード)', 'lawchg_off': '⑥(法の変化の検出)', 'b1_inv': '⑧B1(不等号)', 'b1_excl_off': '⑧B1(②に載る物を除く規則)', 'thr_swap': '②③⑤⑧(特定と一般の閾値の取り違え)',
 }
 
 def run(d, extra=None, env=None, seeds='1-6'):

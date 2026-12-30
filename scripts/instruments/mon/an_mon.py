@@ -172,7 +172,7 @@ def lawlevel(tf, v):
     x = fl(v)
     if not isnum(x): return None
     if tf == 'i': return int(round(x))
-    if tf == 'hcode': return 3 - int(round(x))
+    if tf == 'hcode': return int(round(x)) if 'hcode_off' in MUT else 3 - int(round(x))   # 突然変異 hcode_off＝番号をそのまま段にする
     if tf == 'ban': return 1 if x < 0.5 else 0
     if tf.startswith('bit:'): return 1 if (int(round(x)) & int(tf[4:])) != 0 else 0
     return None
