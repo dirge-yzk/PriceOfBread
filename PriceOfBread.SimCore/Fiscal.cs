@@ -339,7 +339,7 @@ public static class Fiscal
         if (!(w.LastRevenuePerMonth > default(MoneyPerMonth))) return false;
         if (w.AtWarNow && BorrowGateOpen(w, w.Coef)) return false;
         double claims = (Calendar.MonthsPerQuarter - 1) * MonthClaims(w, 1, false, 0) + MonthClaims(w, 1, true, w.PortThroughputTotal());
-        return (w.Treasury + Calendar.MonthsPerQuarter * Calendar.OneMonthOf(w.LastRevenuePerMonth)).Value < claims;
+        return w.Treasury.Value + Calendar.PerMonthToPerQuarter(w.LastRevenuePerMonth.Value) < claims;
     }
 
     internal static double Borrow(World w, Coefficients c, double spare)

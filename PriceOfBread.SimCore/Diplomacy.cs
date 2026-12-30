@@ -2432,7 +2432,7 @@ public sealed class Diplomacy
     {
         if (loser.Nation is not { } lw) return;
         double sum = 0; foreach (var d in due) sum += d.Claim;
-        double cash = lw.Treasury.Value > 0 ? lw.Treasury.Value : 0, left = cash;   // 否定形＝負と NaN の国庫は現金 0
+        double held = lw.Treasury.Value, cash = held > 0 ? held : 0, left = cash;   // 否定形＝負と NaN の国庫は現金 0
         foreach (var (winner, claim) in due)
         {
             if (winner.Nation is not { } ww) continue;

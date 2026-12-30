@@ -6,29 +6,29 @@ RAISE = 'if (fiscalStress > 0 || shortSoon) stateMonopTier = Math.Max(stateMonop
 WAR = 'if (w.AtWarNow && BorrowGateOpen(w, w.Coef)) return false;'
 SUM = '(Calendar.MonthsPerQuarter - 1) * MonthClaims(w, 1, false, 0) + MonthClaims(w, 1, true, w.PortThroughputTotal());'
 BORN = 'if (!(w.LastRevenuePerMonth > default(MoneyPerMonth))) return false;'
-LAST = 'return (w.Treasury + Calendar.MonthsPerQuarter * Calendar.OneMonthOf(w.LastRevenuePerMonth)).Value < claims;'
+LAST = 'return w.Treasury.Value + Calendar.PerMonthToPerQuarter(w.LastRevenuePerMonth.Value) < claims;'
 PAID = 'double paid = sum > cash ? Math.Min(cash * (claim / sum), left) : claim;'
 BOND = 'Fiscal.BookForeignDebt(null, new MoneyStock(claim - paid), lw, ww);'
-CASH = 'double cash = lw.Treasury.Value > 0 ? lw.Treasury.Value : 0, left = cash;'
+CASH = 'double held = lw.Treasury.Value, cash = held > 0 ? held : 0, left = cash;'
 MUT = [
  ('壊さない（対照）', '', []),
  ('甲 判定を消す', '次の決めまでに足りなくなる国だけが1段上げる 借りて払えている間も上がる', [(AI, RAISE, RAISE.replace(' || shortSoon', ''))]),
- ('甲 3 か月を 12 か月にする', '次の決めまでに足りなくなる国だけが1段上げる', [(F, SUM, '4 * (' + SUM[:-1] + ');'), (F, LAST, LAST.replace('Calendar.MonthsPerQuarter *', '12 *'))]),
+ ('甲 3 か月を 12 か月にする', '次の決めまでに足りなくなる国だけが1段上げる', [(F, SUM, '4 * (' + SUM[:-1] + ');'), (F, LAST, LAST.replace('Calendar.PerMonthToPerQuarter(', '12 * ('))]),
  ('甲 2 度足す', '払えなくなった後と重なっても上がるのは1段だけ', [(AI, RAISE, 'if (fiscalStress > 0) curTier++; ' + RAISE)]),
- ('甲 借りた後の額で見る', '借りて払えている間も上がる', [(F, LAST, LAST.replace('w.Treasury +', 'w.Treasury + new MoneyStock(Calendar.MonthsPerQuarter * BorrowTicket(w.NominalGdpPerMonth.Value, w.Coef)) +'))]),
+ ('甲 借りた後の額で見る', '借りて払えている間も上がる', [(F, LAST, LAST.replace('w.Treasury.Value +', 'w.Treasury.Value + Calendar.MonthsPerQuarter * BorrowTicket(w.NominalGdpPerMonth.Value, w.Coef) +'))]),
  ('甲 歳入がまだ無い国の 1 行を消す', '生まれたばかりの国は最初の決めで専売を上げない 歳入がまだ無い国は足りないと読まない', [(F, BORN, '')]),
  ('甲 四半期の請求を 3 回数える', '四半期の請求は1回だけ数える', [(F, SUM, 'Calendar.MonthsPerQuarter * MonthClaims(w, 1, true, w.PortThroughputTotal());')]),
  ('甲 四半期の請求を数えない', '四半期の請求は1回だけ数える', [(F, SUM, 'Calendar.MonthsPerQuarter * MonthClaims(w, 1, false, 0);')]),
  ('甲 戦争の但し書きを消す', '戦争中は借りの門が開いている間だけ待つ', [(F, WAR, '')]),
  ('甲 戦争中は門を見ずに待つ', '戦争中は借りの門が開いている間だけ待つ', [(F, WAR, 'if (w.AtWarNow) return false;')]),
  ('甲 門が開いていれば平時も待つ', '次の決めまでに足りなくなる国だけが1段上げる 戦争中は借りの門が開いている間だけ待つ', [(F, WAR, 'if (BorrowGateOpen(w, w.Coef)) return false;')]),
- ('甲 数でない値で上げる', '数でない値では上げない', [(F, LAST, 'return !((w.Treasury + Calendar.MonthsPerQuarter * Calendar.OneMonthOf(w.LastRevenuePerMonth)).Value >= claims);')]),
+ ('甲 数でない値で上げる', '数でない値では上げない', [(F, LAST, 'return !(w.Treasury.Value + Calendar.PerMonthToPerQuarter(w.LastRevenuePerMonth.Value) >= claims);')]),
  ('甲 請求から水の予算を落とす', '月の請求の和は全ての項を1回ずつ数える', [(F, 'r.AdminBudget + r.InfraBudget + r.SoldierPayBudget', 'r.AdminBudget + r.SoldierPayBudget')]),
  ('甲 州の行政の予算を保存に載せない', '決めの直前の保存と読み戻しで同じ請求と同じ段', [(S + 'Model.cs', '    public double AdminBudget;', '    [System.NonSerialized] public double AdminBudget;')]),
  ('乙 現金の切りを消す', '国庫に在る分だけ現金で残りは国債', [(D, PAID, 'double paid = claim;')]),
  ('乙 国債を書かない', '国庫に在る分だけ現金で残りは国債 貢納と賠償の払えない分は払い手の対外債と受け手の国の債権になる', [(D, BOND, '')]),
  ('乙 先月の支払い率を残す', '国庫に在る分だけ現金で残りは国債 同じ束の勝者には同じ率で現金を払う', [(D, PAID, PAID[:-1] + '; paid *= lw.FiscalFundingRatio.Value;')]),
- ('乙 負の国庫の 0 の切りを消す', '国庫に在る分だけ現金で残りは国債', [(D, CASH, 'double cash = lw.Treasury.Value, left = cash;')]),
+ ('乙 負の国庫の 0 の切りを消す', '国庫に在る分だけ現金で残りは国債', [(D, CASH, 'double held = lw.Treasury.Value, cash = held, left = cash;')]),
  ('乙 1 国ずつ順に国庫から払う', '同じ束の勝者には同じ率で現金を払う 崩壊の束の講和は全員に同じ率で払いプレイヤーでも同じ', [(D, PAID, 'double paid = Math.Min(claim, left);')]),
  ('乙 束を 1 件ずつ払う', '崩壊の束の講和は全員に同じ率で払いプレイヤーでも同じ', [(D, 'if (cg is null) PayReparations(loser, [(winner, repBase)]);', 'if (cg is null || true) PayReparations(loser, [(winner, repBase)]);')]),
  ('乙 束の末尾の払いを消す', '崩壊の束の講和は全員に同じ率で払いプレイヤーでも同じ', [(D, '        PayReparations(loser, cg.Due);', '')]),
