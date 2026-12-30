@@ -17,7 +17,7 @@ public class LaborMarketFormTests
     private static Producer Human(int good) => new() { GoodId = good, RecipeName = "" };
 
     [Fact]
-    public void 崖の撤去が2なら人力の供給は原点を通る線形で満額の値段は旧と同じ_弾力を残す()
+    public void 人力の供給は原点を通る線形で満額の値段は旧と同じ_弾力を残す()
     {
         var c = new Coefficients();
         double mc = 0.35, slope = c.SupplySlope;
@@ -57,7 +57,7 @@ public class LaborMarketFormTests
     }
 
     [Fact]
-    public void 世界の崖の撤去が2でも労働の値段は自己費用の下を通り_保存則と有限性は保たれる()
+    public void 世界の労働の値段は自己費用の下を通り_保存則と有限性は保たれる()
     {
         var b = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var moneyB = new MoneyConservation(b.World);
