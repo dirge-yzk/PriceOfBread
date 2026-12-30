@@ -178,7 +178,6 @@ public sealed class Simulation
         // 自由度は貯めない（World.Freedom が法から計算する・行の数を保つ注）
         World.LaborUnion = World.Policy.LaborUnion;   // 労働組合の現在値＝初期値（1789＝非合法）
         World.WorkHours = World.Policy.WorkHours;     // 労働時間の法定上限＝初期値（1789＝無制限）。以後 Government が政治ロック越しに漸進（A-1#2）
-        World.WorkHoursValue = World.WorkHours.Hours();   // 実労働時間の初期値＝法定上限のアンカー（無制限＝14時間）。以後 MonthSettle で連続追従（倍率排除②）
         World.WomenWageRetention = World.WomenPropertyLaw ? 1.0 : 0.0;       // 賃金保持の初期値＝財産権法のアンカー。以後 MonthSettle で連続追従（倍率排除④）
         World.ChildLaborAllowed = World.Policy.ChildLaborAllowed;            // ChildLaborAllowed〔履歴 Simulation.cs#17〕
         World.ChildLaborLegal = World.ChildLaborAllowed ? 1.0 : 0.0;  // 児童労働の合法度の初期値＝児童労働法のアンカー。以後 MonthSettle で連続追従（倍率排除④）
@@ -1660,11 +1659,8 @@ public sealed class Simulation
                 World.TriggerEpidemic(World.Coef, 0.5 + epiPick, pickRng: EpidemicRng);   // 内部発生（過密スラム）→死亡スパイク＋感染窓
         }
 
-        // 労働時間の連続追従（倍率排除②）：実労働時間 WorkHoursValue は法定上限（WorkHours enum のアンカー）へ毎月収束する。〔履歴 Simulation.cs#195〕
         double enforce = Politics.StateReach(World, World.Coef);
-        double hoursTarget = World.WorkHours.Hours();
-        World.WorkHoursValue = PoliticalQuantities.Toward(World.WorkHoursValue, hoursTarget, World.Coef.WomenRightsFollowSpeed * (hoursTarget < World.WorkHoursValue ? enforce : 1.0));
-        // 法の浸透の速さ WomenRightsFollowSpeed（0.15）は労働時間・賃金保持・児童労働の 3 本の法で共有する（3 本とも同じ形・同じ月次）。
+        // 法の浸透の速さ WomenRightsFollowSpeed（0.15）は賃金保持・児童労働の 2 本の法で共有する（同じ形・同じ月次）。労働時間の法は国の値を持たず、州の届いた割合で工場の働き手だけに掛かる（LaborSupply.LawHoursOutput）。〔履歴 Simulation.cs#195〕
         // 賃金保持・児童労働合法度の連続追従（倍率排除④）：法は離散だが社会への浸透は連続（女性の賃金保持の確立／児童労働禁止の取締り）。
         World.WomenWageRetention = PoliticalQuantities.Toward(World.WomenWageRetention, World.WomenPropertyLaw ? 1.0 : 0.0, World.Coef.WomenRightsFollowSpeed * enforce);
         // 第6段6-7：児童労働の再合法化（禁止→合法）は政治軸を持たない連続追従のため、ここで不可逆を判定＝戦時のみ可（英1915軍需品法型）。
@@ -1943,7 +1939,7 @@ public sealed class Simulation
 
         // 暦を止めたまま回すと「10年ぶんの人口成長が時間経過なしに起きる」＝1783年の開始盤面でなくなる。〔履歴 Simulation.cs#266〕
         if (!World.WarmupFrozen)
-            DemographicStep();           // 人口動態：出生（医療/都市化）−死亡（労働時間）＝動的人口・戦死からの回復も兼ねる（人口転換）。飢えの超過死亡（平常の死亡率の上乗せ）と州の食料充足の平滑も内包
+            DemographicStep();           // 人口動態：出生（医療/都市化）−死亡＝動的人口・戦死からの回復も兼ねる（人口転換）。飢えの超過死亡（平常の死亡率の上乗せ）と州の食料充足の平滑も内包
         ProbeCheck("月次人口");
         BackstopNegativeSavings();   // 損失吸収の脆さの会計：貯蓄が負になった pop は不足を信用で埋める（有限責任・保存則厳守）
         ProbeCheck("月次バックストップ");
@@ -1953,7 +1949,7 @@ public sealed class Simulation
 
     /// <summary>
     /// 人口動態（人口転換・§A-3 拡張）：扶養力(carrying capacity)へロジスティック収束＝出生−死亡の純。
-    /// 扶養力＝土台×(1＋医療−都市化＋食の不足＋衛生の不足)×労働時間（CapacityOf）。土台の元の人口は、助走の終わりに開幕の条件で割って置いた値（PlaceOpeningAnchor）。
+    /// 扶養力＝土台×(1＋医療−都市化＋食の不足＋衛生の不足)（CapacityOf）。土台の元の人口は、助走の終わりに開幕の条件で割って置いた値（PlaceOpeningAnchor）。
     /// 戦死で減った人口もこのステップで扶養力へ回復。規模按分で全 pop に適用、符号付き台帳で保存則追跡。頑健（暴走/崩壊しない）。
     /// </summary>
     // 層の中だけで数えた産む力（15〜49 歳の少ない方の性の割合×2）。計器 pop_s の poolK と開幕の年齢の試験が読む＝出生の配りには使わない（出生は CoupleAdults）。〔履歴 Simulation.cs#267〕
@@ -2028,16 +2024,16 @@ public sealed class Simulation
         return sanitPop > 1e-9 ? sanitSum / sanitPop : 1.0;
     }
 
-    /// <summary>扶養力＝土台×(1＋医療−都市化＋食の充足の不足＋衛生の不足)×労働時間。⚠足す順と、左から (土台×括弧)×労働時間 と掛ける順を変えない＝先に〈括弧×労働時間〉を掛けると最後のビットがずれる。</summary>
+    /// <summary>扶養力＝土台×(1＋医療−都市化＋食の充足の不足＋衛生の不足)。⚠足す順を変えない＝最後のビットがずれる。労働時間の法は読まない（番人 LawHoursNotHealthTests・台帳 A184）。</summary>
     internal static double CapacityOf(double capacityBaseline, World w, double sanitation, double foodFill, double healthcare)
     {
         var c = w.Coef;
         return capacityBaseline * (1 + healthcare
                                         - c.UrbanCapacityPenalty * w.UrbanShare + c.FoodCapacityWeight * (foodFill - 1.0)
-                                        + c.SanitationCapacityWeight * w.UrbanShare * (sanitation - 1.0)) * WorkHoursCapacity(w.WorkHoursValue, c);   // WorkHoursCapacity〔履歴 Simulation.cs#285〕
+                                        + c.SanitationCapacityWeight * w.UrbanShare * (sanitation - 1.0));   // 〔履歴 Simulation.cs#285〕
     }
 
-    /// <summary>開幕の元の人口：開幕の人口を〈今の都市・衛生・労働時間・医者の下で養えている人数〉と読み、扶養力の式を逆に解いて州ごとに 元の人口＝今の人口÷条件 を置く＝同じ悪い条件を 2 度引かない。
+    /// <summary>開幕の元の人口：開幕の人口を〈今の都市・衛生・医者の下で養えている人数〉と読み、扶養力の式を逆に解いて州ごとに 元の人口＝今の人口÷条件 を置く＝同じ悪い条件を 2 度引かない。
     /// 食だけは足りている（1）と置く＝飢えは慣れて暮らせている条件ではない。元の人口が 0 の州（植民地の格）は 0 のまま・条件が割れない数（1e-9 以下か NaN）なら書かない。
     /// 今の人口から毎回計算する（2 度呼んでも同じ）。呼ぶのは助走の終わりの 1 回（MultiNationSim.WarmupEconomy）だけ＝助走の無い世界は構築の時の人口のまま。</summary>
     internal void PlaceOpeningAnchor()
@@ -2079,7 +2075,7 @@ public sealed class Simulation
             World.Explain.Add("FoodFill", "今期の主食需給", c.FoodFillSmoothing * rawFill);
         }
         World.FoodFill = PoliticalQuantities.Toward(prevFood, rawFill, c.FoodFillSmoothing);
-        // 扶養力：医療(乳児生存)で増、都市化(少子化)で減、過重労働で微減、主食不足で減（飢饉）＝人口転換＋マルサス。
+        // 扶養力：医療(乳児生存)で増、都市化(少子化)で減、主食不足で減（飢饉）＝人口転換＋マルサス。
         // 〔履歴 Simulation.cs#275〕〔履歴 Simulation.cs#278〕〔履歴 Simulation.cs#284〕＝工業化度の平均（avgInd）は出生の項ごと (1572) で焼いて消えた。
         double arableSum = 0, ruralSum = 0;   // 人2b 空き土地の扶養力（下のlandRoom）：耕地と農村人口の全国集計。ArableLand≥1e8（未設定＝較正/最小世界）は除外＝厳密恒等
         // FoodAnchorNetImport で輸入を分子へ算入する（適用は下）。〔履歴 Simulation.cs#274〕
@@ -2261,12 +2257,6 @@ public sealed class Simulation
         ReformLevel.Limited => full + (1.0 - full) * 0.5,
         _ => 1.0,
     };
-
-    /// <summary>労働時間→扶養力係数（連続・倍率排除②）：12時間（過重労働の基準）より短い1時間ごとに健康改善で扶養力↑。
-    /// OverworkMortalityWeight（既定 0.015）>0 で12h超の1時間ごとに扶養力↓（超過死亡＝両側に傾く）。法が工場の労働力を減らす側は LaborSupply.LawHoursOutput。</summary>
-    private static double WorkHoursCapacity(double hours, Coefficients c) => 1.0
-        + c.OverworkHealthSlope * Math.Max(0.0, WorkHours.Twelve.Hours() - hours)
-        - c.OverworkMortalityWeight * Math.Max(0.0, hours - WorkHours.Twelve.Hours());
 
     /// <summary>
     /// 鉱脈＝有限の在庫：毎月、作った量を州の掘った累計へ鉱物ごとに足す（**決定論＝サイコロなし**）。〔履歴 Simulation.cs#316〕

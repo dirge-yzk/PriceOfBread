@@ -19,7 +19,7 @@ public class DeletedAc1742Tests
         {
             var gone = new (string Table, string[] Cols)[]
             {
-                ("scalars_s", ["born", "effCorruption"]),
+                ("scalars_s", ["born", "effCorruption", "workHoursValue"]),   // workHoursValue＝(2417) 実の労働時間の欄ごと消した（同じ場所は法の段 workHoursLawCode）
                 ("anchor_s", ["born"]),
                 ("fiscal_s", ["ledgerAntiCorruptionPerMonth", "ledgerMegaprojectPerMonth", "ledgerColonialUpkeepPerMonth", "claimColonialUpkeepPerMonth"]),
             };

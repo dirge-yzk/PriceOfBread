@@ -37,7 +37,7 @@ NGM9_SEEDS = 5
 NINE = ['清', 'ロシア', 'オスマン', 'フランス', 'イギリス', 'プロイセン', 'オーストリア', '日本', 'アメリカ']
 
 # 段の法の名簿（Government.LevelLaws の写し＝2026-10-30・35 行）。読める 23 行だけここに写す。(名前, 最上段, 表, 列, 変換, 印)
-#   変換：i＝整数／hours＝労働時間(時間数)→段(14=0,12=1,10=2,8=3＝短いほど上の段)／ban＝児童労働が合法(1)→禁止(1)／bit:N＝nationalizedMaskCode のビット
+#   変換：i＝整数／hcode＝労働時間の法の番号(8 時間 0・10 時間 1・12 時間 2・無制限 3)→段(無制限=0,12=1,10=2,8=3＝短いほど上の段)／ban＝児童労働が合法(1)→禁止(1)／bit:N＝nationalizedMaskCode のビット
 LAWS = [
     ('教育法', 3, 'scalars', 'educationLaw', 'i', ''),
     ('参政権', 3, 'scalars', 'suffrage', 'i', ''),
@@ -45,7 +45,7 @@ LAWS = [
     ('通貨制度', 2, 'lawgate', 'goldLawCode', 'i', ''),
     ('検閲', 2, 'scalars', 'censorship', 'i', ''),
     ('労働組合', 2, 'sbu', 'law', 'i', ''),
-    ('労働時間', 3, 'scalars', 'workHoursValue', 'hours', ''),
+    ('労働時間', 3, 'scalars', 'workHoursLawCode', 'hcode', ''),
     ('児童労働', 1, 'scalars', 'childLaborLegal', 'ban', ''),
     ('土地改革', 2, 'reform', 'landReformLawCode', 'i', ''),
     ('農奴解放', 2, 'reform', 'serfLawCode', 'i', ''),
@@ -172,7 +172,7 @@ def lawlevel(tf, v):
     x = fl(v)
     if not isnum(x): return None
     if tf == 'i': return int(round(x))
-    if tf == 'hours': return 0 if x >= 13 else 1 if x >= 11 else 2 if x >= 9 else 3
+    if tf == 'hcode': return 3 - int(round(x))
     if tf == 'ban': return 1 if x < 0.5 else 0
     if tf.startswith('bit:'): return 1 if (int(round(x)) & int(tf[4:])) != 0 else 0
     return None

@@ -183,7 +183,7 @@ public class LawHoursFactoryOnlyTests
         }
         double[] Look(WorkHours law)
         {
-            w.WorkHours = w.Policy.WorkHours = law; w.WorkHoursValue = law.Hours();
+            w.WorkHours = w.Policy.WorkHours = law;
             return [EconomyStep.VacantArtisanEarned(r, w), .. r.Producers.Where(p => FactoryEquipment.Eligible(p) && Discovery.Gate(r, p) > 0).Select(p => EconomyStep.OneSeatNow(p, w, r, Discovery.Gate(r, p), out _))];
         }
         double[] a = Look(WorkHours.Unlimited), b = Look(WorkHours.Eight);

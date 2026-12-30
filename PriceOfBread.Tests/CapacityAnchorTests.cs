@@ -120,7 +120,7 @@ public class CapacityAnchorTests
         Assert.True(double.IsFinite(wn.TotalPopulation));
     }
 
-    /// <summary>(1192) c119kf：扶養力の床（0.3×錨）を消した番人。扶養力は UrbanCapacityPenalty の一次式（扶養力＝基準×(…−penalty×都市の割合)×労働時間）なので、
+    /// <summary>(1192) c119kf：扶養力の床（0.3×錨）を消した番人。扶養力は UrbanCapacityPenalty の一次式（扶養力＝基準×(…−penalty×都市の割合)）なので、
     /// 同じ種の仏を penalty 0 と 0.1 で 1 回ずつ測って傾きを出し、扶養力が 0.1×錨 になる penalty を逆算して 3 本目に置く。
     /// 期待値は州の錨の和×0.1（本体の式から作らない）。床が戻ると 0.3×錨 に持ち上がって赤になる。</summary>
     [Fact]

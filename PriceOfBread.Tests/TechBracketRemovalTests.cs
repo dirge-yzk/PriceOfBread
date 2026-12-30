@@ -16,23 +16,22 @@ public class TechBracketRemovalTests
 
     private static Simulation Britain() => new(NationConfig.Britain().ToScenario(Seed), new NullAgent());
 
-    // ---- T3 実の労働時間は工場の能力を動かさない（法は工場の労働力の財だけに掛かる＝LawHoursFactoryOnlyTests）・(1849) 罷業の乗数は消した（台帳 A079） ----
+    // ---- T3 組合の法と闘争度は工場の能力を動かさない（労働時間の法は工場の労働力の財だけに掛かる＝LawHoursFactoryOnlyTests）・(1849) 罷業の乗数は消した（台帳 A079） ----
     // この試験は EconomyStep.Run に 1.0 を直に渡す。Simulation の呼び所の配線は LawHoursFactoryOnlyTests の ④（本体を 1 か月）が見る。
     [Fact]
-    public void T3_実の労働時間も闘争度も工場の能力を動かさない()
+    public void T3_組合の法も闘争度も工場の能力を動かさない()
     {
-        double[] Caps(double hours, LaborUnionLaw union, double militancy)
+        double[] Caps(LaborUnionLaw union, double militancy)
         {
             var w = Britain().World; var r = w.Region;
-            w.WorkHoursValue = hours; w.LaborUnion = union;
+            w.LaborUnion = union;
             foreach (var p in r.Pops) p.Militancy = militancy;
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             return r.Producers.Where(FactoryEquipment.Eligible).Select(p => p.Capacity).ToArray();
         }
-        var a = Caps(14.0, LaborUnionLaw.Illegal, 0.0);
+        var a = Caps(LaborUnionLaw.Illegal, 0.0);
         Assert.True(a.Count(x => x > 0) >= 5, "前提：能力の立つ工場が少ない");
-        Assert.Equal(a, Caps(8.0, LaborUnionLaw.Illegal, 0.0));
-        Assert.Equal(a, Caps(14.0, LaborUnionLaw.Tolerated, 0.8));
+        Assert.Equal(a, Caps(LaborUnionLaw.Tolerated, 0.8));
     }
 
     // T4（計器 hdroom_s の写しと本体の一致）は、写しの式ごと消えた。計器の行と式の一致は FactorySignalTests が見る。
