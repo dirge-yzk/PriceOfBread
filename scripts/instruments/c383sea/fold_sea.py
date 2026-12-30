@@ -16,7 +16,7 @@
 import collections as C, glob, json, math, os, re, sys
 from multiprocessing import Pool
 N12 = ('清', 'ロシア', 'オスマン', 'フランス', 'イギリス', 'プロイセン', 'オーストリア', '日本', 'アメリカ', 'スペイン', 'ネーデルラント', 'ポルトガル'); WH = '世界'; NQ = (0, 80, 148, 208, 268, 340, 388, 520, 664); HQ = 664
-GOODS = ('帆船', '汽船', '軍艦', '帆布', '漁獲', '干物', '石炭'); BUY = ('shipWantCapPerYear', 'shipBoughtOwnCapPerYear', 'shipBoughtOtherCapPerYear', 'shipShortMoneyCapPerYear', 'shipShortStockCapPerYear', 'shipBoughtSailCapPerYear', 'shipBoughtSteamCapPerYear')
+NAMED = ('帆船', '汽船', '軍艦', '帆布', '漁獲', '干物', '石炭'); BUY = ('shipWantCapPerYear', 'shipBoughtOwnCapPerYear', 'shipBoughtOtherCapPerYear', 'shipShortMoneyCapPerYear', 'shipShortStockCapPerYear', 'shipBoughtSailCapPerYear', 'shipBoughtSteamCapPerYear')
 SKW = ('seaWeight', 'landWeight', 'seaToLandWeight', 'seaCutSellerWeight', 'seaCutBuyerWeight'); SKE = ('seaCapOverMaxShare', 'seaLeftErrMaxShare', 'landPotErrMaxShare', 'landHaulErrMaxShare', 'seaPotShortMaxShare', 'seaHaulErrMaxShare')
 RAW = ('nation', 'region', 'trnation', 'nationgood', 'trroute', 'disc', 'canal', 'wars', 'invade', 'warentry', 'capskip', 'osolve', 'port')
 HEAD = {'ny': ['s', 'year', 'nation', 'nations', 'gdp', 'popK', 'steam'], 'sh': ['s', 'year', 'nation', 'cap', 'target', 'freight', 'want', 'own', 'other', 'shortMoney', 'shortStock', 'sail', 'steamBuy', 'power', 'pot', 'haul', 'wait'],
@@ -95,7 +95,7 @@ def one(a):
     for k, v in rows('nationgood'):
         y = int(v[k['year']]); g, d, p = v[k['good']], num(v[k['demandQty']], 'nationgood.demand'), v[k['priceMeanGold']]
         for x in who(v[k['nation']]): add(A.setdefault((y, x), [0.0, 0.0]), (num(v[k['crossImportValue']], 'nationgood.imp'), num(v[k['crossExportValue']], 'nationgood.exp')))
-        if g not in GOODS: continue
+        if g not in NAMED: continue
         w = (num(v[k['producedQty']], 'nationgood.made'), d, num(v[k['shortageQty']], 'nationgood.short'), num(v[k['stockQty']], 'nationgood.stock'), d * num(p, 'nationgood.price') if d > 0 and p != 'nan' else 0.0)   # 値段の nan は売り買いの無い国×財＝計器の決まり
         for x in who(v[k['nation']]): add(G.setdefault((y, x, g), [0.0] * 5), w)
     T = {}
