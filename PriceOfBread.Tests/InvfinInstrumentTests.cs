@@ -189,6 +189,38 @@ public class InvfinInstrumentTests
         finally { Instruments.InvfinReset(); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
+    /// <summary>〔線 fx/loankeep〕手元へ残す額（翌月の食の代金と次の税）のために取り立てが細った歩の数。先月の稼ぎ 0＝貸しの目標 0 の盤で、英の首都の資本家の貯蓄と貸しを置いて 1 日ずつ回す：
+    /// 請求が貯蓄よりずっと小さい歩は数えない・貯蓄を全部取れるほど大きい請求は余りで止まる＝1・残す額に届かない貯蓄からは取らない＝1・貯蓄 0 は元から取れない＝数えない。On と Off で世界のビットは同じ。</summary>
+    [Fact]
+    public void T7_残す額のために取り立てが細った歩だけを数え世界は動かさない()
+    {
+        List<long> Go(bool on)
+        {
+            var coef = new Coefficients(); var (sim, all) = Board(coef); var br = all[0]; var inv = br.Region.Pops[br.Region.InvestorPopIndex];
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_invfin_" + Guid.NewGuid().ToString("N"));
+            Instruments.Configure(on ? dir : null, on ? "*" : null); Instruments.InvfinReset();
+            try
+            {
+                Assert.False(br.WarmupFrozen); inv.LastEarnedPerMonth = default;
+                foreach (var (savings, loans, repays) in new[] { (1e12, 1e9, true), (1e12, 1e18, true), (1e-6, 1e18, false), (0.0, 1e18, false) })
+                {
+                    inv.SetSavings(savings); br.Bank!.Loans = new MoneyStock(loans); Credit.Step(br, coef);
+                    Assert.True(repays ? inv.Savings.Value < savings : inv.Savings.Value == savings, $"前提が崩れた：貯蓄 {savings}→{inv.Savings.Value}");
+                }
+                CapitalMarket.Step(sim.Nations, coef);
+                if (on)
+                {
+                    Assert.Equal(2.0, PeekRow(Names[0])["creditRecallHeldSpansSincePrevCall"]); Assert.Equal(0.0, PeekRow(Names[1])["creditRecallHeldSpansSincePrevCall"]);
+                    Instruments.InvfinReset(); CapitalMarket.Step(sim.Nations, coef); Assert.Equal(0.0, PeekRow(Names[0])["creditRecallHeldSpansSincePrevCall"]);
+                }
+                else CapitalMarket.Step(sim.Nations, coef);
+                return Bits(all);
+            }
+            finally { Instruments.InvfinReset(); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+        }
+        Assert.True(Go(false).SequenceEqual(Go(true)), "計器の On と Off で World の値のビットが違う");
+    }
+
     /// <summary>(1854) c253lr：銀行の貸出の利払いの枝と、それだけが読む名を消した。World・Coefficients・Instruments の型に、消した名の欄・口が戻っていない（名は試験の中に直書き＝名簿の正規表現と別の出所）。</summary>
     [Fact]
     public void 貸出の利払いの枝の名は型に無く計器のヘッダーの列も戻っていない()
@@ -202,7 +234,7 @@ public class InvfinInstrumentTests
             "distrust", "domFlightWant", "capDomFlightGotInCall", "othDomFlightGotInCall", "abroadDomFlightStockDelta", "capInFlightInCall", "othInFlightInCall", "fciInFlightStockDelta"];
         var hs = Instruments.InvfinHeaderText.Split('\t');
         foreach (var c in cols) Assert.DoesNotContain(c, hs);
-        Assert.Equal(29, hs.Length);
+        Assert.Equal(30, hs.Length);
     }
 
     private static (string[] Header, List<string[]> Rows) Table(string path)
@@ -235,7 +267,7 @@ public class InvfinInstrumentTests
 
             var (h, rows) = Table(System.IO.Path.Combine(dir, "invfin_s1789.tsv"));
             Assert.Equal(Instruments.InvfinHeaderText, string.Join('\t', h));
-            Assert.Equal(29, h.Length);
+            Assert.Equal(30, h.Length);
             Assert.All(rows, r => Assert.Equal(h.Length, r.Length));   // 行を書く A() の欄の数＝ヘッダーの列の数
             Assert.Equal(3 * Quarters, rows.Count);   // 3 国×四半期に 1 回の呼び
             int C(string n) { int i = Array.IndexOf(h, n); Assert.True(i >= 0, "列が無い " + n); return i; }
@@ -293,6 +325,6 @@ public class InvfinInstrumentTests
                 int guard = line.IndexOf("if (Instruments.On", StringComparison.Ordinal);
                 Assert.True(guard >= 0 && guard < at, $"{f}：Instruments.On の if の外の呼び：{line.Trim()}");
             }
-        Assert.Equal(11, calls);   // CapitalMarket 7・Credit 2・EconomyStep 1・Simulation 1
+        Assert.Equal(12, calls);   // CapitalMarket 7・Credit 3・EconomyStep 1・Simulation 1
     }
 }

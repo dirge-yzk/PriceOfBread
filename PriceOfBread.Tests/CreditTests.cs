@@ -228,10 +228,10 @@ public class CreditTests
     /// <summary>★投資家のいない首都の与信（支払いの一元化 段2-2・A1＋E1・2026-09-29）：全POPへ預金の比で注入・回収する枝（旧 InjectMoney＝按分の本体 World.Distribute へ畳んだ）。
     /// (1) 預金者不在（全POPの貯蓄≦0）なら、与信を広げたい（目標＞残高）ときでも与信は立たない＝基礎貨幣は動かない
     ///     （旧＝与信の残高を先に動かし、InjectMoney が早期 return しても戻さなかった＝基礎貨幣が delta だけ動いた湧き口）。
-    /// (2) 回収は預金の合計まで（投資家の枝と同じ）＝負の貯蓄を作らない・与信は回収した額だけ減る・基礎貨幣は動かない。
-    /// 盤面＝英を1四半期温めた世界の首都から投資家の添字を外す。⚠突然変異「配れなかった額も与信に積む」「回収を預金で切らない」で赤。</summary>
+    /// (2) 回収は、層ごとに翌月の食の代金と次の税を残した余りの和まで（線 fx/loankeep・旧＝預金の合計まで・投資家の枝と同じ）＝負の貯蓄を作らない・与信は回収した額だけ減る・基礎貨幣は動かない。残す額の手の式は LoanKeepTests。
+    /// 盤面＝英を1四半期温めた世界の首都から投資家の添字を外す。⚠突然変異「配れなかった額も与信に積む」「回収を余りで切らない」で赤。</summary>
     [Fact]
-    public void 投資家のいない首都では受け手がいるときだけ与信し回収は預金まで()
+    public void 投資家のいない首都では受け手がいるときだけ与信し回収は食と税を残した余りまで()
     {
         static World Board()
         {
@@ -252,15 +252,17 @@ public class CreditTests
             Assert.Equal(0.0, bank.Loans.Value);
             Assert.Equal(base0, w.BaseMoney.Value);
         }
-        // (2) 回収は預金の合計まで
+        // (2) 回収は余りの和まで：どの層も〈残す額＋1〉を持つ
         {
             var w = Board(); var bank = w.Bank!;
-            double held = 0; foreach (var p in w.AllPops()) { p.SetSavings(1.0); held += 1.0; }
+            double spare = 0, tithe = Fiscal.TitheNow(w, w.Coef).Rate; var holds = new List<(Pop P, double Hold)>();
+            foreach (var r in w.Regions) { var keep = Fiscal.BillKeep.Of(w, r, tithe); for (int k = 0; k < r.Pops.Count; k++) { holds.Add((r.Pops[k], keep.Hold(w, r, k))); r.Pops[k].SetSavings(holds[^1].Hold + 1.0); spare += 1.0; } }
+            Assert.True(holds.Sum(h => h.Hold) > 0, "前提が崩れた：残す額が全ての層で 0");
             bank.Loans = new MoneyStock(1e9); bank.Confidence = 0;   // 目標≪残高＝大きく回収したい
             double base0 = w.BaseMoney.Value;
             PriceOfBread.SimCore.Credit.Step(w, w.Coef);
-            foreach (var p in w.AllPops()) Assert.True(p.Savings.Value >= -1e-12, $"回収で負の貯蓄を作った（{p.Savings}）");
-            Assert.True(Math.Abs(1e9 - bank.Loans.Value - held) <= 1e-6, $"与信の減り {1e9 - bank.Loans.Value} ≠ 預金の合計 {held}");
+            foreach (var (p, hold) in holds) Assert.True(p.Savings.Value >= hold - 1e-6 && p.Savings.Value >= -1e-12, $"回収が残す額 {hold} を割った（{p.Savings}）");
+            Assert.True(Math.Abs(1e9 - bank.Loans.Value - spare) <= 1e-6, $"与信の減り {1e9 - bank.Loans.Value} ≠ 余りの和 {spare}");
             Assert.True(Math.Abs(w.BaseMoney.Value - base0) <= 1e-6, $"回収で基礎貨幣が動いた（{base0} → {w.BaseMoney}）");
         }
     }
