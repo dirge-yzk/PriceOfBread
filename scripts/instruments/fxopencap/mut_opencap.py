@@ -7,7 +7,6 @@ WRITE = 'if (r.AnchorPopulation > 0) r.AnchorPopulation = r.SumPopulation() / li
 MUT = [
  ('壊さない（対照）', '', []),
  ('書き込みを消す', 'T1 T2 T3 T4 T6 T8b T8c T9', [(SIM, 'foreach (var r in World.Regions) ' + WRITE, '')]),
- ('割る数から労働時間を抜く', 'T1 T2 T8b', [(SIM, LIVING, LIVING.replace('CapacityOf(', '1.0 / WorkHoursCapacity(World.WorkHoursValue, World.Coef) * CapacityOf('))]),
  ('衛生の中立を〈水道なし〉へ替える', 'T1 T3', [(SIM, 'w.UrbanShare * (sanitation - 1.0)', 'w.UrbanShare * sanitation')]),
  ('割る数に食の充足を入れる', 'T4', [(SIM, LIVING, LIVING.replace('SanitationMean(World), 1.0,', 'SanitationMean(World), World.FoodFill,'))]),
  ('耕地も割る', 'T5', [(SIM, WRITE, '{ ' + WRITE + ' r.ArableLand /= living; }')]),

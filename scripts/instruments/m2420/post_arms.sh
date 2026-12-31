@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# (2420) 合流（波385）の腕の後の読み（m2416/post_arms.sh の写し・lines の数えを線 c385pdh の読み手〔c385pdh/read_pdh.py〕へ替えた。20 種をそろえて 1 回）：bash scripts/instruments/m2420/post_arms.sh lines|M|S11|rec <木の sha> <M の生> <M の成績表> <S11 の生> <S11 の成績表> <出力の置き場>   回した時の基線は m2412。採った後に基準を基線 m2416 へ直した〔keep_2416・lines の read_rep は線 c384rep の物＝基準の成績表の名が m2412 のまま焼き込んである＝次の合流は必ず替える〕。lines は REPFOLD＝畳みの置き場。S11 の段は BASENAME を渡す。
+# (2420) 合流（波385）の腕の後の読み（m2416/post_arms.sh の写し・lines の数えを線 c385pdh の読み手〔c385pdh/read_pdh.py〕へ替えた。20 種をそろえて 1 回）：bash scripts/instruments/m2420/post_arms.sh lines|M|S11|rec <木の sha> <M の生> <M の成績表> <S11 の生> <S11 の成績表> <出力の置き場>   回した時の基線は m2416。採った後に基準を基線 m2420 へ直した〔keep_2420・lines の read_pdh は線 c385pdh の物＝既定の相手が keep_2416 で、労働時間の旧の列を読む＝次の合流は必ず替える〕。S11 の段は BASENAME を渡す。
 export PYTHONUTF8=1
-K=$1; SHA=$2; MI=$3; MC=$4; SI=$5; SC=$6; O=$7; R="$(cd "$(dirname "$0")/../../.." && pwd -W)"; S=$R/scripts/instruments; B=D:/PoB_work/keep_2416; PY="python -I -X utf8"; cd "$R"
+K=$1; SHA=$2; MI=$3; MC=$4; SI=$5; SC=$6; O=$7; R="$(cd "$(dirname "$0")/../../.." && pwd -W)"; S=$R/scripts/instruments; B=D:/PoB_work/keep_2420; PY="python -I -X utf8"; cd "$R"
 mkdir -p "$O"
 case $K in
   lines) L=$O/lines; mkdir -p $L; $PY $S/c385pdh/read_pdh.py $MI $SI > $L/read_pdh.txt 2>&1; echo "read_pdh rc=$?（1＝狙いの量の破れ・2＝決められない・3＝世界の人口が予言から 3% 超・0＝当たらない）"
@@ -9,8 +9,8 @@ case $K in
       $PY $S/m2420/extra.py $B/base_ins $B/a11 $MI $SI > $L/extra.txt 2>&1; echo "extra rc=$?"
       $PY $S/m2420/read_side.py $B/base_ins $B/a11 $MI $SI > $L/read_side.txt 2>&1; echo "read_side rc=$?"
       for y in "1783 1783" "1784 1799" "1800 1815" "1816 1849" "1850 1899" "1900 1949"; do $PY $S/m2420/fam.py $B/base_ins $B/a11 $MI $SI $y; done > $L/fam.txt 2>&1; echo "fam rc=$?" ;;
-  M) bash $S/m2420/read_m2420.sh $MI $MC b10_20261230_m2416_ins $B/base_ins ${TAGM:-m2420M} $O/readM 1 ;;
-  S11) BASENAME=${BASENAME:?新しい基線の名} bash $S/m2420/read_m2420.sh $SI $SC b10s11_20261230_m2416_ins $B/a11 ${TAGS:-m2420S} $O/readS11 11 ;;
+  M) bash $S/m2420/read_m2420.sh $MI $MC b10_20261230_m2420_ins $B/base_ins ${TAGM:-m2420M} $O/readM 1 ;;
+  S11) BASENAME=${BASENAME:?新しい基線の名} bash $S/m2420/read_m2420.sh $SI $SC b10s11_20261230_m2420_ins $B/a11 ${TAGS:-m2420S} $O/readS11 11 ;;
   rec) $PY $S/m2420/gdp20.py $MI $SI > $O/gdp20.txt 2>&1; echo "gdp20 rc=$?"
       $PY $S/m2420/gdp8.py $B/base_ins $B/a11 $MI $SI > $O/gdp8.txt 2>&1; echo "gdp8 rc=$?"
       $PY $S/m2420/post.py $MI $SI > $O/post.txt 2>&1; echo "post rc=$?"
