@@ -1,0 +1,27 @@
+(2428) c387sm 事前登録（波387・基線 m2424・木 b335fe1cd・main の頭 b4e1474a8）  恒等（試験と注だけ。SimCore は注 1 行・式と値は変えない）
+出発：前の判定の起票〈0 の 527〉の②④⑤と〈0 の 480〉の残り。前の線＝measurements/m2423_20261230_prereg_tsm.txt。決めは全て〈AI の推奨・確認待ち〉。
+
+[1] 恒等。予言：計測の差 0（SimCore の .cs の差は Coefficients.p06_rank_discovery.cs の注 1 行だけ）。
+
+[2] 項と置き換える物（消す名前は 0）
+ 項1 DiscoveryContactHalf の注（Coefficients.p06_rank_discovery.cs:84）：今の式に合わせる。製法・製品・兵器の行の接触＝（知っている国から買った運び手の財の額÷その財の世界の取引額＋知っている国から呼んだ技師÷自国の専門職）。本の行（ByBook）はこれに届いた知識（SpreadReach）を足す（Discovery.cs:559）。思想の行は届いた知識だけ（Discovery.cs:516-518）。値 0.05 は変えない。
+   同じ式を写した docs は grep〈呼んだ技師〉で式の写しなし（docs/ゲーム概要と実装機能.md は名と値だけ・機能の台帳 S01-H004h は本の行の到達を足すと書いてある）。
+ 項2 札の番人（InstrumentsCollectionGuardTests.cs）の局所関数の宣言の読み。
+   (a) 組の戻り値の局所関数 〈(int, int) Help() {〉〈(int,int) Help() =>〉は、今は宣言と読めず赤になる。型の語に組の形〔丸かっこの中に一番外のカンマがある形・直前が語の字や閉じかっこでない〕を足す。
+   (b) 〈when a < b && n> Help() =>〉は、前の < と対に見えて宣言と読まれ見のがす。TypeWordPaired の d0 を、型の引数の並びに出ない字（& | = ; { }）で 0 に戻す。
+   残る穴：〈a < n> Help() =>〉〈a < b + n> Help() =>〉の形は直らない。
+   旧と新を Tests・Tests.Ui の全 .cs の全行（737 ファイル・名を \w+ として）に当てた（着手前の試し・python の写し）：旧のみ 1（MadeOutputClearingTests.cs:40 の Assert.True の行＝宣言でない読み過ぎ・前の線の〈新のみ 1〉と同じ行）・新のみ 596（組の戻り値の宣言。行の形から外れる物は InstrumentsCollectionGuardTests.cs:412 の見本の字 1 行だけ）。旧に読めて新に読めない宣言＝0。
+   新のみの行は局所関数でない型の直下の関数が大半で、LocalOwns は型の本体より深い波かっこの内だけを読むので、札の番人の判定は変わらない見込み〈推測・走査の試験で確かめる〉。
+ 項3 失業の試験（Tests.Ui/PlayHarnessTests.cs）：2 つ目の層を 1 つ目と別の州の兵でない層から取る。兵でない層の居る州が 2 つ以上在る Assert と、州別の行の当たる州が 2 つである Assert を足す。率 0.2・0.5 と手の数 0.4412905 は変えない。
+ 項4 G11c（WarConsumableOrderTests.cs）：注の数 4.892538・7.228676・3.614338 を、試験の出力と突然変異 1 回で確かめる。違う数だけ直す。Assert の数と許容は変えない。
+ 重なり：他の線のファイルに触れない。入れない物：列 workHoursLawCode を消す事・機能の台帳の錨・cons_s の productiveIndustrializationIndex・番人の正規表現を構文の読みへ作り替える事。
+
+[3] 足す試験と突然変異（予言）
+ 項2：M19 に緑の盤（(int, int) Help() {・(int,int) Help() =>・((int, int), int) Help() {）と赤の盤（a < b && n>・a < b || n>・a <= n>・if (a < b) { … n> Help() …}）を足す。
+   突然変異 ①型の語の正規表現を着手前へ戻す→M19 の新しい緑の盤が落ちる（指示の字は〈新しい赤の盤が落ちる〉だが、型の語の正規表現を戻すと落ちるのは組の緑の盤。赤の盤を守るのは対の確かめの d0 の戻し＝②）②TypeWordPaired の d0 の戻しを外す→新しい赤の盤が落ちる ③組の形を型の語から外す→新しい緑の盤が落ちる（①と③は同じ字の戻し）。
+ 項3：PlayFacts.cs の州別の分母を州の全人口へ戻す→当該の 1 本が赤。州別の行を 1 州だけにする（Take(5)→Take(1)）→赤。
+ 項4：EconomyStep.MilitaryProcurementNeed の EstCost だけに値段の門を掛ける→G11c が赤・G11b は緑。予想：初めに落ちる Assert は注が書く〈差〉でなく平時の行。
+ 本数の予言：Tests 5544・Tests.Ui 535 のまま（足すのは既存の M19・既存の 2 本の中）。走査の番人（fixed28 scan）は緑。
+
+[4] 合流の腕 Z に渡す宣言：なし。
+[5] 腕 Z が〈判定: 恒等〉で、全試験が緑なら採る。
