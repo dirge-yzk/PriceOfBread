@@ -1,0 +1,33 @@
+事前登録 c385adm (2418)  行政費の請求の式を 1 本へ（一掃の名簿 363）  土台 0a78444cf  key=adm（恒等）
+署名：Claude Sonnet 5.5 ／ 決めは全て〈AI の推奨・確認待ち〉
+
+[1] 恒等・予言 0
+  本体（Fiscal.Step）の決算と、画面（FiscalTables.Budget）の見込みが、同じ式を 2 か所で書いている。
+  純関数 Fiscal.AdminClaim(World w, Coefficients c, double adminLevel, double budgetBase) を 1 本置き、2 か所が呼ぶ。
+  掛ける順は〈割合×段×基数×距離の平均〉の左から（c.AdminBudgetFrac.Value * level * budgetBase * AdminDistanceMean(w)）のまま＝全てのビットが同じ。
+  変わる箇所：なし。旧の式の食い違いの数（紙の台本で同じ盤面）：0。
+  門の名乗り：恒等（合流の腕 Z）。狙いの量の門・世界の数の門はなし。
+
+[2] 消す物と残す物
+  消す：Fiscal.cs:85 の式の写し（関数の呼びへ）・FiscalTables.cs:100 の式の写し（関数の呼びへ）。名・係数・旗は消えない。
+  読み手の grep（AdminBudgetFrac）：SimCore 3 か所（Coefficients.p03:16 定義／Fiscal.cs:85／Fiscal.cs:726／Simulation.cs:1778）・Display 1 か所（FiscalTables.cs:100）・
+    Tests（FiscalTests:1655・ReportUnitsTests:84・TreasuryLedgerTests:131・UnitTypeTests:180・WaterBudgetTests:38,50,223）。Runner・App・scripts・POB_COEF は係数名のまま（変えない）・SaveGame の欄なし。
+  残す（同じ係数を読むが式が違う）：Simulation.cs:1778（州の予算＝人口の割合×州の距離の倍・挙動の線 pdh の持ち物）・Fiscal.cs:726（上下水道の財布）・Instruments.cs:766 と :1455（計器）。
+  FiscalTables.cs の薬代の見込み：本体側に月の請求の関数が無いので入れない。
+  他の線との重なり：pdh が Simulation.cs:1778 の近くを触る見込みだが、この線は触らない。触るのは Fiscal.cs・FiscalTables.cs と試験だけ。
+
+[3] 足す試験と突然変異
+  既存：①本体の請求＝手の数（FiscalTests.cs:1655）②画面の見込み＝決算の請求（ReportUnitsTests〈行政費の予測の基数は本体と同じ…〉・関税の正と負）。
+  足す：
+   (a) 純関数の手の数（割増 1 の盤＝DistanceWarDecay 0 で、0.5×0.4×1000×1＝200 と手で書く）。
+   (b) 段の目標と今の段が違う盤で、画面は目標・本体は今の段を読む（ReportUnitsTests）。
+   (c) Display に AdminBudgetFrac の字が残らない（走査の番人）。
+  突然変異：関数の中の割合を 1.1 倍→(a) 赤／画面に今の段を渡す→(b) 赤／画面に基数でなく先月の歳入を渡す→②赤／画面に式の写しを戻す→(c) 赤。
+  件数の予言：Tests +3（Fact 3 本）・他は同数。
+
+[4] 合流の腕 Z に渡す宣言
+  ident.sh の旗：なし（表の増減なし・試験の件数だけ＝TESTS_NONFULL の +3）。段 1 で足りる見込み。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
+  名簿 363 の替え方：行政費の写しが消える＝363 は〈福祉と年金の写しも (2274) で消え済み〉と合わせ〈消した〉へ（名簿の字は書き換えない・記録の担当）。
+  同じファイルの 236・360（関税と金利の端）は作者の答え待ちで触らない。

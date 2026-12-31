@@ -82,7 +82,7 @@ public static class Fiscal
         double indirectRevenue = Math.Max(0, w.LastTariffRevenuePerClearing);
         foreach (var r in w.Regions) indirectRevenue -= r.StateSpent[(int)TreasuryCat.StateMonopoly];
         double budgetBase = revenue + indirectRevenue;
-        double adminClaim = c.AdminBudgetFrac.Value * w.AdminSpending * budgetBase * AdminDistanceMean(w);
+        double adminClaim = AdminClaim(w, c, w.AdminSpending, budgetBase);
         double militaryClaim = Math.Max(0, w.LastMilitaryClaimPerMonth.Value);
         double surplus = Math.Max(0, budgetBase - interest - adminClaim - militaryClaim);
         if (Instruments.On) Instruments.Revenue(w, revenue, indirectRevenue);
@@ -266,6 +266,10 @@ public static class Fiscal
         double rollover = PoliticalQuantities.Clamp01(c.BondRolloverFracPerMonth.Value);
         return (1.0 - rollover) * w.GovAvgCouponPerYear + rollover * w.GovBondRatePerYear;
     }
+
+    /// <summary>国の行政費の月の請求＝割合×行政費の段×基数（税＋正の関税＋専売の益）×距離の割増の人口加重の平均。本体の決算（段＝今の段）と予算表の見込み（段＝目標の段・基数＝見込み）が同じこの 1 本を読む。</summary>
+    internal static double AdminClaim(World w, Coefficients c, double adminLevel, double budgetBase)
+        => c.AdminBudgetFrac.Value * adminLevel * budgetBase * AdminDistanceMean(w);
 
     public static double AdminDistanceMean(World w)
     {

@@ -1,0 +1,21 @@
+事前登録 c385tsm (2419)・基線 m2416・土台 0a78444cf・key t（道具と試験の線。SimCore の差 0 行・ident もフルスイートも回さず、ビルドと走査の束と道具の自己確かめだけ）
+〔AI の推奨・確認待ち〕の決めを含む。門は全て〈狙いの量〉（道具が狙いどおり働くか）。世界の数の門は無い。
+
+[1] 恒等・予言 0：SimCore・Display・App の差 0 行。世界の結果は変わらない（Runner の PlayFacts の失業率だけは規則の替わり＝⑤）。
+[2] 項目（1 項目 1 コミット）と消す物・残す物
+  ① scripts/instruments/c383sea/read_sea.sh fold()：印を nation_s1.tsv の更新時刻から、在る nation_s*.tsv の名・大きさ・更新時刻へ。1 本も無ければ終了 2。check_fold.sh に S11 の形（a11 は nation_s11 だけ）を足す。
+  ② scripts/instruments/c382dp/dp_read.py：畳みに元の表（nation・popyear・epi・engineer・mbilln）の大きさと時刻の印を書き、違えば畳み直す（頭の注に合わせる）。確かめ＝check_stamp.py（新規）。印の無い古い畳みは 1 度だけ畳み直す。
+  ③ PriceOfBread.Tests/InstrumentsCollectionGuardTests.cs LocalOwns：型の語の頭を字か下線に限る。自己試験 M19 に赤の盤 2・緑の盤（総称・配列・null つき・組）を足す。
+  ④ PriceOfBread.Tests/TimeUseTests.cs T12：1 行の全ての出現を回す。書く所 2 つの期待は変えない。
+  ⑤ PriceOfBread.Runner/PlayFacts.cs 失業率：分母を〈働きに出る人の和（LaborSupply.JobSeekers に率 1・兵士を除く）〉へ。州別も同じ。PriceOfBread.Tests.Ui/PlayHarnessTests.cs の盤を手の数で書き換え。規則を替える直し。前のテストプレイの率とは比べられない。
+  読み手の grep：①②は scripts と measurements の台本が呼ぶ（post_arms.sh の lines が dp_read を呼ぶ線は無い＝read_sea.sh と dp_read の引数は変えない）。消す名前は無い。他の線との重なり：無し（持ち主のファイルのみ）。
+[3] 突然変異（赤になることを確かめる）：①印を nation_s1 へ戻す→check_fold 赤 ②使い回しの確かめを外す→check_stamp 赤 ③頭の縛りを外す→M19 の新しい 2 盤が赤 ④最初の出現だけへ戻す→新しい盤が赤 ⑤分母を全人口へ戻す→赤。新しい見のがしか偽の赤を開けた項は外す。
+[4] 合流の腕 Z に渡す宣言：試験の件数だけ（SimCore の字の差 0）。
+[5] 〈判定: 恒等〉に当たる物は無い（key t）。ビルドと走査の束が緑なら採る。
+
+[6] 結果（追記・門は結果の前の物のまま）
+  ③ 組の型（(int,int) Help()・List<(int,int)> Help()）は前から宣言と読まれない（型の語に括弧と空白が入らない）＝〈今までどおり読まれる緑の盤〉には入れず、足さない（偽の赤の既存分・この線では広げない）。緑の盤は総称・配列・null つき・下線の頭・名前空間つき。
+  ④ 読みを SubsistenceTouches に切り出し、T12b を足した。T12 の〈書く所 2 つ〉の期待は変えず緑。
+  ⑤ 規則の替わり：失業率＝失業者÷働きに出る人の和（旧は÷兵士を除く人口と÷全人口）。盤の手の数で前の率は 0.4412905 倍の分母違い（新しい率＝旧の兵士を除く人口の率÷0.4412905）。前のテストプレイの率とは比べられない。
+  突然変異：①②は台本の自己確かめで赤（check_fold.sh・check_stamp.py）・③④⑤は試験が赤（M19・T12b・失業の節）。戻して緑。
+  試験：Tests の Guard＋TimeUse 40 緑・Tests.Ui の PlayHarnessTests 52 緑・走査の束 344 緑（予言どおり件数 +0。足した試験は T12b 1 件）。
