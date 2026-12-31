@@ -422,7 +422,7 @@ public static class Catalog
         new("無煙火薬", GunpowderId, "無煙火薬", DiscoveryField.Process, 1880),
         new("水力発電", ElectricityId, "水力発電", DiscoveryField.Process, 1880),
         new("蒸気タービン", ElectricityId, "蒸気タービン", DiscoveryField.Process, 1880),
-        new("電動機", LaborId, "電動", DiscoveryField.Process, 1880),
+        new("電動機", LaborId, "電動", DiscoveryField.Process, 1880, ByBook: true),
         new("人絹", SilkClothId, "人絹", DiscoveryField.Process, 1890),
         new("石油火力", ElectricityId, "石油火力", DiscoveryField.Process, 1900),
         new("窒素固定", FertilizerId, "ハーバーボッシュ", DiscoveryField.Process, 1910),
@@ -455,7 +455,7 @@ public static class Catalog
         new("ソルベー法", SodaAshId, "ソルベー法", DiscoveryField.Process, 1860),
         new("電解", SodaAshId, "電解", DiscoveryField.Process, 1890, After: "石炭火力"),
         new("鋳鉄の骨組み", BuildingId, "鋳鉄の骨組み", DiscoveryField.Process, 1790),
-        new("細菌学", HealthcareId, "消毒の診療", DiscoveryField.Process, 1880),   // 昔の診療を退かせる（Retirements）。効きは CareRecipes
+        new("細菌学", HealthcareId, "消毒の診療", DiscoveryField.Process, 1880, ByBook: true),   // 昔の診療を退かせる（Retirements）。効きは CareRecipes
     ];
     public const int NoGood = -1;
 
