@@ -1129,7 +1129,7 @@ public sealed partial class InternationalMarket
                                 {
                                     rmSeen[pick] |= 1;
                                     double q = Math.Min(Math.Min(left[ps], (budget[t] - wantSellPay) / unitP), want - wantSellQ);
-                                    if (q > 0) { seaWant[ps] += q; seaWantW[ps] += q * potW; if (!SeaOpen(seaLeft[tr[pn].pool], Ws)) { seaOwnW[ps] += q; seaOwnH[ps] += q * ks.SeaKm(pn, t, rowBase + pn); } ls?.Pick(t, pn, q * Ws, SeaOpen(seaLeft[poolT], Ws) || SeaOpen(seaLeft[tr[pn].pool], Ws), g); wantSellQ += q; wantSellPay += q * unitP; }
+                                    if (q > 0) { seaWant[ps] += q; seaWantW[ps] += q * potW; if (!SeaOpen(seaLeft[tr[pn].pool], Ws)) { seaOwnW[ps] += q; seaOwnH[ps] += q * ks.SeaKm(pn, t, rowBase + pn); } ls?.Pick(t, pn, q * Ws, g); wantSellQ += q; wantSellPay += q * unitP; }
                                 }
                                 if (needB && (rmSeen[pick] & 2) == 0)
                                 {

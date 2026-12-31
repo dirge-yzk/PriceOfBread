@@ -105,7 +105,7 @@ public static partial class Instruments
             if (cap[i] - sea[i] <= 1e-9 * cap[i]) q[bySea ? CkSpentSea : CkSpentLand] += n;   // この成約の前の残り（港の凍った州も、国の残りで読む）
         }
         // 右端の 6 列（腕の比べ用・枝 fx/shipbuy3 と同じ式。最後の 1 列は、売り手の側の、どちらの国の船が尽きた分も入れた実の荷〔締めた後〕）
-        internal void Pick(int buyer, int seller, double wt, bool open, int g) { var q = Of(buyer); if (open) q[CkOneFleet] += wt; if ((sets[g] & 5) != 0) q[CkNeed + (tr[seller].nation == tr[buyer].nation ? 1 : 3)] += wt; }
+        internal void Pick(int buyer, int seller, double wt, int g) { var q = Of(buyer); if (!tr[buyer].r.LastPortFrozen && !tr[seller].r.LastPortFrozen && !(Empty(buyer) && Empty(seller))) q[CkOneFleet] += wt; if ((sets[g] & 5) != 0) q[CkNeed + (tr[seller].nation == tr[buyer].nation ? 1 : 3)] += wt; }
         internal void SellerFull(int t, double wt) => Of(t)[CkFull] += wt;
         bool Empty(int t) { int p = Pool(t); return cap[p] - sea[p] <= 1e-9 * cap[p]; }
         bool Over(int t) { int p = Pool(t); return !(cap[p] > 0) || cap[p] - sea[p] < -1e-9 * cap[p]; }
