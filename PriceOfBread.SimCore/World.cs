@@ -115,8 +115,7 @@ public sealed class World
          | (NationalizeOil ? 1 << (int)NationalizedSector.Oil : 0)
          | (NationalizeElectricity ? 1 << (int)NationalizedSector.Electricity : 0)
          | (NationalizeAll ? 1 << (int)NationalizedSector.All : 0);   // NationalizedSector〔履歴 World.cs#31〕
-    public WorkHours WorkHours { get; internal set; } = WorkHours.Unlimited;   // 労働時間の**法定上限**（現在値・離散）。短縮＝工場の労働力の供給↓（LaborSupply.LawHoursOutput・資本が抵抗）。Government で政治ロック越しに漸進（旧：Policy を生で施行＝資本の抵抗ゼロの即施行バグ A-1#2）
-    public double WorkHoursValue { get; internal set; } = WorkHours.Unlimited.Hours();   // 実労働時間（時間/日・連続）。〔履歴 World.cs#32〕
+    public WorkHours WorkHours { get; internal set; } = WorkHours.Unlimited;   // 労働時間の**法定上限**（現在値・離散）。短縮＝工場の労働力の供給↓（LaborSupply.LawHoursOutput・資本が抵抗）。Government で政治ロック越しに漸進（旧：Policy を生で施行＝資本の抵抗ゼロの即施行バグ A-1#2）〔履歴 World.cs#32〕
     public double WomenWageRetention { get; internal set; }       // 賃金保持（0..1・連続・倍率排除④）。女性財産権法（WomenPropertyLaw?1:0）へ毎月収束＝自分の賃金を持てる度合い。女性の労働参加率・女性識字（出生率）の単一ソース
     public bool ChildLaborAllowed { get; internal set; } = true;   // 旧・Policy側boolを直読み＝政治ゲートを通らない無料スイッチだった→現在値/目標に分離しGovernment.StepBoolで漸進〔履歴 World.cs#33〕
     public double ChildLaborLegal { get; internal set; } = 1.0;   // 児童労働の合法度（0..1・連続・倍率排除④）。児童労働法（Policy.ChildLaborAllowed?1:0）へ毎月収束＝禁止は取締りで徐々に浸透。子供の労働/就学の時間配分を律する
@@ -345,7 +344,7 @@ public sealed class World
         SetMilitarySpending(src.MilitarySpending, src.NavalSpendShare);   // SetMilitarySpending〔履歴 World.cs#68〕
         ConscriptionPreWar = src.ConscriptionPreWar;   // ConscriptionPreWar〔履歴 World.cs#69〕
         SocialSecurity = src.SocialSecurity;
-        WorkHoursValue = src.WorkHoursValue; WomenWageRetention = src.WomenWageRetention; ChildLaborLegal = src.ChildLaborLegal;   // 法が社会へ染みた度合い（労働時間・賃金の保持・児童労働）＝法と一緒に継ぐ
+        WomenWageRetention = src.WomenWageRetention; ChildLaborLegal = src.ChildLaborLegal;   // 法が社会へ染みた度合い（賃金の保持・児童労働）＝法と一緒に継ぐ
         Policy.CopyFrom(src.Policy);
         System.Array.Copy(src.StateMonopolyMargins, StateMonopolyMargins, StateMonopolyMargins.Length);   // 専売の選び（間接税の財）＝中身を写す（表を共有すると 2 国が同じ選びを書く）
         // LandTaxBasisPhi〔履歴 World.cs#70〕

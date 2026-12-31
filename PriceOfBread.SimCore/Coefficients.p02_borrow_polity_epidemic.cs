@@ -31,7 +31,7 @@ public sealed partial class Coefficients
     public double ChildWorkFactor = 0.5;         // 児童労働の半人前係数（働く子供は0.5人分の労働力を算出）
     public double FemaleHandLaborWeight = 0.6;   // 手作業の女の 1 時間の産出÷成人男性（比）
     public double ChildHandLaborWeight = 0.35;   // 手作業の子（10〜14 歳）の 1 時間の産出÷成人男性（比）
-    public FractionPerMonth WomenRightsFollowSpeed = FractionPerMonth.FromMonth(0.15);  // 法の浸透の月次収束速度＝女性財産権法→賃金保持(WomenWageRetention)・児童労働法→合法度(ChildLaborLegal)・実労働時間→法定上限の 3 つで共有（法は離散だが社会的確立は連続）
+    public FractionPerMonth WomenRightsFollowSpeed = FractionPerMonth.FromMonth(0.15);  // 法の浸透の月次収束速度＝女性財産権法→賃金保持(WomenWageRetention)・児童労働法→合法度(ChildLaborLegal)の 2 つで共有（法は離散だが社会的確立は連続）
     public double FemaleNeedWeight = 0.5;   // 家計困窮(1−充足)が女性の追加就労を押し上げる強さ
     public double FemaleLitFloor = 0.6;           // 賃金保持なし時の女性識字の実効係数（女子が就学を後回しにされる＝人口転換の出生率項。retention=1で1.0＝旧 WomenPropertyLaw?1:0.6 の連続版）
     public double OldLaborFactor = 0.75;   // ①Phase3：老年の労働参加率（0=完全引退〜1=フル稼働）

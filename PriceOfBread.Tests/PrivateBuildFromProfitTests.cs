@@ -211,7 +211,7 @@ public class PrivateBuildFromProfitTests
         if (before) { f.Scale = 0.3; f.Productivity = unplacedSlots * 7.0 / (labor * r.Pops[f.LaborPopIndex].Size); }
         double mc = f.MarginalCost * w.CostPriceLevel + f.Inputs.Sum(i => r.Markets[i.GoodId].Price * i.QtyPerOutput), price = mc * (1 + 0.5 * pf); Assert.True(mc > 0); r.Markets[f.GoodId].Price = price;
         r.Pops[r.InvestorPopIndex].SetSavings(1e9);
-        w.WorkHours = w.Policy.WorkHours = law; w.WorkHoursValue = law.Hours(); r.Rule = [1.0, 0.0, 0.0, 0.0]; r.AdminFill = 1; r.CivilWarActive = civilWar; Assert.Equal(0.2, w.Coef.CivilWarEconomyDisruption);
+        w.WorkHours = w.Policy.WorkHours = law; r.Rule = [1.0, 0.0, 0.0, 0.0]; r.AdminFill = 1; r.CivilWarActive = civilWar; Assert.Equal(0.2, w.Coef.CivilWarEconomyDisruption);
         double outside = before ? double.NaN : FactoryEquipment.Earnings(r, w, true, null, null, null, null).Est;
         EconomyStep.Run(r, w.Coef, LaborSupply.LawHoursOutput(law), w.Bank, w); Assert.Equal(!before, r.SlotsPlaced);   // 本体（Simulation）と同じ渡し方
         if (!before) Is(1, 0.3 * outside / Col(w, "estWant")[0], "AI と外国の資本が Run の外で立てる見込み÷建てる側の見込み");   // 置く前の州の頭数は Run の中で書く＝比べない

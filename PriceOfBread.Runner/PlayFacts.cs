@@ -96,20 +96,25 @@ internal static class PlayFacts
         }
     }
 
-    /// <summary>国内の失業（画面の州の表・階級の表と同じ失業者の数え方＝兵士を除く）。</summary>
+    /// <summary>国内の失業（画面の州の表・階級の表と同じ失業者の数え方＝兵士を除く）。(2419) 率の分母は分子と同じ〈働きに出る人〉の和（LaborSupply.JobSeekers に率 1・兵士を除く）。以前は兵士を除く全人口と全人口で、前のテストプレイの率とは比べられない。</summary>
     internal static void AppendUnemployment(StringBuilder sb, World w)
     {
-        double popAll = 0, popCiv = 0;
-        foreach (var p in w.AllPops()) { popAll += p.Size; if (!p.IsSoldier) popCiv += p.Size; }
+        double seekAll = 0; var seekOf = new Dictionary<string, double>();
+        foreach (var rg in w.Regions)
+        {
+            double s = 0;
+            foreach (var p in rg.Pops) if (!p.IsSoldier) s += LaborSupply.JobSeekers(rg, p, w.Coef, 1.0);
+            seekOf[rg.Name] = s; seekAll += s;
+        }
         var regions = PopTables.RegionLines(w);
         double un = regions.Sum(x => x.Unemployed);
         sb.AppendLine();
         sb.AppendLine("---- 失業 ----");
-        sb.AppendLine($"失業者 {un:N0}　失業率 {(popCiv > 1e-9 ? un / popCiv : 0):P1}（兵士を除く人口 {popCiv:N0} に対して）／{(popAll > 1e-9 ? un / popAll : 0):P1}（全人口 {popAll:N0} に対して）");
+        sb.AppendLine($"失業者 {un:N0}　失業率 {(seekAll > 1e-9 ? un / seekAll : 0):P1}（働きに出る人 {seekAll:N0} に対して）");
         var classes = PopTables.ClassLines(w).Where(c => c.UnempRate > 0.005).OrderByDescending(c => c.Unemployed).Take(8).ToList();
         sb.AppendLine("階級別（失業率 0.5% 超・失業者の多い順）： " + (classes.Count == 0 ? "なし" : string.Join("　", classes.Select(c => $"{c.Name} {c.Unemployed:N0}（{c.UnempRate:P1}）"))));
         var topR = regions.Where(x => x.Unemployed > 0.5 && x.Population > 1e-9).OrderByDescending(x => x.Unemployed).Take(5).ToList();
-        sb.AppendLine("州別（失業者の多い順 上位 5・率の分母は州の全人口）： " + (topR.Count == 0 ? "なし" : string.Join("　", topR.Select(x => $"{x.Name} {x.Unemployed:N0}（{x.Unemployed / x.Population:P1}）"))));
+        sb.AppendLine("州別（失業者の多い順 上位 5・率の分母は州の働きに出る人）： " + (topR.Count == 0 ? "なし" : string.Join("　", topR.Select(x => $"{x.Name} {x.Unemployed:N0}（{(seekOf.GetValueOrDefault(x.Name) > 1e-9 ? x.Unemployed / seekOf[x.Name] : 0):P1}）"))));
     }
 
     /// <summary>最後通牒の中身（App のポップアップが出す数と同じ関数）：争点（緊張の内訳を表示名で束ねて大きい順）・緊張の今と受諾後・開戦したときの戦力と勝勢。数と名前だけ。</summary>

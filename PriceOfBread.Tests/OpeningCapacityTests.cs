@@ -8,13 +8,13 @@ namespace PriceOfBread.Tests;
 /// <summary>開幕の元の人口の番人（fx/opencap・設計 D:/PoB_work/spare_1205/root1229_openingcapacity.md 版 2 §10〈AI の推奨・確認待ち〉・事前登録 measurements/opencap_20261229_prereg.txt [3]）。
 /// 助走の終わりに 1 回だけ、州の 元の人口＝今の人口÷条件 を置く（<see cref="Simulation.PlaceOpeningAnchor"/>）。条件＝扶養力の式から土台を除いた物で、食だけは足りている（1）と置く。
 /// 期待は手の数で、本体の式の関数 CapacityOf を呼ばない（T8b の条件は試験の中で式から作る）。
-/// 突然変異（scripts/instruments/fxopencap/mut_opencap.py）で赤：書き込みを消す（T1・T2）・割る数から労働時間を抜く（T1・T2）・衛生の中立を替える（T3）・割る数に食の充足を入れる（T4）・耕地も割る（T5）・全ての州に書く（T6）・
+/// 突然変異（scripts/instruments/fxopencap/mut_opencap.py）で赤：書き込みを消す（T1・T2）・衛生の中立を替える（T3）・割る数に食の充足を入れる（T4）・耕地も割る（T5）・全ての州に書く（T6）・
 /// 構築の側で書く（T7）・前の元の人口を割り続ける（T8）・呼び出しを消す／助走の始めに呼ぶ（T8b）・計器の欄を読む（T8c）・州が移る時に書き直す（T9）・守りの行を消す（T10）。</summary>
 public class OpeningCapacityTests
 {
     private const string Clean = "消毒の診療";
 
-    /// <summary>1 つの州に農民 500 と町の人 500（千人）だけが居る国。水道も石鹸も無く、1 日 14 時間働く。食の必要 200・買えた主食と作った主食は必要に対する割合で置く。耕地は国の和。</summary>
+    /// <summary>1 つの州に農民 500 と町の人 500（千人）だけが居る国。水道も石鹸も無い。食の必要 200・買えた主食と作った主食は必要に対する割合で置く。耕地は国の和。</summary>
     private static Simulation Board(double bought = 1, double grown = 1, double arable = 0)
     {
         var sim = new Simulation(NationConfig.France().ToScenario(1), new NullAgent()); var w = sim.World;
@@ -28,30 +28,30 @@ public class OpeningCapacityTests
         foreach (var p in new[] { Farmer(a), Townsman(a) }) { p.Size = 500; p.FoodNeed = 100; p.FoodMet = 100 * bought; }
         a.AnchorPopulation = 1000; a.ArableLand = arable;
         a.Markets[a.Goods.First(g => g.Tier == GoodTier.Staple).Id].LastProduced = 200 * grown;
-        w.FoodFill = bought; w.FoodRatioProductionSmoothed = -1; w.WorkHoursValue = 14;
+        w.FoodFill = bought; w.FoodRatioProductionSmoothed = -1;
         Assert.Equal(1000.0, w.TotalPopulation); Assert.Equal(0.5, w.UrbanShare);
         return sim;
     }
     private static Pop Farmer(Region r) => r.Pops.First(p => !p.IsUrban && !p.IsSoldier);
     private static Pop Townsman(Region r) => r.Pops.First(p => p.IsUrban && !p.IsSoldier);
 
-    /// <summary>都市 .5・衛生 0・14 時間：条件＝(1 − .12×.5 − .4×.5)×(1 − .015×2)＝.74×.97＝.7178。元の人口 1000÷.7178＝1393.1。</summary>
+    /// <summary>都市 .5・衛生 0：条件＝1 − .12×.5 − .4×.5＝.74。元の人口 1000÷.74＝1351.35。労働時間の法は条件に入らない（LawHoursNotHealthTests）。</summary>
     [Fact]
     public void T1_元の人口は今の人口を開幕の条件で割った数()
     {
         var sim = Board(); sim.PlaceOpeningAnchor();
-        Assert.Equal(1000 / 0.7178, sim.World.Regions[0].AnchorPopulation, 1e-6);
-        Assert.InRange(sim.World.Regions[0].AnchorPopulation, 1393.0, 1393.2);
+        Assert.Equal(1000 / 0.74, sim.World.Regions[0].AnchorPopulation, 1e-6);
+        Assert.InRange(sim.World.Regions[0].AnchorPopulation, 1351.3, 1351.4);
     }
 
-    /// <summary>食が足り、耕地が人口を決めない国は、開幕の最初の月の純増が 0。書かない盤は年 −2.8%（月 −2.36 千人＝.006×1000×(1−1/.7178)）。</summary>
+    /// <summary>食が足り、耕地が人口を決めない国は、開幕の最初の月の純増が 0。書かない盤は年 −2.5%（月 −2.11 千人＝.006×1000×(1−1/.74)）。</summary>
     [Fact]
     public void T2_開幕の条件のままなら最初の月の純増は0()
     {
         var sim = Board(); sim.PlaceOpeningAnchor(); sim.DemographicStep();
         Assert.Equal(1000.0, sim.World.DiagCapacity, 1e-9); Assert.Equal(1000.0, sim.World.TotalPopulation, 1e-9);
         var none = Board(); none.DemographicStep();
-        Assert.Equal(717.8, none.World.DiagCapacity, 1e-9); Assert.Equal(-2.3589, none.World.TotalPopulation - 1000, 1e-3);   // 対照：書かない盤は減る
+        Assert.Equal(740.0, none.World.DiagCapacity, 1e-9); Assert.Equal(-2.1081, none.World.TotalPopulation - 1000, 1e-3);   // 対照：書かない盤は減る
     }
 
     /// <summary>水道が行き渡ると扶養力が伸びる：(1 − .06)÷(1 − .06 − .20)＝.94÷.74＝1.270 倍。</summary>
@@ -71,28 +71,28 @@ public class OpeningCapacityTests
     public void T4_食の足りない国は開幕から減る(double grown, double want)
     {
         var sim = Board(bought: 0.8, grown: grown); sim.PlaceOpeningAnchor();
-        Assert.Equal(1000 / 0.7178, sim.World.Regions[0].AnchorPopulation, 1e-6);   // 割る数に食は入らない
+        Assert.Equal(1000 / 0.74, sim.World.Regions[0].AnchorPopulation, 1e-6);   // 割る数に食は入らない
         sim.DemographicStep();
         Assert.Equal(want, sim.World.DiagCapacity / 1000, 1e-9);
     }
 
-    /// <summary>耕地が人口の 1.6 倍の国は、土台を耕地が決める：1600×.7178＝1148.48 のまま動かない（耕地には余裕がもう乗っている）。</summary>
+    /// <summary>耕地が人口の 1.6 倍の国は、土台を耕地が決める：1600×.74＝1184 のまま動かない（耕地には余裕がもう乗っている）。</summary>
     [Fact]
     public void T5_耕地が決める国の扶養力は動かない()
     {
         var before = Board(arable: 1600); before.DemographicStep();
-        var after = Board(arable: 1600); after.PlaceOpeningAnchor(); Assert.True(after.World.Regions[0].AnchorPopulation > 1390); after.DemographicStep();
-        Assert.Equal(1600 * 0.7178, before.World.DiagCapacity, 1e-9); Assert.Equal(before.World.DiagCapacity, after.World.DiagCapacity);
+        var after = Board(arable: 1600); after.PlaceOpeningAnchor(); Assert.True(after.World.Regions[0].AnchorPopulation > 1350); after.DemographicStep();
+        Assert.Equal(1184.0, before.World.DiagCapacity, 1e-9); Assert.Equal(before.World.DiagCapacity, after.World.DiagCapacity);
         Assert.Equal(1600.0, after.World.DiagLandAnchor);
     }
 
-    /// <summary>植民地の格の州（元の人口 0・農民 300）は 0 のまま。条件は国の全ての人で見る：都市 500÷1300 → (1 − .52×500÷1300)×.97＝.8×.97＝.776。</summary>
+    /// <summary>植民地の格の州（元の人口 0・農民 300）は 0 のまま。条件は国の全ての人で見る：都市 500÷1300 → 1 − .52×500÷1300＝.8。</summary>
     [Fact]
     public void T6_植民地の州の元の人口は0のまま()
     {
         var sim = Board(); var col = sim.World.Regions[1]; Farmer(col).Size = 300;
         sim.PlaceOpeningAnchor();
-        Assert.Equal(0.0, col.AnchorPopulation); Assert.Equal(1000 / 0.776, sim.World.Regions[0].AnchorPopulation, 1e-6);
+        Assert.Equal(0.0, col.AnchorPopulation); Assert.Equal(1000 / 0.8, sim.World.Regions[0].AnchorPopulation, 1e-6);
     }
 
     private static MultiNationSim Two(string a, string b) => new([WorldData.ByName(a), WorldData.ByName(b)], seed: 83) { DiplomacyFrozen = true };
@@ -129,15 +129,15 @@ public class OpeningCapacityTests
                 double size = r.Pops.Sum(p => p.Size); all += size; town += r.Pops.Where(p => p.IsUrban).Sum(p => p.Size); clean += size * Math.Min(1, r.InfraFill + 0.3 * r.SoapFill);
                 if (r.AnchorPopulation > 0) { home += size; anchor += r.AnchorPopulation; }
             }
-            Assert.Equal(14.0, w.WorkHoursValue); Assert.InRange(town / all, 0.05, 0.95); Assert.InRange(clean / all, 0, 0.9);   // 前提：引く項が効いている盤
-            double living = (1 - 0.12 * (town / all) - 0.4 * (town / all) * (1 - clean / all)) * 0.97;
+            Assert.InRange(town / all, 0.05, 0.95); Assert.InRange(clean / all, 0, 0.9);   // 前提：引く項が効いている盤
+            double living = (1 - 0.12 * (town / all) - 0.4 * (town / all) * (1 - clean / all));
             Assert.Equal(1.0, anchor * living / home, 1e-9);
             Assert.True(anchor > 1.02 * built[i], $"元の人口の和 {anchor} が構築の時 {built[i]} から上がっていない");
         }
         Assert.Contains(sim.Nations[0].World.Regions, r => r.Tier == RegionTier.Colonial && r.SumPopulation() > 0 && r.AnchorPopulation == 0);
     }
 
-    /// <summary>細菌学を知り、消毒の診療を充足 .3 で買えている国：条件に医者の効き .3×.6＝.18 が入る＝(1＋.18−.26)×.97＝.8924。計器の欄 DiagHealthcare は読まない。</summary>
+    /// <summary>細菌学を知り、消毒の診療を充足 .3 で買えている国：条件に医者の効き .3×.6＝.18 が入る＝1＋.18−.26＝.92。計器の欄 DiagHealthcare は読まない。</summary>
     [Theory]
     [InlineData(0.0)]
     [InlineData(double.NaN)]
@@ -149,7 +149,7 @@ public class OpeningCapacityTests
         foreach (var p in w.Regions[0].Producers.Where(p => p.GoodId == Catalog.HealthcareId && p.RecipeName == "")) p.Output = 0;
         w.DiagHealthcare = diag; long cost = w.Cost[CostLedger.GdpScans];
         sim.PlaceOpeningAnchor();
-        Assert.Equal(1000 / 0.8924, w.Regions[0].AnchorPopulation, 1e-6); Assert.Equal(cost, w.Cost[CostLedger.GdpScans]);   // 台帳へ足すのは人口の段だけ
+        Assert.Equal(1000 / 0.92, w.Regions[0].AnchorPopulation, 1e-6); Assert.Equal(cost, w.Cost[CostLedger.GdpScans]);   // 台帳へ足すのは人口の段だけ
     }
 
     [Fact]

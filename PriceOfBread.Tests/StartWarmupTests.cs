@@ -252,7 +252,7 @@ public class StartWarmupTests3
     /// 法の施行は「年月をかけて起きること」（国庫・国債・人口・資本と同じ門）＝施行（<see cref="Government.Step"/>）は助走で走らない。
     /// 旧＝政治だけを止め AI の目標と施行は回っていた＝5年の助走で所得税 0→0.02〜0.05・土地税の最上段 0.4→0.32・金利 0.25→0.02〜0.24・関税・官僚制・秘密投票・
     /// 徴兵法・教育法・穀物法・国教・通貨（不換→銀）が動いた（seed 1789 で61カ国の全て）。
-    /// ①全ての国で、法の値（段の法の表・税と支出の段の表・陸海の維持費・関税・金利・行政費・治安維持力・福祉水準・年金・法に追従する実労働時間と賃金保持と児童労働の合法度）が
+    /// ①全ての国で、法の値（段の法の表・税と支出の段の表・陸海の維持費・関税・金利・行政費・治安維持力・福祉水準・年金・法に追従する賃金保持と児童労働の合法度）が
     ///   助走の前後で1ビットも変わらない（表を読む＝軸を足しても番人から漏れない）。
     /// ②開幕の通貨は英＝金・他の国＝銀（1783年の銀の世界＝データ。旧は不換で始まり、助走の最初の四半期に AI が銀へ上げていた）。
     /// ③導出量は助走でも導出する＝英（国債 年GDP の約1.1倍）の緊縮の強度と全ての国の政治資本の最大量が開幕に0でない（施行と一緒に導出まで止めると構築の0のまま）。
@@ -268,7 +268,7 @@ public class StartWarmupTests3
             void D(string name, double x) => v.Add((name, System.BitConverter.DoubleToInt64Bits(x)));
             // ★(231) 陸海の維持費の比は外す＝助走の直後に開幕の軍の確定（MultiNationSim.OpenForces：艦の播種〔OpeningNavalShares が陸海の比を置く〕）が置く（助走の動きではなく開幕の置き方・OpeningForcesTests が式と突き合わせる）。治安維持力は (233) で戻した（開幕の導出 C を差し戻した）
             D("関税", w.Tariff); D("金利", w.InterestRate); D("行政費", w.AdminSpending);
-            D("治安維持力", w.BaseCoercion); D("福祉水準", w.SocialSecurity); D("実労働時間", w.WorkHoursValue); D("賃金保持", w.WomenWageRetention); D("児童労働の合法度", w.ChildLaborLegal);
+            D("治安維持力", w.BaseCoercion); D("福祉水準", w.SocialSecurity); D("賃金保持", w.WomenWageRetention); D("児童労働の合法度", w.ChildLaborLegal);
             v.Add(("年金", (w.SocialSecurityLaw == SocialSecurityLaw.Pension ? 1L : 0L)));
             return v;
         }
