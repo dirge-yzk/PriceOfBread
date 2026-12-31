@@ -2,8 +2,8 @@ namespace PriceOfBread.SimCore.Display;
 
 /// <summary>財の値段の表の 1 行（自国の市場での財ごとの値段と需給）。値は盤面を読むだけ（書かない・貯めない）。
 /// <paramref name="Domestic"/>＝首都州の値段を為替で世界価格と同じ建て値にした額／<paramref name="World"/>＝世界価格／<paramref name="Gap"/>＝国内価格 ÷ 世界価格 − 1（世界価格が立たない財は NaN）／
-/// <paramref name="Demand"/>・<paramref name="Supply"/>・<paramref name="Shortage"/>＝自国の活きている州の前期の総需要・産出・満たせなかった需要の和。</summary>
-public sealed record MarketLine(int Good, string Name, string Tier, double Domestic, double World, double Gap, double Demand, double Supply, double Shortage);
+/// <paramref name="Demand"/>・<paramref name="Supply"/>・<paramref name="Shortage"/>＝自国の活きている州の前期の総需要・産出・満たせなかった需要の和／<paramref name="Sold"/>＝売れた量の和（売れた量＋不足＝注文）。</summary>
+public sealed record MarketLine(int Good, string Name, string Tier, double Domestic, double World, double Gap, double Demand, double Supply, double Shortage, double Sold);
 
 /// <summary>財の価格ページの表（輸入と輸出は貿易ページ・<see cref="TradeTables"/>）。旧 App には無かった表（設計 §3-3「財の値段の表」）。</summary>
 public static class MarketTables
@@ -28,14 +28,14 @@ public static class MarketTables
     internal static IReadOnlyList<MarketLine> Lines(MultiNationSim sim, World w)
     {
         int gc = Catalog.Goods.Length;
-        var demand = new double[gc]; var supply = new double[gc]; var shortage = new double[gc];
+        var demand = new double[gc]; var supply = new double[gc]; var shortage = new double[gc]; var sold = new double[gc];
         foreach (var r in w.Regions)
         {
             int n = Math.Min(r.Markets.Length, gc);
             for (int g = 0; g < n; g++)
             {
                 var m = r.Markets[g];
-                demand[g] += m.LastDemand; supply[g] += m.LastProduced; shortage[g] += m.LastShortage;
+                demand[g] += m.LastDemand; supply[g] += m.LastProduced; shortage[g] += m.LastShortage; sold[g] += m.LastSold;
             }
         }
         double eps = w.Coef.TargetStockFloor;
@@ -47,11 +47,11 @@ public static class MarketTables
         {
             if (d.Tier == GoodTier.Service) continue;
             int g = d.Id;
-            if (!(demand[g] > eps || supply[g] > eps)) continue;   // 否定形＝NaN も出さない側へ
+            if (!(demand[g] > eps || supply[g] > eps || shortage[g] > eps)) continue;   // 否定形＝NaN も出さない側へ
             double world = g < wp.Count ? wp[g] : double.NaN;
             double dom = g < cap.Markets.Length ? cap.Markets[g].Price * ex : double.NaN;
             double gap = world > 1e-6 && dom > 1e-9 ? dom / world - 1.0 : double.NaN;
-            result.Add(new MarketLine(g, d.Name, GroupName(d), dom, world, gap, demand[g], supply[g], shortage[g]));
+            result.Add(new MarketLine(g, d.Name, GroupName(d), dom, world, gap, demand[g], supply[g], shortage[g], sold[g]));
         }
         return result.OrderBy(l => TierOrder(Catalog.Goods[l.Good].Tier)).ThenBy(l => Processed(Catalog.Goods[l.Good]) ? 1 : 0).ThenBy(l => l.Good).ToList();
     }
