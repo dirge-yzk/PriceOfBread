@@ -29,7 +29,7 @@ public class Stage2Tests
     public void 教育の自由国の軌跡でGDPと都市化が伸びる()   // M4（軌跡の正気）
     {
         // ★(1737) c219tl ㉜ の書き換え（事前登録 m1737 §14 (b)）：旧の名〈技術進歩で都市化と生活水準が伸びる〉は、公教育の盤面で伸びた技術水準が
-        //   生産性の括弧で能力を上げて充足 0.9 を立てる旧の規則を固定していた（括弧を消すと 0.7147）。充足の水準は Assert から外し、メッセージへ記録として出す。
+        //   生産性の括弧で能力を上げて充足 0.9 を立てる旧の規則を固定していた（括弧を消すと 0.7147）。充足の水準は Assert から外した。
         //   括弧に依らない性質（GDP が開幕より伸びる・都市化が進む）は文も閾値もそのまま残す。技術水準で能力が変わらないことは TechBracketRemovalTests の T1。
         var lib = new Simulation(Liberal(1), new NullAgent());
         lib.Run(400);
@@ -37,19 +37,17 @@ public class Stage2Tests
 
         // 後半40四半期の平均で評価（穏当な残留振動に頑健）
         const int n = 40;
-        double satAvg = 0, gdpAvg = 0;
+        double gdpAvg = 0;
         for (int i = t.Count - n; i < t.Count; i++)
         {
-            satAvg += (t[i].FarmerSatisfaction + t[i].WorkerSatisfaction) / 2.0;
             gdpAvg += t[i].Gdp;
         }
-        satAvg /= n;
         gdpAvg /= n;
 
         // (1935) c273ff：〈GDP が開幕より伸びる〉は創発の軌道の向き＝記録へ移した（食の混ざりの木で 867.41→後半の平均 856.41・事前登録 m1935 追記 6 (d)）。
-        Console.WriteLine($"記録：GDP {t[0].Gdp} → 後半 40 四半期の平均 {gdpAvg}・平均充足 {satAvg}");
+        Console.WriteLine($"記録：GDP {t[0].Gdp} → 後半 40 四半期の平均 {gdpAvg}");
         Assert.True(double.IsFinite(gdpAvg) && gdpAvg > 0, $"GDP が有限で正でない（{gdpAvg}）");
-        Assert.True(lib.World.UrbanShare > t[0].UrbanShare, $"都市化が進んでいない（記録：平均充足 {satAvg}）");
+        Assert.True(lib.World.UrbanShare > t[0].UrbanShare, "都市化が進んでいない");
     }
 
     [Fact]
