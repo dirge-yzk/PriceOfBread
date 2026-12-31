@@ -38,3 +38,16 @@ for e in range(4):
 print('(2) 冬の取扱高が 0 の港：春の取扱高÷夏の取扱高（年の帯の和の比・種ごと）')
 for n in sorted(icen):
     print(n,'  '.join(f'{eras[e][0]}〜 {f(ice[e,n])}・{len(ice[e,n])} 種' for e in range(4) if ice[e,n]))
+# (3) 起票と同じ期間（1840 年から）・凍る 4 港：春÷夏（種ごとの和の比）
+print('(3) 1840 年から：春の取扱高÷夏の取扱高（種の平均〔最小〜最大〕・1 未満の種の数）')
+for n in sorted(icen):
+    x=[]
+    for s in seeds:
+        a=b=0.0
+        for r in rows('port',s):
+            if r['region']==n and int(r['year'])>=1840:
+                k=int(r['quarter'])%4
+                if k==1: a+=F(r['portThroughput'])
+                elif k==2: b+=F(r['portThroughput'])
+        if b>0: x.append(a/b)
+    if x: print(n,f(x),f'{sum(v<1 for v in x)}/{len(x)}')

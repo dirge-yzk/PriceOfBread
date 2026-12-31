@@ -17,7 +17,7 @@ M=[
 ('8','氷で起きた番の行の倍を番の数のままにする',[('if (inTurn && !wakeThr) potW = idleN;','if (inTurn && (!wakeThr || thaw[t])) potW = idleN;')],'T1T2'),
 ('9','初めから陸の組に危険を戻す',[('if (hostileRow && road2 == RoadSea)','if (hostileRow)'),('if (hostileRow && proad == RoadSea)','if (hostileRow)'),('if (risk2 > 0 && LandFare','if (road2 == RoadSea && risk2 > 0 && LandFare'),('if (prisk > 0 && LandFare','if (proad == RoadSea && prisk > 0 && LandFare')],'R1'),
 ('10','海から陸へ替えた荷に危険を戻す（本走査）',[('{ road2 = RoadLandFromSea; km2 = km2L; fac2 = fac2L;','{ road2 = RoadLandFromSea; km2 = km2L; fac2 = fac2L + risk2 + bb2;')],'R2'),
-('10b','成約の途中で陸へ替えた荷に危険を戻す（登録の外の追加）',[('candK![k] = km3; candF![k] = fac3;','fac3 += hostileRow ? PairRisk(sn3, t) : 0.0; candK![k] = km3; candF![k] = fac3;')],'?'),
+('10b','成約の途中で陸へ替えた荷に危険を戻す（登録の外の追加）',[('candK![k] = km3; candF![k] = fac3;','fac3 += hostileRow ? PairRisk(sn3, t) : 0.0; candK![k] = km3; candF![k] = fac3;')],'R5 G1'),
 ('11','海の道からも危険を外す',[('if (hostileRow && road2 == RoadSea)','if (hostileRow && road2 == RoadLandFromSea)'),('if (hostileRow && proad == RoadSea)','if (hostileRow && proad == RoadLandFromSea)')],'R3'),
 ('12','危険を見て道を選び直さない',[('&& fac2R < fac2)','&& fac2R < 0)'),('&& pfacR < pfac)','&& pfacR < 0)')],'R4'),
 ('13','危険で陸を選んだ組を、海が使えない時に通らなかった量へ立てる',[('&& fac2R < fac2) { road2 = RoadLand;','&& fac2R < fac2) { if (!thin && !(buyerSea && SeaOpen(capLeft[sn], Wg))) rmN = AddCut(sc, rmN, s2, 0, km2); road2 = RoadLand;')],'R4'),

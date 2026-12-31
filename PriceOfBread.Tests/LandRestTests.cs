@@ -186,14 +186,14 @@ public class LandRestTests
     }
     private static int Staple(Bd b) => b.Sim.Nations[0].World.Region.Goods.First(x => x.Tier == GoodTier.Staple && !x.NonTradeable && !x.IsColonial).Id;
     /// <summary>1 人の売り手から 10 単位を買う盤。戻り値＝着値の倍（買い手の値段÷1 単位の払い）・払いのビット・港の取扱高・売り手の海の潜在量。陸の着値の倍を landF に縮める。</summary>
-    private static (double F, long Bits, double Port, double Pot, double Haul) One(bool landPair, double lambda, bool staple, double cap, double landF = 1.5)
+    private static (double F, long Bits, double Port, double Pot, double Haul) One(bool landPair, double lambda, bool staple, double cap, double landF = 1.5, double buyerCap = -1)
     {
         var b = SeaLandFreightTests.Make(); Region? s = null, t = null; var rs = b.Sim.Nations[Fr].World.Regions.Where(r => r.Tier != RegionTier.Colonial && r.MerchantPop is not null && XY(r) && (landPair || r.IsPort)).ToList();
         int Sea(Region r) { var c = Climate.CityCoord(r.IsPort ? r.Name : r.PortLink(2).Item1); return SeaGraph.NearestSeaNode(c.Lat, c.Lon); }
         foreach (var x in rs) foreach (var y in rs) if (s is null && !ReferenceEquals(x, y) && Sea(x) != Sea(y) && ByLand(b, x, y) == landPair && double.IsFinite(Road(x, y))) { s = x; t = y; }
         Assert.True(s is not null && t is not null, "盤の前提：組が無い"); if (staple) Aim(b, Staple(b));
         var c = b.Sim.Coef; c.TransportWeightMarginScale *= (landF - 1) / (b.F(s!, t!, true) - 1); c.RiskLambda = lambda; c.BlockadeStapleBias = 0.5; Hostile(b.Sim, First, Fr);
-        if (cap >= 0) b.Cap[s!] = cap;
+        if (cap >= 0) b.Cap[s!] = cap; if (buyerCap >= 0) b.Cap[t!] = buyerCap * b.W;
         b.Sell(s!, t!, 1.0, 100, landPair); b.Buy(t!, 4.0, 10); double p = b.M(s!).Price * b.Fx(s!); b.Step(); Eq(10, b.M(t!).LastImport, "成約");
         double paid = t!.MerchantPop!.Debt.Value * b.Fx(t) / b.M(t).LastImport; return (4.0 * b.Unit / paid, Bits(t.MerchantPop.Debt.Value), t.LastPortThroughput, b.SeaPot(s!), s!.LastLandHaul);
     }
@@ -215,6 +215,18 @@ public class LandRestTests
         {
             var a = One(false, 0, staple, 0); var c = One(false, 0.2, staple, 0); Assert.Equal(0.0, c.Port); Eq(10, c.Pot, "売り手の海の潜在量（危険を足しても海の方が安い）");
             Eq(1.5, c.F, $"着値の倍（主食 {staple}）"); Assert.Equal(a.Bits, c.Bits);
+        }
+    }
+
+    /// <summary>買い手の海（4 単位）が成約の途中で尽き、残りの 6 単位が陸へ替わる盤。払い＝買い手の値段÷着値の倍 なので、1÷平均の倍＝0.4÷海の倍＋0.6÷陸の倍。陸の倍は手の数 1.5。</summary>
+    [Fact]
+    public void R5_成約の途中で陸へ替えた荷の着値にも海の危険と封鎖を掛けない()
+    {
+        foreach (bool staple in new[] { false, true })
+        {
+            var sea = One(false, 0.2, staple, -1); var mix = One(false, 0.2, staple, -1, buyerCap: 4);
+            Assert.True(sea.Haul == 0 && mix.Haul > 0 && mix.Port > 0 && mix.Port < sea.Port, $"盤の前提：海と陸の両方で着く {mix}"); Assert.True(sea.F - One(false, 0, staple, -1).F > 1e-3, "盤の前提：海の着値に危険が乗る");
+            Eq(1.5, 0.6 / (1 / mix.F - 0.4 / sea.F), $"陸の 6 単位の着値の倍（主食 {staple}）");
         }
     }
 
