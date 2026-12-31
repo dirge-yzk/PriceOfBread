@@ -1,3 +1,4 @@
+# (2424) 採った後に既定を基線 m2424 へ直した（NGB＝ng2424_20270101:m2424M・RMD＝measurements/m2424_20270101〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2424/base_ins・S11 の基準の生は D:/PoB_work/keep_2424/a11・表の名簿は measurements/m2424_20270101/s11_tables.txt〔134〕）。
 # (2424) 合流（波386）の読み手（m2420/read_m2420.sh の写し・M も S11 も基線 m2420 の既定で回す＝RMD は渡さない）。段の並びは変えない。線の読みは m2424/post_arms.sh lines。
 # (2420) 採った後に既定を基線 m2420 へ直した（NGB＝ng2420_20261230:m2420M・RMD＝measurements/m2420_20261230〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2420/base_ins・S11 の基準の生は D:/PoB_work/keep_2420/a11・表の名簿は measurements/m2420_20261230/s11_tables.txt〔134〕）。
 # (2420) 合流（波385）の読み手（m2416/read_m2416.sh の写し・M も S11 も基線 m2416 の既定で回す＝RMD は渡さない）。段の並びは変えない。線の読みは m2420/post_arms.sh lines。
@@ -151,8 +152,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2420_20261230:m2420M}
-RMD=${RMD:-measurements/m2420_20261230}   # (2420) M も S11 も同じ木 6835aede8（readM と readS11）
+NGB=${NGB:-ng2424_20270101:m2424M}
+RMD=${RMD:-measurements/m2424_20270101}   # (2424) M も S11 も同じ木 b335fe1cd（readM と readS11）
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
