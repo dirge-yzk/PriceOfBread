@@ -308,10 +308,8 @@ public sealed class UtilityAgent : INationAgent
     private const double DumpingExportRatio = 1.3;
     private const double DumpingTariff = -0.10;
     internal const double RecessionDrawdownThreshold = 0.08;
-    private const double EasingInterestRate = 0.05;
-    // (2374) 政策金利の目標の直線が通る 2 点（過熱度・目標）。旧の段で実際に効いていた目標 0.20・0.30・0.45（5% 刻み）の、隣どうしの真ん中（〈AI の推奨・確認待ち〉）。
-    private const double PolicyRateHeatLow = 0.525, PolicyRateAtHeatLow = 0.25;
-    private const double PolicyRateHeatHigh = 0.7, PolicyRateAtHeatHigh = 0.375;
+    // (2426) 政策金利の目標の直線が通る 2 点：落ち込み 0 でふだんの金利・RecessionDrawdownThreshold で緩和の金利（〈AI の推奨・確認待ち〉）。
+    private const double OrdinaryInterestRate = 0.25, EasingInterestRate = 0.05;
     private const double EducationEaseFloor = 0.3;
     private const double EducationEaseSpan = 0.7;
     private const double FiscalTaxStressMult = 0.4;
@@ -1099,9 +1097,8 @@ public sealed class UtilityAgent : INationAgent
         DecideModernLaws(w, p);
 
         double drawdown = w.GdpDrawdown.Value;
-        double heat = w.FinancialHeat;
-        if (drawdown > RecessionDrawdownThreshold) p.InterestRateTarget = EasingInterestRate;
-        else p.InterestRateTarget = PolicyRateAtHeatLow + (heat - PolicyRateHeatLow) * (PolicyRateAtHeatHigh - PolicyRateAtHeatLow) / (PolicyRateHeatHigh - PolicyRateHeatLow);   // (2374) 過熱度に比例（値域 0〜1 は Government.Step が守る）
+        // (2426) 1 人あたりの産出の落ち込みに比例して下げる（領土を失っただけの国は下げない。値域 0〜1 は Government.Step が守る）
+        p.InterestRateTarget = OrdinaryInterestRate - (OrdinaryInterestRate - EasingInterestRate) * w.GdpPcDrawdown.Value / RecessionDrawdownThreshold;
 
         double fiscalStress = FiscalStressOf(w);
         if (Instruments.On) Instruments.FiscalStress(w, fiscalStress);
@@ -1232,7 +1229,7 @@ public sealed record MatchResult(
     IReadOnlyList<string> Anomalies, bool Completed,
     int HarnessPass, int HarnessWarn, int HarnessFail, double MaxLossFinanced,
     IReadOnlyList<string> HarnessIssues,
-    double MaxDrawdown, int DepressionEpisodes, int OverheatDepressions, int HarvestDepressions,
+    double MaxDrawdown, int DepressionEpisodes, int HarvestDepressions,
     int LeadChanges = 0,
     int GoldSuspensions = 0, int GoldCoverSuspensions = 0,
     int BornNations = 0, int RemovedNations = 0, int Formations = 0,
@@ -1259,7 +1256,7 @@ public sealed record BatchSummary(
     IReadOnlyList<(Polity Polity, int Count)> PolityDistribution,
     IReadOnlyList<(Polity Polity, int Plays)> PolityPlayCount,
     double AvgMaxDrawdown, int GreatDepressionMatches, double AvgDepressionEpisodes,
-    double OverheatShare, double HarvestShare,
+    double HarvestShare,
     double AvgLeadChanges = 0,
     IReadOnlyList<(string Axis, double MaxShare, string Dist)>? LawDiversity = null,
     IReadOnlyList<NationFidelity>? Fidelity = null,
@@ -1290,7 +1287,6 @@ public static class SelfPlayMatch
     public static bool IsGreatDepression(double drawdownPerCapita) => drawdownPerCapita > GreatDepressionDrawdown;
     public static string DepressionWord(double drawdownPerCapita) => IsGreatDepression(drawdownPerCapita) ? "恐慌" : "景気後退";
     private const double LateDecisionQuarterFraction = 0.9;
-    private const double HeatPeakDecay = 0.97;
     private const double HarvestBadDecay = 0.9;
 
     public static MatchResult Run(ulong seed, int quarters = Coefficients.GameQuarters, double? interestRate = null, bool lean = false)
@@ -1379,7 +1375,7 @@ public static class SelfPlayMatch
         catch (Exception ex)
         {
             anomalies.Add($"例外/保存則違反: {ex.GetType().Name}: {ex.Message}");
-            return new MatchResult(seed, quarters, "(中断)", 0, -1, [], [.. sim.Diplomacy.Log], anomalies, false, 0, 0, 0, 0, [], tally.WorstDrawdown, tally.DepressionEpisodes, tally.OverheatDepressions, tally.HarvestDepressions, Cost: sim.CostTotals());
+            return new MatchResult(seed, quarters, "(中断)", 0, -1, [], [.. sim.Diplomacy.Log], anomalies, false, 0, 0, 0, 0, [], tally.WorstDrawdown, tally.DepressionEpisodes, tally.HarvestDepressions, Cost: sim.CostTotals());
         }
         finally { if (Instruments.On) Instruments.Close(sim); }
 
@@ -1403,7 +1399,7 @@ public static class SelfPlayMatch
 
         var wrs = sim.Diplomacy.WarRepeatStats();
         return new MatchResult(seed, quarters, standings[0].Nation, standings[0].Score, decisionQ,
-            standings, [.. sim.Diplomacy.Log], anomalies, true, hp, hw, hf, maxLoss, harnessIssues, tally.WorstDrawdown, tally.DepressionEpisodes, tally.OverheatDepressions, tally.HarvestDepressions, leadChanges,
+            standings, [.. sim.Diplomacy.Log], anomalies, true, hp, hw, hf, maxLoss, harnessIssues, tally.WorstDrawdown, tally.DepressionEpisodes, tally.HarvestDepressions, leadChanges,
             sim.Nations.Sum(n => n.World.GoldSuspensions), sim.Nations.Sum(n => n.World.GoldCoverSuspensions),
             tally.Born, tally.RemovedAt(sim.Nations.Count), sim.Diplomacy.Powers.Count(p => p.FormationTier > 0),
             sim.Nations.Sum(n => n.World.CivilWarSplitCount),
@@ -1575,9 +1571,7 @@ public static class SelfPlayMatch
         int greatDep = completed.Count(r => r.MaxDrawdown > GreatDepressionDrawdown);
         double avgDepEp = completed.Count > 0 ? completed.Average(r => r.DepressionEpisodes) : 0;
         int totalDep = completed.Sum(r => r.DepressionEpisodes);
-        int totalOverheat = completed.Sum(r => r.OverheatDepressions);
         int totalHarvest = completed.Sum(r => r.HarvestDepressions);
-        double overheatShare = totalDep > 0 ? (double)totalOverheat / totalDep : 0;
         double harvestShare = totalDep > 0 ? (double)totalHarvest / totalDep : 0;
 
         var polityDist = completed.SelectMany(r => r.Standings).GroupBy(s => s.Polity)
@@ -1627,7 +1621,7 @@ public static class SelfPlayMatch
         int civilSplits = completed.Sum(r => r.CivilWarSplits);
 
         return new BatchSummary(n, breakdowns, avgDec, winCounts, deadlocks, late, totalAnom, harnessFail, flags, polityDist, polityPlays,
-            avgDrawdown, greatDep, avgDepEp, overheatShare, harvestShare, avgLeadChanges, lawDiv, fidelity, goldSusp, goldCoverSusp, goldSuspMatches,
+            avgDrawdown, greatDep, avgDepEp, harvestShare, avgLeadChanges, lawDiv, fidelity, goldSusp, goldCoverSusp, goldSuspMatches,
             bornNations, removedNations, formations, civilSplits, JumpLines: jumpLines, WorldOutputMeans: outputMeans, HarnessIssueLines: harnessLines,
             completed.Count > 0 ? completed.Average(r => r.WarMaxRepeat) : 0,
             completed.Count > 0 ? completed.Average(r => r.WarPairsGe3) : 0,
@@ -1664,7 +1658,7 @@ public static class SelfPlayMatch
     {
         public bool IsOpening, IsMajor;
         public double PrevScore, PrevLoss, LossRate;
-        public double GdpTrend, GdpPeak, PcTrend, PcPeak, HeatPeak, HarvestBad;
+        public double GdpTrend, GdpPeak, PcTrend, PcPeak, HarvestBad;
         public bool InDepression, InMajorDepression;
         public Polity PolityPrev;
         public readonly List<int> FlipQuarters = [];
@@ -1675,7 +1669,7 @@ public static class SelfPlayMatch
     /// <summary>〔(2239) c346ni〕1 試合の成績表の数え（損失・傾向と山・恐慌・跳躍・世界の産出）。四半期ごとに <see cref="Quarter"/> へ、その時に居る国の並びと国ごとの順位の点を渡す。</summary>
     internal sealed class MatchTally
     {
-        private const double WarmupQuarters = 12, OverheatMark = 0.55, HarvestMark = 0.12, LossRateSmooth = 0.18;
+        private const double WarmupQuarters = 12, HarvestMark = 0.12, LossRateSmooth = 0.18;
         /// <summary>世界の実質の産出を測る年末（通しの四半期 272・392・524 番目＝1850・1880・1913 年末）。</summary>
         internal static readonly int[] OutputYears = [1850, 1880, 1913];
         private static readonly int[] OutputQuarters = [272, 392, Coefficients.FidelityQuarters];
@@ -1692,7 +1686,7 @@ public static class SelfPlayMatch
         public int RemovedAt(int endCount) => OpeningCount + Born - endCount;
         public double WorstLossRate; public string WorstLossNation = ""; public double WorstLossGdpQ; public int WorstLossQuarter = -1;
         public int LossRateSkipped; public string LossRateSkipWorst = "";
-        public double WorstDrawdown; public int DepressionEpisodes, OverheatDepressions, HarvestDepressions;
+        public double WorstDrawdown; public int DepressionEpisodes, HarvestDepressions;
         public double MajorMaxDrawdown; public int MajorDepressionEpisodes; public string MajorDdNote = "";
         public readonly BoundedList JumpsRank = new(AnomalySampleCap), JumpsPolity = new(AnomalySampleCap), JumpsPop = new(AnomalySampleCap);
         public IReadOnlyList<(int Year, double Output)> WorldOutputs => _outputs;
@@ -1789,12 +1783,10 @@ public static class SelfPlayMatch
                         if (!t.InMajorDepression && ddPc > DepressionEnterDrawdown) { t.InMajorDepression = true; MajorDepressionEpisodes++; }
                         else if (t.InMajorDepression && ddPc < DepressionExitDrawdown) t.InMajorDepression = false;
                     }
-                    t.HeatPeak = Math.Max(w.FinancialHeat, t.HeatPeak * HeatPeakDecay);
                     t.HarvestBad = Math.Max(1.0 - w.HarvestFactor, t.HarvestBad * HarvestBadDecay);
                     if (!t.InDepression && dd > DepressionEnterDrawdown)
                     {
                         t.InDepression = true; DepressionEpisodes++;
-                        if (t.HeatPeak > OverheatMark) OverheatDepressions++;
                         if (t.HarvestBad > HarvestMark) HarvestDepressions++;
                     }
                     else if (t.InDepression && dd < DepressionExitDrawdown) t.InDepression = false;

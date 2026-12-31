@@ -37,7 +37,7 @@ public partial class GameViewModel : ViewModelBase
     // _satHistory（四半期満足度＝旧SatBars用）は削除（監査2026-07-12 死16/他20）
     // イベントログ（アラート）：SimCore は外交ログしか持たないので、UI 側が四半期ごとに「状態遷移の瞬間」を検出して
     // 「yyyy/MM/dd 国名で、〇〇が発生」の形で Alerts に積む。解決法は提示しない（何が起きたかだけ）。
-    private double _prevDeval; private bool _prevAusterity, _prevDepression, _prevHeatHot, _prevFamine;
+    private double _prevDeval; private bool _prevAusterity, _prevDepression, _prevFamine;
     // 全国の政体・内戦の前回値（政変/内戦の発火検出）。★国の Id をキー（2026-09-28 処理の一元化 段2 束2）＝旧は Powers の添字の配列で、
     //   国の数が変わった四半期（建国・再併合）に配列ごと作り直して比べなかった＝戦争の形の革命（再併合と同じ四半期に親の政体が変わる）の政変の報せが出なかった。
     private System.Collections.Generic.Dictionary<long, Polity>? _prevPolities;
@@ -74,7 +74,6 @@ public partial class GameViewModel : ViewModelBase
     // 経済イベント検出の閾値（基準化と検出で同値＝ズレると誤発火。UI通知のみ・エンジンとは独立）
     // ★恐慌の閾値は SelfPlayMatch の1組を読む（fis-24・2026-09-26・旧＝同じ値の写し）。入り0.20／出0.08の2値＝境界で「恐慌に入った／回復した」が交互に出る点滅を止める（2026-08-23）
     //   ★(450) 判定そのもの（入り・出の 2 値と恐慌の語）は SelfPlayMatch.InDepression／IsGreatDepression／DepressionWord の 1 組を呼ぶ（Runner の play の報告も同じ関数・旧はここに 3 本の定数の写しと判定式があった）。
-    private const double FinancialHeatHot = 0.85;          // 金融過熱の警報
     private const double FamineHarvest = 0.80;             // 収穫係数がこれ未満で飢饉
     private const double AusterityActive = 0.01;           // 緊縮の発動判定
     private const double FillWarnThreshold = 0.95;         // 充足率がこれ未満で不足警告（過密/主食/住居）

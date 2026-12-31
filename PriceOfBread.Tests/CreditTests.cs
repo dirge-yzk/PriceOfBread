@@ -65,19 +65,19 @@ public class CreditTests
         w.Explain = new ExplainLedger();
         return w;
     }
-    /// <summary>Credit.Step を1日。返り値＝説明API の内訳の [0]（与信の上限）・過熱度・残高。</summary>
-    private static (double Cap, double Heat, double Loans) Day(World w)
+    /// <summary>Credit.Step を1日。返り値＝説明API の内訳の [0]（与信の上限）・残高。</summary>
+    private static (double Cap, double Loans) Day(World w)
     {
         PriceOfBread.SimCore.Credit.Step(w, w.Coef);   // ⚠このクラスの盤面の関数 Credit(…) と同名＝名前空間で指す
         var t = w.Explain!.Get("CreditTarget");
-        return (t[0].Delta, w.Bank!.Heat, w.Bank.Loans.Value);
+        return (t[0].Delta, w.Bank!.Loans.Value);
     }
     private static readonly double years = Calendar.MonthsPerYear * new Coefficients().CreditRepayableYears;   // 返せる額＝前月の所得×これ
     private const double Rich = 1e30;                                                                   // 返せる額が効かない所得
 
     /// <summary>★与信の上限に借り手の返せる額（作者裁定 A16・E6 の1歩目・2026-09-28）。上限＝「準備×信用乗数」と「首都の投資家の前月の所得×12×CreditRepayableYears」の小さい方。
-    /// 盤面＝英を1四半期温めた世界（銀行と首都の投資家がいる）。投資家の前月の所得と与信の残高だけを置き、Credit.Step を1日回して説明API の内訳（1行目＝与信の上限）と過熱度を読む。
-    /// (1) 所得が十分なら上限は準備の上限のまま (2) 返せる額が準備の上限より小さければ上限は返せる額 (3) 所得が半分なら上限も半分・同じ残高で過熱度は倍（債務÷所得）
+    /// 盤面＝英を1四半期温めた世界（銀行と首都の投資家がいる）。投資家の前月の所得と与信の残高だけを置き、Credit.Step を1日回して説明API の内訳（1行目＝与信の上限）を読む。
+    /// (1) 所得が十分なら上限は準備の上限のまま (2) 返せる額が準備の上限より小さければ上限は返せる額 (3) 所得が半分なら上限も半分
     /// (4) 返せる額を越えた残高は回収で下がる（対照＝所得が十分なら下がらない）
     /// (5) 投資家のいない盤面（全POPへ注入する枝）は準備の上限だけ（従来と同じ）。</summary>
     [Fact]
@@ -90,11 +90,9 @@ public class CreditTests
         double repay = reserveCap / 10, income = repay / years;
         var poor = Day(Board(income, 0));
         Assert.True(Math.Abs(poor.Cap - repay) <= 1e-12 * repay, $"返せる額が準備の上限より小さいのに上限が返せる額にならない（上限 {poor.Cap}・返せる額 {repay}・準備の上限 {reserveCap}）");
-        // (3) 所得が半分＝上限も半分・同じ残高で過熱度は倍
-        double l0 = 0.25 * repay;
-        var full = Day(Board(income, l0)); var half = Day(Board(income / 2, l0));
+        // (3) 所得が半分＝上限も半分
+        var half = Day(Board(income / 2, 0.25 * repay));
         Assert.True(Math.Abs(half.Cap - repay / 2) <= 1e-12 * repay, $"所得が半分でも上限が半分にならない（{half.Cap} 対 {repay / 2}）");
-        Assert.True(full.Heat > 0 && Math.Abs(half.Heat - 2 * full.Heat) <= 1e-9 * full.Heat, $"所得が半分なのに同じ残高の過熱度が倍にならない（{full.Heat} → {half.Heat}）");
         // (4) 返せる額の3倍の残高（投資家の貯蓄は十分）→回収で下がる。対照＝所得が十分なら同じ残高は下がらない
         double over = 3 * repay / 100;
         var recall = Day(Board(income / 100, over));
@@ -290,7 +288,7 @@ public class CreditTests
     }
 
     /// <summary>★信用の旬次（2026-09-30 高速化の段 S3c・近似）：Credit.Step(…, days: h) は信頼を h 日ぶんの緩和の閉じた形 1−(1−速さ)^h で目標へ寄せる
-    /// ＝信頼の目標が旬の中で動かない盤面（過熱の脆さ・退蔵のパニックを切り、目標を国債の評価損で置く＝目標が与信の残高と信頼そのものに依らない）では、日次を h 回まわした信頼と
+    /// ＝信頼の目標が旬の中で動かない盤面（退蔵のパニックを切り、目標を国債の評価損で置く＝目標が与信の残高と信頼そのものに依らない）では、日次を h 回まわした信頼と
     /// 丸めの差だけで一致する（目標より上＝崩れる速さ・下＝育つ速さの両方）。与信の残高は目標（信頼×上限）が日ごとに動くので一致しない＝近いことだけを見る。
     /// ⚠突然変異「h 日ぶんを1歩の外挿 h×速さで寄せる」で赤（差は h(h−1)/2×速さ²×隔たり）。</summary>
     [Fact]
@@ -304,7 +302,7 @@ public class CreditTests
             {
                 var w = Board(Rich, 0);
                 w.Explain = null;
-                w.Coef.OverheatFragility = 0; w.Coef.HoardPanicWeight = 0;
+                w.Coef.HoardPanicWeight = 0;
                 // (1663) 目標＝1−評価損 0.5×(1−国債の価格 0.5)×1＝0.75（旬の中で動かない）＝1.0 は崩れる側・0.05 は育つ側。旧は不穏の項（ConfidencePivot・PanicSensitivity）で 0.75 を置いた＝その項を消したので国債の評価損で置く（前提の盤面だけの直し）
                 w.GovAvgCouponPerYear = w.Coef.BondBaseRatePerYear; w.GovBondRatePerYear = 2 * w.Coef.BondBaseRatePerYear;   // 国債の価格＝平均クーポン÷市場の金利＝0.5
                 w.GovDebt = new MoneyStock(Calendar.PerMonthToPerYear(3 * w.NominalGdpPerMonth).Value);   // 国債÷年の名目 GDP＝3＝評価損の比は 1 で切る
@@ -323,12 +321,12 @@ public class CreditTests
     }
 
     // ── (1663) 信用の恐慌の倍率 7 本を名ごと消した（台帳 A058 束 4・作者 2026-12-06「固定倍率は全て消す予定だが、まだ残っている？見つけ次第、消してください」）。
-    //    信頼の目標を下げるのは国債の評価損と過熱の脆さだけ。盤面は英 41 を 1 四半期温めた世界（Board）。
+    //    信頼の目標を下げるのは国債の評価損だけ（過熱の脆さは (2426) で消した）。盤面は英 41 を 1 四半期温めた世界（Board）。
     //    事前登録 measurements/m1663_20261206_prereg_cp.txt の G1・G2。
     private static World Stressed(double funding)
     {
         var w = Board(Rich, 0);
-        w.Bank!.Heat = 0.5; w.Bank.Confidence = 1.0;   // 過熱の閾値 1.0 の下
+        w.Bank!.Confidence = 1.0;
         foreach (var p in w.AllPops()) p.LivingRef = p.NeedFill + 1.0;   // D＝Clamp01(0.8×1)＝0.8（旧の式なら不安の項 2.5×0.8＝2＝目標は 0 へ切れた）
         typeof(World).GetProperty("GdpPeak")!.SetValue(w, 2.0 * w.GdpTrend);   // 景気後退 0.5（旧の式なら 3×0.5＝1.5）
         w.FiscalFundingRatio = new Share(funding);
@@ -338,13 +336,13 @@ public class CreditTests
     private static World Calm()
     {
         var w = Board(Rich, 0);
-        w.Bank!.Heat = 0.5; w.Bank.Confidence = 1.0;
+        w.Bank!.Confidence = 1.0;
         w.FiscalFundingRatio = new Share(1.0);                 // 財政の不足 0（旧の財政の不足の項も 0）
         w.ExpectedInflationPerYear = new RatePerYear(0.0);   // 期待デフレ 0（旧の負債デフレの項も 0）
         return w;
     }
 
-    /// <summary>G1：大衆の不満度 0.8・景気後退 0.5・財政の充足 0.2・期待デフレ −10%/年を置いても、Credit.Step 1 日の後の信頼・与信の残高・過熱度・説明 API の全行が対照とビットで同じ。
+    /// <summary>G1：大衆の不満度 0.8・景気後退 0.5・財政の充足 0.2・期待デフレ −10%/年を置いても、Credit.Step 1 日の後の信頼・与信の残高・説明 API の全行が対照とビットで同じ。
     /// ⚠突然変異 μ1（不安の項を戻す）・μ2（取り付けを戻す）・μ6（財政の不足の項を戻す）・μ7（負債デフレの項を戻す）・μ8（景気後退の項を戻す）で赤。</summary>
     [Fact]
     public void 不満度と景気後退と財政の不足と期待デフレでは信頼も与信も動かない()
@@ -360,58 +358,63 @@ public class CreditTests
         PriceOfBread.SimCore.Credit.Step(b, b.Coef);
         Assert.Equal(a.Bank!.Confidence, b.Bank!.Confidence);
         Assert.Equal(a.Bank.Loans.Value, b.Bank.Loans.Value);
-        Assert.Equal(a.Bank.Heat, b.Bank.Heat);
         var ta = a.Explain!.Get("CreditTarget"); var tb = b.Explain!.Get("CreditTarget");
         Assert.Equal(3, ta.Count);
         Assert.Equal(ta.Count, tb.Count);
         for (int i = 0; i < ta.Count; i++) Assert.Equal(ta[i].Delta, tb[i].Delta);
     }
 
-    /// <summary>G2：信頼の目標は過熱の脆さと国債の評価損では今どおり下がる（手計算のリテラル・1 日＝崩れる速さ 0.20÷30）。
-    /// (a) 過熱度 1.3・国債の価格 1 → 目標 1−1.1×(1.3−1)＝0.67 (b) 過熱度 0・市場の金利＝平均クーポン×2（価格 0.5）・国債＝年の名目 GDP の 3 倍（比は 1 で切る）→ 目標 1−0.5×0.5×1＝0.75。
-    /// ⚠突然変異 μ5（過熱の脆さを消す）で (a) が赤。</summary>
+    /// <summary>(2426) c387oh G1：投資家の所得の落ちは、貸しの上限だけを通って貸しへ届く（銀行の信頼は動かない）。盤＝貸しは元の返せる額 R の 0.6 倍・信頼 1.0・金利 0.25（意欲 0.625）・国債の評価損 0 を 2 日。
+    /// 手の数：貸しの目標は R×0.625（所得が半分なら R×0.3125）・1 日の速さ 0.05÷30＝1/600。2 日の後の貸し÷R＝0.625−0.025×(599/600)²＝0.600083263889 と、0.3125＋0.2875×(599/600)²＝0.599042465278。
+    /// ⚠突然変異：脆さの項（貸し÷上限が 1 を超えた分×1.1）を戻す→半分の側の信頼が下がって赤。</summary>
     [Fact]
-    public void 過熱の脆さと国債の評価損では信頼の目標が今どおり下がる()
+    public void 所得が半分になっても銀行の信頼は動かず貸しは上限の分だけ減る()
     {
-        var c = new Coefficients();
-        Assert.Equal(1.1, c.OverheatFragility); Assert.Equal(1.0, c.OverheatFragilityThreshold); Assert.Equal(0.5, c.BondLossConfWeight); Assert.Equal(0.20, c.PanicSpeed);   // 手計算のリテラルの前提
-        var wa = Board(Rich, 0);
-        wa.Bank!.Heat = 1.3; wa.Bank.Confidence = 1.0;
-        wa.GovAvgCouponPerYear = wa.GovBondRatePerYear = wa.Coef.BondBaseRatePerYear;   // 国債の価格 1＝評価損 0
-        PriceOfBread.SimCore.Credit.Step(wa, wa.Coef);
-        double expectA = 1.0 + (0.20 / 30) * ((1.0 - 1.1 * (1.3 - 1.0)) - 1.0);
-        Assert.True(Math.Abs(wa.Bank.Confidence - expectA) <= 1e-12, $"過熱の脆さで信頼が手計算どおりに下がらない（{wa.Bank.Confidence} 対 {expectA}）");
-        var wb = Board(Rich, 0);
-        wb.Bank!.Heat = 0; wb.Bank.Confidence = 1.0;
-        wb.GovAvgCouponPerYear = wb.Coef.BondBaseRatePerYear; wb.GovBondRatePerYear = 2 * wb.Coef.BondBaseRatePerYear;
-        wb.GovDebt = new MoneyStock(Calendar.PerMonthToPerYear(3 * wb.NominalGdpPerMonth).Value);
-        PriceOfBread.SimCore.Credit.Step(wb, wb.Coef);
-        double expectB = 1.0 + (0.20 / 30) * ((1.0 - 0.5 * 0.5 * 1.0) - 1.0);
-        Assert.True(Math.Abs(wb.Bank.Confidence - expectB) <= 1e-12, $"国債の評価損で信頼が手計算どおりに下がらない（{wb.Bank.Confidence} 対 {expectB}）");
+        double repay = Day(Board(Rich, 0)).Cap / 10, income = repay / 60.0;   // 返せる額＝前の月の所得×60 か月
+        (double Conf, double Loans) Two(double share)
+        {
+            var w = Board(share * income, 0.6 * repay);
+            Assert.True(w.Coef.CreditAdjustSpeed == 0.05 && w.Coef.InterestRateEffect == 1.5 && w.Coef.CreditRepayableYears == 5, "前提が崩れた：手の数の係数が違う");
+            w.InterestRate = 0.25; w.Bank!.Confidence = 1.0;
+            w.GovAvgCouponPerYear = w.GovBondRatePerYear = w.Coef.BondBaseRatePerYear;   // 評価損 0
+            for (int i = 0; i < 2; i++) PriceOfBread.SimCore.Credit.Step(w, w.Coef);
+            return (w.Bank.Confidence, w.Bank.Loans.Value / repay);
+        }
+        var full = Two(1.0); var half = Two(0.5);
+        Assert.Equal(1.0, full.Conf);
+        Assert.Equal(1.0, half.Conf);
+        Assert.True(Math.Abs(full.Loans - 0.600083263889) <= 1e-9, $"元の所得の貸し {full.Loans} が手の数 0.600083263889 と違う");
+        Assert.True(Math.Abs(half.Loans - 0.599042465278) <= 1e-9, $"所得が半分の貸し {half.Loans} が手の数 0.599042465278 と違う");
     }
 
-    /// <summary>★(2368) 国債の評価損が見るのは、市場の金利がクーポンより上がった分だけ（門 G3・期待は手の数）。目標 target へ、信頼 1.0 と 0.5 の両方から 1 日だけ寄る（下がる側 0.20÷30・上がる側 0.02÷30）。
-    /// 金利が高くてもクーポンが同じなら損 0。クーポンの方が高い国は損 0 のまま（値上がりは過熱の下げを打ち消さない）。損は国債の残高÷年の名目 GDP に比例し、残高 0 なら 0。
-    /// ⚠突然変異：価格の分子を基礎金利へ戻す・分子と分母を入れ替える・評価損の max(0, ·) を外す（過熱 1.3 の盤だけが捕まえる）で赤。</summary>
+    /// <summary>★(2368)・(2426) 国債の評価損が見るのは、市場の金利がクーポンより上がった分だけ（門 G3・期待は手の数）。目標 target へ、信頼 1.0 と 0.5 の両方から 2 日寄る（下がる側 0.20÷30・上がる側 0.02÷30）。
+    /// 金利が高くてもクーポンが同じなら損 0。クーポンの方が高い国も損 0（値上がりで信頼が 1 を超えない）。損は国債の残高÷年の名目 GDP に比例し、残高 0 なら 0。貸しが返せる額の 1.3 倍に膨らんでいても目標は 1.0 のまま。
+    /// ⚠突然変異：評価損の項を外す・価格の分子を基礎金利へ戻す・分子と分母を入れ替える・脆さの項を戻す（貸し 1.3 倍の盤）で赤。</summary>
     [Theory]
     [InlineData(0.048, 0.048, 3.0, 0.0, 1.0)]
     [InlineData(0.03, 0.06, 3.0, 0.0, 0.75)]
     [InlineData(0.024, 0.048, 3.0, 0.0, 0.75)]
-    [InlineData(0.06, 0.03, 3.0, 1.3, 0.67)]
-    [InlineData(0.048, 0.048, 3.0, 1.3, 0.67)]
+    [InlineData(0.06, 0.03, 3.0, 0.0, 1.0)]
+    [InlineData(0.048, 0.048, 3.0, 1.3, 1.0)]
+    [InlineData(0.03, 0.06, 3.0, 1.3, 0.75)]
     [InlineData(0.03, 0.06, 0.5, 0.0, 0.875)]
     [InlineData(0.03, 0.06, 0.0, 0.0, 1.0)]
-    public void 国債の評価損はクーポンより市場の金利が上がった分だけ信頼の目標を下げる(double coupon, double market, double debtYears, double heat, double target)
+    public void 国債の評価損はクーポンより市場の金利が上がった分だけ信頼の目標を下げる(double coupon, double market, double debtYears, double loanRatio, double target)
     {
+        double repay = Day(Board(Rich, 0)).Cap / 10;
         foreach (double conf0 in new[] { 1.0, 0.5 })
         {
-            var w = Board(Rich, 0);
-            Assert.True(w.FiscalEnabled && w.Coef.PanicSpeed == 0.20 && w.Coef.ConfidenceSpeed == 0.02, "前提が崩れた：財政が切れているか、信頼の動く速さが手の数と違う");
-            w.Bank!.Heat = heat; w.Bank.Confidence = conf0;
+            var w = Board(repay / 60.0, loanRatio * repay);
+            Assert.True(w.FiscalEnabled && w.Coef.PanicSpeed == 0.20 && w.Coef.ConfidenceSpeed == 0.02 && w.Coef.BondLossConfWeight == 0.5, "前提が崩れた：財政が切れているか、手の数の係数が違う");
+            w.Bank!.Confidence = conf0;
             w.GovAvgCouponPerYear = new RatePerYear(coupon); w.GovBondRatePerYear = new RatePerYear(market);
             w.GovDebt = new MoneyStock(debtYears * 12.0 * w.NominalGdpPerMonth.Value);
-            PriceOfBread.SimCore.Credit.Step(w, w.Coef);
-            double expect = conf0 + (target < conf0 ? 0.20 : 0.02) / 30 * (target - conf0);
+            double expect = conf0;
+            for (int i = 0; i < 2; i++)
+            {
+                PriceOfBread.SimCore.Credit.Step(w, w.Coef);
+                expect += (target < expect ? 0.20 : 0.02) / 30 * (target - expect);
+            }
             Assert.True(Math.Abs(w.Bank.Confidence - expect) <= 1e-12, $"始め {conf0}：信頼 {w.Bank.Confidence} が手の数 {expect}（目標 {target}）と違う");
         }
     }

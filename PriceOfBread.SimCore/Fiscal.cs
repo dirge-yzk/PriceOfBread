@@ -186,7 +186,7 @@ public static class Fiscal
         {
             RepudiateDebt(w, c);
             w.InsolvencyMonths = 0; w.HadSovereignDefault = true; w.SovereignDefaultCount++;
-            if (w.Bank is { } dbank) { dbank.Confidence = 0; dbank.Heat = 0; }   // (2174) 正統性への一回の加算は消した＝名簿 128
+            if (w.Bank is { } dbank) dbank.Confidence = 0;   // (2174) 正統性への一回の加算は消した＝名簿 128
         }
         MoneyPerYear gdpPerYear = Calendar.PerMonthToPerYear(new MoneyPerMonth(nominalGdp));
         double gdpDenom = gdpPerYear.Value;

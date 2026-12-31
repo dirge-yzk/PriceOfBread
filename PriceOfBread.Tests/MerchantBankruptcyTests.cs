@@ -202,23 +202,23 @@ public class MerchantBankruptcyTests
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
-    /// <summary>(2375) 計器の国×年の表 mbilln_s の右端 3 列（銀行の信頼・金融の過熱度・政策金利）：見出しの最後の 3 つの名と、1 四半期の積みが手で置いた値と同じ（四半期の数 1 の行なので割らずに同じ）・列の数と積みの数が同じ。⚠突然変異：列の並びを 1 つずらす→赤。</summary>
+    /// <summary>(2375) 計器の国×年の表 mbilln_s の右端 2 列（銀行の信頼・政策金利）：見出しの最後の 2 つの名と、1 四半期の積みが手で置いた値と同じ（四半期の数 1 の行なので割らずに同じ）・列の数と積みの数が同じ。⚠突然変異：列の並びを 1 つずらす→赤。</summary>
     [Fact]
-    public void 計器の国の表の信頼と過熱と政策金利の列は置いた値と同じ()
+    public void 計器の国の表の信頼と政策金利の列は置いた値と同じ()
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_mbank_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*"); Instruments.SelectTables("mbill_s");
         try
         {
             var b = new Board(); b.Put(b.A, 60, 10, 20); b.Put(b.B, 100, 10, 20); Board.Capital(b.A).SetSavings(1000);
-            b.W.Bank!.Confidence = 0.625; b.W.Bank!.Heat = 0.375; b.W.InterestRate = 0.0375;
+            b.W.Bank!.Confidence = 0.625; b.W.InterestRate = 0.0375;
             foreach (var r in new[] { b.A, b.B }) Instruments.MbillHead(b.W, r);
             Meritocracy.Step(b.W, b.W.Coef);
             string[] nat = Instruments.MbillNationHeaderText.Split('\t')[2..];
-            Assert.Equal(["confidenceQ", "heatQ", "policyRateQ"], nat[^3..]);
+            Assert.Equal(["confidenceQ", "policyRateQ"], nat[^2..]);
             var v = Instruments.MbillNationGet(b.W)!; Assert.Equal(nat.Length, v.Length);
             Assert.Equal(1, v[Array.IndexOf(nat, "quarters")]);
-            Is(0.625, v[Array.IndexOf(nat, "confidenceQ")], "信頼"); Is(0.375, v[Array.IndexOf(nat, "heatQ")], "過熱"); Is(0.0375, v[Array.IndexOf(nat, "policyRateQ")], "政策金利");
+            Is(0.625, v[Array.IndexOf(nat, "confidenceQ")], "信頼"); Is(0.0375, v[Array.IndexOf(nat, "policyRateQ")], "政策金利");
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }

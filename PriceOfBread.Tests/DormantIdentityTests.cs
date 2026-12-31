@@ -416,6 +416,7 @@ public class DormantIdentityTests
         "InfraBudgetScale",   // 線 fx/waterbudget：残りの歳入の 15% を水へ配っていた係数（名簿 444・番人は WaterBudgetTests と RetiredNameRosterTests）
         "InitialWork",   // (2210) c340lb：Pop の欄（層ごとの最初の月の働き手）＝労働の基準を世界の定数へ（台帳 A143・番人は LaborBaseTests）
         "LaborFatigueExp", "LaborFatiguePenalty",   // (2340) c367hl：国の労働時間で全ての能力を削る倍の係数 2 本（台帳 A145・番人は LawHoursFactoryOnlyTests）
+        "OverheatFragility", "OverheatFragilityThreshold",   // (2426) c387oh：金融の過熱度が銀行の信頼を下げる係数 2 本（名簿 393・478・番人は CreditTests の G1 と G3）
         "OverworkHealthSlope", "OverworkMortalityWeight",   // (2417) c385pdh：労働時間の法の健康の得を国の全員に付けていた係数 2 本（台帳 A184・番人は LawHoursNotHealthTests と OpeningCapacityTests）
         "InitialFertileShare", "FertileShareFloor",   // (2327) 出生を州の夫婦の数で決める線：開幕に凍らせた〈産める割合〉（Pop の欄）と、その下限の係数（台帳 A171・A152・番人は CoupleBirthTests）
         "LandAnchorCapacityWeight", "LastEducationFill",   // (2265) c351pg：値 1 の耕地の錨の重み（掛け算を外した）と読み手 0 の Pop の欄（前の月の就学の写し）＝名簿 186・487
