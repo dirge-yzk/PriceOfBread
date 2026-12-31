@@ -220,11 +220,11 @@ public static class PlayText
     public static string EngineerInviteText(double frac, double budget, double? spentQuarter, double spentTotal)
         => $"★技師の招聘 {frac:P0}（枠 {budget:N0}・実際の支出 " + (spentQuarter is { } q ? $"{q:N0}（直近の四半期）・累計 {spentTotal:N0}）" : $"累計 {spentTotal:N0}）");
 
-    /// <summary>(1683) (d) 銀行と信用の 1 行（貸しの残高と金融過熱度）。</summary>
+    /// <summary>(1683) (d) 銀行と信用の 1 行（貸しの残高）。</summary>
     public static string BankLine(World w)
     {
         string loans = w.Bank is null ? "—" : $"{w.Bank.Loans.Value:N0}";
-        return $"銀行と信用： 貸しの残高 {loans}　金融過熱度 {w.FinancialHeat:F2}";
+        return $"銀行と信用： 貸しの残高 {loans}";
     }
 
     /// <summary>(1683) (e) 交戦中の戦争 1 本の戦況の行（自国側の戦勝点・経過の月）。厭戦は廃止の名＝PlayHarness の報告の行が出す。</summary>

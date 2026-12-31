@@ -692,7 +692,6 @@ public sealed class World
         MoneyStock broad = BroadMoney;   // 全州の貯蓄の和は 1 回だけ求める（分子 BaseMoney と同じ式＝広義＋国庫−与信）
         return broad.Value > 1e-9 ? (broad + Treasury - OutstandingLoans) / broad : 1.0;
     }
-    public double FinancialHeat => Bank?.Heat ?? 0.0;   // 金融過熱度（恐慌の予兆ゲージ・ガラス箱）
 
     // --- 国庫・財政（§9-F／§6.2・段4b）---
     public bool FiscalEnabled { get; internal set; }

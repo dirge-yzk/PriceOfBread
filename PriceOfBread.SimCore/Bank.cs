@@ -6,7 +6,6 @@ public sealed class Bank
     public MoneyStock Loans;
     public MoneyStock HouseholdLoans;
     public double Confidence = 1.0;
-    public double Heat;
 
     internal static void Lend(World w, Pop p, double amount)
     {
