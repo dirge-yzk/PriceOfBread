@@ -363,7 +363,40 @@ public class SeaLandFreightTests
             Assert.True(ice.LastPortFrozen); b.Manual.Add(b.Sim.Nations[Uk].World); ice.LastTradePotential = 7 * b.W; ice.LastSeaHaul = 11;
             Want(b, ice, t, 10, p); b.Step();
             Eq(0, b.M(t).LastImport, "成約"); Eq(warm ? 10 : 7, b.SeaPot(ice), "凍った港の海の潜在量"); Assert.Equal(1.0, ice.LastTradeThrottle);
-            Eq(warm ? 10 : 0, b.SeaPot(t), "買い手の海の潜在量（助走は季節の外の荷として両端に立つ。冬の凍った港とは、買い手の国の船が余っていても海の道が無い）"); if (warm) Assert.True(ice.LastSeaHaul > 10 * b.W * 100, "助走の凍った港の海の運び"); else Eq(11, ice.LastSeaHaul, "凍った港の海の運び（前の値）");
+            Eq(0, b.SeaPot(t), "凍っていない買い手の海の潜在量（助走でも立たない。ふだんの冬は海の道が無い）"); if (warm) Assert.True(ice.LastSeaHaul > 10 * b.W * 100, "助走の凍った港の海の運び"); else Eq(11, ice.LastSeaHaul, "凍った港の海の運び（前の値）");
+        }
+    }
+
+    /// <summary>助走の冬：片方の港だけが凍った荷は、凍った側だけに立つ。凍っていない側は、国の船が余っても 0 でも、潜在量 0・海の運び 0・律速率ちょうど 1・船の目標 0（船を増やしてもこの荷は運べない）。
+    /// どちらも凍らずに両国の船が尽きた荷は、同じ行に凍った荷が混ざっていても、両側に自分の分だけ立つ。</summary>
+    [Theory]
+    [InlineData(true, 1e9)]
+    [InlineData(true, 0)]
+    [InlineData(false, 1e9)]
+    [InlineData(false, 0)]
+    public void H2b_助走の凍った港の荷は凍った側だけに立つ(bool iceSells, double ships)
+    {
+        (Bd B, Region Ice, Region Fr, Region Open) Board()
+        {
+            var b = Make(1e12, "ロシア"); foreach (var n in b.Sim.Nations) n.World.WarmupFrozen = true; ClearingScopeTests.SetCalendar(b.Sim, 1801, 1); b.Step();
+            var ice = Ports(b, Uk).First(r => r.Name == "サンクトペテルブルク"); var fr = Ports(b, Fr)[0]; var open = Ports(b, Uk).First(r => !r.LastPortFrozen); Assert.True(ice.LastPortFrozen && !fr.LastPortFrozen, "盤の前提：片方だけが凍る");
+            foreach (var n in b.Sim.Nations) { b.Manual.Add(n.World); n.World.ShipCapacity = ships; n.World.ShipSteamShare = new Share(0); foreach (var r in n.World.Regions) { r.LastTradePotential = 0; r.LastSeaHaul = 0; r.PortCapacity = 0; } }
+            return (b, ice, fr, open);
+        }
+        {
+            var (b, ice, fr, _) = Board(); var (s, t) = iceSells ? (ice, fr) : (fr, ice);
+            double p = SeaOnly(b, s, t); Want(b, s, t, 10, p); b.Step();
+            Eq(0, b.M(t).LastImport, "成約"); Eq(10, b.SeaPot(ice), "凍った側の海の潜在量"); Assert.True(ice.LastSeaHaul > 0, "凍った側の海の運び");
+            Assert.Equal((0.0, 0.0, 1.0), (fr.LastTradePotential, fr.LastSeaHaul, fr.LastTradeThrottle)); Assert.Equal(0.0, Transport.Target(b.Nation(fr), b.Sim.Coef)); Assert.True(Transport.Target(b.Nation(ice), b.Sim.Coef) > 0, "凍った側の国の船の目標");
+        }
+        if (!iceSells || ships > 0) return;
+        {   // 1 つの行に、凍った売り手の 4（安い）と、凍らない売り手の 6（どちらの国にも船が無い）
+            var (b, ice, fr, open) = Board(); double pi = SeaOnly(b, ice, fr), po = SeaOnly(b, open, fr);
+            Want(b, ice, fr, 10, 1); var mi = b.M(ice); var mo = b.M(open); var mt = b.M(fr);
+            double sea = b.F(ice, fr, false), seaO = b.F(open, fr, false), lp = 1.02 * b.Unit; mt.Price = lp / b.Fx(fr);   // 着値：凍った売り手 1.00・凍らない売り手 1.01・買い手 1.02（陸の着値はどちらも届かない）
+            mi.Price = b.Unit / sea / b.Fx(ice); mi.Stock = 4; mo.Price = 1.01 * b.Unit / seaO / b.Fx(open); mo.Stock = 1e9; mo.LastProduced = 1e15; b.Step();
+            Eq(0, mt.LastImport, "成約"); Eq(4, b.SeaPot(ice), "凍った売り手"); Eq(6, b.SeaPot(open), "凍らない売り手"); Eq(6, b.SeaPot(fr), "買い手（凍った売り手の 4 は入らない）");
+            Assert.Equal((1.0, 0.0, 0.0), (ice.LastTradeThrottle, open.LastTradeThrottle, fr.LastTradeThrottle));
         }
     }
 
@@ -375,6 +408,27 @@ public class SeaLandFreightTests
         Assert.True(ice > 0.01 * all && all > 0, $"凍る港の州の海の潜在量 {ice}・全ての州 {all}");
         Assert.All(w.Regions.Where(r => r.LastPortFrozen), r => Assert.Equal(0.0, r.LastPortThroughput));
         Eq(1.0, w.ShipCapacity / SeaBoard.SailTime(w), "開幕の船腹÷目標（帆船だけ＝時間の和）");
+    }
+
+    /// <summary>助走の冬：どちらの港も凍った国内の荷は、両側に 1 度ずつ立つ（春の荷の両端）。</summary>
+    [Fact]
+    public void H2c_助走でどちらの港も凍った荷は両側に立つ()
+    {
+        var b = Make(1e12, "ロシア"); foreach (var n in b.Sim.Nations) n.World.WarmupFrozen = true; ClearingScopeTests.SetCalendar(b.Sim, 1801, 1); b.Step();
+        var ice = Ports(b, Uk).Where(r => r.LastPortFrozen).ToList(); Assert.True(ice.Count >= 2, "盤の前提：凍る港が 2 つ"); var (s, t) = (ice[0], ice[1]);
+        double p = SeaOnly(b, s, t); Want(b, s, t, 10, p); b.Step();
+        Eq(0, b.M(t).LastImport, "成約"); Eq(10, b.SeaPot(s), "売り手"); Eq(10, b.SeaPot(t), "買い手");
+    }
+
+    /// <summary>7 国の本物の荷・助走の冬・船は使い切れない数：凍った港の荷が立っていても、凍っていない州は全て律速率ちょうど 1（通らなかった荷 0）で、国の船の目標は通った荷の分だけ。</summary>
+    [Fact]
+    public void H3b_本物の荷でも凍った港の荷は相手の国の船の目標に入らない()
+    {
+        var sim = World5(1789); sim.StartWarmup(null, 2);
+        foreach (var n in sim.Nations) { n.World.WarmupFrozen = true; n.World.ShipCapacity = 1e15; }
+        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true); var all = sim.Nations.SelectMany(n => n.World.Regions).ToList(); var ice = all.Where(r => r.LastPortFrozen).ToList();
+        Assert.True(ice.Sum(r => r.LastTradePotential) > 0 && all.Except(ice).Sum(r => r.LastTradePotential) > 0, "対照：凍った港の荷と、通った荷が在る");
+        Assert.All(all, r => Assert.Equal(1.0, r.LastTradeThrottle)); Assert.All(ice, r => Assert.Equal(0.0, r.LastPortThroughput));
     }
 
     // ───────── D 陸の潜在量と陸の運び ─────────

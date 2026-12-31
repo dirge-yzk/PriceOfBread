@@ -20,7 +20,7 @@ namespace PriceOfBread.SimCore;
 // 右端の 5 列（線 fx/freightcost・四半期の 3 回の清算の和・倍は掛けない＝実の荷）：seaCapAllSailTime＝国の海の容量・seaUsedAllSailTime＝使った船の時間・seaWantAllSailTime＝通った荷と通らなかった荷の、国の州の端の時間の和（÷seaCapAllSailTime＝船の詰まり）・
 //   seaCutBuyerAllWeight／seaCutSellerAllWeight＝通らなかった重さ（買い手の国／売り手の国）。この 5 列の通らなかった分は、本体の潜在量と同じ物＝両端のどちらの国の船も尽きた荷。
 //   今までの重さの列（seaCut〜・seaPass〜・財の組）は、前の木と同じ数え方のまま（休眠の倍を込める）＝腕の木どうしで比べる列で、本体の潜在量とは別の数え方。
-// 右端の 8 列（線 fx/shipbuy3・3 回の清算の和・倍は掛けない・買い手の国）：seaCutOneFleetWeight＝両端のどちらかの国に船が残るのに海で通らなかった重さ（凍った港は除く・正しければ 0）・
+// 右端の 8 列（線 fx/shipbuy3・3 回の清算の和・倍は掛けない・買い手の国）：seaCutOneFleetWeight＝両端のどちらかの国に船が残るのに海で通らなかった重さ（残りは計器が自分で数える＝容量の 1e-9 倍までは無いと読む。凍った港は除く・正しければ 0）・
 //   needHomePassWeight／needHomeCutWeight／needImportPassWeight／needImportCutWeight＝主食と材料の組の、国内の海の荷と外国からの海の荷の、通った重さと通らなかった重さ（通らなかった分は、行の中で立てた時の量＝締める前）・
 //   seaWantSteadySailTime／seaWantTurnSailTime／seaWantWokenSailTime＝望んだ海の荷の両端の時間の和を、買い手の行の訳で分けた物（通らなかった分の港の待ちは、両端とも買い手の港の値で代える。毎月続く行／4 四半期に 1 回の番で探した行／海で通らなかった州が番でなくても探した行）。
 public static partial class Instruments
@@ -111,8 +111,8 @@ public static partial class Instruments
         bool Frozen(int t) => tr[t].r.LastPortFrozen;
         /// <summary>買い手の行の訳（0 毎月続く・1 番・2 起こされた）。次の行まで有効。</summary>
         internal void Row(int k) => kind = k;
-        /// <summary>通らなかった荷を 1 つ立てた時（締める前の重さ）。open＝どちらかの国の船が残っていたか。</summary>
-        internal void Pick(int buyer, int seller, double wt, bool open, int g) { var q = Of(buyer); if (open) q[CkOneFleet] += wt; if ((sets[g] & 5) != 0) q[CkNeed + (tr[seller].nation == tr[buyer].nation ? 1 : 3)] += wt; }
+        /// <summary>通らなかった荷を 1 つ立てた時（締める前の重さ）。どちらかの国に船が残っていたかは、計器が自分で数えた残りで決める（本体の判定を読まない）。</summary>
+        internal void Pick(int buyer, int seller, double wt, int g) { var q = Of(buyer); if (!Frozen(buyer) && !Frozen(seller) && !(Empty(buyer) && Empty(seller))) q[CkOneFleet] += wt; if ((sets[g] & 5) != 0) q[CkNeed + (tr[seller].nation == tr[buyer].nation ? 1 : 3)] += wt; }
         bool Empty(int t) { int p = Pool(t); return cap[p] - sea[p] <= 1e-9 * cap[p]; }
         bool Over(int t) { int p = Pool(t); return !(cap[p] > 0) || cap[p] - sea[p] < -1e-9 * cap[p]; }
         /// <summary>通らなかった荷：wt＝重さ・old＝今までの列へ足す重さ（休眠の倍を掛ける。四半期の最初の清算だけ）。</summary>

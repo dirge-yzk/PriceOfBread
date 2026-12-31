@@ -6,16 +6,17 @@ HERE = os.path.dirname(os.path.abspath(__file__)); P = os.path.join(HERE, '..', 
 q = types.ModuleType('mut_freightcost'); q.__file__ = P; exec(compile(SRC.split(MARK)[0], 'mut_freightcost.py', 'exec'), q.__dict__); m, B, MUT = q.m, q.B, q.MUT
 for k in ('s15', 'c14', 'c15', 'c16'): del MUT[k]
 ONE = 'if (poolS == poolT || !SeaOpen(seaLeft[poolS], Ws)) { useT += useS; useS = 0; }'; SWEEP = 'SeaPair(seaLeft, nn, poolT, tr[sellers[candS[k]].Node].pool, Ws)) continue;'; FAIL = 'if (!dealtRow && !(cutQ > 0)) m.ClearFailLp = lp;'
-ROW = '                if (cutQ > 0)\n                {   // 買い手の側'; KB = 'Math.Min((wantStock - m.Stock + landQ) / cutQ, (budget[t] + landPay) / cutPay)'
+ROW = '                if (cutOwn > 0)\n                {   // 買い手の側'; KB = 'Math.Min((wantStock - m.Stock + landQ) / cutQ, (budget[t] + landPay) / cutPay)'
 def fix(k, w, ed): MUT[k] = (MUT[k][0], w or MUT[k][1], B, ed)
 fix('s2', '', [(ONE, 'if (poolS == poolT) useS = 0; else if (!SeaOpen(seaLeft[poolS], Ws)) { useT += useS; useS = 0; }')])
 fix('s3', '', [(' seaLeft[poolS] = SeaLeft(seaLeft[poolS], useS, qA); }', ' }')])
 fix('s4', '', [(SWEEP, SWEEP.replace(')) continue;', ') || candS[k] != bestA) continue;'))])
 fix('s5', '', [('                    if (shipOut)\n', '                    if (shipOut && !gone)\n')])
 fix('a5', '', [('double hQ = q * ks.SeaKm(pn, t, rowBase + pn);', 'double hQ = 0 * q * ks.SeaKm(pn, t, rowBase + pn);')])
-fix('a6', '', [('wC = kB * cutQ * Ws, hC', 'wC = kB * cutQ * Ws * potW, hC')])
-fix('c2', '', [('wS = kS * seaWant[s], hS', 'wS = kS * seaWantW[s], hS')])
-fix('c8', 'S22_ S24_', [(ROW, ROW.replace('if (cutQ', 'if (!thin && cutQ'))])
+fix('a6', '', [('wC = kB * cutOwn * Ws, hC', 'wC = kB * cutOwn * Ws * potW, hC')])
+fix('c2', '', [('wS = kS * seaOwnW[s], hS', 'wS = kS * seaWantW[s], hS')])
+fix('c7', '', [('if (!(seaOwnW[s] > 0)) continue;', 'if (thin || !(seaOwnW[s] > 0)) continue;')])
+fix('c8', 'S22_ S24_', [(ROW, ROW.replace('if (cutOwn', 'if (!thin && cutOwn'))])
 fix('c10', '', [(FAIL, 'if (!dealtRow) m.ClearFailLp = lp;')])
 fix('c11', '', [(FAIL, 'if (dealtRow) m.ClearFailLp = lp;')])
 NEW = [
@@ -33,6 +34,9 @@ NEW = [
  ('立て終えた行で、船の残る国の売り手まで飛ばす', 'T8_', B, [('if (cutFull && !SeaPair(seaLeft, nn, poolT, trL[sn].pool, Ws) && !LandLinked(sn, t))', 'if (cutFull && !LandLinked(sn, t))')]),
  ('運賃を、引いた時間でなく両端で半分ずつ配る', 'S28_', B, [('byT = useSum > 0 ? useT / useSum : 0.0;', 'byT = useSum > 0 ? siA == ni ? 1.0 : 0.5 : 0.0;')]),
  ('計器の海の残りを、いつも両端から半分ずつ引く', 'S3_ S26_', 'PriceOfBread.SimCore/Instruments/InstrumentsCapskip.cs', [('if (Empty(seller)) { tB += tS; tS = 0; } else if (Empty(buyer)) { tS += tB; tB = 0; }', '')]),
+ ('どちらも凍った荷を、売り手の側に立てない', 'H2c_', B, [('if (iceP || !iceT) { seaOwnW', 'if (!iceT) { seaOwnW')]),
+ ('凍った売り手の荷を、凍っていない買い手の側にも立てる', 'H2_ H2b_ H3b_', B, [('if (iceT || !iceP) { cutOwn += q;', '{ cutOwn += q;')]),
+ ('凍った買い手の荷を、凍っていない売り手の側にも立てる', 'H2b_ H3b_', B, [('if (iceP || !iceT) { seaOwnW[ps] += q;', '{ seaOwnW[ps] += q;')]),
 ]
 MUT.update({f'd{i}': r for i, r in enumerate(NEW, 1)}); m.CLS = (*m.CLS, 'CapSkipSellerPotentialTests')
 if __name__ == '__main__': exec(compile(MARK + q.SRC.split(MARK)[1], 'mut_shipstack.py', 'exec'), {**m.__dict__, '__name__': '__main__'})

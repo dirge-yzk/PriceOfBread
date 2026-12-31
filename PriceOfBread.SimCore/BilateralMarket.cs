@@ -323,7 +323,7 @@ public sealed partial class InternationalMarket
         public TrEntry[] Tr = new TrEntry[512];
         public int[] SeaNodeOf = [], LandNode = [], NextS = [], CandS = [], PendS = [], RmS = [];
         public byte[] CandR = [], RmSeen = [];   // CandR＝候補の道（RoadSea・RoadLand・RoadLandFromSea）・Rm〜＝海が使えずに外した荷（この行だけ）
-        public double[] SeaHalf = [], TerrCost = [], LandRatio = [], LandGraft = [], RmD = [], RmK = [], SeaWant = [], SeaWantW = [], SeaWantH = [], SeaOut = [], SeaWait = [], SeaHaulNew = [], CutPot = [], CutHaul = [], LandPotNew = [], LandHaulNew = [], Budget = [], PayHouse = [], PortRecv = [], PayTariff = [],
+        public double[] SeaHalf = [], TerrCost = [], LandRatio = [], LandGraft = [], RmD = [], RmK = [], SeaWant = [], SeaOwnW = [], SeaWantW = [], SeaWantH = [], SeaOut = [], SeaWait = [], SeaHaulNew = [], CutPot = [], CutHaul = [], LandPotNew = [], LandHaulNew = [], Budget = [], PayHouse = [], PortRecv = [], PayTariff = [],
             Rev = [], RevX = [], ExpReg = [], PotNew = [], SeaLeft = [], LpOf = [], Left = [], CandD = [], CandK = [], CandF = [], PendLB = [];
         public List<Pop>?[] PayerOf = [];
         public List<Pop>?[] ShipOwners = [];
@@ -728,7 +728,7 @@ public sealed partial class InternationalMarket
         for (int i = 0; i < nn; i++) partnerStd[i] = nations[i].World.MonetaryLaw switch { MonetaryStandardLaw.Gold => 1.0, MonetaryStandardLaw.Silver => -1.0, _ => 0.0 };
         double freightPool = 0;
         var railRecv = ClearScratch.FitZero(ref sc.RailRecv, tc);
-        var shipShare = ClearScratch.FitZero(ref sc.ShipShare, nn); var shipRecv = ClearScratch.FitZero(ref sc.ShipRecv, nn);   // shipRecv＝国の船が運んだ海の荷の運賃（金・線路の分を除く。陸の荷の運賃は freightPool）
+        var shipShare = ClearScratch.FitZero(ref sc.ShipShare, nn); var shipRecv = ClearScratch.FitZero(ref sc.ShipRecv, nn);   // shipRecv＝国の船が運んだ海の荷の運賃（金・線路の分を除く。陸の荷と、海を自分で走る船の運賃は、運んだ船の時間が無い＝freightPool）
         var shipOwners = ClearScratch.FitZero(ref sc.ShipOwners, nn);
         double freightRate = 0;
         if (c.FreightRatePer10Mm > 1e-12)
@@ -742,10 +742,10 @@ public sealed partial class InternationalMarket
                     if (r2.MerchantPop is { } merchSo) so.Add(merchSo);
                 if (so.Count == 0) foreach (var r2 in nations[i2].World.Regions) so.AddRange(r2.Pops);
                 double sz = 0; foreach (var p2 in so) sz += p2.Size;
-                if (!(sz > 1e-9)) continue;   // 受け手の居ない国（shipOwners は null のまま）
+                if (!(sz > 1e-9)) continue;   // 受け手の居ない国（shipOwners は null のまま）。商人の層が在って人数の和が 0 の国も入る
                 shipOwners[i2] = so;
                 ok[i2] = true; eligible++;
-                shipShare[i2] = Math.Max(0, Transport.ShipPower(nations[i2].World, c)); shipSum += shipShare[i2];   // 陸の荷の運賃（と、運んだ国に受け手の居ない海の荷の運賃）の袋を配る比
+                shipShare[i2] = Math.Max(0, Transport.ShipPower(nations[i2].World, c)); shipSum += shipShare[i2];   // 陸の荷と自分で走る船の運賃（と、運んだ国に受け手の居ない海の荷の運賃）の袋を配る比
             }
             if (shipSum > 1e-9) for (int i2 = 0; i2 < nn; i2++) shipShare[i2] /= shipSum;
             else for (int i2 = 0; i2 < nn; i2++) shipShare[i2] = ok[i2] ? 1.0 / eligible : 0.0;
@@ -876,8 +876,8 @@ public sealed partial class InternationalMarket
             sellers.Sort((a, b) => a.Price != b.Price ? a.Price.CompareTo(b.Price) : nameRank[a.Node].CompareTo(nameRank[b.Node]));   // (1575) S07-053 同値は州の名の文字の順位で比べる（名の比べと同じ符号＝順は旧のまま）
             if (ts is not null) { ts.GoodBegin(sellers.Count); for (int s0 = 0; s0 < sellers.Count; s0++) ts.AddSeller(sellers[s0].Node, sellers[s0].Price); ts.SellerSide(tr, tc, lpOf, mktOf, g); }
 
-            // 売り手ごとの〈海で望まれて通らなかった量〉（SeaWant・×海の km の SeaWantH・休眠の倍を掛けた SeaWantW は計器だけが読む）・〈海で出た量〉。どの清算でも数える。財の終わりに出せた量で締めて潜在量へ書く
-            double[] seaWant = ClearScratch.FitZero(ref sc.SeaWant, sellers.Count), seaWantW = ClearScratch.FitZero(ref sc.SeaWantW, sellers.Count), seaWantH = ClearScratch.FitZero(ref sc.SeaWantH, sellers.Count), seaOut = ClearScratch.FitZero(ref sc.SeaOut, sellers.Count);
+            // 売り手ごとの〈海で望まれて通らなかった量〉（SeaWant＝全部・締めの比だけが読む）・その内の売り手の側に立つ分（SeaOwnW と、×海の km の SeaWantH・休眠の倍を掛けた SeaWantW は計器だけが読む。相手の港だけが凍った荷は入らない）・〈海で出た量〉。どの清算でも数える。財の終わりに出せた量で締めて潜在量へ書く
+            double[] seaWant = ClearScratch.FitZero(ref sc.SeaWant, sellers.Count), seaOwnW = ClearScratch.FitZero(ref sc.SeaOwnW, sellers.Count), seaWantW = ClearScratch.FitZero(ref sc.SeaWantW, sellers.Count), seaWantH = ClearScratch.FitZero(ref sc.SeaWantH, sellers.Count), seaOut = ClearScratch.FitZero(ref sc.SeaOut, sellers.Count);
             var left = ClearScratch.Fit(ref sc.Left, sellers.Count);
             for (int s = 0; s < sellers.Count; s++) left[s] = sellers[s].Stock;
             int headS = 0;
@@ -961,7 +961,7 @@ public sealed partial class InternationalMarket
                 int rowBase = t * tc; bool hostileRow = natAnyHostile[ni];
                 double tMargin = c.TransportMargin, blockStaple = c.BlockadeStapleBias; bool stapleTier = gd.Tier == GoodTier.Staple;
                 int poolT = tr[t].pool; bool seaCut = false;   // seaCut＝海が使えず陸でもつながらない売り手を捨てた（計器の出口の理由だけが読む）
-                int rmN = 0, rmScope = 0; bool cutFull = false; double cutQ = 0, cutPay = 0, cutKm = 0, landQ = 0, landPay = 0, wantStock = double.NaN;   // 外した荷の数・相手を絞った探しで控えた数・通らなかった量をもう立てられないか・この行で売り手の側に立てた通らなかった量とその払いと（量×海の km）・立てた後に陸で買った量と払い・海が使えたら買いたかった所の在庫（行で 1 度）
+                int rmN = 0, rmScope = 0; bool cutFull = false; double cutQ = 0, cutPay = 0, cutOwn = 0, cutKm = 0, landQ = 0, landPay = 0, wantStock = double.NaN;   // 外した荷の数・相手を絞った探しで控えた数・通らなかった量をもう立てられないか・この行で通らなかった量とその払いと、その内の買い手の側に立つ量（売り手の港だけが凍った荷は入らない）と（その量×海の km）・立てた後に陸で買った量と払い・海が使えたら買いたかった所の在庫（行で 1 度）
                 bool insOnC = Instruments.On;
                 double baseMul = 1 + c.TransportMargin;
                 double lbMul = baseMul + Math.Min(wedge, 0.0);
@@ -1129,7 +1129,12 @@ public sealed partial class InternationalMarket
                                 rmSeen[pick] = 1; int ps = rmS[pick], pn = sellers[ps].Node;
                                 double unitP = CutPay(sellers[ps].Price, tr[pn].nation != ni ? duty : 0.0, freightRate, rmK[pick], feeB, portOwner[pn] is not null ? c.PortFeeRate : 0.0, exRate[ni]);
                                 double q = Math.Min(Math.Min(left[ps], (budget[t] - cutPay) / unitP), want - cutQ);
-                                if (q > 0) { double hQ = q * ks.SeaKm(pn, t, rowBase + pn); seaWant[ps] += q; seaWantW[ps] += q * potW; seaWantH[ps] += hQ; cutQ += q; cutPay += q * unitP; cutKm += hQ; ls?.Pick(t, pn, q * Ws, SeaPair(seaLeft, nn, poolT, tr[pn].pool, Ws), g); }
+                                if (q > 0)
+                                {   // 片方の港だけが凍った荷（海の道が凍った港へ残る助走だけ）は、凍った側だけに立てる＝凍っていない側の国は、船を増やしてもこの荷を運べない。どちらも凍らない荷（両国の船が尽きた）と、どちらも凍った荷は、両側に立てる
+                                    double hQ = q * ks.SeaKm(pn, t, rowBase + pn); bool iceT = poolT == nn, iceP = tr[pn].pool == nn; seaWant[ps] += q; cutQ += q; cutPay += q * unitP; ls?.Pick(t, pn, q * Ws, g);
+                                    if (iceP || !iceT) { seaOwnW[ps] += q; seaWantW[ps] += q * potW; seaWantH[ps] += hQ; }
+                                    if (iceT || !iceP) { cutOwn += q; cutKm += hQ; }
+                                }
                             } cutFull = !double.IsNaN(want) && (!(want - cutQ > 0) || !(budget[t] - cutPay > 0));
                         }
                     }
@@ -1286,10 +1291,10 @@ public sealed partial class InternationalMarket
                             candK![k] = km3; candF![k] = fac3; candD![k] = sellers[s3].Price * fac3; candR[k] = RoadLandFromSea;
                         }
                 }
-                if (cutQ > 0)
-                {   // 買い手の側の通らなかった量＝売り手の側に立てた量のうち、行の終わりにまだ足りない分まで（ほかの国の船で届いた分は通った荷に入っている。陸で代えた分は、海で運びたかった荷のまま）
-                    double kB = Math.Max(0, Math.Min(1.0, Math.Min((wantStock - m.Stock + landQ) / cutQ, (budget[t] + landPay) / cutPay))), wC = kB * cutQ * Ws, hC = kB * cutKm * Ws * 0.5;
-                    potNew[t] += wC; seaHaulNew[t] += hC; cutPot[t] += wC; cutHaul[t] += hC; ls?.BuyerCut(t, wC, wC * potW, cutKm / cutQ, g);
+                if (cutOwn > 0)
+                {   // 買い手の側の通らなかった量＝この行で通らなかった量のうち、行の終わりにまだ足りない分まで（ほかの国の船で届いた分は通った荷に入っている。陸で代えた分は、海で運びたかった荷のまま）
+                    double kB = Math.Max(0, Math.Min(1.0, Math.Min((wantStock - m.Stock + landQ) / cutQ, (budget[t] + landPay) / cutPay))), wC = kB * cutOwn * Ws, hC = kB * cutKm * Ws * 0.5;
+                    potNew[t] += wC; seaHaulNew[t] += hC; cutPot[t] += wC; cutHaul[t] += hC; ls?.BuyerCut(t, wC, wC * potW, cutKm / cutOwn, g);
                 }
                 if (ts is not null) ts.Exit(tsWhy);
                 if (insOnC) { Instruments.PcRowExit(nations[ni].World, g, tsWhy, m.LastShortage); Instruments.PeRowExit(nations[ni].World, g, tsWhy, dealtRow, m.LastShortage, nFill - nFill0); }   // (1483) 枠切れと予算で終わった行の数え（読むだけ）
@@ -1298,9 +1303,9 @@ public sealed partial class InternationalMarket
             }
             for (int s = 0; s < sellers.Count; s++)
             {   // 売り手の側の締め：通らなかった量どうし（買い手の行ごとに足した seaWant の和）を、出せた量から海で出た量を引いた残りで切る＝同じ在庫を買い手の行の数だけ数えず、海で通った量と合わせても、清算の頭に出せた量を超えない（海で通らず陸へ替えた荷は、海と陸の潜在量に 1 度ずつ立つ）
-                if (!(seaWant[s] > 0)) continue;
-                double kS = Math.Min(seaWant[s], Math.Max(0, sellers[s].Stock - seaOut[s])) * Ws / seaWant[s], wS = kS * seaWant[s], hS = kS * seaWantH[s] * 0.5; int nS = sellers[s].Node;
-                potNew[nS] += wS; seaHaulNew[nS] += hS; cutPot[nS] += wS; cutHaul[nS] += hS; ls?.SellerCut(nS, wS, kS * seaWantW[s], seaWantH[s] / seaWant[s], g);
+                if (!(seaOwnW[s] > 0)) continue;
+                double kS = Math.Min(seaWant[s], Math.Max(0, sellers[s].Stock - seaOut[s])) * Ws / seaWant[s], wS = kS * seaOwnW[s], hS = kS * seaWantH[s] * 0.5; int nS = sellers[s].Node;
+                potNew[nS] += wS; seaHaulNew[nS] += hS; cutPot[nS] += wS; cutHaul[nS] += hS; ls?.SellerCut(nS, wS, kS * seaWantW[s], seaWantH[s] / seaOwnW[s], g);
             }
             costC[CostLedger.ClearingAheadSteps] += ahead.Steps; costC[CostLedger.ClearingAheadSolves] += ahead.Solves; ahead.Steps = 0; ahead.Solves = 0;
             costC[CostLedger.ClearingFills] += nFill; costC[CostLedger.ClearingSkipsLB] += nEvalLB;
