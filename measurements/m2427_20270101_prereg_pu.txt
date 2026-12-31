@@ -1,0 +1,57 @@
+(2427) 線 c387pu 事前登録（恒等・実装の前のコミット）  2027-01-01  基＝origin/main b4e1474a8（基線 m2424・木 b335fe1cd）
+
+[1] 恒等・予言 0
+  世界の軌道（同じ種の全ての状態）は 1 ビットも変わらない見込み。変わってよいのは次の表示と計器と報告の字だけ。
+  (a) 計器の表 dcont の 2 列 milLossMeanShare・milFamineMeanShare（値を読む時刻が〈政治の歩の時〉から〈読む時の盤面〉へ変わる）。
+  (b) 画面の階級の表の闘争度のホバー（内訳の 2 行と〈向かう先〉）・Runner の報告の〈闘争度の目標の内訳〉と階級の行の〈目標［…］〉（同じ理由）。
+      政治の歩を 1 回も踏んでいない開幕は、今は欄が 0 で内訳が出ないが、後は盤面から出る。
+  (c) Runner の報告の語〈生活水準〉〈水準〉→〈充足〉（値と列の順は同じ）。
+  計算量の予言：成績表の秒の増減 0（計器と表示の側で州ごとに引数を 1 回出すだけ）。
+
+[2] 消す物と残す物（行は b4e1474a8）
+  項 1（名簿 473・コミット 1）
+    消す：Model.cs:131 Pop.MilLoss・:132 Pop.MilFamine。Politics.cs:189〜192 の書き手。
+    読み手の grep（SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・POB_COEF の名前・SaveGame）：
+      本体の力学の読み手 0（Politics.cs:187 の手元の値 loss・famineMil から直に目標を作る）。
+      Display PopTables.cs:191・192／Runner PlayHarness.cs:388〜398／計器 InstrumentsDiscontent.cs:42。
+      Tests：ColonialSuffrageThreat・ConscriptWarGate・DiscontentReader・DiscontentSplit・MilWarRemoval・MilitancyLossFamine・
+      MilitancyTargetTerms・MoneyFieldCarry・PoliticsStepFusion・RevoltIgnition・SuffrageInclusionAlign。
+      WriterRatchetTests は b4e1474a8 では 2 欄を名指していない（指示の列挙との違い）。
+      scripts は 2 欄を読まない（c288cq・r1094・r1176 は dcont の列名を読むだけ・列は残る）。POB_COEF の名前に該当なし。
+      SaveGame：欄を名指す行は無い（反射で書く欄＝セーブから 2 欄が消える・古いセーブとの互換は要らない）。
+    代わり：Politics に州ごとの引数（算入の残り・外国の支配・徴兵の割合）を返す 1 本の関数 MilitancyRegionArgs を置き、
+      Step と 3 つの読み手が同じ物を呼ぶ。2 項は MilitancyTargetTerms を呼ぶ（式の写しを作らない）。引数を出す順は今と同じ。
+    廃止の名簿の番人へ MilLoss・MilFamine を足す。MilWarRemovalTests の〈残る〉の対照は Militancy・MilitiaShare へ。
+  項 2（名簿 14 の残り・コミット 2）
+    消す：Simulation.cs:10 の TurnSnapshot.FarmerSatisfaction・WorkerSatisfaction、書き手 farmerSat・workerSat、
+      その引数だけを出していた添字 farmerIdx・workerIdx と工場の作り手を探す内側の環。食の値段・産出・在庫の探し（foodMkt・foodProd）は残す。
+    読み手：Tests/Stage2Tests.cs:43 の記録の行だけ（Assert は読まない）＝記録の字ごと消す。scripts に TurnSnapshot を位置で読む物は無い。
+      SaveGame：Telemetry（TurnSnapshot の並び）は反射で書く＝セーブから 2 欄が消える。
+    廃止の名簿の番人へ FarmerSatisfaction・WorkerSatisfaction を足す。
+  項 3（コミット 3）
+    PlayHarness.cs:415・:524 の〈生活水準〉と :530 の〈水準〉を〈充足〉へ（:542 は既に〈充足〉）。
+    報告の字を読む台本と試験の grep：この 3 語を字で読む物は無い（PlayHarnessTp25Tests は〈階級（人数〔千人〕／〉まで）。
+    画面（App・Display）の字は変えない。
+  他の線との重なり：Politics.cs・Model.cs・Simulation.cs・PopTables.cs・PlayHarness.cs・InstrumentsDiscontent.cs はこの線の持ち物。
+    PlayHarnessTests.cs は触らない。EconomyStep.cs・BilateralMarket.cs は触らない。
+  入れない物：名簿 483・480・370・317・437・318・360・355・501・445。
+
+[3] 足す試験と突然変異・走査の番人
+  書き換え（Assert の中身と閾値は変えない）：欄を読んでいた試験は、政治の歩の前の盤面で同じ関数を呼んだ値（Tests の MilTerms）へ読み替える。
+    MilitancyTargetTermsTests の M1 と MoneyFieldCarryTests の名指しは、消した欄の Assert と名前だけを消す。
+    PoliticsStepFusionTests の全ビットの写しは 2 欄の代わりに MilTerms の値を足し、リテラル（Xor・Sum・件数）は変えない見込み。
+  足す（3 本）：読み手 3 つ（画面の階級の表・Runner の報告・計器 dcont）が、外国との戦争×徴兵×外国の支配×飢えの盤面で、
+    手の数（喪失＝0.5×Rule[2]＋大衆なら 4×州の兵÷(兵＋庶民)・飢え＝30×(平常−充足−0.07)）の内訳を出すこと。
+    Tests に 1 本（dcont）・Tests.Ui に 2 本（画面の表・報告。報告の 1 本は〈充足〉の語も見る）。
+  突然変異：M1 欄 MilLoss を戻す→名簿の番人が赤。M2 読み手 3 つへ渡す徴兵の割合を 0 にする→足した 3 本が赤。
+    M3 表示の側だけ飢えと喪失を入れ替える→足した試験が赤。
+  件数の予言：Category!=FullLength は 6079→6082（＋3）。消える試験 0。廃止の名簿の番人の許可表は変わらない（新しい行は 0 件の名）。
+
+[4] 合流の腕 Z に渡す宣言
+  --rewritten-tables dcont_s@scripts/instruments/c387pu/chk_dcont.py
+  --tests-delta 3
+  検算の台本：見出しと行の数と順が同じ・2 列のほかは字で一致・2 列は有限・表ごとの列の和が基準の 0.25〜4 倍（0 への倒れと桁の誤りを通さない。
+  幅は〈AI の推奨・確認待ち〉で、線は腕を回さないので実際の比は測っていない）。ほかの表・成績表・注視の表は全て一致の予言。
+
+[5] 腕 Z が〈判定: 恒等〉（測った種で一致）で、全試験が緑で、消した名が 0 件なら採る。
+  項 1 で同じ値を保てない試験が残るか、守る性質を弱めないと緑にならない時は、項 1 を丸ごと外して名簿 473 を残す。
