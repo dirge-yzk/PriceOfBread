@@ -15,7 +15,7 @@ public class ShipCrewTests
     private static double Money(World w) { double t = w.Treasury.Value; foreach (var r in w.Regions) foreach (var p in r.Pops) t += p.Savings.Value; return t; }
 
     /// <summary>荷は港 A に 3・港 B に 1 の割り。労働の値段は A 0.5・B 0.9。船腹 1,000＝乗組の労働 13（A 9.75・B 3.25）・月の代金 7.8。</summary>
-    private static (World W, Coefficients C, Region A, Region B) Board(double savings = 1e6)
+    internal static (World W, Coefficients C, Region A, Region B) Board(double savings = 1e6)
     {
         var (_, w, c, b, _, _) = ShipBuyNationTests.Board(); c.ShipCrewPerLoad = 0.013; w.ShipCapacity = 1000;
         SeaBoard.Pot(b[0], 3000); SeaBoard.Pot(b[1], 1000);

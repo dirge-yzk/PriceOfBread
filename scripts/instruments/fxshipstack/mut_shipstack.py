@@ -43,7 +43,7 @@ SEA = [
 FIX = {   # 合わせて字の変わった所（線の台本の古い字 → 今の木の字と壊し）
  '財の分けを 作れる量 に': ('double s = m.Stock + m.LastProduced, unit = ', 'double s = m.Stock; foreach (var py in r.Producers) if (py.GoodId == g) s += py.Capacity * py.LastInputFill; double unit = '),
  '貯蓄で縮めるのを忘れる': ('double f = due > held ? held / due : 1.0;', 'double f = 1.0;'),
- '月の歩が注文を渡さない': ('taxBook.ByRegion[taxRi], ships?.Of(r), ports);', 'taxBook.ByRegion[taxRi], null, ports);'),
+ '月の歩が注文を渡さない': ('taxBook.ByRegion[taxRi], ships?.Of(r), ports, shipDues[taxRi]);', 'taxBook.ByRegion[taxRi], null, ports, shipDues[taxRi]);'),
 }
 MUT = {'n0': ('壊さない（対照）', '', '', [])}
 for key, rows in (('s', SHARE), ('a', SEA)): MUT.update({f'{key}{i}': r for i, r in enumerate(rows, 1)})

@@ -180,7 +180,7 @@ public static class Transport
         foreach (var r in w.Regions)
         {
             if (!BuysShipFuel(r)) continue;
-            var buyer = r.Pops[r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex];
+            var buyer = r.Pops[ShipPayerIndex(r)];
             var (fuelG, want) = Colonial.ChooseFuelGood(r, c, per);
             InternationalMarket.Procure(w, r, fuelG, want, buyer);
         }
@@ -263,8 +263,8 @@ public static class Transport
         return new ShipView(steamMult, steamMult > 0 ? ShipFuelCost(w, c) : 0.0, CrewCost(w, c) * c.ShipLoadPerUnit / c.TransportDecay);
     }
 
-    /// <summary>州 1 つの商船の注文（月の中だけの値）。Q＝船の財ごとの隻数（Coefficients.ShipGoodIds の並び）・Haul＝港までの陸の運賃（Unit は使わない。港の州は率 0）。</summary>
-    internal readonly record struct ShipOrder(Region R, double[] Q, NationalSrc Haul);
+    /// <summary>州 1 つの商船の注文（月の中だけの値）。Q＝船の財ごとの隻数（Coefficients.ShipGoodIds の並び）・Haul＝港までの陸の運賃（Unit は使わない。港の州は率 0）・Seen＝注文を立てた時に数えた、財ごとの〈在庫＋造船所が今の計画で作れる量〉（贅沢の割り当ての見込みだけが読む）。</summary>
+    internal readonly record struct ShipOrder(Region R, double[] Q, NationalSrc Haul, double[] Seen);
 
     /// <summary>国の商船の、この月の注文。Rows＝注文の立つ州（州の番号の順）・Power＝財ごとの 1 隻の船の力・Want と Asked＝欲しい量と、払える分に縮めた後の注文（船の力）・Crew＝今の船の乗組の労働の注文（州ごと）。</summary>
     internal sealed class ShipOrders(List<ShipOrder> rows, double[] power, double want, double asked, List<(Region R, double Q)>? crew = null)
@@ -284,8 +284,27 @@ public static class Transport
     private static List<Pop> ShipPayers(World w)
     {
         var l = new List<Pop>();
-        foreach (var r in ById(w)) { int i = r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex; if (i >= 0) l.Add(r.Pops[i]); }
+        foreach (var r in ById(w)) { int i = ShipPayerIndex(r); if (i >= 0) l.Add(r.Pops[i]); }
         return l;
+    }
+
+    /// <summary>州の商船の払い手の層（Region.Pops の並び）＝商人。商人の居ない州は投資家。どちらも居なければ −1。</summary>
+    internal static int ShipPayerIndex(Region r) => r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex;
+
+    /// <summary>この月の船の代金と乗組の賃金の見込みを、州の払い手ごとに分けた額（w.Regions の並び・書かない）。贅沢の割り当て（EconomyStep.ResidualLambda）が引く。州の月の前に 1 度だけ、全ての州の分を決める＝州を回る順に依らない。
+    /// 国の和＝Σ船の注文（注文×先月の届いた割合。在庫と造船所の見込み ShipOrder.Seen を超えては届かない）×値段×(1＋港までの陸の運賃)＋Σ乗組の注文×先月の届いた割合×労働の値段。
+    /// 割り方＝払い手の貯蓄の比（実の払い World.Transfer と同じ）。実の払いは買い物の後の貯蓄の比なので、貯める州は見込みより多く払う（和は合う）。汽船の燃料は入らない（買う時に残っている石炭が、州の月の前には分からない）。</summary>
+    internal static double[] ShipDues(World w, Coefficients c, ShipOrders? ships)
+    {
+        var dues = new double[w.Regions.Count];
+        if (ships is null) return dues;
+        double due = 0, held = Budget(ShipPayers(w));
+        foreach (var o in ships.Rows)
+            for (int k = 0; k < o.Q.Length; k++) { var m = o.R.Markets[c.ShipGoodIds[k]]; due += Math.Min(m.LastRation.Of(o.Q[k]), o.Seen[k]) * (m.Price * (1.0 + o.Haul.Fr)); }
+        foreach (var (r, q) in ships.Crew) { var m = r.Markets[Catalog.LaborId]; due += m.LastRation.Of(q) * m.Price; }
+        if (held == 0) return dues;
+        for (int i = 0; i < dues.Length; i++) { int p = ShipPayerIndex(w.Regions[i]); if (p >= 0) dues[i] = due * (Budget(w.Regions[i].Pops[p]) / held); }
+        return dues;
     }
 
     private static double Budget(List<Pop> pops) { double s = 0; foreach (var p in pops) s += Budget(p); return s; }
@@ -422,8 +441,8 @@ public static class Transport
         if (!(rem <= 0))
             for (int k = 0; k < n; k++)
                 if (seenPower > 0) units[k] += rem * (seen[k] / seenPower); else if (k == sail) units[k] = rem / power[k];
-        var rows = new List<ShipOrder>(); var q = new double[ports.Count][]; double due = 0, asked = 0;
-        for (int i = 0; i < q.Length; i++) q[i] = new double[n];
+        var rows = new List<ShipOrder>(); double[][] q = new double[ports.Count][], at = new double[ports.Count][]; double due = 0, asked = 0;
+        for (int i = 0; i < q.Length; i++) { q[i] = new double[n]; at[i] = new double[n]; }
         for (int k = 0; k < n; k++)
         {
             if (units[k] == 0) continue;
@@ -432,7 +451,7 @@ public static class Transport
             {
                 var r = ports[i].R; double x = r.Markets[g].Stock;
                 foreach (var pr in InternationalMarket.SellerCandidates(r, g, w)) if (pr.GoodId == g && Discovery.Gate(r, pr) > 0) x += pr.Capacity * pr.LastInputFill;   // 未発見の製法は作れない＝数えない
-                q[i][k] = x; tot += x;
+                q[i][k] = at[i][k] = x; tot += x;
             }
             for (int i = 0; i < q.Length; i++)
             {
@@ -445,7 +464,7 @@ public static class Transport
         {
             bool any = false;
             for (int k = 0; k < n; k++) { q[i][k] *= f; if (q[i][k] != 0) any = true; }
-            if (any) rows.Add(new ShipOrder(ports[i].R, q[i], ports[i].Haul));
+            if (any) rows.Add(new ShipOrder(ports[i].R, q[i], ports[i].Haul, at[i]));
         }
         return new ShipOrders(rows, power, want * c.ShipLoadPerUnit, asked * f, crew);
     }

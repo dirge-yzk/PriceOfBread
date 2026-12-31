@@ -1876,6 +1876,7 @@ public sealed class Simulation
         int taxRi = -1;
         World.StepStateSales();   // 払い下げ＝先月の損益に輸出の代金が載っているうちに（下の環が国内の売上だけで書き直す）
         var ships = Transport.PlanShips(World, World.Coef, World.ShipCapacity);   // 商船の注文（州の月の市場に立てる・月の中だけの値）
+        var shipDues = Transport.ShipDues(World, World.Coef, ships);   // 船の代金と乗組の、州の払い手ごとの見込み（贅沢の割り当てが引く）
         var ports = Transport.ViewPorts(World, World.Coef, World.WarmupFrozen);   // 港の得（贅沢の取り置きが四半期の末の港の払いを見込む）
         foreach (var r in World.Regions)
             {
@@ -1888,7 +1889,7 @@ public sealed class Simulation
                     r.Pops[r.SoldierPopIndex].UnemploymentRate = new Share(1.0 - payRate * soldierPayFill);   // 未払い＝国家の支払い率×器の給与の充足の不足（幹部の給与は規定の給与の外＝数えない）
                 r.CompulsoryEduFunding *= payRate; r.InsuranceCoverage *= payRate;
                 if (Instruments.On) Instruments.PreEconomy(World, r);   // Instruments〔履歴 Simulation.cs#250〕
-                EconomyStep.Run(r, World.Coef, lawHoursOutput, World.Bank, World, taxBook.ByRegion[taxRi], ships?.Of(r), ports);   // §9-A/B/C（active 地域ごと）〔履歴 Simulation.cs#249〕
+                EconomyStep.Run(r, World.Coef, lawHoursOutput, World.Bank, World, taxBook.ByRegion[taxRi], ships?.Of(r), ports, shipDues[taxRi]);   // §9-A/B/C（active 地域ごと）〔履歴 Simulation.cs#249〕
                 // 閾値未満の通常循環では工場を壊さない。〔履歴 Simulation.cs#251〕
                 if (World.Coef.WarLivestockRequisition > 0 && r.LastWarIntensity > 0 && !World.WarmupFrozen)
                     foreach (var lpr in r.Producers)
