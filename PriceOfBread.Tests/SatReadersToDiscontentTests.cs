@@ -88,7 +88,7 @@ public class SatReadersToDiscontentTests
     public void T6_AIの不穏は満足が同じでDが違う2国でD平均に比例する()
     {
         var a = BoardSR(0.5, 0.6); var b = BoardSR(0.5, 0.8);   // D̄＝0.08 と 0.24（満足度 0.5 は同じ）
-        Assert.Equal(NationalScore.MeanSatisfaction(a), NationalScore.MeanSatisfaction(b), 12);   // 前提：満足度は同じ
+        Assert.Equal(NationalScore.MeanNeedFill(a), NationalScore.MeanNeedFill(b), 12);   // 前提：満足度は同じ
         double ua = UtilityAgent.UnrestOf(a), ub = UtilityAgent.UnrestOf(b);
         Assert.Equal(0.8 * 0.1, ua, 9);
         Assert.Equal(0.8 * 0.3, ub, 9);
@@ -129,7 +129,7 @@ public class SatReadersToDiscontentTests
             foreach (var p in pops) Assert.Equal(0.0, Politics.Discontent(w, c, p));
             Assert.Equal(0.0, Politics.AvgMassDiscontent(w));
             Assert.Equal(0.0, UtilityAgent.UnrestOf(w));
-            Assert.Equal(0.3, NationalScore.MeanSatisfaction(w), 9);   // 前提：満足度は低い（旧の式 0.62−満足度 なら不穏は 0.32 になる盤面）
+            Assert.Equal(0.3, NationalScore.MeanNeedFill(w), 9);   // 前提：満足度は低い（旧の式 0.62−満足度 なら不穏は 0.32 になる盤面）
         }
         // (1663) 信任は不穏を読まない＝R＝s・R＜s で同じ値
         double c1 = ConfAfterCredit(0.3, 0.3), c1n = ConfAfterCredit(0.3, 0.2);

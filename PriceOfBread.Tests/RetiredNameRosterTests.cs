@@ -60,7 +60,7 @@ public class RetiredNameRosterTests
             RegexOptions.Compiled), "2026-10-16（二重計上の裁定）・2026-12-02", "記憶 pob-abstract-scalar-abolition-2026-10-16（工業化度は既裁定）・台帳 A016"),
         ("WarExhaustion", new Regex(@"\bWarExhaustion\b", RegexOptions.Compiled), "2026-11-25（厭戦の 2 段の廃止）", "台帳 B014・記憶 pob-smoothing-units-quarterly-2026-11-25"),
         ("MilWar", new Regex(@"\bMilWar\b", RegexOptions.Compiled), "2026-10-16", "記憶 pob-abstract-scalar-abolition-2026-10-16「厭戦状態は戦争の傷により表現できるので二重計上」"),
-        ("Satisfaction", new Regex(@"\bSatisfaction\b", RegexOptions.Compiled), "2026-11-25", "台帳 B018・記憶 pob-discontent-militancy-split-2026-11-25"),
+        ("Satisfaction", new Regex(@"\b(Satisfaction|MeanSatisfaction)\b", RegexOptions.Compiled), "2026-11-25", "台帳 B018・記憶 pob-discontent-militancy-split-2026-11-25"),
         ("EffectiveCorruption", new Regex(@"\bEffectiveCorruption\b", RegexOptions.Compiled), "2026-09-08（10-16 に再確認）", "記憶 pob-abolish-corruption-and-decay-scalars・pob-abstract-scalar-abolition-2026-10-16"),
         ("LastBlockadeRisk", new Regex(@"\bLastBlockadeRisk\b", RegexOptions.Compiled), "2026-12-02", "台帳 A015「海上封鎖の危険の値 削除で」"),
         ("EraFactor", new Regex(@"\bEraFactor\b", RegexOptions.Compiled), "不明", "TechLevelRemovalTests 段4（時代係数・旗 EraOff は (843) で焼き込み）に出る名。作者の裁定の日は台帳・記憶に見つからない"),
@@ -209,13 +209,6 @@ public class RetiredNameRosterTests
         ("WarExhaustion", "App", "ViewModels/GameViewModel.Refresh.cs", 2),   // uifix3：調停の理由「厭戦」に自国の値を添える（作者の指摘 20・2026-12）＝旗 WarExitFromCapacity 0 の間だけ読む
 
 
-        ("Satisfaction", "SimCore", "Model.cs", 1),
-        ("Satisfaction", "SimCore", "SelfPlay.cs", 1),   // (2337) c366pu 名簿 14：NationStanding.Satisfaction の欄を消した（2→1）
-        ("Satisfaction", "Runner", "PlayHarness.cs", 2),
-        ("Satisfaction", "App", "SeriesStore.cs", 1),
-        ("Satisfaction", "App", "ViewModels/GameViewModel.Pop.cs", 1),
-        ("Satisfaction", "App", "ViewModels/GameViewModel.cs", 1),
-        ("Satisfaction", "Display", "PopTables.cs", 4),
 
 
 

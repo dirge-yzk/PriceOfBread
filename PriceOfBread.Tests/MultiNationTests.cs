@@ -173,7 +173,7 @@ public class MultiNationTests
         var m = Metrics.Compute(sim);
         Assert.True(m.Nations.Count >= 4, $"国が減った（{m.Nations.Count}）");   // ★2026-09-06：E-06 同時独立（SecessionAsWar）／内戦一元化で試合中に国が**増える**のは正常＝下限だけ見る（旧＝厳密4）
         Assert.All(m.Nations, n => Assert.InRange(n.PriceMidFrac, 0.0, 1.0));
-        Assert.All(m.Nations, n => Assert.InRange(n.MeanSatisfaction, 0.0, 1.0));
+        Assert.All(m.Nations, n => Assert.InRange(n.MeanNeedFill, 0.0, 1.0));
         var checks = Validation.Evaluate(m);
         Assert.NotEmpty(checks);
         Assert.Equal(checks.Count, Validation.Count(checks, Verdict.Pass) + Validation.Count(checks, Verdict.Warn) + Validation.Count(checks, Verdict.Fail));
@@ -189,10 +189,10 @@ public class MultiNationTests
         var m = Metrics.Compute(sim);
         // (2337) c366pu ★(743) 〈消す欄を名指す前提の削除〉：「工業化の差別化」の崩壊の線（SimMetrics.IndustrializationSpread ≥ 0.20）は、廃止した工業化度の欄
         //   （名簿 5・台帳 A016）を検証の表から消したので削除した。広い崩れは次の充足の平均の崩壊の線（0.12 以上）で見続ける。
-        // (1748) 大衆の消費の充足の崩壊の線を戻す（(1746) で満足度の合格線 0.24 を外した後の穴）：読み口は充足の比 NeedFill の国の平均（NationMetrics.MeanSatisfaction）。
+        // (1748) 大衆の消費の充足の崩壊の線を戻す（(1746) で満足度の合格線 0.24 を外した後の穴）：読み口は充足の比 NeedFill の国の平均（NationMetrics.MeanNeedFill）。
         //   線 0.12＝この盤面（61 カ国・80 四半期・種 1789）の今の値 0.2424 の半分（国別の最小 0.0005・下から 1 割目 0.160・中央 0.242・最大 0.443）。
         //   旧の 0.24 は旧の木で 0.24008 と種の幅に乗っていた＝線を値の際に置かない。半分未満＝大衆の消費が広く崩れた形（0 へ寄れば確実に当たる）。
-        double meanFill = m.Nations.Average(n => n.MeanSatisfaction);
+        double meanFill = m.Nations.Average(n => n.MeanNeedFill);
         Assert.True(double.IsFinite(meanFill) && meanFill >= 0.12, $"大衆の消費の充足が崩壊（国の平均 {meanFill:F3}）");
         Assert.True(m.Wars >= 1, "戦争が起きていない");
         Assert.True(m.TradeVolume > 0.01, "交易が成立していない");

@@ -329,7 +329,7 @@ public class CreditTests
     {
         var w = Board(Rich, 0);
         w.Bank!.Heat = 0.5; w.Bank.Confidence = 1.0;   // 過熱の閾値 1.0 の下
-        foreach (var p in w.AllPops()) p.LivingRef = p.Satisfaction + 1.0;   // D＝Clamp01(0.8×1)＝0.8（旧の式なら不安の項 2.5×0.8＝2＝目標は 0 へ切れた）
+        foreach (var p in w.AllPops()) p.LivingRef = p.NeedFill + 1.0;   // D＝Clamp01(0.8×1)＝0.8（旧の式なら不安の項 2.5×0.8＝2＝目標は 0 へ切れた）
         typeof(World).GetProperty("GdpPeak")!.SetValue(w, 2.0 * w.GdpTrend);   // 景気後退 0.5（旧の式なら 3×0.5＝1.5）
         w.FiscalFundingRatio = new Share(funding);
         w.ExpectedInflationPerYear = new RatePerYear(-0.1);   // 期待デフレ（旧の負債デフレの項 4×0.1×0.5＝0.2）

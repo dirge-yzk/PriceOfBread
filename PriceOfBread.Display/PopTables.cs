@@ -190,7 +190,7 @@ public static class PopTables
                 if (!p.IsSoldier) seekW += LaborSupply.JobSeekers(rg, p, w.Coef, UnempRateOf(p));   // (2414) c384led 失業者＝働きに出る人×率（失業保険と同じ数え方）
                 mLoss += p.MilLoss * p.Size; mFamine += p.MilFamine * p.Size;
                 milTgtW += PoliticalQuantities.Clamp01(p.MilLoss + p.MilFamine) * p.Size;   // POP ごとの目標＝Politics.Step と同じ和と同じ切り詰め（平均してから切ると和が目標を超える）
-                livRefW += (p.LivingRef < 0 ? p.Satisfaction : p.LivingRef) * p.Size; livNowW += p.Satisfaction * p.Size;   // Politics.LivingWant の 2 項
+                livRefW += (p.LivingRef < 0 ? p.NeedFill : p.LivingRef) * p.Size; livNowW += p.NeedFill * p.Size;   // Politics.LivingWant の 2 項
                 var (headC, headL, headS) = IdeologyHeads(p);
                 leanC += headC; leanL += headL; leanS += headS;
             }

@@ -184,7 +184,7 @@ public class StapleSpreadTests
                 n++;
                 Assert.True(s.FoodFill < f.FoodFill - 0.1, $"前提が崩れた（{s.ClassName} の FoodFill 足りた月 {f.FoodFill}・飢饉の月 {s.FoodFill}）");
                 Assert.True(s.NeedMet <= f.NeedMet + 1e-9 * Math.Max(1.0, f.NeedTotal), $"飢饉の月に浮いた主食の代金が日用品へ流れた（{s.ClassName} の NeedMet {f.NeedMet:R}→{s.NeedMet:R}）");
-                Assert.True(s.Satisfaction <= f.Satisfaction + 1e-9, $"飢饉の月に満足度が上がった（{s.ClassName} {f.Satisfaction:R}→{s.Satisfaction:R}）");
+                Assert.True(s.NeedFill <= f.NeedFill + 1e-9, $"飢饉の月に満足度が上がった（{s.ClassName} {f.NeedFill:R}→{s.NeedFill:R}）");
             }
             Assert.True(n >= 3, $"判定した POP が少ない {n}");
         }
@@ -231,7 +231,7 @@ public class StapleSpreadTests
             var (_, r) = Month([0, 0, 0, 0, 0], 0, px: [0, 0, 0, 0, 0], otherBudget: other);
             int bad = 0, seen = 0;
             foreach (var m in r.Markets) { seen++; if (!double.IsFinite(m.Price) || !double.IsFinite(m.Stock) || !double.IsFinite(m.LastDemand) || !double.IsFinite(m.LastShortage)) bad++; }
-            foreach (var p in r.Pops) { seen++; if (!double.IsFinite(p.FoodMet) || !double.IsFinite(p.FoodFill) || !double.IsFinite(p.RemainingBudget) || !double.IsFinite(p.Satisfaction)) bad++; }
+            foreach (var p in r.Pops) { seen++; if (!double.IsFinite(p.FoodMet) || !double.IsFinite(p.FoodFill) || !double.IsFinite(p.RemainingBudget) || !double.IsFinite(p.NeedFill)) bad++; }
             Assert.True(seen > 10, $"対照：読んだ数 {seen}");
             Assert.True(bad == 0, $"他の POP の予算 {other}：非有限 {bad}");
         }

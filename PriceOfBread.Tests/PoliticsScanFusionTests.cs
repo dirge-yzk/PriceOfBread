@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// (1648) 線 c194mb：Politics.Step の POP の走査 2 回（NationalScore.MeanSatisfaction と PoliticalQuantities.MandateBase）を
+/// (1648) 線 c194mb：Politics.Step の POP の走査 2 回（NationalScore.MeanNeedFill と PoliticalQuantities.MandateBase）を
 /// 1 回にまとめた関数が、旧の口と DoubleToInt64Bits で同じ値を返すことの番人。盤面は試験の中で置く。
 /// (1746) c222sa：満足度の値を消した＝天命の満足の項と満足度の平均の読み手が消え、残るのは未教育の割合だけ（IlliterateShare）。
 /// 番人は旧の MandateBase の割合の写しと全ビットで比べる形のまま残す（満足度の 2 つの和の比べは旧の規則の番人として消した）。

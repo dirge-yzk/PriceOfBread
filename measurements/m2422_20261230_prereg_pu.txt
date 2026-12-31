@@ -1,0 +1,23 @@
+波386 c386pu (2422) 一掃の名簿 14 の残り：満足度の別名を消し、充足の比 NeedFill の名へ寄せる（恒等）
+基線 m2420 / 出発 c21e73d0d。決めは全て〈AI の推奨・確認待ち〉。
+
+[1] 恒等・予言 0。Pop.Satisfaction は NeedFill を返すだけの別名。読み手を NeedFill へ替えるだけで、足す順・式・母集団（Politics.IsMassPop）は変えない。MeanSatisfaction は名前だけ MeanNeedFill へ（関数と NationMetrics の欄）。
+    張り付きの作法 §7：〈届かない・張り付かない〉を根拠にしない（同じ getter を呼ぶだけ＝ビット単位で同じ）。計算量 0 秒。
+
+[2] 消す物と残す物
+  消す：Model.cs:103 Pop.Satisfaction（別名）。読み手 Display/PopTables.cs:193（2 か所）・Runner/PlayHarness.cs:404・:542・SimCore/SelfPlay.cs:160 は p.NeedFill へ。
+  改名：NationalScore.MeanSatisfaction（SelfPlay.cs:157）→MeanNeedFill、NationMetrics の欄（Validation.cs:5・:80）、読み手 InstrumentsSatNeeds.cs:66・Runner/PlayHarness.cs:415・Runner/Program.cs:890、試験。
+  試験の読み手（p.Satisfaction→p.NeedFill）：ConsumableFillByNeedTests・CreditTests・DiscontentReaderTests・EconomyTests・FactionFloorRegionTests・FactionMergeAbsorbTests・FactionMergeOnceTests・IdeaNeedBoardTests・PolicyPoliticsTests・RevoltIgnitionTests・SatReadersToDiscontentTests・StapleSpreadTests・StapleTwoTierTests・MultiNationTests（MeanNeedFill）ほか注。
+  残す：satneeds_s の列の名 satisfaction（表の鍵が変わるため）。DeletedSa1746 の MeanSatisfactionPol の名（別の廃止名）。Simulation.cs の FarmerSatisfaction/WorkerSatisfaction（別の名・Stage2Tests が読む）。注の〔履歴〕の印と古い名の記述（履歴）。
+  POB_COEF・SaveGame に該当の名なし（getter・読み手のみ）。App の .cs と .axaml は 0 件。Tests.Ui に読み手なし。
+  Runner の見出し〈満足度（階級の層ごとの平均）〉は読み手が無い（Tests.Ui は闘争度の行だけ）＝〈充足（…）〉へ。
+  scripts の c136tc/C136Paper.cs・c327tc/C327Window.cs は、使い捨ての木へ写して突然変異を回した過去の台本（今の木へは写さない・どこからも呼ばれない）＝残す。
+  他の線との重なり：Catalog・Discovery・InstrumentsIdn・MultiNationSim・World に触れない（ger と重ならない）。
+
+[3] 試験：RetiredNameRosterTests の Allowed から Satisfaction の行（SimCore Model.cs・SelfPlay.cs・Runner PlayHarness.cs・App 3 行・Display PopTables.cs）を全部消し、名簿の正規表現に MeanSatisfaction を足す。SatisfactionAbolitionTests の〈読み口は比そのもの〉の Assert（消す欄を名指す）を消す（★743④）。NeedFill .75・1・1 の手の数は残す。
+  突然変異：①Model.cs に別名 Satisfaction を戻す→名簿の番人が赤 ②MeanNeedFill の母集団を全ての層へ替える→PolicyPoliticsTests の平均の盤が赤（緑なら手の数の盤を足す）。③Runner か Display に旧名 Satisfaction を 1 行戻す→名簿が赤。
+  件数の予言：名簿の許可表の Satisfaction 行 7→0。試験の本数は変わらない（Assert を 1 つ消すだけ）。
+
+[4] 合流の腕 Z に渡す宣言：なし（ident.sh の旗は無し。名の付け替えと別名の削除だけ）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。線の側＝全試験の緑。

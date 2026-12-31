@@ -35,7 +35,6 @@ public class SatisfactionAbolitionTests
         var b = new Pop { ClassId = 2, ClassName = "乙", Size = 10, NeedMet = 0, NeedTotal = 0, LivingRef = -1 };
         Assert.Equal(0.75, a.NeedFill);
         Assert.Equal(1.0, b.NeedFill);                 // 分母 0＝旧の書き手と同じく 1
-        Assert.Equal(a.NeedFill, a.Satisfaction);      // 読み口は比そのもの
         Assert.Equal(0.15, Politics.LivingWant(a), 12);
         Assert.Equal(0.8 * 0.15, Politics.Discontent(w, c, a), 12);
         Assert.Equal(0.0, Politics.LivingWant(b));     // 参照点が未設定なら今の比＝失望 0

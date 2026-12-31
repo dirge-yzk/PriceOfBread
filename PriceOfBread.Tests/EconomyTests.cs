@@ -534,8 +534,8 @@ public class EconomyTests
         var full = ThreeTierRegion(4000, 4000, 4000);
         var dailyShort = ThreeTierRegion(4000, 0, 4000);
         EconomyStep.Run(full, c); EconomyStep.Run(dailyShort, c);
-        Assert.True(dailyShort.Pops[0].Satisfaction < full.Pops[0].Satisfaction - 1e-9,
-            $"日用品の不足が満足度を下げない（満杯 {full.Pops[0].Satisfaction} → 欠乏 {dailyShort.Pops[0].Satisfaction}）");
+        Assert.True(dailyShort.Pops[0].NeedFill < full.Pops[0].NeedFill - 1e-9,
+            $"日用品の不足が満足度を下げない（満杯 {full.Pops[0].NeedFill} → 欠乏 {dailyShort.Pops[0].NeedFill}）");
         // (e) 同じ不足は2つの量へ入らない：日用品の欠乏は食料の台帳（闘争度へ運ぶ側）を1ビットも動かさない。
         Assert.Equal(full.Pops[0].FoodMet, dailyShort.Pops[0].FoodMet);
         Assert.Equal(full.Pops[0].FoodNeed, dailyShort.Pops[0].FoodNeed);
@@ -546,15 +546,15 @@ public class EconomyTests
         var noLux = ThreeTierRegion(4000, 250, 0, withLuxury: false);
         foreach (var b in new[] { luxShort, noLux }) b.Pops[0].EarnedPerMonth = new MoneyPerMonth(300);   // (2242) 先月の稼ぎの残り＝嗜好品 300 の費用（λ＝1）
         EconomyStep.Run(luxShort, c); EconomyStep.Run(noLux, c);
-        Assert.True(noLux.Pops[0].Satisfaction < 1.0 - 1e-9, $"前提が崩れた：日用品の半配給で満足度が1のまま（{noLux.Pops[0].Satisfaction}）＝上下が見えない");
-        Assert.Equal(noLux.Pops[0].Satisfaction, luxShort.Pops[0].Satisfaction);
+        Assert.True(noLux.Pops[0].NeedFill < 1.0 - 1e-9, $"前提が崩れた：日用品の半配給で満足度が1のまま（{noLux.Pops[0].NeedFill}）＝上下が見えない");
+        Assert.Equal(noLux.Pops[0].NeedFill, luxShort.Pops[0].NeedFill);
         Assert.Equal(noLux.Pops[0].NeedTotal, luxShort.Pops[0].NeedTotal);
 
         // (c) 買えれば**上がる**（上振れ）＝分子・分母の両方に met を積むので比が1へ寄る。
         var luxFull = ThreeTierRegion(4000, 250, 4000); luxFull.Pops[0].EarnedPerMonth = new MoneyPerMonth(300);
         EconomyStep.Run(luxFull, c);
-        Assert.True(luxFull.Pops[0].Satisfaction > luxShort.Pops[0].Satisfaction + 1e-9,
-            $"嗜好品を買えても満足度が上がらない（買えず {luxShort.Pops[0].Satisfaction} → 買えて {luxFull.Pops[0].Satisfaction}）");
+        Assert.True(luxFull.Pops[0].NeedFill > luxShort.Pops[0].NeedFill + 1e-9,
+            $"嗜好品を買えても満足度が上がらない（買えず {luxShort.Pops[0].NeedFill} → 買えて {luxFull.Pops[0].NeedFill}）");
     }
 
     [Fact]
@@ -572,7 +572,7 @@ public class EconomyTests
         Assert.Equal(0.0, starving.Pops[0].FoodMet / starving.Pops[0].FoodNeed, 9);   // 怒りの台帳は全振れ
         Assert.Equal(fed.Pops[0].NeedMet, starving.Pops[0].NeedMet);                   // 満足度の台帳は不動（厳密一致）
         Assert.Equal(fed.Pops[0].NeedTotal, starving.Pops[0].NeedTotal);
-        Assert.Equal(fed.Pops[0].Satisfaction, starving.Pops[0].Satisfaction);
+        Assert.Equal(fed.Pops[0].NeedFill, starving.Pops[0].NeedFill);
     }
 
     [Fact]
@@ -587,14 +587,14 @@ public class EconomyTests
         var halfBread = ThreeTierRegion(400, 4000, 4000, savings: 1000);   // 半分だけ在庫（配給0.5）
         EconomyStep.Run(fed, c); EconomyStep.Run(outOfBread, c); EconomyStep.Run(halfBread, c);
         // 前提：予算は拘束している（主食が買えた月に日用品は満たされていない）＝この主張が空洞でない。
-        Assert.True(fed.Pops[0].Satisfaction < 1.0 - 1e-9, $"前提が崩れた：予算が拘束していない（満足度 {fed.Pops[0].Satisfaction}）");
+        Assert.True(fed.Pops[0].NeedFill < 1.0 - 1e-9, $"前提が崩れた：予算が拘束していない（満足度 {fed.Pops[0].NeedFill}）");
         Assert.True(outOfBread.Pops[0].FoodMet < 1e-9 && halfBread.Pops[0].FoodMet < fed.Pops[0].FoodMet - 1e-9, "前提が崩れた：在庫切れになっていない");
         // 本体：日用品・嗜好品の台帳は、主食が買えた月と厳密に同じ（主食の在庫の有無で下の階層の買い物が1ビットも変わらない）。
         foreach (var r in new[] { outOfBread, halfBread })
         {
             Assert.Equal(fed.Pops[0].NeedMet, r.Pops[0].NeedMet, 9);
             Assert.Equal(fed.Pops[0].NeedTotal, r.Pops[0].NeedTotal, 9);
-            Assert.Equal(fed.Pops[0].Satisfaction, r.Pops[0].Satisfaction, 9);
+            Assert.Equal(fed.Pops[0].NeedFill, r.Pops[0].NeedFill, 9);
             // 備蓄は払われない（Paid に載らない）＝金は Savings に残る（新しい状態を作らない）：払わなかった額＝買えなかった主食の代金（単価1.0）。
             //   ⚠この小世界は売上の受け手が居ない（売上が pop へ戻る）ので Savings の残高では測れない＝支払い Paid で測る。
             Assert.Equal(fed.Pops[0].PaidPerMonth.Value - (fed.Pops[0].FoodMet - r.Pops[0].FoodMet), r.Pops[0].PaidPerMonth.Value, 6);
