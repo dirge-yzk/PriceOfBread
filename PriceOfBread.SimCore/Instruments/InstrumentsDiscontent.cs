@@ -23,8 +23,10 @@ public static partial class Instruments
         double crimeOld = 0, crimeNew = 0, crimeAll = 0;   // (1746) 犯罪の母体を旧（全ての POP の規模×闘争度×(1−充足の比)）・新（大衆の規模×闘争度）・前半の形（全ての POP の規模×闘争度）の 3 通りで同じ盤面に数える（計器が自分で足す）
         bool insWar = w.Diplomacy is { } insDip && w.SelfPower is { } insSp && insDip.Wars.Any(x => x.A == insSp || x.B == insSp);   // (1984) 計器が自分で読む戦時
         bool insDraftWar = w.ConscriptionLaw != ConscriptionLaw.Volunteer && w.Diplomacy is { } dDip && w.SelfPower is { } dSp && dDip.Wars.Any(x => x.CivilWarParent == null && (x.A == dSp || x.B == dSp));   // (2002) 新の規則の戦時を計器が自分で読む（志願でない法×内戦の印の無い戦争）
+        bool milWar = Politics.ConscriptWarNow(w);   // (2427) 内訳の 2 列は今の盤面で Politics.Step と同じ関数を呼ぶ（末尾の 3 列は計器が自分で数える）
         foreach (var r in w.Regions)
         {
+            var (rIncl, rForeign, rConscript) = Politics.MilitancyRegionArgs(w, r, milWar);
             double rFr = r.Rule.Length == 4 ? r.Rule[2] : 0, rSol = 0, rCom = 0;
             foreach (var p in r.Pops) { if (p.IsSoldier) rSol += p.Size; else if (!p.Closed) rCom += p.Size; }
             double rCs = insWar && rSol + rCom > 1e-9 ? rSol / (rSol + rCom) : 0;
@@ -39,7 +41,8 @@ public static partial class Instruments
                 {
                     double s = p.Size;
                     mass += s; sat += s * p.NeedFill; dis += s * d; mil += s * p.Militancy;
-                    mLoss += s * p.MilLoss; mFamine += s * p.MilFamine; frM += s * rFr; csM += s * rCs; csNewM += s * rCsNew;
+                    var (loss, famine) = Politics.MilitancyTargetTerms(w, c, p, rIncl, rForeign, rConscript);
+                    mLoss += s * loss; mFamine += s * famine; frM += s * rFr; csM += s * rCs; csNewM += s * rCsNew;
                     chronic += s * (1.0 - p.NeedFill);
                     drop += s * (p.LivingRef < 0 ? 0.0 : p.LivingRef - p.NeedFill);
                     if (p.NeedFill >= DcontHighSat && p.Militancy > DcontHighMil) hiHi += s;

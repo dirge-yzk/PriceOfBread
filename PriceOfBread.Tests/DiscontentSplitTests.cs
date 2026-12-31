@@ -74,14 +74,15 @@ public class DiscontentSplitTests
                 double share = war && sol + com > 0 ? sol / (sol + com) : 0;
                 foreach (var p in r.Pops) if (p.Size > 1e-9) expect.Add(0.5 * (r.Rule.Length == 4 ? 0.2 : 0) + (!p.Closed && !p.IsSoldier && !p.IsModernElite ? 4.0 * share : 0));
             }
+            var terms = MilTerms.Of(w);
             Politics.Step(w, w.Coef);
             var pops = ActivePops(w).ToList();
             Assert.Equal(expect.Count, pops.Count);
             int foreign = 0;
             for (int i = 0; i < pops.Count; i++)
             {
-                Assert.Equal(expect[i], pops[i].MilLoss, 12);   // 喪失の項の手計算（生活の項は入らない＝落差 ±0.25 で同じ）
-                if (pops[i].MilLoss >= 0.1 - 1e-12) foreign++;
+                Assert.Equal(expect[i], terms[pops[i]].Loss, 12);   // 喪失の項の手計算（生活の項は入らない＝落差 ±0.25 で同じ）
+                if (terms[pops[i]].Loss >= 0.1 - 1e-12) foreign++;
             }
             Assert.True(pops.Count > 50, $"比べた POP が少ない {pops.Count}");
             Assert.True(foreign > 50, $"外国の支配の項が立った POP が少ない {foreign}＝この番人は喪失の項を見ていない");
@@ -122,10 +123,11 @@ public class DiscontentSplitTests
         double fill = 1.0 - onset - 0.5 / gain;   // 駆動 0.5 になる充足（平常 1.0 から）
         foreach (var p in ActivePops(w)) { p.FoodNeed = 1.0; p.FoodMet = fill; p.FoodRef = 1.0; }
         w.Coef.MilitancySpeed = FractionPerQuarter.FromQuarter(1.0);
+        var terms = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
         var ps = ActivePops(w).ToList();
         Assert.True(ps.Count > 50);
-        Assert.All(ps, p => { Assert.Equal(0.5, p.MilFamine, 9); Assert.Equal(0.5, p.Militancy, 9); });
+        Assert.All(ps, p => { Assert.Equal(0.5, terms[p].Famine, 9); Assert.Equal(0.5, p.Militancy, 9); });
     }
 
     [Fact]
