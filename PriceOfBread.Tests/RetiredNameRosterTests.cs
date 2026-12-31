@@ -173,6 +173,8 @@ public class RetiredNameRosterTests
         ("DeletedOverbuy", new Regex(@"\b(BuyPriceQty|powLp2|GoodsYAmp|AmpOf)\b", RegexOptions.Compiled), "2026-12-29", "線 fx/overbuy（〈AI の推奨・確認待ち〉）：買い手の量の〈値段は着値の単価で止まる〉と置いた式を消し、売る月の値段の先読み（MarketFlow.Ahead）へ替えた・値段の歩みの書き直しで使わなくなった関数 2 つ"),
         ("DeletedPu2379", new Regex(@"\b(CreditRating|CreditDebtTerm|CreditFxTerm|CreditBondTerm)\b", RegexOptions.Compiled), "2026-12-29", "名簿 477（〈AI の推奨・確認待ち〉）・(2379) c375pu：World に写していた外資信用の評点と内訳の 4 欄＝盤から CapitalMarket.CreditOf で読む（状態を持たない）"),
         ("DeletedLf2378", new Regex(@"\b(TransportTargetPerPop|PreRailCapacity|InlandRailAfterDecay|NearestPortDistanceKm|LastTransportCap|LandFreightPrice|LandFreightServed|RailCostIndex|PortHaulKm)\b", RegexOptions.Compiled), "2026-12-06", "名簿 495・244（作者 12-06「固定倍率は全て消す予定」・ほかは〈AI の推奨・確認待ち〉）・(2378) c375lf：船の容量は海の荷だけを縛る。人口×0.08 の陸の容量・港までの距離の割り引き・通る割合から作る陸の運賃の値段・港までの距離の控えと、陸の荷も縛っていた州の容量の欄を消した。陸の荷は LastLandPotential・LastLandHaul"),
+        ("DeletedPu2427Mil", new Regex(@"\b(MilLoss|MilFamine)\b", RegexOptions.Compiled), "2026-12-21", "名簿 473・(2427) c387pu：闘争度の目標の内訳の写し Pop の 2 欄を消した＝読み手は Politics.MilitancyTargetTerms を今の盤面で呼ぶ。"),
+        ("DeletedPu2427Sat", new Regex(@"\b(FarmerSatisfaction|WorkerSatisfaction)\b", RegexOptions.Compiled), "2026-11-25", "名簿 14・台帳 B018・(2427) c387pu：四半期の記録 TurnSnapshot の満足度の名の 2 欄を消した（読み手は試験の記録の行だけ）。"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

@@ -95,7 +95,7 @@ public static class Politics
 
     /// <summary>(1984) 闘争度の目標の 2 項＝権力の喪失と飢え（作者 12-16・台帳 A103「権力の喪失と飢えの 2 つだけ」・設計 militancy_two_1216.md §3〈AI の推奨・確認待ち〉）。
     /// 喪失＝少数派（MinorityMilitancy×(1−中核)×州の算入の残り）＋外国の支配（ForeignRuleLossWeight×州の Rule[2]）＋徴兵（ConscriptLossWeight×州の徴兵の割合・大衆の層だけ）。
-    /// foreignRule＝州の支配のうち外国の分（Rule[0] と Dominance は闘争度を読んで決まるので読まない＝輪にしない）。conscriptShare＝徴兵の戦時（ConscriptWarNow）の州の兵÷(兵＋庶民)・それ以外は 0（呼び手が州ごとに 1 回出す）。
+    /// foreignRule＝州の支配のうち外国の分（Rule[0] と Dominance は闘争度を読んで決まるので読まない＝輪にしない）。conscriptShare＝徴兵の戦時（ConscriptWarNow）の州の兵÷(兵＋庶民)・それ以外は 0（呼び手が州ごとに <see cref="MilitancyRegionArgs"/> で 1 回出す）。
     /// [PORT:P1] 飢餓の駆動項（設計メモ §7-3）。</summary>
     internal static (double Loss, double Famine) MilitancyTargetTerms(World w, Coefficients c, Pop p, double inclusionLeft, double foreignRule, double conscriptShare)
     {
@@ -105,6 +105,14 @@ public static class Politics
         double loss = minorityMil + c.ForeignRuleLossWeight * foreignRule + (IsMassPop(p) ? c.ConscriptLossWeight * conscriptShare : 0);
         double famineMil = FamineDrive(p, c);
         return (loss, famineMil);
+    }
+
+    /// <summary>(2427) <see cref="MilitancyTargetTerms"/> の州ごとの引数（算入の残り・外国の支配・徴兵の割合）。Step と内訳の読み手（画面の階級の表・報告・計器 dcont）が同じこの 1 本を呼ぶ。atWar は <see cref="ConscriptWarNow"/>。</summary>
+    internal static (double InclusionLeft, double ForeignRule, double ConscriptShare) MilitancyRegionArgs(World w, Region r, bool atWar)
+    {
+        double inclusionLeft = w.EthnicEnabled ? 1.0 - PoliticalQuantities.Clamp01(RegionAvgSuffrageInclusion(w, r)) : 1.0;
+        double foreignRule = r.Rule.Length == 4 ? r.Rule[2] : 0;
+        return (inclusionLeft, foreignRule, RegionConscriptShare(r, atWar));
     }
 
     /// <summary>(2002) 徴兵の項が立つ戦時＝徴兵の法が選抜以上（Military.Step の lawConscripts と同じ読み＝志願兵の国は戦時も徴募しない）で、外国との戦争（CivilWarParent の無い戦争）に加わっている。内戦だけの国では立たない（内戦→闘争度→蜂起の熱の正の輪を切る）。</summary>
@@ -172,8 +180,8 @@ public static class Politics
         bool clergyModeled = false; double clergySize = 0;
         foreach (var milReg in w.Regions)
         {
-        double inclusionLeft = w.EthnicEnabled ? 1.0 - PoliticalQuantities.Clamp01(RegionAvgSuffrageInclusion(w, milReg)) : 1.0;   // 州ごとに 1 回（州の POP の中核度と規模は環の中で書かれない）
-        double foreignRule = milReg.Rule.Length == 4 ? milReg.Rule[2] : 0, conscriptShare = RegionConscriptShare(milReg, atWarNow), reach = RegionStateReach(milReg);   // (1984) 州ごとに 1 回（環の中で兵と庶民の人数と Rule は書かれない）
+        var (inclusionLeft, foreignRule, conscriptShare) = MilitancyRegionArgs(w, milReg, atWarNow);   // 州ごとに 1 回（州の POP の中核度と規模・兵と庶民の人数・Rule は環の中で書かれない）
+        double reach = RegionStateReach(milReg);
         foreach (var p in milReg.Pops)
         {
         {
@@ -186,10 +194,6 @@ public static class Politics
             if (p.FoodRef < 0 && foodFill >= 0) p.FoodRef = foodFill;
             var (loss, famineMil) = MilitancyTargetTerms(w, c, p, inclusionLeft, foreignRule, conscriptShare);
             // [PORT:P1] 闘争度targetへの寄与（加算項）＝権力の喪失／飢餓の 2 本（(1984) 法の隔たりは消した・生活の失望は不満度だけが持つ＝闘争度の目標に入らない・★(431)(551)）。新規機構はこのポートに独立加算で接続する。
-            {
-                p.MilLoss = loss;
-                p.MilFamine = famineMil;
-            }
             double sum = loss + famineMil;
             double target = PoliticalQuantities.Clamp01(sum);
             p.Militancy = PoliticalQuantities.Toward(p.Militancy, target, c.MilitancySpeed);
