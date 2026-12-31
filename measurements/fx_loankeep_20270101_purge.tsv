@@ -1,0 +1,56 @@
+名簿の番号	名	触った所	答え
+4	Industrialization	行 EconomyStep.cs:2333・行 EconomyStep.cs:807	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+24	Cooldown	行 Fiscal.cs:341・518	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+38	dead:Privileges 政体の名の免税	行 Fiscal.cs:453	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+44	AnimalPower	行 EconomyStep.cs:876	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+46	CurrencyReformWait（今の名 CurrencyReformCooldownMonth	行 Fiscal.cs:108	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+48	CostPriceLevel	名 CostPriceLevel・行 EconomyStep.cs:2749	消さない：物価の値はこの線の試験が人頭税の手の式で読むだけ
+50	ExpectedInflationPerYear	行 Fiscal.cs:210	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+55	Convertibility	行 Fiscal.cs:211	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+56	SmoothedMargin	行 EconomyStep.cs:2200-2201	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+58	LaborWeight	行 EconomyStep.cs:793-797	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+63	Confidence	行 Credit.cs:28-32	消さない：銀行の信頼の式は触っていない（同じファイルの別の関数）
+65	FiscalCapacityPerMonth	行 Fiscal.cs:99	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+73	UnemploymentEma	行 EconomyStep.cs:2289-2290	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+79	CumulativeDevaluation	行 Fiscal.cs:102-124	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+101	CapitalCreditFloor	行 EconomyStep.cs:1022	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+107	CivilWarEconomyDisruption	行 EconomyStep.cs:921-922	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+123	CurrencyReformBurnCap	行 Fiscal.cs:115	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+124	CurrencyReformBurnShare	行 Fiscal.cs:112	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+147	FactoryMothballCap	行 EconomyStep.cs:2184	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+155	FisherDeflationFloor	行 Fiscal.cs:210	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+161	HealthCrowdingBoost	行 EconomyStep.cs:1453	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+171	IndDepreciation	行 EconomyStep.cs:806	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+172	IndInvestmentFrac	名 IndInvestmentFrac・行 EconomyStep.cs:750・1008	消さない：投資の枠は投資と信用の核（ver2.0 の後）で作り直す。この線は、在る枠を〈残す額〉の側へ逆に解いただけで、値も読む向きも足さない。枠が消える時は BillKeep.Hold の割り算も一緒に消える
+174	IndPerConstruction	行 EconomyStep.cs:992・2436・2441	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+222	ScaleEconomyGain	行 EconomyStep.cs:925・929	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+223	ScaleEconomyHalf	行 EconomyStep.cs:929	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+224	ScaleFloor	行 EconomyStep.cs:2186	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+225	ScaleMax	行 EconomyStep.cs:2175・2186-2189	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+261	WarLivestockOutputDamage	行 EconomyStep.cs:884	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+271	DefaultCooldownMonths	行 Fiscal.cs:518・189・341・行 Fiscal.cs:523	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+272	BondRateMaxPerYear・ForeignBondYieldRatioCap	行 Fiscal.cs:218・行 Fiscal.cs:5	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+273	BorrowFractionOfGdp	行 Fiscal.cs:357・365	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+274	利払いの門（利払いが歳入の 0.67 に届くと借入を閉じる閾値）	行 Fiscal.cs:337-338・13・341	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+292	仲介者の稼ぎを財政の記帳×取り分で作る（IntermediaryKeepShare・LastRule	行 Fiscal.cs:32・:62	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+295	組合の交渉のスト項が労働者の闘争度を読む	名 Transfer	消さない：名 Transfer は World.Transfer の呼びに当たっただけで、組合の式は触っていない
+299	建設の資材の量に国の支払い率	行 EconomyStep.cs:2155・:2166・行 EconomyStep.cs:2301・:2312	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+311	PriceFactorMax・DemandElasticityMaxDaily・DemandElas	行 EconomyStep.cs:1392・行 EconomyStep.cs:1478・:2726	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+349	母港の判定	行 EconomyStep.cs:411・:424-431・行 EconomyStep.cs:424・:437・:444	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+351	植民地の地代を州の格で首都の資本家（不在地主）へ	行 EconomyStep.cs:641・:1976・行 EconomyStep.cs:642-654	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+355	RuleDelivery・RuleReach	行 Fiscal.cs:256・:411	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+370	CumEducationCost・CumStateMonopolyRevenue	行 EconomyStep.cs:1545・:1587・行 EconomyStep.cs:1642・:1684	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+392	国債の評価損の重み Clamp01(債務÷年の GDP)（BondLossConfWeight 0.	行 Credit.cs:24	消さない：信頼の式は触っていない
+393	過熱の脆さ max(0, 熱−1.0)（OverheatFragility 1.1・閾値 1.0）と	行 Credit.cs:25・26	消さない：過熱度を消す線（c387oh）の持ち物
+399	兵器の傷み Math.Min(0.9, warWear)	行 EconomyStep.cs:530	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+443	国債の返済は床の分 BondRepayFracPerMonth（年 1%）だけで、豊かさの線の上の余	行 Fiscal.cs:164-165	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+479	貸しの意欲	行 Credit.cs:68	消さない：貸しの目標の式は触っていない（投資と信用の核）
+497	首都の州が自分で掘った原油が必要の 25% を超えた時だけ軍の燃料を買う（OilViableProd	行 EconomyStep.cs:1082-1090・:1126-1133・:1961-1968	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+498	車両の燃料は買えても買えなくても軍の力が変わらない（MotorFuelRate 0.05）	行 EconomyStep.cs:993・:1082-1090・:1113・:1902-1908	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+499	工事の進みと材料の採算率が物価を読まない	行 EconomyStep.cs:2283-2287	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+502	国家破産の崖（InsolvencyMonths が 1 か月分で国債を全額消す）	行 Fiscal.cs:180・:184-190・:492-498	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+503	金銀の本位を機構が止めて戻す（GoldSuspendMinFundingRatio 0.7・Gold	行 Fiscal.cs:195・:276-289	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+504	切り下げの記憶が 2% を超える間は本位へ戻れない（CapitalFlightDistrustThr	行 Fiscal.cs:95・:287-289・:335-338	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+505	資本の移動を縛る法を国際資本の段が読まない（CapitalControlLaw・CapitalCon	行 Fiscal.cs:351	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+506	銀本位の国の外債の利子を下だけ 1 で切る	行 Fiscal.cs:77-82・:124-126・:316-321	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
+511	州の値打ちに土地の逓減を直に掛ける（LandFactor）	行 EconomyStep.cs:823	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
