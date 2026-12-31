@@ -37,6 +37,19 @@ public class MilBreakdownReaderTests
     }
 
     [Fact]
+    public void 報告は需要の満ちた比を充足の1語で呼ぶ()
+    {
+        var (sim, _) = MilBreakdownBoard.Make();
+        var sb = new System.Text.StringBuilder();
+        PlayHarness.WriteReport(sb, sim, 0, new List<string>(), 0, null);
+        string r = sb.ToString();
+        Assert.DoesNotContain("生活水準", r);
+        Assert.Matches(@"識字 [^　]+　充足 [0-9]", r);
+        Assert.Contains("／識字／充足／闘争度）----", r);
+        Assert.Matches(@"  識字 *[0-9]+ *[%％]  充足 *[0-9]", r);
+    }
+
+    [Fact]
     public void 報告の闘争度の内訳は手の数の喪失と飢えを大きい順に出す()
     {
         var (sim, w) = MilBreakdownBoard.Make();

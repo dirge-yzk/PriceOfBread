@@ -415,7 +415,7 @@ internal static class PlayHarness
         if (PlayText.IsEnded(w)) AppendEnding(sb, sim, w);
         sb.AppendLine($"政体 {PlayText.PolityRegimeJa(PowerAffinity.PolityFromShares(w))}（画面の政体＝権力の取り分からの導出・内部の政体 {w.Polity}）　正統性 {w.Legitimacy:P0}　自由度 {w.Freedom:F2}　交戦 {(w.AtWarNow ? "★あり" : "なし")}");
         if (PlayFacts.ParliamentLine(w) is { Length: > 0 } parl) sb.AppendLine(parl);   // (2234) 総選挙の結果と次の選挙（画面の議会の節と同じ World の値）
-        sb.AppendLine($"人口 {pop:N0}（都市 {urbanPop / N:P1}）　識字 {lit / N:P1}　生活水準 {NationalScore.MeanNeedFill(w):F3}　闘争度 {Politics.AvgMassMilitancy(w):F3}　政治意識 {cons / N:F3}");   // ★2026-09-26（sweep-13）：生活水準と闘争度は画面・帯と同じ大衆の母集団（エンジンの1本）＝旧は全POPの別の数
+        sb.AppendLine($"人口 {pop:N0}（都市 {urbanPop / N:P1}）　識字 {lit / N:P1}　充足 {NationalScore.MeanNeedFill(w):F3}　闘争度 {Politics.AvgMassMilitancy(w):F3}　政治意識 {cons / N:F3}");   // ★2026-09-26（sweep-13）：充足と闘争度は画面・帯と同じ大衆の母集団（エンジンの1本）＝旧は全POPの別の数
         // ★(410) 00-HARN の残り：闘争度は 4 本の目標の和（クランプ前）へ速さ σ で追う在庫＝ヘッダーの闘争度と和は一致しない。画面の階級のホバーと同じ名前・同じ 0.5% 未満の省略。
         sb.AppendLine($"闘争度の目標の内訳（大衆・人口加重・和は在庫が追う先）： {MilParts(milMass, massSize)}");
         sb.AppendLine($"国庫 {PlayFacts.MoneyN0(w.Treasury.Value)}　名目GDP {w.NominalGdpPerMonth:N0}　pop貯蓄計 {PlayFacts.MoneyN0(savings)}");
@@ -524,13 +524,13 @@ internal static class PlayHarness
         }
 
         sb.AppendLine();
-        sb.AppendLine("---- 階級（人数〔千人〕／識字／生活水準／闘争度）----");
+        sb.AppendLine("---- 階級（人数〔千人〕／識字／充足／闘争度）----");
         sb.AppendLine("  階級の名前表： " + string.Join(" ／ ", classNames.Select(kv => $"{kv.Key}={kv.Value}")));
         foreach (var kv in byClass.Where(x => x.Value.size > 0).OrderByDescending(x => x.Value.size).Take(14))   // (1731) tp19 N4：人数 0 の階級は出さない
         {
             var (size, l, st, m2, sv) = kv.Value;
             double sz = Math.Max(1, size);
-            sb.AppendLine($"  階級{kv.Key,2} {(classNames.TryGetValue(kv.Key, out var cn) ? cn : "？"),-8}  {size,12:N0}  識字{l / sz,5:P0}  水準{st / sz,6:F3}  闘争{m2 / sz,6:F3}  貯蓄{PlayFacts.MoneyN0(sv),12}"
+            sb.AppendLine($"  階級{kv.Key,2} {(classNames.TryGetValue(kv.Key, out var cn) ? cn : "？"),-8}  {size,12:N0}  識字{l / sz,5:P0}  充足{st / sz,6:F3}  闘争{m2 / sz,6:F3}  貯蓄{PlayFacts.MoneyN0(sv),12}"
                 + (milByClass.TryGetValue(kv.Key, out var mcls) ? $"　目標［{MilParts(mcls, size)}］" : ""));   // ★(410) 闘争度の目標の 4 本（画面のホバーと同じ名前）
         }
 
