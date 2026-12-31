@@ -961,6 +961,16 @@ public class PlayHarnessTests
         Assert.Contains($"失業率 {expectUn / seekers:P1}（働きに出る人 {seekers:N0} に対して）", text);
         Assert.DoesNotContain("全人口", text);
         Assert.Contains("---- 失業 ----", text);
+        // (2423) 州別の行：率を置いた層の居る州ごとに、失業者＝0.4412905×（率×人数の和）・分母＝0.4412905×その州の兵でない人の和（州の全人口ではない）
+        foreach (var rg in w.Regions)
+        {
+            double unR = 0, civR = 0;
+            foreach (var p in rg.Pops) if (!p.IsSoldier) { civR += p.Size; unR += p.UnemploymentRate.Value * p.Size; }
+            if (!(unR > 0.5)) continue;
+            Assert.Contains($"{rg.Name} {0.4412905 * unR:N0}（{0.4412905 * unR / (0.4412905 * civR):P1}）", text);
+        }
+        Assert.Contains("州別（失業者の多い順 上位 5・率の分母は州の働きに出る人）： ", text);
+        Assert.DoesNotContain("州別（失業者の多い順 上位 5・率の分母は州の働きに出る人）： なし", text);
     }
 
     /// <summary>最後通牒・参戦要請の中身：争点・緊張の今と受諾後・勝勢・断ったときの緊張が数で出る。待ちが無ければ節ごと出ない。</summary>

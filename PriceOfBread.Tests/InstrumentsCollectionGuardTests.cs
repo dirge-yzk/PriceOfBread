@@ -166,10 +166,13 @@ public class InstrumentsCollectionGuardTests
                     // (2411) ① 局所関数：型 n の関数の中の 〈型の語 名( 引数 ) {〉か〈=>〉は宣言。範囲は、それを直に囲む波かっこの行の内だけ（名前だけの呼び・return Help(); ・if (ok) Help(); は宣言でない）
                     bool LocalOwns(int tn0, int k)
                     {
-                        var rxLoc = new System.Text.RegularExpressions.Regex(@"(?<![\w.])(?!(?:return|new|else|await|throw|yield|case|using|if|while|for|foreach|switch|lock|when|and|or|is|in)\b)[\w<>\[\],?]+(?:\s*\.\s*\w+)*\s+" + mq + @"\s*(?:<[^<>()]*>)?\s*\([^()]*\)\s*(?:\{|=>)");
+                        var rxLoc = new System.Text.RegularExpressions.Regex(@"(?<![\w.])(?!(?:return|new|else|await|throw|yield|case|using|if|while|for|foreach|switch|lock|when|and|or|is|in)\b)(?<tw>[A-Za-z_][\w<>\[\],?()]*|(?<=[)\[])[\w<>\[\],?]+)(?:\s*\.\s*\w+)*\s+" + mq + @"\s*(?:<[^<>()]*>)?\s*\([^()]*\)\s*(?:\{|=>)");
                         for (int j = types[tn0].Decl; j <= Math.Min(types[tn0].End, s.Length - 1); j++)
                         {
-                            var lm = rxLoc.Match(s[j] + "\n" + (j + 1 < s.Length ? s[j + 1] : "")); if (!lm.Success || lm.Index >= s[j].Length) continue;   // 波かっこを次の行へ置く書き方も
+                            string two = s[j] + "\n" + (j + 1 < s.Length ? s[j + 1] : "");
+                            var lm = rxLoc.Match(two);
+                            while (lm.Success && !TypeWordPaired(lm.Groups["tw"].Value, two.Substring(0, lm.Index))) lm = rxLoc.Match(two, lm.Index + 1);   // (2423) 山かっこの対が合わない語（when n> Help() の n>）は型の語から外す
+                            if (!lm.Success || lm.Index >= s[j].Length) continue;   // 波かっこを次の行へ置く書き方も
                             int best = -1;   // 宣言の字の位置を含む、一番内側の波かっこ（型の本体より深い物＝関数の中）
                             for (int bi = 0; bi < blk.Count; bi++)
                             {
@@ -499,6 +502,17 @@ public class InstrumentsCollectionGuardTests
         Green(Case(a, ""), "X.Other x = new X.Other(); x.Help();"); Green(Case(a, ""), "var x = new X.Other(); x.Help();");
     }
 
+    /// <summary>(2423) 型の語の山かっこと丸かっこの対：同じ行の語の前で開いている山かっこを d0 と数え、語がそれを下回らず、語の中で開けた分を残さない（List&lt;(int,int)&gt; も Dictionary&lt;string, string&gt; の string&gt; も対が合う）。
+    /// 丸かっこは語の中で合うこと。閉じが余ってよいのは山かっこの中（d0 &gt; 0）だけ（Dictionary&lt;(int a, int b), int&gt; の b)）。</summary>
+    internal static bool TypeWordPaired(string word, string before)
+    {
+        int d0 = 0; foreach (char ch in before) { if (ch == '<') d0++; else if (ch == '>') d0 = Math.Max(0, d0 - 1); }
+        int d = d0; foreach (char ch in word) { if (ch == '<') d++; else if (ch == '>' && --d < 0) return false; }
+        if (d > d0) return false;
+        int pr = 0; foreach (char ch in word) { if (ch == '(') pr++; else if (ch == ')' && --pr < 0 && d0 == 0) return false; }
+        return pr <= 0;
+    }
+
     /// <summary>(2415) 局所関数の宣言と読まない語：when・and・or・is・in の後ろの 〈Help() =>〉は式の一部で宣言でない＝赤のまま（型の語に数えると、呼びを自分の物と読んで見のがす）。</summary>
     [Fact]
     public void M19_型の語でない語の後ろの式は局所関数の宣言と読まない()
@@ -506,5 +520,12 @@ public class InstrumentsCollectionGuardTests
         string t = Case(HelpA, "");
         foreach (var w in new[] { "when", "and", "or", "is", "in" }) Red(t, "var q = k switch { 1 " + w + " Help() => 1, _ => 2 };");
         Green(t, "int Help() => 1; var q = k switch { 1 when Help() => 1, _ => 2 };");   // 本当に宣言してあれば緑
+        // (2423) 型の語でない記号の後ろ：when n > Help() => ・when n> Help() => ・when n < Help() => は式の一部＝赤。型の語が記号を含む正しい宣言（山かっこの中の組・組の配列・名前空間つきの配列）は緑
+        Red(t, "var q = k switch { 1 when n > Help() => 1, _ => 2 };"); Red(t, "var q = k switch { 1 when n> Help() => 1, _ => 2 };"); Red(t, "var q = k switch { 1 when n < Help() => 1, _ => 2 };");
+        Red(t, "var q = k switch { 1 when n <> Help() => 1, _ => 2 };");   // 記号だけの語でも対は合う＝頭の縛り（字か下線）で外す
+        Green(t, "System.Collections.Generic.List<(int, int)> Help() => new(); var q = Help();");
+        Green(t, "List<(int,int)> Help() => new(); var q = Help();"); Green(t, "(int,int)[] Help() => new (int,int)[0]; var q = Help();");
+        Green(t, "Discovery.Terms[] Help() => new Discovery.Terms[0]; var q = Help();"); Green(t, "Dictionary<string, string> Help() => new(); var q = Help();");
+        Green(t, "List<int> Help() { return new(); } var q = Help();"); Green(t, "string? Help() => null; var q = Help();");
     }
 }
