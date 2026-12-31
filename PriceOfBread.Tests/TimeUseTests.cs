@@ -207,16 +207,40 @@ public class TimeUseTests
             foreach (var line in text.Split('\n'))
             {
                 if (line.Contains("TimeUseOf") || line.Contains("TimeSharesOf") || line.Contains("LaborSupply.TimeOf(")) Assert.Fail($"{name} が時間の帳の読み口を呼ぶ（画面と計器だけが読む）: {line.Trim()}");
-                int at = line.IndexOf("SubsistenceUnits", System.StringComparison.Ordinal);
-                if (at < 0) continue;
-                n++;
-                string after = line[(at + "SubsistenceUnits".Length)..].TrimStart();
-                Assert.True(name == "EconomyStep.cs" && after.StartsWith("= ") && !after.StartsWith("=="), $"{name} が SubsistenceUnits を書く以外に触る: {line.Trim()}");
+                // (2419) 1 行の最初の出現だけでなく全ての出現を見る（書いた後に読む形を同じ行で並べても見のがさない）
+                foreach (var bad in SubsistenceTouches(name, line, ref n)) Assert.Fail(bad);
             }
             if (name == "EconomyStep.cs") Assert.Equal(2, n);   // 月の頭の 0 埋めと自給の割合を書く行の隣だけ
         }
         string lab = File.ReadAllText(Path.Combine(root, "LaborSupply.cs"));
         Assert.Equal(1, lab.Split("p.SubsistenceUnits").Length - 1);   // 読むのは TimeUseOf の 1 か所だけ
+    }
+
+    /// <summary>(2419) T12 の読み：1 行の中の SubsistenceUnits の全ての出現を数え（n へ足す）、書く形（EconomyStep.cs の 〈= 〉）でない出現ごとに文を返す。</summary>
+    internal static List<string> SubsistenceTouches(string name, string line, ref int n)
+    {
+        var bad = new List<string>();
+        const string Key = "SubsistenceUnits";
+        for (int at = line.IndexOf(Key, System.StringComparison.Ordinal); at >= 0; at = line.IndexOf(Key, at + Key.Length, System.StringComparison.Ordinal))
+        {
+            n++;
+            string after = line[(at + Key.Length)..].TrimStart();
+            if (!(name == "EconomyStep.cs" && after.StartsWith("= ") && !after.StartsWith("=="))) bad.Add($"{name} が SubsistenceUnits を書く以外に触る: {line.Trim()}");
+        }
+        return bad;
+    }
+
+    [Fact]
+    public void T12b_読みの番人は1行の全ての出現を見る()
+    {
+        int n = 0;
+        Assert.Empty(SubsistenceTouches("EconomyStep.cs", "p.SubsistenceUnits = 0;", ref n)); Assert.Equal(1, n);
+        Assert.Empty(SubsistenceTouches("EconomyStep.cs", "a.SubsistenceUnits = 0; b.SubsistenceUnits = 1;", ref n)); Assert.Equal(3, n);   // 書く所が 1 行に 2 つ＝2 と数える
+        n = 0; Assert.Single(SubsistenceTouches("EconomyStep.cs", "p.SubsistenceUnits = 0; x = p.SubsistenceUnits + 1;", ref n)); Assert.Equal(2, n);   // 書いた後に同じ行で読む＝最初の出現だけでは見のがす
+        n = 0; Assert.Single(SubsistenceTouches("EconomyStep.cs", "x = p.SubsistenceUnits; p.SubsistenceUnits = 1;", ref n));
+        n = 0; Assert.Single(SubsistenceTouches("EconomyStep.cs", "if (p.SubsistenceUnits == 0) p.SubsistenceUnits = 1;", ref n));
+        n = 0; Assert.Single(SubsistenceTouches("Other.cs", "p.SubsistenceUnits = 0;", ref n));
+        n = 0; Assert.Empty(SubsistenceTouches("EconomyStep.cs", "int y = 1;", ref n)); Assert.Equal(0, n);
     }
 
     // ---- 計器 timeuse_s ----

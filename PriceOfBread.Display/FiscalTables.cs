@@ -97,7 +97,7 @@ public static class FiscalTables
         // 軍事費の器（段×器の割合×使える歳入＋戦時段の割合×借入の余地）から兵士の給与の請求を引いた残り＝装備の上限（エンジンの Military.EnvelopeAt と同じ 1 本）
         double mil = Military.MonthlyClaimForecast(w, c, Government.MilitaryTotalTarget(w, w.Policy));   // (2234) 給与＋陸＋海＋幹部（本体と同じ割り当て・旧は枠の全額）
         double budgetBase = net + Math.Max(0, tariffGross) + f.StateMonopolyMonthly;   // 基数＝税＋正の関税＋専売の益（Fiscal.Step の budgetBase と同じ）
-        double admin = c.AdminBudgetFrac.Value * w.Policy.AdminSpendingTarget * budgetBase * Fiscal.AdminDistanceMean(w);
+        double admin = Fiscal.AdminClaim(w, c, w.Policy.AdminSpendingTarget, budgetBase);
         // 実績の行政費には上下水道の払いが入っている＝見込みにも足す（月初の決算と同じ関数・先月の歳入の所だけ見込みの歳入に替える。国庫が溜まりの線を超える月だけ、線の兵の給与の分が違う＝決算は給与の請求を 0 に戻してから線を引き、ここは先月の給与の請求で引く）
         double nationPop = w.TotalPopulation, spendable = w.SpendableRevenueOf(budgetBase);
         foreach (var rg in w.Regions) admin += Fiscal.WaterBudget(w, rg, w.Policy.AdminSpendingTarget, spendable, nationPop);
