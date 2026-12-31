@@ -33,7 +33,7 @@ public class HealthcareLiteracyGateTests
         w.Discovered[Germ] = b.Known;
         foreach (var p in w.AllPops()) { p.Literacy = b.Literacy; p.HealthFill = b.Fill; }
         foreach (var r in w.Regions) { Set(r, "", b.Old); Set(r, Clean, b.New); }
-        w.SocialSecurity = b.SocialSecurity; w.FiscalFundingRatio = new Share(b.Funding); w.WorkHoursValue = 12;   // 12 時間＝労働時間の倍 1
+        w.SocialSecurity = b.SocialSecurity; w.FiscalFundingRatio = new Share(b.Funding);
         if (b.Gov is { } g) w.Polity = g;
         Assert.True(w.AllPops().Count(p => p.Size > 1e-9) >= 3, "前提：仏に人の居る POP が 3 つ以上");
         w.DiagHealthcare = double.NaN;   // 人口の段が書かなければ NaN のまま＝下の Assert で赤

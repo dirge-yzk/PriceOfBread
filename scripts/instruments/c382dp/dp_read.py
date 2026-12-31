@@ -1,6 +1,6 @@
 # (2406) 診療の作り方＋開幕の元の人口（線 dp）の読み手。基線の表（計器つきの M と S11 が必ず書く表）だけから、止める線 4・5・6・7・9・10・11・12 と、線 2 の弱い版、読む線 r1・r4・r5 を読む。
 #   python -I -X utf8 dp_read.py <M の生> <S11 の生> [--base <基準の M> <基準の S11>] [--cost <M の .cost> <S11 の .cost>] [--fold <置き場>]
-#   (2415) --base を省くと基準は D:/PoB_work/keep_2405 の base_ins と a11（古い基線＝その keep が外れたら必ず --base を渡す）。--fold は 1 本ごとの畳みの置き場（同じ置き場は生が同じ時だけ使い回す）。
+#   (2420) --base を省くと基準は D:/PoB_work/keep_2420 の base_ins と a11（今の基線。替わった合流がこの行と既定を直す・その keep が外れたら必ず --base を渡す）。--fold は 1 本ごとの畳みの置き場（同じ置き場は、元の表の大きさと時刻が畳みの印と同じ時だけ使い回す）。
 #   --cost は線 7 の計算量の読みに要る：M と S11 の .cost の〈推定の計算量（1試合）〉の平均が 280 秒（MultiNationSim.cs の BudgetLimitEstSeconds の写し）を超えたら保留。渡さない時は線 7 を読まず、結びの末尾に〈決められない：線 7〉と書いて終了 2（保留の線に当たれば 1 が先）。
 #   両方の経路の確かめは check_cost.sh（渡す側＝終了 0 と線 7 の行・渡さない側＝終了 2 と〈--cost が無い〉）。
 #   元＝E:/PoB_work/popfix80/arms80_read.py（線・数え方・終了の番号は同じ）。計器の列が違うので、読む元だけを替えた：
@@ -23,10 +23,16 @@ def rows(D, t, s, cols):
             if len(v) != len(h): raise SystemExit(f'{t}_s{s}：列の数が違う {len(v)}／{len(h)}')
             yield [v[i] for i in ix]
 
+SRC = ('nation', 'popyear', 'epi', 'engineer', 'mbilln')
+def stamp(D, s): return {t: [(q := os.stat(p)).st_size, q.st_mtime_ns] for t in SRC if os.path.exists(p := f'{D}/{t}_s{s}.tsv')}   # (2419) 元の表の大きさと時刻。無い表は印に出ない
+def cached(p, k):
+    try: o = json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError): return None
+    return o if o.get('stamp') == k else None   # 印の無い古い畳みは 1 度だけ畳み直す
 def fold(a):
     D, s, cache = a
-    p = f'{cache}/{re.sub(r"[^A-Za-z0-9]+", "_", D)}_s{s}.json' if cache else None
-    if p and os.path.exists(p): return s, json.load(open(p, encoding='utf-8'))
+    p = f'{cache}/{re.sub(r"[^A-Za-z0-9]+", "_", D)}_s{s}.json' if cache else None; k = stamp(D, s)
+    if p and os.path.exists(p) and (c := cached(p, k)) is not None: return s, c
     bad = [0]
     def F(x):
         v = float(x)
@@ -52,7 +58,8 @@ def fold(a):
         q = int(q)
         if q > 0: care[f'{y}|{g}'] = F(c) / q * F(p1) / q; term[f'{y}|{g}'] = F(h) / q; doc[y] = doc.get(y, 0) + F(d) / q; over += y == '1783' and F(p1) > F(cap)
     o = {'quarters': len(W), 'last': max(W), 'W': {str(1783 + q // 4): v for q, v in W.items() if q % 4 == 3}, 'N': {k: sum(v) / len(v) for k, v in N.items()}, 'short': SH, 'jump': J, 'fam': fam, 'epi': ep,
-         'known': kn, 'care': care, 'term': term, 'doc': doc, 'over': over, 'bad': bad[0]}
+         'known': kn, 'care': care, 'term': term, 'doc': doc, 'over': over, 'bad': bad[0], 'stamp': k}
+    if stamp(D, s) != k: raise SystemExit(f'種 {s}：畳む間に生が変わった')
     if p: json.dump(o, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
     return s, o
 
@@ -60,7 +67,7 @@ def main():
     A = sys.argv[1:]; opt = {}
     for k in ('--base', '--cost', '--fold'):
         if k in A: i = A.index(k); n = 1 if k == '--fold' else 2; opt[k] = A[i + 1:i + 1 + n]; del A[i:i + 1 + n]
-    MI, SI = A; BM, BS = opt.get('--base', ['D:/PoB_work/keep_2405/base_ins', 'D:/PoB_work/keep_2405/a11']); cache = opt.get('--fold', [None])[0]
+    MI, SI = A; BM, BS = opt.get('--base', ['D:/PoB_work/keep_2420/base_ins', 'D:/PoB_work/keep_2420/a11']); cache = opt.get('--fold', [None])[0]
     if cache: os.makedirs(cache, exist_ok=True)
     job = [(D, s, cache) for D, Z in ((BM, range(1, 11)), (BS, range(11, 21)), (MI, range(1, 11)), (SI, range(11, 21))) for s in Z]
     with Pool(int(os.environ.get('DP_POOL', '4'))) as p: R = p.map(fold, job, chunksize=1)
