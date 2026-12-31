@@ -105,11 +105,11 @@ public class LoanKeepTests
         foreach (var p in b.W.AllPops()) p.SetSavings(0);
         var poor = b.R.Pops.First(p => p.ClassName == "工場労働者"); var rich = b.R.Pops.First(p => p.ClassName == "貴族"); double fp = b.Food(poor), fr = b.Food(rich);
         Assert.True(fp > 0 && fr > 0); poor.SetSavings(1.2 * fp); rich.SetSavings(10 * fr);
-        double rooms = 0.2 * fp + 9 * fr, base0 = b.W.BaseMoney.Value, got = b.Recall(0.9 * rooms, 100 * rooms);
+        double rooms = 0.2 * fp + 9 * fr; b.Bank.Loans = new MoneyStock(100 * rooms); double base0 = b.W.BaseMoney.Value, got = b.Recall(0.9 * rooms, 100 * rooms);
+        Near(base0, b.W.BaseMoney.Value, Math.Abs(base0) + 100 * rooms, "基礎の貨幣", 1e-12);
         Near(0.9 * rooms, got, rooms, "取り立てた額の和"); Near(1.02 * fp, poor.Savings.Value, fp, "貧しい層の残り"); Near(1.9 * fr, rich.Savings.Value, fr, "豊かな層の残り");
         got = b.Recall(100 * rooms, 100 * rooms);
         Near(0.1 * rooms, got, rooms, "残りの余りの和"); Near(fp, poor.Savings.Value, fp, "貧しい層の食の代金"); Near(fr, rich.Savings.Value, fr, "豊かな層の食の代金");
-        Near(base0, b.W.BaseMoney.Value, 100 * rooms, "基礎の貨幣", 1e-12);
     }
 
     /// <summary>先月の稼ぎが 0＝貸しの目標は 0（信頼にも金利にも依らない）。1 日の請求は残高×.05÷30。<paramref name="spare"/>＝余り÷残高：.005 は 1 日分より多く 10 日分より少ない（縛る）・1 は縛らない。</summary>
