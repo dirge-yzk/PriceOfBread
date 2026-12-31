@@ -298,7 +298,7 @@ public sealed partial class InternationalMarket
         public List<(int user, int owner, Region r)> TransitUses = [];
         public Good?[] GoodById = [];
         public double[] ExRate = [], Tar = [], Corn = [], ShipShare = [], ImportVal = [], ExportVal = [], PartnerStd = [], PartnerBal = [], PartnerTot = [];
-        public bool[] NatAnyHostile = [], SuezOkN = [], PanOkN = [], Ok = [], EnemyPair = [];
+        public bool[] Thaw = [], NatAnyHostile = [], SuezOkN = [], PanOkN = [], Ok = [], EnemyPair = [];
         public double[][] NatHostility = [], ImpTop = [], ExpTop = [], ExpByGood = [], ImpByGood = [];
         public TrEntry[] Tr = new TrEntry[512];
         public int[] SeaNodeOf = [], LandNode = [], NextS = [], CandS = [], PendS = [], RmS = [];
@@ -353,13 +353,13 @@ public sealed partial class InternationalMarket
         }
     }
     [System.ThreadStatic] private static ClearScratch? _clearScratch;
-    /// <summary>海が使えない組（売り手 s・買い手 b）を陸の道で見積もり直す：距離＝道の実の km の半分×両端の陸の倍率の和、着値の倍＝同じ式。陸でつながらなければ false。</summary>
-    private static bool LandFare(KmScratch ks, int s, int b, int ix, double margin, double weightAdd, double risk, double wedge, double block, out double km, out double fac)
+    /// <summary>海が使えない組（売り手 s・買い手 b）を陸の道で見積もり直す：距離＝道の実の km の半分×両端の陸の倍率の和、着値の倍＝同じ式（海の危険と主食の封鎖は海の道の費用＝陸には掛けない）。陸でつながらなければ false。</summary>
+    private static bool LandFare(KmScratch ks, int s, int b, int ix, double margin, double weightAdd, double wedge, out double km, out double fac)
     {
         km = fac = 0;
         if (!ks.LandHalfKm(s, b, ix, out double half)) return false;
         km = half * (ks.K[s] + ks.K[b]);
-        fac = FareFactor(Surcharge(margin, weightAdd, km, risk), wedge, block);
+        fac = FareFactor(Surcharge(margin, weightAdd, km, 0.0), wedge, 0.0);
         return true;
     }
     /// <summary>候補 k を消す（末尾を詰める）。戻り値＝新しい候補の数。</summary>
@@ -799,12 +799,12 @@ public sealed partial class InternationalMarket
         var mktOf = ClearScratch.Fit(ref sc.MktOf, tc); var lpOf = ClearScratch.Fit(ref sc.LpOf, tc);
 
         int idleN = c.ClearingIdleSearchQuarters >= 2 && !nations[0].World.WarmupFrozen ? (int)Math.Min(c.ClearingIdleSearchQuarters, 1e6) : 0;
-        uint idleQ = 0; uint[] idleKey = sc.IdleKey, idleGoodKey = sc.IdleGoodKey;
+        uint idleQ = 0; uint[] idleKey = sc.IdleKey, idleGoodKey = sc.IdleGoodKey; bool[] thaw = ClearScratch.Fit(ref sc.Thaw, tc);   // thaw＝使う港が前の四半期の季節で凍っていて、今の四半期は海が開いている州（凍りの式から導く）
         if (idleN > 0)
         {
             idleQ = (uint)clearingQuarter;
             idleKey = ClearScratch.Fit(ref sc.IdleKey, tc);
-            for (int t0 = 0; t0 < tc; t0++) idleKey[t0] = IdleNameKey(tr[t0].r.Name);
+            for (int t0 = 0; t0 < tc; t0++) { idleKey[t0] = IdleNameKey(tr[t0].r.Name); thaw[t0] = tr[t0].seaOk && Climate.PortFrozen(tr[t0].lat, tr[t0].lon, (clearingQuarter + Calendar.QuartersPerYear - 1) % Calendar.QuartersPerYear); }
             idleGoodKey = ClearScratch.Fit(ref sc.IdleGoodKey, gc);
             FillIdleGoodKeys(goodById, gc, idleGoodKey);
         }
@@ -895,7 +895,7 @@ public sealed partial class InternationalMarket
                 {
                     uint hh = idleKey[t] ^ (idleGoodKey[g] * 0x9E3779B1u); hh ^= hh >> 15; hh *= 0x2C1B3C6Du; hh ^= hh >> 12;   // (1845) 順番の札の財の項は財の名の鍵（FillIdleGoodKeys）＝財の番号に依らない
                     bool inTurn = (hh + idleQ) % (uint)idleN == 0;
-                    bool wakeThr = !(tr[t].r.LastTradeThrottle >= 1.0);
+                    bool wakeThr = !(tr[t].r.LastTradeThrottle >= 1.0) || thaw[t];   // 前の四半期に海の容量で詰まった州か、港の氷が解けた州（凍った四半期の律速率は 1）は、番でない行も探す
                     if (!inTurn && !wakeThr) { if (MultiNationSim.TimeOn) CntIdleSkips++; if (ts is not null) ts.Outcome(Instruments.TsOutIdle); m.ClearFailLp = lp; continue; }
                     if (inTurn && !wakeThr) potW = idleN;
                 }
@@ -945,7 +945,7 @@ public sealed partial class InternationalMarket
                 int rowBase = t * tc; bool hostileRow = natAnyHostile[ni];
                 double tMargin = c.TransportMargin, blockStaple = c.BlockadeStapleBias; bool stapleTier = gd.Tier == GoodTier.Staple;
                 bool buyerSea = SeaOpen(capLeft[t], Wg), seaCut = false;   // buyerSea＝買い手に海の残りがある・seaCut＝海が使えず陸でもつながらない売り手を捨てた（計器の出口の理由だけが読む）
-                int rmN = 0; double wantSellQ = 0, wantBuyQ = 0, wantSellPay = 0, wantBuyPay = 0, wantStock = double.NaN;   // 外した荷の数・この行で売り手の側と買い手の側に立てた通らなかった量とその払い・海が使えたら買いたかった所の在庫（行で 1 度）
+                int rmN = 0; double wantSellQ = 0, wantBuyQ = 0, wantSellPay = 0, wantBuyPay = 0, wantStock = double.NaN, sellBackQ = 0, sellBackPay = 0, buyBackQ = 0, buyBackPay = 0;   // 外した荷の数・この行で売り手の側と買い手の側に立てた通らなかった量とその払い・（〜Back＝側ごとの、立てた後に陸へ替わって着いた量とその払い）・海が使えたら買いたかった所の在庫（行で 1 度）
                 bool insOnC = Instruments.On;
                 double baseMul = 1 + c.TransportMargin;
                 double lbMul = baseMul + Math.Min(wedge, 0.0);
@@ -992,16 +992,16 @@ public sealed partial class InternationalMarket
                                 int pix = rowBase + psn;
                                 double pkm = kmTabL[pix];
                                 if (!(pkm >= 0)) pkm = KmOf(psn, t);
-                                double prisk = 0;
-                                if (hostileRow) { double rc = riskTabL[pix]; prisk = rc >= 0 ? rc : PairRisk(psn, t); }
+                                byte proad = kmLandL[pix] ? RoadLand : RoadSea; double prisk = 0;   // 海の危険と主食の封鎖は海の道だけに掛かる
+                                if (hostileRow && proad == RoadSea) { double rc = riskTabL[pix]; prisk = rc >= 0 ? rc : PairRisk(psn, t); }
                                 double pbb = stapleTier ? blockStaple * prisk : 0.0;
                                 double pfac = FareFactor(Surcharge(tMargin, weightAdd, pkm, prisk), pw2, pbb);
+                                if (prisk > 0 && LandFare(ks, psn, t, pix, tMargin, weightAdd, pw2, out double pkmR, out double pfacR) && pfacR < pfac) { proad = RoadLand; pkm = pkmR; pfac = pfacR; }   // 危険を足した海より陸が安ければ、初めから陸の道
                                 double pdel = pselP * pfac;
-                                byte proad = kmLandL[pix] ? RoadLand : RoadSea;
                                 if (proad == RoadSea && !(buyerSea && SeaOpen(capLeft[psn], Wg)))
                                 {
                                     if (!thin && pdel < double.MaxValue) rmN = AddCut(sc, rmN, ps, pdel, pkm);
-                                    if (LandFare(ks, psn, t, pix, tMargin, weightAdd, prisk, pw2, pbb, out double pkmL, out double pfacL)) { proad = RoadLandFromSea; pkm = pkmL; pfac = pfacL; pdel = pselP * pfac; }
+                                    if (LandFare(ks, psn, t, pix, tMargin, weightAdd, pw2, out double pkmL, out double pfacL)) { proad = RoadLandFromSea; pkm = pkmL; pfac = pfacL; pdel = pselP * pfac; }
                                     else { if (pdel < lp) seaCut = true; pdel = double.MaxValue; }
                                 }
                                 if (pdel < double.MaxValue)
@@ -1058,17 +1058,17 @@ public sealed partial class InternationalMarket
                             int ix = rowBase + sn;
                             double km2 = kmTabL[ix];
                             if (!(km2 >= 0)) km2 = KmOf(sn, t);
-                            double risk2 = 0;
-                            if (hostileRow) { double rc = riskTabL[ix]; risk2 = rc >= 0 ? rc : PairRisk(sn, t); }
+                            byte road2 = kmLandL[ix] ? RoadLand : RoadSea; double risk2 = 0;   // 海の危険と主食の封鎖は海の道だけに掛かる
+                            if (hostileRow && road2 == RoadSea) { double rc = riskTabL[ix]; risk2 = rc >= 0 ? rc : PairRisk(sn, t); }
                             double bb2 = stapleTier ? blockStaple * risk2 : 0.0;
                             double fac2 = FareFactor(Surcharge(tMargin, weightAdd, km2, risk2), wS2, bb2);
+                            if (risk2 > 0 && LandFare(ks, sn, t, ix, tMargin, weightAdd, wS2, out double km2R, out double fac2R) && fac2R < fac2) { road2 = RoadLand; km2 = km2R; fac2 = fac2R; }   // 危険を足した海より陸が安ければ、初めから陸の道（海で運びたかった荷ではない）
                             double del2 = selP * fac2;
                             if (lbAuditOn && !double.IsNaN(lbAud)) LbAudit(lbAud, del2, lp, t, sn);
-                            byte road2 = kmLandL[ix] ? RoadLand : RoadSea;
                             if (road2 == RoadSea && !(buyerSea && SeaOpen(capLeft[sn], Wg)))
                             {   // 海が使えない：海の着値を外した荷へ控え、陸でつながれば陸の着値で候補に入れる（陸の着値≧海の着値≧下界＝打ち切りはそのまま正しい）
                                 if (!thin && del2 < double.MaxValue) rmN = AddCut(sc, rmN, s2, del2, km2);
-                                if (LandFare(ks, sn, t, ix, tMargin, weightAdd, risk2, wS2, bb2, out double km2L, out double fac2L)) { road2 = RoadLandFromSea; km2 = km2L; fac2 = fac2L; del2 = selP * fac2; }
+                                if (LandFare(ks, sn, t, ix, tMargin, weightAdd, wS2, out double km2L, out double fac2L)) { road2 = RoadLandFromSea; km2 = km2L; fac2 = fac2L; del2 = selP * fac2; }
                                 else { if (del2 < lp) seaCut = true; del2 = double.MaxValue; }
                             }
                             if (del2 < double.MaxValue)
@@ -1084,7 +1084,7 @@ public sealed partial class InternationalMarket
                         bestKmA = bestPos >= 0 ? candK![bestPos] : 0;
                         if (rmN > 0)
                         {   // 海が使えずに通らなかった量（四半期の最初の清算だけ＝rmN が正）：外した荷のうち海の着値が〈選んだ最良の着値と買い手の値段の小さい方〉より安い物を、安い順（同じなら番号の順）に見る。陸の方が安ければ海で運びたかった荷は無い。
-                            // 売り手の側は望まれた量へ足し（財の終わりに出せた量で締める）、買い手の側は買い手の海が使えない時だけ直に書く。どちらも行の和は欲しい量 want を超えず、払いの和は残りの予算を超えない。1 度見た物は見直さない。
+                            // 売り手の側は望まれた量へ足し（財の終わりに出せた量で締める）、買い手の側は買い手の海が使えない時だけ直に書く。どちらも行の和は欲しい量（wantS・wantB）を超えず、払いの和は残りの予算を超えない。1 度見た物は見直さない。
                             double lim = Math.Min(bestDelA, lp), feeB = portOwner[t] is not null ? c.PortFeeRate : 0.0;
                             if (double.IsNaN(wantStock))
                             {   // 欲しい所の在庫：必要の側（自分の値段で読む）と、外した荷のうち一番安い払いで止まる在庫（成約と同じ先読み）の小さい方
@@ -1097,10 +1097,10 @@ public sealed partial class InternationalMarket
                                     if (wantStock > m.Stock) { if (!aheadOn) { ahead.Begin(goodsK[ni], m, gd.RefPrice * tr[t].r.PriceLevel); aheadOn = true; } wantStock = ahead.StockAt(m.Stock, wantStock, payMin); }
                                 }
                             }
-                            double want = Math.Max(0, wantStock - m.Stock);   // 選べる荷が 1 つも無い間は NaN＝下の比べは全て偽
+                            double wantS = Math.Max(0, wantStock - (m.Stock - sellBackQ)), wantB = Math.Max(0, wantStock - (m.Stock - buyBackQ));   // 陸へ替わって着いた荷はもう立っている＝在庫と予算から 2 度引かない。選べる荷が 1 つも無い間は NaN＝下の比べは全て偽
                             while (true)
                             {
-                                bool needS = want - wantSellQ > 0, needB = !buyerSea && want - wantBuyQ > 0;
+                                bool needS = wantS - wantSellQ > 0, needB = !buyerSea && wantB - wantBuyQ > 0;
                                 int pick = -1;
                                 for (int k = 0; k < rmN; k++)
                                 {
@@ -1113,13 +1113,13 @@ public sealed partial class InternationalMarket
                                 if (needS && (rmSeen[pick] & 1) == 0)
                                 {
                                     rmSeen[pick] |= 1;
-                                    double q = Math.Min(Math.Min(left[ps], (budget[t] - wantSellPay) / unitP), want - wantSellQ);
+                                    double q = Math.Min(Math.Min(left[ps], (budget[t] + sellBackPay - wantSellPay) / unitP), wantS - wantSellQ);
                                     if (q > 0) { seaWant[ps] += q; seaWantW[ps] += q * potW; seaWantH[ps] += q * potW * ks.SeaKm(pn, t, rowBase + pn); wantSellQ += q; wantSellPay += q * unitP; }
                                 }
                                 if (needB && (rmSeen[pick] & 2) == 0)
                                 {
                                     rmSeen[pick] |= 2;
-                                    double q = Math.Min(Math.Min(left[ps], (budget[t] - wantBuyPay) / unitP), want - wantBuyQ);
+                                    double q = Math.Min(Math.Min(left[ps], (budget[t] + buyBackPay - wantBuyPay) / unitP), wantB - wantBuyQ);
                                     if (q > 0) { double kmP = ks.SeaKm(pn, t, rowBase + pn); potNew[t] += q * Wg * potW; seaHaulNew[t] += q * Wg * potW * kmP * 0.5; wantBuyQ += q; wantBuyPay += q * unitP; ls?.BuyerCut(t, q * Wg * potW, kmP); }
                                 }
                             }
@@ -1221,7 +1221,7 @@ public sealed partial class InternationalMarket
                     double payA = (vA + frG) / exRate[ni];
                     double dutyPay = vA * dutyA / exRate[ni];
                     double feePay = vA * (portT + portS) / exRate[ni];
-                    payHouse[t] += payA + feePay; payTariff[t] += dutyPay; budget[t] -= payA + dutyPay + feePay;
+                    payHouse[t] += payA + feePay; payTariff[t] += dutyPay; budget[t] -= payA + dutyPay + feePay; if (candR[bestPos] == RoadLandFromSea) { sellBackQ += qA; sellBackPay += payA + dutyPay + feePay; if (!buyerSea) { buyBackQ += qA; buyBackPay += payA + dutyPay + feePay; } }   // 買い手の海が開いている間の荷は、買い手の側に立っていない
                     double recvA = vA / exRate[siA];
                     rev[snA] += recvA;
                     if (crossA) { revX[snA] += recvA; expReg[snA] += recvA; }
@@ -1266,8 +1266,8 @@ public sealed partial class InternationalMarket
                             if (candR[k] != RoadSea || !(buyerOut || candS[k] == cutS)) continue;
                             int s3 = candS[k], sn3 = sellers[s3].Node, ix3 = rowBase + sn3;
                             if (!thin) rmN = AddCut(sc, rmN, s3, candD![k], candK![k]);
-                            double risk3 = hostileRow ? PairRisk(sn3, t) : 0.0;
-                            if (!LandFare(ks, sn3, t, ix3, tMargin, weightAdd, risk3, tr[sn3].nation == ni ? 0.0 : wedge, stapleTier ? blockStaple * risk3 : 0.0, out double km3, out double fac3)) { if (candD![k] < lp) seaCut = true; candN = DropCand(sc, candN, k); continue; }
+                            // 海の候補は〈危険を足した海の着値≦陸の着値〉の組だけ＝替えた後の着値は下がらない
+                            if (!LandFare(ks, sn3, t, ix3, tMargin, weightAdd, tr[sn3].nation == ni ? 0.0 : wedge, out double km3, out double fac3)) { if (candD![k] < lp) seaCut = true; candN = DropCand(sc, candN, k); continue; }
                             candK![k] = km3; candF![k] = fac3; candD![k] = sellers[s3].Price * fac3; candR[k] = RoadLandFromSea;
                         }
                 }
