@@ -37,8 +37,8 @@ public class MeritRiseRatioTests
                     || i == rr.ArtisanPopIndex || (i == rr.MerchantPopIndex && !ReferenceEquals(rr, reg)))
                     rr.Pops[i].SetSavings(0);
         var mt = reg.Pops[reg.MerchantPopIndex];
-        foreach (var p in reg.Pops) p.Debt = default;   // 借り 0 の盤（手の式の持ち金は貯蓄だけ。四半期の末に、前の月の荷の借りが残る州が在る）
         mt.EarnedPerMonth = new MoneyPerMonth(0); mt.LastEarnedPerMonth = new MoneyPerMonth(0);   // 旧の線を平民の平均だけで決める
+        foreach (var p in reg.Pops) p.Debt = default;   // 持ち金＝貯蓄−借り。四半期の最後の月に着いた荷の手形は商人の借りに残る＝手の式が貯蓄だけで書けるよう、借り 0 を盤で置く（借りの在る形は G8）
         return (w, reg);
     }
 
@@ -263,6 +263,23 @@ public class MeritRiseRatioTests
             probes++;
         }
         Assert.Equal(2, probes);   // 対照：職人と専門職の両方を調べた
+    }
+
+    /// <summary>G8：借りの在る層の持ち金は貯蓄−借り（昇る層の a も、資本家の値打ちの和 W も）。荷の手形が残る商人は、貯蓄だけの式より昇る人数が少ない。借りを数えない壊しで赤。</summary>
+    [Fact]
+    public void G8_借りは持ち金から引いて昇る人数を決める()
+    {
+        var (w, r) = Board();
+        PlaceMerchant(w, r, 1.0);
+        var c = w.Coef; var mt = r.Pops[r.MerchantPopIndex]; var cap = r.Pops[r.InvestorPopIndex];
+        double m0 = mt.Size, sav = mt.Savings.Value, seats = HandSeats(r) * SeatPrice(r, c), worth = cap.Savings.Value + seats, rate = c.CapitalRiseRatePerQuarter.Value;
+        Assert.True(sav > 0 && worth > 0, $"前提：商人の貯蓄 {sav:R} と資本家の値打ちの和 {worth:R} が正");
+        mt.Debt = new MoneyStock(0.5 * sav); cap.Debt = new MoneyStock(0.25 * worth);
+        double exp = Hand(rate, m0, 0.5 * sav / m0, cap.Size, 0.75 * worth), noDebt = Hand(rate, m0, sav / m0, cap.Size, worth);
+        Meritocracy.Step(w, c);
+        double d = m0 - r.Pops[r.MerchantPopIndex].Size;
+        Near(exp, d, "借りの在る商人と資本家");
+        Assert.True(d < noDebt * (1 - 1e-6), $"借りが昇る人数を減らさない（{d:R}・借り 0 なら {noDebt:R}）");
     }
 
     /// <summary>式の端（純関数）：W≦0 は率×人数・a が NaN か 0 以下は 0・a が巨大でも NaN にならない。</summary>

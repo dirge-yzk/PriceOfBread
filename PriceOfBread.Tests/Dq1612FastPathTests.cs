@@ -102,7 +102,7 @@ public class Dq1612FastPathTests
         var key = typeof(Diplomacy).GetMethod("Key", BindingFlags.NonPublic | BindingFlags.Static)!;
         alliance.Add((long)key.Invoke(null, [jp, am])!); alliance.Add((long)key.Invoke(null, [jp, gb])!);   // 日は米と英の同盟国（英が日の側の力を足す＝日は参戦を見送らない）
         gb.IsPlayer = true;   // 侵略は仏と日だけが試みる（AI の標的選択は !IsPlayer）
-        gb.Military = 0.3; jp.Military = 0.001;
+        gb.Military = 0.3; jp.Military = 0.001; fr.Military = jp.Military + gb.Military;   // 仏の軍も盤で置く：日は〈仏の側の軍＞日の側の軍×AppeaseMilitaryRatio〉なら参戦を断る。Run(8) の軌道の値（仏が戦争をしたかで 0.33〜0.78）に任せると、その線 2.5×0.301＝0.7525 をまたぐ
         // (1826) c246rw ㊴ 軌道に依る前提の直し：仏の軍事ゲージが〈弱小の標的の兵力の門 InvadeMilitaryFactor×標的〉を米のほかにも越えると、仏は米より魅力の高い抽象の標的（植民地を持つ）を選ぶ。
         //   盤面の仏のゲージを、米以外の侵略できる弱小の標的の門の手前に置く（既に手前なら動かさない＝旧の軌道の種では盤面は同じ）。機構の主張（交戦中の組へ宥和を押さない）は変えない。
         var others = d.Powers.Where(q => q != fr && q != am && d.RankOf(q) == PowerRank.Minor && (q.Nation is not null || q.ColonyList.Count > 0)).ToList();
@@ -126,6 +126,7 @@ public class Dq1612FastPathTests
         Assert.True(fr.Nation.CanInvade(am, out string whyAm), $"前提が崩れた：仏が米を侵略できない（{whyAm}）");
         SetTension(d, jp, fr, 100);
         Assert.True(fr.Military > jp.Military * c.AppeaseMilitaryRatio && d.Tension(jp, fr) > c.FriendlyTensionMax, "前提が崩れた：日は仏に勝てず緊張は友好の上限より高い");
+        Assert.True(d.SideMilitary(fr, jp, c) <= d.SideMilitary(jp, fr, c) * c.AppeaseMilitaryRatio && d.Tension(jp, fr) >= d.AllyJoinThreshold(fr, c), "前提が崩れた：日は同盟国の英の軍を足せば参戦を断らない");
         var ai = typeof(Diplomacy).GetMethod("DiplomacyAI", BindingFlags.NonPublic | BindingFlags.Instance)!;
         // (2199) ㊴ 軌道に依る前提の直し：Run(8) の間に押した宥和と挑発のならしの残りを空にする（_alliance と同じく盤面で置く）。仏→日の宥和の残り −4.17 は開戦の前の物で、下の主張（交戦中の組へ押さない）に当たらない。
         //   日→仏の挑発の残りがあると日は宥和を押せず（ならしが空の時だけ押す）、この試験は交戦を見落としても緑になる＝空にすると主張が効く。
