@@ -2,8 +2,6 @@
 
 public static class Credit
 {
-    private const double HeatClampMax = 1.5;
-
     public static void Step(World w, Coefficients c, double? monthNominalGdp = null, int days = 1)
     {
         var bank = w.Bank;
@@ -21,9 +19,8 @@ public static class Credit
             }
             return popsLazy;
         }
-        double bondLoss = w.FiscalEnabled ? c.BondLossConfWeight * Math.Max(0, 1.0 - w.BondPrice) * PoliticalQuantities.Clamp01(Calendar.ToGdpYear(w.GovDebt, new MoneyPerYear(Math.Max(1.0, Calendar.PerMonthToPerYear(monthNominalGdp ?? w.NominalGdpPerMonth.Value)))).Value) : 0;
-        double overheatFragility = c.OverheatFragility * Math.Max(0, bank.Heat - c.OverheatFragilityThreshold);
-        double targetConf = PoliticalQuantities.Clamp01(1.0 - bondLoss - overheatFragility);   // 目標を下げるのは国債の評価損と過熱の脆さだけ（(1663) 不満度・景気後退・財政の不足・負債デフレの倍率は消した＝台帳 A058）
+        double bondLoss = w.FiscalEnabled ? c.BondLossConfWeight * (1.0 - w.BondPrice) * PoliticalQuantities.Clamp01(Calendar.ToGdpYear(w.GovDebt, new MoneyPerYear(Math.Max(1.0, Calendar.PerMonthToPerYear(monthNominalGdp ?? w.NominalGdpPerMonth.Value)))).Value) : 0;
+        double targetConf = PoliticalQuantities.Clamp01(1.0 - bondLoss);   // 目標を下げるのは国債の評価損だけ（値上がりした国債は 1 を超える分を 0〜1 が落とす）。所得の落ちは貸しの上限だけを通る（(2426) 二重計上の除去）
         double div = Calendar.DaysPerMonth;
         double spd = (targetConf < bank.Confidence ? c.PanicSpeed : c.ConfidenceSpeed) / div;
         if (days > 1) spd = Calendar.OverSteps(spd, days);
@@ -35,7 +32,6 @@ public static class Credit
         double maxLoans = t.MaxLoans, repayable = t.Repayable, targetLoans = t.Target;
         var home = w.Region;
         if (Instruments.On) { Instruments.CreditCap(w, t.ReserveCap, repayable, days); Instruments.InvfinCredit(w, 0); }
-        bank.Heat = maxLoans > 1e-9 ? PoliticalQuantities.ClampOr(bank.Loans.Value / maxLoans, 0, HeatClampMax, 0) : 0;
         if (w.Explain is { } exCredit)
         {
             exCredit.Reset("CreditTarget");

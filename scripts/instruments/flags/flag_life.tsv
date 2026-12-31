@@ -15,7 +15,6 @@ FertilityBase	1	重み	-	-	-
 ReservationWageRisePerDay	1	重み	-	-	-			
 MilitaryCadrePayRatio	1	重み	-	-	-			
 PolicyRateCapitalDraw	1	重み	-	-	-			
-OverheatFragilityThreshold	1	重み	-	-	-			
 ArrearsOnePredicate	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p03:98 ／ Fiscal.cs:194・:196・:286・InstrumentsArrears.cs:4 ／ 本位の停止の門を不履行と同じ述語に ／／ 3-1. 器（本文で名指し）
 CapitalDividendFromHostRent	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p03:119 ／ CapitalMarket.cs:117 ／ 外資の配当を受入国の地代から〈推測〉 ／／ 3-1. 器（本文で名指し）
 ResourceScarcityScale	1	重み	-	-	-			

@@ -43,7 +43,7 @@ public partial class GameViewModel
     private void InheritTurningPoints(GameViewModel prev)
     {
         (_prevPowerIds, _prevPolities, _prevEconState, _prevCivilWarKeys, _prevWars) = (prev._prevPowerIds, prev._prevPolities, prev._prevEconState, prev._prevCivilWarKeys, prev._prevWars);
-        (_prevDeval, _prevAusterity, _prevDepression, _prevHeatHot, _prevFamine) = (prev._prevDeval, prev._prevAusterity, prev._prevDepression, prev._prevHeatHot, prev._prevFamine);
+        (_prevDeval, _prevAusterity, _prevDepression, _prevFamine) = (prev._prevDeval, prev._prevAusterity, prev._prevDepression, prev._prevFamine);
         (_pfSuf, _pfEdu, _pfCen, _pfUni, _pfWh) = (prev._pfSuf, prev._pfEdu, prev._pfCen, prev._pfUni, prev._pfWh);
         (_pfChild, _pfWomenRights, _pfCorn, _pfLand, _pfSerf, _pfSS) = (prev._pfChild, prev._pfWomenRights, prev._pfCorn, prev._pfLand, prev._pfSerf, prev._pfSS);
         (_pfColSuf, _pfMigSuf, _pfOrderLow) = (prev._pfColSuf, prev._pfMigSuf, prev._pfOrderLow);

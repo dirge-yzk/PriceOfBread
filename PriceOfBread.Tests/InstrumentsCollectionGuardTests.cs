@@ -166,7 +166,7 @@ public class InstrumentsCollectionGuardTests
                     // (2411) ① 局所関数：型 n の関数の中の 〈型の語 名( 引数 ) {〉か〈=>〉は宣言。範囲は、それを直に囲む波かっこの行の内だけ（名前だけの呼び・return Help(); ・if (ok) Help(); は宣言でない）
                     bool LocalOwns(int tn0, int k)
                     {
-                        var rxLoc = new System.Text.RegularExpressions.Regex(@"(?<![\w.])(?!(?:return|new|else|await|throw|yield|case|using|if|while|for|foreach|switch|lock|when|and|or|is|in)\b)(?<tw>[A-Za-z_][\w<>\[\],?()]*|(?<=[)\[])[\w<>\[\],?]+)(?:\s*\.\s*\w+)*\s+" + mq + @"\s*(?:<[^<>()]*>)?\s*\([^()]*\)\s*(?:\{|=>)");
+                        var rxLoc = new System.Text.RegularExpressions.Regex(@"(?<![\w.])(?!(?:return|new|else|await|throw|yield|case|using|if|while|for|foreach|switch|lock|when|and|or|is|in)\b)(?<tw>[A-Za-z_][\w<>\[\],?()]*|(?<=[)\[])[\w<>\[\],?]+|(?<![\w)\]>])\((?:[^(),;{}=&|!+*/""']|\([^()]*\))+(?:,(?:[^(),;{}=&|!+*/""']|\([^()]*\))+)+\))(?:\s*\.\s*\w+)*\s+" + mq + @"\s*(?:<[^<>()]*>)?\s*\([^()]*\)\s*(?:\{|=>)");
                         for (int j = types[tn0].Decl; j <= Math.Min(types[tn0].End, s.Length - 1); j++)
                         {
                             string two = s[j] + "\n" + (j + 1 < s.Length ? s[j + 1] : "");
@@ -503,10 +503,11 @@ public class InstrumentsCollectionGuardTests
     }
 
     /// <summary>(2423) 型の語の山かっこと丸かっこの対：同じ行の語の前で開いている山かっこを d0 と数え、語がそれを下回らず、語の中で開けた分を残さない（List&lt;(int,int)&gt; も Dictionary&lt;string, string&gt; の string&gt; も対が合う）。
-    /// 丸かっこは語の中で合うこと。閉じが余ってよいのは山かっこの中（d0 &gt; 0）だけ（Dictionary&lt;(int a, int b), int&gt; の b)）。</summary>
+    /// 丸かっこは語の中で合うこと。閉じが余ってよいのは山かっこの中（d0 &gt; 0）だけ（Dictionary&lt;(int a, int b), int&gt; の b)）。
+    /// (2428) d0 は &amp; | = ; { } で 0 に戻す（when a &lt; b &amp;&amp; n&gt; Help() の n&gt; を型の語と読まない）。組の戻り値（(int, int) Help()）は局所関数の正規表現の型の語に組の形を持つ。</summary>
     internal static bool TypeWordPaired(string word, string before)
     {
-        int d0 = 0; foreach (char ch in before) { if (ch == '<') d0++; else if (ch == '>') d0 = Math.Max(0, d0 - 1); }
+        int d0 = 0; foreach (char ch in before) { if (ch == '<') d0++; else if (ch == '>') d0 = Math.Max(0, d0 - 1); else if ("&|=;{}".Contains(ch)) d0 = 0; }   // (2428) 型の引数の並びに出ない字の前の < は比較の演算子
         int d = d0; foreach (char ch in word) { if (ch == '<') d++; else if (ch == '>' && --d < 0) return false; }
         if (d > d0) return false;
         int pr = 0; foreach (char ch in word) { if (ch == '(') pr++; else if (ch == ')' && --pr < 0 && d0 == 0) return false; }
@@ -527,5 +528,9 @@ public class InstrumentsCollectionGuardTests
         Green(t, "List<(int,int)> Help() => new(); var q = Help();"); Green(t, "(int,int)[] Help() => new (int,int)[0]; var q = Help();");
         Green(t, "Discovery.Terms[] Help() => new Discovery.Terms[0]; var q = Help();"); Green(t, "Dictionary<string, string> Help() => new(); var q = Help();");
         Green(t, "List<int> Help() { return new(); } var q = Help();"); Green(t, "string? Help() => null; var q = Help();");
+        // (2428) 組の戻り値の局所関数は宣言（緑）。比較の < が前にある 〈n> Help() =>〉は式の一部（赤）
+        Green(t, "(int, int) Help() { return (1, 2); } var q = Help();"); Green(t, "(int,int) Help() => (1, 2); var q = Help();"); Green(t, "((int, int), int) Help() { return default; } var q = Help();");
+        Red(t, "var q = k switch { 1 when a < b && n> Help() => 1, _ => 2 };"); Red(t, "var q = k switch { 1 when a < b || n> Help() => 1, _ => 2 };");
+        Red(t, "var q = k switch { 1 when a <= n> Help() => 1, _ => 2 };"); Red(t, "if (a < b) { _ = k switch { 1 when n> Help() => 1, _ => 2 }; }");
     }
 }

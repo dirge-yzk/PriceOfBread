@@ -39,13 +39,11 @@ public sealed partial class Coefficients
     public double PolicyRateCapitalDraw = 1.0;   // 政策金利→外資の引き付け（高金利が資本を呼ぶ＝carry/正貨還流。uniform分は ret−worldRate で相殺＝相対金利差が効く）
     public double ConfidenceSpeed = 0.02;     // 信頼が育つ速さ（月次・遅い＝過信は平穏の年月が育てる。ミンスキー）
     public double PanicSpeed = 0.20;          // 信頼が崩れる速さ（速い＝取り付けは一夜。非対称が恐慌の形を作る）
-    public double OverheatFragility = 1.1;        // 過熱(Heat)が閾値を超えた分×これ を信頼目標から減じる（0で無効＝較正中立）
-    public double OverheatFragilityThreshold = 1.0; // この与信使用率を超えると過熱が信頼を蝕む（1.0＝枠いっぱい超＝バブル領域。Heat は 0..1.5）
     public FractionPerQuarter GdpPeakDecay = FractionPerQuarter.FromQuarter(0.02);        // GDPピークの忘却係数（四半期）
     public double CrisisAusterityRelief = 0.5;    // 恐慌の谷での緊縮反射の緩和（1.0＝緩和なし＝1930年代の緊縮の罠を素通し）
     // === テーマD 貨幣金融（価格・バランスシート層）===
     public double BondLossConfWeight = 0.5;   // 国債二次流通(no-bond-secondary-market)：BondPrice の下落（市場の金利が既往債の平均クーポンを上回った分）の評価損が銀行信頼targetConfを下げる×(国債の全額÷年の名目GDP)
-    // 信頼の目標を下げる項は国債の評価損（BondLossConfWeight）と過熱の脆さ（OverheatFragility）だけ（Credit.Step）
+    // 信頼の目標を下げる項は国債の評価損（BondLossConfWeight）だけ（Credit.Step）
 
     // --- 国庫・財政（§9-F／§6.2・段4b）---
     public double CoercionPerSoldier = 5.0 / Military.WorkingMenStdShare;   // 装備された軍だけが治安維持力を持つ＝武器を買えぬ軍は即応度0→治安維持力0→革命

@@ -169,6 +169,8 @@ public static class PopTables
 
         // 不満度（階級ごと）＝ヘッダーの不満度と同じ式（Politics.Discontent）を階級の POP の人口加重で平均する
         var lines = new List<ClassLine>();
+        bool milWar = Politics.ConscriptWarNow(w);
+        var milArgs = w.Regions.ToDictionary(r => r, r => Politics.MilitancyRegionArgs(w, r, milWar));   // (2427) 闘争度の目標の州ごとの引数
         foreach (int cid in order)
         {
             var members = agg[cid];
@@ -188,8 +190,10 @@ public static class PopTables
                 femW += (a20 > 1e-300 ? p.AgeShare(20, double.PositiveInfinity, 1) / a20 : 0) * p.Size; childW += p.AgeShare(0, 15) * p.Size; oldW += p.AgeShare(60, double.PositiveInfinity) * p.Size;
                 unempW += UnempRateOf(p) * p.Size;   // 兵士の〈失業〉＝給与の未払いの割合＝失業者に数えない
                 if (!p.IsSoldier) seekW += LaborSupply.JobSeekers(rg, p, w.Coef, UnempRateOf(p));   // (2414) c384led 失業者＝働きに出る人×率（失業保険と同じ数え方）
-                mLoss += p.MilLoss * p.Size; mFamine += p.MilFamine * p.Size;
-                milTgtW += PoliticalQuantities.Clamp01(p.MilLoss + p.MilFamine) * p.Size;   // POP ごとの目標＝Politics.Step と同じ和と同じ切り詰め（平均してから切ると和が目標を超える）
+                var (rIncl, rForeign, rConscript) = milArgs[rg];
+                var (loss, famine) = Politics.MilitancyTargetTerms(w, w.Coef, p, rIncl, rForeign, rConscript);   // (2427) 内訳は今の盤面で Politics.Step と同じ関数を呼ぶ
+                mLoss += loss * p.Size; mFamine += famine * p.Size;
+                milTgtW += PoliticalQuantities.Clamp01(loss + famine) * p.Size;   // POP ごとの目標＝Politics.Step と同じ和と同じ切り詰め（平均してから切ると和が目標を超える）
                 livRefW += (p.LivingRef < 0 ? p.NeedFill : p.LivingRef) * p.Size; livNowW += p.NeedFill * p.Size;   // Politics.LivingWant の 2 項
                 var (headC, headL, headS) = IdeologyHeads(p);
                 leanC += headC; leanL += headL; leanS += headS;

@@ -943,8 +943,10 @@ public class PlayHarnessTests
     {
         var (_, w, _, _, _) = Board();
         foreach (var p in w.AllPops()) p.UnemploymentRate = new Share(0);
-        var civ = w.AllPops().Where(p => !p.IsSoldier && p.Size > 10).Take(2).ToList();
-        Assert.Equal(2, civ.Count);
+        // (2428) 2 つ目の層は 1 つ目と別の州から取る（同じ州の 2 層だと州別の行が 1 州しか見ない）
+        var civRegions = w.Regions.Where(rg => rg.Pops.Any(p => !p.IsSoldier && p.Size > 10)).ToList();
+        Assert.True(civRegions.Count >= 2, $"兵でない層の居る州 {civRegions.Count}");
+        var civ = civRegions.Take(2).Select(rg => rg.Pops.First(p => !p.IsSoldier && p.Size > 10)).ToList();
         civ[0].UnemploymentRate = new Share(0.2); civ[1].UnemploymentRate = new Share(0.5);
         var soldier = w.AllPops().FirstOrDefault(p => p.IsSoldier);
         if (soldier is not null) soldier.UnemploymentRate = new Share(0.9);   // 兵士の〈失業〉は数えない
@@ -962,13 +964,16 @@ public class PlayHarnessTests
         Assert.DoesNotContain("全人口", text);
         Assert.Contains("---- 失業 ----", text);
         // (2423) 州別の行：率を置いた層の居る州ごとに、失業者＝0.4412905×（率×人数の和）・分母＝0.4412905×その州の兵でない人の和（州の全人口ではない）
+        int hitRegions = 0;
         foreach (var rg in w.Regions)
         {
             double unR = 0, civR = 0;
             foreach (var p in rg.Pops) if (!p.IsSoldier) { civR += p.Size; unR += p.UnemploymentRate.Value * p.Size; }
             if (!(unR > 0.5)) continue;
             Assert.Contains($"{rg.Name} {0.4412905 * unR:N0}（{0.4412905 * unR / (0.4412905 * civR):P1}）", text);
+            hitRegions++;
         }
+        Assert.Equal(2, hitRegions);
         Assert.Contains("州別（失業者の多い順 上位 5・率の分母は州の働きに出る人）： ", text);
         Assert.DoesNotContain("州別（失業者の多い順 上位 5・率の分母は州の働きに出る人）： なし", text);
     }

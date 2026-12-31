@@ -61,8 +61,9 @@ public class ConscriptWarGateTests
         var (_, w) = Board(ConscriptionLaw.Volunteer, WarKind.Foreign);
         var old = OldTerms(w);
         Assert.True(Stood(old) > 20, $"対照：旧の式で項が立つ大衆の POP {Stood(old)}");
+        var terms = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
-        foreach (var p in w.AllPops()) Assert.Equal(0.0, p.MilLoss);
+        foreach (var p in w.AllPops()) Assert.Equal(0.0, terms[p].Loss);
     }
 
     [Theory]
@@ -73,9 +74,10 @@ public class ConscriptWarGateTests
         var (_, w) = Board(law, WarKind.Foreign);
         var old = OldTerms(w);
         Assert.True(Stood(old) > 20, $"対照：項が立つ大衆の POP {Stood(old)}");
+        var terms = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
         int i = 0;
-        foreach (var r in w.Regions) foreach (var p in r.Pops) Assert.Equal(old[i++], p.MilLoss);
+        foreach (var r in w.Regions) foreach (var p in r.Pops) Assert.Equal(old[i++], terms[p].Loss);
     }
 
     [Fact]
@@ -84,8 +86,9 @@ public class ConscriptWarGateTests
         var (_, w) = Board(ConscriptionLaw.Universal, WarKind.Civil);
         var old = OldTerms(w);
         Assert.True(Stood(old) > 20, $"対照：旧の式で項が立つ大衆の POP {Stood(old)}");
+        var terms = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
-        foreach (var p in w.AllPops()) Assert.Equal(0.0, p.MilLoss);
+        foreach (var p in w.AllPops()) Assert.Equal(0.0, terms[p].Loss);
     }
 
     [Fact]
@@ -94,8 +97,9 @@ public class ConscriptWarGateTests
         var (_, w) = Board(ConscriptionLaw.Universal, WarKind.Both);
         var old = OldTerms(w);
         Assert.True(Stood(old) > 20, $"対照：項が立つ大衆の POP {Stood(old)}");
+        var terms = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
         int i = 0;
-        foreach (var r in w.Regions) foreach (var p in r.Pops) Assert.Equal(old[i++], p.MilLoss);
+        foreach (var r in w.Regions) foreach (var p in r.Pops) Assert.Equal(old[i++], terms[p].Loss);
     }
 }

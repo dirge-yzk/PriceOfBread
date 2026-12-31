@@ -37,7 +37,7 @@ public class MoneyFieldCarryTests
     /// <summary>盤②③で運ばなくてよい欄＝人が移った後、力学が読む前に必ず書き直す作業の欄と、力学が読まない表示の欄。</summary>
     private static readonly string[] Rewritten =
     [
-        "Pop.SubsistenceShare", "Pop.SubsistenceUnits", "Pop.ChildLaborRate", "Pop.MilLoss", "Pop.MilFamine",
+        "Pop.SubsistenceShare", "Pop.SubsistenceUnits", "Pop.ChildLaborRate",
         "Pop.RemainingBudget", "Pop.GoodDemand", "Pop.GoodNeed",
     ];
 

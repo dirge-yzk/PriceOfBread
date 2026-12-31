@@ -135,7 +135,6 @@ public partial class GameViewModel
             _prevAusterity = _player.AusterityIntensity > AusterityActive;
             _prevDeval = _player.CumulativeDevaluation;
             _prevDepression = SelfPlayMatch.InDepression(false, _player.GdpPcDrawdown.Value);   // ★E2：1人あたり（割譲で総額が落ちただけの国を恐慌と呼ばない）
-            _prevHeatHot = _player.FinancialHeat > FinancialHeatHot;
             _prevFamine = _player.HarvestFactor < FamineHarvest;
             QueueNews("ev_start", PlayerNationName, 0, 0, true);
             DetectDiplomacyPopups();   // 比べる前回値が無い最初の四半期でも、待ちの窓は出す（公示は次の四半期に選挙が済んで消える）
@@ -205,19 +204,17 @@ public partial class GameViewModel
 
         // 自国の経済イベント（突入の瞬間＝エッジのみ）。自国＝距離0＝即時。
         string me = PlayerNationName;
-        double dd = _player.GdpPcDrawdown.Value, heat = _player.FinancialHeat, harvest = _player.HarvestFactor;   // ★E2：1人あたりで統一（外国側・初期基準値と同じ物差し）
+        double dd = _player.GdpPcDrawdown.Value, harvest = _player.HarvestFactor;   // ★E2：1人あたりで統一（外国側・初期基準値と同じ物差し）
         bool depression = SelfPlayMatch.InDepression(_prevDepression, dd);   // ★ヒステリシス（2026-08-23）＝外国側と同じ2値
         if (depression && !_prevDepression) { CountNews("自国の恐慌", false); Annal(Page.Market, $"{me}が{SelfPlayMatch.DepressionWord(dd)}（下落{Fmt.Share(dd)}）"); }   // ★年代記の語も通知の分岐と一致させる
         bool famine = harvest < FamineHarvest;
         if (famine && !_prevFamine) CountNews("自国の大凶作", false);
-        bool heatHot = heat > FinancialHeatHot;
-        if (heatHot && !_prevHeatHot) CountNews("自国の信用の過熱", false);
         bool austerity = _player.AusterityIntensity > AusterityActive;
         if (austerity && !_prevAusterity) CountNews("自国の緊縮", false);
         else if (!austerity && _prevAusterity) CountNews("自国の緊縮", false);
         if (_player.CumulativeDevaluation > _prevDeval + 1) CountNews("自国の切下げ", false);
 
-        _prevDepression = depression; _prevFamine = famine; _prevHeatHot = heatHot;
+        _prevDepression = depression; _prevFamine = famine;
         _prevAusterity = austerity; _prevDeval = _player.CumulativeDevaluation;
 
         // === 自国の制度・政治の転機（プレイ判断に効く通知・変化した瞬間だけ）===

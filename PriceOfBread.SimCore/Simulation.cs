@@ -7,7 +7,6 @@ public readonly record struct TurnSnapshot(
     double UrbanShare,
     double FoodPrice, double FoodOutput, double FoodStock,
     double ManufPrice,
-    double FarmerSatisfaction, double WorkerSatisfaction,
     double AvgLiteracy, double Gdp,
     int PolityCode, double AvgConsciousness, double AvgMilitancy,
     double ReformistPower, double Coercion,
@@ -2422,15 +2421,10 @@ public sealed class Simulation
         var home = World.Region;
         var foodMkt = home.Markets[0];
         var foodProd = home.Producers[0];
-        int farmerIdx = 0, workerIdx = 1;
-        // ★是正（監査G03#4）：Markets[0]/Producers[0]/Pops[0]/[1]の添字決め打ちは、Nation/FullChain系（Catalog全財の世界＝
-        //   producer.IsRgo が実際に設定される世界）では鉄鉱石(id0)・貴族・農民を指す＝FoodPrice/FoodOutput/
-        //   FarmerSatisfaction/WorkerSatisfaction のラベルが偽になっていた。主食（Staple・home.Goods基準＝カスタム世界の
-        //   GoodId流用と衝突しない）のRGOを実際の生産関係（LaborPopIndex）から見つけて記録する。
-        //   ⚠工場（worker）探しはこの中に**入れ子**にする：旧・簡易シナリオ（IsRgoを一度も設定しない世界）はRGOも工場も
-        //   IsRgo=falseの既定値で見分けが付かない＝外に出すと農民popをworker扱いする退行が起きる（実測で発見）。
-        //   IsRgoが意味を持つ世界だとここで確認できて初めて工場探しを行う＝見つからない小世界は従来の添字（0/0/0/1）へ
-        //   自然にフォールバック＝挙動不変。
+        // ★是正（監査G03#4）：Markets[0]/Producers[0] の添字決め打ちは、Nation/FullChain系（Catalog全財の世界＝
+        //   producer.IsRgo が実際に設定される世界）では鉄鉱石(id0)を指す＝FoodPrice/FoodOutput のラベルが偽になっていた。
+        //   主食（Staple・home.Goods基準＝カスタム世界の GoodId流用と衝突しない）のRGOを見つけて記録する。
+        //   RGO を持たない旧・簡易シナリオは添字 0 のまま。
         foreach (var g in home.Goods)
         {
             if (g.Tier != GoodTier.Staple) continue;
@@ -2438,19 +2432,10 @@ public sealed class Simulation
             foreach (var pr in home.Producers) if (pr.GoodId == g.Id && pr.IsRgo) { sp = pr; break; }
             if (sp is null) continue;
             if (g.Id < home.Markets.Length) foodMkt = home.Markets[g.Id];
-            foodProd = sp; farmerIdx = sp.LaborPopIndex;
-            foreach (var pr in home.Producers)
-            {
-                if (pr.IsRgo) continue;
-                Good? gd = null;
-                foreach (var g2 in home.Goods) if (g2.Id == pr.GoodId) { gd = g2; break; }
-                if (gd is not null && gd.Tier != GoodTier.Service) { workerIdx = pr.LaborPopIndex; break; }
-            }
+            foodProd = sp;
             break;
         }
         double manufPrice = home.Markets.Length > 1 ? home.Markets[1].Price : 0.0;
-        double farmerSat = farmerIdx >= 0 && farmerIdx < home.Pops.Count ? home.Pops[farmerIdx].NeedFill : 1.0;
-        double workerSat = workerIdx >= 0 && workerIdx < home.Pops.Count ? home.Pops[workerIdx].NeedFill : 1.0;
 
         double litSum = 0, conscSum = 0, milSum = 0, sizeSum = 0;
         foreach (var p in World.AllPops())
@@ -2467,7 +2452,7 @@ public sealed class Simulation
             World.Year, World.Quarter, World.TotalMoney.Value, World.TotalPopulation,
             World.UrbanShare,
             foodMkt.Price, foodProd.Output, foodMkt.Stock,
-            manufPrice, farmerSat, workerSat,
+            manufPrice,
             litSum * inv, gdp,
             (int)World.Polity, conscSum * inv, milSum * inv,
             World.ReformistPower, World.Coercion,
