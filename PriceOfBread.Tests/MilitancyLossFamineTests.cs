@@ -73,7 +73,7 @@ public class MilitancyLossFamineTests
         // 平時：0
         var peace = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
-        foreach (var p in w.AllPops()) Assert.Equal(0.0, peace[p].Loss);
+        foreach (var p in w.AllPops()) { Assert.Equal(0.0, peace[p].Loss); Assert.Equal(0.0, p.Militancy); }   // (2432) 政治の歩そのものの戦時の読み（闘争度＝目標）
         // 戦時：大衆の層だけ 4×州の兵÷(兵＋庶民)
         Calm(w);
         sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = foe, Score = 0.0 });
@@ -86,6 +86,7 @@ public class MilitancyLossFamineTests
         foreach (var r in w.Regions)
             foreach (var p in r.Pops)
             {
+                Assert.Equal(Math.Min(1.0, expect[i]), p.Militancy, 12);   // (2432) 闘争度＝目標（飢え 0）
                 Assert.Equal(expect[i++], war[p].Loss, 12);
                 if (Mass(p) && war[p].Loss > 0.1) mass++;
             }
@@ -99,7 +100,7 @@ public class MilitancyLossFamineTests
         }
         var back2 = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
-        foreach (var p in w.AllPops()) Assert.Equal(0.0, back2[p].Loss);
+        foreach (var p in w.AllPops()) { Assert.Equal(0.0, back2[p].Loss); Assert.Equal(0.0, p.Militancy); }
     }
 
     [Fact]

@@ -8,6 +8,7 @@ namespace PriceOfBread.Tests;
 /// C1＝外国と戦時・志願兵の法の国で項が 0。C2・C2s＝外国と戦時・皆兵と選抜の国で、項が旧の式（4×州の兵÷(兵＋庶民)）とビットで同じ。
 /// C3＝内戦だけの国で項が 0。C4＝内戦と外国の戦争が重なる国で項が立つ（C2 と同じ値）。
 /// 期待値はテストの側で組む（係数のリテラル 4.0 と、州の兵と庶民の人数を自分で数える）。盤面：仏 1789＋英・中核 1・食は満ちる・州の外国の分 0・闘争度の速さ 1・州ごとに兵を庶民の 5% に置く。
+/// (2432) terms は試験の側の口 MilTerms.Of（ConscriptWarNow を直に呼ぶ）なので、歩の後の p.Militancy も見て、政治の歩の戦時の読み（Politics.Step の atWarNow）を見張る。速さ 1・初め 0・飢え 0＝歩の後の闘争度は目標。
 /// 突然変異（measurements/m2002_20261217/mut_*.txt）：法の門を外す→C1 赤・内戦を除かない→C3 赤・門を皆兵だけに→C2s 赤・内戦が 1 つでもあれば消す→C4 赤。
 /// </summary>
 [Collection("Instruments")]
@@ -63,7 +64,7 @@ public class ConscriptWarGateTests
         Assert.True(Stood(old) > 20, $"対照：旧の式で項が立つ大衆の POP {Stood(old)}");
         var terms = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
-        foreach (var p in w.AllPops()) Assert.Equal(0.0, terms[p].Loss);
+        foreach (var p in w.AllPops()) { Assert.Equal(0.0, terms[p].Loss); Assert.Equal(0.0, p.Militancy); }   // (2432) 政治の歩そのものの戦時の読み（闘争度＝目標）
     }
 
     [Theory]
@@ -77,7 +78,7 @@ public class ConscriptWarGateTests
         var terms = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
         int i = 0;
-        foreach (var r in w.Regions) foreach (var p in r.Pops) Assert.Equal(old[i++], terms[p].Loss);
+        foreach (var r in w.Regions) foreach (var p in r.Pops) { Assert.Equal(Math.Min(1.0, old[i]), p.Militancy); Assert.Equal(old[i++], terms[p].Loss); }   // (2432) 闘争度＝目標（飢え 0）
     }
 
     [Fact]
@@ -88,7 +89,7 @@ public class ConscriptWarGateTests
         Assert.True(Stood(old) > 20, $"対照：旧の式で項が立つ大衆の POP {Stood(old)}");
         var terms = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
-        foreach (var p in w.AllPops()) Assert.Equal(0.0, terms[p].Loss);
+        foreach (var p in w.AllPops()) { Assert.Equal(0.0, terms[p].Loss); Assert.Equal(0.0, p.Militancy); }   // (2432) 政治の歩そのものの戦時の読み（闘争度＝目標）
     }
 
     [Fact]
@@ -100,6 +101,6 @@ public class ConscriptWarGateTests
         var terms = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
         int i = 0;
-        foreach (var r in w.Regions) foreach (var p in r.Pops) Assert.Equal(old[i++], terms[p].Loss);
+        foreach (var r in w.Regions) foreach (var p in r.Pops) { Assert.Equal(Math.Min(1.0, old[i]), p.Militancy); Assert.Equal(old[i++], terms[p].Loss); }   // (2432) 闘争度＝目標（飢え 0）
     }
 }
