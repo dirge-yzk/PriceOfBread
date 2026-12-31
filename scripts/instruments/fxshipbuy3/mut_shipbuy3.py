@@ -1,10 +1,10 @@
 """fx/shipbuy3 突然変異の台本（海の荷を両端のどちらの国の船でも運べるようにし、海の運賃を運んだ国の船主へ渡す）。
 使い方：python -I -X utf8 mut_shipbuy3.py <使い捨ての木（この枝の写し）> <出力の表> [番号の並び 例 d1,d2,s3] ／ 番号の代わりに check＝宛て先だけを見る。
-d＝この線の壊し。ほかは fxfreightcost の表（その中で fxshipstack の表も読む）をそのまま読み、この線で字か意味の変わった物だけ下の FIX で替える。GONE＝宛て先の機構が消えた 4 件（s15 と c14＝〈相手の国の船だけが尽きた荷〉の分け・c15＝船の余る売り手を選びから外す形・c16＝計器へ〈自分の国の分だけ〉を渡す形：国をまたぐ荷が通らないのは両方の国の船が尽きた時だけになり、分ける物が無い）。走らせ方・対照・当たりの決まりは同じ物を使う。"""
+d＝この線の壊し。ほかは fxfreightcost の表（その中で fxshipstack の表も読む）をそのまま読み、この線で字か意味の変わった物だけ下の FIX で替える。GONE＝外した 5 件のうち、宛て先の機構が消えた 4 件（s15 と c14＝〈相手の国の船だけが尽きた荷〉の分け・c15＝船の余る売り手を選びから外す形・c16＝計器へ〈自分の国の分だけ〉を渡す形：国をまたぐ荷が通らないのは両方の国の船が尽きた時だけになり、分ける物が無い）。走らせ方・対照・当たりの決まりは同じ物を使う。"""
 import os, types
 HERE = os.path.dirname(os.path.abspath(__file__)); P = os.path.join(HERE, '..', 'fxfreightcost', 'mut_freightcost.py'); SRC = open(P, encoding='utf-8').read(); MARK = "\nif __name__ == '__main__':"; assert SRC.count(MARK) == 1
 q = types.ModuleType('mut_freightcost'); q.__file__ = P; exec(compile(SRC.split(MARK)[0], 'mut_freightcost.py', 'exec'), q.__dict__); m, B, MUT = q.m, q.B, q.MUT
-for k in ('s15', 'c14', 'c15', 'c16'): del MUT[k]
+for k in ('s15', 'c14', 'c15', 'c16', 'k15'): del MUT[k]   # k15＝凍った港の残りの印 −1 を 0 にする壊し。SeaPair が凍った港を先に見るので世界の結果は変わらない（印を読むのは計器の内訳の欄だけ）。凍った港の働きは d2 が見る
 ONE = 'if (poolS == poolT || !SeaOpen(seaLeft[poolS], Ws)) { useT += useS; useS = 0; }'; SWEEP = 'SeaPair(seaLeft, nn, poolT, tr[sellers[candS[k]].Node].pool, Ws)) continue;'; FAIL = 'if (!dealtRow && !(cutQ > 0)) m.ClearFailLp = lp;'
 ROW = '                if (cutOwn > 0)\n                {   // 買い手の側'; KB = 'Math.Min((wantStock - m.Stock + landQ) / cutQ, (budget[t] + landPay) / cutPay)'
 def fix(k, w, ed): MUT[k] = (MUT[k][0], w or MUT[k][1], B, ed)
@@ -21,7 +21,7 @@ fix('c10', '', [(FAIL, 'if (!dealtRow) m.ClearFailLp = lp;')])
 fix('c11', '', [(FAIL, 'if (dealtRow) m.ClearFailLp = lp;')])
 NEW = [
  ('両端の国の船が両方とも要る形へ戻す', 'S3_ S17_ S26_', B, [('(SeaOpen(left[a], weight) || SeaOpen(left[b], weight))', '(SeaOpen(left[a], weight) && SeaOpen(left[b], weight))')]),
- ('凍った港を見ない', 'H2_', B, [('=> a != ice && b != ice && (SeaOpen(', '=> (SeaOpen(')]),
+ ('凍った港を見ない', 'H2_ B3_', B, [('=> a != ice && b != ice && (SeaOpen(', '=> (SeaOpen(')]),
  ('売り手の国だけが運ぶ時に、自分の端の分しか引かない', 'S3_', B, [('{ useS += useT; useT = 0; }', '{ useT = 0; }')]),
  ('買い手の国だけが運ぶ時に、自分の端の分しか引かない', 'S3_', B, [(ONE, 'if (poolS == poolT) { useT += useS; useS = 0; } else if (!SeaOpen(seaLeft[poolS], Ws)) { useS = 0; }')]),
  ('途中で尽きても引く端を決め直さない', 'S3_ S4_', B, [('if (!gone && !shipOut) { keepBest = true; continue; }', 'if (!gone) { keepBest = true; continue; }')]),
