@@ -191,7 +191,7 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
     }
 
     /// <summary>(2387) c377sm 軍の請求の割り当ての側：EconomyStep.MilitaryProcurementNeed（予算の信号と別の入口）も値段の門の前の費用を返す。値段 2.5 倍（門 0.5）の同じ盤で、戦時 3 倍の請求－平時の請求＝上乗せの費用 7.228676（手の数・単位 2.5×物価の水準×S）。平時の請求は必要の費用 4.892538（上の段の財が足す分があれば差だけが基本段の物＝上の段は戦時の倍に依らない）。
-    /// 突然変異：EconomyStep.MilitaryProcurementNeed の中の PlanBaseArms(…).EstCost だけに値段の門 0.5 を掛ける（EstCost → NeedWantCost＋WarWantCost）→ 差が 3.614338 で赤・G11b（予算の信号の側）は緑のまま。</summary>
+    /// 突然変異：EconomyStep.MilitaryProcurementNeed の中の PlanBaseArms(…).EstCost だけに値段の門 0.5 を掛ける（EstCost → NeedWantCost＋WarWantCost）→ 先の Assert（平時の行）が 2.446269 で赤（その行を外して測ると差は 3.614338）・G11b（予算の信号の側）は緑のまま。</summary>
     [Fact]
     public void G11c_軍需調達の必要額は値段の門の前の費用で_戦時の上乗せは手の数だけ増える()
     {
