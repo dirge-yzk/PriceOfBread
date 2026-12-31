@@ -50,10 +50,11 @@ public class LoanKeepTests
         Assert.Equal(want, Credit.Recallable(p, hold));
     }
 
-    [Theory, InlineData(false), InlineData(true)]
-    public void 門2_大きい請求でも翌月の食の代金と次の税が残る(bool taxed)
+    /// <summary><paramref name="capital"/> 偽＝投資の枠が引かれない州：食の代金は枠で割らずに残す。</summary>
+    [Theory, InlineData(false, true), InlineData(true, true), InlineData(false, false), InlineData(true, false)]
+    public void 門2_大きい請求でも翌月の食の代金と次の税が残る(bool taxed, bool capital)
     {
-        var b = New(taxed); double f = b.Food(b.Cap), hold = f / (1 - Invest) + (taxed ? TaxOf(b) : 0), x = 3 * f;
+        var b = New(taxed); b.R.CapitalEnabled = capital; double f = b.Food(b.Cap), hold = f / (capital ? 1 - Invest : 1) + (taxed ? TaxOf(b) : 0), x = 3 * f;
         if (taxed) Assert.True(TaxOf(b) > 5 * f, "前提：税は食の代金より大きい");
         b.Cap.SetSavings(hold + x); b.Bank.Loans = new MoneyStock(100 * f); double base0 = b.W.BaseMoney.Value;
         double got = b.Recall(50 * f, 100 * f);
@@ -95,21 +96,30 @@ public class LoanKeepTests
         Near(1, Fill(a), 1, "取り立ての後の食の充足", 1e-6);
         var none = New(taxed); none.Cap.SetSavings(0); Assert.True(Fill(none) < 0.8, "対照：手元が空の盤が食べられた");
         var bare = New(taxed); bare.Cap.SetSavings(f + (taxed ? TaxOf(bare) : 0)); Near(1 - Invest, Fill(bare), 1, "対照：食の代金だけを残した盤の充足", 1e-6);
+        var off = New(taxed); off.R.CapitalEnabled = false; off.Cap.SetSavings(f + (taxed ? TaxOf(off) : 0)); Near(1, Fill(off), 1, "投資の枠が引かれない州：食の代金だけを残した盤の充足", 1e-6);
     }
 
-    /// <summary>首都に投資家の番号が無い盤：国の全ての層から、余りの比で取る。貧しい層＝食の代金の 1.2 倍・豊かな層＝10 倍・ほかは 0。請求は余りの和の .9。</summary>
-    [Fact]
-    public void 門6_投資家の居ない首都では余りの比で取り貧しい層の食の代金を割らない()
+    /// <summary>首都に投資家の番号が無い盤：国の全ての層から、余りの比で取る。貧しい層＝食の代金の 1.2 倍・豊かな層＝10 倍・ほかは 0。請求は余りの和の .9。
+    /// 税の在る盤＝所得税 .10・人頭税の段 .5・十分の一税 .05。貧しい層は届き .9 と十分の一税、豊かな層（貴族＝領主その人）は届き .705 の所得税だけ。</summary>
+    [Theory, InlineData(false), InlineData(true)]
+    public void 門6_投資家の居ない首都では余りの比で取り貧しい層の食の代金と税を割らない(bool taxed)
     {
-        var b = New(); b.W.FiscalEnabled = false; b.R.InvestorPopIndex = -1;
+        var b = New(); b.W.FiscalEnabled = taxed; b.R.InvestorPopIndex = -1;
         foreach (var p in b.W.AllPops()) p.SetSavings(0);
         var poor = b.R.Pops.First(p => p.ClassName == "工場労働者"); var rich = b.R.Pops.First(p => p.ClassName == "貴族"); double fp = b.Food(poor), fr = b.Food(rich);
-        Assert.True(fp > 0 && fr > 0); poor.SetSavings(1.2 * fp); rich.SetSavings(10 * fr);
+        double tp = 0, tr = 0;
+        if (taxed)
+        {
+            b.W.TaxRate = new Share(0.10); b.W.PollTax = 0.5; b.R.Rule = [0.5, 0.4, 0.0, 0.0]; b.R.AdminFill = 0.5; poor.EarnedPerMonth = new MoneyPerMonth(2 * fp); rich.EarnedPerMonth = new MoneyPerMonth(3 * fr);
+            Near(0.05, Fiscal.TitheNow(b.W, b.W.Coef).Rate, 1, "前提：十分の一税の率"); Assert.Same(rich, b.R.Pops.First(p => p.ClassId == PopClass.Noble && !p.IsSoldier && p.Size > 1e-9));
+            tp = 0.9 * (0.10 * 2 * fp + 0.5 * b.W.Coef.PollTaxRate * b.W.CostPriceLevel * poor.Size) + 0.05 * 2 * fp; tr = 0.705 * 0.10 * 3 * fr;
+        }
+        Assert.True(fp > 0 && fr > 0); poor.SetSavings(1.2 * fp + tp); rich.SetSavings(10 * fr + tr);
         double rooms = 0.2 * fp + 9 * fr; b.Bank.Loans = new MoneyStock(100 * rooms); double base0 = b.W.BaseMoney.Value, got = b.Recall(0.9 * rooms, 100 * rooms);
         Near(base0, b.W.BaseMoney.Value, Math.Abs(base0) + 100 * rooms, "基礎の貨幣", 1e-12);
-        Near(0.9 * rooms, got, rooms, "取り立てた額の和"); Near(1.02 * fp, poor.Savings.Value, fp, "貧しい層の残り"); Near(1.9 * fr, rich.Savings.Value, fr, "豊かな層の残り");
+        Near(0.9 * rooms, got, rooms, "取り立てた額の和"); Near(1.02 * fp + tp, poor.Savings.Value, fp, "貧しい層の残り"); Near(1.9 * fr + tr, rich.Savings.Value, fr, "豊かな層の残り");
         got = b.Recall(100 * rooms, 100 * rooms);
-        Near(0.1 * rooms, got, rooms, "残りの余りの和"); Near(fp, poor.Savings.Value, fp, "貧しい層の食の代金"); Near(fr, rich.Savings.Value, fr, "豊かな層の食の代金");
+        Near(0.1 * rooms, got, rooms, "残りの余りの和"); Near(fp + tp, poor.Savings.Value, fp, "貧しい層の食の代金と税"); Near(fr + tr, rich.Savings.Value, fr, "豊かな層の食の代金と税");
     }
 
     /// <summary>先月の稼ぎが 0＝貸しの目標は 0（信頼にも金利にも依らない）。1 日の請求は残高×.05÷30。<paramref name="spare"/>＝余り÷残高：.005 は 1 日分より多く 10 日分より少ない（縛る）・1 は縛らない。</summary>

@@ -104,7 +104,7 @@ public static partial class Instruments
     static double CvGateBudget(Region r, Coefficients c, int owner)
     {
         double gb = r.Pops[owner].Savings.Value;
-        if (owner == r.InvestorPopIndex && r.CapitalEnabled && c.MachineGoodId < r.Markets.Length && c.CementGoodId < r.Markets.Length) gb = c.IndInvestmentFrac.Remaining(gb);
+        if (owner == r.InvestorPopIndex && EconomyStep.CapitalRuns(r, c)) gb = c.IndInvestmentFrac.Remaining(gb);
         return gb;
     }
 

@@ -20,6 +20,8 @@ MUT = [
  ('余りの 0 の守りを外す', '門1_ 門4_', [(C, ROOM, 'return p.Savings.Value - hold;')]),
  ('計器をいつも 1 に', 'T7_', [(I, HELD, '')]),
  ('計器が、請求が余りを超えた歩を全部数える', 'T7_', [(I, HELD, 'if (room < -delta) ')]),
+ ('投資の枠が引かれない州でも枠で割る', '門2_', [(F, 'if (pop == r.InvestorPopIndex && EconomyStep.CapitalRuns(r, w.Coef)) food', 'if (pop == r.InvestorPopIndex) food')]),
+ ('投資家の居ない枝の十分の一税を落とす', '門6_', [(C, 'tithe = Fiscal.TitheNow(w, w.Coef).Rate;', 'tithe = 0;')]),
 ]
 class M(ctypes.Structure):
     _fields_ = [('n', ctypes.c_ulong), ('load', ctypes.c_ulong)] + [(k, ctypes.c_ulonglong) for k in ('tot', 'free', 'a', 'b', 'c', 'd', 'e')]
