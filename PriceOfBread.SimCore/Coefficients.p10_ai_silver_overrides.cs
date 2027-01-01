@@ -28,7 +28,6 @@ public sealed partial class Coefficients
     public RatePerMonth MintReserveSellRatePerMonth = new(0.08); // 法が本位金属を捨てたあと準備を市場へ売る月次率（独1873-79のターラー銀売却＝暴落を深めた投げ売り。売り切りに約1年）
     // ==== 銀本位の史実度（2026-08-21・作者裁定「原因究明し原則に従って修正」→同日点火）====
     public double SilverParityDemandWeighted = 0.0;   // 全ての州の票の和が正でないときは比が不正の扱い（旧の統計へ倒れる）
-    public double MintParitySells = 0.0;   // ＝閉じる条件が誤り（信用の薄い1783 年から常に真＝造幣が一度も買わない）
     public double MintBuysAtCapital = 0.0;   // (1180) 器（B-1′ の段 B′-0）＝造幣の買いを首都の州の市場だけに立てる（Simulation.MintGold の州の繰り返し）。0＝全ての州＝厳密恒等
     public double MonetaryPeerPullScale = 5.0;   //【点火5.0・2026-08-21 銀本位ラウンド（上の墓標参照）】
 

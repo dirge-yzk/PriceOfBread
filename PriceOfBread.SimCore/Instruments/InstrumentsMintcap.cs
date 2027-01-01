@@ -3,7 +3,7 @@ namespace PriceOfBread.SimCore;
 // (1180) c117b0 B-1′ の段 B′-0：造幣の買いの置き場の計器 mintcap_s（国×四半期）。事前登録 measurements/m1180_20261116_prereg_b0.txt。
 //   MintGold の頭で、計器が国の全ての州を自分で走査し（エンジンの関数を呼ばない・旗 MintBuysAtCapital を見ない）、
 //   旧の規則の影（全ての州で買う）と新の規則の影（首都の州 World.Regions[0] だけで買う）を同じ式で数える。実際に買えた量は MintGold の SilverMintCapture の隣で首都と首都の外に分ける（金属別）。
-//   模型の限界（近似）：予算の消費は〈在庫×月次率×値段と予算の小さい方〉で数える（実際は代金を払えた分だけ）・MintParitySells の売りが在庫を動かす月は見ない（既定 0）。
+//   模型の限界（近似）：予算の消費は〈在庫×月次率×値段と予算の小さい方〉で数える（実際は代金を払えた分だけ）。
 //   力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（溜めは ConditionalWeakTable）。助走（WarmupFrozen）の月は数えない。
 public static partial class Instruments
 {

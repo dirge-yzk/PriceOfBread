@@ -45,7 +45,6 @@ RebelArmsMarketEnabled	0	器	-	-	-	点ける		12-11 棚卸し 3-1. 器：p09:36 
 SeizureResistanceWeight	1	重み	-	-	-			
 CapitalControlPrefScale	1	重み	-	-	-			
 SilverParityDemandWeighted	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:41 ／ MultiNationSim.cs:736 ／ 銀の平価を需要で重みづけ ／／ 3-1. 器（本文で名指し）
-MintParitySells	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:42 ／ Simulation.cs:2338・計器 2 ／ 造幣が平価で売る ／／ 3-1. 器（本文で名指し）
 MintBuysAtCapital	0	器	-	-	-	残す		12-11 棚卸し 3-1. 器：p10:43 ／ Simulation.cs:2343・InstrumentsMintcap.cs:4 ／ 造幣の買いを首都の州だけに ／／ 3-1. 器（本文で名指し）
 MintReserveTargetWeight	1	重み	-	-	-			
 CurrencyReformForgiveShare	1	重み	-	-	-			

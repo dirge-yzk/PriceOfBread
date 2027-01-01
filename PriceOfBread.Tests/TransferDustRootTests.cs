@@ -119,7 +119,6 @@ public class TransferDustRootTests
     {
         var (sim, w, r, pa, pb, mer) = SalesBoard(Catalog.SilverId, 3e-13, 1e-13);
         w.Coef.MintReserveTargetWeight = 0.0;   // 準備の不足の予算 0＝市場買いは立たない
-        w.Coef.MintParitySells = 0.0;
         w.MonetaryLaw = MonetaryStandardLaw.Silver;
         w.GoldReserveQty = 0;                   // 隔離：銀本位で金の準備を投げ売る道を閉じる
         foreach (var other in w.Regions)

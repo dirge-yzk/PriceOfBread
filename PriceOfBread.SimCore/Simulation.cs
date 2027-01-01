@@ -2288,27 +2288,19 @@ public sealed class Simulation
         SellDemonetizedReserves(metal, isFiat);
         if (isFiat) return;   // 不換＝準備需要そのものが無い（造幣しない）
         // ★準備需要（G3）：買う量は「基礎貨幣×目標カバー率 − 現在の準備」＝準備が足りているほど買わない。〔履歴 Simulation.cs#322〕
-        double coverShort = 0;   // coverShort〔履歴 Simulation.cs#323〕
-        double gapLeft = 0;      // gapLeft〔履歴 Simulation.cs#324〕
+        double gapLeft = 0;      // gapLeft〔履歴 Simulation.cs#324〕・準備の不足の写し coverShort は平価で売る枝と一緒に消した〔履歴 Simulation.cs#323〕
         if (World.Coef.MintReserveTargetWeight > 0)
         {
             double coverage = World.SpecieCoverRatio();
             double coverTarget = World.Coef.GoldCoverMin.Value * World.Coef.GoldRejoinCoverMargin;
             double shortfall = coverTarget > 1e-9 ? (coverTarget - coverage) / coverTarget : 0;
             shortfall = PoliticalQuantities.Clamp01(shortfall);   // NaN は Clamp01 が0＝造幣停止側へ倒す
-            coverShort = shortfall;
             if (shortfall > 1e-9)
                 gapLeft = Math.Max(0, (coverTarget * World.BroadMoney - World.BaseMoney).Value) * PoliticalQuantities.Clamp01(World.Coef.MintReserveSellRatePerMonth.Value);   // 買い戻しの歩調＝投げ売りと同じ率（独1873-79の逆向き）
         }
         // parity〔履歴 Simulation.cs#325〕
         double parity = Catalog.RefPrices[metal];   // 造幣平価（固定・RefPrice建て）＝史実の固定平価。市場価格がこれを超えれば誰も持ち込まない
-        // 準備不足（coverShort>0＝市場買い gapLeft の根）の月は**売らない**   （州ごとの !atMarket では gapLeft が尽きた後続州が同じ月に平価で売る＝買い高・売り安の閉ループ）。〔履歴 Simulation.cs#326〕
-        double sellLeft = 0;
-        if (World.Coef.MintParitySells > 0 && !(coverShort > 1e-9))
-        {
-            sellLeft = (metal == Catalog.SilverId ? World.SilverReserveQty : World.GoldReserveQty) * PoliticalQuantities.Clamp01(World.Coef.MintFloorBuyRatePerMonth.Value);
-            if (!(sellLeft > 1e-12)) sellLeft = 0;   // 否定形＝NaN/非正の準備は売らない側へ
-        }
+        // 平価の上で準備を平価で売る道（眠っていた旗）は枝ごと消した＝造幣局は買うだけ。〔履歴 Simulation.cs#326〕〔履歴 Simulation.cs#328〕
         bool capOnly = World.Coef.MintBuysAtCapital > 0;   // (1180) 旗 0（NaN・非正を含む）＝全ての州の旧の道
         foreach (var r in World.Regions)
         {
@@ -2316,13 +2308,6 @@ public sealed class Simulation
             if (r.GoodOf(metal) is null) continue;
             var m = r.Markets[metal];
             bool atMarket = m.Price > parity && gapLeft > 1e-9;   // atMarket〔履歴 Simulation.cs#327〕
-            // 数量＝今月の国1本の予算 sellLeft（準備×MintFloorBuyRatePerMonth＝買い側と同じ月次率・ループ前で確定）と買い手の貯蓄÷平価の小さい方。〔履歴 Simulation.cs#328〕
-            if (sellLeft > 1e-12 && m.Price > parity)
-            {
-                double sold = SellReserve(r, metal, sellLeft, parity);   // 準備の売却の1本（平価で・下の投げ売りと同じ）
-                if (metal == Catalog.SilverId) World.SilverReserveQty -= sold; else World.GoldReserveQty -= sold;
-                sellLeft -= sold;                                          // 国1本の月次予算を消費
-            }
             if (m.Stock <= 1e-12) continue;
             if (m.Price > parity && !atMarket) continue;   // 市場価格＞平価なら鋳造停止（宝飾/工業へ流れる＝正帰還の遮断・史実の固定平価）。（市場買いの枝は (1168) で旗ごと焼き込んだ）
             double qty = atMarket ? Math.Min(m.Stock * PoliticalQuantities.Clamp01(World.Coef.MintFloorBuyRatePerMonth.Value), gapLeft / m.Price)   // 市場買い＝床と同じ在庫上限×今月の予算（第1版の産出比例は銀鉱州にしか買い手が立たなかった）

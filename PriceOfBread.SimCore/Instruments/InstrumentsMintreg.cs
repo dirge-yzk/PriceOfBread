@@ -3,7 +3,7 @@ namespace PriceOfBread.SimCore;
 // (1168) c115sb：造幣の床の効き（Simulation.MintGold）を州ごとに読む計器 mintreg_s（州×四半期）。事前登録 measurements/m1168_20261116_prereg_sb.txt。
 //   MintGold の頭で、計器が World.Regions を自分で走査し（エンジンの関数を呼ばない）、買わなかった月を理由ごとに数える：不換・金属の市場が無い・在庫なし・平価超え・予算が先の州で尽きた。
 //   買う月は計器の模型の月（wouldBuy）と、SilverMintCapture の隣で見た実際に買えた月（bought）を並べる＝差は notPaid（模型は買う・実際は買えない）と modelMiss（模型は買わない・実際は買った）。
-//   模型の限界（近似）：予算の消費は〈在庫×月次率×値段と予算の小さい方〉で数える（実際は代金を払えた分だけ）・MintParitySells の売りが在庫を動かす月は見ない（既定 0）。
+//   模型の限界（近似）：予算の消費は〈在庫×月次率×値段と予算の小さい方〉で数える（実際は代金を払えた分だけ）。
 //   ③ 銀の生産者の労働の重み・同じ担い手の生産者の数・雇用・品位・鉱脈の残りの割合を同じ行に書く（速い崩れ＝買い手の消滅と遅い崩れ＝品位の床を分ける）。
 //   力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（溜めは ConditionalWeakTable）。助走（WarmupFrozen）の月は数えない。旧と新の sellR は sellr_s（InstrumentsSellr.cs）を使う。
 public static partial class Instruments

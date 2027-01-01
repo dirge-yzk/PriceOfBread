@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedMintParitySells", new Regex(@"\bMintParitySells\b", RegexOptions.Compiled), "2027-01-02", "線 fx/sellres 段 1（〈AI の推奨・確認待ち〉・設計 root0102_sellreserve.md 版 3）：造幣局が平価の上で準備の金属を平価で売る旗。既定 0 のまま 1 度も点かず、造幣局は買うだけになった"),
         ("DeletedFlowAsleep", new Regex(@"\b(FlowAsleep|monthStartSpan)\b", RegexOptions.Compiled), "2027-01-01", "(2438) c390pst（〈AI の推奨・確認待ち〉）：財の値段の歩を月の清算の直後へ移し、1 か月分を 1 つの関数の中で歩くので、月の残りを眠る印は書き手も読み手も無くなった"),
         ("DeletedSeaHaul", new Regex(@"\b(ShipTier2CapMult|ShipFuelRate|PortCapToThroughput|SteamRelief|seaCapEnd|seaCapPerMonth)\b", RegexOptions.Compiled), "2026-12-29", "線 fx/seahaul（〈AI の推奨・確認待ち〉・設計 root1229_seahaul.md 版 2 の段 3）：海の荷を重さ×（km÷速さ＋港の待ち）の時間で数え、汽船の固定の倍 2.5・容量あたりの燃料 0.0016・港の設備を容量へ足す 1.0・蒸気の割り引きを消した。計器の列は単位が船の時間に替わったので名も替えた（seaCapSailTimeEnd・seaCapSailTime）"),
         ("DeletedDoctorEffect", new Regex(@"\b(DoctorHealthcareSubstitute|HealthcareCapacityBonus)\b", RegexOptions.Compiled), "2026-12-29", "fx/doctor・設計 root1229_doctoreffect 版 2・名簿 134・163（〈AI の推奨・確認待ち〉）：どの時代の医者も扶養力を最大 0.6 押し上げる係数 2 本。値打ちは消えたのでなく、表 CareRecipes の消毒の診療の効き 0.6（発見〈細菌学〉の後だけ）へ付け替え＝扶養力を消す計画（9-2）で消す。"),

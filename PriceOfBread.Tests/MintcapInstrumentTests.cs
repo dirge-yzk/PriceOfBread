@@ -16,7 +16,6 @@ public class MintcapInstrumentTests
         var sim = new Simulation(NationConfig.France().ToScenario(1), new NullAgent());
         var w = sim.World;
         w.Coef.MintReserveTargetWeight = 1.0;
-        w.Coef.MintParitySells = 0.0;
         w.Coef.MintBuysAtCapital = flag;
         w.MonetaryLaw = metal == Catalog.SilverId ? MonetaryStandardLaw.Silver : MonetaryStandardLaw.Gold;
         var cap = w.Regions[0];

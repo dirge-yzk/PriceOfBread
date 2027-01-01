@@ -61,58 +61,6 @@ public class MoneyThemeTests
         Assert.True(sim.World.CumulativeFiatIssued.Value > 0, "不換新規発行(CumulativeFiatIssued)が積まれていない＝シニョリッジ経路が発火していない");
     }
 
-    /// <summary>★器 MintParitySells の ON/OFF 経路（2026-09-07）：密閉1国（国家世界のフランス1国・交易なし）を銀本位に置き、正の銀準備と平価の上の銀価格を与えて
-    /// MintGold を1回だけ走らせる。ON＝準備−qty／市場在庫＋qty（同量）／買い手の貯蓄−qty×平価／CumulativeGoldMinted−同額＝
-    /// 保存量 D＝BaseMoney−累積貿易−鋳造−不換 が不変（MoneyConservation と同じ恒等式）。既定0＝何も動かない（準備・在庫・貯蓄・台帳が同値）。</summary>
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void 造幣局の平価売り_準備が市場へ戻り保存量Dが不変(double gate)
-    {
-        var sim = new Simulation(NationConfig.France().ToScenario(1), new NullAgent());   // 国家世界の1国＝密閉（交易相手なし）・商人/投資家POPが立つ（FullChain の最小ビルダーは商人索引を持たない）
-        var w = sim.World;
-        w.Coef.MintParitySells = gate;
-        w.Coef.GoldCoverMin = new Share(0.0001);   // 隔離＝準備の被覆が足りる盤面（coverShort＝0・市場買いの予算 0）。(1168) で旗 MintBuysAtMarket を焼き込み、旗 0 の隔離をこの盤面へ移した。ON の売りは準備不足の月に走らない設計なので、買い側が発火すると器が測れない
-        w.MonetaryLaw = MonetaryStandardLaw.Silver;
-        var r = w.Region;
-        foreach (var other in w.Regions)   // 隔離＝首都州以外の銀在庫を0にして州ループから外す（Stock<=1e-12 で買いも売りも通らない）＝数量が首都州1回ぶんに閉じる
-            if (!ReferenceEquals(other, r) && other.GoodOf(Catalog.SilverId) is not null) other.Markets[Catalog.SilverId].Stock = 0;
-        Assert.True(r.GoodOf(Catalog.SilverId) is not null, "前提＝首都州に銀市場がある");
-        var m = r.Markets[Catalog.SilverId];
-        double parity = Catalog.RefPrices[Catalog.SilverId];
-        m.Price = parity * 1.5;   // 平価の上＝従来の造幣局は何もしない（片側）
-        if (!(m.Stock > 1e-12)) m.Stock = 1.0;   // 州ループの在庫ゲートを通す（買い側は価格＞平価で必ず continue）
-        w.SilverReserveQty = 100.0;
-        int buyer = r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count ? r.MerchantPopIndex : r.InvestorPopIndex;
-        Assert.True(buyer >= 0, "前提＝買い手（商人/投資家）がいる");
-        var pop = r.Pops[buyer];
-        pop.SetSavings(Math.Max(pop.Savings.Value, 1000.0 * parity));   // 貯蓄側で縛られない＝数量は準備×率で決まる
-        double D(World x) => x.BaseMoney.Value - x.CumulativeTradeFlow.Value - x.CumulativeGoldMinted.Value - x.CumulativeFiatIssued.Value;
-        double d0 = D(w), reserve0 = w.SilverReserveQty, stock0 = m.Stock, sav0 = pop.Savings.Value, minted0 = w.CumulativeGoldMinted.Value, base0 = w.BaseMoney.Value, imp0 = m.LastImport;
-        var mint = typeof(Simulation).GetMethod("MintGold", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        Assert.NotNull(mint);
-        mint!.Invoke(sim, null);
-        Assert.True(Math.Abs(D(w) - d0) <= 1e-9 * Math.Max(1.0, Math.Abs(d0)), $"保存量Dが動いた {d0}→{D(w)}（gate={gate}）");
-        double soldQty = reserve0 - w.SilverReserveQty;
-        if (gate > 0)
-        {
-            double expectQty = reserve0 * Math.Clamp(w.Coef.MintFloorBuyRatePerMonth.Value, 0, 1);
-            Assert.True(Math.Abs(soldQty - expectQty) <= 1e-9, $"準備の減少 {soldQty} ≠ 準備×率 {expectQty}");
-            Assert.True(Math.Abs((m.Stock - stock0) - soldQty) <= 1e-9, "市場在庫の増分が準備の減少と一致しない");
-            Assert.True(Math.Abs((m.LastImport - imp0) - soldQty) <= 1e-9, "LastImport の増分が準備の減少と一致しない（在庫恒等）");
-            Assert.True(Math.Abs((sav0 - pop.Savings.Value) - soldQty * parity) <= 1e-9, "買い手の支払いが qty×平価でない");
-            Assert.True(Math.Abs((minted0 - w.CumulativeGoldMinted.Value) - soldQty * parity) <= 1e-9, "鋳造台帳の逆記帳が qty×平価でない");
-            Assert.True(Math.Abs((base0 - w.BaseMoney.Value) - soldQty * parity) <= 1e-9 * Math.Max(1.0, base0), "基礎貨幣の減少が qty×平価でない");
-        }
-        else
-        {
-            Assert.Equal(reserve0, w.SilverReserveQty);
-            Assert.Equal(stock0, m.Stock);
-            Assert.Equal(sav0, pop.Savings.Value);
-            Assert.Equal(minted0, w.CumulativeGoldMinted.Value);
-        }
-    }
-
     /// <summary>★段3-5（2026-09-30・C8＝処理の一元化 段4d）：法が捨てた本位金属の準備の売却（demonetization）は準備の売却の1本（平価の売りと同じ Simulation.SellReserve）＝
     /// 首都州の捌き手（商人）が市場価格で造幣局へ払い（貨幣の回収＝CumulativeGoldMinted が同額減る＝保存量 D は不変）、金属は市場の在庫へ（LastImport）。
     /// 払えるのは貯蓄まで＝払えない分は売らない（準備に残る）。旧＝金は動かさず在庫へ入れた＝国内で売れた代金は払っていない輸入の捌き手の所得になった。

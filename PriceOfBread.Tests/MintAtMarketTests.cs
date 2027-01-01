@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(854) 線 c70id：造幣局の市場買い（<c>Simulation.MintGold</c> の <c>atMarket</c> の枝・旗は (1168) で焼き込んだ）を踏む番人。
 /// (846) の反証役が名乗った穴：FullChainTests の鋳造の番人の盤面（金本位・400 ティック）の鋳造は自由鋳造の床の枝で起きていて、市場買いの枝を外しても緑（measurements/m846_20261105/mut_summary.txt の MF3）。
-/// 盤面＝密閉 1 国の仏・銀本位。銀の値段を平価の上に置き、基礎貨幣のカバー率を目標の下に置く（係数 GoldCoverMin を大きく置く＝貸出や国庫を触らずに準備不足が立つ）。MintGold を反射で 1 回だけ走らせる（MoneyThemeTests の造幣局の平価売りと同じ型）。
+/// 盤面＝密閉 1 国の仏・銀本位。銀の値段を平価の上に置き、基礎貨幣のカバー率を目標の下に置く（係数 GoldCoverMin を大きく置く＝貸出や国庫を触らずに準備不足が立つ）。MintGold を反射で 1 回だけ走らせる。
 /// 期待は試験が自分で数える：予算 gapLeft＝max(0, 目標カバー率×広義貨幣−基礎貨幣)×月次率・数量＝min(在庫×床と同じ月次率, gapLeft÷市場価格)・鋳造価値＝数量×**市場価格**（平価でない）。
 /// 突然変異の表は measurements/m854_20261105/mutation_854.txt。</summary>
 public class MintAtMarketTests
@@ -15,7 +15,6 @@ public class MintAtMarketTests
         var sim = new Simulation(NationConfig.France().ToScenario(1), new NullAgent());   // 国家世界の 1 国＝密閉（交易相手なし）・商人 POP が立つ
         var w = sim.World;
         w.Coef.MintReserveTargetWeight = 1.0;          // 前提を既定に頼らず明示（準備不足に応じて買う）
-        w.Coef.MintParitySells = 0.0;                  // 隔離＝平価の売りを切る（準備不足の月は売らない設計だが、買いの試験に混ぜない）
         w.Coef.GoldCoverMin = new Share(0.99);         // 目標カバー率＝0.99×余白＞1＞実際のカバー率＝準備不足（貸出や国庫を触らない）
         w.MonetaryLaw = MonetaryStandardLaw.Silver;
         var r = w.Region;

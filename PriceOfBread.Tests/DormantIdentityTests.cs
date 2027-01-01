@@ -96,7 +96,6 @@ public class DormantIdentityTests
         // ★ScarceCountsIncludeColonies（希少鉱物の総量保存の k/N に植民地を数える）は 2026-10-04 (197) で**点火**（反証役 vq2#1）＝この表から外した。
         // ★奢侈品と家事奉仕の所得弾力（(302)(329)）は 2026-10-14 (331) の合流で**点火**＝この表から外し、(2242) c347lx で係数ごと消した（先月の手取りの残りの割り当て LuxuryResidual へ替えた）。
         // ★労働の下限の旗・LaborBandFloorOffGate・MinimumWageLawGate（(469) 労働の下限の撤去と最低賃金法）は 2026-10-20 (475) の合流で 2・1・1 へ**点火**＝この表から外した。労働の下限の旗は (2386) で旗ごと消した（名簿の番人）。LaborBandFloorOffGate は (1175) で旗ごと焼いた（RetiredFields）。
-        "MintParitySells",             // ★器（2026-09-07）＝床の standing offer を両側に（平価の上で準備を平価売り＝平価買いの逆操作）＝0で従来（片側）
         // ★NationalismFromDispersion・UnificationWarWeary（(1249) c127nr）は 2026-11-20 に 1 で**点火**＝この表から外した（旗 0 の経路の番人は NationalismUnificationTests が旗を明示して持つ）
         // ★UnificationSkipFormed（(1258) c128uf）は 2026-11-20 に 1 で**点火**＝この表から外した（旗 0 の経路の番人は UnificationSkipFormedTests が旗を明示して持つ）
         // ★SoldierToVacantSeat（(1271) c130gs 席を超える州の兵を空席の州へ）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は SoldierToVacantSeatTests の T3）。
@@ -233,6 +232,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "MintParitySells",   // 線 fx/sellres 段 1：造幣局が平価の上で準備を平価で売る眠った旗（既定 0）を枝ごと消した（番人は RetiredNameRosterTests）
         "PanicBuyWeight",   // 線 fx/towngate3：棚が目標の 1/4 を切ると主食の欲しい量を最大 1.5 倍にする固定の倍を消した（番人は FoodMixTests の T17・T19 と RetiredNameRosterTests）
         "MeritGroupWeight", "MinorityPenaltyModernBlend", "MinorityPromotionPenalty",   // (2263) c351lc：昇格の流れと職探しの門から、政体の表に依る度合いと少数派の割引を消した（番人は PromotionPolityFreeTests）
         "CapitalDomesticFlightRatePerQuarter",   // 国内の資本の逃避の仕組みを消した＝切り下げの累計は投資家の貯蓄を国の外へ動かさない（番人は DevaluationKeepsSavingsHomeTests）
