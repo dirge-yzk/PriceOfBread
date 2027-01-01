@@ -7,6 +7,8 @@
 # 止める線：同じ線が両方の組（種 1〜10 と 11〜20）で鳴ったら採らない。ア（狙いの量 W1）だけは 20 対をまとめて 1 回。片方だけなら記録。
 # 【払った額の読み方】計器 relief_s の askedTimesRate〔(2343) 前の名は paid・m2339 の生は旧の名＝読み手は両方を受ける〕は〈請求×支払い率〉で組んだ数＝fiscal_s の 請求×支払い率 と同じ式で、2 つが合っても払った証拠にならない。
 #   払った額は国庫の台帳から読む：−（ledgerWelfare＋ledgerPension）−薬代。薬代＝翌月の claimLastMonthWelfareSubsidy×その月の支払い率（請求の側は率で割り戻して持ち越す）。
+#   (2445) からの生はこの列が claimMedicineSubsidyPerMonth（先月に買った量×今の値段×今の割合）に替わった＝両方の名を受けるが、新しい生では薬代は〈翌月の値段と割合で見た近い値〉で、払った額ちょうどではない。
+#   (2450) 新しい列の生では国庫の台帳÷請求の数を出さず〈この生では読めない〉と 1 行出す（relief_s の側は薬代を読まないので出す）。
 import collections as C, csv, json, math, os, random, sys
 from multiprocessing import Pool
 NAN = float('nan'); GP = (('1〜10', range(1, 11)), ('11〜20', range(11, 21))); S20 = [str(s) for s in range(1, 21)]
@@ -118,10 +120,13 @@ def f(x):
     try: v = float(x); return v if v == v else 0.0
     except ValueError: return 0.0
 HY = (1900, 1929, 1949)   # 国庫の溜まりを読む年（反証の指摘 12-27・記録だけ）
+def med_col(I): I.setdefault('claimLastMonthWelfareSubsidyPerMonth', I.get('claimMedicineSubsidyPerMonth'))   # (2445) 新しい名も受ける
 def rec1(a):
     d, s, new = a; O = C.defaultdict(float); R = C.defaultdict(list)
     with open(f'{d}/fiscal_s{s}.tsv', encoding='utf-8') as h:
-        r = csv.reader(h, delimiter='\t'); I = {k: i for i, k in enumerate(next(r))}; ix = [I[c] for c in ('monthIndex', 'year', 'claimWelfarePerMonth', 'claimPensionPerMonth', 'payRateShare', 'ledgerWelfarePerMonth', 'ledgerPensionPerMonth', 'claimLastMonthWelfareSubsidyPerMonth', 'ledgerBorrowPerMonth', 'revenueBasePerMonth', 'treasuryAtClaimStock')]
+        r = csv.reader(h, delimiter='\t'); I = {k: i for i, k in enumerate(next(r))}; med_col(I)
+        if 'claimMedicineSubsidyPerMonth' in I: O['薬代が近い値', '', ''] = 1
+        ix = [I[c] for c in ('monthIndex', 'year', 'claimWelfarePerMonth', 'claimPensionPerMonth', 'payRateShare', 'ledgerWelfarePerMonth', 'ledgerPensionPerMonth', 'claimLastMonthWelfareSubsidyPerMonth', 'ledgerBorrowPerMonth', 'revenueBasePerMonth', 'treasuryAtClaimStock')]
         for x in r: R[x[I['nation']]].append([f(x[i]) for i in ix])
     H = {(n, int(x[1])): x[10] for n, v in R.items() for x in v if int(x[1]) in HY}   # 年の最後の月の国庫（請求を立てる時）
     with open(f'{d}/nation_s{s}.tsv', encoding='utf-8') as h:
@@ -150,9 +155,11 @@ def rec(dirs):
     with Pool(4) as p:
         for s, n, o in p.imap_unordered(rec1, J): X[n][s] = o
     z = lambda n, S, *k: sum(X[n][s].get(k, 0) for s in S); q = lambda a, b: f'{100 * a / b:.2f}' if b > 0 else '—'
-    print('== 払った額（この線・自国の通貨・種の和）：国庫の台帳÷請求×支払い率 ／ 計器 relief_s の askedTimesRate÷請求×支払い率（後ろは同じ式＝1 で当たり前）')
+    near = any(('薬代が近い値', '', '') in X[1][s] for s in X[1])
+    if near: print('== 払った額（この線）：国庫の台帳の側はこの生では読めない（薬代の列が先月の量×今の値段）。下は計器 relief_s の askedTimesRate÷請求×支払い率だけ（同じ式＝1 で当たり前）')
+    else: print('== 払った額（この線・自国の通貨・種の和）：国庫の台帳÷請求×支払い率 ／ 計器 relief_s の askedTimesRate÷請求×支払い率（後ろは同じ式＝1 で当たり前）')
     for p, e in PER:
-        for g_, S in GP: print(f'  {p}〜{e} 種{g_}：' + '　'.join(f'{n} {z(1, S, "台帳", n, p) / c:.4f}／{z(1, S, "askedTimesRate", n, p) / c:.4f}' if (c := z(1, S, '請求', n, p)) > 0 else f'{n} 請求 0' for n in N9))
+        for g_, S in GP: print(f'  {p}〜{e} 種{g_}：' + '　'.join(f'{n} ' + ('' if near else f'{z(1, S, "台帳", n, p) / c:.4f}／') + f'{z(1, S, "askedTimesRate", n, p) / c:.4f}' if (c := z(1, S, '請求', n, p)) > 0 else f'{n} 請求 0' for n in N9))
     print('== 借入÷歳入 %（和の比・基線→この線）')
     for p, e in PER:
         for g_, S in GP: print(f'  {p}〜{e} 種{g_}：' + '　'.join(f'{n} ' + '→'.join(q(z(m, S, '借り', n, p), z(m, S, '歳入', n, p)) for m in (0, 1)) for n in N9))

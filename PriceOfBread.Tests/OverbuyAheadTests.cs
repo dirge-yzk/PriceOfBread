@@ -55,10 +55,11 @@ public class OverbuyAheadTests
     }
     private static double Need(double unit, double q = 0) => 1 + 1 / Math.Sqrt(unit) - q;
 
-    private static (SeaLandFreightTests.Bd B, Region S, Region T) One(double lp, double pay, double d = 1000, double have = 0, double q = 0)
+    /// <summary>売り手 1 人の盤。ask＝売り手の言い値（無ければ安い：0.5 か払いの半分）。〈先読みの止まる所〉を見る試験は、下げる余地の無い言い値 NearTop（払いの 0.999 倍）を置く（(2448)）。</summary>
+    private static (SeaLandFreightTests.Bd B, Region S, Region T) One(double lp, double pay, double d = 1000, double have = 0, double q = 0, double ask = double.NaN)
     {
         var b = SeaLandFreightTests.Make(); var s = Ports(b, Uk)[0]; var t = Ports(b, Fr)[0];
-        Factor(b, s, t, lp / pay); Seller(b, s, t, Math.Min(0.5, pay * 0.5), 1e9); Buyer(b, t, lp, d, have, q);
+        Factor(b, s, t, lp / pay); Seller(b, s, t, double.IsNaN(ask) ? Math.Min(0.5, pay * 0.5) : ask, 1e9); Buyer(b, t, lp, d, have, q);
         return (b, s, t);
     }
 
@@ -87,13 +88,15 @@ public class OverbuyAheadTests
         if (span == 30) { int j = grid.FindIndex(k => k.P == 4.0 && k.S == 0 && k.Q == 0 && k.X == 0); Assert.InRange(got[j], 26.5, 26.7); }
     }
 
-    /// <summary>T3：品薄で高い州（値段 20・在庫 0・産出 0）へ払い 17 で買う。前の式は 1.05 か月分を買い、売る月の値段は払いの 0.29 倍に崩れた。今は約 0.08 か月分で止まり、売る月の値段が払いを割らない。</summary>
+    /// <summary>T3：品薄で高い州（値段 20・在庫 0・産出 0）へ払い 17 で買う。前の式は 1.05 か月分を買い、売る月の値段は払いの 0.29 倍に崩れた。売り手の言い値が高ければ（下げる余地が無い）約 0.08 か月分で止まり、売る月の値段が払いを割らない。
+    /// (2448) 売り手の言い値が安ければ、荷が着いて値が下がる分まで単価が 5.54（払い 4.71）へ下がり、その単価の必要の側 1.425 か月分が着く（紙の台本の数・許し 3%）。</summary>
     [Fact]
     public void T3_値段を崩す所まで買わない()
     {
-        var (b, _, t) = One(20, 17); b.Step(); double q = b.M(t).LastImport / 1000;
-        Assert.InRange(q, 0.06, 0.10); Assert.InRange(Pay(b, t), 16.99, 17.01);
+        var (b, _, t) = One(20, 17, ask: 17 * 0.999); b.Step(); double q = b.M(t).LastImport / 1000;
+        Assert.InRange(q, 0.06, 0.10); Assert.InRange(Pay(b, t), 16.97, 17.01);
         Assert.True(Price(b, t) >= 17 * 0.97, $"売る月の値段 {Price(b, t)} が払い 17 の 0.97 倍を割った");
+        (b, _, t) = One(20, 17); b.Step(); Assert.InRange(Pay(b, t) / 4.7094, 0.97, 1.03); Assert.InRange(b.M(t).LastImport / 1000 / 1.4248, 0.99, 1.01); Assert.InRange(Price(b, t) / Pay(b, t), 0.97, 1.031);
     }
 
     /// <summary>T4：同じ高い州でも、払いが安ければ必要の側（目標＋需要×√(基準÷着値)）で止まる。売り手 2 人で着値の単価 3.45・払い 3 ＝1.54 か月分（前の式は 1.29）。</summary>
@@ -116,17 +119,21 @@ public class OverbuyAheadTests
         Assert.InRange(Pay(b, t), 0.8499, 0.8501); Assert.InRange(b.M(t).LastImport / 1000, 1.999, 2.02);
     }
 
-    /// <summary>T6：荷が無くても国内の産出（需要の 0.9）で売る月の値段が払いを割る（6.4＜17）なら買わない。</summary>
+    /// <summary>T6：荷が無くても国内の産出（需要の 0.9）で売る月の値段が払いを割る（6.4＜17）なら買わない。(2448) 言い値の払いが 6.4 より安ければ、そこまで下げて買う＝買わないのは言い値でも買えない時（言い値 7 なら買わず・0.5 なら買う）。</summary>
     [Fact]
     public void T6_荷が無くても値が崩れるなら買わない()
     {
         Assert.InRange(Next(20, 0, 0.9), 6.0, 7.0);
-        var (b, _, t) = One(20, 17, q: 0.9); b.Step(); Assert.Equal(0.0, b.M(t).LastImport);
-        Assert.True(b.M(t).ClearFailLp > 0, "成約の無い行の印（月の清算で見直さない）");
+        foreach (double ask in new[] { 17 * 0.999, 7.0 })
+        {
+            var (b, _, t) = One(20, 17, q: 0.9, ask: ask); b.Step(); Assert.Equal(0.0, b.M(t).LastImport);
+            Assert.True(b.M(t).ClearFailLp > 0, "成約の無い行の印（月の清算で見直さない）");
+        }
+        var (c, _, u) = One(20, 17, q: 0.9); c.Step(); double got = c.M(u).LastImport / 1000, pay = Pay(c, u); Assert.InRange(pay, 0.5, Next(20, 0, 0.9)); Assert.InRange(Next(20, got, 0.9) / pay, 0.97, 1.031);
     }
 
     /// <summary>T7：T3 の値段の盤に関税と運賃を置き（港の料金・物価・為替は T18）、払い（全部込み）で買った荷を、次の月末の値段で需要の 1 か月分まで（傷み 3% の後）売る。売り上げは手形の額の 0.95 倍以上（この盤だけの線）。
-    /// ⚠突然変異：先読みの払いから関税か運賃を落とす → 買い過ぎて赤。</summary>
+    /// (2448) 売り手の言い値は着値の 0.98 倍（下げる余地が小さい）＝荷が 1 か月分より少ない盤。安い言い値の盤は荷が 1 か月分を超え、1 か月では売り切れない（T5 の普通の商いと同じ）ので、この比では見ない。⚠突然変異：先読みの払いから関税か運賃を落とす → 買い過ぎて赤。</summary>
     [Fact]
     public void T7_着いた荷は次の月に損を出さずに売れる()
     {
@@ -134,7 +141,8 @@ public class OverbuyAheadTests
         c.FreightRatePer10Mm = 2.0; b.Nation(t).Tariff = 0.3;
         foreach (double f in new[] { 1.4, 1.6, 2.0 })
         {
-            c.TransportWeightMarginScale = 40.0; Factor(b, s, t, f); Seller(b, s, t, 0.5, 1e9); Buyer(b, t, 20, d); b.Step();
+            double ask = 0.98 * 20 / (f + 0.3);
+            c.TransportWeightMarginScale = 40.0; Factor(b, s, t, f); Seller(b, s, t, ask, 1e9); Buyer(b, t, 20, d); b.Step();
             var m = b.M(t); double debt = t.MerchantPop!.Debt.Value / Rp(b, t), q = m.LastImport; Assert.True(q > 0.01 * d, $"倍 {f}：買わない盤");
             Assert.True(debt / q > 1.1 * 20 / (f + 0.31), $"倍 {f}：関税と運賃が払いに入っていない盤");
             double sales = Math.Min(d, 0.97 * m.Stock) * Price(b, t);
@@ -143,17 +151,17 @@ public class OverbuyAheadTests
     }
 
     /// <summary>T8：先読みで止まる行は 1 回の成約で終わる。買った量の足し引きの丸めの分だけ小さな成約が続かない。需要は 1（25 通り）と 150 万（400 通り）の在庫（在庫＋買う量が、丸めで止まる在庫の隣の数へ落ちる組を含む大きさ・数）。
-    /// ⚠突然変異：成約の後に止まる在庫を今の在庫へ置き直さない・止まる在庫を成約ごとに求め直す → 赤。</summary>
+    /// (2448) 切られた行は言い値の所でもう 1 回解く＝解いた回は 2。⚠突然変異：切られた成約の後に売り手を外さない・止まる在庫を成約ごとに求め直す → 赤。</summary>
     [Fact]
     public void T8_先読みで止まる行の成約は1回()
     {
-        var (b, s, t) = One(20, 17); var mk = b.Sim.Market;
+        var (b, s, t) = One(20, 17, ask: 17 * 0.999); var mk = b.Sim.Market;
         foreach (double d in new[] { 1.0, 1.5e6 })
             for (int i = 1; i <= (d > 1 ? 400 : 25); i++)
             {
-                Seller(b, s, t, 0.5, 1e12); Buyer(b, t, 20, d, have: 0.022 + 0.00003 * 0.7310585786300049 * i); long n0 = mk.DealCount, k0 = mk.Cost[CostLedger.ClearingAheadSolves];
+                Seller(b, s, t, 17 * 0.999, 1e12); Buyer(b, t, 20, d, have: 0.022 + 0.00003 * 0.7310585786300049 * i); long n0 = mk.DealCount, k0 = mk.Cost[CostLedger.ClearingAheadSolves];
                 b.Step(); Assert.InRange(b.M(t).Stock / d, 0.06, 0.10);
-                Assert.Equal(1, mk.DealCount - n0); Assert.Equal(1, mk.Cost[CostLedger.ClearingAheadSolves] - k0);
+                Assert.Equal(1, mk.DealCount - n0); Assert.Equal(2, mk.Cost[CostLedger.ClearingAheadSolves] - k0);
             }
     }
 
@@ -176,13 +184,13 @@ public class OverbuyAheadTests
     }
 
     /// <summary>T18：物価・為替・関税・運賃・両端の港の料金が 1 や 0 でない盤でも、払い（買い手の通貨・全部込み）を売る月の値段が割らない所で止まる。値段 8・払いは手の数（着値の倍で割った売り値×（1＋関税＋運賃＋港の料金 2 つ））。
-    /// ⚠突然変異：先読みの基準の値段から物価を落とす・払いを金建てのまま渡す・払いから港の料金を落とす → 赤。</summary>
+    /// (2448) 売り手の言い値は着値 7.9（下げる余地が無い）＝払いは言い値の払い。⚠突然変異：先読みの基準の値段から物価を落とす・払いを金建てのまま渡す・払いから港の料金を落とす → 赤。</summary>
     [Fact]
     public void T18_物価と為替と港の料金を入れても払いで止まる()
     {
         var b = SeaLandFreightTests.Make(); var s = Ports(b, Uk)[0]; var t = Ports(b, Fr)[0]; double f = 1.35, fr = Costly(b, t, s, 0.1)(s);
-        Factor(b, s, t, f); Seller(b, s, t, 0.5, 1e9); Buyer(b, t, 8, 1000); b.Step();
-        double pay = 8 / (f + 0.2) * (1 + 0.2 + fr + 0.1), got = b.M(t).LastImport / 1000, lo = Star(8, pay * 1.031, 0, Need(8)), hi = Star(8, pay * 0.97, 0, Need(8));
+        Factor(b, s, t, f); Seller(b, s, t, 7.9 / (f + 0.2), 1e9); Buyer(b, t, 8, 1000); b.Step();
+        double pay = 7.9 / (f + 0.2) * (1 + 0.2 + fr + 0.1), got = b.M(t).LastImport / 1000, lo = Star(8, pay * 1.031, 0, Need(8)), hi = Star(8, pay * 0.97, 0, Need(8));
         Assert.InRange(Pay(b, t) / pay, 1 - 1e-9, 1 + 1e-9); Assert.InRange(pay, 6.5, 7.5); Assert.True(hi < 0.4, $"盤の前提：先読みで止まる盤でない（{hi}）");
         Assert.InRange(got, lo, hi);
     }
@@ -202,16 +210,16 @@ public class OverbuyAheadTests
         Assert.True(hiFar < lo, "盤の前提：止まる所が分かれない"); Assert.Equal(0.0, b.M(t).LastImport); Assert.InRange(b.SeaPot(t) / 1000, lo, hi);
     }
 
-    /// <summary>T13：近い売り手（残りが少し）から買った後、着値は高いが払いの安い遠い売り手へ移る。止まる在庫は安い方の払いで決まる＝前の売り手の止まる在庫を上の端に使わない。</summary>
+    /// <summary>T13：近い売り手（残りが少し）から買った後、着値は高いが払いの安い遠い売り手へ移る。止まる在庫は安い方の払いで決まる＝前の売り手の止まる在庫を上の端に使わない。(2448) 遠い売り手は言い値（着値 11.4）まで下げる。</summary>
     [Fact]
     public void T13_次の売り手の払いが下がれば止まる在庫は増える()
     {
         var b = SeaLandFreightTests.Make(); var t = Ports(b, Fr)[0];
         var far = Ports(b, Uk).OrderBy(r => b.F(r, t, false)).ToList(); var s1 = far[0]; var s2 = far[^1];
-        Factor(b, s2, t, 1.9); double f1 = b.F(s1, t, false), f2 = b.F(s2, t, false), pay1 = 11.4 / f1, pay2 = 12 / f2;
+        Factor(b, s2, t, 1.9); double f1 = b.F(s1, t, false), f2 = b.F(s2, t, false), pay1 = 11.4 / f1, pay2 = 11.4 / f2;
         Assert.True(pay2 < 0.9 * pay1, $"盤の前提：払いが下がらない（{pay1} → {pay2}）");
         Seller(b, s1, t, 11.14 / f1, 10); Seller(b, s2, t, 11.4 / f2, 1e9); Buyer(b, t, 12, 1000); b.Step();
-        double stop1 = Star(12, pay1, 0, Need(11.4)), lo = Star(12, pay2 * 1.031, 0, Need(12)), hi = Star(12, pay2 * 0.97, 0, Need(12)), got = b.M(t).Stock / 1000;
+        double stop1 = Star(12, pay1, 0, Need(11.4)), lo = Star(12, pay2 * 1.031, 0, Need(11.4)), hi = Star(12, pay2 * 0.97, 0, Need(11.4)), got = b.M(t).Stock / 1000;
         Assert.Equal(10.0, b.M(s1).LastExport, 9); Assert.InRange(got, lo, hi); Assert.True(got > 1.2 * stop1, $"{got} は前の売り手の止まる所 {stop1} のまま");
     }
 
@@ -227,14 +235,14 @@ public class OverbuyAheadTests
         Assert.Equal(1, b.Sim.Market.Cost[CostLedger.ClearingAheadSolves] - s0); Assert.InRange(b.Sim.Market.Cost[CostLedger.ClearingAheadSteps] - p0, 1, 30 * MarketFlow.Ahead.MaxTry);
     }
 
-    /// <summary>T17：同じ売り手・同じ単価のまま、海が尽きて陸の道へ替わると払いが下がる。止まる在庫は陸の払いで求め直す（鍵が〈売り手と単価〉なら海の払いのまま止まる）。</summary>
+    /// <summary>T17：同じ売り手・同じ単価のまま、海が尽きて陸の道へ替わると払いが下がる。止まる在庫は陸の払いで求め直す（鍵が〈売り手と単価〉なら海の払いのまま止まる）。(2448) 売り手の言い値は陸の着値 11.95（下げる余地が無い）。安い言い値の盤は SellerPriceDownTests の N12b。</summary>
     [Fact]
     public void T17_海から陸へ替わったら止まる在庫を求め直す()
     {
         var b = SeaLandFreightTests.Make(); var (s, t) = SeaLandFreightTests.SeaPairWithLand(b);
         Factor(b, s, t, 1.2); double fs = b.F(s, t, false), fl = b.F(s, t, true), pay1 = 12 / fs, pay2 = 12 / fl;
         Assert.True(pay2 < 0.95 * pay1, $"盤の前提：陸の払いが下がらない（{pay1} → {pay2}）");
-        b.Cap[t] = 50 * b.W; Seller(b, s, t, 0.5, 1e9); Buyer(b, t, 12, 1000); b.Step();
+        b.Cap[t] = 50 * b.W; Seller(b, s, t, 11.95 / fl, 1e9); Buyer(b, t, 12, 1000); b.Step();
         double lo = Star(12, pay2 * 1.031, 0, Need(12)), hi = Star(12, pay2 * 0.97, 0, Need(12)), sea = Star(12, pay1 * 0.97, 0, Need(12)), got = b.M(t).Stock / 1000;
         Assert.True(lo > sea, $"盤の前提：海と陸の止まる所が分かれない（{sea}・{lo}）"); Assert.InRange(got, lo, hi);
     }

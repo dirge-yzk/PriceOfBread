@@ -1,0 +1,40 @@
+事前登録 (2450) c393rdt 読み手と試験の小物の束（恒等の線・key c393rdt）
+基線 m2447（main の頭 0b00d5e248d487bf2b705510b0ee67e460c79277）。元＝前の判定 (2447) の起票 d と 00一覧の 0 の 531 の残り、線 c392sn の事前登録（m2446_20270101_prereg_c392sn.txt）の続き。決めは全て〈AI の推奨・確認待ち〉。
+この線は ident も腕 B も成績表の腕もヌル腕も回さない（恒等は合流の腕 Z）。
+
+[1] 恒等・予言 0（世界の軌道は 1 字も変わらない）
+  計器の表も列・行・値が変わらない。SimCore の変えは Instruments/Instruments.cs の請求の写しだけ。
+
+[2] 消す物と残す物（行は 0b00d5e24）
+  消す名前は無い（関数・列・係数・旗・セーブの欄・POB_COEF の名。試験の名は項 4 の 1 本を改名するだけ・本数は変えない）。
+  項 1（読み手）scripts/instruments/fxloankeep/read_loankeep.py の unequal・judge・selftest。
+    今の挙動（手で確かめた）：表の組の片方でも両方でも行が 0 で、ほかの種に行が無いと、0 で割って終了 1。ほかの種に行があると、両方 0 行の種の組は終了 0 で通る（片方だけ 0 行は始まりの四半期の違いで終了 2）。
+    足す：行が 0 の表（基線・線のどちらでも）は〈読めない〉＝終了 2。線 3 の割り算は、片方の国×四半期の数が 0 の時だけ非数にする（この時は必ず行が 0 の表が在る）。ほかの 0 割り（基線の 1.5 超が 0）は今のまま。
+    行の境でちょうど切れた表は入れない：最後の四半期の、表の並びの後ろの国がまとめて欠ける形は、その国が最後の四半期に併合されて消えた正しい表とバイトまで同じで、見分ける材料が表に無い。後ろに並ぶのは後から出来た国で、消えやすい側でもある。畳んだ行の数を fold が書き足す手は、HEAD を読む lk_extra.py が在るので取らない。
+    fold の出力の列 HEAD・ratio・rate・open は変えない。
+  項 2（食の弾力の盤）PriceOfBread.Tests/InstrumentsPriceelasTests.cs の盤 12。〈量＜必要で 3 財〉の 3 行を消し、題を合わせる。PeFood は量を受け取らず（手元 bf と必要だけ）、手元が渡した割合の籠の費用に届かない層は解き切れない層で、額は角の列へ入り式の値は読まれない。その性質は盤 10 の角の部分（重み 0・額は角の列）が見張る。残りの 2 つ（縛られない層・1 財だけの層）は変えない。
+  項 3 同じファイルの盤 15 の 3 つ目の前提の Assert（bfShort < need × 1.5）を消す（渡す値の定数どうしの比べで、いつも通る。PeFood は量を受け取らないので、渡す値から独立な〈量＜必要〉は作れない）。期待の 1 は変えない。
+  項 4（注と名）PriceOfBread.Tests/StateProcureLedgerTests.cs の要約を今の規則の文へ（旗 StateProcureAsSold は今の木に無い・InternationalMarket.cs:136 は無条件に LastSold へ積む）。T1 の名の〈旗1の〉を落とす（試験の名を鍵に持つ一覧は grep で無かった）。T2 の注の旗の文も合わせる。Assert は変えない。
+  項 5（読み手）scripts/instruments/m2339/wf_extra.py・m2344/wf_extra.py の ② と、c366wf/read_wf.py の rec の〈払った額〉。列 claimMedicineSubsidyPerMonth を持つ生（(2445) から後）では、薬代を引いて作る数を出さず〈この生では読めない〉と 1 行出す。②の〈月の飛び〉、read_wf の relief_s÷請求（薬代を使わない）と、ほかの読みは今のまま。旧の列名の生では出る字が今と同じ。
+  項 6（計器の写し）Instruments.cs の ClaimRegion の教育と薬の 2 行を、Fiscal.EducationClaim と Fiscal.MedicineClaim の呼びから、式の写し（同じファイルの末尾の EducationClaimCopy・MedicineClaimCopy・家計の買った量の和も写し）へ。掛ける順・足す順は Fiscal.cs:348〜365 のまま。必要の EconomyStep.SchoolNeed と上乗せの EconomyStep.BuyerWedge は請求の式の外の量なので呼んだまま。行の数は変えない（[CallerLineNumber] の鍵はずれない）。
+  他の線との重なり：c393fue は InstrumentsArms.cs と StateClaimAtPriceTests.cs（この線は触らない・G9 は回すだけ）。c393sel は TradeT1Tests.cs。Instruments.cs は全ての線が自分の行だけ。
+
+[3] 足す試験と突然変異・番人
+  足す dotnet の試験は 0（本数の差 0）。
+  読み手の自己試験に 3 組を足す（行が 0 の表：両方／線の表だけ／2 種のうち 1 種の両方）。直す前の版で 3 組とも失敗する予言。
+  突然変異（項 2）：PeFood の縛られた層の式を混ざりの微分へ→盤 10 と盤 15 が赤。縛られた層の判定を〈手元が割合の籠の費用に届く時だけ〉へ→盤 10 が赤。
+  突然変異（項 6）：Fiscal.EducationClaim の式だけを変える→claimItemGapPerMonth が 0 でなくなり StateClaimAtPriceTests の G9 が赤。MedicineClaim も同じ。着手前の木では緑のまま。
+  写しと本体のビットの一致は、一時の試験（コミットしない）で盤の上の全ての州×月を比べる。
+  読み手の旧の列名の生（keep_2444）で、直す前と後の出る字が同じ事を見る。新しい列名の生（keep_2447）で〈読めない〉の 1 行が出る事を見る。
+  番人：呼び手の数を数える走査（FiscalClaimSingleSourceTests は PayRate と TitheClaim・WelfareNeedTests は Relief）は、この線の名に当たらない＝件数は変わらない予言。
+
+[4] 合流の腕 Z に渡す宣言
+  無し（宣言の旗は要らない。表の列・行・値は変わらない予言）。試験の数の増減 0。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
+
+[追記 1]（突然変異の結果を見た後・試験を 1 本足す。門と読み方は変えていない）
+  予言の外れ：項 6 の〈Fiscal.EducationClaim の式だけを変える→G9 が赤〉は、式を 1.01 倍にする形で緑のまま。G9 の盤の教育の請求は最大 1.9e-14（請求の和との比 3.4e-16・305 行のうち正は 143 行）＝丸めの残りの大きさで、差の許し幅 1e-9 に届かない。G9 の前提〈教育の請求が 1 度は正〉はこの大きさでも通る。MedicineClaim の側は予言どおり（G9 が赤・着手前の計器では緑）。
+  決まり（README §4〈突然変異が緑なら、同じ線で試験を足して赤にする〉）で、PriceOfBread.Tests/FiscalClaimCopyTests.cs を 1 本足す（教育の産出を大きく置いた盤で項の和と本体の和の差を見る）。G9 のファイルは c393fue の持ち物なので触らない。
+  確かめた事：足した試験は今の木で緑、本体の教育の式を 1.01 倍で赤、着手前の計器（Instruments.cs を 0b00d5e24 の版）では同じ突然変異で緑。
+  試験の数の増減は +1（0 の予言から変わる）。

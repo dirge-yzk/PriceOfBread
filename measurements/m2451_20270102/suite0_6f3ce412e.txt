@@ -1,0 +1,34 @@
+# (1426) split suite 木=/d/PoB_work/wt_m2451 HEAD=6f3ce412e 2027-01-02 04:29:57
+list-tests Tests(Category!=FullLength)=5735 分け: H1=36 H2=98 I1=324 I2=430 T1=613 T2=620 R=3614 分けの和=5735 自動の拾い=137 Tests.Ui=541 和=6276 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 8 m 6 s - PriceOfBread.Tests.dll (net10.0) 壁 492 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    97、スキップ:     1、合計:    98、期間: 6 m 38 s - PriceOfBread.Tests.dll (net10.0) 壁 404 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   324、スキップ:     0、合計:   324、期間: 8 m 9 s - PriceOfBread.Tests.dll (net10.0) 壁 495 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   430、スキップ:     0、合計:   430、期間: 9 m 15 s - PriceOfBread.Tests.dll (net10.0) 壁 561 秒
+Tests T1 rc=0 成功!   -失敗:     0、合格:   613、スキップ:     0、合計:   613、期間: 13 m 27 s - PriceOfBread.Tests.dll (net10.0) 壁 813 秒
+Tests T2 rc=0 成功!   -失敗:     0、合格:   620、スキップ:     0、合計:   620、期間: 13 m 21 s - PriceOfBread.Tests.dll (net10.0) 壁 807 秒
+Tests R rc=1 失敗!   -失敗:     1、合格:  3608、スキップ:     5、合計:  3614、期間: 12 m 59 s - PriceOfBread.Tests.dll (net10.0) 壁 787 秒
+Tests(分けた H1 H2 I1 I2 T1 T2 R・同時 7) 壁 814 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 898 秒
+  失敗 PriceOfBread.Tests.ValueCountRatchetTests.Valueの取り出しは型の外で増やさない(place: "Instruments", baseline: 393) [203 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   541、スキップ:     0、合計:   541、期間: 3 m 38 s - PriceOfBread.Tests.Ui.dll (net10.0) 壁 223 秒
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 6 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 374 秒
+savetest・leakhunt 壁 493 秒
+savetest: savetest OK：12四半期後も全55カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 98・合格 97・失敗 0・スキップ 1
+trx tests_I1.trx：合計 324・合格 324・失敗 0・スキップ 0
+trx tests_I2.trx：合計 430・合格 430・失敗 0・スキップ 0
+trx tests_T1.trx：合計 613・合格 613・失敗 0・スキップ 0
+trx tests_T2.trx：合計 620・合格 620・失敗 0・スキップ 0
+trx tests_R.trx：合計 3614・合格 3608・失敗 1・スキップ 5
+trx ui.trx：合計 541・合格 541・失敗 0・スキップ 0
+和：合計 6276・合格 6269・失敗 1・スキップ 6
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.ValueCountRatchetTests.Valueの取り出しは型の外で増やさない(place: "Instruments", baseline: 393)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.MobilityTests.十分の一税が3割と0の双子は聖職者が国教の側より順に少なく開幕も割るが人は残る;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い;PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない
+--list-tests の数 6276・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=3
+SUITEDONE 2027-01-02 04:46:29

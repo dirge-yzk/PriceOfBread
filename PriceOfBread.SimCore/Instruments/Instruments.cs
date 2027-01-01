@@ -43,14 +43,14 @@ public static partial class Instruments
     {
         Interest, Welfare, Pension, TributeOutQ, RecruitQ, TradePolicy, PortQ,
         Army, Navy, Admin, Infra, SoldierPay,
-        LastEducation, LastWelfare, LastFactoryBuild, LastSubsidy, StateConstruction, StateLoss, Count,
+        Education, MedicineSubsidy, LastFactoryBuild, LastSubsidy, StateConstruction, StateLoss, Count,
     }
     static readonly string[] ItemNames =
     [
         "claimInterestPerMonth", "claimWelfarePerMonth", "claimPensionPerMonth", "claimTributeOutAtQuarterEnd", "claimRecruitAtQuarterEnd",
         "claimTradePolicyPerMonth", "claimPortAtQuarterEnd",
         "claimArmyPerMonth", "claimNavyPerMonth", "claimAdminPerMonth", "claimInfraPerMonth", "claimSoldierPayPerMonth",
-        "claimLastMonthEducationPerMonth", "claimLastMonthWelfareSubsidyPerMonth", "claimLastMonthFactoryBuildPerMonth", "claimLastMonthSubsidyPerMonth", "claimStateConstructionPerMonth", "claimStateLossPerMonth",
+        "claimEducationPerMonth", "claimMedicineSubsidyPerMonth", "claimLastMonthFactoryBuildPerMonth", "claimLastMonthSubsidyPerMonth", "claimStateConstructionPerMonth", "claimStateLossPerMonth",
     ];
     const int NC = PopClass.Count;
     const int NCat = (int)TreasuryCat.Count;
@@ -338,7 +338,7 @@ public static partial class Instruments
         if (Live(w) is not { } st) return;
         st.Claim[(int)it] += amount;
     }
-    /// <summary>州ごとの請求の足し算（予算・工事の列・先月の区分つきの支出を先月の r で割り戻した額）。</summary>
+    /// <summary>州ごとの請求の足し算（予算・教育と薬の今の値段の請求・先月の工場の材料と補助を先月の r で割り戻した額）。</summary>
     internal static void ClaimRegion(World w, Region r, double regrow, bool payQuarter, double portThr)
     {
         if (Live(w) is not { } st) return;
@@ -346,8 +346,8 @@ public static partial class Instruments
         if (payQuarter) c[(int)Item.PortQ] += w.PortStateRequest(r, portThr);
         c[(int)Item.Army] += r.MilitaryBudget; c[(int)Item.Navy] += r.NavalBudget; c[(int)Item.Admin] += r.AdminBudget; c[(int)Item.Infra] += r.InfraBudget;
         c[(int)Item.SoldierPay] += r.SoldierPayBudget;
-        c[(int)Item.LastEducation] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]);
-        c[(int)Item.LastWelfare] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare]);
+        c[(int)Item.Education] += EducationClaimCopy(w, r);
+        c[(int)Item.MedicineSubsidy] += MedicineClaimCopy(w, r);
         c[(int)Item.LastFactoryBuild] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]);
         c[(int)Item.LastSubsidy] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]);
         // AdminBudget〔履歴 Instruments.cs#122〕
@@ -1793,7 +1793,7 @@ public static partial class Instruments
         SoldierVacTable(sim, seed, q);     // SoldierVacTable（(1166) 兵 0 の崖・soldiervac_s）
         ClsflowTable(sim, seed, q);        // ClsflowTable（(1496) 国×階級の出生・死・社会移動の道・移民・clsflow_s）
         SatNeedsTable(sim, seed, q); F2Table(sim, seed, q);       // SatNeedsTable（(1206) 必要の充足の内訳・satneeds_s）・(1714) f2_s
-        StProcTable(sim, seed, q);         // StProcTable（(1336) 国家の購入の台帳の旧新・stproc_s）
+        StProcTable(sim, seed, q);         // StProcTable（(1336) 国家の購入の台帳・stproc_s）
         UnifTable(sim, seed, q);           // UnifTable（(1230)(1249) 民族主義の根と統一の宣戦・formation2_s・unifwar_s・tensionwhy_s）
         TransportFold(sk, seed, q, sim);   // TransportFold〔履歴 Instruments.cs#323〕
         ScoreFold(sk, seed, q, sim);       // ScoreFold〔履歴 Instruments.cs#325〕
@@ -2628,5 +2628,27 @@ public static partial class Instruments
         if (!sk.NsfillHeader) { sk.Nsfill.WriteLine(NsfillHeaderText); sk.NsfillHeader = true; }
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         sk.Nsfill.WriteLine(string.Join('\t', I(q), I(w.Year), I(S(w).Uid), NameOf(w), I(n), I(nf), F(sumOld), F(sumNew), I(nd)));
+    }
+    // (2450) 教育と薬の請求の式の写し（Fiscal.EducationClaim・Fiscal.MedicineClaim）。本体の関数を呼ばない＝本体の式の誤りが claimItemGapPerMonth に出る。掛ける順・足す順は本体と同じ（ビットで一致）。
+    static double HouseholdBoughtCopy(Market m)
+    {
+        double q = 0;
+        if (m.PopBought is { } b) foreach (double x in b) q += x;
+        return q;
+    }
+    internal static double EducationClaimCopy(World w, Region r)
+    {
+        if (!(r.CompulsoryEduFunding > 0) || Catalog.EducationId >= r.Markets.Length) return 0;
+        var m = r.Markets[Catalog.EducationId];
+        double bought = HouseholdBoughtCopy(m), need = 0;
+        foreach (var p in r.Pops) if (!p.IsSoldier) need += EconomyStep.SchoolNeed(p, w.Coef);
+        return m.Price * Math.Min(r.CompulsoryEduFunding * Math.Max(0, need - bought), Math.Max(0, m.LastProduced - bought));
+    }
+    internal static double MedicineClaimCopy(World w, Region r)
+    {
+        int g = w.Coef.MedicalGoodId;
+        if (!(r.InsuranceCoverage > 0) || g < 0 || g >= r.Markets.Length) return 0;
+        var (mono, dist, _, insure) = EconomyStep.BuyerWedge(r, w.Coef, g, false);
+        return HouseholdBoughtCopy(r.Markets[g]) * r.Markets[g].Price * (1 + (mono + dist)) * insure;
     }
 }

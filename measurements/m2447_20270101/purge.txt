@@ -1,0 +1,84 @@
+(2447) 合わせた木 e7e8929ad の名簿の突き合わせ（purge_touch.py a4a0946d7 HEAD）。81 行＝線 c392ps の報告と番号が全て一致・欠け 0・消した行 0。理由は線の報告のとおり（385・497・498 のほかは行番号か名が近いだけで、値も式も変えていない）。恒等の線 c392sn は 0 行。
+497・498 は数の前提が古い：産出が門を越える国は 1870 年 79/87・1880 年から後 86〜87/87〈反証役の測り・基線 m2444〉。498 は〈予算の割りに入り、自動車の発見の後だけ買う〉へ替わった。
+名簿の行で、この差分が触った所にある物：81 行（線の報告に 1 行ずつ〈消した〉か〈消さない理由〉を書く）
+4	Industrialization	挙動	root1221_investsignal.md・root1221_slotre	名 UtilityAgent・行 EconomyStep.cs:2333・行 EconomyStep.cs:807・行 Simulation.cs:798
+24	Cooldown	挙動	台帳 A062	行 Fiscal.cs:341・518
+38	dead:Privileges 政体の名の免税	挙動	root1221_taxtiming.md・政治の作り直し（王権）	行 Fiscal.cs:453
+44	AnimalPower	挙動	台帳 A049・root1221_slotrecipe.md（機械化の形 (b)	行 EconomyStep.cs:876・行 Simulation.cs:1071・行 Simulation.cs:430
+45	LandRoomFertility	挙動	k92・root1221_birth.md・root1221_ceilings.	行 Simulation.cs:2057〜2060
+46	CurrencyReformWait（今の名 CurrencyReformCooldownMonth	挙動	root1221_taxtiming.md	行 Fiscal.cs:108
+47	PriceLevel・PriceLevel	挙動	root1221_reads2_190.md・root1221_reads2_1	名 PriceLevel
+48	CostPriceLevel	挙動	root1221_agrilabor.md	行 EconomyStep.cs:2749
+50	ExpectedInflationPerYear	挙動		行 Fiscal.cs:210
+51	FiatInflationPressure	挙動		行 Simulation.cs:1864
+53	FoodRatioProductionSmoothed	挙動	k92	行 Simulation.cs:2040〜2045
+55	Convertibility	挙動	root1221_taxtiming.md	行 Fiscal.cs:211・行 Simulation.cs:1830
+56	SmoothedMargin	挙動	root1221_window.md・root1221_reads2_190.m	行 EconomyStep.cs:2200-2201
+58	LaborWeight	挙動		名 LaborWeight・行 EconomyStep.cs:793-797
+60	WomenWageRetention・WomenWageRetention	挙動		行 Simulation.cs:1629
+61	ChildLaborLegal・ChildLaborLegal	挙動	root1221_birth.md（児童労働の割合の読みとして参照するだけ）	行 Simulation.cs:1632-1635
+62	Pension・SocialSecurity	挙動	root1221_reads2_191.md・root1221_reads2.m	名 Pension
+65	FiscalCapacityPerMonth	挙動	root1221_reads2_191.md（税収の還流）	行 Fiscal.cs:99・行 Simulation.cs:1762
+73	UnemploymentEma	挙動	root1221_reads.md（職探し）	行 EconomyStep.cs:2289-2290
+74	WagePremium	挙動	root1221_timing_audit.md B-9・C-9	行 Simulation.cs:1500-1501
+79	CumulativeDevaluation	挙動		行 Fiscal.cs:102-124
+99	CapacityFromFoodOutput	挙動	root1221_growthpop.md・k92_1211（扶養力の 9-2）	行 Simulation.cs:2047
+101	CapitalCreditFloor	挙動	root1221_investsignal.md・台帳 A133	行 EconomyStep.cs:1022
+107	CivilWarEconomyDisruption	挙動		行 EconomyStep.cs:921-922
+123	CurrencyReformBurnCap	挙動	root1221_taxtiming.md:243・台帳 A133	行 Fiscal.cs:115
+124	CurrencyReformBurnShare	挙動	root1221_taxtiming.md:243	行 Fiscal.cs:112
+134	DoctorHealthcareSubstitute	挙動	root1221_growthpop.md:175	行 Simulation.cs:1994
+147	FactoryMothballCap	挙動	台帳 A133（裁定の台帳.md:323）	行 EconomyStep.cs:2184
+151	FertilityFloor	挙動	root1221_birth.md:161・root1221_ceilings.	行 Simulation.cs:2080
+152	FertilityLitOnset	挙動	root1221_birth.md:161	行 Simulation.cs:2080
+153	FertilityLitSlope	挙動	root1221_birth.md:161・root1221_growthpop	行 Simulation.cs:2080
+155	FisherDeflationFloor	挙動	台帳 A133（裁定の台帳.md:323）	行 Fiscal.cs:210
+157	FoodCapacityWeight	挙動	root1221_growthpop.md:176	行 Simulation.cs:2062
+161	HealthCrowdingBoost	挙動	k92_1211/design.md:155	行 EconomyStep.cs:1453
+163	HealthcareCapacityBonus	挙動	root1221_growthpop.md:175	行 Simulation.cs:2061
+171	IndDepreciation	挙動	root1221_investsignal.md・root1221_slotre	行 EconomyStep.cs:806
+172	IndInvestmentFrac	挙動	root1221_investsignal.md・root1221_growth	行 EconomyStep.cs:750・1008
+174	IndPerConstruction	挙動	root1221_investsignal.md	行 EconomyStep.cs:992・2436・2441
+187	LandRoomFertilityCap	挙動	root1221_ceilings.md・root1221_birth.md・台	行 Simulation.cs:2060
+188	LandRoomFertilityWeight	挙動	root1221_birth.md・root1221_ceilings.md・台	行 Simulation.cs:2057-2058
+207	PopGrowthRatePerMonth	挙動	root1221_growthpop_gaps.md・k92（扶養力 K を 9	行 Simulation.cs:2082
+221	SanitationCapacityWeight	挙動	root1221_growthpop.md:174	行 Simulation.cs:2063
+222	ScaleEconomyGain	挙動	root1221_slotrecipe.md:457（A068・台帳 38 行）	行 EconomyStep.cs:925・929
+223	ScaleEconomyHalf	挙動	root1221_slotrecipe.md:457（A068）	行 EconomyStep.cs:929
+224	ScaleFloor	挙動	root1221_ceilings.md:124・A125	行 EconomyStep.cs:2186
+225	ScaleMax	挙動	root1221_ceilings.md:123・A125	行 EconomyStep.cs:2175・2186-2189
+247	UrbanCapacityPenalty	挙動	root1221_growthpop.md:174	行 Simulation.cs:2062
+261	WarLivestockOutputDamage	挙動		行 EconomyStep.cs:884
+271	DefaultCooldownMonths	挙動	D:/PoB_work/spare_1205/fiscal_1211/desig	行 Fiscal.cs:518・189・341・行 Fiscal.cs:523
+272	BondRateMaxPerYear・ForeignBondYieldRatioCap	挙動	市場と財政の天井と床（A133）・fiscal_1211	行 Fiscal.cs:218・行 Fiscal.cs:5
+273	BorrowFractionOfGdp	挙動	root1221_ceilings.md:112・fiscal_1211	行 Fiscal.cs:357・365
+274	利払いの門（利払いが歳入の 0.67 に届くと借入を閉じる閾値）	挙動	fiscal_1211/design.md	行 Fiscal.cs:337-338・13・341
+282	Mobilized の機構の書きと軍の直の読み	挙動	戦争の作り直し（A093）	行 Simulation.cs:1456・行 Simulation.cs:1469
+292	仲介者の稼ぎを財政の記帳×取り分で作る（IntermediaryKeepShare・LastRule	挙動	支配度の作り直し（A093）	行 Fiscal.cs:32・:62
+299	建設の資材の量に国の支払い率	挙動	スロットの作り直し（A125・root1221_slotrecipe.md）	行 EconomyStep.cs:2155・:2166・行 EconomyStep.cs:2301・:2312
+309	MaxSoldierFraction	挙動	戦争の作り直し（A093）・root1221_ceilings.md:145	行 Simulation.cs:541・:767・行 Simulation.cs:543・:770
+311	PriceFactorMax・DemandElasticityMaxDaily・DemandElas	挙動	root1221_priceband.md（表 7）・root1221_ceil	行 EconomyStep.cs:1392・行 EconomyStep.cs:1478・:2726
+336	発見の 0/1	挙動	発見の連続化・習熟（A072）・ver2.0 の後	名 Discovered
+349	母港の判定	挙動	軍の予算	行 EconomyStep.cs:411・:424-431・行 EconomyStep.cs:424・:437・:444
+351	植民地の地代を州の格で首都の資本家（不在地主）へ	挙動	支配度の作り直し（A093）	行 EconomyStep.cs:641・:1976・行 EconomyStep.cs:642-654
+355	RuleDelivery・RuleReach	恒等	支配度（表の 65・84 行）	行 Fiscal.cs:256・:411・行 Simulation.cs:1735・:2129・行 Simulation.cs:2151
+357	ArmyPoliticalWeight	挙動	法の作り直し（A093・A058 に入るかは不明）	行 GameViewModel.Politics.cs:281・行 GameViewModel.Politics.cs:282
+365	王権が議会を押し戻す 2 本（巻き戻しの 4 つの門・王権を推す思想の圧）	挙動	王権と議会の作り直し・root1221_ceilings.md:271-272	行 GameViewModel.Politics.cs:296-303・行 GameViewModel.Politics.cs:297-303
+370	CumEducationCost・CumStateMonopolyRevenue	恒等	累計 2 本の線	行 EconomyStep.cs:1545・:1587・行 EconomyStep.cs:1642・:1684
+377	_lastEpiYear・_lastWeatherYear・_lastHarvestYear	挙動	疫病の線（名簿 284）	行 Simulation.cs:35・:1602-1604・行 Simulation.cs:35・:1613-1617
+385	装備の予算を要る量で頭打ち	挙動	軍の予算・参照表〈消す物〉	行 Simulation.cs:1700・行 Simulation.cs:1713
+386	食の錨の床 0.3	挙動	9-2（k92・B066）	行 Simulation.cs:2046
+387	食の比の max（上方向専用）	挙動	9-2（k92・B066）	行 Simulation.cs:2044
+399	兵器の傷み Math.Min(0.9, warWear)	挙動	戦争の作り直し（ver2.0 の後）	行 EconomyStep.cs:530
+401	開幕の地主の取り分 Math.Min(FarmLordShare, 1−SerfCashShareF	挙動	天井と床の一掃（下限の形の作り直し）・開幕の値（A059 の段 H）	行 Simulation.cs:697
+443	国債の返済は床の分 BondRepayFracPerMonth（年 1%）だけで、豊かさの線の上の余	挙動	国庫の積みの線・A133	行 Fiscal.cs:164-165
+486	扶養力 K の値そのものと錨	挙動	9-2	行 Simulation.cs:2046〜2063
+497	首都の州が自分で掘った原油が必要の 25% を超えた時だけ軍の燃料を買う（OilViableProd	挙動	陸の荷を船の容量で縛る行の後〈AI の推奨・確認待ち〉	名 OilViableProductionFrac・行 EconomyStep.cs:1082-1090・:1126-1133・:1961-1968
+498	車両の燃料は買えても買えなくても軍の力が変わらない（MotorFuelRate 0.05）	挙動	前の行と必ず同じ線（門だけを外すと全ての国が効きの無い買い物をする）	名 MotorFuelRate・行 EconomyStep.cs:993・:1082-1090・:1113・:1902-1908
+499	工事の進みと材料の採算率が物価を読まない	挙動	単独の線。EconomyStep.cs を触る線と重ねない	行 EconomyStep.cs:2283-2287
+502	国家破産の崖（InsolvencyMonths が 1 か月分で国債を全額消す）	挙動	名簿 271・274・481 と一緒（fiscal_1211/design.md	行 Fiscal.cs:180・:184-190・:492-498
+503	金銀の本位を機構が止めて戻す（GoldSuspendMinFundingRatio 0.7・Gold	挙動	通貨制度の束（ver2.0 の後）	行 Fiscal.cs:195・:276-289
+504	切り下げの記憶が 2% を超える間は本位へ戻れない（CapitalFlightDistrustThr	挙動	前の行と同じ線・名簿 342（同じ係数）・46	行 Fiscal.cs:95・:287-289・:335-338
+505	資本の移動を縛る法を国際資本の段が読まない（CapitalControlLaw・CapitalCon	挙動	名簿 100・101・127・202・343 と同じ束	行 Fiscal.cs:351
+506	銀本位の国の外債の利子を下だけ 1 で切る	挙動	名簿 390 と同じ線	行 Fiscal.cs:77-82・:124-126・:316-321
+511	州の値打ちに土地の逓減を直に掛ける（LandFactor）	挙動	移民の作り直し（A090・線 P）	行 EconomyStep.cs:823

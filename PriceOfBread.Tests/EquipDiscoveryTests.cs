@@ -182,7 +182,7 @@ public class EquipDiscoveryTests
             foreach (int g in goods) Assert.Equal(1.0, Discovery.GoodGate(r, g));
         double needHigh = EconomyStep.MilitaryProcurementNeed(r, c);
         var (m0, m1, m2, m3) = (c.MilitaryRates, c.MilitaryQualityRates, c.MilitaryTier3Rates, c.MilitaryAirRates);
-        (c.MilitaryRates, c.MilitaryQualityRates, c.MilitaryTier3Rates, c.MilitaryAirRates) = (z0, z1, z2, z3);
+        (c.MilitaryRates, c.MilitaryQualityRates, c.MilitaryTier3Rates, c.MilitaryAirRates) = (z0, z1, z2, z3);   // (2449) 自動車と軍用機の比が 0 なら、その燃料も 0（燃料は車両と機体の割合に比例）
         double needHighWithoutUndiscovered = EconomyStep.MilitaryProcurementNeed(r, c);
         (c.MilitaryRates, c.MilitaryQualityRates, c.MilitaryTier3Rates, c.MilitaryAirRates) = (m0, m1, m2, m3);
         System.Array.Copy(known0, r.Discovered!, known0.Length);

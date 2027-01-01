@@ -41,8 +41,8 @@ public sealed partial class Coefficients
     public double RumpReabsorbYears = 5.0;           // 親が交戦中/消滅なら持ち越し
 
     // ==== 運用コスト監査 2026-08-16（燃料系＝「金は払うが物資を消費しない運用」の物資化。#1海軍燃料のみ休眠・#2#4は点火済み・#3汽船燃料は2026-09-27 に点火）====
-    public double AirFuelRate = 0.045;          // 充足は MilitaryAirFill に乗算合成（新フィールドなし）
-    public double MotorFuelRate = 0.05;         // 車両は耐久財・燃料は毎月→機体比の論法で0.02×2〜3
+    public double AirFuelRate = 0.045;          // 規模あたり・望む軍用機が全部飛ぶ月の原油。飛べるのは届いた分だけ（MilitaryAirFill）
+    public double MotorFuelRate = 0.05;         // 車両は耐久財・燃料は毎月→機体比の論法で0.02×2〜3。動くのは届いた分だけ（自動車の充足への寄与）
 
     // ==== 蜂起R群 2026-08-16（docs/202608/20260816_蜂起不発と極端プレイ診断_部分完了.md・実装時は全て休眠＝既定0で厳密ビット恒等＝0で新しい読み書きゼロ・分岐1回のみ）====
     public double FactionRevoltLocalCoerce = 0.5;   // F3b点火の単位整合＝左辺FactionStrength（州×ブロック×主軸クラスタ規模）vs 右辺全国coerce の按分ブレンド（0..1）

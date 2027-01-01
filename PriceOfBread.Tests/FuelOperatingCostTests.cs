@@ -258,9 +258,9 @@ public class FuelOperatingCostTests
             r.MilitaryScale = 100.0; r.MilitaryScalePeace = 100.0;             // 空軍段まで届く軍needsを注入
             r.MilitaryBudget = 10_000_000; r.MilitaryBudgetCeiling = 10_000_000;
             var oil = r.Markets[Catalog.CrudeOilId];
-            oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId];   // 供給実在ガードは今月のproduced[]（実産出）が満たす
-            // ★2026-08-23（配分＝付加価値×売れる量・均等床撤去）：需要0の原油RGOには労働が行かない＝「原油が産出されている」前提を明示する（旧は床0.15/Nが暗黙に産出させていた）
-            foreach (var pr in r.Producers) if (pr.GoodId == Catalog.CrudeOilId) { pr.LaborWeight = 1e6; pr.Scale = 1.0; }
+            oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId]; 
+            r.Markets[Catalog.MilitaryAircraftId].Stock = 1_000_000; r.Markets[Catalog.MilitaryAircraftId].Price = Catalog.RefPrices[Catalog.MilitaryAircraftId];   // (2449) 燃料は届く見込みの機体の分だけ立つ
+            s.World.Discovered![Catalog.DiscoveryRowOf(Catalog.MilitaryAircraftId, "")] = true; r.Discovered = s.World.Discovered;   // (2445) 空軍の燃料は軍用機の発見の後だけ立つ
         }
         var coefOff = new Coefficients();
         var coefOn = new Coefficients { AirFuelRate = 0.5 };
@@ -286,8 +286,9 @@ public class FuelOperatingCostTests
             r.MilitaryScale = 100.0; r.MilitaryScalePeace = 100.0;
             r.MilitaryBudget = 10_000_000; r.MilitaryBudgetCeiling = 10_000_000;
             var oil = r.Markets[Catalog.CrudeOilId];
-            oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId];
-            foreach (var pr in r.Producers) if (pr.GoodId == Catalog.CrudeOilId) { pr.LaborWeight = 1e6; pr.Scale = 1.0; }   // 同上＝原油が産出されている前提
+            oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId]; 
+            r.ArmsStock ??= new System.Collections.Generic.Dictionary<int, double>(); r.ArmsStock[Catalog.AutomobileId] = 1e6;   // (2449) 燃料は武器庫に在る車両の分だけ立つ
+            s.World.Discovered![Catalog.DiscoveryRowOf(Catalog.AutomobileId, "")] = true; r.Discovered = s.World.Discovered;   // (2445) 輜重の燃料は自動車の発見の後だけ立つ
         }
         var coefOff = new Coefficients();
         var coefOn = new Coefficients { MotorFuelRate = 0.3 };

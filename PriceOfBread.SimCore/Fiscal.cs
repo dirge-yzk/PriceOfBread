@@ -314,7 +314,7 @@ public static class Fiscal
     internal static double BorrowTicket(double nominalGdp, Coefficients c) => Math.Max(0, nominalGdp) * c.BorrowFractionOfGdp.Value;
 
     /// <summary>月の請求の和（国の状態を変えない。書くのは州の工事の一覧の作り直し EnsureSites だけ）。月初の決算（Simulation）と AI の先の読みが同じこの 1 本を読む。足す順は変えない（和のビット）。
-    /// 州の予算はそのまま数える（月初は r を掛ける前・AI の先の読みは先月の r がちょうど 1 の時だけ呼ばれる）。regrow＝先月払った額（StateSpent）を請求へ戻す数（1÷先月の r・r＝0 なら 0）。
+    /// 州の予算と、教育と薬の割合はそのまま数える（月初は r を掛ける前・AI の先の読みは先月の r がちょうど 1 の時だけ呼ばれる）。regrow＝先月払った額（StateSpent の工場の材料と民営の補助）を請求へ戻す数（1÷先月の r・r＝0 なら 0）。
     /// payQuarter＝四半期の締め月（貢納・招聘の支度金・港の請求が足される）。portThr＝国の港の取扱高の和（締め月だけ読む）。</summary>
     internal static double MonthClaims(World w, double regrow, bool payQuarter, double portThr)
     {
@@ -327,12 +327,46 @@ public static class Fiscal
         {
             if (payQuarter) claims += w.PortStateRequest(r, portThr);
             claims += r.MilitaryBudget + r.NavalBudget + r.AdminBudget + r.InfraBudget + r.SoldierPayBudget
-                    + regrow * (Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare])       // 先月の義務教育・健康保険
-                              + Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]));   // 先月の工場の材料・民営の補助
+                    + EducationClaim(w, r) + MedicineClaim(w, r)   // (2445) 義務教育・健康保険＝今の値段×量
+                    + regrow * (Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]));   // 先月の工場の材料・民営の補助
             r.EnsureSites();
             foreach (var pr in r.StateSites!) Simulation.AddStateClaim(pr, r, w, ref claims);
         }
         return claims;
+    }
+
+    /// <summary>家計が先月に買った量（階級ごとの記帳の和・誰も買わなかった月は欄が null＝0）。</summary>
+    private static double HouseholdBought(Market m)
+    {
+        double q = 0;
+        if (m.PopBought is { } b) foreach (double x in b) q += x;
+        return q;
+    }
+
+    /// <summary>(2445) 州の義務教育の請求＝教育の今の値段×min(国が欲しい量, 家計の後に残る量)。欲しい量＝割合（<see cref="Region.CompulsoryEduFunding"/>）×兵士でない層の必要のうち家計が買わなかった分・
+    /// 残る量＝先月の産出−家計が買った量（教育は毎月全部傷む＝在庫は数えない）。買う側は <see cref="EconomyStep.Run"/> の義務教育の段。</summary>
+    internal static double EducationClaim(World w, Region r)
+    {
+        if (!(r.CompulsoryEduFunding > 0) || Catalog.EducationId >= r.Markets.Length) return 0;
+        var m = r.Markets[Catalog.EducationId];
+        double bought = HouseholdBought(m), need = 0;
+        foreach (var p in r.Pops) if (!p.IsSoldier) need += EconomyStep.SchoolNeed(p, w.Coef);
+        return m.Price * Math.Min(r.CompulsoryEduFunding * Math.Max(0, need - bought), Math.Max(0, m.LastProduced - bought));
+    }
+
+    /// <summary>(2445) 州の健康保険の請求＝薬の今の値段×(1＋専売＋流通)×国の割合×家計が先月に買った薬。買う側の払い（EconomyStep の補助）と同じ式。</summary>
+    internal static double MedicineClaim(World w, Region r)
+    {
+        int g = w.Coef.MedicalGoodId;
+        if (!(r.InsuranceCoverage > 0) || g < 0 || g >= r.Markets.Length) return 0;
+        var (mono, dist, _, insure) = EconomyStep.BuyerWedge(r, w.Coef, g, false);
+        return HouseholdBought(r.Markets[g]) * r.Markets[g].Price * (1 + (mono + dist)) * insure;
+    }
+
+    /// <summary>計算量の台帳（診断）：請求の和が教育の必要で見た層（POP×財の行へ足す）。reads＝和を作った回数。</summary>
+    internal static void CountClaimPops(World w, int reads)
+    {
+        foreach (var r in w.Regions) if (r.CompulsoryEduFunding > 0) w.Cost[CostLedger.ConsumePopGoods] += (long)reads * r.Pops.Count;
     }
 
     /// <summary>次に AI が決め直すまで（3 か月）に、自前の金（国庫＋先月の歳入×3）が請求に足りなくなるか。借りと切り下げは数えない＝借りて払えている間も分かる。
@@ -343,6 +377,7 @@ public static class Fiscal
         if (!(w.LastRevenuePerMonth > default(MoneyPerMonth))) return false;
         if (w.AtWarNow && BorrowGateOpen(w, w.Coef)) return false;
         double claims = (Calendar.MonthsPerQuarter - 1) * MonthClaims(w, 1, false, 0) + MonthClaims(w, 1, true, w.PortThroughputTotal());
+        CountClaimPops(w, 2);
         return w.Treasury.Value + Calendar.PerMonthToPerQuarter(w.LastRevenuePerMonth.Value) < claims;
     }
 

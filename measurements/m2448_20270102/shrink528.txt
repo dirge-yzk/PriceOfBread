@@ -1,0 +1,16 @@
+(2448) 0 の 528：売り手の側の〈通らなかった量〉を、行の終わりに〈海で通った量を引いた残り〉まで縮める形を、使い捨ての木（0b00d5e24）に入れて回した結果
+== 着手前の木のまま
+D:\PoB_work\c393sel_mut\PriceOfBread.Tests\bin\Release\net10.0\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+
+成功!   -失敗:     0、合格:    56、スキップ:     0、合計:    56、期間: 54 s - PriceOfBread.Tests.dll (net10.0)
+== 行の終わりに、海で通った量を引いた残りまで縮める
+D:\PoB_work\c393sel_mut\PriceOfBread.Tests\bin\Release\net10.0\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:05.11]     PriceOfBread.Tests.SellerUnmetPotentialTests.U2_船の無い安い売り手へ四半期ごとに船が移る [FAIL]
+[xUnit.net 00:00:05.16]     PriceOfBread.Tests.SellerUnmetPotentialTests.U1_通らなかった量の和は欲しい量を超えない(haveA: 60, haveB: 100, wantA: 60, wantB: 40) [FAIL]
+[xUnit.net 00:00:05.17]     PriceOfBread.Tests.SellerUnmetPotentialTests.U1_通らなかった量の和は欲しい量を超えない(haveA: 30, haveB: 50, wantA: 30, wantB: 50) [FAIL]
+[xUnit.net 00:00:37.62]     PriceOfBread.Tests.CapSkipSellerPotentialTests.T4_同じ行の2人目の容量0の売り手は行の残りの量だけ [FAIL]
+[xUnit.net 00:00:37.63]     PriceOfBread.Tests.CapSkipSellerPotentialTests.T1_容量0で飛ばした売り手の潜在量はその行の量になる [FAIL]
+
+失敗!   -失敗:     5、合格:    51、スキップ:     0、合計:    56、期間: 35 s - PriceOfBread.Tests.dll (net10.0)

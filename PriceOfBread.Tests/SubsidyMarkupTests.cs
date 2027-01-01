@@ -160,7 +160,7 @@ public class SubsidyMarkupTests
     [Fact]
     public void T5_請求は先月の補助を先月のrで割った満額で数える()
     {
-        // 先月 r で払った額を〈義務教育の欄〉に置いた双子と〈補助の欄〉に置いた双子は同じ請求＝同じ r になる（どちらも ÷先月の r の満額）。
+        // 先月 r で払った額を〈工場の材料の欄〉に置いた双子と〈補助の欄〉に置いた双子は同じ請求＝同じ r になる（どちらも ÷先月の r の満額）。
         // 補助の欄だけを r 済みのまま請求すると請求が小さく r が上がる＝払いの和（請求×r）が払える額を超える（反証 1-1）。
         const double lastR = 0.3;
         static double Make(bool asSubsidy)
@@ -170,16 +170,16 @@ public class SubsidyMarkupTests
             var w = s.World;
             w.FiscalEnabled = false;   // 借入と切り下げを閉じる＝払える額は月初の国庫と先月の歳入だけ
             double e = 10 * (System.Math.Max(0, w.Treasury.Value) + w.LastRevenuePerMonth.Value);   // 払える額の 10 倍＝r＜1 に置く
-            foreach (var r in w.Regions) r.StateSpent[(int)TreasuryCat.Subsidy] = 0;
+            foreach (var r in w.Regions) r.StateSpent[(int)TreasuryCat.Subsidy] = r.StateSpent[(int)TreasuryCat.FactoryBuild] = 0;
             if (asSubsidy) w.Regions[0].StateSpent[(int)TreasuryCat.Subsidy] = e;
-            else w.Regions[0].StateSpent[(int)TreasuryCat.Education] += e;
+            else w.Regions[0].StateSpent[(int)TreasuryCat.FactoryBuild] = e;   // (2445) 義務教育は今の値段で請求する＝割り戻しの相手は工場の材料
             w.FiscalFundingRatio = new Share(lastR);
             for (int d = 0; d < Calendar.DaysPerMonth; d++) s.StepDay();   // 月の終わりの精算 1 回＝その月の r
             return w.FiscalFundingRatio.Value;
         }
-        double rEdu = Make(false), rSub = Make(true);
-        Assert.True(rEdu > 0 && rEdu < 1, $"前提：r＜1（{rEdu:R}）");
-        Assert.True(System.Math.Abs(rSub - rEdu) <= 1e-12 * rEdu, $"補助の欄の r {rSub:R}・義務教育の欄の r {rEdu:R}（補助だけ r 済みで請求している）");
+        double rBuild = Make(false), rSub = Make(true);
+        Assert.True(rBuild > 0 && rBuild < 1, $"前提：r＜1（{rBuild:R}）");
+        Assert.True(System.Math.Abs(rSub - rBuild) <= 1e-12 * rBuild, $"補助の欄の r {rSub:R}・工場の材料の欄の r {rBuild:R}（補助だけ r 済みで請求している）");
     }
 
     /// <summary>四半期の頭：入っている補助の率は今の値段と mc で置き直され、赤字が消えれば 0 で終わる（旧はプレイヤーが押した時の率のまま残った）。率 0 の作り手には入れない。</summary>

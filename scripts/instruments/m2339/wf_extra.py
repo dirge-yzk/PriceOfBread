@@ -1,6 +1,7 @@
 # (2339) 給付の線の合流の足し（腕の前に決めた読み・予言の 1 の足しと 3・4）：python -I -X utf8 wf_extra.py <基M> <基S11> <腕M> <腕S11>
 #  ① 引き算をしない不足の合計（f2_s の unmetFoodQty）÷必要（1.1×人口）と、W1（unmetFoodQty−unmetAboveMinQty）÷必要：9 か国・1850〜1929 年・同じ種の比の 20 対の中央
 #  ② 国×月で、払った額（国庫の台帳−薬代）と 請求×支払い率 が 0.1% を超えて合わない月の数と、その月を除いた比（腕だけ）
+#     (2450) 列 claimMedicineSubsidyPerMonth の生（(2445) から）は薬代が払った額ちょうどでない（約 3% のずれ）＝② の突き合わせは出さず〈この生では読めない〉と 1 行出す。月の飛びと ①③ は今のまま
 #  ③ 現金の給付（請求×支払い率・社会保障と年金）÷名目 GDP %（国の平均・桁を落とさない・種の和の比）
 import collections as C, csv, math, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -21,6 +22,8 @@ def one(a):
     for I,x in rd(d,'nation',s): G[x[I['nation']],int(x[I['quarter']])]=f(x[I['nominalGdpPerYear']])/12
     m0=None
     for I,x in rd(d,'fiscal',s):
+        if 'claimMedicineSubsidyPerMonth' in I: O['薬代が近い値']=1
+        I.setdefault('claimLastMonthWelfareSubsidyPerMonth',I.get('claimMedicineSubsidyPerMonth'))   # (2445) 新しい名も受ける（新しい生では先月の量×今の値段＝薬代の近い値）
         if m0 is None: m0=int(x[I['monthIndex']])
         if x[I['nation']] in N9: R[x[I['nation']]].append((int(x[I['monthIndex']]),int(x[I['year']]),*[f(x[I[c]]) for c in ('claimWelfarePerMonth','claimPensionPerMonth','payRateShare','ledgerWelfarePerMonth','ledgerPensionPerMonth','claimLastMonthWelfareSubsidyPerMonth')]))
     for n,v in R.items():
@@ -42,8 +45,9 @@ if __name__=='__main__':
         q=[a[i]/b[i] for a,b in zip(A,B)]; print(nm,'20 対の中央 %.3f 倍（種 1〜10 %.3f・11〜20 %.3f・減った種 %d/20）'%(med(q),med(q[:10]),med(q[10:]),sum(x<1 for x in q)),'％の中央 %.4f→%.4f'%(100*med([b[i] for b in B]),100*med([a[i] for a in A])),'種ごと',' '.join('%.2f'%x for x in q))
     T=C.Counter()
     for z in A: T.update(z[3])
-    print('② 払いが請求×支払い率と 0.1% を超えて合わない国×月（この線・20 種の和）')
-    for n in N9: print('  ',n,f"外れ {T['外れ',n]}/{T['月',n]}",'全部の比 %.4f'%(T['全 台',n]/T['全 請',n]) if T['全 請',n] else '請求 0','除いた比 %.6f'%(T['合 台',n]/T['合 請',n]) if T['合 請',n] else '')
+    if T['薬代が近い値']: print('② この生では読めない（薬代の列 claimMedicineSubsidyPerMonth は先月の量×今の値段＝払った薬代ちょうどでない）')
+    else: print('② 払いが請求×支払い率と 0.1% を超えて合わない国×月（この線・20 種の和）')
+    for n in ([] if T['薬代が近い値'] else N9): print('  ',n,f"外れ {T['外れ',n]}/{T['月',n]}",'全部の比 %.4f'%(T['全 台',n]/T['全 請',n]) if T['全 請',n] else '請求 0','除いた比 %.6f'%(T['合 台',n]/T['合 請',n]) if T['合 請',n] else '')
     print('   月の飛び',T['飛び'])
     print('③ 現金の給付÷名目 GDP %（基線→この線）')
     for p,e in PER:

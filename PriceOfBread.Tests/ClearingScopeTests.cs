@@ -416,7 +416,7 @@ public class ClearingScopeTests
 /// ★(1577) c178tb：計器の積算の口（Scope の取り出し）は消した＝買い手の州の貯蓄と負債の差（払った額）と市場の輸入・輸出の量をエンジンから直に読む。</summary>
 public class ClearingScopePriceTests
 {
-    private static (double pay, double lp, double qty, double fromOthers, double fromRemembered, double minSeller) Month2(int K, double xStockSlack)
+    private static (double pay, double lp, double qty, double fromOthers, double fromRemembered, double minSeller, double rp) Month2(int K, double xStockSlack, double lpTimes = 8.0)
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789) { DiplomacyFrozen = true };
         sim.Coef.ClearingPartnerScope = Math.Max(K, 1); sim.Coef.ClearingIdleSearchQuarters = 1;
@@ -431,7 +431,7 @@ public class ClearingScopePriceTests
             var m = r.Markets[g]; m.LastDemand = 0; m.LastProduced = 0; m.LastExport = 0; m.LastImport = 0; m.PrevImport = 0; m.PrevExport = 0; m.LastShortage = 0;
             int si = sellers.IndexOf(r);
             if (si >= 0) { m.Price = (0.5 + 0.005 * si) * wp; m.Stock = 1e6; m.TargetStock = 10; m.LastDemand = 10; m.LastProduced = 1e5; }   // 売り手の価格が近い＝2 人目の下界が最良の着値の下に入る
-            else if (buyer is null && r.Tier != RegionTier.Colonial) { m.Price = 8.0 * wp; m.Stock = 0; m.TargetStock = 50; m.LastDemand = 500; m.LastProduced = 0; buyer = r; }
+            else if (buyer is null && r.Tier != RegionTier.Colonial) { m.Price = lpTimes * wp; m.Stock = 0; m.TargetStock = 50; m.LastDemand = 500; m.LastProduced = 0; buyer = r; }
             else { m.Price = wp; m.Stock = 0; m.TargetStock = 0; }
         }
         foreach (var n in sim.Nations) { n.World.Year = 1800; n.World.Quarter = 1; }
@@ -452,7 +452,7 @@ public class ClearingScopePriceTests
         double pay = net0 - Net();
         double others = 0; for (int i = 0; i < sellers.Count; i++) if (i != xi) others += sellers[i].Markets[g].LastExport;
         double fromRem = xi >= 0 ? sellers[xi].Markets[g].LastExport : 0.0;
-        return (pay, lp, buyer.Markets[g].LastImport, others, fromRem, sellers.Min(r => r.Markets[g].Price));
+        return (pay, lp, buyer.Markets[g].LastImport, others, fromRem, sellers.Min(r => r.Markets[g].Price), gd.RefPrice * buyer.PriceLevel);
     }
 
     [Fact]
@@ -473,15 +473,26 @@ public class ClearingScopePriceTests
     /// <summary>(1582) c179th ⑳(b)：覚えの売り手の候補が 1 つだけの行（覚えの外の売り手は下の walk で飛ばす＝次善の着値 secondDelA は初期値のまま無い）の 1 単位あたりの払いは、自州価格 lp を単価に取った形で払う。
     /// 上の帯（0.5×lp〜1.05×lp）は単価の取り違えの小さい誤りを通すので、狭い幅で見る。幅の中心 0.8325 は同じ盤面の探針の値（measurements/m1582_20261203/probe_scope.txt・K=1 の払い÷qty÷lp＝0.83252）＝払いは売り手の取り分に運賃・税を乗せた物で、lp を単価に取ると 0.8325 倍になる。
     /// 突然変異：単価の取り方を最良の着値へ（生きた字・scripts/instruments/c179th/mut_th.py の μf＝0.0627 倍）・lp を 0.9 倍へ（μg＝0.75 倍＝上の帯は通る）で赤。
+    /// (2448) 先読みが切る行は、売り手が〈先の値段＝払い〉まで単価を下げる＝単価は自州価格でない。自州価格で払うのは切られない行だけ＝同じ主張を、買い手の値段が参照の 1.2 倍の盤で見る（幅は元のまま）。切られる 8 倍の盤は次の試験。
     /// 注：c178tb の最初の突然変異の字（IsPositiveInfinity の枝を最良の着値へ）は同値＝secondDelA の初期値は double.MaxValue で +∞ にならず、その枝は死んでいる（緑のまま・記録）。</summary>
     [Fact]
     public void 覚えだけの行の単価は次善が無い時は自州価格を単価に取った払いになる()
     {
-        var on = Month2(1, -1);
+        var on = Month2(1, -1, 1.2);
         Assert.True(on.qty > 1e-9, "覚えで絞った月の行が成約していない");
         Assert.True(on.fromOthers < 1e-9, $"覚えの外の売り手から買っている（{on.fromOthers}）＝候補が 1 つだけの盤面でない");
         double ratio = on.pay / on.qty / on.lp;
         Assert.InRange(ratio, 0.8325 * 0.99, 0.8325 * 1.01);
+    }
+
+    /// <summary>(2448) 上の試験の元の盤（買い手の値段が参照の 8 倍）：満額の荷が着くと先の値段が払いを割る＝先読みが切る行。単価は自州価格でなく〈次の月末の値段＝払い〉の所まで下がる。
+    /// 手の数：払い＝0.8325×単価・量＝目標 50＋需要 500×(基準÷単価)^0.5（売り手の産出は十分）を、試験の写しの歩みで二分する。幅は探す手の許し 3%。覚えの外の売り手へは開かない。</summary>
+    [Fact]
+    public void 覚えだけの行でも先読みが切れば単価は先の値段と払いが等しい所まで下がる()
+    {
+        var on = Month2(1, -1); Assert.True(on.qty > 1e-9 && on.fromOthers < 1e-9, $"盤の前提：量 {on.qty}・覚えの外 {on.fromOthers}"); double lp = on.lp / on.rp, lo = 1, hi = lp;
+        for (int i = 0; i < 60; i++) { double u = (lo + hi) / 2; if (OldGoodsWalk.Month(lp, 0.1 + 1 / Math.Sqrt(u)) >= 0.8325 * u) lo = u; else hi = u; }
+        Assert.True(lo < 0.9 * lp, $"盤の前提：切られない盤（単価 {lo}・自州価格 {lp}）"); Assert.InRange(on.pay / on.qty / on.rp / (0.8325 * lo), 0.969, 1.031); Assert.InRange(on.qty / 500 / (0.1 + 1 / Math.Sqrt(lo)), 0.98, 1.02);
     }
 
     [Fact]

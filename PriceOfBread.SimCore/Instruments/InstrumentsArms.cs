@@ -7,6 +7,9 @@ public static partial class Instruments
     sealed class ArmsSink { public System.IO.StreamWriter? W; public bool Header; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, ArmsSink> ArmsSinks = new();
 
+    /// <summary>(2449) 首都の、月の決算の頭の武器庫の自動車（輜重の燃料の注文が読む値・武器庫が一度も開いていない軍は非数＝目標どおりと読む）。計器だけ・セーブに載らない。</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, System.Runtime.CompilerServices.StrongBox<double>> ArmsCars = new();
+
     /// <summary>(2438) 首都の軍需の財の、月の決算が使った値段（財の番号ごと・写していない財は非数）。四半期の末の値段は清算の後に 1 か月歩いた物＝決算の発注の写しには使えない。計器だけ・セーブに載らない。</summary>
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, double[]> ArmsPxs = new();
 
@@ -16,6 +19,8 @@ public static partial class Instruments
         if (!Tg.Arms || w.Regions.Count == 0 || !ReferenceEquals(w.Regions[0], r)) return;
         var px = ArmsPxs.GetValue(r, static x => { var a = new double[x.Markets.Length]; System.Array.Fill(a, double.NaN); return a; });
         foreach (int g in w.Coef.MilitaryGoods) if (g >= 0 && g < px.Length) px[g] = r.Markets[g].Price;
+        if (Catalog.CrudeOilId < px.Length) px[Catalog.CrudeOilId] = r.Markets[Catalog.CrudeOilId].Price;
+        ArmsCars.GetOrCreateValue(r).Value = r.ArmsStock is { } held ? held.GetValueOrDefault(Catalog.AutomobileId) : double.NaN;
     }
 
     /// <summary>最後の月の決算が使った値段（控えが無ければ今の値段）。</summary>
@@ -72,23 +77,37 @@ public static partial class Instruments
         // 支払能力（(2347)(2367) 平時の必要のうち値段の門を通した望む量の費用を先に賄い、武器庫の財の戦時の上乗せの望む量は残りで買う＝式の写し）
         double needCost = 0, warCost = 0;
         var gates = new double[nb];
+        double GateOf(int gid, double p)   // 値段の門（式の写し）
+        {
+            double rp = gid < Catalog.RefPrices.Length ? Catalog.RefPrices[gid] * priceLevel : 0.0;
+            if (!(rp > eps)) return 1.0;
+            double a = c.FactoryBuildAfford(System.Math.Max(p, eps), rp);
+            return a > 0 && a <= 1 ? 1.0 - 1.0 * (1.0 - a) : 1.0;
+        }
         for (int b = 0; b < nb; b++)
         {
             if (!land[b]) continue;
             int gid = c.MilitaryGoods[b];
-            double p = ArmsPx(cap, gid), rp = gid < Catalog.RefPrices.Length ? Catalog.RefPrices[gid] * priceLevel : 0.0;
-            // 値段の門（式の写し）
-            gates[b] = 1.0;
-            if (rp > eps)
-            {
-                double a = c.FactoryBuildAfford(System.Math.Max(p, eps), rp);
-                gates[b] = a > 0 && a <= 1 ? 1.0 - 1.0 * (1.0 - a) : 1.0;
-            }
+            double p = ArmsPx(cap, gid);
+            gates[b] = GateOf(gid, p);
             needCost += scalePeace * rate[b] * p * gates[b];
             if (b < c.MilitaryWearRatesPerMonth.Length && c.MilitaryWearRatesPerMonth[b] < 1.0) warCost += (scale - scalePeace) * rate[b] * p * gates[b];
         }
+        // (2445)(2449) 輜重の燃料も同じ割りの分母に入る（自動車の解禁度と、決算の頭の武器庫の自動車÷目標を掛ける・式の写し）
+        int ib = System.Array.IndexOf(c.MilitaryGoods, Catalog.AutomobileId);
+        double motorFull = c.MotorFuelRate * Discovery.GoodGate(cap, Catalog.AutomobileId), motorRate = 0.0, motorGate = 1.0;
+        double carTarget = ib >= 0 && land[ib] ? scalePeace * rate[ib] / System.Math.Max(1e-6, ib < c.MilitaryWearRatesPerMonth.Length ? c.MilitaryWearRatesPerMonth[ib] : 1.0) : 0.0;
+        if (motorFull > 0 && carTarget > eps)
+        {
+            double cars = ArmsCars.TryGetValue(cap, out var box) ? box.Value : cap.ArmsStock.GetValueOrDefault(Catalog.AutomobileId);
+            motorRate = motorFull * (double.IsNaN(cars) ? 1.0 : System.Math.Min(1.0, System.Math.Max(0.0, cars / carTarget)));
+            double p = ArmsPx(cap, Catalog.CrudeOilId), fuel = motorRate * p * (motorGate = GateOf(Catalog.CrudeOilId, p));
+            needCost += scalePeace * fuel; warCost += (scale - scalePeace) * fuel;
+        }
         double needShare = needCost > eps ? System.Math.Min(1.0, cap.MilitaryBudgetCeiling / needCost) : 0.0;
         double warShare = warCost > eps ? System.Math.Min(1.0, System.Math.Max(0.0, cap.MilitaryBudgetCeiling - needCost) / warCost) : 0.0;
+        // (2449) 届いた燃料で動く車両の割合＝届いた量÷(今の規模×率)（式の写し）
+        double motorRun = scale * motorFull > eps ? System.Math.Min(1.0, (scalePeace * needShare + (scale - scalePeace) * warShare) * motorRate * motorGate * cap.Markets[Catalog.CrudeOilId].LastRation.Value / (scale * motorFull)) : 1.0;
 
         var row = new List<string> { "q" + I(q), F(w.Year), NameOf(w) };
         double wantTot = 0, fillTot = 0, otherWant = 0, otherFill = 0;
@@ -108,6 +127,7 @@ public static partial class Instruments
             double afford = want > eps ? plan / want : needShare;
             double order = plan * gate, ration = mk.LastRation.Value, got = order * ration;
             double contrib = durable ? wantPeace * (target > eps ? System.Math.Min(1.0, System.Math.Max(0.0, held / target)) : 1.0) : System.Math.Min(wantPeace, got);   // (2323) 消耗品もエンジンと同じく必要の量まで（GotQty は買えた量のまま）
+            if (gid == Catalog.AutomobileId) contrib = System.Math.Min(contrib, wantPeace * motorRun);   // (2449) 自動車は届いた燃料の分だけ
             wantTot += wantPeace; fillTot += contrib;
             int ni = System.Array.FindIndex(ArmsNamed, n => n.Id == gid);
             if (ni < 0) { otherWant += wantPeace; otherFill += contrib; continue; }

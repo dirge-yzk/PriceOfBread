@@ -2,6 +2,7 @@
 
 public static class Colonial
 {
+    /// <summary>船の燃料選び（<see cref="ChooseFuelGood"/>）だけが読む：首都の原油の産出が、船の要る原油のこの割合を越える時だけ石炭から原油へ替える。軍の燃料は読まない（(2449) 車両と機体の割合で買う）。</summary>
     internal const double OilViableProductionFrac = 0.25;
 
     /// <summary>AI が国の無い土地を取る前の損得（<see cref="Diplomacy.LandGainOf"/>）だけが読む、植民地 1 か所の補給の船の負担の見込み（蒸気の割り引きの前）＝海路の距離÷1 万 km×住民（植民地 1 単位の人口で割る）×ColonyShipOccupyPerDist。popK＝1,000 人。

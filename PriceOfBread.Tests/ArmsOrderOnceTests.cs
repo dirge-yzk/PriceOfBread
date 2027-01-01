@@ -37,15 +37,14 @@ public class ArmsOrderOnceTests
             var goods = c.MilitaryGoods.Concat(c.MilitaryQualityGoods).Concat(c.MilitaryTier3Goods).Concat(c.MilitaryAirGoods).Append(Catalog.CrudeOilId).Distinct().ToArray();
             r.ArmsStock = goods.ToDictionary(g => g, _ => 0.0);
             foreach (int g in goods) { r.Markets[g].Price = Price(r, g); r.Markets[g].Stock = 1e9; }
-            foreach (var pr in r.Producers.Where(p => p.GoodId == Catalog.CrudeOilId)) { pr.LaborWeight = 1e6; pr.Scale = 1.0; pr.Productivity *= 20.0; pr.Output = 1000.0; }   // 原油の産出を供給の門の上へ
-            double budget = Want(r, c, c.MilitaryGoods, c.MilitaryRates, 1.0);
+            r.ArmsStock[Catalog.AutomobileId] = S * 0.02 / 0.02;   // (2449) 輜重の車両は目標どおり＝燃料は全量。軍用機は市場に山積み＝望む量の全部が届く見込み
+            double budget = Want(r, c, c.MilitaryGoods, c.MilitaryRates, 1.0) + 0.5 * S * c.MotorFuelRate * Price(r, Catalog.CrudeOilId);   // (2445) 輜重の燃料も基本段の割りに入る
             r.MilitaryBudgetCeiling = 1e3 * budget;   // 基本段の割りは 1
             if (upper) budget += q * Want(r, c, c.MilitaryQualityGoods, c.MilitaryQualityRates, 0.02) + t * Want(r, c, c.MilitaryTier3Goods, c.MilitaryTier3Rates, 0.02)
-                               + a * (Want(r, c, c.MilitaryAirGoods, c.MilitaryAirRates, 1.0) + 0.5 * S * c.AirFuelRate * Price(r, Catalog.CrudeOilId));
+                               + a * (Want(r, c, c.MilitaryAirGoods, c.MilitaryAirRates, 1.0) + 0.5 * 0.5 * S * c.AirFuelRate * Price(r, Catalog.CrudeOilId));   // (2449) 燃料の要る機体は値段の門を通した半分、その燃料にも原油の値段の門 0.5
             r.MilitaryBudget = budget;
             EconomyStep.Run(r, c, 1.0, w.Bank, w);
             foreach (int g in goods) if (r.Markets[g].LastDemand > 0) Assert.Equal(1.0, r.Markets[g].LastRation.Value, 12);   // 前提：市場は足りている
-            Assert.True(r.Markets[Catalog.CrudeOilId].LastProduced > Colonial.OilViableProductionFrac * S * c.MotorFuelRate, "前提：原油の産出が供給の門を越える");
             return (r.ArmsStock[Catalog.MachineGunId], r.ArmsStock[Catalog.TankId], r.Markets[Catalog.MilitaryAircraftId].LastDemand, r.Markets[Catalog.CrudeOilId].LastDemand);
         }
         var x = One(true); var z = One(false);   // 双子＝基本段だけを賄う予算
@@ -64,7 +63,7 @@ public class ArmsOrderOnceTests
     {
         var o = Orders(q, t, a);
         Assert.Equal(gun, o[0], 5); Assert.Equal(tank, o[1], 5);
-        Assert.Equal(air, o[2], 5); Assert.Equal(air, o[3], 5);   // 飛行機と空軍の燃料は同じ割り
+        Assert.Equal(air, o[2], 5); Assert.Equal(0.5 * air, o[3], 5);   // 飛行機と空軍の燃料は同じ予算の割り・(2449) 燃料は買う機体の分だけ＝機体の門 0.5×原油の門 0.5
     }
 
     /// <summary>T2 艦：発注 2 隻・門 0.5・予算＝望む量の費用×share。手の数：買えた艦＝2×0.5×min(1, share)（着手前は share 0.5 で 0.25 隻）・払い＝予算と望む量の費用の小さいほう。</summary>

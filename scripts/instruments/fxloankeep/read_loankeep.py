@@ -4,6 +4,8 @@
         (2440) 種の組ごとに（四半期・国）の行がそろうかを見る。そろわなければ、違う国と四半期の数を先に出してから今と同じ数を出す。
         (2443) 国が片方に居ない・始まりや終わりの四半期が違うだけ（世界が分かれた組）は終了 0。終了 2 は、表の終わりの四半期の違い（全部の国がそろって早く終わる）と、国の途中の穴だけ
         （m2437 と m2441 の種 1〜10 の表は穴 0。一度消えて後で戻る国が在れば穴に数える）
+        (2446) 途中で切れた表（最後の行の欄の数が足りない・改行で終わらない）・表の始まりの欠け（2 つの表の最初の四半期が違う）・同じ国×四半期の重複の行も終了 2。欄の足りない最後の行は数えない。
+        (2450) 行が 0 の表も終了 2（両方 0 行の種の組も）。行の境でちょうど切れた表は見分けない：最後の四半期の後ろの国が併合で消えた正しい表とバイトまで同じになる。
  --selftest   judge の手の小さな表で自分を確かめる
  rate  <直前の基線の popyear の並び> <線の popyear の並び>   飢えの死の率（1884 年以降）の比（止める線 4・種 1〜20）
  ratio <直前の基線の表の並び> <線の表の並び>    取り立てが細る四半期と縛った四半期の〈貸し÷返せる額〉の中央と 9 割点（読むだけ・登録 [9] f）
@@ -42,25 +44,39 @@ def fold(d, s, out):
             if r is None or (q, n) not in k or (q, n) not in earn: continue
             v = (k[(q, n)], earn[(q, n)], loan.get((y, n), math.nan), food.get((y, n, r), math.nan) / fx, hm, rp, min(fam.get((q, n), 0), famr.get((q, n), 0)), tax.get((q, n), math.nan), bs, hd)
             print('\t'.join([q, y, n] + ['%.9g' % x for x in v]), file=o)
+def table(p):
+    """(2446) 畳んだ表の行の並びと、途中で切れた訳（無ければ空）。欄の足りない最後の行は並びに入れない。"""
+    with open(p, encoding='utf-8') as f:
+        assert f.readline().rstrip('\n').split('\t') == HEAD, p
+        text = f.read()
+    a = [l.split('\t') for l in text.split('\n')]
+    ended = a[-1] == ['']   # 改行で終わる表は最後が空の 1 欄
+    if ended: a.pop()
+    cut = [] if ended or not a else ['改行で終わらない']
+    if a and len(a[-1]) < len(HEAD): a.pop(); cut.append('最後の行の欄の数が足りない')
+    return a, '・'.join(cut)
 def unequal(pa, pb):
-    """(2440)(2443) 表の組の（四半期・国）の行の違いを書く行の並びと、読めないか（表の終わりの四半期が違う・国の途中に穴が在る）。"""
-    k = []
-    for p in (pa, pb):
-        with open(p, encoding='utf-8') as f:
-            assert f.readline().rstrip('\n').split('\t') == HEAD, p
-            k.append(collections.Counter((int(a[0]), a[2]) for a in (l.rstrip('\n').split('\t') for l in f)))
+    """(2440)(2443)(2446)(2450) 表の組の（四半期・国）の行の違いを書く行の並びと、読めないか（表が途中で切れた・行が 0・始まりか終わりの四半期が違う・重複の行・国の途中の穴）。"""
+    k = []; bad = []
+    for side, p in (('基線', pa), ('線', pb)):
+        a, cut = table(p)
+        k.append(collections.Counter((int(v[0]), v[2]) for v in a))
+        if cut: bad.append(f'読めない：途中で切れた表（{side}の表 {p}）：{cut}')
     x, y = k[0] - k[1], k[1] - k[0]
     out = []
     if x or y:
         nat = sorted({n for _, n in x} | {n for _, n in y})
         per = [(n, sum(v for (_, m), v in x.items() if m == n), sum(v for (_, m), v in y.items() if m == n)) for n in nat]
         out = [f'国×四半期がそろわない（{pa} と {pb}）：違う国 {len(nat)}・四半期の数 {sum(x.values()) + sum(y.values())}（基線だけ {sum(x.values())}・線だけ {sum(y.values())}）'] + [f'  {n}：基線だけ {a}・線だけ {b}' for n, a, b in per]
-    bad = []
-    end = [max(q for q, _ in t) for t in k]
+    start = [min((q for q, _ in t), default=None) for t in k]
+    if start[0] != start[1]: bad.append(f'読めない：表の始まりの四半期が違う（基線 {start[0]}・線 {start[1]}）（{pa} と {pb}）')
+    end = [max((q for q, _ in t), default=None) for t in k]
     if end[0] != end[1]: bad.append(f'読めない：表の終わりの四半期が違う（基線 {end[0]}・線 {end[1]}）（{pa} と {pb}）')
     for side, p, t in (('基線', pa, k[0]), ('線', pb, k[1])):
+        if not t: bad.append(f'読めない：行が 0 の表（{side}の表 {p}）')
         qs = collections.defaultdict(set)
         for q, n in t: qs[n].add(q)
+        bad += [f'読めない：同じ国×四半期の重複の行（{side}の表 {p}）：{n} 四半期 {q} が {v} 行' for (q, n), v in sorted(t.items()) if v > 1]
         holes = [(n, max(v) - min(v) + 1 - len(v)) for n, v in sorted(qs.items())]
         bad += [f'読めない：国の途中の穴（{side}の表 {p}）：{n} {h} 四半期' for n, h in holes if h]
     return out + bad, bool(bad)
@@ -70,6 +86,7 @@ def selftest():
     def drop(*keys): return [r for r in rows if (int(r[0]), r[2]) not in keys]
     bad = 0
     with tempfile.TemporaryDirectory() as d:
+        def text(t, tail='\n'): return '\n'.join('\t'.join(r) for r in [HEAD] + t) + tail
         for name, a, b, want, msgs in (
                 ('そろう', rows, rows, 0, ()),
                 ('国が 1 つ居ない', rows, drop((1, 'B'), (2, 'B'), (3, 'B')), 0, ('違う国 1・四半期の数 3（基線だけ 3・線だけ 0）', 'B：基線だけ 3・線だけ 0')),
@@ -77,13 +94,23 @@ def selftest():
                 ('始まりが遅い国', drop((1, 'A')), rows, 0, ('違う国 1・四半期の数 1（基線だけ 0・線だけ 1）',)),
                 ('線の表の途中の穴', rows, drop((2, 'B')), 2, ('違う国 1・四半期の数 1（基線だけ 1・線だけ 0）', '国の途中の穴（線の表', 'B 1 四半期')),
                 ('基線の表の途中の穴', drop((2, 'A')), rows, 2, ('違う国 1・四半期の数 1（基線だけ 0・線だけ 1）', '国の途中の穴（基線の表', 'A 1 四半期')),
-                ('表の終わりの欠け', rows, drop((3, 'A'), (3, 'B')), 2, ('違う国 2・四半期の数 2（基線だけ 2・線だけ 0）', '表の終わりの四半期が違う（基線 3・線 2）'))):
+                ('表の終わりの欠け', rows, drop((3, 'A'), (3, 'B')), 2, ('違う国 2・四半期の数 2（基線だけ 2・線だけ 0）', '表の終わりの四半期が違う（基線 3・線 2）')),
+                ('切れた表（欄の足りない行）', rows, text(rows[:-1]) + '\t'.join(rows[-1][:2]), 2, ('違う国 1・四半期の数 1（基線だけ 1・線だけ 0）', '途中で切れた表（線の表', '改行で終わらない・最後の行の欄の数が足りない', '国×四半期\t6\t5')),
+                ('切れた表（改行が無い）', text(rows, ''), rows, 2, ('途中で切れた表（基線の表', '改行で終わらない', '国×四半期\t6\t6')),
+                ('表の始まりの欠け', rows, drop((1, 'A'), (1, 'B')), 2, ('違う国 2・四半期の数 2（基線だけ 2・線だけ 0）', '表の始まりの四半期が違う（基線 1・線 2）')),
+                ('重複の行', rows, rows + rows[-1:], 2, ('違う国 1・四半期の数 1（基線だけ 0・線だけ 1）', '同じ国×四半期の重複の行（線の表', 'B 四半期 3 が 2 行')),
+                ('行が 0 の表が両方', [], [], 2, ('行が 0 の表（基線の表', '行が 0 の表（線の表')),
+                ('線の表が見出しだけ', rows, [], 2, ('違う国 2・四半期の数 6（基線だけ 6・線だけ 0）', '行が 0 の表（線の表')),
+                ('2 種のうち 1 種が両方とも行 0', (rows, []), (rows, []), 2, ('行が 0 の表（基線の表', '行が 0 の表（線の表'))):
             ps = []
-            for i, t in enumerate((a, b)):
-                ps.append(os.path.join(d, f'{i}.tsv'))
-                with open(ps[i], 'w', encoding='utf-8', newline='\n') as o: o.write(''.join('\t'.join(r) + '\n' for r in [HEAD] + t))
+            for i, t in enumerate((a, b)):   # 組（tuple）は種ごとの表の並び
+                paths = []
+                for j, u in enumerate(t if isinstance(t, tuple) else (t,)):
+                    paths.append(os.path.join(d, f'{i}_{j}.tsv'))
+                    with open(paths[j], 'w', encoding='utf-8', newline='\n') as o: o.write(u if isinstance(u, str) else text(u))
+                ps.append(','.join(paths))
             p = subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.abspath(__file__), 'judge'] + ps, capture_output=True, text=True, encoding='utf-8')
-            ok = p.returncode == want and all(m in p.stdout for m in msgs) and ('そろわない' in p.stdout) == bool(msgs) and ('読めない：' in p.stdout) == (want == 2) and '線 1（' in p.stdout
+            ok = p.returncode == want and all(m in p.stdout for m in msgs) and ('そろわない' in p.stdout) == any('違う国' in m for m in msgs) and ('読めない：' in p.stdout) == (want == 2) and '線 1（' in p.stdout
             bad += not ok; print('通る' if ok else '失敗', name, f'終了 {p.returncode}（待ち {want}）')
             if not ok: print(p.stdout, p.stderr)
     sys.exit(1 if bad else 0)
@@ -91,21 +118,19 @@ def count(paths):
     c = collections.Counter(); seen = False; runs = [0]   # runs＝縛った四半期の続きの長さ（国ごと）
     for p in paths:
         run = {}
-        with open(p, encoding='utf-8') as f:
-            assert f.readline().rstrip('\n').split('\t') == HEAD, p
-            for l in f:
-                a = l.rstrip('\n').split('\t'); K, E, L, f1, hm, rp, fam, tr, bs, hd = map(F, a[3:]); c['国×四半期'] += 1; c['首都の資本家の飢えの死'] += fam
-                if hd == hd:
-                    seen = True; c['縛った歩'] += hd; c['縛った歩の在る国×四半期'] += hd > 0; c['縛った四半期のうち貸し÷返せる額が 1.5 超'] += hd > 0 and L > 1.5 * 60 * max(E, 0)
-                    q0, n0 = run.get(a[2], (-9, 0))
-                    if hd > 0: run[a[2]] = (int(a[0]), n0 + 1 if q0 == int(a[0]) - 1 else 1); runs.append(run[a[2]][1]); c['縛った四半期が 40 続いた件数'] += runs[-1] == 40
-                if L > 0 and L > 1.5 * 60 * max(E, 0): c['貸し÷返せる額が 1.5 超'] += 1; c['うち稼ぎが正'] += E > 0
-                if not (K > 1e-3 and f1 == f1 and hm < math.inf): c['数えられない（食の代金か人数か底が無い）'] += 1; c['そこの死'] += fam; continue
-                food = f1 * K; need = food / .95; T = tr * E if tr == tr else 0.0; short = E < need + T; tag = '取り立て在り' if rp > 0 else '取り立て 0'
-                if rp > 0 and hm < need: c['取り立てが在り底が F÷0.95 未満（今の世界で細る数え方）'] += 1
-                if hm < .8 * food:
-                    c['底 0.8F 未満'] += 1; c['底 0.8F 未満・' + tag] += 1; c['底 0.8F 未満の死'] += fam; c['底 0.8F 未満の死・' + tag] += fam
-                    if short: c['底 0.8F 未満・稼ぎが足りない'] += 1
+        for a in table(p)[0]:
+            K, E, L, f1, hm, rp, fam, tr, bs, hd = map(F, a[3:]); c['国×四半期'] += 1; c['首都の資本家の飢えの死'] += fam
+            if hd == hd:
+                seen = True; c['縛った歩'] += hd; c['縛った歩の在る国×四半期'] += hd > 0; c['縛った四半期のうち貸し÷返せる額が 1.5 超'] += hd > 0 and L > 1.5 * 60 * max(E, 0)
+                q0, n0 = run.get(a[2], (-9, 0))
+                if hd > 0: run[a[2]] = (int(a[0]), n0 + 1 if q0 == int(a[0]) - 1 else 1); runs.append(run[a[2]][1]); c['縛った四半期が 40 続いた件数'] += runs[-1] == 40
+            if L > 0 and L > 1.5 * 60 * max(E, 0): c['貸し÷返せる額が 1.5 超'] += 1; c['うち稼ぎが正'] += E > 0
+            if not (K > 1e-3 and f1 == f1 and hm < math.inf): c['数えられない（食の代金か人数か底が無い）'] += 1; c['そこの死'] += fam; continue
+            food = f1 * K; need = food / .95; T = tr * E if tr == tr else 0.0; short = E < need + T; tag = '取り立て在り' if rp > 0 else '取り立て 0'
+            if rp > 0 and hm < need: c['取り立てが在り底が F÷0.95 未満（今の世界で細る数え方）'] += 1
+            if hm < .8 * food:
+                c['底 0.8F 未満'] += 1; c['底 0.8F 未満・' + tag] += 1; c['底 0.8F 未満の死'] += fam; c['底 0.8F 未満の死・' + tag] += fam
+                if short: c['底 0.8F 未満・稼ぎが足りない'] += 1
     c['縛った四半期の続きの最大'] = max(runs)
     return c, seen
 def ratio(paths):
@@ -134,7 +159,7 @@ if __name__ == '__main__':
         r2 = 2 * x['底 0.8F 未満・稼ぎが足りない']; k3 = '貸し÷返せる額が 1.5 超'
         print('線 1（縛った歩の在る国×四半期が 0 なら止める）：', (f"{y['縛った歩の在る国×四半期']:.0f}", '止める' if y['縛った歩の在る国×四半期'] == 0 else '通る') if seen else '列が無い＝通さない')
         print('線 2（底 0.8F 未満が、直前の基線の〈底 0.8F 未満で稼ぎが足りない〉の 2 倍を超えたら止める）：', f"{y['底 0.8F 未満']}／{r2}", '止める' if y['底 0.8F 未満'] > r2 else '通る')
-        g3 = (y[k3] / y['国×四半期']) / (x[k3] / x['国×四半期'])
+        g3 = (y[k3] / y['国×四半期']) / (x[k3] / x['国×四半期']) if x['国×四半期'] and y['国×四半期'] else math.nan   # 行が無い側は上で〈読めない〉
         print('線 3（貸し÷返せる額が 1.5 超の割合の、直前の基線との比の線 1.10）：', f'{g3:.4f}', verdict(g3, 1.10, OVER3))
         if any(b for _, b in gap): sys.exit(2)
     elif m == 'ratio':
