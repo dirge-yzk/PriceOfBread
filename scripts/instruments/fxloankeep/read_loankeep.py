@@ -5,6 +5,7 @@
         (2443) 国が片方に居ない・始まりや終わりの四半期が違うだけ（世界が分かれた組）は終了 0。終了 2 は、表の終わりの四半期の違い（全部の国がそろって早く終わる）と、国の途中の穴だけ
         （m2437 と m2441 の種 1〜10 の表は穴 0。一度消えて後で戻る国が在れば穴に数える）
         (2446) 途中で切れた表（最後の行の欄の数が足りない・改行で終わらない）・表の始まりの欠け（2 つの表の最初の四半期が違う）・同じ国×四半期の重複の行も終了 2。欄の足りない最後の行は数えない。
+        (2450) 行が 0 の表も終了 2（両方 0 行の種の組も）。行の境でちょうど切れた表は見分けない：最後の四半期の後ろの国が併合で消えた正しい表とバイトまで同じになる。
  --selftest   judge の手の小さな表で自分を確かめる
  rate  <直前の基線の popyear の並び> <線の popyear の並び>   飢えの死の率（1884 年以降）の比（止める線 4・種 1〜20）
  ratio <直前の基線の表の並び> <線の表の並び>    取り立てが細る四半期と縛った四半期の〈貸し÷返せる額〉の中央と 9 割点（読むだけ・登録 [9] f）
@@ -55,7 +56,7 @@ def table(p):
     if a and len(a[-1]) < len(HEAD): a.pop(); cut.append('最後の行の欄の数が足りない')
     return a, '・'.join(cut)
 def unequal(pa, pb):
-    """(2440)(2443)(2446) 表の組の（四半期・国）の行の違いを書く行の並びと、読めないか（表が途中で切れた・始まりか終わりの四半期が違う・重複の行・国の途中の穴）。"""
+    """(2440)(2443)(2446)(2450) 表の組の（四半期・国）の行の違いを書く行の並びと、読めないか（表が途中で切れた・行が 0・始まりか終わりの四半期が違う・重複の行・国の途中の穴）。"""
     k = []; bad = []
     for side, p in (('基線', pa), ('線', pb)):
         a, cut = table(p)
@@ -72,6 +73,7 @@ def unequal(pa, pb):
     end = [max((q for q, _ in t), default=None) for t in k]
     if end[0] != end[1]: bad.append(f'読めない：表の終わりの四半期が違う（基線 {end[0]}・線 {end[1]}）（{pa} と {pb}）')
     for side, p, t in (('基線', pa, k[0]), ('線', pb, k[1])):
+        if not t: bad.append(f'読めない：行が 0 の表（{side}の表 {p}）')
         qs = collections.defaultdict(set)
         for q, n in t: qs[n].add(q)
         bad += [f'読めない：同じ国×四半期の重複の行（{side}の表 {p}）：{n} 四半期 {q} が {v} 行' for (q, n), v in sorted(t.items()) if v > 1]
@@ -96,11 +98,17 @@ def selftest():
                 ('切れた表（欄の足りない行）', rows, text(rows[:-1]) + '\t'.join(rows[-1][:2]), 2, ('違う国 1・四半期の数 1（基線だけ 1・線だけ 0）', '途中で切れた表（線の表', '改行で終わらない・最後の行の欄の数が足りない', '国×四半期\t6\t5')),
                 ('切れた表（改行が無い）', text(rows, ''), rows, 2, ('途中で切れた表（基線の表', '改行で終わらない', '国×四半期\t6\t6')),
                 ('表の始まりの欠け', rows, drop((1, 'A'), (1, 'B')), 2, ('違う国 2・四半期の数 2（基線だけ 2・線だけ 0）', '表の始まりの四半期が違う（基線 1・線 2）')),
-                ('重複の行', rows, rows + rows[-1:], 2, ('違う国 1・四半期の数 1（基線だけ 0・線だけ 1）', '同じ国×四半期の重複の行（線の表', 'B 四半期 3 が 2 行'))):
+                ('重複の行', rows, rows + rows[-1:], 2, ('違う国 1・四半期の数 1（基線だけ 0・線だけ 1）', '同じ国×四半期の重複の行（線の表', 'B 四半期 3 が 2 行')),
+                ('行が 0 の表が両方', [], [], 2, ('行が 0 の表（基線の表', '行が 0 の表（線の表')),
+                ('線の表が見出しだけ', rows, [], 2, ('違う国 2・四半期の数 6（基線だけ 6・線だけ 0）', '行が 0 の表（線の表')),
+                ('2 種のうち 1 種が両方とも行 0', (rows, []), (rows, []), 2, ('行が 0 の表（基線の表', '行が 0 の表（線の表'))):
             ps = []
-            for i, t in enumerate((a, b)):
-                ps.append(os.path.join(d, f'{i}.tsv'))
-                with open(ps[i], 'w', encoding='utf-8', newline='\n') as o: o.write(t if isinstance(t, str) else text(t))
+            for i, t in enumerate((a, b)):   # 組（tuple）は種ごとの表の並び
+                paths = []
+                for j, u in enumerate(t if isinstance(t, tuple) else (t,)):
+                    paths.append(os.path.join(d, f'{i}_{j}.tsv'))
+                    with open(paths[j], 'w', encoding='utf-8', newline='\n') as o: o.write(u if isinstance(u, str) else text(u))
+                ps.append(','.join(paths))
             p = subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.abspath(__file__), 'judge'] + ps, capture_output=True, text=True, encoding='utf-8')
             ok = p.returncode == want and all(m in p.stdout for m in msgs) and ('そろわない' in p.stdout) == any('違う国' in m for m in msgs) and ('読めない：' in p.stdout) == (want == 2) and '線 1（' in p.stdout
             bad += not ok; print('通る' if ok else '失敗', name, f'終了 {p.returncode}（待ち {want}）')
@@ -151,7 +159,7 @@ if __name__ == '__main__':
         r2 = 2 * x['底 0.8F 未満・稼ぎが足りない']; k3 = '貸し÷返せる額が 1.5 超'
         print('線 1（縛った歩の在る国×四半期が 0 なら止める）：', (f"{y['縛った歩の在る国×四半期']:.0f}", '止める' if y['縛った歩の在る国×四半期'] == 0 else '通る') if seen else '列が無い＝通さない')
         print('線 2（底 0.8F 未満が、直前の基線の〈底 0.8F 未満で稼ぎが足りない〉の 2 倍を超えたら止める）：', f"{y['底 0.8F 未満']}／{r2}", '止める' if y['底 0.8F 未満'] > r2 else '通る')
-        g3 = (y[k3] / y['国×四半期']) / (x[k3] / x['国×四半期'])
+        g3 = (y[k3] / y['国×四半期']) / (x[k3] / x['国×四半期']) if x['国×四半期'] and y['国×四半期'] else math.nan   # 行が無い側は上で〈読めない〉
         print('線 3（貸し÷返せる額が 1.5 超の割合の、直前の基線との比の線 1.10）：', f'{g3:.4f}', verdict(g3, 1.10, OVER3))
         if any(b for _, b in gap): sys.exit(2)
     elif m == 'ratio':
