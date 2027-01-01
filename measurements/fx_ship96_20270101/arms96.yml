@@ -1,0 +1,198 @@
+# 船の線と贅沢の直しを、種 1〜20 で 1 度だけ決める走り。5 種ずつ 12 仕事・668 四半期（1783〜1950 年）。〈AI の推奨・確認待ち〉。
+# lx＝船の線＋贅沢の直し 236ce5e9d／sb＝船の線だけ 0915b4031／ma＝main 3159cf5fc に計器の列だけ 862abc7a9。決める線と数え方は枝 fx/shiplux5 の measurements/fx_shiplux5_20270101_prereg.txt、読みは read96.py。
+# 送る順：枝 3 本 → full96.yml と fullb96.yml → その 2 つを read96.py --only=gate で読んで終了 0 を見る → この yml。このファイルは kit/mkyml.py が書く。結果は pv-out/ship96。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: lx_a, sha: 236ce5e9da2306d37947bc4c9e3703b7a8dd921d, q: 668, s0: 1, n: 5}
+          - {name: lx_b, sha: 236ce5e9da2306d37947bc4c9e3703b7a8dd921d, q: 668, s0: 6, n: 5}
+          - {name: lx_c, sha: 236ce5e9da2306d37947bc4c9e3703b7a8dd921d, q: 668, s0: 11, n: 5}
+          - {name: lx_d, sha: 236ce5e9da2306d37947bc4c9e3703b7a8dd921d, q: 668, s0: 16, n: 5}
+          - {name: sb_a, sha: 0915b40316b9ce373a586a27e3fe45c1236ab2aa, q: 668, s0: 1, n: 5}
+          - {name: sb_b, sha: 0915b40316b9ce373a586a27e3fe45c1236ab2aa, q: 668, s0: 6, n: 5}
+          - {name: sb_c, sha: 0915b40316b9ce373a586a27e3fe45c1236ab2aa, q: 668, s0: 11, n: 5}
+          - {name: sb_d, sha: 0915b40316b9ce373a586a27e3fe45c1236ab2aa, q: 668, s0: 16, n: 5}
+          - {name: ma_a, sha: 862abc7a994fb34cd887449afd5ecdc9dace2c1c, q: 668, s0: 1, n: 5}
+          - {name: ma_b, sha: 862abc7a994fb34cd887449afd5ecdc9dace2c1c, q: 668, s0: 6, n: 5}
+          - {name: ma_c, sha: 862abc7a994fb34cd887449afd5ecdc9dace2c1c, q: 668, s0: 11, n: 5}
+          - {name: ma_d, sha: 862abc7a994fb34cd887449afd5ecdc9dace2c1c, q: 668, s0: 16, n: 5}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          Q: ${{ matrix.q }}
+          S0: ${{ matrix.s0 }}
+          N: ${{ matrix.n }}
+        run: |
+          mkdir -p res ins
+          python3 - <<'PATCH' || { echo "報告の書き換えが当たらない" > res/${NAME}_error.txt; exit 0; }
+          p = 'PriceOfBread.SimCore/SelfPlay.cs'; b = open(p, 'rb').read().decode('utf-8'); x = 'int totalAnom = results.Sum(r => r.Anomalies.Count);'
+          assert b.count(x) == 1; b = b.replace(x, x + ' foreach (var ra in results) foreach (var xa in ra.Anomalies) System.Console.WriteLine($"異常の行 seed{ra.Seed} {xa}");')
+          open(p, 'wb').write(b.encode('utf-8'))
+          PATCH
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          rc=0; t0=$(date +%s); T=nation_s,trnation_s,capskip_s,f2_s,popclose_s,port_s,mbill_s,mbillc_s,lux_s,popyear_s,clsflow_s
+          export POB_INSTRUMENTS_NATIONS='*' POB_INSTRUMENTS_TABLES=$T
+          (cd PriceOfBread.Runner && POB_COST_OUT=$PWD/../res/${NAME}_cost.txt POB_INSTRUMENTS=$PWD/../ins dotnet run -c Release --no-build -- selfplay-batch $N - 3 $S0 $Q) > b.txt 2> err.txt || rc=$?
+          sec=$(($(date +%s)-t0)); cp b.txt res/${NAME}_b.txt   # 成績表の全文（破綻・異常・行き詰まり・係数の名乗りの行を読む）
+          cat > post96.py <<'EOF2'
+          # 96 の畳む台本：生の表を、種×年の小さい表へ畳む。python3 post96.py <生の置き場> <先の場所> [種,種…]　数え方は post94.py と同じ。持ち帰りを小さくするため、決めに要らない表を外し、世界の和で足りる表は世界の和だけにした
+          #   年は生の表の年の札のまま（四半期 q の札＝1783＋(q＋1)÷4）。助走（番号が負・phase が 1）は入れない。計器に無い列は nan
+          #   sh 種×年×国：船腹・目標（船腹÷満ち具合）・船の代金・乗組の賃金（自国の通貨） ／ ck 種×年：海の成約の重さ・容量の超えと残りのずれの最大 ／ sx 種×年：通らなかった重さの全部・片方の国の船が残るのに通らなかった重さ・使った船の時間・船の容量の時間（船の線の木だけ）
+          #   pg 種×年：港の段の確かめ（post94.py と同じ） ／ mb 種×年：商人の破産・飢えの深さ・食の 1〜3 か月分に届かない州の商人（州の行ごとに決めてから足す・post94.py と同じ）
+          #   bk 種×年×国：商人の帳（mbillc_s・四半期の末の和） ／ lu 種×年×国×組（m 商人・a 全部）：稼ぎ・必需の見込み・割り当て・贅沢の払い・引いた船の見込み・実際に細った額・残り 0 の層×月・層×月
+          #   pf 種×年×国：飢えの死・人口（popyear_s） ／ gd 種×年×国：実質の産出（四半期の平均） ／ wg 種×年：世界の産出・人口 ／ fd 種×年：届かなかった食・人×月
+          #   pd 種×年×国×州：飢えの死（popclose_s・1 人に満たない行は出さない＝全部の和は chk）・人口の最大 ／ cd 種×年×国×階級：飢えの死（clsflow_s・同じ）・人数の最大
+          #   lux_s<種>.tsv と trnation_s<種>.tsv：read_w1.py が読む形。lux_s は、読み手の 1 年（四半期÷4 の商）×国ごとに先に足した 1 行（四半期の札＝4×商＋3）＝足す相手は同じ・shipCut も並べる
+          #   chk 種：最後の四半期・四半期の数・数でない値の数と列・飢えの死の 3 つの表の和（popyear・popclose・clsflow）
+          import collections as C, glob, json, math, os, re, sys
+          from multiprocessing import Pool
+          DECAY = 0.008; MERCH = '10'
+          MB = ('merchK', 'starve', 'merchQ', 'bankruptK', 'foodMonthsK', 'savF', 'backF'); LU = ('earned', 'needPaid', 'allot', 'luxPaid'); LU2 = ('shipDue', 'shipCut')
+          PB = ('tradePotentialWeight', 'portCapacityEnd', 'builtCapacity'); PN = ('capacityBeforeDecay', 'shipGainPerCapacityMonth', 'keepCostPerCapacityMonth', 'wantCapacity', 'moneyDriftShare', 'unitBuildCost', 'capacityShortage', 'capacityLostByDecay', 'buildRateShare')
+          HEAD = {'sh': 's year nation cap target paid crewPaid', 'ck': 's year seaWeight over left', 'sx': 's year full one used capT', 'pg': 's year paid over drift free freeBad open openBuilt gain newRows',
+                  'mb': 's year merchMonthsK starve merchQ bankruptK foodK low1 low2 low3', 'bk': 's year nation earned paid savings merchantK', 'lu': 's year nation cls earned needPaid allot luxPaid shipDue shipCut zeroMonths popMonths',
+                  'pf': 's year nation famineK popK', 'gd': 's year nation gdp', 'wg': 's year gdp popK', 'fd': 's year unmet popMonths', 'pd': 's year nation region famineK popK', 'cd': 's year nation classId className famineK sizeK', 'chk': 's lastQ quarters badN badCols famYear famRegion famClass'}
+          half = lambda x: 0.5 * 10.0 ** (math.floor(math.log10(abs(x))) - 9) if x else 0.0   # 表の字は 10 桁＝丸めの幅の半分
+          def one(a):
+              D, s, OUT = a; bad = C.Counter()
+              def rows(t, need, maybe=()):
+                  with open(f'{D}/{t}_s{s}.tsv', encoding='utf-8-sig') as f:
+                      h = f.readline().rstrip('\r\n').split('\t'); I = [h.index(c) for c in need] + [h.index(c) if c in h else -1 for c in maybe]; n = len(h)
+                      for l in f:
+                          v = l.rstrip('\r\n').split('\t')
+                          if len(v) != n: raise SystemExit(f'{t}_s{s} の行の列の数が違う（{len(v)}・見出しは {n}）')
+                          yield [v[i] if i >= 0 else None for i in I]
+              def num(x, c):
+                  if x is None: return math.nan   # 計器に無い列
+                  try: v = float(x)
+                  except ValueError: v = math.nan
+                  if math.isfinite(v): return v
+                  bad[c] += 1; return 0.0
+              add = lambda e, w: [e.__setitem__(i, e[i] + x) for i, x in enumerate(w)]; yr = lambda q: 1783 + (int(q) + 1) // 4
+              G = {}; yq = C.defaultdict(set); W = {}
+              for q, y, n, g, p in rows('nation', ('quarter', 'year', 'nation', 'realGdpPerYear', 'populationK')):
+                  if int(q) < 0: continue
+                  yq[int(y)].add(int(q)); g, p = num(g, 'nation.gdp'), num(p, 'nation.pop'); add(G.setdefault((int(y), n), [0.0]), (g,)); add(W.setdefault(int(y), [0.0, 0.0]), (g, p))
+              S = {}; TN = []
+              for y, n, c, fl, pd, cp in rows('trnation', ('year', 'nation', 'shipCapacityEnd', 'shipFillShare'), ('shipPaidPerYear', 'crewPaidPerYear')):
+                  TN.append((y, n, pd, cp))
+                  if c == 'nan': continue   # 年の終わりに国が無い行＝計器の決まり
+                  fill = float(fl); c = num(c, 'trnation.cap'); S[int(y), n] = [c, c / fill if fill > 0 and math.isfinite(fill) else 0.0, num(pd, 'trnation.paid'), num(cp, 'trnation.crew')]
+              K = {}; X = {}
+              for q, y, w, o, l, a, b, c, u, t in rows('capskip', ('quarter', 'year', 'seaWeight', 'seaCapOverMaxShare', 'seaLeftErrMaxShare'), ('seaCutSellerAllWeight', 'seaCutOneFleetWeight', 'seaCutSellerFullWeight', 'seaUsedAllSailTime', 'seaCapAllSailTime')):
+                  if int(q) < 0: continue
+                  e = K.setdefault(int(y), [0.0, 0.0, 0.0]); e[0] += num(w, 'capskip.w'); e[1] = max(e[1], num(o, 'capskip.over')); e[2] = max(e[2], num(l, 'capskip.left'))
+                  if b is not None: add(X.setdefault(int(y), [0.0] * 4), (num(a if c is None else c, 'capskip.full'), num(b, 'capskip.one'), num(u, 'capskip.used'), num(t, 'capskip.capT')))
+              M = {}
+              for y, n, *v in rows('mbill', ('year', 'nation', *MB)):
+                  w = dict(zip(MB, (num(z, 'mbill.' + k) for z, k in zip(v, MB)))); f = w['foodMonthsK']; net = w['savF'] - w['backF']
+                  add(M.setdefault(int(y), [0.0] * 8), (w['merchK'], w['starve'], w['merchQ'], w['bankruptK'], f, *(f if f > 0 and net < k * f else 0.0 for k in (1, 2, 3))))
+              B = {}
+              for y, n, c, e, p, sv, k in rows('mbillc', ('year', 'nation', 'classId', 'earnedQ', 'paidQ', 'savQ', 'sizeK')):
+                  if c == MERCH: add(B.setdefault((int(y), n), [0.0] * 4), (num(e, 'mbillc.earned'), num(p, 'mbillc.paid'), num(sv, 'mbillc.sav'), num(k, 'mbillc.k')))
+              L = {}; D1 = {}
+              for y, q, n, c, *v in rows('lux', ('year', 'quarter', 'nation', 'classId', *LU, 'popXZeroMonths', 'popMonths'), LU2):
+                  if int(q) < 0: continue
+                  w = [num(z, 'lux.' + k) for z, k in zip(v, (*LU, 'zero', 'pop', *LU2))]; w = (*w[:4], *w[6:], *w[4:6])
+                  for g in ('m', 'a') if c == MERCH else ('a',): add(L.setdefault((int(y), n, g), [0.0] * 8), w)
+                  if v[6] is None: continue
+                  if int(y) != yr(q): raise SystemExit(f'lux_s{s} の四半期 {q} の年が {y}')
+                  D1.setdefault((int(q) // 4, n), []).append((w[4], w[5]))
+              if D1:
+                  with open(f'{OUT}/lux_s{s}.tsv', 'w', encoding='utf-8', newline='\n') as f: f.write('year\tquarter\tnation\tshipDue\tshipCut\n' + ''.join(f'{yr(4 * k + 3)}\t{4 * k + 3}\t{n}\t{math.fsum(x[0] for x in e)!r}\t{math.fsum(x[1] for x in e)!r}\n' for (k, n), e in sorted(D1.items())))
+                  with open(f'{OUT}/trnation_s{s}.tsv', 'w', encoding='utf-8', newline='\n') as f: f.write('year\tnation\tshipPaidPerYear\tcrewPaidPerYear\n' + ''.join('\t'.join(r) + '\n' for r in TN))
+              P = {}
+              for q, y, pot, cap, bu, *v in rows('port', ('quarter', 'year', *PB), PN):
+                  if int(q) < 0: continue
+                  pot, cap, bu = num(pot, 'port.pot'), num(cap, 'port.cap'), num(bu, 'port.built'); g = P.setdefault(int(y), [0, 0, 0.0, 0, 0, 0, 0, 0, 0]); g[0] += bu > 0
+                  if v[0] is None: continue
+                  be, b, k, want, dr, unit, gap, lost, rate = (num(z, 'port.' + c) for z, c in zip(v, PN)); g[8] += 1
+                  if v[6] is None: lost = be * DECAY; gap = pot - (be - lost); rate = 3 * (b - k) / unit if unit > 0 else 0.0
+                  g[2] = max(g[2], abs(dr)); g[7] += b > k; left = be - lost; top = max(be, pot)
+                  if bu > 0 and left + bu - top > 1e-9 * top + half(be) + half(lost) + half(bu) + half(pot): g[1] += 1
+                  if gap > 0 and b > k: g[5] += 1; g[6] += bu > 0
+                  if bu > 0 and abs(bu - want) <= 1e-9 * want + half(bu) + half(want) and want < gap * (1 - 1e-9):
+                      g[3] += 1; hope = lost + gap * min(1.0, rate); g[4] += not abs(bu - hope) <= 1e-9 * abs(gap) + half(bu) + half(lost) + half(gap) * min(1.0, abs(rate)) + abs(gap) * half(rate)
+                  elif bu > 0 and want == 0: g[3] += 1; g[4] += 1   # 要らないのに建った
+              F = {(int(y), n): (num(d, 'popyear.famine'), num(p, 'popyear.pop')) for y, n, d, p in rows('popyear', ('year', 'nation', 'deathsFamineK', 'populationK'))}
+              U = {}
+              for q, u, p in rows('f2', ('q', 'unmetFoodQty', 'allPopK')):
+                  if int(q) >= 0: add(U.setdefault(yr(q), [0.0, 0.0]), (num(u, 'f2.unmet'), num(p, 'f2.pop')))
+              R = {}
+              for q, n, r, d, p in rows('popclose', ('quarter', 'nation', 'region', 'deathsFamineK', 'populationK')):
+                  if int(q) >= 0: e = R.setdefault((yr(q), n, r), [0.0, 0.0]); e[0] += num(d, 'popclose.famine'); e[1] = max(e[1], num(p, 'popclose.pop'))
+              Z = {}
+              for q, y, n, c, nm, d, k, ph in rows('clsflow', ('quarter', 'year', 'nation', 'classId', 'className', 'deathsFamineK', 'sizeK', 'phase')):
+                  if int(q) >= 0 and ph != '1': e = Z.setdefault((int(y), n, c, nm), [0.0, 0.0]); e[0] += num(d, 'clsflow.famine'); e[1] = max(e[1], num(k, 'clsflow.size'))
+              l = lambda T: [(*(k if isinstance(k, tuple) else (k,)), *v) for k, v in sorted(T.items())]; qs = set().union(*yq.values()); nz = lambda T: {k: v for k, v in T.items() if v[0] >= .001}
+              return s, {'sh': l(S), 'ck': l(K), 'sx': l(X), 'pg': l(P), 'mb': l(M), 'bk': l(B), 'lu': l(L), 'pf': l(F), 'gd': [(*k, v[0] / len(yq[k[0]])) for k, v in sorted(G.items())], 'wg': [(y, v[0] / len(yq[y]), v[1] / len(yq[y])) for y, v in sorted(W.items())], 'fd': l(U), 'pd': l(nz(R)), 'cd': l(nz(Z)),
+                         'chk': [(max(qs), len(qs), sum(bad.values()), json.dumps(dict(bad), ensure_ascii=False)[:300] if bad else '-', *(math.fsum(v[0] for v in T.values()) for T in (F, R, Z)))]}
+          if __name__ == '__main__':
+              D, OUT = sys.argv[1:3]; Z = sorted(int(re.search(r'_s(\d+)\.tsv$', p).group(1)) for p in glob.glob(D + '/nation_s*.tsv')); Z = [s for s in Z if len(sys.argv) < 4 or str(s) in sys.argv[3].split(',')]; assert Z, '生が無い'; os.makedirs(OUT, exist_ok=True)
+              O = {t: open(f'{OUT}/{t}.tsv', 'w', encoding='utf-8', newline='\n') for t in HEAD}
+              for t, f in O.items(): f.write('\t'.join(HEAD[t].split()) + '\n')
+              with Pool(int(os.environ.get('POST_POOL', '4'))) as p:
+                  for s, R in p.imap(one, [(D, s, OUT) for s in Z]):
+                      for t, f in O.items(): f.write(''.join('\t'.join([str(s), *('%.9g' % x if isinstance(x, float) else str(x) for x in v)]) + '\n' for v in R[t]))
+                      print('種', s, {t: len(v) for t, v in R.items()}, '札', R['chk'][0], flush=True)
+          EOF2
+          prc=0; python3 post96.py ins rd > post.txt 2>&1 || prc=$?
+          [ "$prc" = 0 ] || { echo "畳む台本が止まった"; tail -8 post.txt; } > res/${NAME}_error.txt
+          { echo "rc=$rc post_rc=$prc sec=$sec head=$(git rev-parse HEAD) q=$Q"; ls ins | wc -l; tail -5 err.txt; head -4 b.txt; cat post.txt; du -sh ins | cut -f1; df -h . | tail -1; } > res/${NAME}_info.txt
+          if [ -d rd ]; then tar czf res/${NAME}_rd.tgz -C rd .; fi
+          du -b res/* >> res/${NAME}_info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
