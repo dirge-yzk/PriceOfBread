@@ -206,8 +206,9 @@ public class FoodFirstOrderShortageTests
         int g = food ? Catalog.BreadId : Catalog.Goods.First(d => d.Tier == GoodTier.Daily && !(d.Nutrition > 0) && !unavailable[d.Id]).Id;
         foreach (var r in w.Regions) { var x = r.Markets[g]; x.LastDemand = x.LastSold = x.LastShortage = x.LastProduced = 0; }
         var m = w.Region.Markets[g]; m.LastDemand = demand; m.LastSold = sold; m.LastShortage = shortage;
-        Assert.Contains(MarketTables.Prices.Read(sim, w).Rows, r => r.Key == g.ToString());
-        Is(order, MarketTables.Lines(sim, w).Single(l => l.Good == g).Demand, name + "：表の需要");
+        var table = MarketTables.Prices.Read(sim, w);
+        var row = Assert.Single(table.Rows, r => r.Key == g.ToString());
+        Is(order, ((NumberCell)row.Cells[table.Columns.ToList().FindIndex(c => c.Key == "demand")]!).Value, name + "：表の需要");
         var hit = ProblemScan.Scan(sim, w).Single(p => p.Kind == ProblemKind.GoodShortage && p.Key == "short|" + g);
         Is(want, hit.Size, name + "：不足率");
     }
