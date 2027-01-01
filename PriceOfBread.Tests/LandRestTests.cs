@@ -8,7 +8,7 @@ using Bd = PriceOfBread.Tests.SeaLandFreightTests.Bd;
 namespace PriceOfBread.Tests;
 
 /// <summary>(2425) c387lr 陸の荷の残り（0 の 477 の ①②④）。事前登録 measurements/m2425_20270101_prereg_lr.txt の門。期待は手の数（scripts/instruments/c387lr/paper_lr.py）で、エンジンの関数から作らない。
-/// L＝陸へ替えた荷を欲しい量と予算から 2 度引かない・T＝港の氷が解けた四半期に休眠の行を起こす・R＝海の危険と主食の封鎖は海の道の着値だけに掛かる・G＝多国の世界。盤は SeaLandFreightTests の物（着値＝売り値×(1＋重さの率×距離)）。</summary>
+/// L＝陸へ替えた荷を欲しい量と予算から 2 度引かない・T＝港の氷が解けた四半期に休眠の行を起こす（T5＝(2432) 2 四半期続けて凍る港）・R＝海の危険と主食の封鎖は海の道の着値だけに掛かる・G＝多国の世界。盤は SeaLandFreightTests の物（着値＝売り値×(1＋重さの率×距離)）。</summary>
 [Collection("Instruments")]
 public class LandRestTests
 {
@@ -172,6 +172,38 @@ public class LandRestTests
         Eq(0, Quarter("ロシア", ice, off, 1801, 3).Import, "夏の番でない行"); var c = Quarter("ロシア", ice, on, 1801, 3); Eq(10, c.Import, "夏の番の行"); Eq(40, c.Pot, "夏の番の行の潜在量");
         var b = SeaLandFreightTests.Make(); string open = Ports(b, First)[0].Name; var t2 = Turns(open, 1801, 2);
         Eq(0, Quarter("イギリス", open, t2.Off, 1801, 2).Import, "凍らない港の春の番でない行"); Eq(40, Quarter("イギリス", open, t2.On, 1801, 2).Pot, "凍らない港の春の番の行の潜在量");
+    }
+
+    /// <summary>(2432) 冬が 2 四半期続く港。欲しがる値段を陸の着値より上に置く＝行が起きれば凍った四半期も陸で 10 買える（番の財が対照）。番でない財は凍っている間は起こさず、氷が解けた最初の四半期に 1 回だけ起こす。</summary>
+    [Fact]
+    public void T5_2四半期続けて凍る港は凍る間は起こさず解けた四半期に1回だけ起こす()
+    {
+        var s = Ports(SeaLandFreightTests.Make(1e12, "ロシア"), Fr)[0];
+        string buyer = IceBuyers(port: true).First(r => Climate.WinterFrozenQuarters(Climate.CityCoord(r.Name).Lat, Climate.CityCoord(r.Name).Lon) == 2 && double.IsFinite(Road(s, r))).Name;
+        var b = SeaLandFreightTests.Make(1e12, "ロシア"); b.Sim.Coef.ClearingIdleSearchQuarters = 4;
+        var t = b.Node.First(r => r.Name == buyer); var from = Ports(b, Fr)[0]; var gs = Goods(b);
+        ClearingScopeTests.SetCalendar(b.Sim, 1801, 3); b.Step();   // 欲しがる値段は、凍らない四半期の道の表で決めておく（凍った後の表は陸の道になる）
+        var want = new Dictionary<int, double>();
+        double Clear(int year, int quarter, bool turn)
+        {
+            int g = gs.First(x => InTurn(buyer, x, year, quarter) == turn); Aim(b, g);
+            foreach (var r in b.Node) { r.LastTradePotential = 0; foreach (var m0 in r.Markets) { m0.Stock = 0; m0.TargetStock = 0; m0.LastDemand = 0; m0.LastProduced = 0; m0.LastExport = 0; m0.LastImport = 0; m0.PrevImport = 0; m0.LastShortage = 0; } }
+            var ms = b.M(from); ms.Price = b.Unit / b.Fx(from); ms.Stock = 1e9; ms.LastProduced = 1e15;
+            var mt = b.M(t); mt.Price = want[g]; mt.TargetStock = 10; mt.LastDemand = 1e-13;
+            ClearingScopeTests.SetCalendar(b.Sim, year, quarter); b.Step(); return mt.LastImport;
+        }
+        foreach (var (y, q, turn) in new[] { (1801, 4, false), (1801, 4, true), (1802, 1, false), (1802, 1, true), (1802, 2, false), (1802, 3, false) })
+        {
+            int g = gs.First(x => InTurn(buyer, x, y, q) == turn); Aim(b, g); want[g] = 1.2 * b.F(from, t, true) * b.Unit / b.Fx(t);
+        }
+        foreach (var r in b.Node) r.LastTradeThrottle = 1;
+        foreach (var (y, q) in new[] { (1801, 4), (1802, 1) })
+        {
+            Eq(0, Clear(y, q, turn: false), $"{buyer}・凍る {y} 年第 {q} 四半期の番でない財"); Assert.True(t.LastPortFrozen, $"盤の前提：{y}-{q} に凍る");
+            Eq(10, Clear(y, q, turn: true), $"対照：{y} 年第 {q} 四半期の番の財は陸で買える"); Eq(0, t.LastPortThroughput, "海の荷は無い");
+        }
+        Eq(10, Clear(1802, 2, turn: false), "解けた最初の四半期の番でない財"); Assert.False(t.LastPortFrozen); Assert.True(t.LastPortThroughput > 0, "海で着く");
+        Eq(0, Clear(1802, 3, turn: false), "その次の四半期の番でない財");
     }
 
     // ───────── R 海の危険は海の道だけ ─────────
