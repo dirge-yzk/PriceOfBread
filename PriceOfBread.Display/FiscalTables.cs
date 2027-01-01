@@ -104,16 +104,13 @@ public static class FiscalTables
         // 社会保障と年金は同じ法の段＝目標を本体と同じ丸めで段に直し、両方へ渡す
         var socialLaw = Government.SocialSecurityTargetLaw(w.Policy);
         var relief = Fiscal.Relief(w, c, socialLaw);   // (2277) 本体（Simulation）と同じ 1 本・目標の段で
-        double medicine = 0;   // 薬代の肩代わり（実績の区分に入っている）＝薬を買った量×値段×(1＋専売＋流通の上乗せ)×最大の割合×目標の段÷最大の段
+        double medicine = 0;   // 薬代の肩代わり（実績の区分に入っている）＝本体の請求と同じ 1 本（Fiscal.MedicineClaimOfShare）に、目標の段の国の割合（最大の割合×目標の段÷最大の段）を渡す
+        double medicineShare = c.InsuranceCoverageMax.Value * (int)socialLaw / (double)Government.SocialSecurityMaxLevel;
         foreach (var rg in w.Regions)
         {
-            var mk = rg.Markets[Catalog.MedicineId];
-            if (mk.PopBought is not { } pb) continue;
-            double bought = 0; foreach (var q in pb) bought += q;
-            var (stateMonop, distM, _, _) = EconomyStep.BuyerWedge(rg, c, Catalog.MedicineId, false);   // 上乗せは買い手の払いと同じ 1 本（専売の漏れを含む）
-            medicine += bought * mk.Price * (1 + stateMonop + distM);
+            var (stateMonop, distM, _, _) = EconomyStep.BuyerWedge(rg, c, c.MedicalGoodId, false);   // 上乗せは買い手の払いと同じ 1 本（専売の漏れを含む）
+            medicine += Fiscal.MedicineClaimOfShare(rg.Markets[c.MedicalGoodId], stateMonop, distM, medicineShare);
         }
-        medicine *= c.InsuranceCoverageMax.Value * (int)socialLaw / (double)Government.SocialSecurityMaxLevel;
         double wel = relief.WelfareClaim + medicine;
         double pen = relief.PensionClaim;
         double ind = Calendar.PerQuarterToPerMonth(w.EngineerInvitePlanned());   // 予測＝枠×招聘へ回す割合（実際に払う額の上の端・来る技師が少なければ実際は小さい）

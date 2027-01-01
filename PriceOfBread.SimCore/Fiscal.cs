@@ -360,7 +360,7 @@ public static class Fiscal
         int g = w.Coef.MedicalGoodId;
         if (!(r.InsuranceCoverage > 0) || g < 0 || g >= r.Markets.Length) return 0;
         var (mono, dist, _, insure) = EconomyStep.BuyerWedge(r, w.Coef, g, false);
-        return HouseholdBought(r.Markets[g]) * r.Markets[g].Price * (1 + (mono + dist)) * insure;
+        return MedicineClaimOfShare(r.Markets[g], mono, dist, insure);
     }
 
     /// <summary>計算量の台帳（診断）：請求の和が教育の必要で見た層（POP×財の行へ足す）。reads＝和を作った回数。</summary>
@@ -774,4 +774,8 @@ public static class Fiscal
         double purse = adminLevel * c.AdminBudgetFrac.Value * spendable * (need / adminNeed);
         return Math.Min(need * Math.Max(r.Markets[Catalog.InfrastructureId].Price, 1e-9), purse);   // 要らない額を請求に載せない（買う量は変わらない）
     }
+
+    /// <summary>(2453) 薬代の式の 1 本＝家計が先月に買った薬×薬の今の値段×(1＋専売＋流通)×国の割合。月の請求（<see cref="MedicineClaim"/>・割合は今の値）と予算表の予想（割合は目標の段の値）が呼ぶ。掛ける順は変えない。</summary>
+    internal static double MedicineClaimOfShare(Market m, double stateMonop, double distM, double share)
+        => HouseholdBought(m) * m.Price * (1 + (stateMonop + distM)) * share;
 }
