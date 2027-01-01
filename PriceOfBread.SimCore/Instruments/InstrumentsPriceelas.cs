@@ -77,23 +77,23 @@ public static partial class Instruments
 
     /// <summary>主食の頭（混ざりの割合が出た後）：食の財ごとの値段弾力。列の意味＝〈手元 bf を止めた時の、その財の弾力〉の 1 つ。
     /// 縛られない層（量＝必要で費用＜手元）は混ざりの式（割合 s_j ∝ e_j exp(−(p_j−p_min)t)）の自己の微分 t·p_j·(1−s_j)。t は割合の 2 つの大きい財から ln(s/e) の差と値段の差で独りで作る（作れない層は NaN＝呼んだ行で〈t が作れない額〉に分ける）。
-    /// 縛られた層（量＜必要か費用が bf に届いた層）で籠が 2 財以上・値段に差がある時は、bf を止めて割合を解き直した差分の式 ε_j＝p_j×[t(1−s_j)＋(p_j−P)s_j(1−t(p_j−P))÷V]（P＝Σs p・V＝Σs(p−P)²）。
+    /// 縛られた層（(2439) エンジンが予算で割合を解いた層 solved か、最も安い籠にも届かない層 below）で籠が 2 財以上・値段に差がある時は、bf を止めて割合を解き直した差分の式 ε_j＝p_j×[t(1−s_j)＋(p_j−P)s_j(1−t(p_j−P))÷V]（P＝Σs p・V＝Σs(p−P)²）。
     /// 最も安い 1 財だけを買う層（V＝0・量＜必要）は 1。値段が全て同じで量が必要どおり・月初の予算 B0 が bf より大きい層は縛られていない＝縛られない側の決まり（t は作れず NaN か 0）。
     /// 角（縛られて値段に差があり、量÷必要の解け残り κ が PeCornerTol を超えた層）は FoodCorner に印を付ける（式の値 FoodEps は今のまま書く＝最も安い財は負になりうる）。PeRow が角の額を hhCornerVal へ分け、hhElasW へは入れない。
+    /// solved と below はエンジンの分岐の印（StapleTwoTierHead）で、読むのはこの計器だけ。
     /// bf が床か翌月の残し分で決まる層では、値段が動くと bf も少し動く。その分はこの列に入らない（床の値を渡すには EconomyStep.cs が要る）。</summary>
-    internal static void PeFood(Region r, int popIdx, int n, double[] q, int off, double[] e, double[] bp, Good[] order, double qty, double mNeed, double bf)
+    internal static void PeFood(Region r, int popIdx, int n, double[] q, int off, double[] e, double[] bp, Good[] order, double qty, double mNeed, double bf, bool solved, bool below)
     {
         var a = PeRegs.GetValue(r, static _ => new PeReg()); a.Size(r.Markets.Length, r.Pops.Count);
         if ((uint)popIdx >= (uint)a.Np) return;
         double sum = 0; for (int j = 0; j < n; j++) sum += q[off + j];
-        // 縛られた層＝最も安い籠にも届かない（量＜必要）か、籠の費用（量×混ざりの単価）が手元の額 bf に届いた層。解いた後は費用が手元に合い量は必要とほぼ同じになる＝量だけでは解きの残りの大きさで分かれる。
-        // 相対の幅 1e-9 は割り算と丸めの守りだけ（費用＝bf を解いても丸めで 1 ulp 下に出る）。混ざりの単価は渡された割合 q と買い値 bp から作る（sum＞0 の時）。
+        // (2439) 縛られた層＝エンジンが予算で割合を解いた層（solved）か、最も安い籠にも届かない層（below）。印はエンジンの分岐そのものから受け取る（費用が手元に届いたかを丸めの幅で推し量らない＝解いた後の丸めで費用が手元より少し下でも縛られた側）。
+        // 混ざりの単価は渡された割合 q と買い値 bp から作る（sum＞0 の時）。
         double unit = 0, pv = 0; if (sum > 0) { for (int j = 0; j < n; j++) unit += q[off + j] * bp[order[j].Id]; unit /= sum; pv = unit; }
         double vv = 0; if (sum > 0) for (int j = 0; j < n; j++) { double d = bp[order[j].Id] - pv; vv += q[off + j] / sum * d * d; }
         bool flat = !(vv > 1e-18 * pv * pv);   // 値段の差が無い（割り算の守り）
-        bool shortQty = qty < mNeed * (1.0 - 1e-9);
-        bool bound = shortQty || qty * unit >= bf * (1.0 - 1e-9);
-        if (bound && flat && !shortQty && a.B0[popIdx] > bf * (1.0 + 1e-9)) bound = false;   // 値段が全て同じで手元が余る＝縛られていない（額は t が作れない側へ）
+        bool bound = solved || below;
+        if (bound && flat && !below && a.B0[popIdx] > bf * (1.0 + 1e-9)) bound = false;   // 値段が全て同じで手元が余る＝縛られていない（額は t が作れない側へ）
         a.FoodCorner[popIdx] = bound && !flat && mNeed > 0 && 1.0 - qty / mNeed > PeCornerTol;   // 角＝縛られた層で籠が 2 財以上・割合が解けた姿に届かない（弾力は式でなく差分と離れる）
         int ja = -1, jb = -1;
         for (int j = 0; j < n; j++)
