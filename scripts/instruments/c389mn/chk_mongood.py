@@ -2,6 +2,7 @@
 #   変わってよいのは食の財の行の activeYears・shortYears_ge0.5・noProdYears_floorRel0.01・maxShortShare・demandFloorQty だけ〉を確かめる。
 #   python -I -X utf8 chk_mongood.py <基準の mongood_s> <腕の mongood_s>    合えば 0（1 行の要約）・合わなければ 1
 # 検算：見出しと行の数が同じ・食でない財の行は字で一致・食の財は 5 列のほかは字で一致・5 列は有限で値域の内（maxShortShare は nan も可）。
+#   (2437) 合流で足した：食の財の〈activeYears−noProdYears〉は基準と同じ。
 import sys, math
 FOOD = ('パン', '加工肉', '干物', '缶詰', '米', '野菜', 'ジャガイモ', 'トウモロコシ')
 MAY = ('activeYears', 'shortYears_ge0.5', 'noProdYears_floorRel0.01', 'maxShortShare', 'demandFloorQty')
@@ -25,6 +26,7 @@ for x, y in zip(b, a):
     food += 1; chg += any(x[i] != y[i] for i in may)
     alive = int(y[al]); act, short, noprod = int(y[may[0]]), int(y[may[1]]), int(y[may[2]])
     if not (0 <= act <= alive and 0 <= short <= act and 0 <= noprod <= act): die(f'年数が値域の外 {act}/{short}/{noprod}/{alive} ' + key)
+    if act - noprod != int(x[may[0]]) - int(x[may[2]]): die(f'活きた年−生産なしの年 が違う {int(x[may[0]]) - int(x[may[2]])}→{act - noprod} ' + key)   # (2437) この差は流量が床以上の年の数（MonCount）＝需要を読まない＝必ず同じ
     if y[may[3]] != 'nan':
         v = float(y[may[3]])
         if not (math.isfinite(v) and 0 <= v <= 1 + 1e-9): die(f'maxShortShare が値域の外 {y[may[3]]} ' + key)
