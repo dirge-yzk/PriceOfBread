@@ -93,3 +93,9 @@
  D 〈低〉VehicleShare・PlaneShare・FuelRunShare の Clamp01 は割合の値域の守り＝印〔例外 ⑧ A133〕を 3 か所に付ける（ArmsFillContribution と同じ型）。
  E 〈低〉範囲の外：軍用機を発見した国（種 15・10 か国）でも 1950 年まで 1 機も作られていない＝発見の後に作り手が立たない別の弱さ。この線では直さず、起票を記録へ渡す。
  F 件数の見込み：F10 が 4 行・G5c が 1 行増える＝Tests 5672→5706・Ui 539→541・--tests-delta ＋36 の見込み（実数で出す）。
+
+[追記 3・後半の終わり（世界の走りの前・門と手の数は追記 2 のまま）]
+ A フルスイート：木 f2d81b0f2・合計 6247（Tests 5706・Ui 541）・合格 6241・失敗 0・スキップ 6＝--list-tests と一致、FullLength 6/6、savetest と leakhunt は緑（suite_f2d81b0f2.txt）。件数は予言どおり＝--tests-delta ＋36。取り直しは 0 行。
+ B 突然変異（木 f2d81b0f2・mut_fue.tsv を置き換えた）：m01〜m22 の 22 本が全て赤・予言の門を全部含む・対照 2 本は緑。m19（前半の掛け算の形）は F10 の 4 行が全て赤。
+ C 着手前の木 0b00d5e24（base_red_f10.txt）：ArmyFuelShareTests 26 本のうち 24 本が赤（F10 は 4 行とも赤）・緑の 2 本は F9（守る性質）。画面は G5e と G5c の 2 行（追記 2 で足した行を含む）が赤。
+ D 基線の 20 種の発見と産出の表は cars_base20.tsv。
