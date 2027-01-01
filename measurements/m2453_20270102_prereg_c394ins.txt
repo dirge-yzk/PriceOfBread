@@ -1,0 +1,39 @@
+事前登録 (2453) c394ins 計器と試験と読み手の小物の束（恒等の線・key c394ins）
+基線 m2451（main の頭 14aba061725939e66055f434d69059606819be67）。元＝00一覧の 0 の 531（③④⑥〜⑫）と 0 の 537（①）、(2451) の判定の〈恒等の小物〉。決めは全て〈AI の推奨・確認待ち〉。
+この線は ident も腕 B も成績表の腕もヌル腕も回さない（恒等は合流の腕 Z）。
+
+[1] 恒等・予言 0（世界の軌道は 1 字も変わらない）
+  本体の式の値・足す順・掛ける順は変えない。計器の表は、項 3 の equipden_s だけが、自動車が在り燃料が足りない行で値が変わりうる（m2451 で自動車の発見は 0/20 種なので変わらない予言）。
+  項 7 の画面の薬代の予想は丸めの差だけ。項 10 は新しい表を 1 本足す。
+
+[2] 消す物と残す物（行は 14aba0617）
+  消す名前は無い（関数・列・係数・旗・セーブの欄・POB_COEF の名）。
+  項 1 ValueCountRatchetTests.cs:50 の 394→392。Instruments/InstrumentsArms.cs:110 と :128 の LastRation.Value を 1 か所の静的な関数へ寄せる。InstrumentsTradeskip.cs:464 の h.Value は組を分解して受ける。数え方は変えない。
+  項 2 EconomyStep.cs:1808 の注の 1 行を今の形へ（行は増減しない・〔履歴 EconomyStep.cs#272〕は残す）。
+  項 3 InstrumentsArms.cs の ArmsFold の中の発注の式の写し（重み・値段の門・支払える割合・届いた燃料で動く割合）を 1 本の関数 ArmsPlanOf へ出し、ArmsFold と InstrumentsEquipDen.cs の EquipDenRow が読む。equipden は自動車の持ち分を min（持ち分, 動く割合）。燃料の値段と車両の控え（ArmsHead）は equipden_s だけを選んだ走りでも取る（InstrumentsTg.cs に束 ArmsCopy を足す・束 Arms は変えない）。
+  項 4 StateClaimAtPriceTests.cs の G9：2 四半期目の前に教育の産出を置き、前提を〈教育の請求が請求の和の 1e-6 倍より大きい行が在る〉へ締める。ほかの Assert は変えない。
+  項 5 scripts/instruments/fxloankeep/read_loankeep.py:40 と :110、c393sel/post_sel.py:40、c382dp/dp_read.py:63 の書き出しを一時の名へ書いてから os.replace。
+  項 6 Instruments.cs の写しの注へ 1 文（行は増減しない）。
+  項 7 Fiscal.cs の MedicineClaim の積を、国の割合を引数で受ける純関数 MedicineClaimOfShare へ出し、本体の請求と Display/FiscalTables.cs の予想が呼ぶ。本体の掛ける順は今のまま（量×値段×（1＋（専売＋流通））×割合）。計器の写し MedicineClaimCopy は残す。
+  項 8 Instruments.cs の輸出の補助と港の請求の写しを、本体の関数の呼びから式の写し（ExportSubsidyClaimCopy・PortStateRequestCopy）へ。率 TariffRate と条件の Discovery.SteamPower・Transport.PortWaits は請求の式の外の量なので呼んだまま。港の式の写しは .Value を足さないため、型のまま掛けて Calendar.PerMonthToPerQuarter の月の額の型の口（Calendar.cs に 1 行足す）で受ける。World.cs と InternationalMarket.cs は読むだけ。
+  項 9 売り手の値下げの 2 か月目：SellerPriceDownTests.N15 が月の清算（first: false）の盤で下げた量 .4345 を見ている＝突然変異で赤を確かめて、足さずに閉じる（赤でなければ足す）。武器庫が null の国の燃料の注文は ArmyFuelShareTests に 1 本足す。
+  項 10 新しい表 pxbread_s（time・nation・year・region・producedQty・demandQty・shortageQty）。pxgoods_s の集め（Instruments.PriceStep の中・助走の月・選ばれた国）が州ごとのパンの欄を控え、FlushPx が書く。本体に呼び口は足さない。試合の月の行は書かない。
+  残す物：本体の World.PortStateRequest・InternationalMarket.ExportSubsidyClaim・Fiscal.EducationClaim・Fiscal.MedicineClaim。
+  読み手の grep：MedicineClaim の呼び手は Fiscal.cs（MonthClaims）・試験、PerMonthToPerQuarter は型の口を足すだけ。
+  他の線との重なり：c394slr とは WriterRatchetTests.cs の件数だけ（この線は項 10 で増える時だけ）。Coefficients.cs・Simulation.cs・World.cs・Model.cs・MultiNationSim.cs は触らない。
+
+[3] 足す試験と突然変異・番人
+  足す試験は 4（dotnet の本数 +4 の予言）：
+   T1 ArmyFuelShareTests：手の盤（戦時 3 倍）で、燃料が半分なら equipden の耐久品の持ち分の和が自動車の分の半分だけ減り、足りれば全部の和。消耗品の got はどちらも同じ。
+   T2 FiscalClaimCopyTests：関税が負（輸出の補助）と港の混雑を置いた盤で claimItemGapPerMonth が差の許し幅の内、両方の列が許し幅より十分大きい行が在る。
+   T3 ArmyFuelShareTests：武器庫が null の国の原油の注文＝平時の規模×率。
+   T4 PxBreadTableTests：助走の月の州ごとの行が在り、州の欄の値と合う。
+  突然変異：項 1＝.Value を 1 つ足す→ラチェットが赤。項 3＝min を外す→T1 が赤。項 4＝Fiscal.EducationClaim を 1.01 倍→G9 が赤（直す前は緑）。項 8＝ExportSubsidyClaim と PortStateRequest を 1.01 倍ずつ→T2 が赤。項 9＝ArmsOnHand の武器庫 null の枝を 0→T3 が赤・月の清算の値下げを止める（cut && !thin）→N15 が赤。
+  番人：ValueCount は Instruments 392 ちょうど。表の一覧を数える番人が pxbread_s に当たる時はその件数を宣言する。CallerLineNumber の鍵を持つ本体の行は 1 行もずらさない（本体で行を足すのは Fiscal.cs の末尾側と Calendar.cs だけ）。
+  項 7 のビットの一致は、コミットしない一時の試験で盤の上の全ての州×月を直す前の式と比べる。画面の予想の前後の数を 1 つ書く。
+
+[4] 合流の腕 Z に渡す宣言
+  --added-tables pxbread_s
+  試験の数の増減 +4。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
