@@ -7,6 +7,7 @@
 # 止める線：同じ線が両方の組（種 1〜10 と 11〜20）で鳴ったら採らない。ア（狙いの量 W1）だけは 20 対をまとめて 1 回。片方だけなら記録。
 # 【払った額の読み方】計器 relief_s の askedTimesRate〔(2343) 前の名は paid・m2339 の生は旧の名＝読み手は両方を受ける〕は〈請求×支払い率〉で組んだ数＝fiscal_s の 請求×支払い率 と同じ式で、2 つが合っても払った証拠にならない。
 #   払った額は国庫の台帳から読む：−（ledgerWelfare＋ledgerPension）−薬代。薬代＝翌月の claimLastMonthWelfareSubsidy×その月の支払い率（請求の側は率で割り戻して持ち越す）。
+#   (2445) からの生はこの列が claimMedicineSubsidyPerMonth（先月に買った量×今の値段×今の割合）に替わった＝両方の名を受けるが、新しい生では薬代は〈翌月の値段と割合で見た近い値〉で、払った額ちょうどではない。
 import collections as C, csv, json, math, os, random, sys
 from multiprocessing import Pool
 NAN = float('nan'); GP = (('1〜10', range(1, 11)), ('11〜20', range(11, 21))); S20 = [str(s) for s in range(1, 21)]
@@ -118,10 +119,11 @@ def f(x):
     try: v = float(x); return v if v == v else 0.0
     except ValueError: return 0.0
 HY = (1900, 1929, 1949)   # 国庫の溜まりを読む年（反証の指摘 12-27・記録だけ）
+def med_col(I): I.setdefault('claimLastMonthWelfareSubsidyPerMonth', I.get('claimMedicineSubsidyPerMonth'))   # (2445) 新しい名も受ける
 def rec1(a):
     d, s, new = a; O = C.defaultdict(float); R = C.defaultdict(list)
     with open(f'{d}/fiscal_s{s}.tsv', encoding='utf-8') as h:
-        r = csv.reader(h, delimiter='\t'); I = {k: i for i, k in enumerate(next(r))}; ix = [I[c] for c in ('monthIndex', 'year', 'claimWelfarePerMonth', 'claimPensionPerMonth', 'payRateShare', 'ledgerWelfarePerMonth', 'ledgerPensionPerMonth', 'claimLastMonthWelfareSubsidyPerMonth', 'ledgerBorrowPerMonth', 'revenueBasePerMonth', 'treasuryAtClaimStock')]
+        r = csv.reader(h, delimiter='\t'); I = {k: i for i, k in enumerate(next(r))}; med_col(I); ix = [I[c] for c in ('monthIndex', 'year', 'claimWelfarePerMonth', 'claimPensionPerMonth', 'payRateShare', 'ledgerWelfarePerMonth', 'ledgerPensionPerMonth', 'claimLastMonthWelfareSubsidyPerMonth', 'ledgerBorrowPerMonth', 'revenueBasePerMonth', 'treasuryAtClaimStock')]
         for x in r: R[x[I['nation']]].append([f(x[i]) for i in ix])
     H = {(n, int(x[1])): x[10] for n, v in R.items() for x in v if int(x[1]) in HY}   # 年の最後の月の国庫（請求を立てる時）
     with open(f'{d}/nation_s{s}.tsv', encoding='utf-8') as h:

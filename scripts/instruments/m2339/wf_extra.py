@@ -21,6 +21,7 @@ def one(a):
     for I,x in rd(d,'nation',s): G[x[I['nation']],int(x[I['quarter']])]=f(x[I['nominalGdpPerYear']])/12
     m0=None
     for I,x in rd(d,'fiscal',s):
+        I.setdefault('claimLastMonthWelfareSubsidyPerMonth',I.get('claimMedicineSubsidyPerMonth'))   # (2445) 新しい名も受ける（新しい生では先月の量×今の値段＝薬代の近い値）
         if m0 is None: m0=int(x[I['monthIndex']])
         if x[I['nation']] in N9: R[x[I['nation']]].append((int(x[I['monthIndex']]),int(x[I['year']]),*[f(x[I[c]]) for c in ('claimWelfarePerMonth','claimPensionPerMonth','payRateShare','ledgerWelfarePerMonth','ledgerPensionPerMonth','claimLastMonthWelfareSubsidyPerMonth')]))
     for n,v in R.items():

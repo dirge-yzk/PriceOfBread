@@ -36,7 +36,7 @@ public class TaxBeforeShortfallTests
         w.LastTributeOutPerQuarter = 0; w.RecruitBudget = 0;
         foreach (var r in w.Regions)
         {
-            r.MilitaryBudget = r.NavalBudget = r.AdminBudget = r.InfraBudget = r.SoldierPayBudget = 0;
+            r.MilitaryBudget = r.NavalBudget = r.AdminBudget = r.InfraBudget = r.SoldierPayBudget = 0; r.CompulsoryEduFunding = r.InsuranceCoverage = 0;
             System.Array.Clear(r.StateSpent);
             foreach (var p in r.Producers) { p.ConstructionLeft = 0; p.LastCost = p.LastRevenue = 0; }
         }
@@ -134,7 +134,7 @@ public class TaxBeforeShortfallTests
         var child = sim.Nations.Single(n => n.World.Regions.Contains(r)).World;
         Assert.NotSame(fr, child);
         child.SetTreasuryRaw(0); child.SetStateMonopolyTier(Tier0);
-        r.StateSpent[(int)TreasuryCat.Welfare] = 100;   // 親の時の先月の支出＝請求に入る
+        r.StateSpent[(int)TreasuryCat.Subsidy] = 100;   // 親の時の先月の支出（民営の補助）＝請求に入る
         Assert.Equal(0.0, child.LastRevenuePerMonth.Value); Assert.Equal(1.0, child.FiscalFundingRatio.Value);
         Assert.True(Fiscal.MonthClaims(child, 1, false, 0) >= 100, "前提が崩れた：請求が無い＝足りないと読みようがない");
         Assert.Equal(Tier0, Decide(child));
@@ -150,7 +150,7 @@ public class TaxBeforeShortfallTests
         var (sim, w) = Board(1000, 2500, 0);
         var uk = sim.Nations[1].World; Clear(uk);
         var r = w.Regions[0];
-        r.MilitaryBudget = 1000; r.NavalBudget = 200; r.AdminBudget = 300; r.InfraBudget = 40; r.SoldierPayBudget = 500; r.StateSpent[(int)TreasuryCat.Welfare] = 70;
+        r.MilitaryBudget = 1000; r.NavalBudget = 200; r.AdminBudget = 300; r.InfraBudget = 40; r.SoldierPayBudget = 500; r.StateSpent[(int)TreasuryCat.Subsidy] = 70;
         double c0 = Fiscal.MonthClaims(uk, 1, false, 0), k = w.FxRate / uk.FxRate;
         Assert.Equal(2110.0, Fiscal.MonthClaims(w, 1, false, 0));
         Territory.TransferRegion(w, uk, r, Territory.Rehoming.Ceded, false);
@@ -179,11 +179,17 @@ public class TaxBeforeShortfallTests
         w.LastTributeOutPerQuarter = 16; w.RecruitBudget = 32;
         var r = w.Regions[0];
         r.MilitaryBudget = 64; r.NavalBudget = 128; r.AdminBudget = 256; r.InfraBudget = 512; r.SoldierPayBudget = 1024;
-        r.StateSpent[(int)TreasuryCat.Education] = 2048; r.StateSpent[(int)TreasuryCat.Welfare] = 4096; r.StateSpent[(int)TreasuryCat.FactoryBuild] = 8192; r.StateSpent[(int)TreasuryCat.Subsidy] = 16384;
+        // (2445) 教育 2048＝値段 2×割合 1×(必要 1,040−家計 16)・薬 4096＝値段 4×割合 .5×買った量 2,048（専売と流通は 0）
+        var edu = r.Markets[Catalog.EducationId]; var med = r.Markets[w.Coef.MedicalGoodId];
+        w.Coef.EduPerChild = 1040 / r.Pops.Where(p => !p.IsSoldier).Sum(p => p.AgeShare(5, 15) * p.Size);
+        edu.Price = 2; edu.LastProduced = 1e6; edu.PopBought = [16]; r.CompulsoryEduFunding = 1;
+        r.StateMonopolyMargins = null; w.Coef.MerchantMargin = 0; med.Price = 4; med.PopBought = [2048]; r.InsuranceCoverage = 0.5;
+        r.StateSpent[(int)TreasuryCat.Education] = 1 << 20; r.StateSpent[(int)TreasuryCat.Welfare] = 1 << 21;   // 先月の教育と薬の払いは数えない
+        r.StateSpent[(int)TreasuryCat.FactoryBuild] = 8192; r.StateSpent[(int)TreasuryCat.Subsidy] = 16384;
         r.StateSpent[(int)TreasuryCat.StateMonopoly] = 65536;   // 請求でない区分は数えない
-        Assert.Equal(32759.0, Fiscal.MonthClaims(w, 1, true, 0));
-        Assert.Equal(32759.0 - 48, Fiscal.MonthClaims(w, 1, false, 0));            // 締め月でない＝貢納 16 と支度金 32 が抜ける
-        Assert.Equal(32759.0 + 30720, Fiscal.MonthClaims(w, 2, true, 0));          // 先月の支出の 4 項（和 30,720）だけが 2 倍
+        Assert.Equal(32759.0, Fiscal.MonthClaims(w, 1, true, 0), 6);
+        Assert.Equal(32759.0 - 48, Fiscal.MonthClaims(w, 1, false, 0), 6);         // 締め月でない＝貢納 16 と支度金 32 が抜ける
+        Assert.Equal(32759.0 + 24576, Fiscal.MonthClaims(w, 2, true, 0), 6);       // 先月の支出の 2 項（工場の材料と補助の和 24,576）だけが 2 倍
         // 工事中の工賃と、国営持分の赤字は、計器の写しと同じ 2 つの関数から来る
         var p = r.Producers[0]; double before = Fiscal.MonthClaims(w, 1, false, 0);
         p.ConstructionLeft = 5; p.ConstructionPayPerDay = 3;
