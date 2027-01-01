@@ -1,5 +1,6 @@
 # (2444) 合流（波391）の読み手（m2441/read_m2441.sh の写し・M は基線 m2441、S11 は基線 m2437 の既定のまま回す＝RMD は渡さない）。段の並びは変えない。線の読みは m2444/post_arms.sh gate と lines。
-# (2447) 合流（波392）の読み手（m2444/read_m2444.sh の写し・基線 m2444 の既定のまま＝RMD は渡さない）。S11 は回さない回＝BASE10=1。段の並びは変えない。線の読みは m2447/post_arms.sh lines。
+# (2447) 合流（波392）の読み手（m2444/read_m2444.sh の写し・基線 m2444 の既定で回した＝RMD は渡さない）。S11 は回さない回＝BASE10=1。段の並びは変えない。線の読みは m2447/post_arms.sh lines。
+# (2447) 採った後に既定を基線 m2447 へ直した（NGB＝ng2447_20270101:m2447M・RMD＝M は measurements/m2447_20270101/readM、S11 は measurements/m2444_20270101/readS11・M の基準の生は D:/PoB_work/keep_2447/base_ins・S11 の基準の生は D:/PoB_work/keep_2444/a11 のまま・表の名簿は measurements/m2444_20270101/s11_tables.txt〔134〕）。
 # (2444) 採った後に既定を基線 m2444 へ直した（NGB＝ng2444_20270101:m2444M・RMD＝measurements/m2444_20270101〔readM と readS11〕・M の基準の生は D:/PoB_work/keep_2444/base_ins・S11 の基準の生は D:/PoB_work/keep_2444/a11・表の名簿は measurements/m2444_20270101/s11_tables.txt〔134〕）。
 # (2441) 合流（波390）の読み手（m2437/read_m2437.sh の写し・M は基線 m2437 の既定で回す＝RMD は渡さない）。S11 は回さない回（門が単体の線だけ）＝BASE10=1 で 10 種だけの表を作る。段の並びは変えない。線の読みは m2441/post_arms.sh lines。頭の経緯の行は (2433) より前を落とした（前の版は m2437/read_m2437.sh に在る）。
 # (2441) 採った後に既定を基線 m2441 へ直した（NGB＝ng2441_20270101:m2441M・RMD＝M は measurements/m2441_20270101/readM、S11 は measurements/m2437_20270101/readS11・M の基準の生は D:/PoB_work/keep_2441/base_ins・S11 の基準の生は D:/PoB_work/keep_2437/a11 のまま・表の名簿は measurements/m2437_20270101/s11_tables.txt〔134〕）。
@@ -145,8 +146,8 @@ fi
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
 INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?基準の生}; TAG=${5:?タグ}; OUT=${6:?出力}; SB=${7:?種の起点}
 K=${K:-E:/PoB_work/keep_1711}
-NGB=${NGB:-ng2444_20270101:m2444M}
-RMD=${RMD:-measurements/m2444_20270101}   # (2444) M も S11 も同じ木 a836c2911（readM と readS11）
+NGB=${NGB:-ng2447_20270101:m2447M}
+RMD=${RMD:-measurements/$([ "$SB" = 11 ] && echo m2444_20270101 || echo m2447_20270101)}   # (2447) M は木 c4a273eb6（m2447 の readM）・S11 は回していない＝m2444 の readS11
 P=${P:-6}
 SE=$((SB+9))
 if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
