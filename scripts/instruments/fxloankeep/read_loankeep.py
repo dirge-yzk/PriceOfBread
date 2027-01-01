@@ -2,6 +2,7 @@
  fold  <計器の生のフォルダ> <種> <出力の表>     種 1 つを国×四半期の表に畳む（1 種 1〜2 分・計器つきの種 1〜10）
  judge <直前の基線の表の並び> <線の表の並び>    同じ種どうしで比べ、止める線 1〜3 と読む数を出す（表はコンマ区切り）
  rate  <直前の基線の popyear の並び> <線の popyear の並び>   飢えの死の率（1884 年以降）の比（止める線 4・種 1〜20）
+ open  <直前の基線の生> <線の生>                開幕の四半期の資本家の貯蓄を種ごとに比べる（読むだけ・登録 [9] c の頼み・種 1〜10・為替を掛けて金でそろえる）
 数え方：F＝首都の州の資本家が翌月に払う食の代金（mbill の priceGold の年の平均÷為替×人数）・底＝食を買う直前の貯蓄の四半期の最小（homeCapSavMinAtBudget）・T＝所得税の率×稼ぎ。
 取り立てが 0 の四半期も外さない（直した後は、手持ちが残す額に届かない四半期の取り立てが 0 になる＝外すと、飢えたままの四半期が表から消える）。"""
 import sys, math, collections, statistics as st
@@ -68,6 +69,22 @@ if __name__ == '__main__':
         print('線 2（底 0.8F 未満が、直前の基線の〈底 0.8F 未満で稼ぎが足りない〉の 2 倍を超えたら止める）：', f"{y['底 0.8F 未満']}／{r2}", '止める' if y['底 0.8F 未満'] > r2 else '通る')
         g3 = (y[k3] / y['国×四半期']) / (x[k3] / x['国×四半期'])
         print('線 3（貸し÷返せる額が 1.5 超の割合の、直前の基線との比が 1.10 を超えたら止める）：', f'{g3:.4f}', '止める' if g3 > 1.10 else '通る')
+    elif m == 'open':
+        def first(d, s):
+            q0, o = None, {}
+            for q, c, n, fx, e, h in rows(d, 'invfin', s, ['quarter', 'call', 'nation', 'fxRate', 'capSavEndStock', 'homeCapSavMinAtBudget']):
+                if q0 is None: q0 = q
+                if q != q0: break
+                v = o.setdefault(n, [-1, math.nan, math.inf]); x = F(fx)
+                if int(c) > v[0]: v[0], v[1] = int(c), F(e) * x   # 四半期の最後の呼びの貯蓄
+                if F(h) == F(h): v[2] = min(v[2], F(h) * x)       # 食を買う直前の底
+            return o
+        print('種\t国\t末の貯蓄 基線\t線\t比\t首都の底 基線\t線\t比\t末の貯蓄の比の一番外れた国')
+        for s in range(1, 11):
+            x, y = first(a[0], s), first(a[1], s); assert set(x) == set(y), s
+            t = [sum(v[j] for v in z.values() if math.isfinite(v[j])) for j in (1, 2) for z in (x, y)]
+            far = max((abs(y[n][1] / x[n][1] - 1), n, y[n][1] / x[n][1]) for n in x if x[n][1] > 0)
+            print(f'{s}\t{len(x)}\t{t[0]:.9g}\t{t[1]:.9g}\t{t[1] / t[0]:.6f}\t{t[2]:.9g}\t{t[3]:.9g}\t{t[3] / t[2]:.6f}\t{far[1]} {far[2]:.6f}')
     elif m == 'rate':
         def rate(p):
             d = n = 0.0

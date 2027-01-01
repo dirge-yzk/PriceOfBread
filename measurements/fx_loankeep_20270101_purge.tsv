@@ -41,7 +41,6 @@
 355	RuleDelivery・RuleReach	行 Fiscal.cs:256・:411	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
 370	CumEducationCost・CumStateMonopolyRevenue	行 EconomyStep.cs:1545・:1587・行 EconomyStep.cs:1642・:1684	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
 392	国債の評価損の重み Clamp01(債務÷年の GDP)（BondLossConfWeight 0.	行 Credit.cs:24	消さない：信頼の式は触っていない
-393	過熱の脆さ max(0, 熱−1.0)（OverheatFragility 1.1・閾値 1.0）と	行 Credit.cs:25・26	消さない：過熱度を消す線（c387oh）の持ち物
 399	兵器の傷み Math.Min(0.9, warWear)	行 EconomyStep.cs:530	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
 443	国債の返済は床の分 BondRepayFracPerMonth（年 1%）だけで、豊かさの線の上の余	行 Fiscal.cs:164-165	消さない：この線が変えたのは同じ関数の別の行だけ（EconomyStep.Run は投資の枠の条件を関数へ括り出した 1 行・Fiscal は BillKeep.Hold を足しただけ）
 479	貸しの意欲	行 Credit.cs:68	消さない：貸しの目標の式は触っていない（投資と信用の核）
