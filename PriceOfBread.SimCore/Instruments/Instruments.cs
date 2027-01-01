@@ -135,7 +135,7 @@ public static partial class Instruments
         public int RfWallLaw, RfWallSlider, RfPrevQ = -1, RfBlkLaw, RfBlkSlider, RfBlkFrozen, RfBlkLegit; public double RfWallShareMax;   /* RfPrevQ〔履歴 Instruments.cs#37〕 */ public double RfWallCost; public readonly Dictionary<Region, double> RfCumPrev = new(); public string RfWallAxes = "";   // RfPrevQ〔履歴 Instruments.cs#38〕
         // PxMonthGameN〔履歴 Instruments.cs#39〕
         public int PxWarmN, PxGameN, PxMonthWarmN, PxMonthGameN;                     // 助走／試合の何回目か（四半期の更新・月の決算の数）
-        public readonly List<string> PxGoodsRows = new(), PxMonthRows = new(); public string? PxMonthHdr;
+        public readonly List<string> PxGoodsRows = new(), PxMonthRows = new(), PxBreadRows = new(); public string? PxMonthHdr;
         public readonly List<string> FsxRows = new();   // FsxRows〔履歴 Instruments.cs#42〕
         public int FsxDevMonths, FsxGateMonths, FsxOverMonths; public double FsxPForceSum, FsxPForceMax, FsxPMSum, FsxPSSum, FsxPSMax, FsxFloorSum, FsxDoneSum, FsxAboveFloorSum, FsxExcessWouldSum;   // FsxOverMonths〔履歴 Instruments.cs#43〕
         // DcRows〔履歴 Instruments.cs#44〕
@@ -182,8 +182,8 @@ public static partial class Instruments
 
     sealed class Sink
     {
-        public System.IO.StreamWriter? Fiscal, Class, Stock, Nation, Region, Migration, Flow, Goods, PxGoods, PxMonth;
-        public bool FiscalHeader, ClassHeader, StockHeader, NationHeader, RegionHeader, FlowHeader, GoodsHeader, PxGoodsHeader, PxMonthHeader;
+        public System.IO.StreamWriter? Fiscal, Class, Stock, Nation, Region, Migration, Flow, Goods, PxGoods, PxMonth, PxBread;
+        public bool FiscalHeader, ClassHeader, StockHeader, NationHeader, RegionHeader, FlowHeader, GoodsHeader, PxGoodsHeader, PxMonthHeader, PxBreadHeader;
         public ulong Seed;   // 試合の終わり（Close）に戦争の表を書くときのファイル名
         public int NextUid;  // NextUid〔履歴 Instruments.cs#55〕
         public readonly Dictionary<string, (int Quarter, int Year)> CanalOpened = new();   // CanalOpened〔履歴 Instruments.cs#56〕
@@ -1589,6 +1589,7 @@ public static partial class Instruments
         string time = (warm ? "w" : "q") + PxI(warm ? st.PxWarmN++ : st.PxGameN++);
         // 財ごとの価格：国の平均（州の単純平均）・参照価格×州の物価水準で割った需給の因子・四半期の量
         string nm = NameOf(w);
+        if (warm && Wants("pxbread_s")) PxBreadRegions(st, w, time, nm);   // (2453) 0 の 537①：助走の月のパンの州ごとの欄
         for (int g = 0; g < Catalog.Goods.Length; g++)
         {
             if (!warm && st.PxGameN > PxGoodsGameMax) break;   // 財ごとの行は助走の全部と試合の最初の12年だけ（出力の大きさ）
@@ -1648,6 +1649,13 @@ public static partial class Instruments
             if (!sk.FsxHeader) { sk.FsxW.WriteLine("time	nation	year	devalueMonths	pressureForceSum	pressureForceMax	pressureMSum	pressureSSum	pressureSMax	repayGateMonths	repayFloorSum	repayDoneSum	repayAboveFloorSum	excessWouldSum	overLineMonths	treasuryEnd	lineEnd	govDebtEnd	treasuryOverLineFlag"); sk.FsxHeader = true; }
             foreach (var row in st.FsxRows) sk.FsxW.WriteLine(GameQ(row, q));
             st.FsxRows.Clear();
+        }
+        if (st.PxBreadRows.Count > 0)
+        {
+            sk.PxBread ??= Open("pxbread", seed);
+            if (!sk.PxBreadHeader) { sk.PxBread.WriteLine(PxBreadHeaderText); sk.PxBreadHeader = true; }
+            foreach (var row in st.PxBreadRows) sk.PxBread.WriteLine(row);
+            st.PxBreadRows.Clear();
         }
         // DcRows〔履歴 Instruments.cs#242〕
         if (st.PxMonthRows.Count > 0)
@@ -1916,7 +1924,7 @@ public static partial class Instruments
         sk.Slotw?.Dispose(); sk.Slotw = null;   // (2143) c324sw
         sk.Rnd?.Dispose(); sk.Rnd = null;   // (1401) c149rn
         sk.Dcont?.Dispose(); sk.Dcont = null;   // Dispose〔履歴 Instruments.cs#411〕
-        sk.Fiscal?.Dispose(); sk.Class?.Dispose(); sk.Stock?.Dispose(); sk.Nation?.Dispose(); sk.Region?.Dispose(); sk.Migration?.Dispose(); sk.Flow?.Dispose(); sk.Goods?.Dispose(); sk.PxGoods?.Dispose(); sk.PxMonth?.Dispose(); sk.Fiscal = sk.Class = sk.Stock = sk.Nation = sk.Region = sk.Migration = sk.Flow = sk.Goods = sk.PxGoods = sk.PxMonth = null;
+        sk.Fiscal?.Dispose(); sk.Class?.Dispose(); sk.Stock?.Dispose(); sk.Nation?.Dispose(); sk.Region?.Dispose(); sk.Migration?.Dispose(); sk.Flow?.Dispose(); sk.Goods?.Dispose(); sk.PxGoods?.Dispose(); sk.PxMonth?.Dispose(); sk.PxBread?.Dispose(); sk.PxBread = null; sk.Fiscal = sk.Class = sk.Stock = sk.Nation = sk.Region = sk.Migration = sk.Flow = sk.Goods = sk.PxGoods = sk.PxMonth = null;
     }
 
     // RegionFlow〔履歴 Instruments.cs#412〕
@@ -2663,5 +2671,19 @@ public static partial class Instruments
         if (!(r.LastTradeThrottle < w.Coef.PortCongestionTarget) || !Transport.PortWaits(r) || r.InvestorPopIndex < 0 || r.InvestorPopIndex >= r.Pops.Count) return 0;
         if (!(nationThroughput > 1e-9) || !(r.LastPortThroughput > 0)) return 0;
         return Calendar.PerMonthToPerQuarter(w.AdminSpending * w.Coef.PortStateFrac * w.FiscalCapacityPerMonth) * (r.LastPortThroughput / nationThroughput);
+    }
+
+    // (2453) 0 の 537① 計器 pxbread_s：助走の月の、挙げた国の州ごとのパンの産出・需要・足りない量（pxgoods_s の国の行と同じ時点・同じ欄を州のまま書く・読むだけ）。
+    //   需要の欄は本体の記帳のまま（食の財は家計に届かない分を引いて記す・足りない量は注文の全部から数える）。試合の月の行は書かない。
+    internal const string PxBreadHeaderText = "time\tnation\tyear\tregion\tproducedQty\tdemandQty\tshortageQty";
+
+    static void PxBreadRegions(WState st, World w, string time, string nation)
+    {
+        foreach (var r in w.Regions)
+        {
+            if (Catalog.BreadId >= r.Markets.Length) continue;
+            var m = r.Markets[Catalog.BreadId];
+            st.PxBreadRows.Add(string.Join('\t', time, nation, PxI(w.Year), r.Name, F(m.LastProduced), F(m.LastDemand), F(m.LastShortage)));
+        }
     }
 }
