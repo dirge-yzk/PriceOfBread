@@ -252,17 +252,17 @@ public class StateClaimAtPriceTests
     [InlineData(false, true, 0.0, Air)]
     public void G11_自動車と軍用機の発見の前は軍の燃料が0(bool auto, bool plane, double motor, double air)
     {
-        (double Need, double Est, double Order, double Price) One(double crudeLast)
+        (double Need, double Est, double Order, double Price) One(double crudeLast, double budget)   // 今月の産出も門の上（着手前の式は今月を読む＝着手前の木では未発見でも燃料を買う）
         {
-            var (w, r, u, p) = Arms(1.0, 1e6, crudeLast, auto: auto, plane: plane);
+            var (w, r, u, p) = Arms(1.0, budget, crudeLast, crudeNow: true, auto: auto, plane: plane);
             double need = EconomyStep.MilitaryProcurementNeed(r, w.Coef);
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-            return (need, 1e6 * u / r.MilitaryAffordRaw, r.Markets[Catalog.CrudeOilId].LastDemand, p);
+            return (need, budget * u / r.MilitaryAffordRaw, r.Markets[Catalog.CrudeOilId].LastDemand, p);
         }
-        var none = One(0.0); var rich = One(1e6);
+        var none = One(0.0, 1e6); var rich = One(1e6, 1e6); var poor = One(1e6, 0.0);
         Assert.Equal(motor + air, (rich.Need - none.Need) / (S * none.Price), 7);
         Assert.Equal(motor, (rich.Est - none.Est) / (S * none.Price), 7);
-        Assert.Equal(motor + air, (rich.Order - none.Order) / S, 7);
+        Assert.Equal(motor + air, (rich.Order - poor.Order) / S, 7);   // 予算 0 の双子との差＝軍の注文
     }
 
     /// <summary>発注の門が読むのは先月の産出：先月だけ門の上なら注文が立ち、今月だけ門の上なら立たない（月初の必要額と同じ読み）。</summary>
