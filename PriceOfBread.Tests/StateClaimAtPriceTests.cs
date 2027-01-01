@@ -305,6 +305,8 @@ public class StateClaimAtPriceTests
                     var w = n.World;
                     w.EducationLaw = EducationLaw.Compulsory; w.EducationSpending = 1.0; w.Policy.EducationSpendingTarget = 1.0;
                     w.SocialSecurityLaw = SocialSecurityLaw.Pension; w.SocialSecurity = 1.0; w.Policy.SocialSecurityTarget = 1.0;
+                    if (q == 1)   // (2453) 自然の盤の教育の請求は丸めの残り（1e-14 台）＝2 四半期目の最初の月の請求が読む先月の産出を大きく置いて、請求を立てる（FiscalClaimCopyTests と同じ置き方）
+                        foreach (var r in w.Regions) { var m = r.Markets[Catalog.EducationId]; m.LastProduced = 1e6; m.PopBought = null; }
                 }
                 sim.StepQuarter(); Instruments.Quarter(sim, 4242, q);
             }
@@ -313,7 +315,7 @@ public class StateClaimAtPriceTests
         int edu = C("claimEducationPerMonth"), med = C("claimMedicineSubsidyPerMonth"), tot = C("claimTotalPerMonth"), gap = C("claimItemGapPerMonth");
         Assert.True(rows.Count > 0);
         foreach (var x in rows) Assert.True(Math.Abs(D(x[gap])) <= 1e-9 * Math.Max(1.0, D(x[tot])), $"項の和と本体の差 {x[gap]}（和 {x[tot]}）");
-        Assert.True(rows.Any(x => D(x[edu]) > 0) && rows.Any(x => D(x[med]) > 0), "前提が崩れた：教育か薬の請求が 1 度も正でない");
+        Assert.True(rows.Any(x => D(x[edu]) > 1e-6 * Math.Max(1.0, D(x[tot]))) && rows.Any(x => D(x[med]) > 0), "前提が崩れた：教育の請求が差の許し幅より十分大きい行が無いか、薬の請求が 1 度も正でない");   // (2453)
     }
 
     /// <summary>発注の写し（armsfill_s）も燃料を割りの分母に数える。手の数：f＝.05×車両の割合×原油の参照の値段＋.02×自動車の参照の値段（未発見なら 0）、必要 N＝4.3992＋f、上乗せ X＝6.242＋2f、小銃の発注÷平時の必要＝1＋2×(9−N)÷X。</summary>
