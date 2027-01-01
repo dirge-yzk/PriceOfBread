@@ -373,6 +373,16 @@ public static class MarketFlow
         /// <summary>在庫を stock と置いて、国内の値段の歩みを 1 か月ぶん進めた値段。</summary>
         internal double PriceAt(double stock) => _rp * DetMath.Exp(LnAt(stock));
 
+        /// <summary>値段 price の、基準に対する対数（LnHere と同じ物差し）。</summary>
+        internal double LnOf(double price) => DetMath.Log(price / _rp);
+
+        /// <summary>在庫を stock と置いた先の値段の対数。この行で同じ在庫をもう歩いていれば、覚えた値を返す（歩みは在庫だけの関数＝同じ値）。</summary>
+        internal double LnHere(double stock)
+        {
+            for (int i = System.Math.Min(_memN, _memS.Length) - 1; i >= 0; i--) if (_memS[i] == stock) return _memU[i];
+            return LnAt(stock);
+        }
+
         private double LnAt(double stock)
         {
             double u = _u0; Calls++;

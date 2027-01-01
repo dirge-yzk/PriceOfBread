@@ -703,6 +703,7 @@ public sealed partial class InternationalMarket
             expByGood[i] = w0.ExportsByGood!; impByGood[i] = w0.ImportsByGood!;
         }
         Instruments.NgHead(this, nations, gc, tar, exRate);
+        var pd = Instruments.PdBegin(this, nations);   // (2448) paydown_s・paydownfam_s
         var ts = Instruments.TsBegin(this, nations, gc, firstClearingOfQuarter, Cost[CostLedger.ClearingRows], tar, exRate);
         Instruments.RpSnapshot(firstClearingOfQuarter, nations, tr, tc, seaNodeOf, seaHalf, suezOkN, panOkN, terrCost, landRatio, landNode, landGraft);
 
@@ -956,10 +957,11 @@ public sealed partial class InternationalMarket
                 bool dealConstStale = true;
                 double unitA = 0, rpT = 0, rpS = 0, frA = 0, sA = 0, dutyA = 0, portT = 0, portS = 0, costA = 0, seaKmA = 0, useT = 0, useS = 0;   // useT と useS＝この成約の荷 1 単位が両端の海の残りから引く帆船の時間
                 int snA = 0, siA = 0; Market msA = null!; bool crossA = false, seaA = false; int ixA = 0;
-                bool dealtRow = false; long nFill0 = nFill;   // (2254) nFill0＝行の始めの組の数（priceelas_s）
+                bool dealtRow = false, rowCut = false; long nFill0 = nFill;   // (2254) nFill0＝行の始めの組の数（priceelas_s）
                 double a1Q = m.LastProduced, a1Root = 1.0;   // (1144) A-1 の〈来月の国内の見込み〉と需要の倍率（決まり直しごとに u′ で読み直す）
                 bool aheadOn = false; double aheadStock = 0, aheadPay = double.NaN, aheadNeed = double.NaN;   // 先読みの止まる在庫 S* と、それを覚える鍵（払い・必要の側の在庫）
                 int guard = 0; var tsWhy = Instruments.TsExit.None; bool yRemoved = false;
+                pd?.RowBegin();
                 if (ts is not null) ts.Scan(tr, t, lp, left, capLeft, baseMul, wedge, duty, cornPen, enemy);
                 while (true)
                 {
@@ -1126,10 +1128,10 @@ public sealed partial class InternationalMarket
                         }
                     }
                     keepBest = false;
-                    if (insOnC) Instruments.PcLanded(nations[ni].World, g, guard, scopeFell, bestA, bestDelA, lp, restrict, (bestA < 0 || !(lp > bestDelA)) && restrict && budget[t] > 1e-12);   // (1483) 最良の着値の記録（読むだけ）
+                    if (insOnC) Instruments.PcLanded(nations[ni].World, g, guard, scopeFell, bestA, bestDelA, lp, restrict, (bestA < 0 || !(lp > bestDelA)) && restrict && !rowCut && budget[t] > 1e-12);   // (1483) 最良の着値の記録（読むだけ）
                     if (bestA < 0 || !(lp > bestDelA))
                     {
-                        if (restrict && budget[t] > 1e-12) { restrict = false; scopeFell = true; candN = 0; pendN = 0; resS = headS; resPrev = -1; continue; }
+                        if (restrict && !rowCut && budget[t] > 1e-12) { restrict = false; scopeFell = true; candN = 0; pendN = 0; resS = headS; resPrev = -1; continue; }
                         tsWhy = seaCut ? Instruments.TsExit.CapMid : dealtRow ? Instruments.TsExit.Dealt : yRemoved ? Instruments.TsExit.YZero : Instruments.TsExit.PriceHigh;
                         break;
                     }
@@ -1145,27 +1147,16 @@ public sealed partial class InternationalMarket
                         rpS = RefGold(gd, tr[snA].r, exRate[siA]);
                         frA = freightRate > 1e-12 ? freightRate * bestKmA / Diplomacy.DistanceNormKm : 0.0;
                         crossA = siA != ni;
-                        sA = unitA / candF![bestPos];
                         dutyA = crossA ? duty : 0.0;
                         seaA = candR[bestPos] == RoadSea; ixA = rowBase + snA;
                         if (seaA) { seaKmA = ks.SeaKm(snA, t, ixA); useT = Transport.SailTimeOf(Wg, seaKmA, seaWait[t], c); useS = Transport.SailTimeOf(Wg, seaKmA, seaWait[snA], c); }
                         portT = seaA && portOwner[t] is not null ? c.PortFeeRate : 0.0; portS = seaA && portOwner[snA] is not null ? c.PortFeeRate : 0.0;
-                        costA = sA * (1 + dutyA + frA + portT + portS) / exRate[ni];
-                        {   // (1144) A-1：u′＝min(unitA, lp)・Q＝min(P, P̂(u′))・需要の倍率 (rpT÷u′)^ε
-                            double uP = Math.Min(unitA, lp);
-                            if (rpT > 1e-9 && uP > 1e-9)
-                            {
-                                a1Root = DetMath.Pow(rpT / uP, c.PriceElasticity);
-                                double ph = A1PHat(a1Pr, a1St, t * gc + g, uP / exRate[ni], nations[ni].World.Coef, ref nA1);
-                                a1Q = Math.Min(m.LastProduced, ph); if (!(a1Q >= 0)) a1Q = m.LastProduced;
-                            }
-                            else { a1Root = 1.0; a1Q = m.LastProduced; }
-                        }
+                        sA = unitA / candF![bestPos]; costA = PayOf(sA, dutyA, frA, portT, portS, exRate[ni]);
+                        A1Read(m, rpT, Math.Min(unitA, lp), c.PriceElasticity, a1Pr, a1St, t * gc + g, exRate[ni], nations[ni].World.Coef, ref nA1, out a1Root, out a1Q);   // (1144) A-1：u′＝min(unitA, lp)
                     }
                     // 買う量＝必要の側の量と、〈売る月の値段が払いを割らない所〉までの量の小さい方。売り手の側・残り・お金・船のどれかが 0 の売り手には先読みを求めない（ほとんどの決まり直しは、売り手の側の量が 0 の売り手を外す回）
                     double needStock = m.TargetStock + m.LastDemand * a1Root - a1Q, xNeed = needStock - m.Stock;
-                    double yPrice = rpS > 1e-9 ? (msA.LastProduced + msA.LastImport) * unitA / rpS - msA.LastDemand - msA.LastExport : 0.0;
-                    double Y = Math.Max(0, Math.Min(yPrice, left[bestA])), affordQ = budget[t] / Math.Max(1e-12, costA);
+                    double Y = SellSide(msA, unitA, rpS, left[bestA]), affordQ = budget[t] / Math.Max(1e-12, costA);
                     double seaRoom = seaA ? Math.Min(SeaRoom(capLeft[t], useT), SeaRoom(capLeft[snA], useS)) : double.PositiveInfinity;   // 両端で 1 単位の時間が違う（港の待ちが違う）＝端ごとに割ってから小さい方。陸の荷は量で切らない（減らすのは値段だけ）
                     double qY = Math.Min(Math.Min(Y, affordQ), seaRoom), X = Math.Max(0, xNeed); bool byAhead = false;
                     if (X > 1e-12 && qY > 1e-12)
@@ -1177,12 +1168,42 @@ public sealed partial class InternationalMarket
                         }
                         if (aheadStock < needStock) { X = Math.Max(0, aheadStock - m.Stock); byAhead = true; }
                     }
-                    if (ts is not null) { if (repick) ts.Repick(m, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], unitA, c.PriceElasticity, byAhead ? aheadStock : double.PositiveInfinity); ts.Iter(X, Y, left[bestA], affordQ, seaRoom); }
+                    if (ts is not null && repick) ts.Repick(m, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], unitA, c.PriceElasticity, byAhead ? aheadStock : double.PositiveInfinity);
+                    bool cut = byAhead && X < qY; var payStop = PayStop.Kept;   // 先読みが量を切った成約だけ、荷が着いて値が下がる分まで売り手が単価を下げる（下の端＝言い値）。切らない成約は上の端の単価のまま
+                    if (cut)
+                    {
+                        double unitTop = unitA, costTop = costA, oldQ = X;
+                        var cutRow = new PayRow(m, msA, rpT, rpS, lp, c.PriceElasticity, candF![bestPos], dutyA, frA, portT, portS, exRate[ni], budget[t], left[bestA], seaRoom, a1Pr, a1St, t * gc + g, nations[ni].World.Coef);
+                        payStop = PayDown(cutRow, ahead, bestDelA, unitA, oldQ, ref nA1, out var low);
+                        if (payStop != PayStop.Kept && low.Qty > 1e-12)
+                        {
+                            unitA = low.Unit; sA = unitA / candF![bestPos]; costA = low.Pay; a1Root = low.Root; a1Q = low.Made; needStock = low.Need; aheadStock = low.Stop;
+                            Y = low.Sell; affordQ = budget[t] / Math.Max(1e-12, costA); qY = Math.Min(Math.Min(Y, affordQ), seaRoom); X = Math.Max(0, aheadStock - m.Stock);
+                        }
+                        aheadPay = double.NaN;
+                        pd?.Cut(tr[t].r, nations[ni].World, g, m, secondDelA >= lp, oldQ, unitTop, costTop, Math.Min(X, qY), unitA, costA, candF![bestPos], payStop);
+                        if (pd is not null && payStop == PayStop.NoBuy)
+                        {   // 計器だけ：言い値でも買えずに閉じる行に、言い値の払いが先の値段より（許しの幅を越えて）安い売り手が残っていたか。世界の値も台帳の件数も書かない（先読みは計器の持ち物・距離は候補の表の写し）
+                            var look = pd.Look; look.Begin(goodsK[ni], m, gd.RefPrice * tr[t].r.PriceLevel); double lnCut = look.LnHere(m.Stock) - MarketFlow.Ahead.LnTol, payLow = double.PositiveInfinity; int at = -1, open = 0; PayRow lowRow = default; long cnt9 = 0;
+                            for (int k = 0; k < candN; k++)
+                            {
+                                int ps = candS[k]; if (k == bestPos || !(left[ps] > 1e-12) || !(candD![k] < lp)) continue;
+                                int pn = sellers[ps].Node, pi = tr[pn].nation; bool bySea = candR[k] == RoadSea; double du = pi != ni ? duty : 0.0, fr = freightRate > 1e-12 ? freightRate * candK![k] / Diplomacy.DistanceNormKm : 0.0, fT = bySea && portOwner[t] is not null ? c.PortFeeRate : 0.0, fS = bySea && portOwner[pn] is not null ? c.PortFeeRate : 0.0;
+                                double pay = PayOf(sellers[ps].Price, du, fr, fT, fS, exRate[ni]); if (!(pay < payLow) || !(look.LnOf(pay) < lnCut)) continue;
+                                double room = bySea ? Math.Min(SeaRoom(capLeft[t], Transport.SailTimeOf(Wg, candK![k], seaWait[t], c)), SeaRoom(capLeft[pn], Transport.SailTimeOf(Wg, candK![k], seaWait[pn], c))) : double.PositiveInfinity;
+                                payLow = pay; at = k; lowRow = new PayRow(m, mktOf[pn], rpT, RefGold(gd, tr[pn].r, exRate[pi]), lp, c.PriceElasticity, candF![k], du, fr, fT, fS, exRate[ni], budget[t], left[ps], room, a1Pr, a1St, t * gc + g, nations[ni].World.Coef);
+                            }
+                            for (int k = 0; k < pendN; k++) if (pendLB[k] < lp && left[pendS[k]] > 1e-12 && look.LnOf(sellers[pendS[k]].Price * (1 + (tr[sellers[pendS[k]].Node].nation != ni ? duty : 0.0)) / exRate[ni]) < lnCut) open++;
+                            PayAt got = default; if (at >= 0) PayDown(lowRow, look, candD![at], lp, 0, ref cnt9, out got);
+                            pd.Shut(got.Qty, open);
+                        }
+                    }
+                    if (ts is not null) ts.Iter(X, Y, left[bestA], affordQ, seaRoom);
                     double qA = Math.Min(X, qY);
                     if (!(qA > 1e-12))
                     {
-                        // 買い手の側の量が 0 なら行を閉じる。必要の側が 0 なら正しい。先読みが 0 の時は計算を減らす近道：次の売り手の着値の単価は必ず高いが、払いは下がる事が在る（遠い売り手ほど、着値のうち払いでない分〔口銭と危険〕が大きい）
-                        if (!(X > 1e-12)) { tsWhy = dealtRow ? Instruments.TsExit.Dealt : byAhead ? Instruments.TsExit.XPriceSmall : Instruments.TsExit.XNeedSmall; if (ts is not null) Instruments.TsExitProbe?.Invoke(byAhead ? aheadStock - m.Stock : double.PositiveInfinity, xNeed, tsWhy); break; }
+                        // 買い手の側の量が 0 なら行を閉じる：必要の側が 0 か、言い値の払いでも売る月の値段が割る。言い値なら買えるが、その単価では売り手の側の量が 0 なだけなら、その売り手を外して次へ
+                        if (!(X > 1e-12) && payStop != PayStop.Sell) { tsWhy = dealtRow ? Instruments.TsExit.Dealt : byAhead ? Instruments.TsExit.XPriceSmall : Instruments.TsExit.XNeedSmall; if (ts is not null) Instruments.TsExitProbe?.Invoke(byAhead ? aheadStock - m.Stock : double.PositiveInfinity, xNeed, tsWhy); break; }
                         if (!(budget[t] > 1e-12)) { tsWhy = Instruments.TsExit.Budget; break; }
                         yRemoved = true; if (ts is not null) ts.IterRemove();
                         candN = DropCand(sc, candN, bestPos);
@@ -1243,6 +1264,7 @@ public sealed partial class InternationalMarket
                     ls?.Deal(t, snA, routeA, qA * Wg, potW, candR[bestPos] == RoadLandFromSea);
                     if (insDeal) Instruments.TradeDeal(this, nations[ni].World, nations[siA].World, tr[snA].r, tr[t].r, Wg, qA, vA, frG, routeA, crossA, shipShare[siA], shipShare[ni], g, crossA ? vA * protect / exRate[ni] : 0.0, crossA ? vA * cornPen / exRate[ni] : 0.0);
                     if (ts is not null) ts.Deal(crossA);
+                    pd?.Deal(qA, vA, g, crossA);
                     if (crossA) { importVal[ni] += vA + frG; impByGood[ni][g] += vA + frG; exportVal[siA] += vA; expByGood[siA][g] += vA; }
                     if (crossA) { partnerBal[ni] += partnerStd[siA] * vA; partnerTot[ni] += vA; partnerBal[siA] += partnerStd[ni] * vA; partnerTot[siA] += vA; }
                     if (seaA) { tr[t].r.LastPortThroughput += vA; tr[snA].r.LastPortThroughput += vA; }
@@ -1255,8 +1277,9 @@ public sealed partial class InternationalMarket
                         if (vA > tr[snA].r.LastLandPartnerFlow) { tr[snA].r.LastLandPartnerFlow = vA; tr[snA].r.LastLandPartnerName = tr[t].r.Name; }
                     }
                     if (seaA) { capLeft[t] = SeaLeft(capLeft[t], useT, qA); capLeft[snA] = SeaLeft(capLeft[snA], useS, qA); }   // 海の残りを減らすのは海の成約だけ
+                    if (cut) rowCut = true;   // 切られた成約の後は、その売り手を外して次へ（先の値段は払いまで下がっている）。覚えた売り手が尽きても、覚えの外へは開かない
                     bool gone = left[bestA] <= 1e-12, buyerOut = seaA && !SeaOpen(capLeft[t], Wg), sellerOut = seaA && !SeaOpen(capLeft[snA], Wg);
-                    if (!gone && !buyerOut && !sellerOut) { keepBest = true; continue; }
+                    if (!gone && !buyerOut && !sellerOut) { if (cut) candN = DropCand(sc, candN, bestPos); else keepBest = true; continue; }
                     int cutS = sellerOut && !gone ? bestA : -1;
                     if (gone) candN = DropCand(sc, candN, bestPos);
                     if (buyerOut) buyerSea = false;
@@ -1272,6 +1295,7 @@ public sealed partial class InternationalMarket
                         }
                 }
                 if (ts is not null) ts.Exit(tsWhy);
+                pd?.RowEnd(m);
                 if (insOnC) { Instruments.PcRowExit(nations[ni].World, g, tsWhy, m.LastShortage); Instruments.PeRowExit(nations[ni].World, g, tsWhy, dealtRow, m.LastShortage, nFill - nFill0); }   // (1483) 枠切れと予算で終わった行の数え（読むだけ）
                 if (!thin && dealtN > 0) { var keep = new Region[dealtN]; Array.Copy(dealtTmp, keep, dealtN); m.ClearPartners = keep; }
                 if (!dealtRow) m.ClearFailLp = lp;
@@ -1347,7 +1371,7 @@ public sealed partial class InternationalMarket
         }
         Cost[CostLedger.ClearingKmCompose] += ks.NComp; Cost[CostLedger.ClearingKmRaw] += ks.NRaw;
         Cost[CostLedger.ClearingA1Eval] += nA1;
-        PrepNations(nations, i => nations[i].StepGoodsPrices()); SetWorldPrices(tr, tc, exRate, goodById); Cost[CostLedger.ClearingA1Invalidate] += A1Invalidate(a1Pr, a1Tot);   // 写しはその月の清算だけが読む＝並べた生産者だけ 0 へ戻す。その前に、全ての財の清算が終わった盤で財の値段を 1 か月分歩かせる（財のループの途中で書くと、後の財が歩いた後の値段を読む）
+        PrepNations(nations, i => nations[i].StepGoodsPrices()); pd?.Close(nations); SetWorldPrices(tr, tc, exRate, goodById); Cost[CostLedger.ClearingA1Invalidate] += A1Invalidate(a1Pr, a1Tot);   // 写しはその月の清算だけが読む＝並べた生産者だけ 0 へ戻す。その前に、全ての財の清算が終わった盤で財の値段を 1 か月分歩かせる（財のループの途中で書くと、後の財が歩いた後の値段を読む）
         if (Instruments.On) Instruments.CearnImportPayRegion(null); ts?.End(Cost[CostLedger.ClearingRows]); if (dip is not null) dip.CumulativeFxResidual += fxIntended;
         for (int i = 0; i < nn; i++)
         {
@@ -1393,6 +1417,81 @@ public sealed partial class InternationalMarket
     /// <summary>海の荷 q が通った後の海の残り。この荷の量を決めた端（同じ荷をもう 1e-12 単位を超えて運べない端）は 0 と書く：割って掛けた丸めの塵が残ると、SeaOpen（重さで割る）は開いていると見るのに運べる量（時間で割る）は 0 で、
     /// 売り手が陸の道へ替わらず、通らなかった荷にも立たずに外れる。</summary>
     private static double SeaLeft(double left, double use, double q) => q >= SeaRoom(left, use) - 1e-12 ? 0.0 : left - q * use;
+
+    /// <summary>荷 1 単位の払い（売り手の受け取り sA×（1＋関税＋運賃＋両端の港の料金）・買い手の通貨）。</summary>
+    private static double PayOf(double sA, double duty, double fr, double portT, double portS, double fx) => sA * (1 + duty + fr + portT + portS) / fx;
+
+    /// <summary>売り手の側の量：着値の単価 unit での供給（産出＋輸入の 単価÷基準 倍）から自分の需要と輸出を引いた物と、残りの小さい方。</summary>
+    private static double SellSide(Market ms, double unit, double rpS, double left)
+        => Math.Max(0, Math.Min(rpS > 1e-9 ? (ms.LastProduced + ms.LastImport) * unit / rpS - ms.LastDemand - ms.LastExport : 0.0, left));
+
+    /// <summary>(1144) A-1：単価 u での需要の倍率 (rpT÷u)^ε と、来月の国内の産出の見込み min(P, P̂(u))。</summary>
+    private static void A1Read(Market m, double rpT, double u, double eps, Producer[] pr, int[] st, int key, double fx, Coefficients cn, ref long cnt, out double root, out double made)
+    {
+        if (rpT > 1e-9 && u > 1e-9)
+        {
+            root = DetMath.Pow(rpT / u, eps);
+            made = Math.Min(m.LastProduced, A1PHat(pr, st, key, u / fx, cn, ref cnt)); if (!(made >= 0)) made = m.LastProduced;
+        }
+        else { root = 1.0; made = m.LastProduced; }
+    }
+
+    /// <summary>下げた成約の止まり方：言い値・必要の側・売り手の側・売り手の残り・お金・船・下げると量が減るので上の端のまま・言い値でも買えない。</summary>
+    internal enum PayStop : byte { Ask, Need, Sell, Left, Money, Sea, Kept, NoBuy }
+
+    /// <summary>成約 1 本の、単価を変えても動かない材料（買い手と売り手の市場・基準・着値の倍・払いの割合・予算・残り・船）。</summary>
+    internal readonly record struct PayRow(Market M, Market Ms, double RpT, double RpS, double Lp, double Eps, double Fac, double Duty, double Fr, double PortT, double PortS, double Fx, double Budget, double Left, double Sea, Producer[] Pr, int[] St, int Key, Coefficients Cn)
+    {
+        /// <summary>単価 u で読み直した成約。Stop＝必要の側の在庫（言い値で止まる時は先読みの止まる在庫へ替える）。</summary>
+        internal PayAt At(double u, ref long cnt)
+        {
+            A1Read(M, RpT, Math.Min(u, Lp), Eps, Pr, St, Key, Fx, Cn, ref cnt, out double root, out double made);
+            double need = M.TargetStock + M.LastDemand * root - made, pay = PayOf(u / Fac, Duty, Fr, PortT, PortS, Fx), sell = SellSide(Ms, u, RpS, Left);
+            return new PayAt(u, pay, root, made, need, sell, need, Math.Max(0, Math.Min(need - M.Stock, Math.Min(Math.Min(sell, Budget / Math.Max(1e-12, pay)), Sea))));
+        }
+        /// <summary>量を決めた項。</summary>
+        internal PayStop Bound(in PayAt a)
+            => a.Qty >= a.Need - M.Stock ? PayStop.Need : a.Qty >= a.Sell ? (a.Sell >= Left ? PayStop.Left : PayStop.Sell) : a.Qty >= Sea ? PayStop.Sea : PayStop.Money;
+    }
+    internal readonly record struct PayAt(double Unit, double Pay, double Root, double Made, double Need, double Sell, double Stop, double Qty);
+
+    /// <summary>先読みが量を切った成約の単価：着いた後の先の値段が払いと等しくなる所まで、上の端 top から言い値 ask まで下げる（言い値より下へは下げない）。必要の側・産出の見込み・売り手の側・お金は全て下げた単価で読む。
+    /// 言い値でも先の値段が先に払いへ届けば言い値で止まり、量は先読みの止まる在庫まで。届かなければ、間の単価を最大 <see cref="PayTry"/> 回の挟み撃ちで探す（許しは先読みと同じ・使い切ったら商人が損をしない側）。
+    /// 下げた量が上の端の量 oldQ より少なければ下げない。</summary>
+    internal static PayStop PayDown(in PayRow p, MarketFlow.Ahead ahead, double ask, double top, double oldQ, ref long cnt, out PayAt low)
+    {
+        low = default; if (!(ask < top)) return oldQ > 1e-12 ? PayStop.Kept : PayStop.NoBuy;   // 単価が初めから言い値
+        double have = p.M.Stock; var lo = p.At(ask, ref cnt); low = lo; PayStop why;
+        double stop = lo.Qty > 1e-12 ? ahead.StockAt(have, have + lo.Qty, lo.Pay) : have;
+        if (lo.Qty > 1e-12 && stop < have + lo.Qty) { low = lo with { Stop = stop, Qty = stop - have }; why = low.Qty > 1e-12 ? PayStop.Ask : PayStop.NoBuy; }
+        else
+        {
+            if (!(lo.Qty > 1e-12))
+            {   // 言い値では売り手の側の量が 0：0 を離れる単価から上を探す。その間も先の値段が払いを割るなら、買う所は無い
+                if (ahead.LnHere(have) <= ahead.LnOf(lo.Pay)) return oldQ > 1e-12 ? PayStop.Kept : PayStop.NoBuy;
+                double u0 = p.RpS * (p.Ms.LastDemand + p.Ms.LastExport) / (p.Ms.LastProduced + p.Ms.LastImport);
+                if (!(u0 < top)) return oldQ > 1e-12 ? PayStop.Kept : PayStop.Sell;
+                lo = p.At(Math.Max(ask, u0), ref cnt); low = lo;
+            }
+            ahead.Solves++;
+            double fLo = ahead.LnHere(have + lo.Qty) - ahead.LnOf(lo.Pay), fHi = double.NaN, hi = top;
+            if (fLo > MarketFlow.Ahead.LnTol)
+            {
+                double u = lo.Unit * DetMath.Exp(fLo);   // 最初の見当：量がそのままなら払いが先の値段に届く単価
+                for (int it = 0; it < PayTry; it++)
+                {
+                    if (!(u > lo.Unit && u < hi)) u = Math.Sqrt(lo.Unit * hi);
+                    var at = p.At(u, ref cnt); double f = ahead.LnHere(have + at.Qty) - ahead.LnOf(at.Pay);
+                    if (Math.Abs(f) <= MarketFlow.Ahead.LnTol) { lo = at; break; }
+                    if (f > 0) { lo = at; fLo = f; } else { hi = u; fHi = f; }
+                    u = double.IsNaN(fHi) ? Math.Sqrt(lo.Unit * hi) : lo.Unit * DetMath.Pow(hi / lo.Unit, fLo / (fLo - fHi));
+                }
+            }
+            low = lo; why = low.Qty > 1e-12 ? p.Bound(low) : PayStop.Sell;
+        }
+        return low.Qty >= oldQ ? why : PayStop.Kept;
+    }
+    internal const int PayTry = 4;
 
     /// <summary>海が使えずに外した荷 1 単位の払い（海の道の運賃と両端の港の料金・自国の通貨）。</summary>
     private static double CutPay(double price, double duty, double freightRate, double km, double portT, double portS, double fx)
