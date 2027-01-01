@@ -488,9 +488,9 @@ public partial class GameViewModel
                     if (EconomyStep.AllPresent(c.MilitaryAirGoods, ng))
                     {
                         double remainingA = Math.Max(0, remaining3 - t3Cost * t3Afford);
-                        double aCost = EconomyStep.TierCost(r, c, c.MilitaryAirGoods, airRates, false, true), airFuelNeed = EconomyStep.FuelNeedQty(r.MilitaryScale, EconomyStep.AirFuelRate(r, c), EconomyStep.PlaneShare(r, c));   // ★(474)(2367) 空軍段の望む量の費用（エンジンの aCost と同じ1本）
-                        if (airFuelNeed > 0) aCost += airFuelNeed * PriceAfford(Catalog.CrudeOilId) * Price(Catalog.CrudeOilId);   // 空軍の燃料（EconomyStep・★2026-08-29点火＝既定0.045。=0なら行なし）
-                        double aAfford = EconomyStep.BudgetShare(remainingA, aCost);
+                        double planes = EconomyStep.PlaneShare(r, c), airFuelNeed = EconomyStep.FuelNeedQty(r.MilitaryScale, EconomyStep.AirFuelRate(r, c), planes);   // 空軍の燃料（★2026-08-29点火＝既定0.045。=0なら行なし）
+                        var airPlan = EconomyStep.PlanAirArms(r, c, airRates, remainingA, planes);   // (2449) 空軍の段の割り（エンジンの発注と同じ1本）
+                        double aAfford = airPlan.ArmsShare, airFuelAfford = planes > 0 ? airPlan.FuelShare / planes : 0.0;
                         var air = new List<ArmyNeedRow>();
                         for (int b = 0; b < c.MilitaryAirGoods.Length; b++)
                         {
@@ -500,8 +500,8 @@ public partial class GameViewModel
                             air.Add(FlowRow("空軍", g, need, aAfford * PriceAfford(g) * Ration(g), aAfford, Ration(g), PriceAfford(g), 1.0, Price(g)));
                         }
                         if (airFuelNeed > Eps && !Unavail(Catalog.CrudeOilId))
-                            air.Add(FlowRow("空軍燃料", Catalog.CrudeOilId, airFuelNeed, aAfford * PriceAfford(Catalog.CrudeOilId) * Ration(Catalog.CrudeOilId),
-                                            aAfford, Ration(Catalog.CrudeOilId), PriceAfford(Catalog.CrudeOilId), 1.0, Price(Catalog.CrudeOilId), "原油（空軍）"));
+                            air.Add(FlowRow("空軍燃料", Catalog.CrudeOilId, airFuelNeed, airFuelAfford * PriceAfford(Catalog.CrudeOilId) * Ration(Catalog.CrudeOilId),
+                                            airFuelAfford, Ration(Catalog.CrudeOilId), PriceAfford(Catalog.CrudeOilId), 1.0, Price(Catalog.CrudeOilId), "原油（空軍）"));
                         AddGroup(rows, "空軍装備", air);
                     }
                 }

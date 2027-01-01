@@ -10,6 +10,8 @@ AS = ('PriceOfBread.Tests', 'ArmyFuelShareTests', 'StateClaimAtPriceTests')
 CAR = 'equipGot += gi == Catalog.AutomobileId ? Math.Min(contrib, want * motorRun) : contrib;'
 CLAMP = 'PoliticalQuantities.Clamp01((m.Stock + m.LastProduced) / want)'
 RET = 'return Math.Min(StatePriceAfford(region, coef, Catalog.MilitaryAircraftId), ' + CLAMP + ');'
+EVEN = 'even = BudgetShare(budget, arms + gate * fuel);'
+AIRRET = 'return even * gate <= planes ? new AirArmsPlan(even, even * gate) : new AirArmsPlan(BudgetShare(budget - planes * fuel, arms), planes);'
 M = [
  ('m00', '何も変えない対照（Tests）', AS, [], ''),
  ('m00u', '何も変えない対照（Ui）', U, [], ''),
@@ -22,7 +24,7 @@ M = [
  ('m06', '燃料の届きを全ての装備に掛ける', A, [(ES, CAR, 'equipGot += contrib * motorRun;')], 'F4_'),
  ('m07', '必要額だけ空軍の割合を掛けない', S, [(ES, 'double fuel = FuelNeedQty(region.MilitaryScale, AirFuelRate(region, coef), PlaneShare(region, coef));', 'double fuel = FuelNeedQty(region.MilitaryScale, AirFuelRate(region, coef), 1.0);')], 'G7_'),
  ('m08', '見積もりだけ車両の割合を掛けない', S, [(ES, 'vehicles = VehicleShare(region, coef, rates);', 'vehicles = 1.0;')], 'G7_'),
- ('m09', '画面だけ割合が 1', U, [(AP, 'vehicles = EconomyStep.VehicleShare(r, c, milRates)', 'vehicles = 1.0'), (AP, 'EconomyStep.PlaneShare(r, c))', '1.0)')], 'G5e_'),
+ ('m09', '画面だけ割合が 1', U, [(AP, 'vehicles = EconomyStep.VehicleShare(r, c, milRates)', 'vehicles = 1.0'), (AP, 'double planes = EconomyStep.PlaneShare(r, c)', 'double planes = 1.0')], 'G5e_'),
  ('m10', '計器の発注の写しだけ割合が 1', S, [(IA, 'motorRate = motorFull * (double.IsNaN(cars) ? 1.0 : System.Math.Min(1.0, System.Math.Max(0.0, cars / carTarget)));', 'motorRate = motorFull;')], 'G10_'),
  ('m11', '計器の寄与の写しだけ燃料を見ない', S, [(IA, 'contrib = System.Math.Min(contrib, wantPeace * motorRun);', '{ }')], 'G10_'),
  ('m12', '届かない機体の分の燃料も払う', A, [(ES, 'afUse = Math.Min(afGot, airFuelFull * (got / want));', 'afUse = afGot;')], 'F1_ F1c_'),
@@ -31,7 +33,11 @@ M = [
  ('m15', '機体の見込みに先月の産出を読まない', A, [(ES, '(m.Stock + m.LastProduced) / want', 'm.Stock / want')], 'F1d_'),
  ('m16', '届いた燃料を月の頭の必要で割る（0÷0 は 1）', A, [(ES, 'motorFuelFull = FuelNeedQty(region.MilitaryScale, motorRate, 1.0);', 'motorFuelFull = FuelNeedQty(region.MilitaryScale, motorRate, vehicles);')], 'F4b_'),
  ('m17', '払わない原油を在庫へ戻さない', A, [(ES, 'if (back > 0) {', 'if (back < 0) {')], 'F1c_'),
- ('m18', '機体の割合を傷みと 0 戻しの後に読む', A, [(ES, 'airFuelNeed = FuelNeedQty(region.MilitaryScale, airFuelRate, planeShare);', 'airFuelNeed = FuelNeedQty(region.MilitaryScale, airFuelRate, PlaneShare(region, coef));')], 'F1_ F1d_'),
+ ('m18', '機体の割合を傷みと 0 戻しの後に読む', A, [(ES, 'airRates, remainingA, planeShare);', 'airRates, remainingA, PlaneShare(region, coef));')], 'F1_ F1d_'),
+ ('m19', '供給の不足と予算の不足を掛け合わせる（前半の形）', A, [(ES, EVEN, 'even = BudgetShare(budget, arms + planes * fuel);'), (ES, AIRRET, 'return new AirArmsPlan(even, even * planes);')], 'F10_'),
+ ('m20', '燃料の割合を届く見込みで止めない', A, [(ES, AIRRET, 'return new AirArmsPlan(even, even * gate);')], 'F1_ F10_'),
+ ('m21', '燃料に要らない予算を機体へ回さない', A, [(ES, 'new AirArmsPlan(BudgetShare(budget - planes * fuel, arms), planes);', 'new AirArmsPlan(even, planes);')], 'F10_'),
+ ('m22', '画面だけ燃料に機体の割りを使う', U, [(AP, 'airFuelAfford = planes > 0 ? airPlan.FuelShare / planes : 0.0;', 'airFuelAfford = airPlan.ArmsShare;')], 'G5c_'),
 ]
 def rd(p): return open(os.path.join(T, p), 'rb').read()
 def wr(p, b): open(os.path.join(T, p), 'wb').write(b)

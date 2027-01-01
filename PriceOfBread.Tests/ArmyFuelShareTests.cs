@@ -7,7 +7,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(2449) c393fue 軍の燃料は、武器庫の自動車と届く見込みの軍用機の割合に比例し、原油を掘る国かどうかを見ない。届いた燃料の分だけ車両と機体が働く。
-/// 事前登録 measurements/m2449_20270102_prereg_fue.txt [3]（F1〜F6・F9。F7 と F8 は StateClaimAtPriceTests の G6・G7・G10 と画面の WarConsumableScreenTests の G5c・G5e）。
+/// 事前登録 measurements/m2449_20270102_prereg_fue.txt [3]（F1〜F6・F9・追記 2 の F10。F7 と F8 は StateClaimAtPriceTests の G6・G7・G10 と画面の WarConsumableScreenTests の G5c・G5e）。
 /// 前は、先月の原油の産出が必要の 1/4 を越える月だけ全量を買い（車両と機体の数を見ない）、越えない国は燃料なしで飛べ、輜重の燃料は届かなくても何も変わらなかった。
 /// 期待は盤に置いた手の数。この線が足した関数の名は呼ばない＝着手前の木でも同じ試験がビルドできる。突然変異は scripts/instruments/c393fue/mut_fue.py。</summary>
 public class ArmyFuelShareTests
@@ -86,7 +86,10 @@ public class ArmyFuelShareTests
     [Fact]
     public void F1b_値段が高くて半分しか買わない機体には燃料も半分()
     {
-        var r = Run(new Board { Cars = 0, PlanePrice = 2.5 });   // 値段の門 .5
+        var b = new Board { Cars = 0, PlanePrice = 2.5 };   // 値段の門 .5
+        var w = Put(b); double need = EconomyStep.MilitaryProcurementNeed(w.Region, w.Coef); var r = Run(w);
+        b.Fuel = false; var z = Put(b);
+        Assert.Equal(0.5, (need - EconomyStep.MilitaryProcurementNeed(z.Region, z.Coef)) / (S * Air * Crude(z.Region).Price), 6);   // 月初の必要額の燃料の分も同じ
         Assert.Equal(0.5, r.Markets[Catalog.MilitaryAircraftId].LastDemand / (S * PlaneRate), 8);
         Assert.Equal(0.5, Crude(r).LastDemand / (S * Air), 8);
         Assert.Equal(0.5, r.MilitaryAirFill, 8);
@@ -115,6 +118,26 @@ public class ArmyFuelShareTests
         var r = Run(new Board { Cars = 0, Planes = 0, PlaneLast = made * S * PlaneRate });
         Assert.Equal(made, Crude(r).LastDemand / (S * Air), 8);
         Assert.Equal(0.0, r.MilitaryAirFill);   // 今月は 1 機も届かない
+    }
+
+    // ===== F10 機体の不足と予算の不足が重なる月 =====
+
+    /// <summary>空軍に残る予算＝k×(機体と化学兵器の全量の費用)＋f×(燃料の全量の費用)。燃料は、予算で買える機体と届く見込みの機体の少ない方の分＝2 つの不足を掛け合わせない。見込みの方が少なければ、残りの予算は機体の注文へ回る。どの盤も注文の費用は予算ちょうど。</summary>
+    [Theory]
+    [InlineData(0.6, 0.5, 0.5, false, 0.5)]
+    [InlineData(0.6, 0.1, 0.1, false, 0.1)]
+    [InlineData(0.6, 0.5, 0.5, true, 0.5)]
+    [InlineData(0.5, 0.8, 0.5, false, 0.5 * Spoil)]
+    public void F10_機体と予算がどちらも足りない月も届く機体の分の燃料を買う(double planes, double k, double f, bool chem, double fill)
+    {
+        double Ref(int g) => Catalog.RefPrices[g];
+        double land = ConsumableFillByNeedTests.Land.Sum(x => x.Rate * Ref(x.Id)) + CarRate * Ref(Catalog.AutomobileId);   // 基本段の必要の費用（平時）
+        double arms = PlaneRate * Ref(Catalog.MilitaryAircraftId) + (chem ? ChemRate * Ref(Catalog.ChemicalWeaponId) : 0), fuel = Air * Ref(Catalog.CrudeOilId), left = k * arms + f * fuel;
+        var r = Run(new Board { Cars = 0, Planes = planes, Chem = chem, Budget = land + left });
+        double plane = r.Markets[Catalog.MilitaryAircraftId].LastDemand / (S * PlaneRate), oil = Crude(r).LastDemand / (S * Air), gas = r.Markets[Catalog.ChemicalWeaponId].LastDemand / (S * ChemRate);
+        Assert.Equal(k, plane, 6); Assert.Equal(f, oil, 6); Assert.Equal(chem ? k : 0.0, gas, 6);
+        Assert.Equal(1.0, (plane * PlaneRate * Ref(Catalog.MilitaryAircraftId) + gas * ChemRate * Ref(Catalog.ChemicalWeaponId) + oil * fuel) / left, 6);
+        Assert.Equal(fill, r.MilitaryAirFill, 6);
     }
 
     // ===== F2 輜重の燃料は武器庫の自動車の割合 =====

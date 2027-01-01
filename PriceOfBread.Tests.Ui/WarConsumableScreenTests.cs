@@ -68,7 +68,8 @@ public class WarConsumableScreenTests
     [InlineData(1.0, 0.5, 0.0)]
     [InlineData(1.0, 1.0, 0.5)]
     [InlineData(1.0, 1.0, 3.0)]
-    public void G5c_上位の段と空軍の行も望む量の費用で割る(double q, double t, double a)
+    [InlineData(1.0, 1.0, 0.5, 0.4)]   // (2449) 機体も予算も足りない月：見込み .4・燃料の割合 .5×.5＝.25
+    public void G5c_上位の段と空軍の行も望む量の費用で割る(double q, double t, double a, double planes = 1e6)
     {
         var sim = new MultiNationSim([WorldData.ByName("フランス"), WorldData.ByName("スペイン")], seed: 2347UL) { DiplomacyFrozen = true };
         sim.StepQuarter();
@@ -82,7 +83,7 @@ public class WarConsumableScreenTests
             var goods = c.MilitaryGoods.Concat(c.MilitaryQualityGoods).Concat(c.MilitaryTier3Goods).Concat(c.MilitaryAirGoods).Append(Catalog.CrudeOilId).Distinct().ToArray();
             r.ArmsStock = goods.ToDictionary(g => g, _ => 0.0);
             foreach (int g in goods) { r.Markets[g].Price = 2.5 * Catalog.RefPrices[g] * r.PriceLevel; r.Markets[g].LastRation = new(1.0); }
-            r.ArmsStock[Catalog.AutomobileId] = S; r.Markets[Catalog.MilitaryAircraftId].Stock = 1e9;   // (2449) 輜重の車両は目標どおり・軍用機は市場に山積み＝燃料は全量
+            r.ArmsStock[Catalog.AutomobileId] = S; r.Markets[Catalog.MilitaryAircraftId].Stock = planes * S * 0.05; r.Markets[Catalog.MilitaryAircraftId].LastProduced = 0;   // (2449) 輜重の車両は目標どおり・軍用機は市場に planes×望む量
             double Want(int[] gs, double[] rates, double wear) => gs.Select((g, b) => Array.IndexOf(c.FleetGoodIds, g) >= 0 ? 0.0 : Gate * S * rates[b] / wear * r.Markets[g].Price).Sum();
             r.MilitaryAffordRaw = 1.0;   // 基本段の割りは 1
             r.MilitaryBudget = Want(c.MilitaryGoods, c.MilitaryRates, 1.0) + Gate * S * c.MotorFuelRate * r.Markets[Catalog.CrudeOilId].Price   // (2445) 輜重の燃料も基本段の払いに入る
@@ -96,7 +97,7 @@ public class WarConsumableScreenTests
             Assert.Contains("予算の充足 " + Fmt.Share(t), tank.Tip);
             Assert.Contains("今月の発注 " + Fmt.MilQty(S * 0.04 / Wear * Gate * t), tank.Tip);
             Assert.Equal(Gate * Math.Min(1.0, a), Row("空軍" + Catalog.MilitaryAircraftId).FillV, 9);
-            Assert.Equal(Gate * Math.Min(1.0, a), Row("空軍燃料" + Catalog.CrudeOilId).FillV, 9);
+            Assert.Equal(Gate * Math.Min(1.0, a) * Gate / Math.Min(Gate, planes), Row("空軍燃料" + Catalog.CrudeOilId).FillV, 9);   // 必要＝届く見込みの機体の分・買うのは予算で買える機体の分
         }
         finally { vm.Shutdown(); }
     }
