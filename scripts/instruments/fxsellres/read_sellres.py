@@ -38,6 +38,17 @@ def ottoman(folder, seed):
                 broke=sum(g(y + k, 'bankruptK') for k in range(3)))
 
 
+def amsterdam(folder, seed):
+    """読むだけ（登録 [9] b）：売りが 1783 年の最初の月から起きていたオランダの首都の商人の 1783〜1799 年。貯蓄（食の何か月分）の平均と最小・返し残しの月の和・破産の和（千人）。"""
+    sav, left, broke = [], 0.0, 0.0
+    for h, v in table(folder, 'mbill', seed):
+        if v[h['region']] != 'アムステルダム' or int(v[0]) >= 1800: continue
+        g = lambda k: num(v[h[k]])
+        left += g('leftMonths'); broke += g('bankruptK')
+        if g('foodMonthsK') > 0: sav.append(g('savF') / g('foodMonthsK'))
+    return S.mean(sav), min(sav), left, broke
+
+
 def mint(folder, seed):
     """実際の買い÷計器の影（十年ごとの最小・影が 1 単位以下の十年は読まない）と、1790〜1809 年の銀の買いの和。"""
     dec = C.defaultdict(lambda: [0.0] * 4); early = 0.0
@@ -81,6 +92,9 @@ def read(folder):
         o = otto[s]
         print(s, 'オスマンは銀をやめていない' if o is None else f"{o['year']} 年 返し残しが増えた={o['left']} 貯蓄が半分未満={o['half']}（前の年の {o['ratio']:.2f} 倍・8 年で戻る={o['back']}） 破産 {o['broke']:.0f} 千人",
               f'| 実際÷影の最小 銀 {m[s][0]:.4f} 金 {m[s][1]:.4f} 1790〜1809 年の銀 {m[s][2]:.0f}')
+    ams = [amsterdam(folder, s) for s in SEEDS]
+    print('アムステルダムの商人 1783〜1799 年（読むだけ・10 種の平均） 貯蓄＝食の', f'{S.mean(a[0] for a in ams):.2f} か月分・最小の年 {S.mean(a[1] for a in ams):.2f}・返し残しの月の和 {S.mean(a[2] for a in ams):.2f}・破産の和 {S.mean(a[3] for a in ams):.2f} 千人',
+          '｜種ごとの返し残しの月', [round(a[2], 1) for a in ams], '破産', [round(a[3], 1) for a in ams])
     return otto, m, w
 
 
