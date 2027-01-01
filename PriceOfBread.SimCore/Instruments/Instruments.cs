@@ -2629,7 +2629,7 @@ public static partial class Instruments
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         sk.Nsfill.WriteLine(string.Join('\t', I(q), I(w.Year), I(S(w).Uid), NameOf(w), I(n), I(nf), F(sumOld), F(sumNew), I(nd)));
     }
-    // (2450) 教育と薬の請求の式の写し（Fiscal.EducationClaim・Fiscal.MedicineClaim）。本体の関数を呼ばない＝本体の式の誤りが claimItemGapPerMonth に出る。掛ける順・足す順は本体と同じ（ビットで一致）。
+    // (2450) 教育と薬の請求の式の写し（Fiscal.EducationClaim・Fiscal.MedicineClaim）。本体の関数を呼ばない＝本体の式の誤りが claimItemGapPerMonth に出る。掛ける順・足す順は本体と同じ（ビットで一致）。列 claimItemGapPerMonth が見張るのは請求の式の形だけ＝呼んだままの必要の量（EconomyStep.SchoolNeed）と上乗せ（EconomyStep.BuyerWedge）の誤りは差に出ない。
     static double HouseholdBoughtCopy(Market m)
     {
         double q = 0;
