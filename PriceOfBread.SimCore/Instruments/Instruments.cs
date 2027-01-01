@@ -346,8 +346,8 @@ public static partial class Instruments
         if (payQuarter) c[(int)Item.PortQ] += w.PortStateRequest(r, portThr);
         c[(int)Item.Army] += r.MilitaryBudget; c[(int)Item.Navy] += r.NavalBudget; c[(int)Item.Admin] += r.AdminBudget; c[(int)Item.Infra] += r.InfraBudget;
         c[(int)Item.SoldierPay] += r.SoldierPayBudget;
-        c[(int)Item.Education] += Fiscal.EducationClaim(w, r);
-        c[(int)Item.MedicineSubsidy] += Fiscal.MedicineClaim(w, r);
+        c[(int)Item.Education] += EducationClaimCopy(w, r);
+        c[(int)Item.MedicineSubsidy] += MedicineClaimCopy(w, r);
         c[(int)Item.LastFactoryBuild] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]);
         c[(int)Item.LastSubsidy] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]);
         // AdminBudget〔履歴 Instruments.cs#122〕
@@ -2628,5 +2628,27 @@ public static partial class Instruments
         if (!sk.NsfillHeader) { sk.Nsfill.WriteLine(NsfillHeaderText); sk.NsfillHeader = true; }
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         sk.Nsfill.WriteLine(string.Join('\t', I(q), I(w.Year), I(S(w).Uid), NameOf(w), I(n), I(nf), F(sumOld), F(sumNew), I(nd)));
+    }
+    // (2450) 教育と薬の請求の式の写し（Fiscal.EducationClaim・Fiscal.MedicineClaim）。本体の関数を呼ばない＝本体の式の誤りが claimItemGapPerMonth に出る。掛ける順・足す順は本体と同じ（ビットで一致）。
+    static double HouseholdBoughtCopy(Market m)
+    {
+        double q = 0;
+        if (m.PopBought is { } b) foreach (double x in b) q += x;
+        return q;
+    }
+    internal static double EducationClaimCopy(World w, Region r)
+    {
+        if (!(r.CompulsoryEduFunding > 0) || Catalog.EducationId >= r.Markets.Length) return 0;
+        var m = r.Markets[Catalog.EducationId];
+        double bought = HouseholdBoughtCopy(m), need = 0;
+        foreach (var p in r.Pops) if (!p.IsSoldier) need += EconomyStep.SchoolNeed(p, w.Coef);
+        return m.Price * Math.Min(r.CompulsoryEduFunding * Math.Max(0, need - bought), Math.Max(0, m.LastProduced - bought));
+    }
+    internal static double MedicineClaimCopy(World w, Region r)
+    {
+        int g = w.Coef.MedicalGoodId;
+        if (!(r.InsuranceCoverage > 0) || g < 0 || g >= r.Markets.Length) return 0;
+        var (mono, dist, _, insure) = EconomyStep.BuyerWedge(r, w.Coef, g, false);
+        return HouseholdBoughtCopy(r.Markets[g]) * r.Markets[g].Price * (1 + (mono + dist)) * insure;
     }
 }

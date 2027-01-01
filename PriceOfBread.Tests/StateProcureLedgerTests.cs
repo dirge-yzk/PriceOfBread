@@ -6,11 +6,11 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1336) c140sp 旗 StateProcureAsSold の番人（事前登録 measurements/m1336_20261124_prereg_sp.txt の G1 の T1〜T5）。
-/// 国家の購入（InternationalMarket.Procure の buyer null＝Colonial.BuyUpkeepGood）は LastDemand に want を積み、旧は buy を LastExport にも積んだ＝値段の式
-/// （MarketFlow の需要の側＝LastDemand＋LastExport）が国家の需要を 2 回数えた。旗 1 は buy を LastSold に積む（造幣の引き取りと同じ）。旗は盤面で置く。
-/// 突然変異（scripts/instruments/c143sp/mut_sp.sh・旗の在った旧の木の記録）：μ0 旗を読まない→T1・T2 赤／μ1 旗 1 も LastExport→T1・T2 赤／μ2 両方に積む→T1・T2・T3 赤／μ3 buyer ありも LastExport→T4 赤／
-/// μ4 計器が Tick で決済の月を戻さない→T5 赤。</summary>
+/// <summary>(1336) c140sp 国家の購入の台帳の番人（事前登録 measurements/m1336_20261124_prereg_sp.txt の G1 の T1〜T5）。
+/// 国家の購入（InternationalMarket.Procure の buyer null＝Colonial.BuyUpkeepGood）は LastDemand に want を積み、買えた量 buy を国内の買い手と同じく LastSold に積む（造幣の引き取りと同じ）。
+/// LastExport には積まない＝値段の式の需要の側（MarketFlow の LastDemand＋LastExport）が国家の需要を 2 回数えない。切り替えの旗は今の木に無い（(1357) で焼き込み）。
+/// 突然変異の記録（scripts/instruments/c143sp/mut_sp.sh・旗の在った旧の木の物で今の木には当てはまらない）：μ0 旗を読まない→T1・T2 赤／μ1 旗 1 も LastExport→T1・T2 赤／μ2 両方に積む→T1・T2・T3 赤／
+/// μ3 buyer ありも LastExport→T4 赤／μ4 計器が Tick で決済の月を戻さない→T5 赤。</summary>
 [Collection("Instruments")]
 public class StateProcureLedgerTests
 {
@@ -29,7 +29,7 @@ public class StateProcureLedgerTests
     }
 
     [Fact]
-    public void T1_旗1の国家の購入は輸出でなく販売に積む()
+    public void T1_国家の購入は輸出でなく販売に積む()
     {
         var s = Board(); var w = s.World; var m = w.Region.Markets[G];
         double ex0 = m.LastExport, sold0 = m.LastSold, dem0 = m.LastDemand, st0 = m.Stock;
@@ -41,15 +41,15 @@ public class StateProcureLedgerTests
         Assert.Equal(st0 - 5.0, m.Stock);
     }
 
-    /// <summary>値段の式は国家の需要を 1 回だけ数える：旗 1 の Procure の後の値段は、同じ盤面で LastDemand に want を 1 回足し在庫を buy だけ減らした対照とビットで同じ。
-    /// 旗 0 は LastExport の分だけ需要の側が増える＝対照と違う（盤面が判別できることの確かめ）。</summary>
+    /// <summary>値段の式は国家の需要を 1 回だけ数える：Procure の後の値段は、同じ盤面で LastDemand に want を 1 回足し在庫を buy だけ減らした対照とビットで同じ。
+    /// 手で LastExport にも足した二重の盤面は対照より高い（盤面が二重を判別できることの確かめ）。</summary>
     [Fact]
     public void T2_値段の式は国家の需要を1回だけ数える()
     {
         double PriceAfter(bool viaProcure, bool twiceCounted = false)
         {
             var s = Board(); var w = s.World; var r = w.Region; var m = r.Markets[G];
-            m.LastProduced = 30.0;   // (1592) c181im 産出が需要の側 D＋X を覆う盤面（供給＝産出＝上限 D でも D＋X でも同じ）＝旗 PriceSupplyCapWithExport に依らず二重の X を拾う（追記 3）
+            m.LastProduced = 30.0;   // (1592) c181im 産出が需要の側 D＋X を覆う盤面（供給＝産出＝上限 D でも D＋X でも同じ）＝二重の X を拾う（追記 3）
             if (twiceCounted) { m.LastDemand += 5.0; m.Stock -= 5.0; m.LastExport += 5.0; }   // 手で組んだ二重（需要と輸出の両方へ 5）＝盤面が二重を拾える確かめ
             else if (viaProcure) InternationalMarket.Procure(w, r, G, 5.0, null, TreasuryCat.WarCost);
             else { m.LastDemand += 5.0; m.Stock -= 5.0; }
@@ -64,7 +64,7 @@ public class StateProcureLedgerTests
         Assert.True(off > control, $"前提が崩れた：二重に数えた値段 {off} が対照 {control} より高くない（盤面が二重を拾えない）");
     }
 
-    /// <summary>在庫の恒等式（Invariants の GoodsBalance）は旗に依らず保たれる（販売と輸出の両方を引く）。台帳を空にした盤面で Procure を 1 回。</summary>
+    /// <summary>在庫の恒等式（Invariants の GoodsBalance）は保たれる（販売と輸出の両方を引く）。台帳を空にした盤面で Procure を 1 回。</summary>
     [Fact]
     public void T3_在庫の恒等式は保たれる()
     {
@@ -77,7 +77,7 @@ public class StateProcureLedgerTests
         new GoodsBalance().Check(w);
     }
 
-    /// <summary>buyer あり（貯蓄の足りる POP）の購入は旗に依らず同じ台帳（LastSold へ・LastExport は動かない）。</summary>
+    /// <summary>buyer あり（貯蓄の足りる POP）の購入も同じ台帳（LastSold へ・LastExport は動かない）。</summary>
     [Fact]
     public void T4_買い手ありの購入は販売へ積み輸出は動かない()
     {
