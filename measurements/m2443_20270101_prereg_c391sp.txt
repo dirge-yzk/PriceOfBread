@@ -1,0 +1,34 @@
+事前登録 (2443) c391sp 計器と試験と読み手の小物の束（恒等の線・key c391sp）
+基線 m2441（main の頭 bd74416d6ac9591b00831fcfc2cae958d82dc45e）。出発＝(2441) の起票 3〈恒等の小物の束〉の①②⑤⑥。元の登録＝m2438_20270101_prereg_c390pst.txt・m2439_20270101_prereg_pe2.txt・m2440_20270101_prereg_nb.txt・m2441_20270101/prediction.txt。決めは全て〈AI の推奨・確認待ち〉。
+この線は ident も腕 B も成績表の腕もヌル腕も回さない（恒等は合流の腕 Z）。
+
+[1] 恒等・予言 0（世界の軌道は 1 字も変わらない）
+  変わってよいのは計器の表 stproc_s の 5 列が消える事だけ（残る列と行の数・順は字で一致）。ほかの表は字で一致の予言（既知の揺れを除く）。エンジンの分岐と値は 0 行の変え（SimCore の変えは Instruments/InstrumentsStProc.cs だけ）。
+
+[2] 消す物と残す物
+  項 1（読み手）scripts/instruments/fxloankeep/read_loankeep.py の unequal・judge・selftest。
+    旧：2 つの表の（四半期・国）の行が 1 つでも違えば終了 2。新：国が片方に居ない・始まりや終わりの四半期が違うだけなら、数を出して終了 0。終了 2 は〈表の終わりの四半期の違い（表の全部の国の最後の四半期）〉と〈国の最初と最後の四半期の間の欠け（穴）〉だけ。線 1〜3 の数と式は変えない。
+    基線の表に元から穴が在るかを先に数えた（結果の前）：m2437 の畳んだ表（D:/PoB_work/m2437_work/fold・10 種）と、m2441 の生（keep_2441/base_ins）を同じ読み手で畳んだ 10 種のどちらも、穴 0・表の途中の四半期の欠け 0・重複の行 0（国 61・四半期 0〜667・終わりが早い国は種ごとに 0〜8）。穴が無いので〈基線に無い穴だけを見る〉の条件は置かず、どちらの表の穴も終了 2。
+    数の変わり：一度消えて後で戻る国が在る世界は〈穴〉になる（測った 20 本の表では 0）。
+    読み手の grep：judge を呼ぶ台本は無い（名は事前登録と記録の中だけ）。
+  項 2（stproc_s）SimCore/Instruments/InstrumentsStProc.cs の見出しと StProcRow から asSoldFlag・exportValueNow・exportValueOldRuleNow・exportValueNewRuleNow・stateShareOldRuleNow の 5 列を消す（Σ LastExport×Price を数える環も）。残す列＝quarter・year・nationIndex・nation・procCount・wantValueQ・buyValueQ・settleTickMatchFlag・settleBuyValueNow。受け口（InternationalMarket.cs:137）と表の登録（Instruments.cs:1796）は触らない。
+    理由：exportValue の 3 列は (2438) で四半期の末の値段が清算の後に 1 か月歩いた物になり、払った額と合わない。旧の規則と旗 StateProcureAsSold はもう無い（asSoldFlag は常に 1）。
+    読み手の grep（5 つの名・StProc）：SimCore は InstrumentsStProc.cs だけ。Tests は StateProcureLedgerTests.cs だけ（RetiredNameRosterTests の StProcPeek は別の名）。Runner・App・Display・scripts・POB_COEF・SaveGame に名は無い。scripts/instruments/c143sp/mut_sp.sh は (1336) の一度きりの突然変異の台本で、書き換える行のうち〈新の規則の符号〉の行は着手の前から無い（触らない）。measurements の過去の登録と keepsum には名が残る（書庫）。
+    StateProcureLedgerTests の T5：消した列の Assert 4 本と asSoldFlag の 1 本を外し（★(743) の〈消す欄を名指す前提の Assert の削除〉）、列の数 9 を見る 1 行を足す。注の μ5 を外す。
+  項 3（食の弾力の盤）InstrumentsPriceelasTests.cs の盤 1・10・11・12。PeFood の呼び（EconomyStep.StapleTwoTierHead）で実際に起きる組＝〈解いていない：籠の費用≦手元〉〈解いた：籠の費用≒手元（解き残りが在れば費用＞手元）〉〈届かない：手元＜必要×最も安い値段・割合は最も安い財だけ〉。起きない組だけを直す。期待の数（−1.941・2.077・3.315 ほか）と許しは変えない。
+    盤 1 の縛られた層（解いた印なのに手元が 1e6）→手元＝費用。盤 10 の角（同じく 1e6）→手元＝費用の 0.9 倍（解き切れない層）。盤 11 の後半（手元が費用より 4e-10 だけ大きい＝費用で見分けていた旧の形の名残）は消す＝盤 18（解いた印で手元が 1e-6 大きい・同じ 3 つの期待の数・同じ盤 MixBoard）が重ねて見ている。盤 12 の〈量＜必要で 3 財〉（解いた印で 1e6）→手元＝費用の 0.9 倍、〈最も安い 1 財だけ〉（届かない印で 1e6）→手元＝量×最も安い値段。
+    盤 15 の同じ値段の籠の呼びにも起きない組が在る（指示の 4 盤の外＝触らない・報告に書く）。
+  項 4（軍の充足の盤）InstrumentsArmsTests.cs の PeaceCost が Instruments.ArmsPx を読むのを、試験の側の控え（最後の月末の日の StepDay の直前の首都の軍需の財の値段）へ。A3 の Assert と許しは変えない。
+
+[3] 足す試験と突然変異・番人
+  項 1 自己試験：そろう 0／国が 1 つ居ない 0／終わりが早い国 0／始まりが遅い国 0／途中の穴 2（線の表・基線の表）／表の終わりの欠け 2。違いの数（違う国・四半期の数・基線だけ・線だけ）も期待に置く。突然変異：穴の判じを外す→自己試験が失敗／国が居ない違いを 2 へ戻す→失敗。
+  項 2：T5 に列の数の 1 行。突然変異：StProcRow から 1 列だけ余分に落とす→T5 が赤。
+  項 3：盤 22（3 財のうち 2 財が同じ値段の籠 1・1・1.5。期待は二分法の差分 DiffElas と、高い 1 財は手の式 b÷(b−a)＝3）。突然変異：PeFood の式の財 j の割合の項 (1−s) を 1 にする→盤 22 が赤。
+  項 4：A3 に、控えた値段が計器の列の値段の比と合い、歩の後の今の値段は合わない事を見る行を足す（列は突き合わせにだけ使い、PeaceCost は読まない）。突然変異：控えを歩の後の値段へ替える→A3 が赤。
+  件数の予言：Tests 5632→5633（盤 22 の 1 本）・Ui 538 は同じ・FullLength 6 は同じ・赤 0。
+  番人：ソースを数える番人は .Value などの上限の型で、消した行は数を増やさない。表の登録・行番号を鍵にする表は触らない。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  --removed-cols stproc_s:exportValueNow,stproc_s:exportValueOldRuleNow,stproc_s:exportValueNewRuleNow,stproc_s:stateShareOldRuleNow,stproc_s:asSoldFlag --tests-delta 1
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
