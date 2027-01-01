@@ -29,7 +29,7 @@ def read(f): return open(f'{W}/{f}', 'rb').read().decode('utf-8')
 bad = [f'{k}：{a[:50]} が {c} か所' for k, _, ed, _, _ in M for f, a, _ in ed or () if (c := read(f).count(a)) != 1]; water(read(J))
 if bad: print('台本の誤り', *bad, sep='\n'); sys.exit(2)
 if pick == 'check': print(f'壊し {len(M) - 1} 件・宛て先は全て 1 つ'); sys.exit(0)
-free = lambda: float(subprocess.run(['powershell', '-NoProfile', '-Command', '(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB'], capture_output=True, text=True).stdout)
+free = lambda: int(re.search(r'MemAvailable:\s*(\d+)', open('/proc/meminfo').read())[1]) / 2**20 if os.path.exists('/proc/meminfo') else float(subprocess.run(['powershell', '-NoProfile', '-Command', '(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1MB'], capture_output=True, text=True).stdout)
 ok_all = True; skipped = False; env = {**os.environ, 'DOTNET_CLI_UI_LANGUAGE': 'en'}
 for k, name, ed, flt, want in M:
     if pick != 'all' and k not in pick.split(','): continue
