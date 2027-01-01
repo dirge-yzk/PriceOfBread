@@ -1,0 +1,32 @@
+(2435) c389nt 事前登録：注 2 つの直しと、合流の読み手の基準を m2433 へ
+2027-01-01・Claude Code。基線 m2433（木 b6c82e0b0・SOURCE-HASH f7f6a6790dd97c0f）。着手前のコミット 3159cf5fc。恒等の線。
+作業フォルダ：D:/PoB_work/wt_c389nt（木）・D:/PoB_work/c389nt_work（直す前の台本の写し・突然変異の写し・出力・ビルドと試験の記録）。
+この線は z の線（C# は注だけ）と t の線（一波の道具の台本だけ・SimCore の動きに触れない）の合わせ＝ident もフルスイートも回さない。回すのはビルドと走査の束（pob_filter fixed28 scan・隔離ビルド）と、直した道具の確かめ。
+
+[1] 恒等・予言 0
+ C# は注の行だけ。ConfidenceSpeed 0.02・PanicSpeed 0.20・参照の値段の表と式・OpenRecipes は 1 字も変えない。世界の出力の変化 0。
+
+[2] 消す物と残す物
+ 直す物：
+  1 PriceOfBread.SimCore/Coefficients.p03_debt_money.cs:40 の注（ConfidenceSpeed）。今の目標は 1−国債の評価損だけ（Credit.cs:22-23・(2426)）で〈過信〉は無い。:41 の注（PanicSpeed）は、月次 0.20 で目標へ寄る式（Credit.cs:25-28）に合わない字〈取り付けは一夜〉だけを直す。
+  2 PriceOfBread.SimCore/Catalog.cs の ComputeRefPrices の説明（:612 の上の要約）へ 1 行を足す。訳は設計 D:/PoB_work/spare_1205/root1221_refprice.md の退けた案〈家内工業と工房を候補に入れる〉の段から写す（農の労働を市場で買う別の帳・建設の点数でも外している）。建設の点数が外しているのは今の SelfPlay.cs:827（FacilityBuildScore）。
+  3 scripts/instruments/m2433/famrate.py と tradeshare.py の基準 B を D:/PoB_work/keep_2429/ から keep_2433/ へ（頭の説明の基線の名も）。
+  4 scripts/instruments/m2433/bases4.py の基線の並び ('2420','2424','2429') を在る 2 つ ('2429','2433') にする。見出しは 腕÷m2433 と 腕÷（2 つの基線の平均）、番号は m[2]/m[1] と m[:2]。
+  5 scripts/instruments/c387pu/chk_dcont.py の列の和の比 0.25〜4 倍を、m2429/chk_dcont_rows.py の行ごとの見方（milLossMeanShare ≧ 0.5×foreignRuleMassShare＋4×conscriptNewMassShare・丸めの幅 1e-6）へ替える。引数と終了コードは保つ。見出し・行の数・2 列のほかの字の一致・有限の確かめは残す。
+   承知して落とす物：milFamineMeanShare の中身（0 への倒れ・桁の誤り）は、有限の確かめのほかは見なくなる（和の比が唯一の見張りだった）。
+ 消す名前：無し（C# の名・係数・旗・セーブの欄・POB_COEF の名は 1 つも消さない）。
+ 読み手の grep（git grep chk_dcont・bases4.py・famrate・tradeshare、docs/history と measurements を除く）：00一覧と実装ログの文章、m2376〜m2416 の bases4.py の写し（別の波の道具・触らない）だけ。C#（SimCore・Runner・App・Display・Tests）と SaveGame と POB_COEF は読まない。measurements の記録（m2427・m2429）は chk_dcont.py の名を載せた記録で、書き換えない。
+ 他の線との重なり：lk は Credit.cs と銀行の取り立て・mn は計器と試験。この線の 6 つのファイルはどちらの持ち物でもない。Credit.cs:39 の注とマニュアルの行番号は lk の持ち物のファイルなので触らない。
+ ソースの行：Catalog.cs は説明が 1 行増え、以降の行が 1 つずれる（Catalog.cs に CallerLineNumber の呼び出しは 0）。
+
+[3] 足す試験と突然変異
+ 足す C# の試験は無し。ソースを走査する番人の件数の予言＝変化 0。
+ 道具の確かめ（両側）：
+  3・4：famrate・tradeshare・bases4 の腕の所に D:/PoB_work/keep_2433/base_ins と a11 を渡すと、基線と腕が同じ生になる。予言＝famrate の M・S11・束が 1.000、tradeshare の左右が全欄で一致、bases4 の 腕÷m2433 が全行 1.000。対照＝直す前の台本は 1.000 にならない（famrate・tradeshare は keep_2429 と比べる。bases4 は keep_2420・2424 が無いので、比が出る前に例外で止まる向き〈推測〉）。
+  5：keep_2433 の dcont_s（種 1〜20）を両側に渡すと 0。突然変異＝種 1 の写しで milLossMeanShare から 4×conscriptNewMassShare を引くと 1（直す前の台本は 0 で通る）。
+ 突然変異：bases4 の割る番号を 1 つずらす（m[1] を m[0] に）→ 腕÷m2433 が 1.000 から外れる。
+
+[4] 合流の腕 Z に渡す宣言
+ 無し。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
