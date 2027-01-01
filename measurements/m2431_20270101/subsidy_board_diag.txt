@@ -1,0 +1,113 @@
+# (2431) c388rfp 補助の試験の盤面の診断（一時の試験・直す前の盤面・フランス・赤字で支えられた月の数／24）。old＝旧の参照（1 段目）・new＝新しい参照。seed 1821 は国営の肩代わり、ほかは補助。
+# 月ごとの行は seed 1820 の鉄だけ。産出は毎月 15% 縮み、1 を切ると 0 になる。
+old seed=1820 k=0 鉄/ months=17
+old seed=1820 k=1 銅/ months=0
+old seed=1820 k=2 鉛/ months=11
+old seed=1820 k=3 セメント/ months=11
+old seed=1820 k=4 ガラス/ months=0
+old seed=1820 k=5 硫酸/ months=3
+old seed=1820 k=6 火薬/ months=13
+old seed=1820 k=7 製材/ months=0
+old seed=1820 k=8 綿布/ months=11
+old seed=1820 k=9 帆布/ months=0
+old seed=1820 k=10 羊毛/ months=7
+old seed=1820 k=11 毛織物/ months=12
+old seed=1821 k=0 鉄/ months=17
+old seed=1821 k=1 銅/ months=0
+old seed=1821 k=2 鉛/ months=11
+old seed=1821 k=3 セメント/ months=11
+old seed=1821 k=4 ガラス/ months=0
+old seed=1821 k=5 硫酸/ months=10
+old seed=1821 k=6 火薬/ months=13
+old seed=1821 k=7 製材/ months=0
+old seed=1821 k=8 綿布/ months=11
+old seed=1821 k=9 帆布/ months=0
+old seed=1821 k=10 羊毛/ months=7
+old seed=1821 k=11 毛織物/ months=12
+old seed=1822 k=0 鉄/ months=17
+old seed=1822 k=1 銅/ months=0
+old seed=1822 k=2 鉛/ months=11
+old seed=1822 k=3 セメント/ months=11
+old seed=1822 k=4 ガラス/ months=0
+old seed=1822 k=5 硫酸/ months=3
+old seed=1822 k=6 火薬/ months=13
+old seed=1822 k=7 製材/ months=0
+old seed=1822 k=8 綿布/ months=11
+old seed=1822 k=9 帆布/ months=0
+old seed=1822 k=10 羊毛/ months=7
+old seed=1822 k=11 毛織物/ months=12
+new seed=1820 k=0 鉄/ months=8
+new seed=1820 k=1 銅/ months=12
+new seed=1820 k=2 鉛/ months=12
+new seed=1820 k=3 セメント/ months=13
+new seed=1820 k=4 ガラス/ months=0
+new seed=1820 k=5 硫酸/ months=9
+new seed=1820 k=6 火薬/ months=12
+new seed=1820 k=7 製材/ months=11
+new seed=1820 k=8 綿布/ months=13
+new seed=1820 k=9 帆布/ months=18
+new seed=1820 k=10 羊毛/ months=9
+new seed=1820 k=11 毛織物/ months=14
+new seed=1821 k=0 鉄/ months=8
+new seed=1821 k=1 銅/ months=13
+new seed=1821 k=2 鉛/ months=13
+new seed=1821 k=3 セメント/ months=13
+new seed=1821 k=4 ガラス/ months=0
+new seed=1821 k=5 硫酸/ months=12
+new seed=1821 k=6 火薬/ months=12
+new seed=1821 k=7 製材/ months=11
+new seed=1821 k=8 綿布/ months=13
+new seed=1821 k=9 帆布/ months=18
+new seed=1821 k=10 羊毛/ months=9
+new seed=1821 k=11 毛織物/ months=14
+new seed=1822 k=0 鉄/ months=8
+new seed=1822 k=1 銅/ months=12
+new seed=1822 k=2 鉛/ months=12
+new seed=1822 k=3 セメント/ months=13
+new seed=1822 k=4 ガラス/ months=0
+new seed=1822 k=5 硫酸/ months=9
+new seed=1822 k=6 火薬/ months=12
+new seed=1822 k=7 製材/ months=11
+new seed=1822 k=8 綿布/ months=13
+new seed=1822 k=9 帆布/ months=18
+new seed=1822 k=10 羊毛/ months=9
+new seed=1822 k=11 毛織物/ months=14
+# 月ごと
+old seed=1820 k=0 鉄/ months=17
+    m1 out=14.21 fill=0.9966 rev=2.404E-05 cost=4.451 sp=1.2E-05 scale=3.892 heads=1.012 bk=False fund=1
+    m2 out=12.08 fill=1 rev=2.753E-05 cost=3.797 sp=1.38E-05 scale=3.887 heads=0.8627 bk=False fund=1
+    m3 out=10.27 fill=1 rev=3.091E-05 cost=3.227 sp=1.55E-05 scale=3.879 heads=0.7333 bk=False fund=1
+    m4 out=8.726 fill=1 rev=1.745E-05 cost=2.743 sp=8.73E-06 scale=3.87 heads=0.6233 bk=False fund=1
+    m5 out=7.417 fill=1 rev=1.483E-05 cost=2.332 sp=7.42E-06 scale=3.86 heads=0.5298 bk=False fund=1
+    m6 out=6.305 fill=1 rev=1.261E-05 cost=1.982 sp=6.3E-06 scale=3.85 heads=0.4503 bk=False fund=1
+    m7 out=5.359 fill=1 rev=1.072E-05 cost=1.685 sp=5.36E-06 scale=3.839 heads=0.3828 bk=False fund=1
+    m8 out=4.555 fill=1 rev=9.11E-06 cost=1.432 sp=4.56E-06 scale=3.828 heads=0.3254 bk=False fund=1
+    m9 out=3.872 fill=1 rev=7.744E-06 cost=1.217 sp=3.87E-06 scale=3.817 heads=0.2766 bk=False fund=1
+    m10 out=3.291 fill=1 rev=6.582E-06 cost=1.035 sp=3.29E-06 scale=3.806 heads=0.2351 bk=False fund=1
+    m11 out=2.797 fill=1 rev=5.595E-06 cost=0.8793 sp=2.8E-06 scale=3.795 heads=0.1998 bk=False fund=1
+    m12 out=2.378 fill=1 rev=4.756E-06 cost=0.7474 sp=2.38E-06 scale=3.784 heads=0.1698 bk=False fund=1
+    m13 out=2.021 fill=1 rev=4.042E-06 cost=0.6353 sp=2.02E-06 scale=3.772 heads=0.1444 bk=False fund=1
+    m14 out=1.718 fill=1 rev=3.436E-06 cost=0.54 sp=1.72E-06 scale=3.761 heads=0.1227 bk=False fund=1
+    m15 out=1.46 fill=1 rev=2.921E-06 cost=0.459 sp=1.46E-06 scale=3.75 heads=0.1043 bk=False fund=1
+    m16 out=1.241 fill=1 rev=2.483E-06 cost=0.3902 sp=1.24E-06 scale=3.738 heads=0.08866 bk=False fund=1
+    m17 out=1.055 fill=1 rev=2.11E-06 cost=0.3316 sp=1.06E-06 scale=3.727 heads=0.07536 bk=False fund=1
+    m18 out=0 fill=1 rev=0 cost=0 sp=0 scale=3.716 heads=0 bk=False fund=1
+new seed=1820 k=0 鉄/ months=8
+    m1 out=3.142 fill=0.7423 rev=8.614E-05 cost=0.7705 sp=4.31E-05 scale=5.357 heads=0.1666 bk=False fund=1
+    m2 out=2.67 fill=0.8987 rev=0.0001035 cost=0.7928 sp=5.18E-05 scale=5.34 heads=0.1714 bk=False fund=1
+    m3 out=2.27 fill=1 rev=0.0001263 cost=0.7499 sp=6.32E-05 scale=5.324 heads=0.1621 bk=False fund=1
+    m4 out=1.929 fill=1 rev=3.653E-05 cost=0.6374 sp=1.83E-05 scale=5.308 heads=0.1378 bk=False fund=1
+    m5 out=1.64 fill=1 rev=7.561E-06 cost=0.5418 sp=3.78E-06 scale=5.293 heads=0.1171 bk=False fund=1
+    m6 out=1.394 fill=1 rev=2.788E-06 cost=0.4605 sp=1.39E-06 scale=5.277 heads=0.09957 bk=False fund=1
+    m7 out=1.185 fill=1 rev=2.37E-06 cost=0.3915 sp=1.18E-06 scale=5.261 heads=0.08463 bk=False fund=1
+    m8 out=1.007 fill=1 rev=2.014E-06 cost=0.3327 sp=1.01E-06 scale=5.245 heads=0.07194 bk=False fund=1
+    m9 out=0 fill=1 rev=0 cost=0 sp=0 scale=5.229 heads=0 bk=False fund=1
+    m10 out=0 fill=1 rev=0 cost=0 sp=0 scale=5.214 heads=0 bk=False fund=1
+    m11 out=0 fill=1 rev=0 cost=0 sp=0 scale=5.198 heads=0 bk=False fund=1
+    m12 out=0 fill=1 rev=0 cost=0 sp=0 scale=5.182 heads=0 bk=False fund=1
+    m13 out=0 fill=1 rev=0 cost=0 sp=0 scale=5.167 heads=0 bk=False fund=1
+    m14 out=0 fill=1 rev=0 cost=0 sp=0 scale=5.151 heads=0 bk=False fund=1
+    m15 out=0 fill=1 rev=0 cost=0 sp=0 scale=5.136 heads=0 bk=False fund=1
+    m16 out=0 fill=1 rev=0 cost=0 sp=0 scale=5.12 heads=0 bk=False fund=1
+    m17 out=0 fill=1 rev=0 cost=0 sp=0 scale=5.105 heads=0 bk=False fund=1
+    m18 out=0 fill=1 rev=0 cost=0 sp=0 scale=5.09 heads=0 bk=False fund=1
