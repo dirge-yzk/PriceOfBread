@@ -31,8 +31,8 @@ def cached(p, k):
     return o if o.get('stamp') == k else None   # 印の無い古い畳みは 1 度だけ畳み直す
 def fold(a):
     D, s, cache = a
-    p = f'{cache}/{re.sub(r"[^A-Za-z0-9]+", "_", D)}_s{s}.json' if cache else None; k = stamp(D, s)
-    if p and os.path.exists(p) and (c := cached(p, k)) is not None: return s, c
+    p = f'{cache}/{re.sub(r"[^A-Za-z0-9]+", "_", D)}_s{s}.json' if cache else None; mark = stamp(D, s)   # (2453) 名は mark（下の繰り返しが k を上書きする）
+    if p and os.path.exists(p) and (c := cached(p, mark)) is not None: return s, c
     bad = [0]
     def F(x):
         v = float(x)
@@ -58,8 +58,8 @@ def fold(a):
         q = int(q)
         if q > 0: care[f'{y}|{g}'] = F(c) / q * F(p1) / q; term[f'{y}|{g}'] = F(h) / q; doc[y] = doc.get(y, 0) + F(d) / q; over += y == '1783' and F(p1) > F(cap)
     o = {'quarters': len(W), 'last': max(W), 'W': {str(1783 + q // 4): v for q, v in W.items() if q % 4 == 3}, 'N': {k: sum(v) / len(v) for k, v in N.items()}, 'short': SH, 'jump': J, 'fam': fam, 'epi': ep,
-         'known': kn, 'care': care, 'term': term, 'doc': doc, 'over': over, 'bad': bad[0], 'stamp': k}
-    if stamp(D, s) != k: raise SystemExit(f'種 {s}：畳む間に生が変わった')
+         'known': kn, 'care': care, 'term': term, 'doc': doc, 'over': over, 'bad': bad[0], 'stamp': mark}
+    if stamp(D, s) != mark: raise SystemExit(f'種 {s}：畳む間に生が変わった')
     if p: json.dump(o, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
     return s, o
 
