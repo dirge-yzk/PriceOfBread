@@ -59,15 +59,15 @@ public class InstrumentsPriceelasTests
             double[] p3 = [1.0, 1.2, 1.5]; double t = 2.0, sw = 0; var wt = new double[3];
             for (int j = 0; j < 3; j++) { ee[order[j].Id] = 1; bp[order[j].Id] = p3[j]; wt[j] = Math.Exp(-(p3[j] - 1.0) * t); sw += wt[j]; }
             double qty = 4.0; var q = new double[3]; for (int j = 0; j < 3; j++) q[j] = qty * wt[j] / sw;
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty, qty, Rich, false, false);
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty, Rich, false, false);
             var fe = Instruments.PeFoodEpsPeek(r)!;
             for (int j = 0; j < 3; j++) Is(t * p3[j] * (1.0 - wt[j] / sw), fe[0 * r.Markets.Length + order[j].Id], $"食 {j} の弾力＝t·p·(1−s)", 1e-6);
             // 食の縛られた層（qty＜必要・籠が 3 財）は手元を止めた式（値は盤 11＝手の式で −1.941・2.077・3.315）。1 ではない
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty * 0.5, qty, Rich, true, false);
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty, Rich, true, false);
             double[] pinned = [-1.941, 2.077, 3.315];
             for (int j = 0; j < 3; j++) Is(pinned[j], fe[order[j].Id], $"縛られた食 {j} は手元を止めた式", 2e-3);
             // 食の行：縛られない行は混ざりの値・縛られた行は 1
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty, qty, Rich, false, false);
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty, Rich, false, false);
             int fg = order[1].Id; double want = t * 1.2 * (1.0 - wt[1] / sw);
             double w0 = Instruments.PeRegPeek(r)!.Value.A[O(fg) + Instruments.PeHhElasW];
             Instruments.PeRow(w, r, c, order[1], 0, 1, 1, 1.2, true, false);
@@ -320,17 +320,17 @@ public class InstrumentsPriceelasTests
             // (2398) 層が予算に縛られた（買える量＜必要・籠が 3 財）＝その行が自分では縛られなくても、弾力は手元を止めた財ごとの値（食 1＝盤 11 の 2.077）。混ざりの微分 t·p·(1−s)＝1.2×2×0.6711 は入れない
             // (2403) 解けた層（量＝必要・費用＝手元）なら重みは盤 11 の値。量＜必要で解けなかった層（量×0.5）は角＝額は hhCornerVal へ入り重みは 0（旧はここも 2.077 を入れていた＝書き換え）
             double unitP = 0; for (int j = 0; j < 3; j++) unitP += wt[j] / sw * p3[j];
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty * 0.5, qty, Rich, true, false);
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty, Rich, true, false);
             Instruments.PeRow(w, r, c, order[1], 0, 2, 2, 1.2, true, false);
             var a = Instruments.PeRegPeek(r)!.Value.A;
             Is(0, a[O(fg) + Instruments.PeHhElasW], "解けなかった層（角）の重み＝0"); Is(val, a[O(fg) + Instruments.PeCorner], "額は角の列へ");
             System.Array.Clear(a);
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty, qty, qty * unitP, true, false);
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty, qty * unitP, true, false);
             Instruments.PeRow(w, r, c, order[1], 0, 2, 2, 1.2, true, false);
             Is(val * 2.077, a[O(fg) + Instruments.PeHhElasW], "縛られた層の縛られない行の弾力の重み＝額×手元を止めた値 2.077", 2e-3); Is(0, a[O(fg) + Instruments.PeHhBound], "行は縛られていない");
             Is(0, a[O(fg) + Instruments.PeFoodNoT], "t が作れない額に数えない");
             // 縛られない層は混ざりの微分（1 ではない）
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty, qty, Rich, false, false);
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty, Rich, false, false);
             double before = a[O(fg) + Instruments.PeHhElasW];
             Instruments.PeRow(w, r, c, order[1], 0, 2, 2, 1.2, true, false);
             double want = t * 1.2 * (1.0 - wt[1] / sw); Assert.True(Math.Abs(want - 1.0) > 0.05, "前提：混ざりの微分は 1 と違う");
@@ -359,12 +359,12 @@ public class InstrumentsPriceelasTests
             Instruments.Configure(dir, "*"); Instruments.SelectTables("priceelas_s");
             var sim = NewSim(); var r = sim.Nations[0].World.Regions[0];
             var (order, ee, bp, q, _, _, unit, need) = MixBoard();
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, need, need * unit, true, false);   // 量＝必要・費用＝手元（解いた後の姿）
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, need * unit, true, false);   // 量＝必要・費用＝手元（解いた後の姿）
             var fe = Instruments.PeFoodEpsPeek(r)!;
             double[] want = [-1.941, 2.077, 3.315];   // 手の数（t＝2・値段 1・1.2・1.5・盤の式 ε_j＝p_j[t(1−s_j)＋(p_j−P)s_j(1−t(p_j−P))÷V]）
             for (int j = 0; j < 3; j++) Is(want[j], fe[order[j].Id], $"費用＝手元の層の食 {j}＝手元を止めた値", 2e-3);
             Assert.True(fe[order[0].Id] < 0 && fe[order[1].Id] > 1 && fe[order[2].Id] > fe[order[1].Id], "前提：1 ではなく財ごとに違う（最も安い財は負）");
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, need, need * unit * (1.0 + 4e-10), true, false);   // 手元が費用より 4e-10（相対）だけ大きい＝丸めの幅の内
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, need * unit * (1.0 + 4e-10), true, false);   // 手元が費用より 4e-10（相対）だけ大きい＝丸めの幅の内
             for (int j = 0; j < 3; j++) Is(want[j], fe[order[j].Id], $"丸めの幅の内の層の食 {j} も同じ値", 2e-3);
         }
         finally { Done(dir); }
@@ -379,15 +379,15 @@ public class InstrumentsPriceelasTests
             Instruments.Configure(dir, "*"); Instruments.SelectTables("priceelas_s");
             var sim = NewSim(); var r = sim.Nations[0].World.Regions[0];
             var (order, ee, bp, q, wt, sw, unit, need) = MixBoard();
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, need, need * unit / 0.99, false, false);   // 費用が手元より 1% 小さい
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, need * unit / 0.99, false, false);   // 費用が手元より 1% 小さい
             var fe = Instruments.PeFoodEpsPeek(r)!; double[] p3 = [1.0, 1.2, 1.5];
             for (int j = 0; j < 3; j++) Is(2.0 * p3[j] * (1.0 - wt[j] / sw), fe[order[j].Id], $"手元より費用が小さい層の食 {j}＝t·p·(1−s)", 1e-6);
             Assert.True(Math.Abs(fe[order[2].Id] - 1.0) > 0.05 && Math.Abs(fe[order[1].Id] - 1.0) > 0.05, "前提：混ざりの微分は 1 と違う");
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need * 0.9, need, Rich, true, false);   // 量＜必要で籠が 3 財（手の盤）は手元を止めた値
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, Rich, true, false);   // 量＜必要で籠が 3 財（手の盤）は手元を止めた値
             double[] want = [-1.941, 2.077, 3.315];
             for (int j = 0; j < 3; j++) Is(want[j], fe[order[j].Id], $"量＜必要で 3 財の層の食 {j}＝手元を止めた値", 2e-3);
             var q1 = new double[3]; q1[0] = need * 0.9;   // 最も安い 1 財だけを買う層（量＜必要・割合が 1 つ）は 1 のまま
-            Instruments.PeFood(r, 0, 3, q1, 0, ee, bp, order, need * 0.9, need, Rich, false, true);
+            Instruments.PeFood(r, 0, 3, q1, 0, ee, bp, order, need, Rich, false, true);
             for (int j = 0; j < 3; j++) Is(1.0, fe[order[j].Id], $"最も安い 1 財だけの層の食 {j}＝1");
         }
         finally { Done(dir); }
@@ -423,7 +423,7 @@ public class InstrumentsPriceelasTests
                 double[] ev = [1.0, 0.7, 1.4];
                 for (int j = 0; j < 3; j++) { ee[order[j].Id] = ev[j]; bp[order[j].Id] = pv[j]; wt[j] = ev[j] * Math.Exp(-(pv[j] - pv[0]) * tv); sw += wt[j]; }
                 var q = new double[3]; for (int j = 0; j < 3; j++) { q[j] = need * wt[j] / sw; unit += wt[j] / sw * pv[j]; }
-                Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, need, need * unit, true, false);
+                Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, need * unit, true, false);
                 var fe = Instruments.PeFoodEpsPeek(r)!;
                 for (int j = 0; j < 3; j++) Is(DiffElas(pv, ev, unit, j), fe[order[j].Id], $"値段 {pv[0]}・{pv[1]}・{pv[2]}（t＝{tv}）の食 {j}", 1e-4);
             }
@@ -445,19 +445,19 @@ public class InstrumentsPriceelasTests
             double need = 3.0; double[] q = [1.0, 1.0, 1.0]; double bf = need * 1.5; int fg = order[1].Id;
             // 手元が余る層（B0＞bf・費用＝bf）：縛られていない＝弾力の重み 0・額は t が作れない額へ
             Instruments.PeHead(r, 0, bf * 1.2);
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, need, bf, true, false);
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, bf, true, false);
             var a = Instruments.PeRegPeek(r)!.Value.A; double e0 = a[O(fg) + Instruments.PeHhElasW], n0 = a[O(fg) + Instruments.PeFoodNoT];
             Instruments.PeRow(w, r, c, order[1], 0, 2, 2, 1.5, true, false);
             Is(0, a[O(fg) + Instruments.PeHhElasW] - e0, "手元が余る同じ値段の層の弾力の重み＝0"); Is(3.0, a[O(fg) + Instruments.PeFoodNoT] - n0, "額は t が作れない額へ（2×1.5）");
             // B0＝bf の層：縛られた側のまま＝1
             Instruments.PeHead(r, 0, bf);
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, need, bf, true, false);
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, bf, true, false);
             e0 = a[O(fg) + Instruments.PeHhElasW]; n0 = a[O(fg) + Instruments.PeFoodNoT];
             Instruments.PeRow(w, r, c, order[1], 0, 2, 2, 1.5, true, false);
             Is(3.0, a[O(fg) + Instruments.PeHhElasW] - e0, "B0＝bf の同じ値段の層の弾力の重み＝額×1"); Is(0, a[O(fg) + Instruments.PeFoodNoT] - n0, "t が作れない額に数えない");
             // 値段が全て同じで量＜必要の層：縛られた側（1）
             Instruments.PeHead(r, 0, bf * 1.2);
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need * 0.8, need, bf, false, true);
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, bf, false, true);
             Is(1.0, Instruments.PeFoodEpsPeek(r)![fg], "量＜必要の同じ値段の層は 1");
         }
         finally { Done(dir); }
@@ -507,7 +507,7 @@ public class InstrumentsPriceelasTests
             {
                 var (q, qty, need, bf, p) = CornerBoard(rho, false); var (order, ee, bp) = CornerGoods(p);
                 Instruments.PeHead(r, 0, bf * 1.5);
-                Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty, need, bf, true, false);
+                Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, bf, true, false);
                 var fe = Instruments.PeFoodEpsPeek(r)!; var a = Instruments.PeRegPeek(r)!.Value.A;
                 for (int j = 0; j < 3; j++)
                 {
@@ -544,14 +544,14 @@ public class InstrumentsPriceelasTests
             int fg = 1; var a0 = new double[0];
             // 角の層（ρ＝1.001・解けなかった）の 3 財の行＋縛られない層（Rich）の行＋手元が余る同じ値段の層の行を、同じ財（Id 1）へ足す
             var (q, qty, need, bf, p) = CornerBoard(1.001, false); var (order, ee, bp) = CornerGoods(p);
-            Instruments.PeHead(r, 0, bf * 1.5); Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, qty, need, bf, true, false);
+            Instruments.PeHead(r, 0, bf * 1.5); Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, bf, true, false);
             var a = Instruments.PeRegPeek(r)!.Value.A; Instruments.PeRow(w, r, c, order[fg], 0, 1, 1, p[fg], true, false);
             double valA = p[fg];
             var qe = new double[3]; for (int j = 0; j < 3; j++) qe[j] = need * (j == 0 ? 0.5 : j == 1 ? 0.3 : 0.2);
-            Instruments.PeHead(r, 0, Rich); Instruments.PeFood(r, 0, 3, qe, 0, ee, bp, order, need, need, Rich, false, false);
+            Instruments.PeHead(r, 0, Rich); Instruments.PeFood(r, 0, 3, qe, 0, ee, bp, order, need, Rich, false, false);
             double e1 = a[O(fg) + Instruments.PeHhElasW]; Instruments.PeRow(w, r, c, order[fg], 0, 2, 2, p[fg], true, false); double valB = 2 * p[fg], gotB = a[O(fg) + Instruments.PeHhElasW] - e1;
             var flatP = new double[] { 1.5, 1.5, 1.5 }; var (o2, e2, b2) = CornerGoods(flatP); double[] qf = [1, 1, 1];
-            Instruments.PeHead(r, 0, 4.5 * 1.2); Instruments.PeFood(r, 0, 3, qf, 0, e2, b2, o2, 3, 3, 4.5, true, false);
+            Instruments.PeHead(r, 0, 4.5 * 1.2); Instruments.PeFood(r, 0, 3, qf, 0, e2, b2, o2, 3, 4.5, true, false);
             Instruments.PeRow(w, r, c, o2[fg], 0, 2, 2, 1.5, true, false); double valC = 3.0;
             Is(valA + valB + valC, a[O(fg) + Instruments.PeHhVal], "額の合計");
             Is(valA, a[O(fg) + Instruments.PeCorner], "角の額は角の層だけ");
@@ -563,7 +563,7 @@ public class InstrumentsPriceelasTests
             // 解け切った割合（二分法）なら ρ＝1.0001 でも角ではない（見分けは ρ ではなく解け残り）
             var (qx, qtyx, needx, bfx, px) = CornerBoard(1.0001, true); var (ox, ex, bx) = CornerGoods(px);
             Assert.True(1.0 - qtyx / needx < 1e-9, "前提：二分法の層は解け切っている");
-            Instruments.PeHead(r, 0, bfx * 1.5); Instruments.PeFood(r, 0, 3, qx, 0, ex, bx, ox, qtyx, needx, bfx, true, false);
+            Instruments.PeHead(r, 0, bfx * 1.5); Instruments.PeFood(r, 0, 3, qx, 0, ex, bx, ox, needx, bfx, true, false);
             double k0 = a[O(fg) + Instruments.PeCorner], e0 = a[O(fg) + Instruments.PeHhElasW];
             Instruments.PeRow(w, r, c, ox[fg], 0, 1, 1, px[fg], true, false);
             Is(0, a[O(fg) + Instruments.PeCorner] - k0, "解け切った層は ρ＝1.0001 でも角の列へ入らない");
@@ -637,10 +637,10 @@ public class InstrumentsPriceelasTests
             var sim = NewSim(); var r = sim.Nations[0].World.Regions[0];
             var (order, ee, bp, q, wt, sw, unit, need) = MixBoard();
             double bf = need * unit * (1.0 + 1e-6);   // 手元が費用より 1e-6（相対）大きい＝旧の相対の幅 1e-9 の外
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, need, bf, true, false);
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, bf, true, false);
             var fe = Instruments.PeFoodEpsPeek(r)!; double[] want = [-1.941, 2.077, 3.315];
             for (int j = 0; j < 3; j++) Is(want[j], fe[order[j].Id], $"解いた層の食 {j}＝手元を止めた値", 2e-3);
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, need, bf, false, false);
+            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, bf, false, false);
             double[] p3 = [1.0, 1.2, 1.5];
             for (int j = 0; j < 3; j++) Is(2.0 * p3[j] * (1.0 - wt[j] / sw), fe[order[j].Id], $"解いていない層の食 {j}＝t·p·(1−s)", 1e-6);
         }
@@ -702,6 +702,94 @@ public class InstrumentsPriceelasTests
                 for (int j = 0; j < bn; j++) Is(1.0, fe[poor * gc + basket[j].Id], $"最も安い籠にも届かない層の食 {basket[j].Id}＝1");
             }
             finally { Instruments.On = saved; }
+        }
+        finally { Done(dir); }
+    }
+
+    /// <summary>(2439) 手の解きの層（値段 p・e＝1・必要 4）：手元 bf＝必要×最も安い値段×(1＋開き×f)。解き切った t* の k 倍から、エンジンと同じ形のニュートン法 4 回で止める。解いた層（solved）。</summary>
+    private static (double[] Q, double Need, double Bf) SolvedLayer(double[] p, double f, double k)
+    {
+        double need = 4.0, pMin = p.Min(), target = pMin * (1.0 + (p.Max() / pMin - 1.0) * f), bf = need * target;
+        double[] Mix(double t) { var w = new double[p.Length]; double sw = 0; for (int j = 0; j < p.Length; j++) { w[j] = Math.Exp(-t * (p[j] - pMin)); sw += w[j]; } for (int j = 0; j < p.Length; j++) w[j] /= sw; return w; }
+        double Cost(double t) { var s = Mix(t); double c = 0; for (int j = 0; j < p.Length; j++) c += s[j] * p[j]; return c; }
+        double lo = 0, hi = 1e6; for (int it = 0; it < 200; it++) { double mid = 0.5 * (lo + hi); if (Cost(mid) > target) lo = mid; else hi = mid; }
+        double tt = k * 0.5 * (lo + hi), c = Cost(tt), tLo = tt;
+        Assert.True(c > target, "前提：初めの t では籠の費用が手元を超える（解く層）");
+        for (int it = 0; it < 4; it++)
+        {
+            var s = Mix(tt); double v = 0; for (int j = 0; j < p.Length; j++) v += s[j] * (p[j] - c) * (p[j] - c);
+            if (c > target) tLo = tt;
+            double tn = tt + (c - target) / v; tt = tn > tLo ? tn : tLo; c = Cost(tt);
+        }
+        var sh = Mix(tt);
+        var q = new double[p.Length]; for (int j = 0; j < p.Length; j++) q[j] = need * sh[j];
+        return (q, need, bf);
+    }
+
+    /// <summary>手の層を PeFood→PeRow へ通し、角の列へ入ったか（3 財で同じ）と、財ごとの式の値と二分法の差分の相対のずれの最大を返す。</summary>
+    private static (bool Corner, double Err) JudgeLayer(World w, Region r, double[] p, double f, double k)
+    {
+        var (q, need, bf) = SolvedLayer(p, f, k); var (order, ee, bp) = CornerGoods(p);
+        Instruments.PeHead(r, 0, bf * 1.5);
+        Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, bf, true, false);
+        var fe = Instruments.PeFoodEpsPeek(r)!; var a = Instruments.PeRegPeek(r)!.Value.A;
+        double err = 0; int corner = 0;
+        for (int j = 0; j < 3; j++)
+        {
+            int g = order[j].Id; double k0 = a[O(g) + Instruments.PeCorner];
+            Instruments.PeRow(w, r, w.Coef, order[j], 0, 1, 1, p[j], true, false);
+            if (a[O(g) + Instruments.PeCorner] > k0) corner++;
+            double diff = DiffElas(p, [1, 1, 1], bf / need, j);
+            err = Math.Max(err, Math.Abs(fe[g] - diff) / Math.Abs(diff));
+        }
+        Assert.True(corner == 0 || corner == 3, "角は層の印＝3 財で同じ");
+        return (corner == 3, err);
+    }
+
+    [Fact]
+    public void 盤19_値段の開き1_2_10_50パーセントの籠で_角でないと判じた層の弾力は差分と1パーセント以内_角の層は離れる物がある()
+    {
+        string dir = TempDir();
+        try
+        {
+            Instruments.Configure(dir, "*"); Instruments.SelectTables("priceelas_s");
+            var sim = NewSim(); var w = sim.Nations[0].World; var r = w.Regions[0];
+            double[][] baskets = [[1.0, 1.005, 1.01], [1.0, 1.01, 1.02], [1.0, 1.05, 1.1], [1.0, 1.2, 1.5]];
+            foreach (var p in baskets)
+            {
+                int plain = 0, corner = 0; double worstPlain = 0, worstCorner = 0;
+                foreach (double f in new[] { 0.002, 0.01, 0.03, 0.08, 0.15, 0.3 })
+                    foreach (double k in new[] { 0.05, 0.2, 0.4, 0.6, 0.8, 0.95 })
+                    {
+                        var (isCorner, err) = JudgeLayer(w, r, p, f, k);
+                        if (isCorner) { corner++; worstCorner = Math.Max(worstCorner, err); } else { plain++; worstPlain = Math.Max(worstPlain, err); }
+                    }
+                Assert.True(worstPlain <= 0.01, $"値段 {p[0]}・{p[1]}・{p[2]}：角でないと判じた層のずれの最大 {worstPlain:R}");
+                Assert.True(plain >= 20 && corner >= 4, $"値段 {p[0]}・{p[1]}・{p[2]}：前提＝両側の層がある（角でない {plain}・角 {corner}）");
+                Assert.True(worstCorner > 0.1, $"値段 {p[0]}・{p[1]}・{p[2]}：角の層に差分から離れる物がある（最大 {worstCorner:R}）");
+            }
+        }
+        finally { Done(dir); }
+    }
+
+    [Fact]
+    public void 盤20_次の1歩の割合が許しの手前の層は角でなく_許しを超えた層は角()
+    {
+        string dir = TempDir();
+        try
+        {
+            Instruments.Configure(dir, "*"); Instruments.SelectTables("priceelas_s");
+            var sim = NewSim(); var w = sim.Nations[0].World; var r = w.Regions[0];
+            double[] p = [1.0, 1.2, 1.5];
+            // 次の 1 歩の割合＝|籠の費用−手元÷必要|÷割合の分散÷t を手の式で出し、許し 2.5e-3 の両側（1/10 と 10 倍の内）にある 2 層を置く
+            foreach (var (f, k, lo, hi, want) in new[] { (0.002, 0.6, 2.5e-4, 2.5e-3, false), (0.01, 0.4, 2.5e-3, 2.5e-2, true) })
+            {
+                var (q, need, bf) = SolvedLayer(p, f, k);
+                double c = 0, v = 0; for (int j = 0; j < 3; j++) c += q[j] / need * p[j]; for (int j = 0; j < 3; j++) v += q[j] / need * (p[j] - c) * (p[j] - c);
+                double t = Math.Log(q[0] / q[1]) / (p[1] - p[0]), m = Math.Abs(c - bf / need) / v / t;
+                Assert.True(m > lo && m < hi, $"前提：f＝{f}・k＝{k} の層の割合 {m:R} が {lo}〜{hi}");
+                Assert.Equal(want, JudgeLayer(w, r, p, f, k).Corner);
+            }
         }
         finally { Done(dir); }
     }
