@@ -36,7 +36,7 @@ public static class Credit
         {
             exCredit.Reset("CreditTarget");
             exCredit.Add("CreditTarget", "与信の上限（準備×信用乗数と返せる額の小さい方）", maxLoans);
-            exCredit.Add("CreditTarget", "銀行の信頼（ミンスキー）", maxLoans * confL - maxLoans);
+            exCredit.Add("CreditTarget", "銀行の信頼（ミンスキー）", maxLoans * confL - maxLoans);   // 字は画面の内訳の名。好況で脆くなる動きは無い＝信頼の目標は 1−国債の評価損だけ（(2426)）
             exCredit.Add("CreditTarget", "政策金利（貸出意欲）", targetLoans - maxLoans * confL);
         }
         double adjSpd = c.CreditAdjustSpeed / div;

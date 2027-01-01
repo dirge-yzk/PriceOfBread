@@ -1370,3 +1370,6 @@
 
 ## (2144) c324rs 作り方の量の 0.25 刻み（線 1）
 - CompostLivestockInput 1.0→1.25（肥料の作り方の順〈グアノ＜ハーバーボッシュ＜既定＜堆肥〉を保つ・設計 root1221_recipestep.md の外れ 3）。
+
+## (2431) c388rfp で削除
+- CompostLivestockInput（1.25）：堆肥の畜産の量を Catalog.OpenRecipes の堆肥の行へ一本化した。名は廃止の名簿の番人 DeletedCl2431 が見張る。

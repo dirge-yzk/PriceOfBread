@@ -2,7 +2,7 @@ namespace PriceOfBread.SimCore.Display;
 
 /// <summary>財の値段の表の 1 行（自国の市場での財ごとの値段と需給）。値は盤面を読むだけ（書かない・貯めない）。
 /// <paramref name="Domestic"/>＝首都州の値段を為替で世界価格と同じ建て値にした額／<paramref name="World"/>＝世界価格／<paramref name="Gap"/>＝国内価格 ÷ 世界価格 − 1（世界価格が立たない財は NaN）／
-/// <paramref name="Demand"/>・<paramref name="Supply"/>・<paramref name="Shortage"/>＝自国の活きている州の前期の総需要・産出・満たせなかった需要の和。</summary>
+/// <paramref name="Demand"/>・<paramref name="Supply"/>・<paramref name="Shortage"/>＝自国の活きている州の前期の注文・産出・満たせなかった注文の和。(2430) 食の財の注文は、別の食で済んだ分も含む（市場の需要の欄 LastDemand は 1 回目に届かなかった分を引いて記す＝売れた量＋不足で読む）。</summary>
 public sealed record MarketLine(int Good, string Name, string Tier, double Domestic, double World, double Gap, double Demand, double Supply, double Shortage);
 
 /// <summary>財の価格ページの表（輸入と輸出は貿易ページ・<see cref="TradeTables"/>）。旧 App には無かった表（設計 §3-3「財の値段の表」）。</summary>
@@ -35,7 +35,7 @@ public static class MarketTables
             for (int g = 0; g < n; g++)
             {
                 var m = r.Markets[g];
-                demand[g] += m.LastDemand; supply[g] += m.LastProduced; shortage[g] += m.LastShortage;
+                demand[g] += Catalog.Goods[g].Nutrition > 0 ? Math.Max(m.LastDemand, m.LastSold + m.LastShortage) : m.LastDemand; supply[g] += m.LastProduced; shortage[g] += m.LastShortage;
             }
         }
         double eps = w.Coef.TargetStockFloor;

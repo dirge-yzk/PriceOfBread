@@ -9,16 +9,17 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(2347) c368mh 国軍は弾薬と馬を平時の必要まで買い、戦時の上乗せは武器庫の財（銃と大砲）だけを、必要の費用を引いた残りの予算で買う。
 /// 事前登録 measurements/m2347_20261227_prereg_mh.txt [4]（G1〜G4・G6〜G8・反証の後の G9 と G9b。G5 は Tests.Ui の WarConsumableScreenTests）。
-/// 期待は手の数：参照の値段 小銃 1.9834・弾薬 1.486・火砲 4.077345・馬 0.894、比 1.0・0.8・0.4・0.1、戦時 3 倍。
-/// 必要の費用 N＝4.892538u・上乗せの費用 X＝7.228676u（u＝0.01×物価の水準×S）。
+/// 期待は手の数：参照の値段 小銃 2.189・弾薬 1.486・火砲 2.330・馬 0.894、比 1.0・0.8・0.4・0.1、戦時 3 倍。
+/// 必要の費用 N＝4.3992u・上乗せの費用 X＝6.242u（u＝0.01×物価の水準×S）。
+/// (2431) c388rfp 参照の値段が 1783 年に開いた作り方の費用になった（小銃 1.9834→2.189・火砲 4.077345→2.330）＝手の数と、手の数から置いた予算を同じ式で出し直した（Assert の数と許しの幅は同じ）。下の〈着手前〉〈(2367) の前〉の数は旧の参照のまま。
 /// (2367) c373ao 値段の買い控えと予算の割りは 1 度ずつ：割り＝予算÷(必要×値段の門×値段の和)。値段が 2.5 倍（門 0.5）の盤は G8・G9・G11〜G13（事前登録 measurements/m2367_20261228_prereg_ao.txt [4]）。</summary>
 [Collection("Instruments")]   // (2367) G8 が計器の全体の口（Instruments.Configure）を開く＝同じ口を使う試験と並べて走らせない
 public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
 {
-    const double X = 7.228676;        // 2×(1.9834＋0.4×4.077345)
-    const double Extra9 = 0.568218;   // (9−N)÷X
-    const double Need3 = 0.613179;    // 3÷N
-    const double NeedCost = 4.892538; // N＝必要の費用（u 単位）
+    const double X = 6.242;           // 2×(2.189＋0.4×2.330)
+    const double Extra9 = 0.737071;   // (9−N)÷X
+    const double Need3 = 0.681942;    // 3÷N
+    const double NeedCost = 4.3992; // N＝必要の費用（u 単位）
 
     static World Nation()
     {
@@ -68,10 +69,10 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
     public void G2_予算が足りない戦時は浮いた分が銃と大砲へ行く()
     {
         var got = Got(3.0, 9.0);
-        const double before = 3.0 * 9.0 / 14.677614;   // 着手前の式の手の数＝1.8395
+        const double before = 3.0 * 9.0 / 13.1976;   // (2347) の着手前の式の手の数（3N＝13.1976）＝2.0458
         foreach (int g in new[] { Catalog.RifleId, Catalog.ArtilleryId })
         {
-            Assert.Equal(1.0 + 2.0 * Extra9, got[g], 5);   // 2.13644
+            Assert.Equal(1.0 + 2.0 * Extra9, got[g], 5);   // 2.47414
             Assert.True(got[g] > 1.16 * before, $"財 {g}：{got[g]}・着手前 {before}");
         }
     }
@@ -160,13 +161,13 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
         return (durable ? r.ArmsStock![g] : r.Markets[g].LastDemand - r0.Markets[g].LastDemand) / (S * rate);
     }
 
-    /// <summary>(2367) 値段の門 0.5・戦時 3 倍。望む量の費用＝平時 2.446269・上乗せ 3.614338（必要の費用の半分）。手の数：
-    /// 予算 1.2231345＝全ての財 0.25 倍（着手前 0.125）・2.446269＝0.5 倍（着手前 0.25）・4.253438（上乗せの半分まで）＝弾薬と馬 0.5・銃と大砲 1.0（着手前 0.434686）・9＝弾薬と馬 0.5 のまま〔値段の買い控えは残る〕・銃と大砲 1.5（着手前 1.068218）。
-    /// 払いは min(予算, 6.060607)＝足りない予算は使い切り、超えない（着手前は半分を使い残した）。</summary>
+    /// <summary>(2367) 値段の門 0.5・戦時 3 倍。望む量の費用＝平時 2.1996・上乗せ 3.121（必要の費用の半分）。手の数：
+    /// 予算 1.0998＝全ての財 0.25 倍（着手前 0.125）・2.1996＝0.5 倍（着手前 0.25）・3.7601（上乗せの半分まで）＝弾薬と馬 0.5・銃と大砲 1.0（着手前 0.434686）・9＝弾薬と馬 0.5 のまま〔値段の買い控えは残る〕・銃と大砲 1.5（着手前 1.068218）。
+    /// 払いは min(予算, 5.3206)＝足りない予算は使い切り、超えない（着手前は半分を使い残した）。</summary>
     [Theory]
-    [InlineData(1.2231345, 0.25, 0.25)]
-    [InlineData(2.446269, 0.5, 0.5)]
-    [InlineData(4.253438, 0.5, 1.0)]
+    [InlineData(1.0998, 0.25, 0.25)]
+    [InlineData(2.1996, 0.5, 0.5)]
+    [InlineData(3.7601, 0.5, 1.0)]
     [InlineData(9.0, 0.5, 1.5)]
     public void G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(double budget, double consumable, double arms)
     {
@@ -175,23 +176,23 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
         foreach (var (g, rate, durable) in Land)
             Assert.Equal(durable ? arms : consumable, GotOver(r, r0, g, rate, durable), 5);
         double paid = (r.StateSpent[(int)TreasuryCat.Army] - r.SoldierPayBudget) / unit;
-        Assert.Equal(Math.Min(budget, 6.060607), paid, 5);
+        Assert.Equal(Math.Min(budget, 5.3206), paid, 5);
         Assert.True(paid <= budget * (1 + 1e-9), $"払い {paid:R} が予算 {budget:R} を超えた");
     }
 
-    /// <summary>(2383) 軍の請求（予算の信号 MilitaryAffordRaw＝予算÷見積もり）の見積もりは、値段の門の前の費用のまま：値段が 2.5 倍（門 0.5）・戦時 3 倍の盤で、見積もり÷単位＝必要 4.892538＋上乗せ 7.228676＝12.121214（手の数）。
-    /// 払いの割り（G11）は望む量の費用 6.060607（＝その半分）を見ている＝請求と割りの分母は別の物差し。予算 3.0 なら 3÷12.121214＝0.247500。突然変異「見積もりにも値段の門を掛ける」→ 3÷6.060607＝0.495000 で赤。</summary>
+    /// <summary>(2383) 軍の請求（予算の信号 MilitaryAffordRaw＝予算÷見積もり）の見積もりは、値段の門の前の費用のまま：値段が 2.5 倍（門 0.5）・戦時 3 倍の盤で、見積もり÷単位＝必要 4.3992＋上乗せ 6.242＝10.6412（手の数）。
+    /// 払いの割り（G11）は望む量の費用 5.3206（＝その半分）を見ている＝請求と割りの分母は別の物差し。予算 3.0 なら 3÷10.6412＝0.281923。突然変異「見積もりにも値段の門を掛ける」→ 3÷5.3206＝0.563846 で赤。</summary>
     [Fact]
     public void G11b_軍の請求は値段の門の前の費用のまま()
     {
         var w = Nation(); DearSet(w, 3.0); var r = w.Region;
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-        Assert.Equal(3.0 / 12.121214, r.MilitaryAffordRaw, 5);
-        Assert.Equal(0.247500, r.MilitaryAffordRaw, 5);
+        Assert.Equal(3.0 / 10.6412, r.MilitaryAffordRaw, 5);
+        Assert.Equal(0.281923, r.MilitaryAffordRaw, 5);
     }
 
-    /// <summary>(2387) c377sm 軍の請求の割り当ての側：EconomyStep.MilitaryProcurementNeed（予算の信号と別の入口）も値段の門の前の費用を返す。値段 2.5 倍（門 0.5）の同じ盤で、戦時 3 倍の請求－平時の請求＝上乗せの費用 7.228676（手の数・単位 2.5×物価の水準×S）。平時の請求は必要の費用 4.892538（上の段の財が足す分があれば差だけが基本段の物＝上の段は戦時の倍に依らない）。
-    /// 突然変異：EconomyStep.MilitaryProcurementNeed の中の PlanBaseArms(…).EstCost だけに値段の門 0.5 を掛ける（EstCost → NeedWantCost＋WarWantCost）→ 先の Assert（平時の行）が 2.446269 で赤（その行を外して測ると差は 3.614338）・G11b（予算の信号の側）は緑のまま。</summary>
+    /// <summary>(2387) c377sm 軍の請求の割り当ての側：EconomyStep.MilitaryProcurementNeed（予算の信号と別の入口）も値段の門の前の費用を返す。値段 2.5 倍（門 0.5）の同じ盤で、戦時 3 倍の請求－平時の請求＝上乗せの費用 6.242（手の数・単位 2.5×物価の水準×S）。平時の請求は必要の費用 4.3992（上の段の財が足す分があれば差だけが基本段の物＝上の段は戦時の倍に依らない）。
+    /// 突然変異：EconomyStep.MilitaryProcurementNeed の中の PlanBaseArms(…).EstCost だけに値段の門 0.5 を掛ける（EstCost → NeedWantCost＋WarWantCost）→ 先の Assert（平時の行）が 2.1996 で赤（その行を外すと差は 3.121）・G11b（予算の信号の側）は緑のまま。</summary>
     [Fact]
     public void G11c_軍需調達の必要額は値段の門の前の費用で_戦時の上乗せは手の数だけ増える()
     {
@@ -200,8 +201,8 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
         var rp = wPeace.Region; rp.MilitaryScale = rp.MilitaryScalePeace; rp.MilitaryWarMultLast = 1.0;
         double war = EconomyStep.MilitaryProcurementNeed(wWar.Region, wWar.Coef);
         double peace = EconomyStep.MilitaryProcurementNeed(rp, wPeace.Coef);
-        Assert.Equal(4.892538, peace / unit, 5);   // 試験の盤では上の段の財が足す分は 0（実測：平時 4.892538）
-        Assert.Equal(7.228676, (war - peace) / unit, 5);
+        Assert.Equal(4.3992, peace / unit, 5);   // 試験の盤では上の段の財が足す分は 0
+        Assert.Equal(6.242, (war - peace) / unit, 5);
     }
 
     [Fact]
@@ -216,8 +217,8 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
         Assert.Equal(1.5, r.ArmsStock[Catalog.ArtilleryId] / (S * Artillery), 5);
     }
 
-    /// <summary>(2367) 財ごとに門が違う平時の盤：弾薬だけ 2.5 倍（門 0.5）、小銃・大砲・馬は参照の値段（門 1÷(1＋0.4^4)＝0.975039）。望む量の費用 5.097289（参照の値段の単位）・予算はその半分 2.548645。
-    /// 手の数：弾薬 0.25・ほか 0.487520。分母を〈必要×値段〉6.675738 にすると割りは 0.381777、門を財の平均で掛けると比 0.25：0.4875 が崩れる。</summary>
+    /// <summary>(2367) 財ごとに門が違う平時の盤：弾薬だけ 2.5 倍（門 0.5）、小銃・大砲・馬は参照の値段（門 1÷(1＋0.4^4)＝0.975039）。望む量の費用 4.616265（参照の値段の単位）・予算はその半分 2.308133。
+    /// 手の数：弾薬 0.25・ほか 0.487520。分母を〈必要×値段〉6.1824 にすると割りは 0.373339、門を財の平均で掛けると比 0.25：0.4875 が崩れる。</summary>
     [Fact]
     public void G13_高い財だけを控え_安い財の割りは高い財の門で減らない()
     {
@@ -228,13 +229,13 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             return w;
         }
-        var a = Mixed(2.548644501).Region; var z = Mixed(0.0).Region;
+        var a = Mixed(2.308132605).Region; var z = Mixed(0.0).Region;
         foreach (var (g, rate, durable) in Land)
             Assert.Equal(g == Catalog.AmmunitionId ? 0.25 : 0.487520, GotOver(a, z, g, rate, durable), 5);
     }
 
     /// <summary>反証役の点検（中）：世界の戦時の行の 94% は値段の門が 1 に届かない。門は必要の量の発注にも掛かる＝弾薬は必要に届かず、着手前より減る。受けた規則として数で固定する。
-    /// 手の数：弾薬・馬 0.5。(2367) 銃と大砲は割りの分母が望む量の費用になって 0.5×(1＋2)＝1.5（(2367) の前は予算の割りも値段を読み 1.068218）・充足 (0.9×0.5＋1.4×0.02×1.5)÷2.3＝0.213913（同 0.208657）。予算 9 は望む量の費用 6.060607 に足りている＝残る 0.5 は値段の買い控えだけ（作者 2026-08-03 の指示）。</summary>
+    /// 手の数：弾薬・馬 0.5。(2367) 銃と大砲は割りの分母が望む量の費用になって 0.5×(1＋2)＝1.5（(2367) の前は予算の割りも値段を読み 1.068218）・充足 (0.9×0.5＋1.4×0.02×1.5)÷2.3＝0.213913（同 0.208657）。予算 9 は望む量の費用 5.3206 に足りている＝残る 0.5 は値段の買い控えだけ（作者 2026-08-03 の指示）。</summary>
     [Fact]
     public void G9_予算が足りても値段が高い月は弾薬を必要の半分しか買わない()
     {
@@ -296,9 +297,9 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
     public void G10_輜重の燃料は平時の必要に戦時の上乗せを予算の余りの分だけ足して注文する()
     {
         double war = Fuel(3.0, 9.0, true);
-        Assert.Equal(1.0 + 2.0 * Extra9, war, 5);      // 2.136436＝銃と大砲と同じ割り（弾薬と馬は平時の必要の 1 倍）。戦時の倍率 3 をそのまま掛けた 3 でも・平時の必要だけの 1 でもない
+        Assert.Equal(1.0 + 2.0 * Extra9, war, 5);      // 2.474142＝銃と大砲と同じ割り（弾薬と馬は平時の必要の 1 倍）。戦時の倍率 3 をそのまま掛けた 3 でも・平時の必要だけの 1 でもない
         Assert.Equal(Need3, Fuel(1.0, 3.0, true), 5);   // 平時：予算が必要に届かない盤は 予算÷必要の費用 の割り
-        Assert.Equal(1.0, Fuel(1.0, 9.0, true, pay: NeedCost), 5);   // 平時で割りの予算が必要を賄う盤（9u＞必要 4.892538u）は必要の 1 倍＝払いの予算を必要の費用ちょうどに置き、上位の段へ余りを流さない（払いも 9u なら上位の段が原油を足して 1 倍にならない）
+        Assert.Equal(1.0, Fuel(1.0, 9.0, true, pay: NeedCost), 5);   // 平時で割りの予算が必要を賄う盤（9u＞必要 4.3992u）は必要の 1 倍＝払いの予算を必要の費用ちょうどに置き、上位の段へ余りを流さない（払いも 9u なら上位の段が原油を足して 1 倍にならない）
         Assert.Equal(0.0, Fuel(3.0, 9.0, false), 12);  // 原油の産出が門（必要の 0.25）に届かなければ注文を立てない（供給実在の門）
     }
 
@@ -324,10 +325,10 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
         Assert.Equal(X, (war - peace) / u, 5);   // 着手前は 9.785076
     }
 
-    /// <summary>値段 0.01 倍（門 1・予算 9u）と、(2367) 値段 2.5 倍（門 0.5・予算 4.253438＝上乗せの望む量の半分まで）の 2 盤。arms・consumable＝発注÷平時の必要の手の数。</summary>
+    /// <summary>値段 0.01 倍（門 1・予算 9u）と、(2367) 値段 2.5 倍（門 0.5・予算 3.7601＝上乗せの望む量の半分まで）の 2 盤。arms・consumable＝発注÷平時の必要の手の数。</summary>
     [Theory]
     [InlineData(0.01, 9.0, 1.0, 1 + 2 * Extra9, 1.0)]
-    [InlineData(2.5, 4.253438, 0.5, 1.0, 0.5)]
+    [InlineData(2.5, 3.7601, 0.5, 1.0, 0.5)]
     public void G8_計器の発注の写しも同じ手の数(double price, double budget, double gate, double arms, double consumable)
     {
         const ulong seed = 4242;

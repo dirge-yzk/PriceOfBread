@@ -63,7 +63,7 @@ public class IvfInitialValuesTests
     [Fact]
     public void 鋳鉄の機械の参照の費用は既定の機械の近傍()
     {
-        double[] rp = Catalog.RefPrices;
+        double[] rp = Catalog.ComputeRefPrices(Catalog.Goods, []);   // (2431) 量の設計（手の順と手の比）は既定の作り方の鎖の上で書いた物＝作り方の表を空で渡した 1 段目で見る。1783 年の生きた順は RefPriceOpenRecipeTests
         double def = rp[Catalog.MachineryId];
         double added = def - 1.5 * rp[Catalog.SteelId] - 0.5 * rp[Catalog.CopperId];   // 付加価値（既定の機械の参照から逆算）
         double cast = 2.5 * rp[Catalog.IronId] + 0.5 * rp[Catalog.CopperId] + added;

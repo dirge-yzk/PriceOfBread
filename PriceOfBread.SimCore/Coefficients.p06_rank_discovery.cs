@@ -81,7 +81,7 @@ public sealed partial class Coefficients
     public double DiscoveryNeedHalfProcess = 0.2;   // 製法の必要性の半分点＝強度
     public double DiscoveryNeedHalfWeapon = 0.75;   // 新兵器の必要性の半分点＝強度（その分野の脅威の比〔必要量÷自国の陸軍力・海軍力〕＋交戦中のその分野の損耗の強さ）がこの値で半分
     public double DiscoveryNeedHalfProduct = 0.4;   // 新製品の必要性の半分点＝強度（(165)＝ln(代替する既存の財〔表の Replaces〕の平滑化した値段×換算の比÷新しい財を作る費用)・機関車は陸の輸送の値段÷鉄道の輸送の費用）がこの値で35
-    public double DiscoveryContactHalf = 0.05;      // 伝わりの半分点（伝わりの量がこの値で35）。製法・製品・兵器の行の量＝接触（その行を解禁済みの国から買った運び手の財の額÷世界のその財の取引額＋その国から呼んだ技師÷自国の専門職）で、本の行（ByBook）はこれに届いた知識（World.SpreadReach）を足す・思想の行の量は届いた知識だけ
+    public double DiscoveryContactHalf = 0.05;      // 伝わりの半分点（伝わりの量がこの値で35）。製法・製品・兵器の行の量＝接触（その行を解禁済みの国から買った運び手の財の額÷世界のその財の取引額＋その国から呼んだ技師÷自国の技師）で、本の行（ByBook）はこれに届いた知識（World.SpreadReach）を足す・思想の行の量は届いた知識だけ
     public double DiscoveryNeedHalfSite = 0.04;     // 産地の発見（大鉱床・植林＝Catalog.Sites）の必要性の半分点＝強度がこの値で35
     public double DiscoverySiteFindHalfPop = 10;     // 産地の見つける力の人の半分点（1単位=1000人）＝技術力＝70×min(1, 技術水準÷難易度)×N÷(N＋これ)（N＝鉱床は入植者〔中核民族の人数〕・植林は住民）
     public double DiscoveryEngineerHalfPerMonth = 3.42; // 発見の技術力の置き換え（段3・既定で点火）＝技術力＝70×A÷(A＋これ×d)×押し（A＝その発見の親の産業の生産者が雇った高度労働力の月あたりの量・d＝(行の年代−1780)÷10・d≦0 の行は 1）
