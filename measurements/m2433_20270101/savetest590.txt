@@ -1,0 +1,5 @@
+保存 51.8MB（1014ms）／590四半期＋0日の点
+savetest 保存の点 0日・印前（眠り 1148・失敗 24227・覚え 2622）
+savetest 状態 0日の点 値の違い 0・順だけ 1・比べた対象 6712413（読込 842ms）
+    sim.MultiNationSim.<Nations>k__BackingField[0].Simulation.<World>k__BackingField.World.LastDiscoveryView.WorldView.<Market>k__BackingField.WorldMarket._w[1].World.<Diplomacy>k__BackingField.Diplomacy._tensionRamp：順だけ（Dictionary`2）
+savetest OK：4四半期後も全56カ国が継続系列と一致（最大相対差 0.0E+000）
