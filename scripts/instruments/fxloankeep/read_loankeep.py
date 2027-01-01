@@ -2,6 +2,7 @@
  fold  <計器の生のフォルダ> <種> <出力の表>     種 1 つを国×四半期の表に畳む（1 種 1〜2 分・計器つきの種 1〜10）
  judge <直前の基線の表の並び> <線の表の並び>    同じ種どうしで比べ、止める線 1〜3 と読む数を出す（表はコンマ区切り）
  rate  <直前の基線の popyear の並び> <線の popyear の並び>   飢えの死の率（1884 年以降）の比（止める線 4・種 1〜20）
+ ratio <直前の基線の表の並び> <線の表の並び>    取り立てが細る四半期と縛った四半期の〈貸し÷返せる額〉の中央と 9 割点（読むだけ・登録 [9] f）
  open  <直前の基線の生> <線の生>                開幕の四半期の資本家の貯蓄を種ごとに比べる（読むだけ・登録 [9] c の頼み・種 1〜10・為替を掛けて金でそろえる）
 数え方：F＝首都の州の資本家が翌月に払う食の代金（mbill の priceGold の年の平均÷為替×人数）・底＝食を買う直前の貯蓄の四半期の最小（homeCapSavMinAtBudget）・T＝所得税の率×稼ぎ。
 取り立てが 0 の四半期も外さない（直した後は、手持ちが残す額に届かない四半期の取り立てが 0 になる＝外すと、飢えたままの四半期が表から消える）。"""
@@ -58,6 +59,18 @@ def count(paths):
                     if short: c['底 0.8F 未満・稼ぎが足りない'] += 1
     c['縛った四半期の続きの最大'] = max(runs)
     return c, seen
+def ratio(paths):
+    o = {'細る（取り立てが在り底が F÷0.95 未満）': [], '縛った': []}   # 稼ぎが 0 以下なら無限大＝一番外れた側に数える
+    for p in paths:
+        with open(p, encoding='utf-8') as f:
+            assert f.readline().rstrip('\n').split('\t') == HEAD, p
+            for l in f:
+                K, E, L, f1, hm, rp, fam, tr, bs, hd = map(F, l.rstrip('\n').split('\t')[3:]); v = L / (60 * E) if E > 0 else math.inf
+                if K > 1e-3 and f1 == f1 and hm < math.inf and rp > 0 and hm < f1 * K / .95: o['細る（取り立てが在り底が F÷0.95 未満）'].append(v)
+                if hd > 0: o['縛った'].append(v)
+    return o
+def verdict(x, lim, over): return ('通る' if x <= lim else over) if math.isfinite(x) else '読めない（非数か無限大）＝通さず原因を見る'
+OVER3 = '超えた（世界の数＝記録の先頭に書いて採る・登録 [9] f）'
 if __name__ == '__main__':
     m, a = sys.argv[1], sys.argv[2:]
     if m == 'fold': fold(a[0], int(a[1]), a[2])
@@ -65,10 +78,14 @@ if __name__ == '__main__':
         A, B = a[0].split(','), a[1].split(','); assert len(A) == len(B); (x, _), (y, seen) = count(A), count(B)
         for k in sorted(set(x) | set(y)): print(f'{k}\t{x[k]:.6g}\t{y[k]:.6g}')
         r2 = 2 * x['底 0.8F 未満・稼ぎが足りない']; k3 = '貸し÷返せる額が 1.5 超'
-        print('線 1（縛った歩の在る国×四半期が 0 なら止める）：', (f"{y['縛った歩の在る国×四半期']:.0f}", '止める' if y['縛った歩の在る国×四半期'] == 0 else '通る') if seen else '列が無い')
+        print('線 1（縛った歩の在る国×四半期が 0 なら止める）：', (f"{y['縛った歩の在る国×四半期']:.0f}", '止める' if y['縛った歩の在る国×四半期'] == 0 else '通る') if seen else '列が無い＝通さない')
         print('線 2（底 0.8F 未満が、直前の基線の〈底 0.8F 未満で稼ぎが足りない〉の 2 倍を超えたら止める）：', f"{y['底 0.8F 未満']}／{r2}", '止める' if y['底 0.8F 未満'] > r2 else '通る')
         g3 = (y[k3] / y['国×四半期']) / (x[k3] / x['国×四半期'])
-        print('線 3（貸し÷返せる額が 1.5 超の割合の、直前の基線との比が 1.10 を超えたら止める）：', f'{g3:.4f}', '止める' if g3 > 1.10 else '通る')
+        print('線 3（貸し÷返せる額が 1.5 超の割合の、直前の基線との比の線 1.10）：', f'{g3:.4f}', verdict(g3, 1.10, OVER3))
+    elif m == 'ratio':
+        for side, ps in (('直前の基線', a[0]), ('線', a[1])):
+            for k, v in ratio(ps.split(',')).items():
+                v.sort(); print(side, k, len(v), *(('中央 %.4f' % st.median(v), '9 割点 %.4f' % v[int(.9 * len(v))], '1.5 超 %d' % sum(x > 1.5 for x in v)) if v else ('無し',)), sep='\t')
     elif m == 'open':
         def first(d, s):
             q0, o = None, {}
@@ -95,4 +112,4 @@ if __name__ == '__main__':
                     if int(v[i]) >= 1884: n += F(v[j]); d += F(v[k])
             return d / n
         A, B = a[0].split(','), a[1].split(','); assert len(A) == len(B); r = [math.log(rate(y) / rate(x)) for x, y in zip(A, B)]
-        g = math.exp(st.mean(r)); print('線 4（飢えの死の率の対数の平均の比が 1.49 を超えたら止める）：', f'{g:.4f}', '止める' if g > 1.49 else '通る', '種ごと', [round(math.exp(v), 3) for v in r])
+        g = math.exp(st.mean(r)); print('線 4（飢えの死の率の対数の平均の比の線 1.49）：', f'{g:.4f}', verdict(g, 1.49, OVER3), '種ごと', [round(math.exp(v), 3) for v in r])
