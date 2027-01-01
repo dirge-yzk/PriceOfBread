@@ -7,7 +7,7 @@ namespace PriceOfBread.SimCore;
 // 呼びは全てエンジンの側の Instruments.On の if の中（この中では On を読まない＝外へ出した呼びは InvfinInstrumentTests が赤にする）。
 public static partial class Instruments
 {
-    internal const string InvfinHeaderText = "quarter\tcall\tyear\tnation\tfxRate\tcapSavPreStock\tothSavPreStock\tinvSavPosPreStock\tcapFlightGotInCall\tothFlightGotInCall\tcapDivPaidInCall\tothDivPaidInCall\tcapBackInCall\tothBackInCall\tcapNewFlowNetInCall\tothNewFlowNetInCall\tfciNewFlowStockDelta\tabroadNewFlowStockDelta\tcapBondIntInCall\tothBondIntInCall\tcapSavEndStock\tothSavEndStock\tinvSavPosEndStock\tcreditLentSincePrevCall\tcreditRepaidSincePrevCall\tcapBackstopSincePrevCall\tnonCapBackstopSincePrevCall\thomeCapSavMinAtBudget\thomeBudgetCallsSincePrevCall";
+    internal const string InvfinHeaderText = "quarter\tcall\tyear\tnation\tfxRate\tcapSavPreStock\tothSavPreStock\tinvSavPosPreStock\tcapFlightGotInCall\tothFlightGotInCall\tcapDivPaidInCall\tothDivPaidInCall\tcapBackInCall\tothBackInCall\tcapNewFlowNetInCall\tothNewFlowNetInCall\tfciNewFlowStockDelta\tabroadNewFlowStockDelta\tcapBondIntInCall\tothBondIntInCall\tcapSavEndStock\tothSavEndStock\tinvSavPosEndStock\tcreditLentSincePrevCall\tcreditRepaidSincePrevCall\tcapBackstopSincePrevCall\tnonCapBackstopSincePrevCall\thomeCapSavMinAtBudget\thomeBudgetCallsSincePrevCall\tcreditRecallHeldSpansSincePrevCall";
     internal const string InvfinrHeaderText = "quarter\tyear\tnation\tregion\tbudgetCalls\tcapSavNonPositiveCalls\tbudgetZeroCalls\tbudgetPreChillSum\tcapSavAtBudgetMin";
 
     /// <summary>1 回の CapitalMarket.Step の中の欄（国の番号で引く）。C＝資本家・O＝IsInvestor の他の階級・どちらも符号つきの貯蓄の和。</summary>
@@ -27,7 +27,7 @@ public static partial class Instruments
         }
     }
     /// <summary>国ごとの、前の呼びから今の呼びまでの積算（Credit・穴埋め・首都の州の予算）。</summary>
-    sealed class InvfinNat { public double Lent, Repaid, BsCap, BsNon, HomeMin = double.PositiveInfinity, LoansPre = double.NaN; public int HomeCalls; }
+    sealed class InvfinNat { public double Lent, Repaid, BsCap, BsNon, HomeMin = double.PositiveInfinity, LoansPre = double.NaN; public int HomeCalls, Held; }
     /// <summary>州ごとの、四半期の中の予算の呼びの積算。</summary>
     sealed class InvfinReg { public int Calls, NonPos, Zero; public double Sum, Min = double.PositiveInfinity; }
     sealed class InvfinSink { public System.IO.StreamWriter? W, WR; public bool Header, HeaderR; }
@@ -136,8 +136,8 @@ public static partial class Instruments
         A(st.NewC[i]); A(st.NewO[i]); A(st.FciNew[i]); A(st.AbroadNew[i]);
         A(endC - st.HC[i]); A(endO - st.HO[i]); A(endC); A(endO); A(endP);
         A(a.Lent); A(a.Repaid); A(a.BsCap); A(a.BsNon);
-        A(a.HomeCalls > 0 ? a.HomeMin : double.NaN); b.Append('\t').Append(InvfinI(a.HomeCalls)).Append('\n');
-        a.Lent = a.Repaid = a.BsCap = a.BsNon = 0; a.HomeMin = double.PositiveInfinity; a.HomeCalls = 0;
+        A(a.HomeCalls > 0 ? a.HomeMin : double.NaN); b.Append('\t').Append(InvfinI(a.HomeCalls)).Append('\t').Append(InvfinI(a.Held)).Append('\n');
+        a.Lent = a.Repaid = a.BsCap = a.BsNon = 0; a.HomeMin = double.PositiveInfinity; a.HomeCalls = a.Held = 0;
     }
 
     /// <summary>Credit.Step の貸しの段の前（slot 0）と後（1）：与信残高の増えを貸し・減りを縮めに積む。助走の日は数えない。</summary>
@@ -151,6 +151,18 @@ public static partial class Instruments
         if (double.IsNaN(a.LoansPre)) return;
         double d = InvfinLoans(w) - a.LoansPre; a.LoansPre = double.NaN;
         if (d > 0) a.Lent += d; else if (d < 0) a.Repaid -= d;
+    }
+
+    /// <summary>貸しの取り立ての移しの前：手元へ残す額（翌月の食の代金と次の税）のために、取り立てが請求 <paramref name="delta"/>（負）と持ち手の貯蓄の小さい方より細る歩を数える。<paramref name="room"/>＝エンジンが取り立ててよいと見た額。</summary>
+    internal static void InvfinRecall(World w, double delta, double room)
+    {
+        _invfinEntries++;
+        if (!InvfinWanted()) return;
+        if (w.WarmupFrozen) return;
+        double held = 0; var home = w.Region;
+        if (home.InvestorPopIndex >= 0 && home.InvestorPopIndex < home.Pops.Count) held = System.Math.Max(0, InvfinSav(home.Pops[home.InvestorPopIndex]));
+        else foreach (var r in w.Regions) foreach (var p in r.Pops) held += System.Math.Max(0, InvfinSav(p));
+        if (room < System.Math.Min(-delta, held)) InvfinNats.GetValue(w, _ => new InvfinNat()).Held++;
     }
 
     /// <summary>BackstopNegativeSavings の移しの前：負の貯蓄の大きさを資本家とそれ以外に積む。</summary>

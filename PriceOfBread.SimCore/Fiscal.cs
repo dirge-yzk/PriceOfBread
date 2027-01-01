@@ -631,7 +631,7 @@ public static class Fiscal
     /// <summary>次の月の頭に取る税のうち、稼ぎによらない分（人頭税・土地税）と、今の稼ぎに掛かる分（所得税・累進税・十分の一税）。領主の取り分も入る。</summary>
     internal readonly record struct TaxAhead(double Fixed, double OnEarned);
 
-    /// <summary>借りを返す時に手元へ残す物（翌月の食の代金と、次の税）を州に 1 回だけ見積もった入れ物。清算の頭・社会移動の上の層の物差し・計器の商人の写しが同じ 1 本を読む。借りの在る層の居る州だけが作る。</summary>
+    /// <summary>借りを返す時に手元へ残す物（翌月の食の代金と、次の税）を州に 1 回だけ見積もった入れ物。清算の頭・社会移動の上の層の物差し・計器の商人の写しと、銀行の貸しの取り立て（Credit.MoveLoans）が同じ 1 本を読む。荷の借りの在る層の居る州と、貸しを取り立てる州だけが作る。</summary>
     internal readonly record struct BillKeep(EconomyStep.NextFood Food, double Mul, double CutFrac, Pop? Lord, double TitheRate)
     {
         internal bool Known => Food.Known;
@@ -645,6 +645,15 @@ public static class Fiscal
 
         /// <summary>州の <paramref name="pop"/> 番目の層が、次の清算の頭で返す荷の代金。</summary>
         internal double Back(World w, Region r, int pop) => r.Pops[pop].BillBack(Food.Of(r, pop), Tax(w, r, pop));
+
+        /// <summary>銀行の貸しの取り立てが、州の <paramref name="pop"/> 番目の層の手元へ残す額＝翌月の食の代金＋次の税。投資家の層は、月の頭に投資の枠が食より先に引かれる（EconomyStep.Run）＝枠を引いた残りで食の代金に届く額を残す。
+        /// 貸しの返しは荷の借りと違って稼ぎの欄から引かれない＝次の税は今の稼ぎの全額に掛かる。</summary>
+        internal double Hold(World w, Region r, int pop)
+        {
+            var t = Tax(w, r, pop); double food = Food.Of(r, pop);
+            if (pop == r.InvestorPopIndex && EconomyStep.CapitalRuns(r, w.Coef)) food /= w.Coef.IndInvestmentFrac.Remaining(1.0);
+            return food + t.Fixed + t.OnEarned;
+        }
 
         /// <summary>次の月の頭の税を、今の稼ぎの欄（清算の頭＝この月の稼ぎ）と今の地代と人数で分けて数える。</summary>
         internal TaxAhead Tax(World w, Region r, int pop)
