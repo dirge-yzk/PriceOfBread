@@ -258,9 +258,7 @@ public class FuelOperatingCostTests
             r.MilitaryScale = 100.0; r.MilitaryScalePeace = 100.0;             // 空軍段まで届く軍needsを注入
             r.MilitaryBudget = 10_000_000; r.MilitaryBudgetCeiling = 10_000_000;
             var oil = r.Markets[Catalog.CrudeOilId];
-            oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId];   // 供給実在ガードは今月のproduced[]（実産出）が満たす
-            // ★2026-08-23（配分＝付加価値×売れる量・均等床撤去）：需要0の原油RGOには労働が行かない＝「原油が産出されている」前提を明示する（旧は床0.15/Nが暗黙に産出させていた）
-            foreach (var pr in r.Producers) if (pr.GoodId == Catalog.CrudeOilId) { pr.LaborWeight = 1e6; pr.Scale = 1.0; }
+            oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId]; oil.LastProduced = 1_000_000;   // (2445) 供給実在ガードは先月の産出が満たす
         }
         var coefOff = new Coefficients();
         var coefOn = new Coefficients { AirFuelRate = 0.5 };
@@ -286,8 +284,7 @@ public class FuelOperatingCostTests
             r.MilitaryScale = 100.0; r.MilitaryScalePeace = 100.0;
             r.MilitaryBudget = 10_000_000; r.MilitaryBudgetCeiling = 10_000_000;
             var oil = r.Markets[Catalog.CrudeOilId];
-            oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId];
-            foreach (var pr in r.Producers) if (pr.GoodId == Catalog.CrudeOilId) { pr.LaborWeight = 1e6; pr.Scale = 1.0; }   // 同上＝原油が産出されている前提
+            oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId]; oil.LastProduced = 1_000_000;   // 同上＝先月に原油が産出されていた前提
         }
         var coefOff = new Coefficients();
         var coefOn = new Coefficients { MotorFuelRate = 0.3 };

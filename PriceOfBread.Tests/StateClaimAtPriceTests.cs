@@ -1,0 +1,316 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>(2445) c392ps 国の月初の請求は今の値段×量で出す：義務教育・健康保険・軍の燃料（輜重と空軍）。事前登録 measurements/m2445_20270101_prereg_ps.txt [3]（G1〜G10）。
+/// 前は教育と保険を〈先月の払い÷先月の支払い率〉で見込み、輜重の燃料は予算の割りの外・空軍の燃料は上限の外だった。
+/// 期待は盤に置いた手の数。この線が足した関数の名は呼ばない＝着手前の木でも同じ試験がビルドでき、赤になる。突然変異は scripts/instruments/c392ps/mut_ps.py。</summary>
+[Collection("Instruments")]   // G9・G10 が計器の口を開け閉めする
+public class StateClaimAtPriceTests
+{
+    const double S = ConsumableFillByNeedTests.S;
+    const double Motor = 0.05, Air = 0.045, Viable = 0.25;   // 輜重と空軍の燃料の率・供給の門（手の数）
+
+    // ===== 教育と薬 =====
+
+    /// <summary>請求の項を全て 0 に消したフランス。兵士の層には学齢の子を置く＝数えれば必要が増える。</summary>
+    static (World W, Region R) Bare()
+    {
+        var sim = new MultiNationSim(Array.ConvertAll(new[] { "フランス", "イギリス" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+        var w = sim.Nations[0].World;
+        w.LastInterestPerMonth = default; w.LastWelfareCostPerMonth = default; w.LastPensionCostPerMonth = default; w.LastTributeOutPerQuarter = 0; w.RecruitBudget = 0;
+        foreach (var x in w.Regions)
+        {
+            x.MilitaryBudget = x.NavalBudget = x.AdminBudget = x.InfraBudget = x.SoldierPayBudget = 0; x.CompulsoryEduFunding = 0; x.InsuranceCoverage = 0;
+            Array.Clear(x.StateSpent);
+            foreach (var p in x.Producers) { p.ConstructionLeft = 0; p.LastCost = p.LastRevenue = 0; }
+        }
+        var r = w.Regions.First(x => x.Pops.Any(p => p.IsSoldier));
+        var child = r.Pops.First(p => p.ClassId == PopClass.Peasant && !p.IsSoldier);
+        foreach (var p in r.Pops) if (p.IsSoldier) { p.Ages = (double[])child.Ages.Clone(); p.Size = child.Size; }
+        Assert.Equal(0.0, Claims(w));
+        return (w, r);
+    }
+
+    static double Claims(World w, double regrow = 1) => Fiscal.MonthClaims(w, regrow, false, 0);
+
+    /// <summary>教育の盤：値段・国の割合・兵士でない層の必要の和・先月に家計が買った量（2 つの階級に分ける・負なら誰も買わず欄が null）・先月の産出・在庫。先月の払いは 7。</summary>
+    static void Edu(World w, Region r, double price, double fund, double need, double bought, double made, double stock = 0)
+    {
+        double kids = r.Pops.Where(p => !p.IsSoldier).Sum(p => p.AgeShare(5, 15) * p.Size);
+        Assert.True(kids > 0 && r.Pops.Where(p => p.IsSoldier).Sum(p => p.AgeShare(5, 15) * p.Size) > 0, "前提が崩れた：学齢の子が居ない");
+        w.Coef.EduPerChild = need / kids;
+        var m = r.Markets[Catalog.EducationId];
+        m.Price = price; m.LastProduced = made; m.Stock = stock; m.PopBought = bought < 0 ? null : new double[PopClass.Count];
+        if (bought > 0) { m.PopBought![0] = 0.25 * bought; m.PopBought[3] = 0.75 * bought; }
+        r.CompulsoryEduFunding = fund; r.StateSpent[(int)TreasuryCat.Education] = 7;
+    }
+
+    [Fact]
+    public void G1_教育の値段が2倍なら請求も2倍()
+    {
+        var (w, r) = Bare();
+        Edu(w, r, 2, 0.5, 30, 4, 1000);
+        Assert.Equal(26.0, Claims(w), 9);   // 2×.5×(30−4)
+        r.Markets[Catalog.EducationId].Price = 4;
+        Assert.Equal(52.0, Claims(w), 9);
+    }
+
+    [Fact]
+    public void G2_先月の産出が0なら教育の請求は0で_産出が戻れば請求も戻る()
+    {
+        var (w, r) = Bare();
+        Edu(w, r, 2, 0.5, 30, 4, 0);
+        Assert.Equal(0.0, Claims(w));
+        r.Markets[Catalog.EducationId].LastProduced = 1000;
+        Assert.Equal(26.0, Claims(w), 9);
+    }
+
+    [Theory]
+    [InlineData(1.0, 7.0, 4.0, 3.0)]     // 欲しい量 3 が残りの 6 より小さい
+    [InlineData(1.0, 24.0, 4.0, 6.0)]    // 欲しい量 20＝残りは 6 まで（売れ残りの在庫 3 は足さない）
+    [InlineData(0.5, 24.0, 4.0, 6.0)]    // 欲しい量 10
+    [InlineData(0.5, 24.0, -1.0, 10.0)]  // 誰も買わなかった月（欄が null）＝欲しい 12・残り 10
+    [InlineData(1.0, 3.0, 4.0, 0.0)]     // 家計が必要より多く買った
+    public void G3_教育の請求は欲しい量と家計の後に残る量の小さいほう(double fund, double need, double bought, double hand)
+    {
+        var (w, r) = Bare();
+        Edu(w, r, 1, fund, need, bought, 10, stock: 3);
+        Assert.Equal(hand, Claims(w), 9);
+    }
+
+    /// <summary>薬の盤：値段 3・専売 .3（行政の足り .5・漏れ .6 → .21）・流通 .1・家計が先月に買った量 50。</summary>
+    static void Med(World w, Region r, double cover)
+    {
+        int g = w.Coef.MedicalGoodId;
+        Assert.True(r.MerchantPopIndex >= 0, "前提が崩れた：商人が居ない");
+        w.Coef.MerchantMargin = 0.1; w.Coef.StateMonopolyLeakMax = 0.6; r.AdminFill = 0.5;
+        r.StateMonopolyMargins = new double[Catalog.Goods.Length]; r.StateMonopolyMargins[g] = 0.3;
+        r.Markets[g].Price = 3; r.Markets[g].PopBought = new double[PopClass.Count]; r.Markets[g].PopBought![1] = 20; r.Markets[g].PopBought![4] = 30;
+        r.InsuranceCoverage = cover;
+    }
+
+    [Fact]
+    public void G4_薬の請求は値段と上乗せと割合と買った量の積で_割合を上げた最初の月から出る()
+    {
+        var (w, r) = Bare();
+        Med(w, r, 0.4);
+        Assert.Equal(78.6, Claims(w), 9);   // 50×3×1.31×.4
+        r.InsuranceCoverage = 0.2;          // 先月の払いは 0 のまま
+        Assert.Equal(39.3, Claims(w), 9);
+        r.InsuranceCoverage = 0; r.StateSpent[(int)TreasuryCat.Welfare] = 7;
+        Assert.Equal(0.0, Claims(w));
+    }
+
+    /// <summary>州の 1 か月を通した国の払いと、その月の値段と量から出る請求（割合を 0 にした時との差）が合う。</summary>
+    [Theory]
+    [InlineData(200.0, 1)]    // 供給が足りる月
+    [InlineData(150.0, 2)]    // 一部だけ取れた月
+    [InlineData(0.001, 0)]    // 供給が尽きた月＝どちらも 0
+    public void G5_教育の払いは量と値段の動かない月の請求と合う(double supply, int kind)
+    {
+        var (r, w) = StateEduDemandTests.OneMonth(supply);
+        double paid = r.StateSpent[(int)TreasuryCat.Education], claim = Diff(w, () => r.CompulsoryEduFunding = 0);
+        var m = r.Markets[Catalog.EducationId];
+        Assert.Equal(kind, paid <= 0 ? 0 : m.LastProduced > m.LastSold * (1 + 1e-9) ? 1 : 2);   // 前提：3 つの盤
+        Assert.True(Math.Abs(claim - paid) <= 1e-9 * Math.Max(paid, 1e-9), $"請求 {claim:R}・払い {paid:R}");
+    }
+
+    [Fact]
+    public void G5b_薬の払いは量と値段の動かない月の請求と合う()
+    {
+        var (r, w) = StateEduDemandTests.Setup(200.0);
+        int g = w.Coef.MedicalGoodId;
+        r.InsuranceCoverage = 0.4; r.AdminFill = 0.5; r.Markets[g].Stock = 1e9;
+        r.StateMonopolyMargins = new double[Catalog.Goods.Length]; r.StateMonopolyMargins[g] = 0.3;
+        EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+        double paid = r.StateSpent[(int)TreasuryCat.Welfare];
+        r.AdminFill = 0.5;   // 専売の届く率は月の頭の行政の足りで決まる
+        double claim = Diff(w, () => r.InsuranceCoverage = 0);
+        Assert.True(paid > 0, "前提が崩れた：薬が売れていない");
+        Assert.True(Math.Abs(claim - paid) <= 1e-9 * paid, $"請求 {claim:R}・払い {paid:R}");
+    }
+
+    static double Diff(World w, Action off) { double a = Claims(w); off(); return a - Claims(w); }
+
+    [Fact]
+    public void G8_教育と薬の請求は先月の支払い率に依らず_工場の材料と補助だけが割り戻される()
+    {
+        var (w, r) = Bare();
+        Edu(w, r, 2, 0.5, 30, 4, 1000); Med(w, r, 0.4);
+        r.StateSpent[(int)TreasuryCat.Welfare] = 7; r.StateSpent[(int)TreasuryCat.FactoryBuild] = 8; r.StateSpent[(int)TreasuryCat.Subsidy] = 2;
+        Assert.Equal(26 + 78.6 + 10, Claims(w), 9);
+        Assert.Equal(26 + 78.6 + 40, Claims(w, 4), 9);   // 先月の率 .25
+    }
+
+    // ===== 軍の燃料 =====
+
+    static World Nation()
+    {
+        var sim = new MultiNationSim(WorldData.Nations(), 4242, _ => new UtilityAgent());
+        sim.StepQuarter();
+        return sim.Nations.Select(n => n.World).First(w => Instruments.NameOf(w) == "フランス");
+    }
+
+    /// <summary>戦時の倍率 war・陸の予算 budget×u の盤（値段 .01 倍＝値段の門 1・市場は山積み・武器庫は空）。crudeLast＝先月の原油の産出。crudeNow＝今月の産出を門の上へ押す。</summary>
+    static (World W, Region R, double U, double Crude) Arms(double war, double budget, double crudeLast, bool crudeNow = false)
+    {
+        var w = Nation(); var r = w.Region;
+        double u = ArmsOn(r, w.Coef, war, budget, crudeLast);
+        if (crudeNow) PushCrude(r);
+        return (w, r, u, r.Markets[Catalog.CrudeOilId].Price);
+    }
+
+    /// <summary>今月の原油の産出も門の上へ押す（着手前の式は今月の産出を読む＝着手前の木でも燃料を買う盤になる）。</summary>
+    static void PushCrude(Region r) { foreach (var pr in r.Producers.Where(p => p.GoodId == Catalog.CrudeOilId)) { pr.LaborWeight = 1e6; pr.Scale = 1.0; pr.Productivity *= 20.0; pr.Output = 1000.0; } }
+
+    static double ArmsOn(Region r, Coefficients c, double war, double budget, double crudeLast)
+    {
+        ConsumableFillByNeedTests.Arm(r, c, war, supply: 1000.0, held: 0.0);
+        foreach (var (g, rate, _) in ConsumableFillByNeedTests.Land) r.Markets[g].Stock = S * rate * 1000.0;
+        double u = 0.01 * r.PriceLevel * S;
+        r.MilitaryBudget = r.MilitaryBudgetCeiling = budget * u; r.NavalOrder = null;
+        var m = r.Markets[Catalog.CrudeOilId];
+        m.Price = 0.01 * Catalog.RefPrices[Catalog.CrudeOilId] * r.PriceLevel; m.Stock = 1e9; m.LastProduced = crudeLast;
+        return u;
+    }
+
+    static double ArmyPaid(Region r) => r.StateSpent[(int)TreasuryCat.Army] - r.SoldierPayBudget;
+
+    [Fact]
+    public void G6a_輜重の燃料を含めた陸の払いは予算ちょうどで越えない()
+    {
+        var (w, r, u, _) = Arms(3.0, 9.0, 1e6, crudeNow: true);
+        EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+        Assert.True(Math.Abs(ArmyPaid(r) - 9.0 * u) <= 1e-9 * 9.0 * u, $"陸の払い {ArmyPaid(r) / u:R}・予算 9");
+    }
+
+    /// <summary>全ての発見が済み・武器庫が空・値段が参照の 2.5 倍（門 .5）・平時。予算＝基本段＋輜重の燃料＋上位＋最上位＋空軍（燃料を含む）の半分、どれも望む量の費用。</summary>
+    [Fact]
+    public void G6b_空軍の段まで届く予算でも陸の払いは予算ちょうどで越えない()
+    {
+        var w = Nation(); var r = w.Region; var c = w.Coef;
+        Array.Fill(w.Discovered!, true); r.Discovered = w.Discovered;
+        c.ArmsWarWearScale = 0.0; r.MilitaryScalePeace = r.MilitaryScale = S; r.MilitaryWarMultLast = 1.0; r.NavalOrder = null;
+        var goods = c.MilitaryGoods.Concat(c.MilitaryQualityGoods).Concat(c.MilitaryTier3Goods).Concat(c.MilitaryAirGoods).Append(Catalog.CrudeOilId).Distinct().ToArray();
+        r.ArmsStock = goods.ToDictionary(g => g, _ => 0.0);
+        foreach (int g in goods) { r.Markets[g].Price = 2.5 * Catalog.RefPrices[g] * r.PriceLevel; r.Markets[g].Stock = 1e9; }
+        r.Markets[Catalog.CrudeOilId].LastProduced = 1e6; PushCrude(r);
+        double Want(int[] gs, double[] rates, double wear) => gs.Select((g, b) => Array.IndexOf(c.FleetGoodIds, g) >= 0 ? 0.0 : 0.5 * S * rates[b] / wear * r.Markets[g].Price).Sum();
+        double fuel = 0.5 * S * r.Markets[Catalog.CrudeOilId].Price;
+        double budget = Want(c.MilitaryGoods, c.MilitaryRates, 1.0) + Motor * fuel + Want(c.MilitaryQualityGoods, c.MilitaryQualityRates, 0.02) + Want(c.MilitaryTier3Goods, c.MilitaryTier3Rates, 0.02)
+                      + 0.5 * (Want(c.MilitaryAirGoods, c.MilitaryAirRates, 1.0) + Air * fuel);
+        r.MilitaryBudget = budget; r.MilitaryBudgetCeiling = 1e3 * budget;
+        EconomyStep.Run(r, c, 1.0, w.Bank, w);
+        foreach (int g in goods) if (r.Markets[g].LastDemand > 0) Assert.Equal(1.0, r.Markets[g].LastRation.Value, 12);   // 前提：市場は足りている
+        Assert.True(Math.Abs(ArmyPaid(r) - budget) <= 1e-9 * budget, $"陸の払い {ArmyPaid(r):R}・予算 {budget:R}");
+    }
+
+    /// <summary>先月の産出が門のすぐ上の盤と、輜重の門のすぐ下・空軍の門ちょうど（越えない）の盤。上限（必要額）・見積もり（予算÷MilitaryAffordRaw）・発注の燃料の分が手の数と合う。予算は十分＝必要を全部注文する。</summary>
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(3.0)]
+    public void G7_上限と見積もりと発注は先月の産出の門で同じ燃料を数える(double war)
+    {
+        (double Need, double Est, double Order, double Price) One(double crudeLast)
+        {
+            var (w, r, u, p) = Arms(war, 1e6, crudeLast);
+            double need = EconomyStep.MilitaryProcurementNeed(r, w.Coef);
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            Assert.Equal(1.0, r.Markets[Catalog.CrudeOilId].LastRation.Value, 12);
+            return (need, 1e6 * u / r.MilitaryAffordRaw, r.Markets[Catalog.CrudeOilId].LastDemand, p);
+        }
+        var none = One(0.0); var below = One(Viable * Air * S * war); var above = One(Viable * Motor * S * war * 1.000001);
+        double unit = S * war * none.Price;
+        Assert.Equal(Motor + Air, (above.Need - none.Need) / unit, 7);
+        Assert.Equal(Motor, (above.Est - none.Est) / unit, 7);
+        Assert.Equal(Motor + Air, (above.Order - none.Order) / (S * war), 7);
+        Assert.Equal(0.0, below.Need - none.Need); Assert.Equal(0.0, below.Est - none.Est); Assert.Equal(0.0, below.Order - none.Order);
+    }
+
+    /// <summary>発注の門が読むのは先月の産出：先月だけ門の上なら注文が立ち、今月だけ門の上なら立たない（月初の必要額と同じ読み）。</summary>
+    [Fact]
+    public void G7b_発注の門は先月の産出を読み_今月の産出では開かない()
+    {
+        double Extra(double crudeLast, bool now)
+        {
+            double One(double budget)
+            {
+                var (w, r, _, _) = Arms(3.0, budget, crudeLast, now);
+                EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+                double made = r.Markets[Catalog.CrudeOilId].LastProduced, gate = Viable * Air * 3.0 * S;
+                Assert.True(now ? made > Viable * Motor * 3.0 * S : made <= gate, $"前提が崩れた：今月の産出 {made}・門 {gate}");
+                return r.Markets[Catalog.CrudeOilId].LastDemand;
+            }
+            return (One(1e6) - One(0.0)) / (3.0 * S);
+        }
+        Assert.Equal(Motor + Air, Extra(1e6, false), 7);
+        Assert.Equal(0.0, Extra(0.0, true));
+    }
+
+    // ===== 計器 =====
+
+    static (string[] Head, List<string[]> Rows) Table(string name, ulong seed, Action<MultiNationSim> play)
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_c392ps_" + Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*"); Instruments.SelectTables(name + "_s");
+        try
+        {
+            var sim = new MultiNationSim(WorldData.Nations(), seed, _ => new NullAgent()) { DiplomacyFrozen = true };
+            Instruments.Phase(sim, seed, "open");
+            try { play(sim); } finally { Instruments.Close(sim); }
+            var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"{name}_s{seed}.tsv"));
+            return (lines[0].Split('\t'), lines.Skip(1).Select(l => l.Split('\t')).ToList());
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    static double D(string x) => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture);
+
+    [Fact]
+    public void G9_計器の請求の項の和は本体の和と合い_教育と薬の列が出る()
+    {
+        var (h, rows) = Table("fiscal", 4242, sim =>
+        {
+            for (int q = 0; q < 2; q++)
+            {
+                foreach (var n in sim.Nations)
+                {
+                    var w = n.World;
+                    w.EducationLaw = EducationLaw.Compulsory; w.EducationSpending = 1.0; w.Policy.EducationSpendingTarget = 1.0;
+                    w.SocialSecurityLaw = SocialSecurityLaw.Pension; w.SocialSecurity = 1.0; w.Policy.SocialSecurityTarget = 1.0;
+                }
+                sim.StepQuarter(); Instruments.Quarter(sim, 4242, q);
+            }
+        });
+        int C(string n) { int i = Array.IndexOf(h, n); Assert.True(i >= 0, $"列 {n} が無い"); return i; }
+        int edu = C("claimEducationPerMonth"), med = C("claimMedicineSubsidyPerMonth"), tot = C("claimTotalPerMonth"), gap = C("claimItemGapPerMonth");
+        Assert.True(rows.Count > 0);
+        foreach (var x in rows) Assert.True(Math.Abs(D(x[gap])) <= 1e-9 * Math.Max(1.0, D(x[tot])), $"項の和と本体の差 {x[gap]}（和 {x[tot]}）");
+        Assert.True(rows.Any(x => D(x[edu]) > 0) && rows.Any(x => D(x[med]) > 0), "前提が崩れた：教育か薬の請求が 1 度も正でない");
+    }
+
+    /// <summary>発注の写し（armsfill_s）も燃料を割りの分母に数える。手の数：f＝.05×原油の参照の値段、必要 N＝4.3992＋f、上乗せ X＝6.242＋2f、小銃の発注÷平時の必要＝1＋2×(9−N)÷X。</summary>
+    [Fact]
+    public void G10_計器の発注の写しも燃料と予算を分け合う()
+    {
+        Region r = null!;
+        var (h, rows) = Table("armsfill", 4242, sim =>
+        {
+            sim.StepQuarter();
+            var w = sim.Nations.Select(n => n.World).First(x => Instruments.NameOf(x) == "フランス"); r = w.Region;
+            Instruments.PriceStep(w, 1.0, 1.0, 0.0, 0.0, 0.0, early: true);   // 計器の値段の門が読む〈締めの物価〉を、発注の時の州の物価にそろえる
+            ArmsOn(r, w.Coef, 3.0, 9.0, 1e6);
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            Instruments.Quarter(sim, 4242, 100);
+        });
+        var row = rows.Single(x => x[0] == "q100" && x[2] == "フランス");
+        double f = Motor * Catalog.RefPrices[Catalog.CrudeOilId], need = 4.3992 + f, extra = 6.242 + 2 * f, hand = 1 + 2 * (9 - need) / extra;
+        Assert.Equal(hand, r.ArmsStock![Catalog.RifleId] / S, 4);                       // エンジン（武器庫は空から＝中身がその月の納入）
+        Assert.Equal(r.ArmsStock[Catalog.RifleId] / S, D(row[Array.IndexOf(h, "rifleOrderQty")]) / S, 9);
+    }
+}

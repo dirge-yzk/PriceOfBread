@@ -7,6 +7,9 @@ public static partial class Instruments
     sealed class ArmsSink { public System.IO.StreamWriter? W; public bool Header; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, ArmsSink> ArmsSinks = new();
 
+    /// <summary>(2445) 首都の、月の決算の頭の原油の産出（先月の産出＝軍の燃料の門が読む値）。計器だけ・セーブに載らない。</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, System.Runtime.CompilerServices.StrongBox<double>> ArmsCrudes = new();
+
     /// <summary>(2438) 首都の軍需の財の、月の決算が使った値段（財の番号ごと・写していない財は非数）。四半期の末の値段は清算の後に 1 か月歩いた物＝決算の発注の写しには使えない。計器だけ・セーブに載らない。</summary>
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, double[]> ArmsPxs = new();
 
@@ -16,6 +19,7 @@ public static partial class Instruments
         if (!Tg.Arms || w.Regions.Count == 0 || !ReferenceEquals(w.Regions[0], r)) return;
         var px = ArmsPxs.GetValue(r, static x => { var a = new double[x.Markets.Length]; System.Array.Fill(a, double.NaN); return a; });
         foreach (int g in w.Coef.MilitaryGoods) if (g >= 0 && g < px.Length) px[g] = r.Markets[g].Price;
+        if (Catalog.CrudeOilId < px.Length) { px[Catalog.CrudeOilId] = r.Markets[Catalog.CrudeOilId].Price; ArmsCrudes.GetOrCreateValue(r).Value = r.Markets[Catalog.CrudeOilId].LastProduced; }
     }
 
     /// <summary>最後の月の決算が使った値段（控えが無ければ今の値段）。</summary>
@@ -72,20 +76,28 @@ public static partial class Instruments
         // 支払能力（(2347)(2367) 平時の必要のうち値段の門を通した望む量の費用を先に賄い、武器庫の財の戦時の上乗せの望む量は残りで買う＝式の写し）
         double needCost = 0, warCost = 0;
         var gates = new double[nb];
+        double GateOf(int gid, double p)   // 値段の門（式の写し）
+        {
+            double rp = gid < Catalog.RefPrices.Length ? Catalog.RefPrices[gid] * priceLevel : 0.0;
+            if (!(rp > eps)) return 1.0;
+            double a = c.FactoryBuildAfford(System.Math.Max(p, eps), rp);
+            return a > 0 && a <= 1 ? 1.0 - 1.0 * (1.0 - a) : 1.0;
+        }
         for (int b = 0; b < nb; b++)
         {
             if (!land[b]) continue;
             int gid = c.MilitaryGoods[b];
-            double p = ArmsPx(cap, gid), rp = gid < Catalog.RefPrices.Length ? Catalog.RefPrices[gid] * priceLevel : 0.0;
-            // 値段の門（式の写し）
-            gates[b] = 1.0;
-            if (rp > eps)
-            {
-                double a = c.FactoryBuildAfford(System.Math.Max(p, eps), rp);
-                gates[b] = a > 0 && a <= 1 ? 1.0 - 1.0 * (1.0 - a) : 1.0;
-            }
+            double p = ArmsPx(cap, gid);
+            gates[b] = GateOf(gid, p);
             needCost += scalePeace * rate[b] * p * gates[b];
             if (b < c.MilitaryWearRatesPerMonth.Length && c.MilitaryWearRatesPerMonth[b] < 1.0) warCost += (scale - scalePeace) * rate[b] * p * gates[b];
+        }
+        // (2445) 輜重の燃料も同じ割りの分母に入る（先月の原油の産出が必要の 0.25 倍を越える月だけ・式の写し）
+        double crudeMade = ArmsCrudes.TryGetValue(cap, out var box) ? box.Value : Catalog.CrudeOilId < ng ? cap.Markets[Catalog.CrudeOilId].LastProduced : 0.0;
+        if (scale * c.MotorFuelRate > 0 && crudeMade > Colonial.OilViableProductionFrac * scale * c.MotorFuelRate)
+        {
+            double p = ArmsPx(cap, Catalog.CrudeOilId), fuel = c.MotorFuelRate * p * GateOf(Catalog.CrudeOilId, p);
+            needCost += scalePeace * fuel; warCost += (scale - scalePeace) * fuel;
         }
         double needShare = needCost > eps ? System.Math.Min(1.0, cap.MilitaryBudgetCeiling / needCost) : 0.0;
         double warShare = warCost > eps ? System.Math.Min(1.0, System.Math.Max(0.0, cap.MilitaryBudgetCeiling - needCost) / warCost) : 0.0;

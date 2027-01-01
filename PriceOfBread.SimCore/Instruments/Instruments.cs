@@ -43,14 +43,14 @@ public static partial class Instruments
     {
         Interest, Welfare, Pension, TributeOutQ, RecruitQ, TradePolicy, PortQ,
         Army, Navy, Admin, Infra, SoldierPay,
-        LastEducation, LastWelfare, LastFactoryBuild, LastSubsidy, StateConstruction, StateLoss, Count,
+        Education, MedicineSubsidy, LastFactoryBuild, LastSubsidy, StateConstruction, StateLoss, Count,
     }
     static readonly string[] ItemNames =
     [
         "claimInterestPerMonth", "claimWelfarePerMonth", "claimPensionPerMonth", "claimTributeOutAtQuarterEnd", "claimRecruitAtQuarterEnd",
         "claimTradePolicyPerMonth", "claimPortAtQuarterEnd",
         "claimArmyPerMonth", "claimNavyPerMonth", "claimAdminPerMonth", "claimInfraPerMonth", "claimSoldierPayPerMonth",
-        "claimLastMonthEducationPerMonth", "claimLastMonthWelfareSubsidyPerMonth", "claimLastMonthFactoryBuildPerMonth", "claimLastMonthSubsidyPerMonth", "claimStateConstructionPerMonth", "claimStateLossPerMonth",
+        "claimEducationPerMonth", "claimMedicineSubsidyPerMonth", "claimLastMonthFactoryBuildPerMonth", "claimLastMonthSubsidyPerMonth", "claimStateConstructionPerMonth", "claimStateLossPerMonth",
     ];
     const int NC = PopClass.Count;
     const int NCat = (int)TreasuryCat.Count;
@@ -338,7 +338,7 @@ public static partial class Instruments
         if (Live(w) is not { } st) return;
         st.Claim[(int)it] += amount;
     }
-    /// <summary>州ごとの請求の足し算（予算・工事の列・先月の区分つきの支出を先月の r で割り戻した額）。</summary>
+    /// <summary>州ごとの請求の足し算（予算・教育と薬の今の値段の請求・先月の工場の材料と補助を先月の r で割り戻した額）。</summary>
     internal static void ClaimRegion(World w, Region r, double regrow, bool payQuarter, double portThr)
     {
         if (Live(w) is not { } st) return;
@@ -346,8 +346,8 @@ public static partial class Instruments
         if (payQuarter) c[(int)Item.PortQ] += w.PortStateRequest(r, portThr);
         c[(int)Item.Army] += r.MilitaryBudget; c[(int)Item.Navy] += r.NavalBudget; c[(int)Item.Admin] += r.AdminBudget; c[(int)Item.Infra] += r.InfraBudget;
         c[(int)Item.SoldierPay] += r.SoldierPayBudget;
-        c[(int)Item.LastEducation] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]);
-        c[(int)Item.LastWelfare] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare]);
+        c[(int)Item.Education] += Fiscal.EducationClaim(w, r);
+        c[(int)Item.MedicineSubsidy] += Fiscal.MedicineClaim(w, r);
         c[(int)Item.LastFactoryBuild] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]);
         c[(int)Item.LastSubsidy] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]);
         // AdminBudget〔履歴 Instruments.cs#122〕

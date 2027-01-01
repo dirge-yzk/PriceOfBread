@@ -85,7 +85,8 @@ public class WarConsumableScreenTests
             r.Markets[Catalog.CrudeOilId].LastProduced = 1e6;   // 原油の産出は供給の門の上
             double Want(int[] gs, double[] rates, double wear) => gs.Select((g, b) => Array.IndexOf(c.FleetGoodIds, g) >= 0 ? 0.0 : Gate * S * rates[b] / wear * r.Markets[g].Price).Sum();
             r.MilitaryAffordRaw = 1.0;   // 基本段の割りは 1
-            r.MilitaryBudget = Want(c.MilitaryGoods, c.MilitaryRates, 1.0) + q * Want(c.MilitaryQualityGoods, c.MilitaryQualityRates, Wear) + t * Want(c.MilitaryTier3Goods, c.MilitaryTier3Rates, Wear)
+            r.MilitaryBudget = Want(c.MilitaryGoods, c.MilitaryRates, 1.0) + Gate * S * c.MotorFuelRate * r.Markets[Catalog.CrudeOilId].Price   // (2445) 輜重の燃料も基本段の払いに入る
+                + q * Want(c.MilitaryQualityGoods, c.MilitaryQualityRates, Wear) + t * Want(c.MilitaryTier3Goods, c.MilitaryTier3Rates, Wear)
                 + a * (Want(c.MilitaryAirGoods, c.MilitaryAirRates, 1.0) + Gate * S * c.AirFuelRate * r.Markets[Catalog.CrudeOilId].Price);
             typeof(GameViewModel).GetMethod("RefreshArmyNeeds", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(vm, []);
             ArmyNeedRow Row(string key) => vm.ArmyNeeds.Single(x => x.Key == key);

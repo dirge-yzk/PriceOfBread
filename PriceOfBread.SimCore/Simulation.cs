@@ -1800,7 +1800,7 @@ public sealed class Simulation
         World.Cost[CostLedger.ReliefPops] += relief.SeenPops;   // 計算量の台帳：月初の給付の層
         bool payQuarter = World.IsQuarterEndMonth;
         double portThr = payQuarter ? World.PortThroughputTotal() : 0;   // portThr〔履歴 Simulation.cs#233〕
-        // 先月の区分つき StateSpent で見込む行（義務教育・健康保険・工場の材料・民営の補助）は先月の r で払った額＝請求へ戻すには先月の r で割る
+        // 先月の区分つき StateSpent で見込む行（工場の材料・民営の補助）は先月の r で払った額＝請求へ戻すには先月の r で割る
         //   （この時点の FiscalFundingRatio＝先月の r。先月 0 なら先月は払っていない＝見込みも 0）。
         double lastRate = World.FiscalFundingRatio.Value;
         double regrow = lastRate > 0 ? 1.0 / lastRate : 0.0;
@@ -1810,6 +1810,7 @@ public sealed class Simulation
         // SoldierPayBudget〔履歴 Simulation.cs#235〕
         // 一覧 Region.StateSites＝工事中か BuiltScale>1e-9 の生産者を州の生産者の順に。〔履歴 Simulation.cs#236〕
         foreach (var r in World.Regions) World.Cost[CostLedger.ClaimProducers] += r.StateSites!.Length;   // 計算量の台帳（診断）：請求で見る生産者＝国営持分の請求の一覧
+        Fiscal.CountClaimPops(World, 1);
         if (Instruments.On) { Instruments.ClaimsMonth(World, regrow, payQuarter, portThr); Instruments.ReliefMonth(World, relief); }
         double payable = Math.Max(0, World.Treasury.Value) + World.LastRevenuePerMonth.Value;
         // ＞0＝ r＝1 の月の余剰（減債の原資＝Fiscal）・＜0＝払えない請求（＋借越）。負の国庫（記録されない当座借越）は余剰から先に埋める
