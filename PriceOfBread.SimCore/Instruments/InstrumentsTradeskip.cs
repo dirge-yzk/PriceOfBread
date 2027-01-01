@@ -424,7 +424,7 @@ public static partial class Instruments
                 if (x.Shut) { c[20]++; if (x.Cheaper > 1e-12) { c[21]++; c[22] += x.Cheaper * Catalog.RefPrices[x.G]; } if (x.Open > 0) c[23]++; }
                 if (!x.Lowered) continue;
                 if (x.Moved || x.M.Stock != x.Stock || x.M.LastExport != x.Export) { c[16]++; continue; }
-                var h = Hist[(x.One ? 0 : 2) + (gd.Tier == GoodTier.Staple ? 0 : 1)]; int b = (int)System.Math.Floor(100 * System.Math.Log(x.PriceNext / x.Pay)); h[b] = h.GetValueOrDefault(b) + 1;
+                var h = Hist[(x.One ? 0 : 2) + (gd.Tier == GoodTier.Staple ? 0 : 1)]; int b = (int)System.Math.Floor(100 * DetMath.Log(x.PriceNext / x.Pay)); h[b] = h.GetValueOrDefault(b) + 1;
             }
             foreach (var n in nations)
                 foreach (var r in n.World.Regions)

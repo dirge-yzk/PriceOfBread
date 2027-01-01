@@ -118,7 +118,8 @@ public class PriceAfterClearingTests
     }
 
     /// <summary>G4：財のループの途中で歩かない。清算の順（値段÷重さの高い順）の先頭・真ん中・末尾の財を同じ盤に並べ、どの財も〈歩の前の値段で払い、清算の後の在庫で歩く〉。
-    /// ループの途中で全ての財を歩かせると、まだ清算していない財が荷の着く前の在庫で歩き、歩いた後の値段で払う。⚠突然変異：ループの真ん中で歩く → 赤。</summary>
+    /// ループの途中で全ての財を歩かせると、まだ清算していない財が荷の着く前の在庫で歩き、歩いた後の値段で払う。⚠突然変異：ループの真ん中で歩く → 赤。
+    /// (2448) 4 倍の値段の州へ満額の荷が着くと、先の値段が払いを割る＝先読みが切る盤。売り手は〈先の値段＝払い〉まで単価を下げ（許し 3%）、量はその単価での売り手の側（産出 900×単価−需要 1000）。だから代金は、着いた量からこの式で戻した単価×量。</summary>
     [Fact]
     public void G4_どの順の財も清算の前の値段で払い後の在庫で歩く()
     {
@@ -134,9 +135,12 @@ public class PriceAfterClearingTests
         {
             string n = Catalog.Goods[pick[i]].Name; var m = t.Markets[pick[i]]; Assert.True(m.LastImport > 50, $"盤の前提：{n} の荷が動かない（{m.LastImport}）"); Assert.True(Math.Abs(After(b, t, pick[i], pt[i]) / before[i] - 1) > 0.01, $"盤の前提：{n} の清算の前と後が分かれない");
             Same(After(b, s, pick[i], ps[i]), s.Markets[pick[i]].Price, $"売り手の{n}"); Same(After(b, t, pick[i], pt[i]), m.Price, $"買い手の{n}");
-            paid += m.LastImport * pt[i];
+            double rp = Rp(t, pick[i]), k = Rp(s, pick[i]) * b.Fx(s) / (rp * b.Fx(t)), unit = (m.LastImport + 1000) * k / 900, lo = 1000.0 / 900 * k, hi = 4.0;   // 単価（買い手の基準の倍）。lo＝売り手の側が 0 を離れる所。必要の側は 1000＋1000÷√単価（盤に作り手が居ない＝来月の産出の見込み 0）・残りは 2600−目標 1000
+            for (int j = 0; j < 60; j++) { double u = (lo + hi) / 2, x = Math.Min(900 * u / k - 1000, 1000 + 1000 / Math.Sqrt(u)); if (Walk(b.Nation(t).Coef, pt[i], 1000, 200, x, 0, rp) >= u * rp) lo = u; else hi = u; }
+            Assert.True(900 * lo / k - 1000 < Math.Min(1600, 1000 + 1000 / Math.Sqrt(lo)), $"盤の前提：{n} の量が売り手の側で決まらない（単価 {lo}・着いた量 {m.LastImport}）"); Assert.True(Math.Abs(unit / lo - 1) < 0.031, $"{n} の単価 {unit}・手の数 {lo}"); Assert.InRange(m.Price / (unit * rp), 0.97, 1.031);
+            paid += m.LastImport * unit * rp;
         }
-        Same(paid, t.MerchantPop!.Debt.Value, "荷の代金（売り手が 1 人で距離の費用が 0＝買い手の、歩の前の値段）");
+        Same(paid, t.MerchantPop!.Debt.Value, "荷の代金（売り手が 1 人で距離の費用が 0＝払いは単価そのもの）");
     }
 
     /// <summary>生きた市場（役務を除く・だけ）の数。</summary>
@@ -194,14 +198,16 @@ public class PriceAfterClearingTests
         var one = Gold(1.0); var two = Gold(2.0); for (int i = 0; i < one.Length; i++) Same(one[i], two[i], $"金建ての数 {i}");
     }
 
-    /// <summary>G7：清算の買い手の先読みが、着いた後の在庫で見込んだ値段＝歩が書いた値段（ビットで同じ）。先読みで止まる盤では、書いた値段が払いの 0.97 倍を割らない。</summary>
+    /// <summary>G7：清算の買い手の先読みが、着いた後の在庫で見込んだ値段＝歩が書いた値段（ビットで同じ）。先読みで止まる盤では、書いた値段が払いの 0.97 倍を割らない。
+    /// (2448) 売り手は言い値 8.5 まで下げ、荷は〈次の月末の値段が 8.5 になる量〉まで着く（前は払い 17 の所で止まる 50〜100）。</summary>
     [Fact]
     public void G7_先読みの見込んだ値段と歩の書いた値段は同じ()
     {
         var (b, s, t) = Two(); Put(t, b.G, 20.0, 1000, 0, 0); Put(s, b.G, 0.5, 0, 1000, 1e9); b.Sim.Coef.TransportWeightMarginScale = 40.0; double f40 = b.F(s, t, false); b.Sim.Coef.TransportWeightMarginScale = 40.0 * (20.0 / 17 - 1) / (f40 - 1);
         b.M(s).Price = 8.5 * Rp(t, b.G) * b.Fx(t) / b.Fx(s);
         var m = b.M(t); var ahead = new MarketFlow.Ahead(); ahead.Begin(new MarketFlow.GoodsK(b.Nation(t).Coef), m, Rp(t, b.G));
-        b.Step(); Assert.InRange(m.LastImport, 50, 100);   // 盤の前提：必要の側（約 2 か月分）でなく先読みで止まる（T3 と同じ盤）
+        double p0 = m.Price, lo = 0, hi = 1300, rp = Rp(t, b.G); for (int i = 0; i < 60; i++) { double x = (lo + hi) / 2; if (Walk(b.Nation(t).Coef, p0, 1000, 0, x, 0, rp) >= 8.5 * rp) lo = x; else hi = x; }
+        b.Step(); Assert.True(lo > 100 && lo < 1000, $"盤の前提：手の量 {lo}"); Assert.InRange(m.LastImport / lo, 0.94, 1.06); Same(8.5 * rp, t.MerchantPop!.Debt.Value / m.LastImport, "払い＝言い値");   // 必要の側（約 1.3 か月分）でなく先読みで止まる
         double want = ahead.PriceAt(m.Stock);
         Assert.True(BitConverter.DoubleToInt64Bits(want) == BitConverter.DoubleToInt64Bits(m.Price), $"先読み {want:R}・歩 {m.Price:R}");
         Assert.True(m.Price >= 0.97 * t.MerchantPop!.Debt.Value / m.LastImport, "書いた値段が払いを割った");

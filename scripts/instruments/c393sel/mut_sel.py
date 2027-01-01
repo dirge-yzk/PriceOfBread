@@ -5,6 +5,7 @@ T, OUT, ONLY = sys.argv[1], sys.argv[2], set(sys.argv[3:])
 assert os.path.basename(T.rstrip('/\\')) == 'c393sel_mut', '使い捨ての木の名でない'
 BM = 'PriceOfBread.SimCore/BilateralMarket.cs'; TS = 'PriceOfBread.SimCore/Instruments/InstrumentsTradeskip.cs'; NEW, UN = 'SellerPriceDownTests', 'SellerUnmetPotentialTests'
 CUT = 'bool cut = byAhead && X < qY;'
+PA, SP = 'PriceAfterClearingTests', 'ClearingScopePriceTests'; TOP = 'unitA = Math.Min(lp, double.IsPositiveInfinity(secondDelA) ? lp : secondDelA);'
 NEED = 'double need = M.TargetStock + M.LastDemand * root - made, pay = PayOf(u / Fac, Duty, Fr, PortT, PortS, Fx), sell = SellSide(Ms, u, RpS, Left);'
 M = [
  ('m00', '何も変えない対照', NEW, [], ''), ('u00', '何も変えない対照（通らなかった量）', UN, [], ''),
@@ -31,6 +32,12 @@ M = [
  ('u2', '行の終わりに、海で通った量を引いた残りまで縮める', UN, [(BM, 'int rmN = 0; double wantSellQ = 0,', 'var pk = new List<(int S, double Q, double W, double H)>(); double seaQ0 = 0, stock0 = m.Stock; int rmN = 0; double wantSellQ = 0,'),
    (BM, 'wantSellQ += q; wantSellPay += q * unitP; }', 'wantSellQ += q; wantSellPay += q * unitP; pk.Add((ps, q, q * potW, q * potW * ks.SeaKm(pn, t, rowBase + pn))); }'), (BM, '                    left[bestA] -= qA;\n', '                    left[bestA] -= qA; if (seaA) seaQ0 += qA;\n'),
    (BM, '                if (ts is not null) ts.Exit(tsWhy);\n', '                if (wantSellQ > 0) { double lack = Math.Max(0, wantStock - stock0 - seaQ0); if (wantSellQ > lack) { double cut9 = 1 - lack / wantSellQ; foreach (var (s9, q9, w9, h9) in pk) { seaWant[s9] -= q9 * cut9; seaWantW[s9] -= w9 * cut9; seaWantH[s9] -= h9 * cut9; } } }\n                if (ts is not null) ts.Exit(tsWhy);\n')], 'U2_'),
+ ('v00', '何も変えない対照（値段の歩）', PA, [], ''), ('w00', '何も変えない対照（覚えの単価）', SP, [], ''),
+ ('v01', '下げる枝を消す（値段の歩）', PA, [(BM, CUT, 'bool cut = false;')], 'G4_ G7_'),
+ ('v02', '財のループの真ん中で歩く', PA, [(BM, 'for (int gIdx = 0; gIdx < gc; gIdx++)\n        {', 'for (int gIdx = 0; gIdx < gc; gIdx++)\n        {\n            if (gIdx == gc / 2) PrepNations(nations, i => nations[i].StepGoodsPrices());')], 'G4_'),
+ ('w01', '下げる枝を消す（覚えの単価）', SP, [(BM, CUT, 'bool cut = false;')], '覚えだけの行でも'),
+ ('w02', '単価の上の端を自州価格の 0.9 倍', SP, [(BM, TOP, TOP.replace('Min(lp,', 'Min(0.9 * lp,').replace('? lp :', '? 0.9 * lp :'))], '覚えだけの行の単価は'),
+ ('w03', '単価を最良の着値で取る', SP, [(BM, TOP, 'unitA = bestDelA;')], '覚えだけの行の単価は'),
 ]
 def rd(p): return open(os.path.join(T, p), 'rb').read()
 def wr(p, b): open(os.path.join(T, p), 'wb').write(b)
