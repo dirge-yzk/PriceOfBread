@@ -86,3 +86,44 @@
 [11] 一掃の名簿：挙動の行 77・97・189・213・250・251・349・350・492〜494・496 は別の線の物＝触れない。
 [12] 入れない物：理論の値段の式・国の請求の単価・値段の帯・輸入の買い方・船と運賃・App。
 予言した赤・見た赤のまま合流へ出さない。
+
+==== 追記（2027-01-01・後半・腕の前の反証役の点検への答え。フルスイートと世界の走りの前に書いた） ====
+点検の高は 0 件・中は 4 件・低は 4 件。中は 4 件とも反映する。
+
+[13] 世界の値段の平均の時点（中①・形の足し）
+  平均（InternationalMarket.Price）は、財のループの頭＝歩く前の州の値段から取っていた。歩が清算の後へ移ったので、州の値段と 1 歩ずれる。読み手＝AI の国営の着工（SelfPlay.FacilityBuildScore の州の値段の比と世界の値段の比）・生産の画面の率・値段の表（MarketTables・TradeTables）・銀の値段の予備・計器 trstat_s。
+  直し：平均を取る所を、歩の直後へ移す（BilateralMarket.SetWorldPrices・歩と同じ行で呼ぶ）。重さ（需要＋産出）・為替・州の足す順・正の値段だけを足す規則は同じ。〈つながる州に正の値段が 1 つも無い財は清算しない〉の判定はループに残す。需要と産出は清算が書かない＝重さは前と同じ値。
+  門の足し G9（型〈単体〉・名乗り〈狙いの量〉・WorldPriceByQuantityTests）：荷の動く 2 国の盤（買い手の国の為替 0.5）で、清算の後の世界の値段＝歩いた後の州の値段の平均（1e-12）。盤の前提＝歩く前の平均と 1% 以上違う。
+  突然変異の足し μ11：平均を歩の前に取る → G9 が赤。
+  試験の書き換え（同じ試験の盤）：G1〜G5b・G7 は〈置いた値段の平均〉を手の数で見る盤＝歩を止める係数（速さ 0・帯の端を遠くへ）を盤に置く。Assert の値と幅は変えない。G6 は元から速さ 0。
+  計算量：元のループの足し算を別の輪へ移すだけ（月に 1 回・財×つながる州）。新しい件数は無い。割り当ては ±2 秒のまま。
+
+[14] [2] の表の直し（中②）
+  表の〈州の物価の書き換え（Territory.cs の Adopt・MultiNationSim.cs の建国）は清算の前に州へ写る〉は誤り。四半期の末の順は、清算 → ReabsorbNations（再併合・統一の併合＝TransferRegion → Adopt）→ SpawnSecededNations（建国）で、どちらも歩いた後に州の物価を書く。
+  直した結論：清算の終わりから次の月の締めまでに、歩が読む欄を書く所は 3 つ＝①助走の SolveOpeningStockCredit ②助走の SolveOpeningTransport ③再併合・併合・建国で国の替わった州の物価。
+  ③の州は、前の国の物価で歩いた値段（為替で換算した後の数字）のまま月の締めを 1 回通り、次の清算の後の歩から新しい国の物価で歩く。建国の国は親の物価を継ぐ（InheritPrices）ので差はほぼ 0。差が出るのは、物価の違う国へ移る州の 1 か月だけ。お金と在庫の保存には触れない。
+  1 か月の遅れを例外として受ける〈AI の推奨・確認待ち〉：移った州だけをその場で歩かせると、1 か月に 2 回歩く州ができる（G5 の規則の破れ）。
+  G2 は 1 国の盤＝この 3 つは見ていない。
+
+[15] StepDayOpen・StepDayDaily・StepDayClose を直に呼ぶ試験（中③・[3] の一覧の漏れ）
+  WaterBudgetTests・TreasuryLedgerTests・MilitaryTests・RecruitWageLaborPriceTests・SoldierFoodPriceTests・SoldierPayFoodTests・DevaluationCapReliefTests の 7 クラス。この口で月の末を越えると、財の値段は歩かない（1 国の道の歩は Simulation.StepDay の中）。
+  読んだ結果：月の末をこの口で越えるのは 1 回で、その後に財の値段を読む所は見つからない＝赤は見込まない（推測）。フルスイートの結果を 7 クラスの名で確かめて報告に書く。古くなった注 3 行（MilitaryTests 2・RecruitWageLaborPriceTests 1）を直した。
+
+[16] 計器の時点（中④・[9] の直し）。〈前〉＝その月の清算の後の歩より前に読む、〈後〉＝歩の後に読む。基線 m2437 は、月の締めも清算も四半期の末も同じ 1 つの値段を読む
+  [9] の誤り：pxmonth_s と pxgoods_s は月の締めの中で書く（清算の前）＝基線と同じ時点の値段で、ずれは無い。
+  世界の記録ごとの読む列：
+  | 記録 | 読む表と列 | 時点 | 基線との比べ方 |
+  | 値段の往復の額 | imcap_s の rowsDiff・valOld・valNew | 歩く直前の値段×清算の後の量（定義は同じ） | 月の歩が 1 か月早い四半期に入る＝四半期では比べず、年か走りの全部の和で比べる |
+  | 輸入の額と量 | nationgood_s の crossImportValue・crossImportQty | 払った値段（清算の中で積む）＝歩の前 | そのまま比べる。同じ表の priceMeanGold は歩の後（1 歩進んだ値段）＝割って単価を作らない |
+  | 工事の採算の件数 | aib_s の buildingSlowCount（進みの率 0.15 未満）÷pendBuildingCount | AI の番（四半期の初め）＝歩の後 | 1 歩新しい材料の値段で数える＝世界が読む値段と同じ。数え方の違いでなく線の効き |
+  | 飢えの死 | popyear_s の deathsFamineK | 値段を読まない | そのまま比べる |
+  | 開幕 5 年の物価 | pxgoods_s の time q0〜q19 の priceOverRefTimesLevelMedianRatio と、pxmonth_s の priceLevelIndex（最初の 24 か月） | 月の締めの中＝歩の前 | そのまま比べる。openmk_s は使わない |
+  ずれる表：openmk_s は基準（opened）が助走の最後の清算の後＝1 歩進んだ値段。m1 の logPriceDiffFromOpened は財では 0 になる（基線は 1 歩ぶん）。四半期の行（q0〜q7）は両方が 1 歩進むので差は同じ歩の数。
+  stproc_s の exportValueNow＝輸出の量×歩いた後の値段＝輸出の代金と合わない（基線は払った値段）。exportValueOldRuleNow・NewRuleNow・stateShareOldRuleNow も同じ。輸出の代金は nationgood_s の crossExportValue を読む。
+  四半期の末に値段を写す表（mongood_s の maxPxr・minPxr・pxHi・pxLo、nationgood_s の priceMeanGold、trstat_s の値段の列）は 1 歩進んだ値段。〈払った値段×量〉として読まない。
+
+[17] 低の 4 件（記録だけ）
+  助走の終わりの船の財：開幕の最初の締めは〈解く前の在庫で歩いた値段〉で買う。合流が openmk_s か pxmonth_s で 1 度だけ基線と並べる。
+  古いセーブ：欄 FlowAsleep は読まれても無視される見込み（読んだだけ・走らせていない）。前の版で月の途中に保存した盤を新しい版で続けると、その月の末の財の歩が 1 回抜け、次の清算の後から歩く。同じ版どうしの往復には関係しない。形式の番号は上げない。
+  docs/機能の台帳.md：合流で直すのは S02-H001a と S02-H001d の 2 行（H001d の錨は StepGoods の〈if (walk.AtRest) break;〉へ）。
+  計算量の表の 5 行は、着手前の木の実測が無い＝この線の効きとは読まない。[13] で世界が替わるので、線の木でもう一度取り直す見込み。
