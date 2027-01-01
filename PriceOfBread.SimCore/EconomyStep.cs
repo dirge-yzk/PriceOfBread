@@ -1805,7 +1805,7 @@ public static class EconomyStep
             if (p2 && coi == f2S + f2N - 1) p2Done = true;
             m.LastRation = new Share(p2 ? (scratch.F2CoreDem1[gi] + totalDemand > 1e-12 ? (scratch.F2CoreSold1[gi] + sold) / (scratch.F2CoreDem1[gi] + totalDemand) : (scratch.F2Avail1[gi] > 1e-12 ? 1.0 : 0)) : ration[gi]);   // 財別の配給率を記帳（生産タブの材別「供給:n%」が読む唯一の出所）。純記帳＝力学の読み手なし
             m.LastShortage = p2 ? ShortOf(m.LastShortage, m.LastDemand, scratch.F2Avail1[gi]) : twoL ? Math.Max(0, totalDemand + scratch.CycOrd - available - scratch.S1) : ShortOf(0, coreDemand + effDemand[gi], available);   // (2430) 食の財も 1 回目は注文の全部から数える（需要の欄 LastDemand は家計に届かない分を引いて記す＝そこから出すと、2 回目に別の食で済んだ分が消える）・(2061) 労働力は 2 段を合わせた注文と在庫
-            // ※価格形成（在庫ギャップ＋需給フロー）は日次へ移譲（MarketFlow.StepDay）。〔履歴 EconomyStep.cs#272〕
+            // ※値段はここで動かさない。財の値段は (2438) から月の清算の直後に 1 歩（Simulation.StepGoodsPrices→MarketFlow.StepGoods）・役務と労働の値段は旬ごと（MarketFlow.StepDay）。〔履歴 EconomyStep.cs#272〕
         }
         {   // 台帳の締め〔履歴 EconomyStep.cs#273〕
             for (int fi = 0; fi < region.Pops.Count; fi++)
