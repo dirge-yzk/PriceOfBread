@@ -66,6 +66,38 @@ public class ArmyFuelShareTests
     static double ArmyPaid(Region r) => r.StateSpent[(int)TreasuryCat.Army] - r.SoldierPayBudget;
     static long Bits(double x) => BitConverter.DoubleToInt64Bits(x);
 
+    // ===== (2453) 計器 equipden_s の自動車の持ち分と、武器庫が null の国 =====
+
+    /// <summary>equipden_s の耐久品の持ち分は、自動車だけ届いた燃料で動く分まで。手の数：耐久品の平時の必要は小銃 S×1.0・大砲 S×.4・自動車 S×.02。
+    /// 燃料が足りれば 3 財とも持ち分 1（和 1420）、半分なら自動車だけが半分（1410）。消耗品の got（弾薬 .8＋馬 .1）はどちらも 900 のまま。
+    /// ⚠突然変異：持ち分の min を外す→赤（半分の盤が 1420・got が 890）。</summary>
+    [Theory]
+    [InlineData(1.0, 1420.0)]
+    [InlineData(0.5, 1410.0)]
+    public void E1_計器の装備の持ち分の自動車は届いた燃料の分まで(double fuel, double held)
+    {
+        var w = Put(new Board { War = 3, Plane = false, Crude = S * 3 * Motor * fuel / Spoil });
+        var r = Run(w);
+        string[] hdr = Instruments.EquipDenHeaderText.Split('\t'), row = Instruments.EquipDenRow(w, 0)!.Split('\t');
+        double Col(string name) => double.Parse(row[Array.IndexOf(hdr, name)], System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(fuel, Crude(r).LastRation.Value, 6);
+        Assert.Equal(held, Col("durableHeldPeaceQty"), 3);
+        Assert.Equal(held * 3, Col("durableHeldOldQty"), 2);
+        Assert.Equal(900.0, Col("consumedGotQty"), 3);
+        Assert.Equal(r.MilitaryEquipFill, Col("equipFillPeaceShare"), 8);
+    }
+
+    /// <summary>武器庫が一度も開いていない国（null）は開幕の軍＝車両が目標どおりと読み、原油を平時の規模×率で注文する。
+    /// ⚠突然変異：ArmsOnHand の武器庫 null の枝を 0 にする→赤。</summary>
+    [Fact]
+    public void E2_武器庫が無い国の燃料の注文は車両が揃っている時と同じ()
+    {
+        var w = Put(new Board { Plane = false });
+        w.Region.ArmsStock = null;
+        var r = Run(w);
+        Assert.Equal(1.0, Crude(r).LastDemand / (S * Motor), 8);
+    }
+
     // ===== F1 空軍の燃料は機体の割合 =====
 
     [Theory]

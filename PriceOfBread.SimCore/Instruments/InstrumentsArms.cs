@@ -16,7 +16,7 @@ public static partial class Instruments
     /// <summary>EconomyStep.Run の頭（<see cref="MbillHead"/> の中から）：首都の軍需の財の値段を控える（月の決算の間、財の値段は動かない）。</summary>
     static void ArmsHead(World w, Region r)
     {
-        if (!Tg.Arms || w.Regions.Count == 0 || !ReferenceEquals(w.Regions[0], r)) return;
+        if (!Tg.ArmsCopy || w.Regions.Count == 0 || !ReferenceEquals(w.Regions[0], r)) return;
         var px = ArmsPxs.GetValue(r, static x => { var a = new double[x.Markets.Length]; System.Array.Fill(a, double.NaN); return a; });
         foreach (int g in w.Coef.MilitaryGoods) if (g >= 0 && g < px.Length) px[g] = r.Markets[g].Price;
         if (Catalog.CrudeOilId < px.Length) px[Catalog.CrudeOilId] = r.Markets[Catalog.CrudeOilId].Price;
@@ -52,17 +52,10 @@ public static partial class Instruments
         }
     }
 
-    /// <summary>四半期の末（<see cref="Quarter"/> の国ごとの段）：挙げた国の首都の州の行を 1 本書く。</summary>
-    static void ArmsFold(MultiNationSim sim, ulong seed, World w, int q, bool picked)
+    /// <summary>(2453) 首都の陸の装備の段の発注の式の写し（重み・値段の門・支払える割合・届いた燃料で動く車両の割合）。armsfill_s と equipden_s が同じこの 1 本を読む。</summary>
+    static (double PriceLevel, int Nb, double[] Rate, bool[] Land, double[] Gates, double NeedShare, double WarShare, double MotorRun) ArmsPlanOf(World w, Region cap)
     {
-        if (!Tg.Arms) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
-        if (!picked || !Wants("armsfill_s") || w.Regions.Count == 0 || w.WarmupFrozen || w.SelfPower is not { } sp) return;
-        var cap = w.Regions[0]; var c = w.Coef;
-        if (cap.ArmsStock is null) return;   // 武器庫が一度も開いていない＝軍需の段が走っていない（書かない行を 0 と数えない）
-        var sk = ArmsSinks.GetValue(sim, _ => new ArmsSink());
-        sk.W ??= Open("armsfill", seed);
-        if (!sk.Header) { sk.W.WriteLine(ArmsHeaderText); sk.Header = true; }
-        string I(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var c = w.Coef;
         const double eps = 1e-9;
         int ng = cap.Markets.Length;
         double scale = cap.MilitaryScale, scalePeace = cap.MilitaryScalePeace;
@@ -102,7 +95,7 @@ public static partial class Instruments
         double carTarget = ib >= 0 && land[ib] ? scalePeace * rate[ib] / System.Math.Max(1e-6, ib < c.MilitaryWearRatesPerMonth.Length ? c.MilitaryWearRatesPerMonth[ib] : 1.0) : 0.0;
         if (motorFull > 0 && carTarget > eps)
         {
-            double cars = ArmsCars.TryGetValue(cap, out var box) ? box.Value : cap.ArmsStock.GetValueOrDefault(Catalog.AutomobileId);
+            double cars = ArmsCars.TryGetValue(cap, out var box) ? box.Value : cap.ArmsStock!.GetValueOrDefault(Catalog.AutomobileId);
             motorRate = motorFull * (double.IsNaN(cars) ? 1.0 : System.Math.Min(1.0, System.Math.Max(0.0, cars / carTarget)));
             double p = ArmsPx(cap, Catalog.CrudeOilId), fuel = motorRate * p * (motorGate = GateOf(Catalog.CrudeOilId, p));
             needCost += scalePeace * fuel; warCost += (scale - scalePeace) * fuel;
@@ -111,6 +104,24 @@ public static partial class Instruments
         double warShare = warCost > eps ? System.Math.Min(1.0, System.Math.Max(0.0, cap.MilitaryBudgetCeiling - needCost) / warCost) : 0.0;
         // (2449) 届いた燃料で動く車両の割合＝届いた量÷(今の規模×率)（式の写し）
         double motorRun = scale * motorFull > eps ? System.Math.Min(1.0, (scalePeace * needShare + (scale - scalePeace) * warShare) * motorRate * motorGate * RationOf(cap.Markets[Catalog.CrudeOilId]) / (scale * motorFull)) : 1.0;
+        return (priceLevel, nb, rate, land, gates, needShare, warShare, motorRun);
+    }
+
+    /// <summary>四半期の末（<see cref="Quarter"/> の国ごとの段）：挙げた国の首都の州の行を 1 本書く。</summary>
+    static void ArmsFold(MultiNationSim sim, ulong seed, World w, int q, bool picked)
+    {
+        if (!Tg.Arms) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
+        if (!picked || !Wants("armsfill_s") || w.Regions.Count == 0 || w.WarmupFrozen || w.SelfPower is not { } sp) return;
+        var cap = w.Regions[0]; var c = w.Coef;
+        if (cap.ArmsStock is null) return;   // 武器庫が一度も開いていない＝軍需の段が走っていない（書かない行を 0 と数えない）
+        var sk = ArmsSinks.GetValue(sim, _ => new ArmsSink());
+        sk.W ??= Open("armsfill", seed);
+        if (!sk.Header) { sk.W.WriteLine(ArmsHeaderText); sk.Header = true; }
+        string I(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        const double eps = 1e-9;
+        int ng = cap.Markets.Length;
+        double scale = cap.MilitaryScale, scalePeace = cap.MilitaryScalePeace;
+        var (priceLevel, nb, rate, land, gates, needShare, warShare, motorRun) = ArmsPlanOf(w, cap);
 
         var row = new List<string> { "q" + I(q), F(w.Year), NameOf(w) };
         double wantTot = 0, fillTot = 0, otherWant = 0, otherFill = 0;

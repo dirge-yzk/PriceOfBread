@@ -39,6 +39,7 @@ public static partial class Instruments
         const double eps = 1e-12;
         int ng = cap.Markets.Length;
         double wantOld = 0, wantPeace = 0, durOld = 0, durPeace = 0;
+        double motorRun = ArmsPlanOf(w, cap).MotorRun;   // (2453) 自動車は、武器庫の車両と届いた燃料の少ない方だけが働く（本体の (2449) と同じ・armsfill_s と同じ式の写し）
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
         {
             int gid = c.MilitaryGoods[b];
@@ -51,6 +52,7 @@ public static partial class Instruments
             double target = cap.MilitaryScalePeace * rate / System.Math.Max(1e-6, wear);
             double held = cap.ArmsStock.TryGetValue(gid, out double hv) ? hv : 0.0;
             double share = target > eps ? System.Math.Min(1.0, System.Math.Max(0.0, held / target)) : 1.0;
+            if (gid == Catalog.AutomobileId) share = System.Math.Min(share, motorRun);
             durOld += wo * share; durPeace += wp * share;
         }
         double fill = cap.MilitaryEquipFill;

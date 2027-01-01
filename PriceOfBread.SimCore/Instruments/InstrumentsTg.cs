@@ -7,6 +7,7 @@ internal static class Tg
     internal static bool AiBuild = true;
     internal static bool Anchor = true;
     internal static bool Arms = true;
+    internal static bool ArmsCopy = true;   // (2453) armsfill_s・equipden_s（決算が使う値段と車両の控え InstrumentsArms.ArmsHead）
     internal static bool Arrears = true;   // (1599) arrears_s
     internal static bool Basisx = true;
     internal static bool BuyShadow = true;
@@ -78,6 +79,7 @@ internal static class Tg
         AiBuild = Instruments.Wants("aib_s");
         Anchor = Instruments.Wants("anchor_s");
         Arms = Instruments.Wants("armsfill_s");
+        ArmsCopy = Arms || Instruments.Wants("equipden_s");   // (2453)
         Arrears = Instruments.Wants("arrears_s");   // (1599)
         Basisx = Instruments.Wants("cearn_s") || Instruments.Wants("cpop_s") || Instruments.Wants("landsale_s") || Instruments.Wants("landshare_s");
         BuyShadow = Instruments.Wants("minecap_s") || Instruments.Wants("nationgood_s") || Instruments.Wants("prodcap_s") || Instruments.Wants("recipeout_s") || Instruments.Wants("s4cost_s") || Instruments.Wants("sellr_s") || Instruments.Wants("t1buy_s") || Instruments.Wants("tb_s") || Instruments.Wants("tradeskip_s") || Instruments.Wants("trnation_s") || Instruments.Wants("trrail_s") || Instruments.Wants("trroute_s") || Instruments.Wants("trstat_s") || Instruments.Wants("tskshadow_s") || Instruments.Wants("tsreg_s");
