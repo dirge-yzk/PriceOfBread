@@ -31,10 +31,10 @@ def seed(D, s):
         k = per(int(y)); d = num(d)
         if on is None: X['列'] = 0
         mul = (num(on) if on is not None else 1.0) if o == '0' else 1.0 if o == '1' else (last[1] if last and last[0] == (q, n) else 1.0)   # 2 つ目の州は 1 つ目の行（同じ国・同じ四半期の直前）と同じ起こり方
-        last = ((q, n), mul)
+        own = o == '0' or o == '2' and last is not None and last[0] == (q, n) and last[2]; last = ((q, n), mul, own)   # own＝自前（国の中で起きた流行と、その 2 つ目の州）。残りはよそからうつった流行
         if k is None: continue
-        X[f'疫|{k}'] += d; X[f'疫{o}|{k}'] += d
-        if on is not None: X[f'露|{k}'] += d / ((1 - LETHAL * min(1.0, num(w) + SOAP * num(sp))) * max(mul, 1e-9))   # 衛生が 0 なら死んだ人数
+        X[f'疫|{k}'] += d; X[f'疫{o}|{k}'] += d; X[f'疫自|{k}'] += d * own
+        if on is not None: z = d / ((1 - LETHAL * min(1.0, num(w) + SOAP * num(sp))) * max(mul, 1e-9)); X[f'露|{k}'] += z; X[f'露自|{k}'] += z * own   # 衛生が 0 なら死んだ人数
     want = set(); nat = {}; urb = {}
     with open(f'{D}/sellr_s{s}.tsv', 'rb', buffering=1 << 22) as f:
         h = {c: i for i, c in enumerate(f.readline().decode('utf-8-sig').rstrip('\r\n').split('\t'))}; keys = [f'\t{g}\t'.encode() for g in MARK]; cut = []
@@ -129,6 +129,10 @@ def read(pb, pa):
         if not all(x['列'] for x in A + B): line(tag, '採れる条件', True, '疫病の表に水と石鹸の列が無い腕が在る＝判じられない'); continue
         d = mean(A, tot('疫', a, b)) / mean(B, tot('疫', a, b)); e = mean(A, tot('露', a, b)) / mean(B, tot('露', a, b)); f = d / e
         line(tag, '採れる条件', d - 1 > 1.3 * max(0.0, f - 1), f'疫病の死 {d:.3f} 倍＝水と石鹸の分 {f:.3f} 倍 × 水の外 {e:.3f} 倍（線 増えが式の増えの 1.3 倍＝{1 + 1.3 * max(0.0, f - 1):.3f} 倍）')
+        # 合否に入れない行（登録の 7-2）：R6 が外れた時に、自前とうつった分のどちらが式の外へ出たかを読む
+        for w, part in (('自前だけ', lambda k: lambda x: tot(k + '自', a, b)(x)), ('うつった分だけ', lambda k: lambda x: tot(k, a, b)(x) - tot(k + '自', a, b)(x))):
+            (db, da), (eb, ea) = [[mean(X, part(k)) for X in (B, A)] for k in ('疫', '露')]
+            if min(db, da, eb, ea) > 0: d, e = da / db, ea / eb; f = d / e; print(f'　　{w}：疫病の死 {d:.3f} 倍＝水と石鹸の分 {f:.3f} 倍 × 水の外 {e:.3f} 倍（増えが式の増えの 1.3 倍の{"外" if d - 1 > 1.3 * max(0.0, f - 1) else "内"}・合否に入れない）')
     r = {y: cmp(lambda x: x[f'人|{y}'])[2] for y in (1849, 1899, 1913, 1949)}; line('R7', '止めて読む', r[1849] < .985 or min(r[1899], r[1913], r[1949]) < .97, '世界の人口 ' + '・'.join(f'{y} 年 {x:.4f}' for y, x in r.items()) + '（線 1849 年 .985・ほか .97）')
     v = cmp(tot('飢', 0, 5)); line('R8', '止めて読む', v[1] >= v[0], '飢えの死 1784〜1899 ' + txt(v) + '　線 土台')
     miss = sum(x['欠州'] for x in A + B); print(f'都市の人が取れなかった州の行 {miss:.0f}（数えていない）'); print('結び', {k: x for k, x in hit.items()}, '｜跳ねの線 S1 は gate2.py')

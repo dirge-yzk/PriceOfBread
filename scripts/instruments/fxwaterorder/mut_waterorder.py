@@ -13,7 +13,7 @@ WO = n('WaterOrderTests.'); DUR = n('GoodDurabilityTests.'); JSON = 'FullyQualif
 M = [('n0', '壊さない（対照・全部の組）', [], '|'.join((WO, DUR, JSON, CP)), ''),
  ('m1', '計画の行を外す', [(E, LINE, '')], WO, 'W1_ W3_ W7_'),
  ('m2', '再開の注文の元を能力×採算へ戻す', [(E, WANT, '=> s.Capacity * profitFactor;')], WO, 'W2_ W5_'),
- ('m3', '上がりも月 15% ずつにする', [(E, LINE, LINE.replace('Math.Max(target, output)', 'output'))], WO, 'W2_ W3_都市の必要が5倍 W4_'),
+ ('m3', '上がりも月 15% ずつにする', [(E, LINE, LINE.replace('Math.Max(target, output)', 'output'))], WO, 'W3_ W4_'),
  ('m4', '先月の注文でなく先月に作った量を読む', [(E, LINE, LINE.replace('LastDemand', 'LastProduced'))], WO, 'W2_ W4_ W4b_'),
  ('m5', 'goods.json の傷みだけを .005 へ戻す', None, '|'.join((WO, DUR, JSON)), 'W5_ 埋め込みgoodsJson'),
  ('m6', 'Catalog.cs の傷みだけを .005 へ戻す', [(K, 'I(SteelId,0.2)], NonTradeable: true, WearRatePerMonth: 1.0)', 'I(SteelId,0.2)], NonTradeable: true, WearRatePerMonth: 0.005)')], '|'.join((WO, DUR, JSON)), '埋め込みgoodsJson'),

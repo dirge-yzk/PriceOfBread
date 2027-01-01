@@ -55,6 +55,9 @@ public class WaterOrderTests
         return log;
     }
 
+    /// <summary>上がりも月 15% ずつなら、その月の計画はここまで（前の月の計画から目標へ 15%）。</summary>
+    private static double Crept(List<Month> log, int t) => log[t - 1].Plan + 0.15 * (log[t].Full - log[t - 1].Plan);
+
     [Theory]
     [InlineData(150)]
     [InlineData(3000)]
@@ -84,10 +87,14 @@ public class WaterOrderTests
         Near(100, log[61].Plan); Near(100, log[61].Sold);
     }
 
-    [Fact]
-    public void W3_都市の必要が5倍になった次の月に_計画は新しい注文と同じ()
+    /// <summary>上がりは待たない。能力 6 倍の行は、月 15% ずつの追従なら 175 までしか戻らない盤（能力 150 倍の行は 15% ずつでも注文を超えるので、この違いを見分けない）。</summary>
+    [Theory]
+    [InlineData(150, 1.0)]
+    [InlineData(6, 0.5)]
+    public void W3_都市の必要が5倍になった次の月に_計画は新しい注文と同じ(double ratio, double cost)
     {
-        var log = Run(150, 20, _ => 1.0, t => t < 12 ? 100 : 500, (_, _) => 1);
+        var log = Run(ratio, 20, _ => cost, t => t < 12 ? 100 : 500, (_, _) => 1);
+        if (ratio < 10) Near(175, Crept(log, 13));   // 前提：15% ずつでは届かない
         Near(100, log[12].Plan); Near(500, log[13].Plan);
     }
 
@@ -98,14 +105,20 @@ public class WaterOrderTests
         Near(100, log[12].Plan); Near(20, log[13].Plan);
     }
 
-    /// <summary>費用は参照（0.6）より安い 0.5 に置く＝途切れた月の売れ残りで値段が下がっても、戻った月の不足で費用の上へ戻れる。</summary>
-    [Fact]
-    public void W4_国の予算が1年途切れて戻ると_次の月に計画は注文の全量へ戻る()
+    /// <summary>途切れた月の売れ残りで値段は下がっている。費用 0.5（参照 0.6 より安い）は戻った月の不足 1 回で値段が費用の上へ戻り、翌月に全量。費用 1.0（参照の 1.67 倍）はもう 1 か月かかる＝戻りが 2 か月になる側も固定する。
+    /// 能力 3 倍の行は、月 15% ずつの追従なら翌月に注文の 3 割へも届かない盤。</summary>
+    [Theory]
+    [InlineData(150, 0.5, 1)]
+    [InlineData(3, 0.5, 1)]
+    [InlineData(150, 1.0, 2)]
+    public void W4_国の予算が1年途切れて戻ると_値段が費用の上へ戻った月に計画は注文の全量へ戻る(double ratio, double cost, int months)
     {
-        var log = Run(150, 40, _ => 0.5, _ => 100, (_, _) => 1, t => t is >= 12 and < 24 ? 0 : 1e9);
+        var log = Run(ratio, 40, _ => cost, _ => 100, (_, _) => 1, t => t is >= 12 and < 24 ? 0 : 1e9);
+        if (ratio < 10) Assert.InRange(Crept(log, 25), 1, 30);   // 前提：15% ずつでは届かない
         Assert.All(log.Skip(13).Take(11), x => { Assert.Equal(0, x.Order); Assert.Equal(0, x.Plan); Assert.Equal(0, x.Asked); });
         Near(100, log[24].Order); Assert.Equal(0, log[24].Plan);   // 注文が 0 から立つ月は 1 か月遅れる
-        Near(100, log[25].Plan);
+        for (int k = 1; k < months; k++) { Assert.Equal(0, log[24 + k].Full); Assert.Equal(0, log[24 + k].Plan); }   // 値段がまだ費用の下
+        Near(100, log[24 + months].Plan);
     }
 
     [Fact]
