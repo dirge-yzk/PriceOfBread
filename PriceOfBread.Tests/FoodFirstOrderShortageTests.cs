@@ -99,6 +99,23 @@ public class FoodFirstOrderShortageTests
         Assert.True(bad.Count == 0, string.Join("・", bad));
     }
 
+    /// <summary>S9：効率化の注文（作り手が道具や火薬を買い足す注文・棚の残りだけ配る）も足りない量に入る。効率化の材の棚と作り手を 0・値段をごく安く置いた英の首都の 1 か月で、
+    /// 棚が 0 なので足りない量＝需要の欄の全部。効率化の注文の手の数＝Σ 作った量×1 単位あたりの量（公の欄と係数）以上。</summary>
+    [Fact]
+    public void S9_効率化の注文も足りない量に入る()
+    {
+        var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World; var r = w.Region;
+        var eff = r.Producers.SelectMany(p => p.EffGoods).Where(g => g >= 0).ToHashSet();
+        r.Producers.RemoveAll(p => eff.Contains(p.GoodId));
+        foreach (int g in eff) { r.Markets[g].Stock = 0; r.Markets[g].Price = 1e-3; }
+        double order = r.Producers.Where(p => p.EffGoods.Length > 0).Sum(p => p.Output) * w.Coef.EffPerOutput;
+        EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+        double sh = 0;
+        foreach (int g in eff) { var m = r.Markets[g]; Is(m.LastDemand, m.LastShortage, r.Goods.First(x => x.Id == g).Name + "：棚 0 の月の足りない量＝需要の欄"); sh += m.LastShortage; }
+        _out.WriteLine($"効率化の材 {eff.Count}・足りない量の和 {sh:R}・月の頭の産出から出した効率化の注文 {order:R}");
+        Assert.True(order > 1e-3 && sh > 0, $"前提：効率化の注文 {order}・足りない量 {sh}");
+    }
+
     /// <summary>R1・R2：1 回目にパンが足りず芋で済んだ月に、倒産したパン屋が再開する。棚が足りた月は倒産のまま。</summary>
     [Fact]
     public void R_パンが足りず芋で済んだ月に倒産したパン屋が再開し_足りた月は倒産のまま()

@@ -17,7 +17,7 @@ M = [
  ('m2', '2 回目を足し算にする', [(E, TWO, '(m.LastShortage + ' + OLD2 + ')')], 'S2 S7'),
  ('m3', '2 回目を今の式だけにする', [(E, TWO, OLD2)], 'S1 S2 S4 R C'),
  ('m4', '需要の欄にも 1 回目に届かない分を足す', [(E, DEM, 'm.LastDemand = p2 ? m.LastDemand + totalDemand : food ? coreDemand + effDemand[gi] : totalDemand;')], 'S1 S2 S4'),
- ('m5', '食でない財の式から効率化の注文を落とす', [(E, ONE, 'ShortOf(0, food ? coreDemand + effDemand[gi] : coreDemand, available)')], 'S8'),
+ ('m5', '食でない財の式から効率化の注文を落とす', [(E, ONE, 'ShortOf(0, food ? coreDemand + effDemand[gi] : coreDemand, available)')], 'S9'),
  ('m6', 'ShortOf から max を外す（後の値だけ）', [(E, FN, '=> ordered - available;')], 'S1 S2 S6'),
  ('m7', 'ShortOf が前の量だけを返す', [(E, FN, '=> before;')], 'S1 S2 S3 S4 S7 R C'),
  ('m8', '画面の不足率を 不足÷需要の欄 へ戻す', [(S, RATIO, 'if (!(l.Demand > 0)) continue; double miss = Math.Min(1.0, l.Shortage / l.Demand);')], 'D1 D2'),
