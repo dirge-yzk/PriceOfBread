@@ -2215,7 +2215,7 @@ public sealed class Simulation
                 if (excess > 0 && p.Size > 0)
                 {
                     double d = Math.Min(excess, p.Size);
-                    if (Instruments.On) Instruments.DemoFamine(World, p, d, disasterW); p.KillAges(p.Size, d, disasterW);   // Instruments〔履歴 Simulation.cs#311〕
+                    if (Instruments.On) { Instruments.DemoFamine(World, p, d, disasterW); Instruments.DrFamine(World, r, d); } p.KillAges(p.Size, d, disasterW);   // Instruments〔履歴 Simulation.cs#311〕
                     p.Size -= d; famineDead += d; famineD = d;
                 }
                 double deadP = deaths + famineD;   // 平常の死（回復期は 0）＋飢えの上乗せ〔履歴 Simulation.cs#302〕

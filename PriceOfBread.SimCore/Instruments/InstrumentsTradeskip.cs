@@ -303,7 +303,7 @@ public static partial class Instruments
     internal static string FR(double v) => double.IsNaN(v) ? "nan" : double.IsInfinity(v) ? (v > 0 ? "inf" : "-inf") : v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);   // FR〔履歴 InstrumentsTradeskip.cs#19〕
     static void TradeskipTable(MultiNationSim sim, ulong seed, int q)
     {
-        PaydownTable(sim, seed, q);
+        PaydownTable(sim, seed, q); DeadriceTable(sim, seed, q);
         if (!Tg.BuyShadow) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         bool yearEnd = q % Calendar.QuartersPerYear == Calendar.QuartersPerYear - 1;
         if (!yearEnd || !TsAccs.TryGetValue(sim.Market, out var a) || !a.Filled || !a.Ended) return;   // 行は清算に居た国（TsBegin の時点の名簿・名前も写し）だけ
@@ -380,7 +380,7 @@ public static partial class Instruments
         }
     }
 
-    static void TradeskipClose(MultiNationSim sim) { PaydownClose(sim); if (TsSinks.TryGetValue(sim, out var sk)) { sk.W?.Dispose(); sk.W = null; sk.WShadow?.Dispose(); sk.WShadow = null; sk.WReg?.Dispose(); sk.WReg = null; } }
+    static void TradeskipClose(MultiNationSim sim) { PaydownClose(sim); DeadriceClose(sim); if (TsSinks.TryGetValue(sim, out var sk)) { sk.W?.Dispose(); sk.W = null; sk.WShadow?.Dispose(); sk.WShadow = null; sk.WReg?.Dispose(); sk.WReg = null; } }
 
     // ---- (2448) paydown_s・paydownfam_s：先読みが量を切った買い手の行と、売り手が下げた単価。世界の値を書かない・乱数を引かない・距離の表を呼ばない。
     internal const string PaydownHeaderText = "year\tgroup\tcutRows\tloweredRows\tkeptRows\tnoBuyRows\toldRefQty\tnewRefQty\toldRecv\tnewRecv\tstopAsk\tstopNeed\tstopSell\tstopLeft\tstopMoney\tstopSea\toverTwoOldRows\toverTwoNewRows\thitMoved\toverTwoNewRefQty\ttargetTwoRows\toverTwoTargetRows\tshutRows\tshutCheaperRows\tshutCheaperRefQty\tshutOpenRows\tdeepMonths\tcrossRefQty\thist";

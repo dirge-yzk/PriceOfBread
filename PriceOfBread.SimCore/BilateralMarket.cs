@@ -678,10 +678,10 @@ public sealed partial class InternationalMarket
             if (!natAnyHostile[bi]) return 0;
             double cached = riskTab[buyer * tc + seller];
             if (cached >= 0) return cached;
-            var kmB = SeaGraph.RouteBasinKm(seaNodeOf[seller], seaNodeOf[buyer], suezOkN[bi], panOkN[bi]);
-            double integral = 0;
-            for (int b = 0; b < Basins.Count; b++) integral += natHostility[bi][b] * kmB[b];
-            double risk = 1.0 - DetMath.Exp(-c.RiskLambda * integral / Diplomacy.DistanceNormKm);
+            // 率の式は RiskRaw（InstrumentsDeadrice.cs）へ移した＝計器と同じ 1 本
+            // 〔行の数を保つ〕
+            //
+            double risk = RiskRaw(natHostility[bi], seaNodeOf[seller], seaNodeOf[buyer], suezOkN[bi], panOkN[bi], c.RiskLambda);
             riskTab[buyer * tc + seller] = risk;
             return risk;
         }
@@ -819,7 +819,7 @@ public sealed partial class InternationalMarket
         }
         long nA1 = 0, a1Tot = A1Index(tr, tc, gc, sc);   // (1144) T1 A-1
         nA1 += a1Tot;
-        var a1St = sc.A1St; var a1Pr = sc.A1Pr;
+        var a1St = sc.A1St; var a1Pr = sc.A1Pr; var deadI = Instruments.DrBegin(this, nations); if (deadI is not null) DrSetup(deadI, nations, tr, tc, gc, c, exRate, capLeft, budget, seaWait, portOwner, natAnyHostile, natHostility, seaNodeOf, suezOkN, panOkN, enemy, ks, goodsK, freightRate, a1St, a1Pr, goodById);   // 計器 deadrice_s ほか 3 表
         for (int gIdx = 0; gIdx < gc; gIdx++)
         {
             int g = gOrder[gIdx];
@@ -865,7 +865,7 @@ public sealed partial class InternationalMarket
             if (!thin) { seaWant = ClearScratch.FitZero(ref sc.SeaWant, sellers.Count); seaWantW = ClearScratch.FitZero(ref sc.SeaWantW, sellers.Count); seaWantH = ClearScratch.FitZero(ref sc.SeaWantH, sellers.Count); seaOut = ClearScratch.FitZero(ref sc.SeaOut, sellers.Count); }
             var left = ClearScratch.Fit(ref sc.Left, sellers.Count);
             for (int s = 0; s < sellers.Count; s++) left[s] = sellers[s].Stock;
-            int headS = 0;
+            int headS = 0; if (deadI is not null) DrGoodBegin(deadI, g, gd, sellers, left, Wg, weightAdd, mktOf);
             if (nextS.Length < sellers.Count) nextS = sc.NextS = new int[Math.Max(64, sellers.Count * 2)];
             for (int s = 0; s < sellers.Count; s++) nextS[s] = s + 1;
             int gStamp = 0;
@@ -916,7 +916,7 @@ public sealed partial class InternationalMarket
                 double wedge = duty;   // (1823) c245tb 売買方針〈高く買う〉の楔（−0.25）を消した（台帳 A076）＝越境の楔は関税と穀物法だけ・同じ国の売り手の楔は 0
 
                 if (tbOn) { double tbBm = 1 + c.TransportMargin, tbLb = tbBm + Math.Min(wedge, 0.0); Instruments.TbRow(this, nations[ni].World, tr[t].r, g, m, c, lp, RefGold(gd, tr[t].r, exRate[ni]), headS < sellers.Count ? sellers[headS].Price : double.NaN, Math.Min(1.0, tbLb), exRate[ni]); }   // T0b：行の門の 6 区分（読むだけ）
-                bool rowSkip; double a1Ph0 = double.NaN;
+                bool rowSkip; double a1Ph0 = double.NaN; bool drDead = deadI is not null && DrIsDead(gd, m);   // drDead＝計器だけが読む
                 {   // (1144) A-1 の行の門＝真の上界 TS＋D×(rpT÷u_min)^ε−min(P, P̂(u_min))−S が 0 以下なら飛ばす（u_min≦どの成約の u′＝飛ばした行は成約できない）。P̂ は B-b の上界が 0 以下の行だけ評価する（Q≦P＝B-b が正なら A-1 も正）。
                     double a1Bm = 1 + c.TransportMargin, a1Lb = a1Bm + Math.Min(wedge, 0.0);
                     double a1LbMin = Math.Min(1.0, a1Lb);
@@ -938,9 +938,9 @@ public sealed partial class InternationalMarket
                     rowSkip = !(ub > 0);
                 }
                 if (tbOn) { double t1Bm = 1 + c.TransportMargin, t1Lb = t1Bm + Math.Min(wedge, 0.0); Instruments.T1Row(this, nations[ni].World, tr[t].r, g, m, lp, RefGold(gd, tr[t].r, exRate[ni]), headS < sellers.Count ? sellers[headS].Price : double.NaN, Math.Min(1.0, t1Lb), exRate[ni], true, rowSkip, a1Ph0); }   // (1144) t1buy_s：W2(a) の母集合と門の照合（読むだけ）
-                if (rowSkip) { if (ts is not null) { ts.Outcome(Instruments.TsOutNoNeed); ts.SkipNeed(m, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], headS, c.PriceElasticity); } continue; }
-                if (!(RefGold(gd, tr[t].r, exRate[ni]) > 1e-9)) { if (ts is not null) ts.Outcome(Instruments.TsOutNoNeed); continue; }
-                if (!(m.LastDemand > 0) && !(m.LastProduced + m.LastImport < 0)) { if (ts is not null) ts.Outcome(Instruments.TsOutNoNeed); continue; }
+                if (rowSkip) { if (drDead) DrDeadRow(deadI!, t, ni, lp, duty); if (ts is not null) { ts.Outcome(Instruments.TsOutNoNeed); ts.SkipNeed(m, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], headS, c.PriceElasticity); } continue; }
+                if (!(RefGold(gd, tr[t].r, exRate[ni]) > 1e-9)) { if (drDead) DrDeadRow(deadI!, t, ni, lp, duty); if (ts is not null) ts.Outcome(Instruments.TsOutNoNeed); continue; }
+                if (!(m.LastDemand > 0) && !(m.LastProduced + m.LastImport < 0)) { if (drDead) DrDeadRow(deadI!, t, ni, lp, duty); if (ts is not null) ts.Outcome(Instruments.TsOutNoNeed); continue; }
                 if (!(budget[t] > 0)) { if (ts is not null) ts.Outcome(Instruments.TsOutBudget0); continue; }
                 if (candS.Length < sellers.Count) { int cn0 = Math.Max(64, sellers.Count * 2); candR = sc.CandR = new byte[cn0]; rmS = sc.RmS = new int[cn0]; rmD = sc.RmD = new double[cn0]; rmK = sc.RmK = new double[cn0]; rmSeen = sc.RmSeen = new byte[cn0]; candS = sc.CandS = new int[cn0]; candD = sc.CandD = new double[cn0]; candK = sc.CandK = new double[cn0]; candF = sc.CandF = new double[cn0]; pendS = sc.PendS = new int[cn0]; pendLB = sc.PendLB = new double[cn0]; }
                 int rowBase = t * tc; bool hostileRow = natAnyHostile[ni];
@@ -1209,7 +1209,7 @@ public sealed partial class InternationalMarket
                         candN = DropCand(sc, candN, bestPos);
                         continue;
                     }
-                    dealtRow = true; DealCount++;
+                    dealtRow = true; DealCount++; if (deadI is not null) DrDeal(deadI, t, ni, lp, duty, buyerSea, bestPos, candN, candS, candD!, candF!, pendN, pendS, pendLB, secondDelA, unitA, qA, sA, cut);
                     if (!thin && dealtN < scopeK)
                     {
                         var dr = tr[snA].r; bool dup = false;
@@ -1307,7 +1307,7 @@ public sealed partial class InternationalMarket
                     double wS = Math.Min(seaWant[s], Math.Max(0, sellers[s].Stock - seaOut[s])) * Wg * (seaWantW[s] / seaWant[s]), kmS = seaWantH[s] / seaWantW[s];   // kmS＝通らなかった荷の平均の海の km
                     potNew[sellers[s].Node] += wS; seaHaulNew[sellers[s].Node] += wS * kmS * 0.5; ls?.SellerCut(sellers[s].Node, wS, kmS);
                 }
-            costC[CostLedger.ClearingAheadSteps] += ahead.Steps; costC[CostLedger.ClearingAheadSolves] += ahead.Solves; ahead.Steps = 0; ahead.Solves = 0;
+            if (deadI is not null) DrGoodEnd(deadI); costC[CostLedger.ClearingAheadSteps] += ahead.Steps; costC[CostLedger.ClearingAheadSolves] += ahead.Solves; ahead.Steps = 0; ahead.Solves = 0;
             costC[CostLedger.ClearingFills] += nFill; costC[CostLedger.ClearingSkipsLB] += nEvalLB;
             for (int t = 0; t < tc; t++)
             {
@@ -1339,7 +1339,7 @@ public sealed partial class InternationalMarket
                 tr[t].r.LastLandPotential = landPotNew[t]; tr[t].r.LastLandHaul = landHaulNew[t];
             }
         }
-        ls?.End(capLeft, potNew, seaHaulNew, landPotNew, landHaulNew);
+        if (deadI is not null) DrClose(deadI); ls?.End(capLeft, potNew, seaHaulNew, landPotNew, landHaulNew);
 
         freightPool += PayRailFreight(nations, tr, tc, railRecv, exRate, ref fxIntended);
         for (int i = 0; i < nn; i++)
