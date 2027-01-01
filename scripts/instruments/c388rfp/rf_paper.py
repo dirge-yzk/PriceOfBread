@@ -8,7 +8,7 @@ label = sys.argv[6] if len(sys.argv) > 6 else os.path.basename(raw.rstrip('/'))
 assert wt in ('old', 'new')
 rat = {r['good']: float(r['ratio']) if wt == 'new' else 1.0 for r in csv.DictReader(open(ref, encoding='utf-8', newline=''), delimiter='\t')}
 Y = ['1790', '1800', '1830', '1850', '1860', '1870', '1880', '1900', '1913', '1950']; YN = ['1783', '1784', '1785', '1786', '1787'] + Y
-RG = ['鉄鉱石', '石炭', '紙', '鋼', '機械', '蒸気機関', '線路', '小銃', '火砲', '軍艦', '肥料', 'キニーネ', '書籍', '新聞', '時計']
+RG = ['鉄鉱石', '石炭', '鉄', '紙', '鋼', '機械', '蒸気機関', '線路', '小銃', '火砲', '軍艦', '肥料', 'キニーネ', '書籍', '新聞', '時計']
 def rows(t, s):
     p = os.path.join(raw, f'{t}_s{s}.tsv')
     if not os.path.exists(p): print(f'欠け {t}_s{s}'); return
@@ -47,5 +47,6 @@ print('# [3] nation：行政の充足・物価（人口の重み）・国営の�
 for y in YN:
     a = nat.get(y)
     if a: print(y, f'{a[1] / a[0]:.4f}', f'{a[2] / a[0]:.4f}', f'{a[3] / n:.1f}', f'{a[4] / n:.1f}', sep='\t')
-print('# [4] armsfill：軍需の調達（首都・国×四半期の平均・買えた÷欲しいは量の和）'); print('財', '年', '値段の門', '払える割合', '値段÷参照', '買えた÷欲しい', sep='\t')
-for (g, y), a in sorted(arm.items()): print(g, y, f'{a[1] / a[0]:.3f}', f'{a[2] / a[0]:.3f}', f'{a[5] / a[0]:.3f}', f'{a[4] / a[3] if a[3] else float("nan"):.3f}', sep='\t')
+print('# [4] armsfill：軍需の調達（首都・国×四半期の平均・買えた÷欲しいは量の和）'); print('財', '年', '値段の門', '払える割合', '値段÷この木の参照', '値段÷旧の参照', '買えた÷欲しい', sep='\t')   # (2433) 旧の参照に直した列を足した
+JP = {'rifle': '小銃', 'artillery': '火砲'}
+for (g, y), a in sorted(arm.items()): print(g, y, f'{a[1] / a[0]:.3f}', f'{a[2] / a[0]:.3f}', f'{a[5] / a[0]:.3f}', f'{a[5] / a[0] * rat.get(JP.get(g), 1.0):.3f}', f'{a[4] / a[3] if a[3] else float("nan"):.3f}', sep='\t')
