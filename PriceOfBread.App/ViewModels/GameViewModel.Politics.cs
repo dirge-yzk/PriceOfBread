@@ -421,8 +421,7 @@ public partial class GameViewModel
             double BaseHeld(int b) => EconomyStep.ArmsOnHand(r, c.MilitaryGoods[b], BaseTarget(b));
             // 予算の充足（EconomyStep）：残余カスケード（pro rata の器 MilitaryProcureProRata は 2026-09-26 に削除）。
             // (2347) 基本段の割りはエンジンの PlanBaseArms の 1 本（予算＝今月の発注で使った比 MilitaryAffordRaw×見積もり）。必要と戦時の上乗せの量も同じ関数
-            double crudeMade = EconomyStep.CrudeMade(r);   // (2445) 軍の燃料の門が読む産出（月が終わった後に読む＝次の月の発注の値）
-            var basePlan = EconomyStep.PlanBaseArms(r, c, milRates, r.MilitaryAffordRaw * EconomyStep.PlanBaseArms(r, c, milRates, 0, crudeMade).EstCost, crudeMade);
+            var basePlan = EconomyStep.PlanBaseArms(r, c, milRates, r.MilitaryAffordRaw * EconomyStep.PlanBaseArms(r, c, milRates, 0).EstCost);
             double BaseNeed(int b) => EconomyStep.BaseArmsNeedQty(r, milRates[b], MilMul(c.MilitaryGoods[b]));
             double BaseWar(int b) => EconomyStep.BaseArmsWarQty(r, c, b, milRates[b], MilMul(c.MilitaryGoods[b]));
             double OrderShare(double needQty, double warQty) => needQty + warQty > Eps ? basePlan.Order(needQty, warQty) / (needQty + warQty) : 0.0;
@@ -461,11 +460,11 @@ public partial class GameViewModel
                 if (!(need > Eps) || Unavail(g)) continue;
                 tier1.Add(FlowRow("基本", g, need, basePlan.NeedShare * PriceAfford(g) * Ration(g), basePlan.NeedShare, Ration(g), PriceAfford(g), MilMul(g), Price(g)));
             }
-            // 輜重自動車の燃料（EconomyStep・★2026-08-29点火＝既定0.05。=0なら行なし）。原油の継続生産があるときだけ需要が立つ
-            double motorRate = EconomyStep.MotorFuelRate(r, c), motorFuelNeed = EconomyStep.FuelNeedQty(r, motorRate, crudeMade);
+            // 輜重自動車の燃料（EconomyStep・★2026-08-29点火＝既定0.05。=0なら行なし）。武器庫に在る車両の分だけ（月が終わった後に読む＝次の月の発注の値）
+            double motorRate = EconomyStep.MotorFuelRate(r, c), vehicles = EconomyStep.VehicleShare(r, c, milRates), motorFuelNeed = EconomyStep.FuelNeedQty(r.MilitaryScale, motorRate, vehicles);
             if (motorFuelNeed > Eps && !Unavail(Catalog.CrudeOilId))
             {
-                double fuelShare = OrderShare(r.MilitaryScalePeace * motorRate, (r.MilitaryScale - r.MilitaryScalePeace) * motorRate);
+                double fuelShare = OrderShare(EconomyStep.FuelNeedQty(r.MilitaryScalePeace, motorRate, vehicles), EconomyStep.FuelNeedQty(r.MilitaryScale - r.MilitaryScalePeace, motorRate, vehicles));
                 tier1.Add(FlowRow("輜重燃料", Catalog.CrudeOilId, motorFuelNeed, fuelShare * PriceAfford(Catalog.CrudeOilId) * Ration(Catalog.CrudeOilId),
                                   fuelShare, Ration(Catalog.CrudeOilId), PriceAfford(Catalog.CrudeOilId), 1.0, Price(Catalog.CrudeOilId), "原油（輜重）"));
             }
@@ -489,9 +488,9 @@ public partial class GameViewModel
                     if (EconomyStep.AllPresent(c.MilitaryAirGoods, ng))
                     {
                         double remainingA = Math.Max(0, remaining3 - t3Cost * t3Afford);
-                        double aCost = EconomyStep.TierCost(r, c, c.MilitaryAirGoods, airRates, false, true), airFuelNeed = EconomyStep.FuelNeedQty(r, EconomyStep.AirFuelRate(r, c), crudeMade);   // ★(474)(2367) 空軍段の望む量の費用（エンジンの aCost と同じ1本）
-                        if (airFuelNeed > 0) aCost += airFuelNeed * PriceAfford(Catalog.CrudeOilId) * Price(Catalog.CrudeOilId);   // 空軍の燃料（EconomyStep・★2026-08-29点火＝既定0.045。=0なら行なし）
-                        double aAfford = EconomyStep.BudgetShare(remainingA, aCost);
+                        double planes = EconomyStep.PlaneShare(r, c), airFuelNeed = EconomyStep.FuelNeedQty(r.MilitaryScale, EconomyStep.AirFuelRate(r, c), planes);   // 空軍の燃料（★2026-08-29点火＝既定0.045。=0なら行なし）
+                        var airPlan = EconomyStep.PlanAirArms(r, c, airRates, remainingA, planes);   // (2449) 空軍の段の割り（エンジンの発注と同じ1本）
+                        double aAfford = airPlan.ArmsShare, airFuelAfford = planes > 0 ? airPlan.FuelShare / planes : 0.0;
                         var air = new List<ArmyNeedRow>();
                         for (int b = 0; b < c.MilitaryAirGoods.Length; b++)
                         {
@@ -501,8 +500,8 @@ public partial class GameViewModel
                             air.Add(FlowRow("空軍", g, need, aAfford * PriceAfford(g) * Ration(g), aAfford, Ration(g), PriceAfford(g), 1.0, Price(g)));
                         }
                         if (airFuelNeed > Eps && !Unavail(Catalog.CrudeOilId))
-                            air.Add(FlowRow("空軍燃料", Catalog.CrudeOilId, airFuelNeed, aAfford * PriceAfford(Catalog.CrudeOilId) * Ration(Catalog.CrudeOilId),
-                                            aAfford, Ration(Catalog.CrudeOilId), PriceAfford(Catalog.CrudeOilId), 1.0, Price(Catalog.CrudeOilId), "原油（空軍）"));
+                            air.Add(FlowRow("空軍燃料", Catalog.CrudeOilId, airFuelNeed, airFuelAfford * PriceAfford(Catalog.CrudeOilId) * Ration(Catalog.CrudeOilId),
+                                            airFuelAfford, Ration(Catalog.CrudeOilId), PriceAfford(Catalog.CrudeOilId), 1.0, Price(Catalog.CrudeOilId), "原油（空軍）"));
                         AddGroup(rows, "空軍装備", air);
                     }
                 }

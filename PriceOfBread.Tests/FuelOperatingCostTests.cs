@@ -258,7 +258,8 @@ public class FuelOperatingCostTests
             r.MilitaryScale = 100.0; r.MilitaryScalePeace = 100.0;             // 空軍段まで届く軍needsを注入
             r.MilitaryBudget = 10_000_000; r.MilitaryBudgetCeiling = 10_000_000;
             var oil = r.Markets[Catalog.CrudeOilId];
-            oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId]; oil.LastProduced = 1_000_000;   // (2445) 供給実在ガードは先月の産出が満たす
+            oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId]; 
+            r.Markets[Catalog.MilitaryAircraftId].Stock = 1_000_000; r.Markets[Catalog.MilitaryAircraftId].Price = Catalog.RefPrices[Catalog.MilitaryAircraftId];   // (2449) 燃料は届く見込みの機体の分だけ立つ
             s.World.Discovered![Catalog.DiscoveryRowOf(Catalog.MilitaryAircraftId, "")] = true; r.Discovered = s.World.Discovered;   // (2445) 空軍の燃料は軍用機の発見の後だけ立つ
         }
         var coefOff = new Coefficients();
@@ -285,7 +286,8 @@ public class FuelOperatingCostTests
             r.MilitaryScale = 100.0; r.MilitaryScalePeace = 100.0;
             r.MilitaryBudget = 10_000_000; r.MilitaryBudgetCeiling = 10_000_000;
             var oil = r.Markets[Catalog.CrudeOilId];
-            oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId]; oil.LastProduced = 1_000_000;   // 同上＝先月に原油が産出されていた前提
+            oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId]; 
+            r.ArmsStock ??= new System.Collections.Generic.Dictionary<int, double>(); r.ArmsStock[Catalog.AutomobileId] = 1e6;   // (2449) 燃料は武器庫に在る車両の分だけ立つ
             s.World.Discovered![Catalog.DiscoveryRowOf(Catalog.AutomobileId, "")] = true; r.Discovered = s.World.Discovered;   // (2445) 輜重の燃料は自動車の発見の後だけ立つ
         }
         var coefOff = new Coefficients();

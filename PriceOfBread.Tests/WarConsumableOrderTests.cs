@@ -36,7 +36,6 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
         double u = 0.01 * r.PriceLevel * S;
         r.MilitaryBudget = r.MilitaryBudgetCeiling = budget * u;
         r.NavalOrder = null;
-        r.Markets[Catalog.CrudeOilId].LastProduced = 0;   // (2445) 先月の原油の産出 0＝輜重の燃料の無い盤（銃・大砲・弾薬・馬だけの手の数）。燃料の盤は Fuel が置く
         return u;
     }
 
@@ -111,7 +110,7 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
             double want = 0;   // (2367) 望む量の費用＝Σ規模×比×乗数×値段×門（門＝1÷(1＋(値段÷参照÷2.5)^4)）。割りの分母はこちら
             for (int b = 0; b < rates.Length; b++) { int g = c.MilitaryGoods[b]; double p = r.Markets[g].Price; want += r.MilitaryScale * rates[b] * EconomyStep.LandMul(c, g) * p / (1.0 + Math.Pow(p / (Catalog.RefPrices[g] * r.PriceLevel) / 2.5, 4)); }
             double afford = Math.Min(1.0, r.MilitaryBudgetCeiling / want);
-            var plan = EconomyStep.PlanBaseArms(r, c, rates, r.MilitaryBudgetCeiling, 0);   // 原油の無い盤＝燃料は 0
+            var plan = EconomyStep.PlanBaseArms(r, c, rates, r.MilitaryBudgetCeiling);   // 自動車の未発見の盤＝燃料は 0
             Bits(est, plan.EstCost); Near(want * afford, plan.PaidCost);
             for (int b = 0; b < rates.Length; b++)
             {
@@ -271,10 +270,10 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
         Assert.Equal(fill / (S * Sum), r.MilitaryEquipFill, 6);
     }
 
-    /// <summary>輜重の燃料（原油）：戦時の規模の倍率 war・陸の予算 budget×u・先月の原油の産出が門を越える盤（oil）か門の下の盤で、予算 0 の双子との原油の需要の差÷(S×MotorFuelRate)。
+    /// <summary>輜重の燃料（原油）：戦時の規模の倍率 war・陸の予算 budget×u・武器庫の自動車が目標どおりの盤（cars）か 1 台も無い盤で（先月の原油の産出はどちらも 0）、予算 0 の双子との原油の需要の差÷(S×MotorFuelRate)。
     /// 本体は basePlan.Order(平時の規模×率, (今の規模−平時)×率)×値段の門＝銃と大砲と同じ割り（EconomyStep.cs の輜重の燃料の行）。弾薬と馬は戦時の上乗せが 0（消耗品）なので平時の必要の 1 倍＝燃料の割りは弾薬と違う。
     /// pay≧0 なら払いの予算 MilitaryBudget だけを pay×u へ置く（割りの予算 MilitaryBudgetCeiling は budget×u のまま）＝割りが必要を賄っても、払いの残りが上位の段（機関銃・戦車・空軍の燃料）へ流れない盤を作れる。</summary>
-    static double Fuel(double war, double budget, bool oil, double pay = -1.0)
+    static double Fuel(double war, double budget, bool cars, double pay = -1.0)
     {
         double Demand(double bud)
         {
@@ -284,7 +283,7 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
             r.Markets[Catalog.AutomobileId].Price = 0.01 * Catalog.RefPrices[Catalog.AutomobileId] * r.PriceLevel; r.Markets[Catalog.AutomobileId].Stock = 1e9;
             var m = r.Markets[Catalog.CrudeOilId];
             m.Price = 0.01 * Catalog.RefPrices[Catalog.CrudeOilId] * r.PriceLevel; m.Stock = 1e9;   // 値段の門 1・市場は山積み
-            m.LastProduced = Colonial.OilViableProductionFrac * S * war * c.MotorFuelRate * (oil ? 2.0 : 0.5);   // (2445) 門が読む先月の産出＝門（戦時の規模の必要の 0.25）の 2 倍か半分
+            m.LastProduced = 0; r.ArmsStock![Catalog.AutomobileId] = cars ? S * 0.02 / 0.02 : 0.0;   // (2449) 燃料は車両の割合だけで決まり、原油の産出を見ない
             EconomyStep.Run(r, c, 1.0, w.Bank, w);
             return m.LastDemand;
         }
@@ -301,7 +300,7 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
         Assert.Equal(1.0 + 2.0 * (9.0 - NeedCost - f) / (X + 2.0 * f), war, 5);      // 銃と大砲と同じ割り（弾薬と馬は平時の必要の 1 倍）。戦時の倍率 3 をそのまま掛けた 3 でも・平時の必要だけの 1 でもない
         Assert.Equal(3.0 / (NeedCost + f), Fuel(1.0, 3.0, true), 5);   // 平時：予算が必要に届かない盤は 予算÷必要の費用 の割り
         Assert.Equal(1.0, Fuel(1.0, 9.0, true, pay: NeedCost + f), 5);   // 平時で割りの予算が必要を賄う盤（9u＞必要 4.3992u）は必要の 1 倍＝払いの予算を必要の費用ちょうどに置き、上位の段へ余りを流さない（払いも 9u なら上位の段が原油を足して 1 倍にならない）
-        Assert.Equal(0.0, Fuel(3.0, 9.0, false), 12);  // 原油の産出が門（必要の 0.25）に届かなければ注文を立てない（供給実在の門）
+        Assert.Equal(0.0, Fuel(3.0, 9.0, false), 12);  // (2449) 車両が 1 台も無ければ注文を立てない
     }
 
     [Fact]
