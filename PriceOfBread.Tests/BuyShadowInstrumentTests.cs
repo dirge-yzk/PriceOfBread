@@ -75,7 +75,7 @@ public class BuyShadowInstrumentTests
                 int k5 = hi++ % 15;
                 if (k5 == 0 && !bau && p0.Capacity > 0 && Discovery.Gate(r0, p0) > 0) { p0.LastInputFill = 1.0; r0.Markets[p0.GoodId].Price = 1e6; p0.Output = System.Math.Max(p0.Output, 10 * floor); hand[p0] = 'A'; }
                 else if (k5 == 5 && Discovery.Gate(r0, p0) > 0) { p0.Capacity = 0.0; p0.Output = 0.5 * floor; hand[p0] = 'B'; }
-                else if (k5 == 10 && Discovery.Gate(r0, p0) > 0) { p0.Capacity = 0.0; p0.Output = 100 * floor; hand[p0] = 'C'; }
+                else if (k5 == 10 && Discovery.Gate(r0, p0) > 0) { p0.Capacity = 0.0; p0.Output = 100 * floor; if (EconomyStep.MakesToOrder(p0)) r0.Markets[p0.GoodId].LastDemand = 100 * floor; hand[p0] = 'C'; }   // 水道局は先月の注文までしか作らない＝注文を置く
             }
             int rows = 0, partial = 0, moved = 0, positive = 0, handA = 0, handB = 0, handC = 0;
             foreach (var (w, r, p) in AllProducers(sim))

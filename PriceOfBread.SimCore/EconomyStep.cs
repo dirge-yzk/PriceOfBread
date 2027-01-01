@@ -1006,7 +1006,7 @@ public static class EconomyStep
             mcOf[pi] = t1Mc; if (slotsOn && FactoryEquipment.Eligible(s)) { s.HeadsLastMonth = FactoryEquipment.InjectedHeads(s); seatsAtPlan[pi] = s.Scale; }   // (1575) S08-047・(1602) ② 旗 1 の頭数＝注入された人数（席×稼働）＝窓の見込み（計画×前の月の比）・(2139) c323uh 組合が読む頭数は締めの後にその月の量で書き直す（席はこの時の数を控える）・窓から締めまでにこの頭数を読むエンジンの読み手は無い（読むのは計器 slotcmp_s と uh だけ）
             if (insOn) Instruments.Slotcmp(world!, region, s, boost, profitFactor, sleep, eqOn, slotsOn);   // (1607) slotcmp_s（読むだけ）
             s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc;   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
-            s.DesiredOutput = s.Capacity * profitFactor;                  // 採算が合えば作りたい量（再点火トリクル用＝充足前）
+            s.DesiredOutput = WantedOutput(s, region, profitFactor);   // 採算が合えば作りたい量（再点火トリクル用＝充足前）
             if (FactoryEquipment.Eligible(s)) oneSeat[pi] = OneSeatOutput(s, Region.IsHydroRecipe(s) ? boost * hydroEta : boost, profitFactor);
             seatZero[pi] = SeatZeroOrderBase(s, slotsOn, gate, Region.IsHydroRecipe(s) ? boost * hydroEta : boost, profitFactor);   // (1842) c250rs 席 0 の再開の注文の元（席 0 でなければ −1・DesiredOutput は変えない・水の効きは能力の行と同じく掛ける）
             produced[s.GoodId] += s.MadeOutput;   // (b1219 board2 L1) 作る量の見込み（計画×前の月の充足）の和・旧＝計画の和（清算の前の読み手＝原油の門 2 つ・主食の 2 段の頭・安い食の単価が読む・(2061) c303lb 線 B は計画のまま残す）
@@ -2460,6 +2460,15 @@ public static class EconomyStep
         investDemand[gid] += want - use;                   // 不足分だけ新規購入（先月支払い済みの充当分は買い直さない）
     }
 
+    /// <summary>先月の注文の分だけ作る作り手＝役務で、人と材料を市場で買う者（労働の財は除く）。今は水道局 1 つ。能力が州の工場労働者の全員分（都市の必要の約 150 倍）在るので、注文を見ずに計画すると、費用が下がった月に何十倍も作る。
+    /// 教師・官僚・医者・使用人は自分が働く（人の数が能力）ので入らない。作り手が 1 州に 2 つ以上になる時は注文を分ける（今の式は 1 つずつが注文の全量を計画する）。〔設計 root0102_waterorder §1〕</summary>
+    internal static bool MakesToOrder(Producer s)
+        => s.BuysLabor && s.GoodId >= 0 && s.GoodId < Catalog.Goods.Length && Catalog.Goods[s.GoodId].Tier == GoodTier.Service && !Catalog.IsLaborGood(s.GoodId);
+
+    /// <summary>作りたい量＝能力×採算（材料の届きを掛ける前・再開の注文の元）。注文の分だけ作る役務は、計画と同じく先月の注文まで＝止まった水道局が能力の 3% 分（必要の何倍も）の材料を注文しない。</summary>
+    internal static double WantedOutput(Producer s, Region region, double profitFactor)
+        => MakesToOrder(s) ? Math.Min(s.Capacity * profitFactor, region.Markets[s.GoodId].LastDemand) : s.Capacity * profitFactor;
+
     /// <summary>
     /// ① 供給の目標と追従を 1 本にした純関数（T0a・旗なし・恒等の括り出し）：能力×投入充足×採算 →×在庫の調整 → Toward → 負の切り捨て → 未発明と床。
     /// 状態は書かない（Output・DesiredOutput は呼び側が書く）。<paramref name="profitFactor"/>＝採算の乗数（DesiredOutput＝Capacity×これ）。返り値＝新しい Output。
@@ -2481,6 +2490,7 @@ public static class EconomyStep
         double invAdj = InventoryAdjust(region, s.GoodId, coef);
         target *= invAdj;
         double output = PoliticalQuantities.Toward(s.Output, target, coef.SupplyAdjustSpeed);
+        if (MakesToOrder(s)) output = Math.Min(region.Markets[s.GoodId].LastDemand, Math.Max(target, output));   // 貯められない役務は買い手の居る量だけ計画する（先月の注文＝都市の人・国の予算・値段で毎月動く量で、決まった上限ではない）。能力は余っているので上がりは待たず、下がりは上の追従のまま
         if (output < 0) output = 0;
         // 上の追従式は**目標が0でも幾何級数で減るだけ**でゼロに到達しない＝1783年に内燃機関・自動車が 「生産量0.0kなのに世界シェア3%/5%」を持ち、廃棄率の分母が 1e-8 級になって 12,543,372% と出ていた。〔履歴 EconomyStep.cs#135〕
         {
