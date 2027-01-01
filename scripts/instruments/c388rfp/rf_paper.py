@@ -7,8 +7,8 @@ ref, wt, raw, s0, n = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), i
 label = sys.argv[6] if len(sys.argv) > 6 else os.path.basename(raw.rstrip('/'))
 assert wt in ('old', 'new')
 rat = {r['good']: float(r['ratio']) if wt == 'new' else 1.0 for r in csv.DictReader(open(ref, encoding='utf-8', newline=''), delimiter='\t')}
-Y = ['1790', '1800', '1830']; YN = ['1783', '1784', '1785', '1786', '1787'] + Y
-RG = ['紙', '鋼', '機械', '蒸気機関', '線路', '小銃', '火砲', '軍艦', '肥料', 'キニーネ', '書籍', '新聞', '時計']
+Y = ['1790', '1800', '1830', '1850', '1860', '1870', '1880', '1900', '1913', '1950']; YN = ['1783', '1784', '1785', '1786', '1787'] + Y
+RG = ['鉄鉱石', '石炭', '紙', '鋼', '機械', '蒸気機関', '線路', '小銃', '火砲', '軍艦', '肥料', 'キニーネ', '書籍', '新聞', '時計']
 def rows(t, s):
     p = os.path.join(raw, f'{t}_s{s}.tsv')
     if not os.path.exists(p): print(f'欠け {t}_s{s}'); return
@@ -28,7 +28,7 @@ for s in range(s0, s0 + n):
         if r['year'] in Y and r['good'] in RG and x(r['demandQtyYear']) > 0:
             d = x(r['demandQtyYear']); add(pb, (r['good'], r['year']), d, x(r['shortageQtyYear']), d * x(r['lnPriceOverRefPlDemW']))
     for r in rows('nation', s):
-        if int(r['year']) > 1830: break
+        if int(r['year']) > 1950: break
         if r['year'] in YN:
             p = x(r['populationK']); add(nat, r['year'], p, p * x(r['adminFillMeanShare']), p * x(r['priceLevel']), x(r['stateFacilityStartedCount']), x(r['stateFacilityCompletedCount']))
     for r in rows('armsfill', s):
