@@ -5,7 +5,7 @@
 import collections as C, json, math, os, statistics as st, sys
 PER = ((1784, 1799), (1800, 1815), (1816, 1829), (1830, 1849), (1850, 1899), (1900, 1949)); NAME = [f'{a}〜{str(b)[2:]}' for a, b in PER]
 N9 = ('イギリス', 'フランス', 'ロシア', 'プロイセン', 'オーストリア', 'アメリカ', '日本', '清', 'オスマン')
-SHOT = (1790, 1800, 1820, 1830, 1840, 1850, 1860, 1880, 1900, 1940); GOODS = {'上下水道': '水', 'セメント': 'セ', '鋼': '鋼', '高度労働力': '技'}
+SHOT = (1790, 1800, 1820, 1830, 1840, 1850, 1860, 1880, 1900, 1940); MARK = {'上下水道': '水', 'セメント': 'セ', '鋼': '鋼', '高度労働力': '技'}
 NEED, SOAP, LETHAL = .04, .3, .7   # 都市 1 人の水の必要・石鹸の重み・致死率の重み（本体の InfraNeedPerUrban・SoapSanitationWeight・SanitationMortalityReduction）
 per = lambda y: next((i for i, (a, b) in enumerate(PER) if a <= y <= b), None)
 def num(x):
@@ -37,12 +37,12 @@ def seed(D, s):
         if on is not None: X[f'露|{k}'] += d / ((1 - LETHAL * min(1.0, num(w) + SOAP * num(sp))) * max(mul, 1e-9))   # 衛生が 0 なら死んだ人数
     want = set(); nat = {}; urb = {}
     with open(f'{D}/sellr_s{s}.tsv', 'rb', buffering=1 << 22) as f:
-        h = {c: i for i, c in enumerate(f.readline().decode('utf-8-sig').rstrip('\r\n').split('\t'))}; keys = [f'\t{g}\t'.encode() for g in GOODS]; cut = []
+        h = {c: i for i, c in enumerate(f.readline().decode('utf-8-sig').rstrip('\r\n').split('\t'))}; keys = [f'\t{g}\t'.encode() for g in MARK]; cut = []
         while L := f.readlines(1 << 22): cut += [l for l in L if any(k in l for k in keys)]
     shots = []
     for l in cut:
         v = l.decode('utf-8').rstrip('\r\n').split('\t'); g = v[h['good']]
-        if int(v[0]) in SHOT and g in GOODS: shots.append((int(v[0]), int(v[1]), v[2], v[3], GOODS[g], *(num(v[h[c]]) for c in ('lastDemand', 'lastProduced', 'stock', 'price', 'inputPricePerUnit')))); want.add(int(v[1]))
+        if int(v[0]) in SHOT and g in MARK: shots.append((int(v[0]), int(v[1]), v[2], v[3], MARK[g], *(num(v[h[c]]) for c in ('lastDemand', 'lastProduced', 'stock', 'price', 'inputPricePerUnit')))); want.add(int(v[1]))
     for q, y, n, r, t, pop, ru in rows(f'{D}/region_s{s}.tsv', ('quarter', 'year', 'nation', 'region', 'tier', 'populationK', 'ruralPopulationK')):
         if int(q) in want: urb[int(q), r] = (t, NEED * (num(pop) - num(ru)))
     water = {(q, r) for y, q, r, n, g, *_ in shots if g == '水'}
