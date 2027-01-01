@@ -1,0 +1,32 @@
+(2440) 事前登録：注と台本と文書の小物の束（銀行の取り立ての回の残り）・線 c390nb・出発 a01941686（基線 m2437）
+
+[1] 種類＝恒等（予言 0）。SimCore の差は注だけ・試験の差は説明の注だけ・残りは台本と文書。世界の走りは読まない。
+    回すもの：ビルド・走査の束（pob_filter fixed28 scan）・MilitaryTests の艦の購入の 1 本・CreditTests・LoanKeepTests。
+    回さないもの：ident・フルスイート・腕 B・成績表の腕・ヌル腕（注と台本と文書だけの線）。
+
+[2] 直す物（6 項目・1 項目 1 コミット）。消す名前・消す欄は無い。
+  ① scripts/instruments/c387pu/chk_dcont.py：行ごとの下限は残し、2 列（milLossMeanShare・milFamineMeanShare）ごとの和の比（腕÷基準）0.25〜4 を戻す。
+     基準の和が 0 の列は、腕の和も 0 でなければ外れ（比が作れない＝落ちる側）。
+     読み手：ident.sh の --rewritten-tables の指定（c387pu の回の宣言）だけ。今の波の腕 Z は呼ばない。
+  ② PriceOfBread.SimCore/Credit.cs:39 の注。CreditTarget の内訳の読み手の grep（App・Display・Runner・scripts・Tests）＝
+     試験だけ（CreditTests.cs:72・363／AiPolicyRateTests.cs:29／IndustrializationReaderTests.cs:89）。
+     画面の読み手が引くのは Exhaustion（App）・AdminEfficiency（Display）・Legitimacy と AdminEfficiency と Exhaustion（Runner の PlayHarness）。字列は変えない・行の数は変えない。
+  ③ docs/ゲーム概要と実装機能.md の Credit.cs の行番号（銀行準備の内生化・タンス預金・信用乗数・ミンスキー型の信頼動学・与信の注入と回収の 5 節）を関数の名へ。
+     同じ行の Simulation.cs:2779-2835 はファイルの末尾より後を指す＝BackstopNegativeSavings の名へ。
+     Catalog.cs の行番号の節（参照価格の自動計算）：指示は〈613-629 が発見の表を指す〉だが、今の 613-629 は ComputeRefPrices で、発見の表（Discoveries・408 行〜）に当たっているのは 406-427・436 の側。
+     3 つの行番号をまとめて関数の名へ替える（指示の前提と違う）。
+     同じ節の並びの外に残る外れた行番号（:3990・:3999・:4038・:4042 の Credit.cs の行はファイルの末尾 119 行より後）は直さず報告に書く。
+  ④ PriceOfBread.Tests/MilitaryTests.cs の艦の購入の決済の試験の説明（833 行）を (2436) の〈発注が立つ月まで月ごと・上限 12 か月〉へ。Assert と盤は触らない。
+  ⑤ docs/機能の台帳.md の S22-H024 の行：取り立ての側に RecallRoom（Credit.cs:107）と試験 LoanKeepTests の名・古い行番号（係数の宣言 54・55→36・37／歩調 70→42／使う側 47→49 を 42→44／文書の出典 L4310→L3914）。
+  ⑥ scripts/instruments/fxloankeep/read_loankeep.py の judge：同じ種の組ごとに（四半期・国）の行がそろうかを見る。そろわなければ違う国と四半期の数を出して終了 2。
+     ★書き換える前に分かった事（読みだけ・台本は書き換える前の版）：実の表（基線 m2433 を畳み直した 10 本と D:/PoB_work/m2437_work/fold の線の 10 本）は、
+     種 1・8・9 で行がそろわない（世界が分かれた後に在る国が違う）。書き換える前の judge の出力は measurements/m2437_20270101/lines/lk_judge.txt と同じ。
+     指示の〈そろわなければ終了 2〉と〈今の出力が m2437 の値と変わらない〉を両方守る形：数は今と同じに出し、その後ろに違いを出して終了 2（AI の推奨・確認待ち）。
+
+[3] 足す試験と突然変異：台本の ① と ⑥ に --selftest（手の小さな表）。
+    ① そのまま→0／喪失の列 10 倍→1／飢えの列 0→1／徴兵の項を落とす→1（行ごとの下限が受け持つ）／基準の和 0 で腕が正→1。
+    ⑥ そろう→0 で出力は今の版と同じ／線の表の 1 行欠け→2／基線の表の 1 行欠け→2。
+    ソースを走査する番人の件数の変化は予言 0（SimCore は注だけ・行の数も同じ）。
+
+[4] 合流の腕 Z に渡す宣言：なし。
+[5] 腕 Z が〈判定: 恒等〉なら採る。
