@@ -30,24 +30,24 @@ public sealed partial class InternationalMarket
         internal int[] CS = []; internal double[] CD = [], CK = [], CF = []; internal byte[] CR = [];
 
         // 年の和
-        internal sealed class Dead { internal World W = null!; internal Region R = null!; internal int G, Months, NoSeller, NoOther, CheapLp, CheapAvg, CheapMin, Both, Budget0, TookMonths, Priced; internal double Short, Want, Took, PricedQ, Sell, Raw, Avg, Min, Stuck, Fill, Fam, FamAvg, FamBoth, Unmet; internal readonly SortedDictionary<string, double> By = new(System.StringComparer.Ordinal); }
+        internal sealed class Dead { internal World W = null!; internal Region R = null!; internal int G, Months, NoSeller, NoOther, CheapLp, CheapAvg, CheapMin, Both, Budget0, TookMonths, Priced; internal double Short, Want, Took, PricedQ, Sell, Raw, Avg, Min, Stuck, Fill, Fam, FamAvg, FamBoth, Unmet; internal int CheapStaple, CheapPay; internal double StapleQ, Staple, Pay, FamStaple, FamTook, FamTookStaple, FamSecond, FamPayAvg; internal readonly SortedDictionary<string, double> By = new(System.StringComparer.Ordinal); }
         internal sealed class Draw { internal World W = null!; internal Region? R; internal int G, Months, TookMonths; internal double Surplus, RealOut, Took, Displaced, Sold, Short, Fill, Fam; }
         internal sealed class Sec { internal long Deals, ZeroLpDeals, Missing; internal double Ref, SecRef, ZeroUnitRef, ZeroLpRef, IdleRef, CutRef, Got, Alt; }
-        internal sealed class Sum { internal World W = null!; internal long RegMonths, DeadMonths, EvalMonths; internal double Fam, FamDead, FamNoSeller, FamNoOther, FamAvg, FamMin, FamLp, FamBoth, FamAnyBoth, Unmet, UnmetDead, UnmetAvg, UnmetLp, UnmetBoth, UnmetAnyBoth, DeadShort; }
+        internal sealed class Sum { internal World W = null!; internal long RegMonths, DeadMonths, EvalMonths; internal double Fam, FamDead, FamNoSeller, FamNoOther, FamAvg, FamMin, FamLp, FamBoth, FamAnyBoth, Unmet, UnmetDead, UnmetAvg, UnmetLp, UnmetBoth, UnmetAnyBoth, DeadShort, FamStaple, FamTook, FamTookAvg, FamTookStaple, FamTookPaid, FamSecond, FamPayAvg, FamPayStaple, FamNoStaple; internal long OctRegions, OctDead; }
         internal readonly Dictionary<(Region, int), Dead> Deads = []; internal readonly Dictionary<(World, Region?, int), Draw> Draws = []; internal readonly Dictionary<World, Sum> Sums = []; internal Sec?[] Secs = [];
-        internal long AuditN, AuditBad; internal int Year; internal bool Any;
+        internal long AuditN, AuditBad; internal int Year; internal bool Any, October;   // October＝年の第 4 四半期の最初の清算（tsreg_s と同じ断面）
         internal void YearReset() { Deads.Clear(); Draws.Clear(); Sums.Clear(); System.Array.Clear(Secs); AuditN = AuditBad = 0; Any = false; }
         internal static double[] Zero(ref double[] a, int n) { if (a.Length < n) a = new double[n]; else System.Array.Clear(a, 0, n); return a; }
         internal static int[] Zero(ref int[] a, int n) { if (a.Length < n) a = new int[n]; else System.Array.Clear(a, 0, n); return a; }
-        internal const int Eval = 1, NoSellerBit = 2, NoOtherBit = 4, AvgBit = 8, MinBit = 16, LpBit = 32, BothBit = 64;
+        internal const int Eval = 1, NoSellerBit = 2, NoOtherBit = 4, AvgBit = 8, MinBit = 16, LpBit = 32, BothBit = 64, StapleBit = 128, TookBit = 256, PaidBit = 512, SecondBit = 1024, PayAvgBit = 2048, PayStapleBit = 4096, NoStapleBit = 8192;
     }
 
     private static void DrSetup(DrAcc d, IReadOnlyList<Simulation> nations, TrEntry[] tr, int tc, int gc, Coefficients c, double[] ex, double[] capLeft, double[] budget, double[] seaWait, Pop?[] portOwner, bool[] hostile, double[][] hostility,
-        int[] seaNode, bool[] suez, bool[] pan, bool[]? enemy, KmScratch ks, MarketFlow.GoodsK[] gk, double freightRate, int[] st, Producer[] pr, Good?[] goods)
+        int[] seaNode, bool[] suez, bool[] pan, bool[]? enemy, KmScratch ks, MarketFlow.GoodsK[] gk, double freightRate, int[] st, Producer[] pr, Good?[] goods, bool first)
     {
         d.Nations = nations; d.Tr = tr; d.Tc = tc; d.Gc = gc; d.C = c; d.Ex = ex; d.CapLeft = capLeft; d.Budget = budget; d.SeaWait = seaWait; d.PortOwner = portOwner; d.Hostile = hostile; d.Hostility = hostility;
         d.SeaNode = seaNode; d.Suez = suez; d.Pan = pan; d.Enemy = enemy; d.Ks = ks; d.Gk = gk; d.FreightRate = freightRate; d.St = st; d.Pr = pr; d.Goods = goods;
-        d.Year = nations[0].World.Year; d.Any = true; if (d.Secs.Length != gc) d.Secs = new DrAcc.Sec?[gc];
+        d.Year = nations[0].World.Year; d.Any = true; d.October = first && nations[0].World.Quarter == Calendar.QuartersPerYear; if (d.Secs.Length != gc) d.Secs = new DrAcc.Sec?[gc];
         if (d.RiskMemo.Length < tc * tc) d.RiskMemo = new double[tc * tc]; System.Array.Fill(d.RiskMemo, -1.0, 0, tc * tc);
         DrAcc.Zero(ref d.Spent, tc); DrAcc.Zero(ref d.SeaUse, tc); DrAcc.Zero(ref d.Fam, tc); DrAcc.Zero(ref d.Fill, tc); DrAcc.Zero(ref d.Unmet, tc); DrAcc.Zero(ref d.FlagRice, tc); DrAcc.Zero(ref d.FlagAny, tc);
         for (int t = 0; t < tc; t++)
@@ -102,51 +102,70 @@ public sealed partial class InternationalMarket
         double v = selP * fac; return double.IsInfinity(v) || double.IsNaN(v) ? double.MaxValue : v;
     }
 
+    /// <summary>売り手が 1 単位に unitSell を受け取る時の、買い手の払い（買い手の国のお金）。払いの割合は清算と同じ＝関税・運賃・持ち主の居る港の料金（着値の倍に入る口銭と重さの割増は払わない）。</summary>
+    private static double DrPay(DrAcc d, int t, int ni, int s, double duty, double km, byte road, double unitSell)
+    {
+        int sn = d.SNode[s]; bool sea = road == RoadSea; double fee = d.C.PortFeeRate;
+        return PayOf(unitSell, d.Tr[sn].nation != ni ? duty : 0.0, d.FreightRate > 1e-12 ? d.FreightRate * km / Diplomacy.DistanceNormKm : 0.0, sea && d.PortOwner[t] is not null ? fee : 0.0, sea && d.PortOwner[sn] is not null ? fee : 0.0, d.Ex[ni]);
+    }
+
     private static bool DrEnemy(DrAcc d, int ni, int s) => d.Enemy is not null && d.Enemy[ni * d.Nations.Count + d.Tr[d.SNode[s]].nation];
 
-    /// <summary>（甲）閉じた行 1 本：この行の番に買えた一番安い着値と、その州で家計が市場で買って食べたほかの食の値段。続けて（乙）影の買い。</summary>
+    /// <summary>（甲）閉じた行 1 本：買い手の値段なら売る者のうち一番安い着値と言い値での払い、その州で家計が市場で買って食べたほかの食の値段。続けて（乙）影の買い。</summary>
     private static void DrDeadRow(DrAcc d, int t, int ni, double lp, double duty)
     {
         var m = d.Mkt[t]; var r = d.Tr[t].r; var w = d.Nations[ni].World; double ex = d.Ex[ni], pl = r.PriceLevel; d.GoodDead = true;
         if (!d.Deads.TryGetValue((r, d.G), out var x)) d.Deads[(r, d.G)] = x = new DrAcc.Dead { R = r, G = d.G };
         x.W = w; x.Months++; x.Short += m.LastShortage; x.Fill += d.Fill[t]; x.Fam += d.Fam[t]; x.Unmet += d.Unmet[t];
-        double q = 0, v = 0, min = double.PositiveInfinity;
+        double q = 0, v = 0, qs = 0, vs = 0, min = double.PositiveInfinity;   // qs・vs＝主食の格の財だけ
         for (int f = 0; f < d.Gc; f++)
         {
             if (f == d.G || d.Goods[f] is not { Nutrition: > 0 } gf || r.Markets[f].PopBought is not { } pb) continue;
             double e = 0; foreach (double b in pb) e += b; if (!(e > 0)) continue;
-            double unit = r.Markets[f].Price / gf.Nutrition; q += e * gf.Nutrition; v += e * gf.Nutrition * unit; if (unit < min) min = unit;
+            double unit = r.Markets[f].Price / gf.Nutrition; q += e * gf.Nutrition; v += e * gf.Nutrition * unit; if (unit < min) min = unit; if (gf.Tier == GoodTier.Staple) { qs += e * gf.Nutrition; vs += e * gf.Nutrition * unit; }
         }
-        bool seaT = SeaOpen(d.CapLeft[t], d.Wg); double raw = double.MaxValue, sell = double.MaxValue; int at = -1;
+        bool seaT = SeaOpen(d.CapLeft[t], d.Wg); double raw = double.MaxValue, sell = double.MaxValue, pay = double.MaxValue; int at = -1;
         for (int s = 0; s < d.Sn; s++)
         {
             int sn = d.SNode[s]; if (sn == t || !(d.Left[s] > 1e-12) || DrEnemy(d, ni, s)) continue;
-            double land = DrLanded(d, t, ni, s, duty, seaT, SeaOpen(d.CapLeft[sn], d.Wg), out _, out _, out _);
+            double land = DrLanded(d, t, ni, s, duty, seaT, SeaOpen(d.CapLeft[sn], d.Wg), out double km, out _, out byte road); if (!(land < double.MaxValue)) continue;
             if (land < raw) raw = land;
-            if (land < sell && SellSide(d.Mkt[sn], Math.Max(lp, land), RefGold(d.Gd, d.Tr[sn].r, d.Ex[d.Tr[sn].nation]), d.Left[s]) > 1e-12) { sell = land; at = s; }
+            double ask = DrPay(d, t, ni, s, duty, km, road, d.SPrice[s]); if (!(land < sell || ask < pay) || !(SellSide(d.Mkt[sn], Math.Max(lp, land), RefGold(d.Gd, d.Tr[sn].r, d.Ex[d.Tr[sn].nation]), d.Left[s]) > 1e-12)) continue;
+            if (land < sell) { sell = land; at = s; }
+            if (ask < pay) pay = ask;
         }
-        int flag = DrAcc.Eval; double loc = at >= 0 ? sell / ex / d.Gd.Nutrition : double.NaN, avg = q > 0 ? v / q : double.NaN;
+        int flag = DrAcc.Eval; double loc = at >= 0 ? sell / ex / d.Gd.Nutrition : double.NaN, avg = q > 0 ? v / q : double.NaN, stp = qs > 0 ? vs / qs : double.NaN, payN = at >= 0 ? pay / d.Gd.Nutrition : double.NaN;
         if (at < 0) { x.NoSeller++; flag |= DrAcc.NoSellerBit; }
         if (!(q > 0)) { x.NoOther++; flag |= DrAcc.NoOtherBit; }
         if (loc < avg) { x.CheapAvg++; x.FamAvg += d.Fam[t]; flag |= DrAcc.AvgBit; }
+        if (!(qs > 0)) flag |= DrAcc.NoStapleBit;
+        if (loc < stp) { x.CheapStaple++; x.FamStaple += d.Fam[t]; flag |= DrAcc.StapleBit; }
+        if (payN < avg) { x.CheapPay++; x.FamPayAvg += d.Fam[t]; flag |= DrAcc.PayAvgBit; }
+        if (payN < stp) flag |= DrAcc.PayStapleBit;
         if (q > 0 && loc < min) { x.CheapMin++; flag |= DrAcc.MinBit; }
         if (at >= 0 && sell < lp) { x.CheapLp++; flag |= DrAcc.LpBit; if (loc < avg) { x.Both++; x.FamBoth += d.Fam[t]; flag |= DrAcc.BothBit; } }
         if (at >= 0)
         {
             string from = Instruments.DrName(d.Nations[d.Tr[d.SNode[at]].nation].World); x.By[from] = x.By.GetValueOrDefault(from) + m.LastShortage;
-            if (q > 0) { double k = m.LastShortage; x.Priced++; x.PricedQ += k; x.Sell += k * loc / pl; x.Raw += k * raw / ex / d.Gd.Nutrition / pl; x.Avg += k * avg / pl; x.Min += k * min / pl; x.Stuck += k * m.Price / d.Gd.Nutrition / pl; }
+            if (q > 0) { double k = m.LastShortage; x.Priced++; x.PricedQ += k; x.Sell += k * loc / pl; x.Raw += k * raw / ex / d.Gd.Nutrition / pl; x.Avg += k * avg / pl; x.Min += k * min / pl; x.Stuck += k * m.Price / d.Gd.Nutrition / pl; x.Pay += k * payN / pl; if (qs > 0) { x.StapleQ += k; x.Staple += k * stp / pl; } }
         }
+        double want = Math.Max(m.LastDemand, m.LastShortage + m.LastSold); x.Want += want; if (!(d.Budget[t] > 0)) x.Budget0++;
+        double took = DrShadow(d, t, ni, lp, duty, want, out double paid, out bool second); x.Took += took;
+        if (took > 0)
+        {
+            x.TookMonths++; x.FamTook += d.Fam[t]; flag |= DrAcc.TookBit; if (loc < stp) x.FamTookStaple += d.Fam[t];
+            if (paid / took / d.Gd.Nutrition < stp) flag |= DrAcc.PaidBit;
+        }
+        else if (second && loc < stp) { x.FamSecond += d.Fam[t]; flag |= DrAcc.SecondBit; }
         if (d.G == Catalog.RiceId) d.FlagRice[t] = flag;
         d.FlagAny[t] |= flag;
-        double want = Math.Max(m.LastDemand, m.LastShortage + m.LastSold); x.Want += want; if (!(d.Budget[t] > 0)) x.Budget0++;
-        double took = DrShadow(d, t, ni, lp, duty, want); x.Took += took; if (took > 0) x.TookMonths++;
     }
 
     /// <summary>（乙）影の買い：需要の欄の代わりに want を必要の側へ入れた時に、この行が買う量。清算と同じ順（一番安い着値から・単価は 2 番目の着値・先読みが割れば言い値）で、同じ関数を呼ぶ。
-    /// 売り手の残りと海とお金は、本物の残りから前の影の買いを引いた物。買った量は Took に置く＝世界は動かさない。</summary>
-    private static double DrShadow(DrAcc d, int t, int ni, double lp, double duty, double want)
+    /// 売り手の残りと海とお金は、本物の残りから前の影の買いを引いた物。買った量は Took に置く＝世界は動かさない。paid＝払いの和・second＝買い手の値段なら売る者を、2 番目の着値まで下がった単価で売る量が 0 になったために外したか。</summary>
+    private static double DrShadow(DrAcc d, int t, int ni, double lp, double duty, double want, out double paid, out bool second)
     {
-        double bud = d.Budget[t] - d.Spent[t]; if (!(bud > 0)) return 0;
+        paid = 0; second = false; double bud = d.Budget[t] - d.Spent[t]; if (!(bud > 0)) return 0;
         var m = d.Mkt[t]; var r = d.Tr[t].r; var c = d.C; var cn = d.Nations[ni].World.Coef; double ex = d.Ex[ni], rpT = RefGold(d.Gd, r, ex), got = 0; long cnt = 0; int n = 0; if (!(rpT > 1e-9)) return 0;
         bool SeaFree(int k) => SeaOpen(d.CapLeft[k] - d.SeaUse[k], d.Wg);
         void Fill()
@@ -164,11 +183,11 @@ public sealed partial class InternationalMarket
         d.Look.Begin(d.Gk[ni], m, d.Gd.RefPrice * r.PriceLevel); var gone = new HashSet<int>();
         for (int guard = 0; guard < RolloverGuardMax && n > 0; guard++)
         {
-            int a = -1; double best = double.MaxValue, second = double.MaxValue;
-            for (int k = 0; k < n; k++) { double v = d.CD[k]; if (v < best || (v == best && d.CS[k] < d.CS[a])) { second = best; best = v; a = k; } else if (v < second) second = v; }
-            int s = d.CS[a], sn = d.SNode[s], si = d.Tr[sn].nation, ix = t * d.Tc + sn; var ms = d.Mkt[sn]; bool sea = d.CR[a] == RoadSea;
-            double top = Math.Max(Math.Min(lp, second), d.SPrice[s]), rpS = RefGold(d.Gd, d.Tr[sn].r, d.Ex[si]), fr = d.FreightRate > 1e-12 ? d.FreightRate * d.CK[a] / Diplomacy.DistanceNormKm : 0.0, du = si != ni ? duty : 0.0;
-            double fT = sea && d.PortOwner[t] is not null ? c.PortFeeRate : 0.0, fS = sea && d.PortOwner[sn] is not null ? c.PortFeeRate : 0.0, useT = 0, useS = 0, room = double.PositiveInfinity;
+            int a = -1; double best = double.MaxValue, next = double.MaxValue;
+            for (int k = 0; k < n; k++) { double v = d.CD[k]; if (v < best || (v == best && d.CS[k] < d.CS[a])) { next = best; best = v; a = k; } else if (v < next) next = v; }
+            int s = d.CS[a], sn = d.SNode[s], ix = t * d.Tc + sn; var ms = d.Mkt[sn]; bool sea = d.CR[a] == RoadSea;
+            double top = Math.Max(Math.Min(lp, next), d.SPrice[s]), rpS = RefGold(d.Gd, d.Tr[sn].r, d.Ex[d.Tr[sn].nation]);
+            double useT = 0, useS = 0, room = double.PositiveInfinity;
             if (sea) { double km = DrSeaKm(d.Ks, sn, t, ix); useT = Transport.SailTimeOf(d.Wg, km, d.SeaWait[t], c); useS = Transport.SailTimeOf(d.Wg, km, d.SeaWait[sn], c); room = Math.Min(SeaRoom(d.CapLeft[t] - d.SeaUse[t], useT), SeaRoom(d.CapLeft[sn] - d.SeaUse[sn], useS)); }
             double have = m.Stock + got, q = 0, pay = 0; bool needOut = false, cut = false;
             for (int pass = 0; pass < 2; pass++)
@@ -176,12 +195,12 @@ public sealed partial class InternationalMarket
                 double u = pass == 0 ? top : best; if (pass == 1 && !(u < top)) break;
                 A1Read(m, rpT, Math.Min(u, lp), c.PriceElasticity, d.Pr, d.St, t * d.Gc + d.G, ex, cn, ref cnt, out double root, out double made);
                 double need = m.TargetStock + want * root - made, x = Math.Max(0, need - have), y = Math.Max(0, SellSide(ms, u, rpS, d.Left[s]) - d.Took[s]);
-                pay = PayOf(u / d.CF[a], du, fr, fT, fS, ex); double qY = Math.Min(Math.Min(y, bud / Math.Max(1e-12, pay)), room); cut = false;
+                pay = DrPay(d, t, ni, s, duty, d.CK[a], d.CR[a], u / d.CF[a]); double qY = Math.Min(Math.Min(y, bud / Math.Max(1e-12, pay)), room); cut = false;
                 if (x > 1e-12 && qY > 1e-12) { double stop = d.Look.StockAt(have, need, pay); if (stop < need) { cut = true; x = Math.Max(0, stop - have); } }
                 q = Math.Min(x, qY); needOut = !(x > 1e-12); if (q > 1e-12 || !cut) break;
             }
-            if (!(q > 1e-12)) { if (needOut || !(bud > 1e-12)) break; gone.Add(s); Drop(a); continue; }
-            got += q; bud -= q * pay; d.Spent[t] += q * pay; d.Took[s] += q; if (sea) { d.SeaUse[t] += useT * q; d.SeaUse[sn] += useS * q; }
+            if (!(q > 1e-12)) { if (needOut || !(bud > 1e-12)) break; if (!(SellSide(ms, top, rpS, d.Left[s]) - d.Took[s] > 1e-12) && SellSide(ms, lp, rpS, d.Left[s]) - d.Took[s] > 1e-12) second = true; gone.Add(s); Drop(a); continue; }
+            got += q; paid += q * pay; bud -= q * pay; d.Spent[t] += q * pay; d.Took[s] += q; if (sea) { d.SeaUse[t] += useT * q; d.SeaUse[sn] += useS * q; }
             if (sea && (!SeaFree(t) || !SeaFree(sn) || q >= room)) { if (cut) gone.Add(s); if (q >= room) { if (SeaRoom(d.CapLeft[t] - d.SeaUse[t], useT) <= 1e-12) d.SeaUse[t] = d.CapLeft[t]; if (SeaRoom(d.CapLeft[sn] - d.SeaUse[sn], useS) <= 1e-12) d.SeaUse[sn] = d.CapLeft[sn]; } Fill(); for (int k = n - 1; k >= 0; k--) if (gone.Contains(d.CS[k])) Drop(k); continue; }
             if (cut || !(d.Left[s] - d.Took[s] > 1e-12)) { gone.Add(s); Drop(a); }
         }
@@ -236,13 +255,17 @@ public sealed partial class InternationalMarket
         {
             var w = d.Nations[d.Tr[t].nation].World; if (!d.Sums.TryGetValue(w, out var x)) d.Sums[w] = x = new DrAcc.Sum { W = w };
             var m = d.Tr[t].r.Markets[Catalog.RiceId]; double fam = d.Fam[t], un = d.Unmet[t]; int f = d.FlagRice[t];
+            bool dead = m.LastDemand < Market.DeadEps && m.LastShortage > 0; if (d.October) { x.OctRegions++; if (dead) x.OctDead++; }
             x.RegMonths++; x.Fam += fam; x.Unmet += un; if ((d.FlagAny[t] & DrAcc.BothBit) != 0) { x.FamAnyBoth += fam; x.UnmetAnyBoth += un; }
-            if (!(m.LastDemand < Market.DeadEps && m.LastShortage > 0)) continue;
+            if (!dead) continue;
             x.DeadMonths++; x.FamDead += fam; x.UnmetDead += un; x.DeadShort += m.LastShortage; if (f != 0) x.EvalMonths++;
             if ((f & DrAcc.NoSellerBit) != 0) x.FamNoSeller += fam; if ((f & DrAcc.NoOtherBit) != 0) x.FamNoOther += fam; if ((f & DrAcc.MinBit) != 0) x.FamMin += fam;
             if ((f & DrAcc.AvgBit) != 0) { x.FamAvg += fam; x.UnmetAvg += un; }
             if ((f & DrAcc.LpBit) != 0) { x.FamLp += fam; x.UnmetLp += un; }
             if ((f & DrAcc.BothBit) != 0) { x.FamBoth += fam; x.UnmetBoth += un; }
+            if ((f & DrAcc.StapleBit) != 0) x.FamStaple += fam; if ((f & DrAcc.NoStapleBit) != 0) x.FamNoStaple += fam; if ((f & DrAcc.SecondBit) != 0) x.FamSecond += fam;
+            if ((f & DrAcc.PayAvgBit) != 0) x.FamPayAvg += fam; if ((f & DrAcc.PayStapleBit) != 0) x.FamPayStaple += fam;
+            if ((f & DrAcc.TookBit) != 0) { x.FamTook += fam; if ((f & DrAcc.AvgBit) != 0) x.FamTookAvg += fam; if ((f & DrAcc.StapleBit) != 0) x.FamTookStaple += fam; if ((f & DrAcc.PaidBit) != 0) x.FamTookPaid += fam; }
         }
         d.Nations = null!; d.Tr = null!; d.Mkt = null!;   // 清算の外へ世界を持ち出さない
     }
@@ -250,10 +273,10 @@ public sealed partial class InternationalMarket
 
 public static partial class Instruments
 {
-    internal const string DeadriceHeaderText = "year\tnation\tregion\tgood\tmonths\tnoSeller\tnoOther\tcheaperThanStuck\tcheaperThanAvg\tcheaperThanMin\tcheaperBoth\tbudget0\tshortQty\twantQty\ttookQty\ttookMonths\tpricedMonths\tlandedSell\tlandedRaw\totherAvg\totherMin\tstuck\tfoodFill\tfamineK\tfamineAvgK\tfamineBothK\tunmetFood\ttopSeller\ttopSellerShare";
+    internal const string DeadriceHeaderText = "year\tnation\tregion\tgood\tmonths\tnoSeller\tnoOther\tcheaperThanStuck\tcheaperThanAvg\tcheaperThanMin\tcheaperBoth\tbudget0\tshortQty\twantQty\ttookQty\ttookMonths\tpricedMonths\tlandedSell\tlandedRaw\totherAvg\totherMin\tstuck\tfoodFill\tfamineK\tfamineAvgK\tfamineBothK\tunmetFood\ttopSeller\ttopSellerShare\tcheaperThanStaple\tpayCheaperThanAvg\totherStaple\taskPay\tfamineStapleK\tfamineTookK\tfamineTookStapleK\tfamineSecondK\tfaminePayAvgK";
     internal const string DeaddrawHeaderText = "year\tnation\tregion\tgood\tsellerMonths\ttookMonths\tsurplus\trealOut\ttook\tdisplaced\tsold\tshortQty\tfoodFill\tfamineK";
     internal const string DeadsecondHeaderText = "year\tgood\tdeals\trefQty\tsecondRef\tzeroAtUnitRef\tzeroAtAnyRef\tidleRef\tcutRef\tgot\talt\tzeroDeals\tmissing";
-    internal const string DeadsumHeaderText = "year\tnation\tregionMonths\tdeadMonths\tevalMonths\tfamineK\tfamDead\tfamNoSeller\tfamNoOther\tfamCheapAvg\tfamCheapMin\tfamCheapStuck\tfamBoth\tfamAnyBoth\tunmet\tunmetDead\tunmetCheapAvg\tunmetCheapStuck\tunmetBoth\tunmetAnyBoth\tdeadShort\tauditDeals\tauditBad";
+    internal const string DeadsumHeaderText = "year\tnation\tregionMonths\tdeadMonths\tevalMonths\tfamineK\tfamDead\tfamNoSeller\tfamNoOther\tfamCheapAvg\tfamCheapMin\tfamCheapStuck\tfamBoth\tfamAnyBoth\tunmet\tunmetDead\tunmetCheapAvg\tunmetCheapStuck\tunmetBoth\tunmetAnyBoth\tdeadShort\tauditDeals\tauditBad\tfamCheapStaple\tfamTook\tfamTookCheapAvg\tfamTookCheapStaple\tfamTookPaidStaple\tfamSecondStaple\tfamPayAvg\tfamPayStaple\tfamNoStaple\toctRegions\toctDead";
     static bool DrWanted => Wants("deadrice_s") || Wants("deaddraw_s") || Wants("deadsecond_s") || Wants("deadsum_s");
     static readonly ConditionalWeakTable<InternationalMarket, InternationalMarket.DrAcc> DrAccs = new();
     static readonly ConditionalWeakTable<Region, StrongBox<double>> DrFamines = new();
@@ -283,7 +306,7 @@ public static partial class Instruments
                 string top = "-"; double tv = 0, all = 0; foreach (var (n, v) in x.By) { all += v; if (v > tv) { tv = v; top = n; } }
                 double P(double v) => x.PricedQ > 0 ? v / x.PricedQ : double.NaN;
                 sk.WDead.WriteLine(string.Join('\t', y, NameOf(x.W), x.R.Name, Catalog.Goods[x.G].Name, I(x.Months), I(x.NoSeller), I(x.NoOther), I(x.CheapLp), I(x.CheapAvg), I(x.CheapMin), I(x.Both), I(x.Budget0), F(x.Short), F(x.Want), F(x.Took), I(x.TookMonths), I(x.Priced),
-                    F(P(x.Sell)), F(P(x.Raw)), F(P(x.Avg)), F(P(x.Min)), F(P(x.Stuck)), F(x.Fill / x.Months), F(x.Fam), F(x.FamAvg), F(x.FamBoth), F(x.Unmet), top, F(all > 0 ? tv / all : double.NaN)));
+                    F(P(x.Sell)), F(P(x.Raw)), F(P(x.Avg)), F(P(x.Min)), F(P(x.Stuck)), F(x.Fill / x.Months), F(x.Fam), F(x.FamAvg), F(x.FamBoth), F(x.Unmet), top, F(all > 0 ? tv / all : double.NaN), I(x.CheapStaple), I(x.CheapPay), F(x.StapleQ > 0 ? x.Staple / x.StapleQ : double.NaN), F(P(x.Pay)), F(x.FamStaple), F(x.FamTook), F(x.FamTookStaple), F(x.FamSecond), F(x.FamPayAvg)));
             }
         }
         if (Wants("deaddraw_s"))
@@ -303,7 +326,7 @@ public static partial class Instruments
             foreach (var x in a.Sums.Values)
             {
                 sk.WSum.WriteLine(string.Join('\t', y, NameOf(x.W), I(x.RegMonths), I(x.DeadMonths), I(x.EvalMonths), F(x.Fam), F(x.FamDead), F(x.FamNoSeller), F(x.FamNoOther), F(x.FamAvg), F(x.FamMin), F(x.FamLp), F(x.FamBoth), F(x.FamAnyBoth),
-                    F(x.Unmet), F(x.UnmetDead), F(x.UnmetAvg), F(x.UnmetLp), F(x.UnmetBoth), F(x.UnmetAnyBoth), F(x.DeadShort), I(first ? a.AuditN : 0), I(first ? a.AuditBad : 0))); first = false;
+                    F(x.Unmet), F(x.UnmetDead), F(x.UnmetAvg), F(x.UnmetLp), F(x.UnmetBoth), F(x.UnmetAnyBoth), F(x.DeadShort), I(first ? a.AuditN : 0), I(first ? a.AuditBad : 0), F(x.FamStaple), F(x.FamTook), F(x.FamTookAvg), F(x.FamTookStaple), F(x.FamTookPaid), F(x.FamSecond), F(x.FamPayAvg), F(x.FamPayStaple), F(x.FamNoStaple), I(x.OctRegions), I(x.OctDead))); first = false;
             }
         }
         a.YearReset();

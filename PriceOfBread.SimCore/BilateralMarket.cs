@@ -819,7 +819,7 @@ public sealed partial class InternationalMarket
         }
         long nA1 = 0, a1Tot = A1Index(tr, tc, gc, sc);   // (1144) T1 A-1
         nA1 += a1Tot;
-        var a1St = sc.A1St; var a1Pr = sc.A1Pr; var deadI = Instruments.DrBegin(this, nations); if (deadI is not null) DrSetup(deadI, nations, tr, tc, gc, c, exRate, capLeft, budget, seaWait, portOwner, natAnyHostile, natHostility, seaNodeOf, suezOkN, panOkN, enemy, ks, goodsK, freightRate, a1St, a1Pr, goodById);   // 計器 deadrice_s ほか 3 表
+        var a1St = sc.A1St; var a1Pr = sc.A1Pr; var deadI = Instruments.DrBegin(this, nations); if (deadI is not null) DrSetup(deadI, nations, tr, tc, gc, c, exRate, capLeft, budget, seaWait, portOwner, natAnyHostile, natHostility, seaNodeOf, suezOkN, panOkN, enemy, ks, goodsK, freightRate, a1St, a1Pr, goodById, !thin);   // 計器 deadrice_s ほか 3 表
         for (int gIdx = 0; gIdx < gc; gIdx++)
         {
             int g = gOrder[gIdx];
