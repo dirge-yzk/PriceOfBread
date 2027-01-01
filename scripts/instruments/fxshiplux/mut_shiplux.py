@@ -32,6 +32,7 @@ NEW = [
  ('1 つ目の船の財（帆船）だけを数える', 'D6_', TR, [(LOOP, LOOP.replace('k < o.Q.Length', 'k < 1'))]),
  ('汽船に帆船の値段を使う', 'D6_', TR, [(GOT + ' * (m.Price *', GOT + ' * (o.R.Markets[c.ShipGoodIds[0]].Price *')]),
  ('汽船の見込みの元を控えない', 'D6_', TR, [('q[i][k] = at[i][k] = x; tot += x;', 'q[i][k] = x; at[i][k] = k == 0 ? x : 0; tot += x;')]),
+ ('実際に細った額の列に、引いた額をそのまま入れる', 'D15_', IL, [('S(LuxShipCut, unitCost > 0 ? LuxuryResidual.Allot(before + ship) - x : 0);', 'S(LuxShipCut, ship);')]),
 ]
 m.MUT.clear(); m.MUT['n0'] = ('壊さない（対照）', '', '', []); m.MUT.update({f'm{i}': r for i, r in enumerate(NEW, 1)}); m.CLS = ('ShipLuxuryTests',)
 if __name__ == '__main__': exec(compile(MARK + SRC.split(MARK)[1], 'mut_shipstack.py', 'exec'), {**m.__dict__, '__name__': '__main__'})

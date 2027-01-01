@@ -117,14 +117,30 @@ public class ShipLuxuryTests
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
-    /// <summary>D13：表 lux_s の右端の列 shipDue は、払い手の行に引いた額がそのまま入り、ほかの層の行は 0。</summary>
+    /// <summary>D13：表 lux_s の右から 2 つ目の列 shipDue は、払い手の行に引いた額がそのまま入り、ほかの層の行は 0。</summary>
     [Fact]
     public void D13_計器の列は引いた額() => WithTables("lux_s", () =>
     {
         var w = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 1789).Nations[0].World; w.WarmupFrozen = false;
         var (r, _) = LuxuryResidualTests.Board(); r.Pops = [.. r.Pops, Merchant()]; r.MerchantPopIndex = 1;
         EconomyStep.Run(r, w.Coef, world: w, taxClaims: [10, 10], shipDue: 12); var v = Instruments.LuxRaw(r)!; var h = Instruments.LuxHeaderText.Split('\t');
-        Assert.Equal("shipDue", h[^1]); Assert.Equal(h.Length - 5, v.GetLength(1)); int k = v.GetLength(1) - 1; Near(12, v[MerchantClass, k], "商人"); Assert.Equal(0.0, v[PopClass.Noble, k]);
+        Assert.Equal("shipDue", h[^2]); Assert.Equal("shipCut", h[^1]); Assert.Equal(h.Length - 5, v.GetLength(1)); int k = v.GetLength(1) - 2; Near(12, v[MerchantClass, k], "商人"); Assert.Equal(0.0, v[PopClass.Noble, k]);
+    });
+
+    /// <summary>D15：右端の列 shipCut は、船を引かない割り当てと引いた割り当ての差（どちらも 0 で止めた後）。残りより大きい見込みでは残りまで、初めから残りが無い層と贅沢の財が無い州では 0。</summary>
+    [Fact]
+    public void D15_計器の列は実際に細った額() => WithTables("lux_s", () =>
+    {
+        var w = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 1789).Nations[0].World; w.WarmupFrozen = false; double[,] v = new double[0, 0]; Region r = null!;
+        (double Allot, double Cut) Go(double ship)
+        {
+            (r, _) = LuxuryResidualTests.Board(); r.Pops = [.. r.Pops, Merchant()]; r.MerchantPopIndex = 1;
+            EconomyStep.Run(r, w.Coef, world: w, taxClaims: [10, 10], shipDue: ship); v = Instruments.LuxRaw(r)!; Assert.Equal(0.0, v[MerchantClass, 18]); Assert.Equal(0.0, v[PopClass.Noble, v.GetLength(1) - 1]); return (v[MerchantClass, 8], v[MerchantClass, v.GetLength(1) - 1]);
+        }
+        var none = Go(0); var some = Go(12); var over = Go(1e4); Assert.True(none.Allot > 12, "前提：引いても残る"); Assert.Equal(0.0, none.Cut);
+        Near(12, some.Cut, "残りの内", 1e-6); Near(none.Allot - some.Allot, some.Cut, "割り当ての差", 1e-6); Assert.Equal(0.0, over.Allot); Near(none.Allot, over.Cut, "残りまで", 1e-6);
+        void Put(double unitCost, double before, double ship) { Array.Clear(v); Instruments.LuxPop(r, r.Pops[1], 0, 0, 0, 0, 0, 0, unitCost, before, false, ship); }
+        Put(0, 10, 5); Assert.Equal(0.0, v[MerchantClass, v.GetLength(1) - 1]); Put(1, -3, 2); Assert.Equal(0.0, v[MerchantClass, v.GetLength(1) - 1]); Put(1, -3, 10); Near(7, v[MerchantClass, v.GetLength(1) - 1], "一部だけ細る", 1e-6);
     });
 
     /// <summary>D14：多国の月の歩。貯蓄を持つ払い手が 1 州だけの国では、その州の払い手の行にだけ額が立つ（州の取り違えと渡し忘れの番人）。欲しい額の和＝割り当て。</summary>
@@ -136,7 +152,7 @@ public class ShipLuxuryTests
         var x = w.Regions.OrderBy(r => r.Id).Where(r => r.MerchantPopIndex >= 0).ElementAt(1); Assert.True(w.ShipCapacity > 0, "前提：船が在る");
         double all = 0; foreach (var r in w.Regions) { if (Transport.ShipPayerIndex(r) is >= 0 and var i) { all += r.Pops[i].Savings.Value; r.Pops[i].SetSavings(0); } if (Instruments.LuxRaw(r) is { } old) Array.Clear(old); }
         x.Pops[x.MerchantPopIndex].SetSavings(all); Assert.True(all > 0);   // 国の払い手の貯蓄を全部 x の商人へ移す（お金の和は同じ）
-        sim.StepDay(); int c = Instruments.LuxHeaderText.Split('\t').Length - 6; double at = 0, other = 0;
+        sim.StepDay(); int c = Array.IndexOf(Instruments.LuxHeaderText.Split('\t'), "shipDue") - 5; double at = 0, other = 0;
         foreach (var r in w.Regions) { var v = Instruments.LuxRaw(r)!; for (int i = 0; i < v.GetLength(0); i++) { if (r == x && i == MerchantClass) at += v[i, c]; else other += v[i, c]; Near(v[i, 8] - v[i, 18], v[i, 14], $"{r.Name} の欲しい額＝割り当て", 1e-6); } }
         Assert.True(at > 0 && other <= 1e-3 * at, $"その州の商人 {at}・ほか {other}");
     });

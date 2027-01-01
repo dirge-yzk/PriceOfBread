@@ -1,7 +1,7 @@
 namespace PriceOfBread.SimCore;
 
 // (2242) c347lx 贅沢の割り当ての中身の表 lux_s（読むだけ・四半期×国×階級。挙げた国だけ。同じ階級の層が州に 2 つあった・非有限が出た・欲しい額の和が割り当てと合わない月があった国は、挙げていなくても出す）。
-//   右端の shipDue＝割り当てが引いた、商船の代金と乗組の賃金の見込み（払い手の層だけ・実の払いは trnation_s の shipPaidPerYear と crewPaidPerYear）。
+//   右端の shipCut＝その見込みで割り当てが実際に細った額（引かない割り当て−引いた割り当て・どちらも 0 で止めた後・贅沢の財が在る州だけ）。その左の shipDue＝割り当てが引いた、商船の代金と乗組の賃金の見込み（払い手の層だけ・実の払いは trnation_s の shipPaidPerYear と crewPaidPerYear）。
 // お金の列は 3 か月×州の和（自国の通貨）＝3 で割ると月の額。…Months の列は州×月の数。助走の月は数えない。積算は州ごと（州が国を移ると、その四半期の分は移った先の国の行に入る）。
 //   割り当ての側（EconomyStep.ResidualLambda）：earned＝先月の手取り・tax・port・needPaid・construction（発注の見込み）・conGap（建てたいが予算で切られた額）・debtRead（月の頭の借り＝並べるだけ・割り当ては読まない）・allot・cutNegative。
 //   注文の側（消費の周）：luxWanted＝欲しい額・luxCutByCash＝うち手元のお金（翌月の食の代金を残した余り）で切れた額・luxOrdered＝注文した額・luxPaid＝払った額。
@@ -10,8 +10,8 @@ namespace PriceOfBread.SimCore;
 //   allotNoGood＝贅沢の財が 1 つも無い州の割り当て（買う物が無い）・wantGapMonths＝欲しい額の和が割り当てと合わない州×月（贅沢の財が在る州だけ）。
 public static partial class Instruments
 {
-    internal const string LuxHeaderText = "year\tquarter\tnation\tclassId\tclassName\tpopMonths\tearned\ttax\tport\tneedPaid\tconstruction\tconGap\tdebtRead\tallot\tcutNegative\tbillRepaid\tbillLeftMonthSum\tbillLeftEnd\tportPaid\tluxWanted\tluxCutByCash\tluxOrdered\tluxPaid\tallotNoGood\tsavingsStockSum\tpopXZeroMonths\tpopDupMonths\twantGapMonths\tnonFiniteMonths\tneedActual\ttaxTaken\tshipDue";
-    const int LuxCols = 27, LuxDup = 21, LuxGap = 22, LuxNan = 23, LuxNeedAct = 24, LuxTaxTaken = 25, LuxShipDue = 26;
+    internal const string LuxHeaderText = "year\tquarter\tnation\tclassId\tclassName\tpopMonths\tearned\ttax\tport\tneedPaid\tconstruction\tconGap\tdebtRead\tallot\tcutNegative\tbillRepaid\tbillLeftMonthSum\tbillLeftEnd\tportPaid\tluxWanted\tluxCutByCash\tluxOrdered\tluxPaid\tallotNoGood\tsavingsStockSum\tpopXZeroMonths\tpopDupMonths\twantGapMonths\tnonFiniteMonths\tneedActual\ttaxTaken\tshipDue\tshipCut";
+    const int LuxCols = 28, LuxDup = 21, LuxGap = 22, LuxNan = 23, LuxNeedAct = 24, LuxTaxTaken = 25, LuxShipDue = 26, LuxShipCut = 27;
     sealed class LuxAcc { public readonly double[,] V = new double[NC, LuxCols]; public readonly string[] Name = new string[NC]; public readonly double[] MonAllot = new double[NC], MonWant = new double[NC], TaxNow = new double[NC]; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, LuxAcc> LuxAccs = new();
 
@@ -41,7 +41,7 @@ public static partial class Instruments
         double x = before > 0 ? before : 0;
         void S(int col, double v) => a.V[i, col] += v;
         S(0, 1); S(1, earned); S(2, tax); S(3, port); S(4, needPaid); S(5, construction); S(6, conGap); S(7, p.Debt.Value); S(8, x); S(9, before < 0 ? -before : 0);
-        S(LuxShipDue, ship); S(18, unitCost > 0 ? 0 : x); S(19, p.Savings.Value); S(20, p.Size > 0 && !(x > 0) ? 1 : 0); S(LuxDup, dup ? 1 : 0); S(LuxNan, double.IsFinite(before) && double.IsFinite(unitCost) ? 0 : 1);
+        S(LuxShipDue, ship); S(LuxShipCut, unitCost > 0 ? LuxuryResidual.Allot(before + ship) - x : 0); S(18, unitCost > 0 ? 0 : x); S(19, p.Savings.Value); S(20, p.Size > 0 && !(x > 0) ? 1 : 0); S(LuxDup, dup ? 1 : 0); S(LuxNan, double.IsFinite(before) && double.IsFinite(unitCost) ? 0 : 1);
         if (unitCost > 0) a.MonAllot[i] += x;
         S(LuxTaxTaken, a.TaxNow[i]); a.TaxNow[i] = 0;   // この月の頭に取った額をこの月の行へ（同じ階級の 2 つ目の層は 0）
     }
