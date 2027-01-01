@@ -325,7 +325,7 @@ public static partial class Instruments
         if (Live(w) is null) return;
         ClaimsBase(w);
         if (payQuarter) ClaimsQuarter(w);
-        Claim(w, Item.TradePolicy, InternationalMarket.ExportSubsidyClaim(w));
+        Claim(w, Item.TradePolicy, ExportSubsidyClaimCopy(w));
         foreach (var r in w.Regions)
         {
             ClaimRegion(w, r, regrow, payQuarter, portThr);
@@ -343,7 +343,7 @@ public static partial class Instruments
     {
         if (Live(w) is not { } st) return;
         var c = st.Claim;
-        if (payQuarter) c[(int)Item.PortQ] += w.PortStateRequest(r, portThr);
+        if (payQuarter) c[(int)Item.PortQ] += PortStateRequestCopy(w, r, portThr);
         c[(int)Item.Army] += r.MilitaryBudget; c[(int)Item.Navy] += r.NavalBudget; c[(int)Item.Admin] += r.AdminBudget; c[(int)Item.Infra] += r.InfraBudget;
         c[(int)Item.SoldierPay] += r.SoldierPayBudget;
         c[(int)Item.Education] += EducationClaimCopy(w, r);
@@ -2650,5 +2650,18 @@ public static partial class Instruments
         if (!(r.InsuranceCoverage > 0) || g < 0 || g >= r.Markets.Length) return 0;
         var (mono, dist, _, insure) = EconomyStep.BuyerWedge(r, w.Coef, g, false);
         return HouseholdBoughtCopy(r.Markets[g]) * r.Markets[g].Price * (1 + (mono + dist)) * insure;
+    }
+    // (2453) 輸出の補助と港の請求の式の写し（InternationalMarket.ExportSubsidyClaim・World.PortStateRequest）。本体の関数を呼ばない。率（TariffRate）と請求の条件が読む解禁と港の待ち（Discovery.SteamPower・Transport.PortWaits）は式の外の量なので呼ぶ。
+    internal static double ExportSubsidyClaimCopy(World w)
+    {
+        double tar = InternationalMarket.TariffRate(w, w.Coef);
+        return tar < 0 ? w.LastExportValue / w.FxRate * -tar : 0;
+    }
+    internal static double PortStateRequestCopy(World w, Region r, double nationThroughput)
+    {
+        if (w.WarmupFrozen || !r.IsPort || !Discovery.SteamPower(w.Discovered)) return 0;
+        if (!(r.LastTradeThrottle < w.Coef.PortCongestionTarget) || !Transport.PortWaits(r) || r.InvestorPopIndex < 0 || r.InvestorPopIndex >= r.Pops.Count) return 0;
+        if (!(nationThroughput > 1e-9) || !(r.LastPortThroughput > 0)) return 0;
+        return Calendar.PerMonthToPerQuarter(w.AdminSpending * w.Coef.PortStateFrac * w.FiscalCapacityPerMonth) * (r.LastPortThroughput / nationThroughput);
     }
 }
