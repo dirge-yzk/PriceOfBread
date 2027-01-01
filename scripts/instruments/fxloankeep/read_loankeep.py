@@ -12,7 +12,7 @@
  open  <直前の基線の生> <線の生>                開幕の四半期の資本家の貯蓄を種ごとに比べる（読むだけ・登録 [9] c の頼み・種 1〜10・為替を掛けて金でそろえる）
 数え方：F＝首都の州の資本家が翌月に払う食の代金（mbill の priceGold の年の平均÷為替×人数）・底＝食を買う直前の貯蓄の四半期の最小（homeCapSavMinAtBudget）・T＝所得税の率×稼ぎ。
 取り立てが 0 の四半期も外さない（直した後は、手持ちが残す額に届かない四半期の取り立てが 0 になる＝外すと、飢えたままの四半期が表から消える）。"""
-import sys, math, collections, statistics as st
+import os, sys, math, collections, statistics as st
 def F(x):
     try: return float(x)
     except ValueError: return math.nan
@@ -37,13 +37,15 @@ def fold(d, s, out):
         if h == h: v[4] = min(v[4], h)
         h = F(hd)
         if h == h: v[5] = h + (v[5] if v[5] == v[5] else 0)
-    with open(out, 'w', encoding='utf-8', newline='\n') as o:
+    tmp = f'{out}.tmp{os.getpid()}'   # (2453) 一時の名へ書いてから置き換える＝書きかけの表が出力の名で残らない
+    with open(tmp, 'w', encoding='utf-8', newline='\n') as o:
         print('\t'.join(HEAD), file=o)
         for (q, n), (y, fx, rp, bs, hm, hd) in a.items():
             r = cap.get((q, n))
             if r is None or (q, n) not in k or (q, n) not in earn: continue
             v = (k[(q, n)], earn[(q, n)], loan.get((y, n), math.nan), food.get((y, n, r), math.nan) / fx, hm, rp, min(fam.get((q, n), 0), famr.get((q, n), 0)), tax.get((q, n), math.nan), bs, hd)
             print('\t'.join([q, y, n] + ['%.9g' % x for x in v]), file=o)
+    os.replace(tmp, out)
 def table(p):
     """(2446) 畳んだ表の行の並びと、途中で切れた訳（無ければ空）。欄の足りない最後の行は並びに入れない。"""
     with open(p, encoding='utf-8') as f:
@@ -107,7 +109,8 @@ def selftest():
                 paths = []
                 for j, u in enumerate(t if isinstance(t, tuple) else (t,)):
                     paths.append(os.path.join(d, f'{i}_{j}.tsv'))
-                    with open(paths[j], 'w', encoding='utf-8', newline='\n') as o: o.write(u if isinstance(u, str) else text(u))
+                    with open(paths[j] + '.tmp', 'w', encoding='utf-8', newline='\n') as o: o.write(u if isinstance(u, str) else text(u))
+                    os.replace(paths[j] + '.tmp', paths[j])
                 ps.append(','.join(paths))
             p = subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.abspath(__file__), 'judge'] + ps, capture_output=True, text=True, encoding='utf-8')
             ok = p.returncode == want and all(m in p.stdout for m in msgs) and ('そろわない' in p.stdout) == any('違う国' in m for m in msgs) and ('読めない：' in p.stdout) == (want == 2) and '線 1（' in p.stdout

@@ -37,9 +37,10 @@ def one(a):
 if __name__ == '__main__':
     from read_ob import REF
     D, OUT = sys.argv[1:3]; Z = sorted(int(re.search(r'_s(\d+)\.tsv$', p).group(1)) for p in glob.glob(D + '/nation_s*.tsv')); Z = [s for s in Z if len(sys.argv) < 4 or str(s) in sys.argv[3].split(',')]; assert Z, '生が無い'; os.makedirs(OUT, exist_ok=True)
-    O = {t: open(f'{OUT}/{t}.tsv', 'w', encoding='utf-8', newline='\n') for t in HEAD}
+    O = {t: open(f'{OUT}/{t}.tsv.tmp{os.getpid()}', 'w', encoding='utf-8', newline='\n') for t in HEAD}   # (2453) 全部書いてから置き換える
     for t, f in O.items(): f.write('\t'.join(HEAD[t]) + '\n')
     with Pool(int(os.environ.get('POST_POOL', '4'))) as p:
         for s, R in p.imap(one, [(D, s, REF) for s in Z]):
             for t, f in O.items(): f.write(''.join('\t'.join([str(s), *('%.12g' % x if isinstance(x, float) else str(x) for x in v)]) + '\n' for v in R[t]))
             print('種', s, {t: len(v) for t, v in R.items()}, flush=True)
+    for t, f in O.items(): f.close(); os.replace(f.name, f'{OUT}/{t}.tsv')

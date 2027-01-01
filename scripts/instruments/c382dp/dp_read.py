@@ -60,7 +60,10 @@ def fold(a):
     o = {'quarters': len(W), 'last': max(W), 'W': {str(1783 + q // 4): v for q, v in W.items() if q % 4 == 3}, 'N': {k: sum(v) / len(v) for k, v in N.items()}, 'short': SH, 'jump': J, 'fam': fam, 'epi': ep,
          'known': kn, 'care': care, 'term': term, 'doc': doc, 'over': over, 'bad': bad[0], 'stamp': mark}
     if stamp(D, s) != mark: raise SystemExit(f'種 {s}：畳む間に生が変わった')
-    if p: json.dump(o, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
+    if p:   # (2453) 一時の名へ書いてから置き換える
+        tmp = f'{p}.tmp{os.getpid()}'
+        with open(tmp, 'w', encoding='utf-8') as f: json.dump(o, f, ensure_ascii=False)
+        os.replace(tmp, p)
     return s, o
 
 def main():
