@@ -1,0 +1,106 @@
+0b00d5e24 (2447) 走査の試験の束の控え（記録のコミット e429ef2dc・失敗 0・合格 344）
+D:\PoB_work\c393sel_mut\PriceOfBread.Tests\bin\Release\net10.0\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+  成功 PriceOfBread.Tests.TradeBuyFillsStockGapTests.L1b_売り手2つで着いた量を1度だけ引く [4 s]
+  成功 PriceOfBread.Tests.TradeBuyFillsStockGapTests.L2_月の輪で売る月の値段は払いを割らない [305 ms]
+  成功 PriceOfBread.Tests.TradeBuyFillsStockGapTests.L1a_1回の清算で売る月の値段が払いを割らない所まで買う [28 ms]
+  成功 PriceOfBread.Tests.SellerUnmetPotentialTests.U2_船の無い安い売り手へ四半期ごとに船が移る [153 ms]
+  成功 PriceOfBread.Tests.SellerUnmetPotentialTests.U1_通らなかった量の和は欲しい量を超えない(haveA: 60, haveB: 100, wantA: 60, wantB: 40) [31 ms]
+  成功 PriceOfBread.Tests.SellerUnmetPotentialTests.U1_通らなかった量の和は欲しい量を超えない(haveA: 30, haveB: 50, wantA: 30, wantB: 50) [121 ms]
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N12_払いは関税と運賃と港の料金を全部込めて止まる [56 ms]
+  エラー メッセージ:
+   払い：期待 7・実際 18.06451612903226
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N5_ほかに売り手が居ても下げる [51 ms]
+  エラー メッセージ:
+   単価：期待 7.92・実際 9.999999999999998
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N1_N4_荷が着いて値が下がる分まで単価が下がる(name: "N1 言い値", ask: 6, avail: 10, slope: 1000000000, own: 0, unit: 7.9199999999999999, qty: 0.4345) [47 ms]
+  エラー メッセージ:
+   N1 言い値 単価：期待 7.92・実際 20.000000000000004
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N1_N4_荷が着いて値が下がる分まで単価が下がる(name: "N2 残り", ask: 2, avail: 0.5, slope: 1000000000, own: 0, unit: 7.5141, qty: 0.5) [32 ms]
+  エラー メッセージ:
+   N2 残り 単価：期待 7.5141・実際 20.000000000000004
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N1_N4_荷が着いて値が下がる分まで単価が下がる(name: "N4 売り手の側", ask: 2, avail: 10, slope: 0.20000000000000001, own: 0.29999999999999999, unit: 6.1669999999999998, qty: 0.9334000000000
+  エラー メッセージ:
+   N4 売り手の側 単価：期待 6.167・実際 20.000000000000004
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N1_N4_荷が着いて値が下がる分まで単価が下がる(name: "N3 必要", ask: 2, avail: 10, slope: 1000000000, own: 0, unit: 5.8148999999999997, qty: 1.4147000000000001) [95 ms]
+  エラー メッセージ:
+   N3 必要 単価：期待 5.8149・実際 20.000000000000004
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N14_需要が細った行の買いを書き留める [90 ms]
+  エラー メッセージ:
+   払い：期待 2.14・実際 NaN
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N12b_海が尽きて陸へ替わった後も下げる [75 ms]
+  エラー メッセージ:
+   手形＝海は上の端・陸は言い値：期待 1.1861839906910632・実際 1.539034648048793
+  成功 PriceOfBread.Tests.SellerPriceDownTests.N13_お金と財は保存し並列でも同じ [9 s]
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N6_先読みが切らない行は1ビットも変わらない [46 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "@N6@"
+Actual:   "1912.8709291752768 1663.4673394822607 1.0"···
+           ↑ (pos 0)
+  成功 PriceOfBread.Tests.SellerPriceDownTests.N11_毎回決め直しても同じ [577 ms]
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N15_月の清算は覚えの外へ開かない [21 ms]
+  エラー メッセージ:
+   量：期待 0.4345・実際 0.08424246019665384
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N8_言い値で止まった後も払いの安い遠い売り手から買う [58 ms]
+  エラー メッセージ:
+   近い方：期待 0.2964990064939323・実際 0.23199655360941557
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N10_成約は売り手1人に1回(d: 1000000) [18 ms]
+  エラー メッセージ:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N10_成約は売り手1人に1回(d: 1) [50 ms]
+  エラー メッセージ:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  成功 PriceOfBread.Tests.SellerPriceDownTests.N1b_言い値が上の端の近くなら荷は増えない [33 ms]
+  失敗 PriceOfBread.Tests.SellerPriceDownTests.N9_後回しと計器は結果を変えない [21 ms]
+  エラー メッセージ:
+   成約が 2 回に届かない盤
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T2_先の値段は国内の値段を1か月回した値と同じ(span: 30) [50 ms]
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T2_先の値段は国内の値段を1か月回した値と同じ(span: 0) [8 ms]
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T2_先の値段は国内の値段を1か月回した値と同じ(span: 15) [7 ms]
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T4_払いが安ければ必要の側まで買う [40 ms]
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T10_通らなかった量も売る月の値段で止まる [14 ms]
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T17_海から陸へ替わったら止まる在庫を求め直す [37 ms]
+  失敗 PriceOfBread.Tests.OverbuyAheadTests.T8_先読みで止まる行の成約は1回 [20 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  失敗 PriceOfBread.Tests.OverbuyAheadTests.T3_値段を崩す所まで買わない [94 ms]
+  エラー メッセージ:
+   Assert.InRange() Failure: Value not in range
+Range:  (0.96999999999999997 - 1.03)
+Actual: 3.6098016732492471
+  失敗 PriceOfBread.Tests.OverbuyAheadTests.T18_物価と為替と港の料金を入れても払いで止まる [45 ms]
+  エラー メッセージ:
+   Assert.InRange() Failure: Value not in range
+Range:  (0.99999999900000003 - 1.0000000010000001)
+Actual: 1.0126582278481011
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T14_売れない売り手には先読みを求めない [51 ms]
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T19_通らなかった量は一番安い払いで止まる(farPrice: 0.96999999999999997) [17 ms]
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T19_通らなかった量は一番安い払いで止まる(farPrice: 1.03) [49 ms]
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T5_普通の値段の商いは細らない [14 ms]
+  失敗 PriceOfBread.Tests.OverbuyAheadTests.T6_荷が無くても値が崩れるなら買わない [73 ms]
+  エラー メッセージ:
+   Assert.InRange() Failure: Value not in range
+Range:  (0.5 - 6.3786208943241531)
+Actual: NaN
+  失敗 PriceOfBread.Tests.OverbuyAheadTests.T13_次の売り手の払いが下がれば止まる在庫は増える [73 ms]
+  エラー メッセージ:
+   Assert.InRange() Failure: Value not in range
+Range:  (0.37525093792933772 - 0.43752469684957934)
+Actual: 0.36432038031374819
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T15_探す手は払いを割らない所で止まる [426 ms]
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T9_先の値段は在庫で上がらない [249 ms]
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T0_期待の歩みの写しはエンジンの歩みと同じ値 [1 ms]
+  成功 PriceOfBread.Tests.OverbuyAheadTests.T7_着いた荷は次の月に損を出さずに売れる [26 ms]
+テストの実行に失敗しました。
+テストの合計数: 42
+     成功: 23
+     失敗: 19
+合計時間: 24.7945 秒
