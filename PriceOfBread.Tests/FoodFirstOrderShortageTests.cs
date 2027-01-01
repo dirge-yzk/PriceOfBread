@@ -70,9 +70,10 @@ public class FoodFirstOrderShortageTests
         {
             var r = Board(1000, 1000);
             r.Goods = [r.Goods[0], r.Goods[1], new Good { Id = 2, Name = "布", Tier = GoodTier.Daily, BaseNeed = 0.5, RefPrice = 1.0, Elasticity = 0.3 }];
-            r.Markets = [r.Markets[0], r.Markets[1], new Market { Price = 1.0, Stock = stock, TargetStock = 100 }];
+            var cloth = new Market { Price = 1.0, Stock = stock, TargetStock = 100 };
+            r.Markets = [.. r.Markets, cloth];
             EconomyStep.Run(r, new Coefficients());
-            return r.Markets[2];
+            return cloth;
         }
         double d = Cloth(1e9).LastDemand;
         Assert.True(d > 1, $"前提：布の注文が立つ（{d}）");
