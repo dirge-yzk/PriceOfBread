@@ -280,6 +280,8 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
         {
             var w = Nation(); var r = w.Region; var c = w.Coef; double u = Set(r, c, war, bud);
             if (pay >= 0 && bud > 0) r.MilitaryBudget = pay * u;
+            w.Discovered![Catalog.DiscoveryRowOf(Catalog.AutomobileId, "")] = true; r.Discovered = w.Discovered;   // (2445) 輜重の燃料は自動車の発見の後だけ立つ
+            r.Markets[Catalog.AutomobileId].Price = 0.01 * Catalog.RefPrices[Catalog.AutomobileId] * r.PriceLevel; r.Markets[Catalog.AutomobileId].Stock = 1e9;
             var m = r.Markets[Catalog.CrudeOilId];
             m.Price = 0.01 * Catalog.RefPrices[Catalog.CrudeOilId] * r.PriceLevel; m.Stock = 1e9;   // 値段の門 1・市場は山積み
             m.LastProduced = Colonial.OilViableProductionFrac * S * war * c.MotorFuelRate * (oil ? 2.0 : 0.5);   // (2445) 門が読む先月の産出＝門（戦時の規模の必要の 0.25）の 2 倍か半分
@@ -294,7 +296,7 @@ public class WarConsumableOrderTests(Xunit.Abstractions.ITestOutputHelper log)
     [Fact]
     public void G10_輜重の燃料は平時の必要に戦時の上乗せを予算の余りの分だけ足して注文する()
     {
-        double f = 0.05 * Catalog.RefPrices[Catalog.CrudeOilId];   // (2445) 輜重の燃料の必要の費用（u 単位）＝割りの分母にも入る（前は銃と大砲の割りをそのまま使い、燃料の代金は予算の外だった）
+        double f = 0.05 * Catalog.RefPrices[Catalog.CrudeOilId] + 0.02 * Catalog.RefPrices[Catalog.AutomobileId];   // (2445) 輜重の燃料と、発見済みに置いた自動車の必要の費用（u 単位・どちらも戦時の上乗せは 2 倍）＝割りの分母にも入る（前は銃と大砲の割りをそのまま使い、燃料の代金は予算の外だった）
         double war = Fuel(3.0, 9.0, true);
         Assert.Equal(1.0 + 2.0 * (9.0 - NeedCost - f) / (X + 2.0 * f), war, 5);      // 銃と大砲と同じ割り（弾薬と馬は平時の必要の 1 倍）。戦時の倍率 3 をそのまま掛けた 3 でも・平時の必要だけの 1 でもない
         Assert.Equal(3.0 / (NeedCost + f), Fuel(1.0, 3.0, true), 5);   // 平時：予算が必要に届かない盤は 予算÷必要の費用 の割り

@@ -259,6 +259,7 @@ public class FuelOperatingCostTests
             r.MilitaryBudget = 10_000_000; r.MilitaryBudgetCeiling = 10_000_000;
             var oil = r.Markets[Catalog.CrudeOilId];
             oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId]; oil.LastProduced = 1_000_000;   // (2445) 供給実在ガードは先月の産出が満たす
+            s.World.Discovered![Catalog.DiscoveryRowOf(Catalog.MilitaryAircraftId, "")] = true; r.Discovered = s.World.Discovered;   // (2445) 空軍の燃料は軍用機の発見の後だけ立つ
         }
         var coefOff = new Coefficients();
         var coefOn = new Coefficients { AirFuelRate = 0.5 };
@@ -285,6 +286,7 @@ public class FuelOperatingCostTests
             r.MilitaryBudget = 10_000_000; r.MilitaryBudgetCeiling = 10_000_000;
             var oil = r.Markets[Catalog.CrudeOilId];
             oil.Stock = 1_000_000; oil.Price = Catalog.RefPrices[Catalog.CrudeOilId]; oil.LastProduced = 1_000_000;   // 同上＝先月に原油が産出されていた前提
+            s.World.Discovered![Catalog.DiscoveryRowOf(Catalog.AutomobileId, "")] = true; r.Discovered = s.World.Discovered;   // (2445) 輜重の燃料は自動車の発見の後だけ立つ
         }
         var coefOff = new Coefficients();
         var coefOn = new Coefficients { MotorFuelRate = 0.3 };

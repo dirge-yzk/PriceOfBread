@@ -17,15 +17,19 @@ M = [
  ('m05', '薬の流通の上乗せを落とす', NEW, [(FI, MED, MED.replace('(mono + dist)', 'mono'))], 'G4_ G5b_'),
  ('m06', '薬の専売の上乗せを落とす', NEW, [(FI, MED, MED.replace('(mono + dist)', 'dist'))], 'G4_'),
  ('m07', '教育と薬を先月の率で割り戻す', NEW, [(FI, '+ EducationClaim(w, r) + MedicineClaim(w, r) ', '+ regrow * (EducationClaim(w, r) + MedicineClaim(w, r)) ')], 'G8_'),
- ('m08', '輜重の燃料を見積もりから外す', NEW, [(ES, 'if (FuelNeedQty(region, coef.MotorFuelRate, crudeMade) > 0)', 'if (FuelNeedQty(region, coef.MotorFuelRate, crudeMade) < 0)')], 'G6a_ G6b_ G7_'),
+ ('m08', '輜重の燃料を見積もりから外す', NEW, [(ES, 'if (FuelNeedQty(region, fuelRate, crudeMade) > 0)', 'if (FuelNeedQty(region, fuelRate, crudeMade) < 0)')], 'G6a_ G6b_ G7_'),
  ('m09', '空軍の燃料を必要額から外す', NEW, [(ES, 'if (fuel > 0) need += fuel', 'if (fuel < 0) need += fuel')], 'G7_'),
- ('m10', '発注の門だけ今月の産出へ戻す', NEW, [(ES, 'if (FuelNeedQty(region, coef.MotorFuelRate, crudePrev) > 0)', 'if (FuelNeedQty(region, coef.MotorFuelRate, produced[Catalog.CrudeOilId]) > 0)'),
-                                            (ES, 'airFuelNeed = FuelNeedQty(region, coef.AirFuelRate, crudePrev);', 'airFuelNeed = FuelNeedQty(region, coef.AirFuelRate, produced[Catalog.CrudeOilId]);')], 'G7b_'),
+ ('m10', '発注の門だけ今月の産出へ戻す', NEW, [(ES, 'if (FuelNeedQty(region, motorRate, crudePrev) > 0)', 'if (FuelNeedQty(region, motorRate, produced[Catalog.CrudeOilId]) > 0)'),
+                                            (ES, 'airFuelNeed = FuelNeedQty(region, AirFuelRate(region, coef), crudePrev);', 'airFuelNeed = FuelNeedQty(region, AirFuelRate(region, coef), produced[Catalog.CrudeOilId]);')], 'G7b_'),
  ('m11', '計器の請求の写しだけ先月の払いのまま', NEW, [(IN, '+= Fiscal.EducationClaim(w, r);', '+= regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]);'), (IN, '+= Fiscal.MedicineClaim(w, r);', '+= regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare]);')], 'G9_'),
  ('m12', 'armsfill の写しから燃料を外す', NEW, [(IA, 'needCost += scalePeace * fuel; warCost += (scale - scalePeace) * fuel;', '')], 'G10_'),
  ('m13', '兵士の層も教育の必要に数える', NEW, [(FI, 'foreach (var p in r.Pops) if (!p.IsSoldier) need += EconomyStep.SchoolNeed', 'foreach (var p in r.Pops) need += EconomyStep.SchoolNeed')], 'G1_ G3_'),
  ('m14', '画面だけ燃料の無い割り', UI, [(AP, '0, crudeMade).EstCost, crudeMade);', '0, 0).EstCost, 0);')], 'G5c_'),
- ('m15', '先月の産出の控えを取らない（燃料を買わない）', NEW, [(ES, 'double crudePrev = CrudeMade(region);', 'double crudePrev = 0;')], 'G6b_ G7_ G7b_'),
+ ('m15', '先月の産出の控えを取らない（燃料を買わない）', NEW, [(ES, 'double crudePrev = CrudeMade(region);', 'double crudePrev = 0;')], 'G7_ G7b_'),
+ ('m16', '輜重の燃料の率から自動車の解禁度を外す', NEW, [(ES, 'coef.MotorFuelRate * Discovery.GoodGate(region, Catalog.AutomobileId);', 'coef.MotorFuelRate;')], 'G11_ G10_'),
+ ('m17', '空軍の燃料の率から軍用機の解禁度を外す', NEW, [(ES, 'coef.AirFuelRate * Discovery.GoodGate(region, Catalog.MilitaryAircraftId);', 'coef.AirFuelRate;')], 'G11_'),
+ ('m18', '画面だけ解禁度を通さない', UI, [(AP, 'motorRate = EconomyStep.MotorFuelRate(r, c)', 'motorRate = c.MotorFuelRate'), (AP, 'EconomyStep.AirFuelRate(r, c)', 'c.AirFuelRate')], 'G5d_'),
+ ('m19', 'armsfill の写しだけ解禁度を通さない', NEW, [(IA, 'c.MotorFuelRate * Discovery.GoodGate(cap, Catalog.AutomobileId);', 'c.MotorFuelRate;')], 'G10_'),
 ]
 def rd(p): return open(os.path.join(T, p), 'rb').read()
 def wr(p, b): open(os.path.join(T, p), 'wb').write(b)

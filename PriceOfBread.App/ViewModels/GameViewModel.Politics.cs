@@ -462,10 +462,10 @@ public partial class GameViewModel
                 tier1.Add(FlowRow("基本", g, need, basePlan.NeedShare * PriceAfford(g) * Ration(g), basePlan.NeedShare, Ration(g), PriceAfford(g), MilMul(g), Price(g)));
             }
             // 輜重自動車の燃料（EconomyStep・★2026-08-29点火＝既定0.05。=0なら行なし）。原油の継続生産があるときだけ需要が立つ
-            double motorFuelNeed = EconomyStep.FuelNeedQty(r, c.MotorFuelRate, crudeMade);
+            double motorRate = EconomyStep.MotorFuelRate(r, c), motorFuelNeed = EconomyStep.FuelNeedQty(r, motorRate, crudeMade);
             if (motorFuelNeed > Eps && !Unavail(Catalog.CrudeOilId))
             {
-                double fuelShare = OrderShare(r.MilitaryScalePeace * c.MotorFuelRate, (r.MilitaryScale - r.MilitaryScalePeace) * c.MotorFuelRate);
+                double fuelShare = OrderShare(r.MilitaryScalePeace * motorRate, (r.MilitaryScale - r.MilitaryScalePeace) * motorRate);
                 tier1.Add(FlowRow("輜重燃料", Catalog.CrudeOilId, motorFuelNeed, fuelShare * PriceAfford(Catalog.CrudeOilId) * Ration(Catalog.CrudeOilId),
                                   fuelShare, Ration(Catalog.CrudeOilId), PriceAfford(Catalog.CrudeOilId), 1.0, Price(Catalog.CrudeOilId), "原油（輜重）"));
             }
@@ -489,7 +489,7 @@ public partial class GameViewModel
                     if (EconomyStep.AllPresent(c.MilitaryAirGoods, ng))
                     {
                         double remainingA = Math.Max(0, remaining3 - t3Cost * t3Afford);
-                        double aCost = EconomyStep.TierCost(r, c, c.MilitaryAirGoods, airRates, false, true), airFuelNeed = EconomyStep.FuelNeedQty(r, c.AirFuelRate, crudeMade);   // ★(474)(2367) 空軍段の望む量の費用（エンジンの aCost と同じ1本）
+                        double aCost = EconomyStep.TierCost(r, c, c.MilitaryAirGoods, airRates, false, true), airFuelNeed = EconomyStep.FuelNeedQty(r, EconomyStep.AirFuelRate(r, c), crudeMade);   // ★(474)(2367) 空軍段の望む量の費用（エンジンの aCost と同じ1本）
                         if (airFuelNeed > 0) aCost += airFuelNeed * PriceAfford(Catalog.CrudeOilId) * Price(Catalog.CrudeOilId);   // 空軍の燃料（EconomyStep・★2026-08-29点火＝既定0.045。=0なら行なし）
                         double aAfford = EconomyStep.BudgetShare(remainingA, aCost);
                         var air = new List<ArmyNeedRow>();

@@ -292,7 +292,7 @@ public static class EconomyStep
                 if (AllPresent(coef.MilitaryAirGoods, ng))
                 {
                     need += TierCost(region, coef, coef.MilitaryAirGoods, DiscoveredRates(region, coef, coef.MilitaryAirGoods, coef.MilitaryAirRates), false);   // TierCost〔履歴 EconomyStep.cs#27〕
-                    double fuel = FuelNeedQty(region, coef.AirFuelRate, crude);
+                    double fuel = FuelNeedQty(region, AirFuelRate(region, coef), crude);
                     if (fuel > 0) need += fuel * region.Markets[Catalog.CrudeOilId].Price;   // (2445) 空軍の燃料（発注の aCost と同じ量・値段の門の前）
                 }
             }
@@ -302,6 +302,12 @@ public static class EconomyStep
 
     /// <summary>州の市場に残っている原油の産出。月の決算（<see cref="Run"/>）が欄を 0 に戻す前に読めば先月の産出。原油の無い小さな盤は 0。</summary>
     internal static double CrudeMade(Region region) => Catalog.CrudeOilId < region.Markets.Length ? region.Markets[Catalog.CrudeOilId].LastProduced : 0;
+
+    /// <summary>(2445) 輜重の燃料の率＝規模あたりの率×自動車の解禁度（装備の比 <see cref="DiscoveredRates"/> と同じ門＝車両の無い軍は燃料を要らない）。</summary>
+    internal static double MotorFuelRate(Region region, Coefficients coef) => coef.MotorFuelRate * Discovery.GoodGate(region, Catalog.AutomobileId);
+
+    /// <summary>(2445) 空軍の燃料の率＝規模あたりの率×軍用機の解禁度。</summary>
+    internal static double AirFuelRate(Region region, Coefficients coef) => coef.AirFuelRate * Discovery.GoodGate(region, Catalog.MilitaryAircraftId);
 
     /// <summary>(2445) 軍の燃料（原油）の 1 か月の必要＝今の規模×率。先月の原油の産出 <paramref name="crudeMade"/> が必要の <see cref="Colonial.OilViableProductionFrac"/> 倍を越える月だけ立つ（越えない月は 0）。
     /// 輜重と空軍・月初の必要額と発注と軍事タブが同じ 1 本を読む。</summary>
@@ -629,10 +635,11 @@ public static class EconomyStep
             need += needCost; needWant += needCost * gate;
             war += warCost; warWant += warCost * gate;
         }
-        if (FuelNeedQty(region, coef.MotorFuelRate, crudeMade) > 0)
+        double fuelRate = MotorFuelRate(region, coef);
+        if (FuelNeedQty(region, fuelRate, crudeMade) > 0)
         {
             double price = region.Markets[Catalog.CrudeOilId].Price, gate = StatePriceAfford(region, coef, Catalog.CrudeOilId);
-            double needCost = region.MilitaryScalePeace * coef.MotorFuelRate * price, warCost = (region.MilitaryScale - region.MilitaryScalePeace) * coef.MotorFuelRate * price;
+            double needCost = region.MilitaryScalePeace * fuelRate * price, warCost = (region.MilitaryScale - region.MilitaryScalePeace) * fuelRate * price;
             need += needCost; needWant += needCost * gate;
             war += warCost; warWant += warCost * gate;
         }
@@ -1171,9 +1178,10 @@ public static class EconomyStep
                 militaryDemand[bg] += basePlan.Order(BaseArmsNeedQty(region, milRates[b], bMul), BaseArmsWarQty(region, coef, b, milRates[b], bMul)) * PriceAfford(bg);
             }
             // 供給実在ガード＝原油の継続生産があるときだけ需要を立てる（掘削解禁1859前の紙需要で価格シグナルを汚さない＝Colonial B6と同じ規律）。〔履歴 EconomyStep.cs#168〕
-            if (FuelNeedQty(region, coef.MotorFuelRate, crudePrev) > 0)
+            double motorRate = MotorFuelRate(region, coef);
+            if (FuelNeedQty(region, motorRate, crudePrev) > 0)
             {
-                motorFuelWant = basePlan.Order(region.MilitaryScalePeace * coef.MotorFuelRate, (region.MilitaryScale - region.MilitaryScalePeace) * coef.MotorFuelRate) * PriceAfford(Catalog.CrudeOilId);   // (2347) 輜重の自動車と同じ割り
+                motorFuelWant = basePlan.Order(region.MilitaryScalePeace * motorRate, (region.MilitaryScale - region.MilitaryScalePeace) * motorRate) * PriceAfford(Catalog.CrudeOilId);   // (2347) 輜重の自動車と同じ割り
                 militaryDemand[Catalog.CrudeOilId] += motorFuelWant;
             }
             // OrderTier〔履歴 EconomyStep.cs#169〕
@@ -1211,7 +1219,7 @@ public static class EconomyStep
                     {
                         double aCost = TierCost(region, coef, coef.MilitaryAirGoods, airRates, false, true);   // (2367) 望む量の費用 aCost〔履歴 EconomyStep.cs#173〕
                         // 供給実在ガード＝原油の継続生産があるときだけ（輜重と同じ 1 本 FuelNeedQty・先月の産出を読む）。〔履歴 EconomyStep.cs#174〕
-                        airFuelNeed = FuelNeedQty(region, coef.AirFuelRate, crudePrev);
+                        airFuelNeed = FuelNeedQty(region, AirFuelRate(region, coef), crudePrev);
                         if (airFuelNeed > 0) aCost += airFuelNeed * PriceAfford(Catalog.CrudeOilId) * region.Markets[Catalog.CrudeOilId].Price;
                         double aAfford = BudgetShare(remainingA, aCost);
                         for (int b = 0; b < coef.MilitaryAirGoods.Length; b++)

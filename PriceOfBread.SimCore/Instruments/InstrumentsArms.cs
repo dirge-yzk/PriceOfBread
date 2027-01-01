@@ -92,11 +92,12 @@ public static partial class Instruments
             needCost += scalePeace * rate[b] * p * gates[b];
             if (b < c.MilitaryWearRatesPerMonth.Length && c.MilitaryWearRatesPerMonth[b] < 1.0) warCost += (scale - scalePeace) * rate[b] * p * gates[b];
         }
-        // (2445) 輜重の燃料も同じ割りの分母に入る（先月の原油の産出が必要の 0.25 倍を越える月だけ・式の写し）
+        // (2445) 輜重の燃料も同じ割りの分母に入る（自動車の解禁度を掛け、先月の原油の産出が必要の 0.25 倍を越える月だけ・式の写し）
         double crudeMade = ArmsCrudes.TryGetValue(cap, out var box) ? box.Value : Catalog.CrudeOilId < ng ? cap.Markets[Catalog.CrudeOilId].LastProduced : 0.0;
-        if (scale * c.MotorFuelRate > 0 && crudeMade > Colonial.OilViableProductionFrac * scale * c.MotorFuelRate)
+        double motorRate = c.MotorFuelRate * Discovery.GoodGate(cap, Catalog.AutomobileId);
+        if (scale * motorRate > 0 && crudeMade > Colonial.OilViableProductionFrac * scale * motorRate)
         {
-            double p = ArmsPx(cap, Catalog.CrudeOilId), fuel = c.MotorFuelRate * p * GateOf(Catalog.CrudeOilId, p);
+            double p = ArmsPx(cap, Catalog.CrudeOilId), fuel = motorRate * p * GateOf(Catalog.CrudeOilId, p);
             needCost += scalePeace * fuel; warCost += (scale - scalePeace) * fuel;
         }
         double needShare = needCost > eps ? System.Math.Min(1.0, cap.MilitaryBudgetCeiling / needCost) : 0.0;

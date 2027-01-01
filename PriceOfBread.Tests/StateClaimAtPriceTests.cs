@@ -6,7 +6,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(2445) c392ps 国の月初の請求は今の値段×量で出す：義務教育・健康保険・軍の燃料（輜重と空軍）。事前登録 measurements/m2445_20270101_prereg_ps.txt [3]（G1〜G10）。
+/// <summary>(2445) c392ps 国の月初の請求は今の値段×量で出す：義務教育・健康保険・軍の燃料（輜重と空軍）。事前登録 measurements/m2445_20270101_prereg_ps.txt [3]（G1〜G11）。
 /// 前は教育と保険を〈先月の払い÷先月の支払い率〉で見込み、輜重の燃料は予算の割りの外・空軍の燃料は上限の外だった。
 /// 期待は盤に置いた手の数。この線が足した関数の名は呼ばない＝着手前の木でも同じ試験がビルドでき、赤になる。突然変異は scripts/instruments/c392ps/mut_ps.py。</summary>
 [Collection("Instruments")]   // G9・G10 が計器の口を開け閉めする
@@ -157,10 +157,10 @@ public class StateClaimAtPriceTests
     }
 
     /// <summary>戦時の倍率 war・陸の予算 budget×u の盤（値段 .01 倍＝値段の門 1・市場は山積み・武器庫は空）。crudeLast＝先月の原油の産出。crudeNow＝今月の産出を門の上へ押す。</summary>
-    static (World W, Region R, double U, double Crude) Arms(double war, double budget, double crudeLast, bool crudeNow = false)
+    static (World W, Region R, double U, double Crude) Arms(double war, double budget, double crudeLast, bool crudeNow = false, bool auto = true, bool plane = true)
     {
         var w = Nation(); var r = w.Region;
-        double u = ArmsOn(r, w.Coef, war, budget, crudeLast);
+        double u = ArmsOn(w, war, budget, crudeLast, auto, plane);
         if (crudeNow) PushCrude(r);
         return (w, r, u, r.Markets[Catalog.CrudeOilId].Price);
     }
@@ -168,9 +168,22 @@ public class StateClaimAtPriceTests
     /// <summary>今月の原油の産出も門の上へ押す（着手前の式は今月の産出を読む＝着手前の木でも燃料を買う盤になる）。</summary>
     static void PushCrude(Region r) { foreach (var pr in r.Producers.Where(p => p.GoodId == Catalog.CrudeOilId)) { pr.LaborWeight = 1e6; pr.Scale = 1.0; pr.Productivity *= 20.0; pr.Output = 1000.0; } }
 
-    static double ArmsOn(Region r, Coefficients c, double war, double budget, double crudeLast)
+    /// <summary>自動車か軍用機を発見済みに置く（値段 .01 倍・市場は山積み）。</summary>
+    static void Find(World w, int good)
     {
-        ConsumableFillByNeedTests.Arm(r, c, war, supply: 1000.0, held: 0.0);
+        var r = w.Region;
+        w.Discovered![Catalog.DiscoveryRowOf(good, "")] = true; r.Discovered = w.Discovered;
+        Assert.Equal(1.0, Discovery.GoodGate(r, good));
+        r.Markets[good].Price = 0.01 * Catalog.RefPrices[good] * r.PriceLevel; r.Markets[good].Stock = 1e9; r.ArmsStock![good] = 0.0;
+    }
+
+    static double ArmsOn(World w, double war, double budget, double crudeLast, bool auto, bool plane)
+    {
+        var r = w.Region;
+        ConsumableFillByNeedTests.Arm(r, w.Coef, war, supply: 1000.0, held: 0.0);   // 中の前提：開幕は自動車が未発見
+        Assert.Equal(0.0, Discovery.GoodGate(r, Catalog.MilitaryAircraftId));
+        if (auto) Find(w, Catalog.AutomobileId);
+        if (plane) Find(w, Catalog.MilitaryAircraftId);
         foreach (var (g, rate, _) in ConsumableFillByNeedTests.Land) r.Markets[g].Stock = S * rate * 1000.0;
         double u = 0.01 * r.PriceLevel * S;
         r.MilitaryBudget = r.MilitaryBudgetCeiling = budget * u; r.NavalOrder = null;
@@ -230,6 +243,26 @@ public class StateClaimAtPriceTests
         Assert.Equal(Motor, (above.Est - none.Est) / unit, 7);
         Assert.Equal(Motor + Air, (above.Order - none.Order) / (S * war), 7);
         Assert.Equal(0.0, below.Need - none.Need); Assert.Equal(0.0, below.Est - none.Est); Assert.Equal(0.0, below.Order - none.Order);
+    }
+
+    /// <summary>(追記 2) 機体の無い軍は燃料を要らない：先月の原油の産出が門のずっと上でも、燃料は自動車（輜重）と軍用機（空軍）の発見の後だけ立つ。平時・予算は十分。</summary>
+    [Theory]
+    [InlineData(false, false, 0.0, 0.0)]
+    [InlineData(true, false, Motor, 0.0)]
+    [InlineData(false, true, 0.0, Air)]
+    public void G11_自動車と軍用機の発見の前は軍の燃料が0(bool auto, bool plane, double motor, double air)
+    {
+        (double Need, double Est, double Order, double Price) One(double crudeLast)
+        {
+            var (w, r, u, p) = Arms(1.0, 1e6, crudeLast, auto: auto, plane: plane);
+            double need = EconomyStep.MilitaryProcurementNeed(r, w.Coef);
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            return (need, 1e6 * u / r.MilitaryAffordRaw, r.Markets[Catalog.CrudeOilId].LastDemand, p);
+        }
+        var none = One(0.0); var rich = One(1e6);
+        Assert.Equal(motor + air, (rich.Need - none.Need) / (S * none.Price), 7);
+        Assert.Equal(motor, (rich.Est - none.Est) / (S * none.Price), 7);
+        Assert.Equal(motor + air, (rich.Order - none.Order) / S, 7);
     }
 
     /// <summary>発注の門が読むのは先月の産出：先月だけ門の上なら注文が立ち、今月だけ門の上なら立たない（月初の必要額と同じ読み）。</summary>
@@ -294,9 +327,11 @@ public class StateClaimAtPriceTests
         Assert.True(rows.Any(x => D(x[edu]) > 0) && rows.Any(x => D(x[med]) > 0), "前提が崩れた：教育か薬の請求が 1 度も正でない");
     }
 
-    /// <summary>発注の写し（armsfill_s）も燃料を割りの分母に数える。手の数：f＝.05×原油の参照の値段、必要 N＝4.3992＋f、上乗せ X＝6.242＋2f、小銃の発注÷平時の必要＝1＋2×(9−N)÷X。</summary>
-    [Fact]
-    public void G10_計器の発注の写しも燃料と予算を分け合う()
+    /// <summary>発注の写し（armsfill_s）も燃料を割りの分母に数える。手の数：f＝.05×原油の参照の値段＋.02×自動車の参照の値段（未発見なら 0）、必要 N＝4.3992＋f、上乗せ X＝6.242＋2f、小銃の発注÷平時の必要＝1＋2×(9−N)÷X。</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void G10_計器の発注の写しも燃料と予算を分け合う(bool auto)
     {
         Region r = null!;
         var (h, rows) = Table("armsfill", 4242, sim =>
@@ -304,12 +339,12 @@ public class StateClaimAtPriceTests
             sim.StepQuarter();
             var w = sim.Nations.Select(n => n.World).First(x => Instruments.NameOf(x) == "フランス"); r = w.Region;
             Instruments.PriceStep(w, 1.0, 1.0, 0.0, 0.0, 0.0, early: true);   // 計器の値段の門が読む〈締めの物価〉を、発注の時の州の物価にそろえる
-            ArmsOn(r, w.Coef, 3.0, 9.0, 1e6);
+            ArmsOn(w, 3.0, 9.0, 1e6, auto, plane: false);
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             Instruments.Quarter(sim, 4242, 100);
         });
         var row = rows.Single(x => x[0] == "q100" && x[2] == "フランス");
-        double f = Motor * Catalog.RefPrices[Catalog.CrudeOilId], need = 4.3992 + f, extra = 6.242 + 2 * f, hand = 1 + 2 * (9 - need) / extra;
+        double f = auto ? Motor * Catalog.RefPrices[Catalog.CrudeOilId] + 0.02 * Catalog.RefPrices[Catalog.AutomobileId] : 0.0, need = 4.3992 + f, extra = 6.242 + 2 * f, hand = 1 + 2 * (9 - need) / extra;
         Assert.Equal(hand, r.ArmsStock![Catalog.RifleId] / S, 4);                       // エンジン（武器庫は空から＝中身がその月の納入）
         Assert.Equal(r.ArmsStock[Catalog.RifleId] / S, D(row[Array.IndexOf(h, "rifleOrderQty")]) / S, 9);
     }

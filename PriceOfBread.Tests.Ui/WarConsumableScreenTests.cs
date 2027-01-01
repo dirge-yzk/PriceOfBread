@@ -100,4 +100,29 @@ public class WarConsumableScreenTests
         }
         finally { vm.Shutdown(); }
     }
+
+    /// <summary>(2445) 自動車と軍用機の発見の前は、原油の産出が在っても燃料の行が無い。同じ盤で発見だけを足すと 2 行とも出る。画面は未確認（起動していない）。</summary>
+    [Fact]
+    public void G5d_自動車と軍用機の発見の前は燃料の行が無い()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("フランス"), WorldData.ByName("スペイン")], seed: 2347UL) { DiplomacyFrozen = true };
+        sim.StepQuarter();
+        var w = sim.Nations[0].World; var r = w.Region;
+        var vm = new GameViewModel(sim, 0);
+        try
+        {
+            Array.Fill(w.Discovered, true); r.Discovered = w.Discovered;
+            r.MilitaryScalePeace = r.MilitaryScale = 1000.0; r.MilitaryWarMultLast = 1.0; r.MilitaryAffordRaw = 1.0; r.MilitaryBudget = 1e12;
+            r.Markets[Catalog.CrudeOilId].LastProduced = 1e6;
+            string[] FuelRows(bool found)
+            {
+                foreach (int g in new[] { Catalog.AutomobileId, Catalog.MilitaryAircraftId }) w.Discovered[Catalog.DiscoveryRowOf(g, "")] = found;
+                typeof(GameViewModel).GetMethod("RefreshArmyNeeds", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(vm, []);
+                return vm.ArmyNeeds.Select(x => x.Key).Where(k => k.Contains("燃料" + Catalog.CrudeOilId)).ToArray();
+            }
+            Assert.Empty(FuelRows(false));
+            Assert.Equal(["輜重燃料" + Catalog.CrudeOilId, "空軍燃料" + Catalog.CrudeOilId], FuelRows(true));
+        }
+        finally { vm.Shutdown(); }
+    }
 }
