@@ -1,0 +1,130 @@
+名簿の番号	名	触った所	答え
+4	Industrialization	行 Simulation.cs:798	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+24	Cooldown	行 World.cs:822	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+44	AnimalPower	行 Simulation.cs:1071・行 Simulation.cs:430	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+45	LandRoomFertility	行 Simulation.cs:2057〜2060	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+47	PriceLevel・PriceLevel	行 World.cs:1205・行 World.cs:1251〜1279・行 World.cs:1263	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+48	CostPriceLevel	行 World.cs:1209・1283・行 World.cs:1267	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+49	_moTrend	行 World.cs:1250・1271〜1274・行 World.cs:1308	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+50	ExpectedInflationPerYear	行 World.cs:1216・1286・行 World.cs:1274	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+51	FiatInflationPressure	行 Simulation.cs:1864・行 World.cs:1228・行 World.cs:1276〜1279・行 World.cs:1286	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+52	FoodFill・FoodFill	行 World.cs:365・行 World.cs:400	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+53	FoodRatioProductionSmoothed	行 Simulation.cs:2040〜2045・行 World.cs:366・行 World.cs:401	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+54	ExchangeRate	行 World.cs:1219・1304・行 World.cs:1277	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+55	Convertibility	行 Simulation.cs:1830・行 World.cs:1248・1266・行 World.cs:1306	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+60	WomenWageRetention・WomenWageRetention	行 Simulation.cs:1629・行 World.cs:122・行 World.cs:139	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+61	ChildLaborLegal・ChildLaborLegal	行 Simulation.cs:1632-1635・行 World.cs:124・行 World.cs:141	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+62	Pension・SocialSecurity	行 World.cs:168・行 World.cs:191・行 World.cs:81・行 World.cs:96	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+64	DynasticMandate	行 World.cs:802・行 World.cs:850	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+65	FiscalCapacityPerMonth	行 Simulation.cs:1762・行 World.cs:420・:772・行 World.cs:753・行 World.cs:800	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+66	TradeValueSmoothed	行 MultiNationSim.cs:1293-1300・行 World.cs:790・行 World.cs:837	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+69	GdpTrend・GdpPcTrend	行 World.cs:1181・:1185・行 World.cs:1239・行 World.cs:1243	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+70	GdpPeak・GdpPcPeak	行 World.cs:1182・:1186・:1194-1199・行 World.cs:1240・行 World.cs:1244	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+71	ArmySkill	行 World.cs:360・行 World.cs:395	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+72	LostRegionsCumulative	行 World.cs:672・行 World.cs:712	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+74	WagePremium	行 Simulation.cs:1500-1501	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+76	DiscoveryPrice	行 World.cs:145・行 World.cs:164	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+77	ReservationWage	行 Model.cs:605・行 Model.cs:614	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+79	CumulativeDevaluation	行 World.cs:810・行 World.cs:858	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+80	FamineMemory	行 World.cs:674・行 World.cs:714	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+84	Legitimacy・ParliamentControl・MandateSpent・_tension	行 World.cs:610・行 World.cs:626・行 World.cs:636・行 World.cs:648・行 World.cs:664・行 Wor	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+85	_tensionRamp・MothballFrac・HeadsLastMonth・TariffRet	行 Model.cs:641・行 World.cs:374・行 World.cs:409・行 World.cs:609・行 World.cs:627・行 Wor	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+92	AssimilationLiteracyResist	行 MultiNationSim.cs:1316	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+99	CapacityFromFoodOutput	行 Simulation.cs:2047	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+133	DiscriminationLiteracy	行 MultiNationSim.cs:1414	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+134	DoctorHealthcareSubstitute	行 Simulation.cs:1994	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+142	EmigrationMaxPerQuarter	行 MultiNationSim.cs:1470	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+143	EthnicDraw	行 MultiNationSim.cs:1414	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+144	ExchangeRateCeil	行 World.cs:1293・1300-1301	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+151	FertilityFloor	行 Simulation.cs:2080	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+152	FertilityLitOnset	行 Simulation.cs:2080	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+153	FertilityLitSlope	行 Simulation.cs:2080	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+157	FoodCapacityWeight	行 Simulation.cs:2062	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+163	HealthcareCapacityBonus	行 Simulation.cs:2061	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+183	InvadeSeaControlMin	行 World.cs:1771	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+187	LandRoomFertilityCap	行 Simulation.cs:2060	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+188	LandRoomFertilityWeight	行 Simulation.cs:2057-2058	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+192	MaxDependents	行 World.cs:1762	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+200	ModernizationOldGuardResist	行 World.cs:1569・1574	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+207	PopGrowthRatePerMonth	行 Simulation.cs:2082	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+208	PortCongestionTarget	行 MultiNationSim.cs:1193・行 World.cs:770	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+214	RecruitMaxFracOfSource	行 MultiNationSim.cs:1599	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+221	SanitationCapacityWeight	行 Simulation.cs:2063	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+240	TradeValueSmoothing	行 MultiNationSim.cs:1293	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+247	UrbanCapacityPenalty	行 Simulation.cs:2062	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+270	国営の工場の比例の目標の四捨五入	行 World.cs:1423・2035・2015-2017・行 World.cs:2051・2060-2068	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+271	DefaultCooldownMonths	行 World.cs:822	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+280	ConscriptionPreWar	行 World.cs:84・:352	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+281	CoercionFollowsForce の上書き	行 MultiNationSim.cs:90・:423・行 World.cs:654	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+282	Mobilized の機構の書きと軍の直の読み	行 Simulation.cs:1456・行 Simulation.cs:1469	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+285	疫病の飛び火の UrbanShare	行 MultiNationSim.cs:1076・行 MultiNationSim.cs:1114	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+288	招聘の送り手の枠の引き直し	行 MultiNationSim.cs:1467-1477・:1499・行 MultiNationSim.cs:1599	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+292	仲介者の稼ぎを財政の記帳×取り分で作る（IntermediaryKeepShare・LastRule	行 World.cs:300	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+295	組合の交渉のスト項が労働者の闘争度を読む	名 Transfer	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+297	国内の疫病の起きやすさの都市の割合（EpidemicOnsetRisk）	行 World.cs:868-881・:863・行 World.cs:872-882	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+307	PriceLevelFloor	行 World.cs:1282・行 World.cs:1284	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+309	MaxSoldierFraction	行 MultiNationSim.cs:1203・行 MultiNationSim.cs:1241・行 Simulation.cs:541・:767・行 Sim	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+316	PublicOrder	行 World.cs:655	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+318	LastPairFlow	行 MultiNationSim.cs:878・:920・:935・行 MultiNationSim.cs:886・:888・:928・:943・:1052	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+321	Colony.PlayerInterest	行 World.cs:1784・行 World.cs:1786	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+323	DefeatShock・VictoryShock・DefeatShockDecayPerQuarte	行 World.cs:634・:673	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+336	発見の 0/1	行 World.cs:130	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+337	運河の開通	行 MultiNationSim.cs:1135・行 MultiNationSim.cs:1147-1175	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+339	外債の消し込みと借入の貸し手を国の順に 1 国ずつ	行 MultiNationSim.cs:834・:844・行 MultiNationSim.cs:835-880	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+344	招聘で受け手が送り手を兼ねる時の持ち物の混ぜ・同点の比べ	行 MultiNationSim.cs:1464・:1491・:1508-1536・行 MultiNationSim.cs:1540-1610	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+348	輸入額と輸出額の注〈直近四半期〉・交易比重と本位の引力の月の食い違い	行 MultiNationSim.cs:678・:1285-1301・行 MultiNationSim.cs:679・:687・:746-767・行 World	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+355	RuleDelivery・RuleReach	行 Simulation.cs:1735・:2129・行 Simulation.cs:2151	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+377	_lastEpiYear・_lastWeatherYear・_lastHarvestYear	行 MultiNationSim.cs:1051・:1055-1056・:1082・:1088-1089・行 MultiNationSim.cs:1089-10	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+383	DebtGrip の Clamp01	名 Clamp01	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+384	思想の発見が自己対戦の点数の落ちを読む（ScoreDecline・ScoreStanding）	行 MultiNationSim.cs:519-520・行 MultiNationSim.cs:520・:676・行 World.cs:161	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+385	装備の予算を要る量で頭打ち	行 Simulation.cs:1700・行 Simulation.cs:1713	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+386	食の錨の床 0.3	行 Simulation.cs:2046	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+387	食の比の max（上方向専用）	行 Simulation.cs:2044	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+389	為替の偏り ±0.2（0.2 は係数ですらない・ExchangeTradeAdjust 3.0）	行 World.cs:1292	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+390	銀の比を ExchangeRateFloor 0.3〜ExchangeRateCeil 3.0 で切	行 World.cs:1300・行 World.cs:820・1293	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+391	金の引き TradeGoldPull＝bal×min(1, rel)	行 MultiNationSim.cs:779	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+392	国債の評価損の重み Clamp01(債務÷年の GDP)（BondLossConfWeight 0.	名 Clamp01	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+396	議会の圧力で統制力に足して Clamp01（ParliamentPressureRate 0.04）	名 Clamp01	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+401	開幕の地主の取り分 Math.Min(FarmLordShare, 1−SerfCashShareF	行 Simulation.cs:697	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+411	関税の好みの輸出の反対の項 Clamp01((輸出＋作り手向けの輸入)÷月の名目 GDP)（Tari	名 Clamp01	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+413	挑戦の比 Clamp01(挑戦÷max(1, 強制))	名 Clamp01	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+414	軍の押しの重み Clamp01(兵の割合÷平時の上限) と和の Clamp01(重み＋解散＋0.5×	名 Clamp01	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+415	不満度＝Clamp01(WantWeight 0.8×Pos(差))	名 Clamp01	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+416	便乗の勢い Clamp01((改革派＋急進派)÷強制×BandwagonSensitivity 0.	名 Clamp01	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+417	意識の目標 Clamp01((識字×転化×都市＋便乗)×報道)（最大 1.875）	名 Clamp01	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+421	保守の重み Clamp01(rich÷2) と富の超過の上 WealthExcessCap 3＝二重	名 Clamp01	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+422	恐慌の強さ Clamp01(落ち込み÷FascismCrisisSlumpRef 0.20)	名 Clamp01	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+423	左派の脅威 Clamp01(左派の割合÷FascismCrisisLeftRef 0.30)	名 Clamp01	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+429	合流した勢力の結束 Clamp01(大＋FactionMergeCohesionGain 0.5×小	名 Clamp01・行 Coefficients.p10_ai_silver_overrides.cs:19	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+431	衛生 Clamp01(インフラ＋SoapSanitationWeight 0.3×石鹸)	名 Clamp01	消さない：消した売りの行に在った Clamp01 が差分に出ただけ。この行の式は触っていない
+436	通貨改革の平価を ExchangeRateFloor 0.3〜1.0 で黙って削る（プレイヤーと A	行 World.cs:820	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+437	国営工場の目標 0〜StateTargetMax 99（作者仕様の数え器の幅）	行 World.cs:46・52・2107	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+438	国庫の余りを戻す率 OpulenceSpendRatePerYear 0.6（784 の早い戻りは通	行 World.cs:784-786	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+447	薄れの固定の係数 FactionCohesionDecay 0.10・SeizureChillDec	行 World.cs:2141	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+459	安全保障の脅威（SecurityThreat ほか）	行 World.cs:1048〜1051	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+461	協力度（議会と王権・世論と体制）	行 World.cs:638・:639	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+462	軍の帰属（ArmyAllegiance）	行 World.cs:640	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+463	政体の実績と在任	行 World.cs:641・:642	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+464	直近の政変数	行 World.cs:644	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+465	公約の信用	行 World.cs:411	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+466	選挙の押し込みの効きと使った額	行 World.cs:401・:402	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+467	選挙の余白	行 World.cs:472	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+468	強制（Coercion）	行 World.cs:645	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+470	改革派と急進派の力	行 World.cs:657・:658	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+471	政治の押しの予算	行 World.cs:671	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+480	州への写し（過熱・上乗せ・保険・独占の地代・関税の利害）	行 Model.cs:649・:648・:680・:681・:639	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+481	払えない月の累計	行 World.cs:821	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+482	外国の国債の買い手の溜まり	行 World.cs:319	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+483	損の負債化の累計	行 World.cs:854	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+484	本位の引き	行 World.cs:831・:835	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+486	扶養力 K の値そのものと錨	行 Simulation.cs:2046〜2063	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+491	思想の割合・不満度の関数・中核の民族の割合・開幕の対立の種	行 MultiNationSim.cs:229	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+498	車両の燃料は買えても買えなくても軍の力が変わらない（MotorFuelRate 0.05）	行 Coefficients.p10_ai_silver_overrides.cs:48	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+499	工事の進みと材料の採算率が物価を読まない	行 World.cs:1460-1466・:1476・:1494	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+501	全国の工場の目標はプレイヤーだけの入口（注は〈AI も同じ入口〉）	行 World.cs:47-48	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+503	金銀の本位を機構が止めて戻す（GoldSuspendMinFundingRatio 0.7・Gold	名 GoldCoverMin	消さない：準備の目標の割合 GoldCoverMin を読む式は前のまま。この線は試験の盤で前からの値を置くだけ
+508	運河へ貯蓄の 3% を利益を見ずに払う（CanalInvestFrac 0.03）	行 MultiNationSim.cs:1157-1171	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+509	国をまたぐ移住の下駄 CrossBorderOppGapThreshold 0.5	行 MultiNationSim.cs:1454-1455	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+512	国の食の充足を足して引く	行 MultiNationSim.cs:1468	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+525	統一の宣戦と併合の資格が国名と文化の札で決まる	行 World.cs:1822	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
+530	内戦で残った国が 5 年の時計で親へ戻る（RumpReabsorbYears・RumpGdpFrac	行 Coefficients.p10_ai_silver_overrides.cs:42-43・行 MultiNationSim.cs:950-966	消さない：この線が変えたのは別の行だけ（Simulation.MintGold の売りの枝と関数・World の準備の量の欄 2 本・再併合の準備の足し引き 1 行・買いの歩調の係数の名・注）。道具は同じ型か同じ関数の中を全部〈触った〉と数える
