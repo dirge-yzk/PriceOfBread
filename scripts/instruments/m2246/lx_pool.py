@@ -1,6 +1,6 @@
 """(2246) 合流（波347）：c347lx の止2 を事前登録の字のとおりに出し直す（予言 measurements/m2246_20261224/prediction.txt で M の前に決めた・エンジンと線の読み手は触らない）。
 使い方：python -I -X utf8 lx_pool.py <基準の生> <腕の生> <種の頭> <種の尻>
-1 止2（狙いの量）：貴族・資本家・商人×5 期の〈左−右−切れた額〉÷手取り の中央を、9 か国×種×年を全部 1 つに集めて取る（事前登録 [7] の字）。線の読み手 read_lx.py は種ごとの中央の 10 種の平均＝隣に並べるだけ。幅は種を引き直した中央の両側 5%。
+1 止2（狙いの量）：貴族・資本家・商人×5 期の〈左−右−切れた額〉÷手取り の中央を、9 か国×種×年を全部 1 つに集めて取る（右は船の代金と乗組の見込み shipDue も含む＝線 fx/shiplux・列の無い古い生は 0）（事前登録 [7] の字）。線の読み手 read_lx.py は種ごとの中央の 10 種の平均＝隣に並べるだけ。幅は種を引き直した中央の両側 5%。
 2 注文÷割り当て（luxOrdered÷allot）の中央と、注文が欲しい額を超えた国×年の数（止めて読む線・止2 は注文の額を見ないため）。
 3 輸入の量（nationgood_s の crossImportQty×基準の 10 種の平均の値段・年ごと）＝席の読4 の後ろ半分〈2 つ以上の年で 0.85 倍未満なら止めて読む〉。
 4 割り当てが 0 の層×月の割合（popXZeroMonths÷popMonths・階級ごと・3 期）と、清のアヘンの需要の量。5 港の支払い（port_s・日本と清・1845 年から後の和）。"""
@@ -16,13 +16,13 @@ def q(x):
     return v if math.isfinite(v) else 0.0
 def rows(d, t, s, cols):
     with open(f'{d}/{t}_s{s}.tsv', encoding='utf-8-sig') as f:
-        h = f.readline().rstrip('\r\n').split('\t'); I = [h.index(c) for c in cols]
+        h = f.readline().rstrip('\r\n').split('\t'); I = [-1 if c == 'shipDue' and c not in h else h.index(c) for c in cols]   # shipDue の無い古い生は 0
         for l in f:
-            v = l.rstrip('\r\n').split('\t'); yield [v[i] for i in I]
+            v = l.rstrip('\r\n').split('\t'); yield ['0' if i < 0 else v[i] for i in I]
 def med(v):
     v = sorted(v); n = len(v); return float('nan') if not n else (v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2)
 mean = lambda v: sum(v) / len(v) if v else float('nan')
-C = ('earned', 'tax', 'portPaid', 'luxOrdered', 'luxPaid', 'cutNegative', 'conGap', 'luxCutByCash', 'allot', 'luxWanted')
+C = ('earned', 'tax', 'portPaid', 'luxOrdered', 'luxPaid', 'cutNegative', 'conGap', 'luxCutByCash', 'allot', 'luxWanted', 'shipDue')
 def one(a):
     d, s = a; r = {'st': {}, 'oa': {}, 'over': collections.Counter(), 'n': collections.Counter(), 'x0': collections.defaultdict(lambda: [0.0, 0.0]), 'imp': {}, 'px': {}, 'op': {}, 'port': collections.Counter()}
     if os.path.exists(f'{d}/lux_s{s}.tsv'):
@@ -37,7 +37,7 @@ def one(a):
         for (y, n, c), v in L.items():
             g = dict(zip(C, v)); e = g['earned']
             if c not in AIM or not e > 0 or (y, n, c) not in paid: continue
-            lr = (e - g['tax'] - paid[y, n, c] - g['portPaid'] - (g['luxOrdered'] - g['luxPaid'] - g['cutNegative'] + g['conGap'])) / e - g['luxCutByCash'] / e
+            lr = (e - g['tax'] - paid[y, n, c] - g['portPaid'] - (g['luxOrdered'] - g['luxPaid'] - g['cutNegative'] + g['conGap'] + g['shipDue'])) / e - g['luxCutByCash'] / e
             for p, (u, w) in P5.items():
                 if u <= int(y) <= w:
                     r['st'].setdefault((c, p), []).append(lr); r['n'][c, p] += 1
