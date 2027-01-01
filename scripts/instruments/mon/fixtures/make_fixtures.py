@@ -49,12 +49,14 @@ def gen_stage2(d, s, blockade, bad_threshold):
             rows.append([q, y, UID[n], NATIONS.index(n), n, pol, blk] + [gates_open[g] for g in GATES] + cur + cur)
     w(d, 'monlaw', s, H, rows)
     # ---- mongood_s：全ての国×全ての財（年数で数え済み）
-    goods = ['パン', '米', '茶', '塩', '紙', 'キニーネ', 'ビール', '干物', '砂糖', '石炭']
+    goods = ['パン', '米', '茶', '塩', '紙', 'キニーネ', 'ビール', '干物', '砂糖', '石炭', 'ジャガイモ']
     spec = {   # (国, 財) -> {列: 値}（既定は 167 年とも活き・極端 0）
         ('N1', 'パン'): {'shortYears_ge0.5': 80}, ('N2', 'パン'): {'shortYears_ge0.5': 80}, ('N3', 'パン'): {'shortYears_ge0.5': 80},
         ('N2', '米'): {'shortYears_ge0.5': 12}, ('N1', '米'): {'glutYears_ge24': 60},
         ('N1', '茶'): {'noProdYears_floorRel0.01': 100}, ('N1', '塩'): {'noProdYears_floorRel0.01': 100},
         ('N1', '紙'): {'shortYears_ge0.5': 5},
+        # (2436) 第 1 段の生（下の pxgoods の N4）と同じ盤を C# の式で数えた年数：食の財は注文で割る（30/68）・食でない財は需要で割る（50/68）
+        ('N4', 'ジャガイモ'): {'aliveYears': 68, 'activeYears': 68, 'pxYears': 68, 'shortYears_ge0.5': 30}, ('N4', '紙'): {'aliveYears': 68, 'activeYears': 68, 'pxYears': 68, 'shortYears_ge0.5': 50},
         ('N1', 'キニーネ'): {'pxHiYears_ge20': 60}, ('N1', 'ビール'): {'pxHiYears_ge20': 100, 'pxHiB1Years_ge50': 100}, ('N1', '干物'): {'pxLoYears_le0.05': 60, 'pxLoB1Years_le0.02': 60},
     }
     if s <= 3: spec[('N2', '砂糖')] = {'glutYears_ge24': 50}
@@ -164,9 +166,9 @@ def gen(root, stage2=False, blockade=True, bad_threshold=False, sub=None):
         rows.append(('warm', 'N1', 1783, 0, 0, 0, 999))
         w(d, 'stock', s, H, rows)
         # ---- pxgoods_s
-        H = ['time', 'nation', 'year', 'goodName', 'lastProducedQty', 'lastDemandQty', 'lastShortageQty', 'lastImportQty', 'stockQty', 'priceOverRefTimesLevelMedianRatio']
+        H = ['time', 'nation', 'year', 'goodName', 'lastProducedQty', 'lastDemandQty', 'lastSoldQty', 'lastShortageQty', 'lastImportQty', 'stockQty', 'priceOverRefTimesLevelMedianRatio']
         rows = []
-        def row(i, n, g, prod=100, dem=100, sh=0, imp=0, stk=100, pxr=1.0): rows.append(('q%d' % (i * 8 + 1), n, 1790, g, prod, dem, sh, imp, stk, pxr))
+        def row(i, n, g, prod=100, dem=100, sh=0, imp=0, stk=100, pxr=1.0, sold=0): rows.append(('q%d' % (i * 8 + 1), n, 1790, g, prod, dem, sold, sh, imp, stk, pxr))
         for i in range(68):
             for n in ('N1', 'N2', 'N3'): row(i, n, 'パン', sh=60 if i < 30 else 0)
             row(i, 'N1', '米', stk=5000 if i < 30 else 100)
@@ -178,7 +180,12 @@ def gen(root, stage2=False, blockade=True, bad_threshold=False, sub=None):
             row(i, 'N1', 'キニーネ', pxr=30.0 if i < 40 else 1.0)
             row(i, 'N1', 'ビール', pxr=60.0 if i < 40 else 1.0)
             row(i, 'N1', '干物', pxr=0.01 if i < 40 else 1.0)
-        rows.append(('w0', 'N1', 1790, 'パン', 100, 100, 100, 0, 100, 1.0))
+            # (2436) N4：30 点は需要で割っても注文で割っても不足（60÷100）・次の 20 点は需要だと 0.9・注文だと 90÷240＝0.375。紙は食でない対照
+            for g in ('ジャガイモ', '紙'):
+                if i < 30: row(i, 'N4', g, sold=40, sh=60)
+                elif i < 50: row(i, 'N4', g, sold=150, sh=90)
+                else: row(i, 'N4', g, sold=100)
+        rows.append(('w0', 'N1', 1790, 'パン', 100, 100, 0, 100, 0, 100, 1.0))
         w(d, 'pxgoods', s, H, rows)
         # ---- 発見
         E = [('R1', 'N1', 0), ('R2', 'N1', 100), ('R2', 'N2', 100), ('R2', 'N3', 100), ('R3', 'N3', 120), ('R5', 'N1', 50), ('R6', 'N1', 60), ('R7', 'N1', 70),

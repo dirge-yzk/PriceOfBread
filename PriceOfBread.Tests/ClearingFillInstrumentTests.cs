@@ -16,12 +16,12 @@ public class ClearingFillInstrumentTests
 
     private static string NewDir() => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_kf_" + Guid.NewGuid().ToString("N"));
 
-    /// <summary>T2：StepDay を実際の州に 3 通りの歩（10 日・monthStart あり／なし・1 日）で呼ぶ。枝の件数の和（止まっている財を除く）は台帳の PriceGoods・日次の日数は PriceDailyRuns に一致し、other は 0。</summary>
+    /// <summary>T2：StepDay（役務と労働）と StepGoods（財）を実際の州に 3 通りの歩（10 日・30 日を 10 日の刻みで・1 日）で呼ぶ。枝の件数の和は台帳の PriceGoods・日次の日数は PriceDailyRuns に一致し、other は 0。</summary>
     [Theory]
-    [InlineData(10, true)]
-    [InlineData(10, false)]
-    [InlineData(1, true)]
-    public void T2_pxstepの枝の和は台帳と一致する(int days, bool monthStart)
+    [InlineData(10, 10)]
+    [InlineData(30, 10)]
+    [InlineData(1, 1)]
+    public void T2_pxstepの枝の和は台帳と一致する(int days, int span)
     {
         string dir = NewDir();
         Instruments.Configure(dir, "*");
@@ -32,22 +32,18 @@ public class ClearingFillInstrumentTests
             long goods = 0, nonEmpty = 0;
             foreach (var n in sim.Nations) foreach (var r in n.World.Regions)
             {
-                var (c0, u0) = Instruments.PxGet(r);
                 var cost = new long[CostLedger.Count];
-                if (!monthStart) MarketFlow.StepDay(r, n.World.Coef, days, cost, true, n.World.MinimumWage);   // 先に月初で回して止まる財を作る
                 var (c1, u1) = Instruments.PxGet(r);
-                Array.Clear(cost);
-                MarketFlow.StepDay(r, n.World.Coef, days, cost, monthStart, n.World.MinimumWage);
+                MarketFlow.StepDay(r, n.World.Coef, span, cost, n.World.MinimumWage); MarketFlow.StepGoods(r, n.World.Coef, days, cost, span);
                 var (c2, u2) = Instruments.PxGet(r);
                 var d = new long[c2.Length]; var du = new long[c2.Length];
                 for (int b = 0; b < d.Length; b++) { d[b] = c2[b] - c1[b]; du[b] = u2[b] - u1[b]; }
-                int dormant = Array.IndexOf(Instruments.PxBranchNames, "dormant"), other = Array.IndexOf(Instruments.PxBranchNames, "other");
-                long sumNoDormant = 0, sumRuns = 0; for (int b = 0; b < d.Length; b++) { if (b != dormant) sumNoDormant += d[b]; sumRuns += du[b]; }
+                int other = Array.IndexOf(Instruments.PxBranchNames, "other");
+                long sum = 0, sumRuns = 0; for (int b = 0; b < d.Length; b++) { sum += d[b]; sumRuns += du[b]; }
                 Assert.Equal(0L, d[other]);
-                Assert.Equal(cost[CostLedger.PriceGoods], sumNoDormant);
+                Assert.Equal(cost[CostLedger.PriceGoods], sum);
                 Assert.Equal(cost[CostLedger.PriceDailyRuns] + cost[CostLedger.PriceDailyRunsSvc], sumRuns);
-                goods += sumNoDormant; if (d.Sum() > 0) nonEmpty++;
-                _ = c0; _ = u0;
+                goods += sum; if (d.Sum() > 0) nonEmpty++;
             }
             Assert.True(goods > 50 && nonEmpty > 5, $"歩に入った財が少ない（前提の破れ）{goods} {nonEmpty}");
         }
@@ -185,10 +181,11 @@ public class ClearingFillInstrumentTests
         _ = fell; _ = entered;
     }
 
-    /// <summary>T5：同じ盤面の 2 つの世界で、全ての州の StepDay を逐次と並列（州ごと）で回し、pxstep_s の出力がバイト一致する（蓄えが州ごと＝共有の書き手が無い）。</summary>
+    /// <summary>T5：同じ盤面の 2 つの世界で、全ての州の StepDay と StepGoods を逐次と並列（州ごと）で回し、pxstep_s の出力がバイト一致する（蓄えが州ごと＝共有の書き手が無い）。</summary>
     [Fact]
     public void T5_StepDayを並列と逐次で回してもpxstepはバイト一致する()
     {
+        static void One(Region r, World w) { MarketFlow.StepDay(r, w.Coef, 10, null, w.MinimumWage); MarketFlow.StepGoods(r, w.Coef, 30, null, 10); }
         string Run(bool parallel)
         {
             string dir = NewDir();
@@ -200,8 +197,8 @@ public class ClearingFillInstrumentTests
                 var regs = sim.Nations.SelectMany(n => n.World.Regions.Select(r => (r, n.World))).ToList();
                 for (int rep = 0; rep < 6; rep++)
                 {
-                    if (parallel) Parallel.ForEach(regs, x => MarketFlow.StepDay(x.r, x.Item2.Coef, 10, null, rep % 2 == 0, x.Item2.MinimumWage));
-                    else foreach (var x in regs) MarketFlow.StepDay(x.r, x.Item2.Coef, 10, null, rep % 2 == 0, x.Item2.MinimumWage);
+                    if (parallel) Parallel.ForEach(regs, x => One(x.r, x.Item2));
+                    else foreach (var x in regs) One(x.r, x.Item2);
                 }
                 Instruments.Quarter(sim, 1789UL, 3);   // 年の終わりの四半期＝pxstep_s を書く（書き手の掃除は Close が Sink を持つ試合だけ閉じる）
             }

@@ -1,0 +1,79 @@
+(2438) c390pst 突然変異の表（使い捨ての木 D:/PoB_work/wt_c390pst_mut・元のコミット a95819b0e・台本 D:/PoB_work/c390pst_run/mut.py）
+ 回した試験：PriceAfterClearingTests・OverbuyAheadTests・PriceMonthStepTests・ClearingFillInstrumentTests・EconomyTests の〈張り付いた市場は不動点に着いたら月の残りを歩かない〉＝40 本
+ 事前登録の 8 本（μ1〜μ8）と、付け替えで書き直した試験のために足した 2 本（μ9・μ10）。緑のまま残った変異は 0
+ 予言の外れ 1：μ5（二重に歩く）で G2 は赤にならない。G2 は 2 つの盤を比べる試験で、月末の日の初めの余分な歩が両方の盤に同じだけ入るため。二重は G5 の 2 本が捕まえる
+ μ1 は 1 回目に台本の変数の名の誤りでビルドが落ちた。名を直して走り直した結果を載せる
+
+## 対照（変異なし）
+   成功!   -失敗:     0、合格:    40、スキップ:     0、合計:    40、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+## μ1 財のループの真ん中で全ての財を歩かせる
+   失敗!   -失敗:     2、合格:    38、スキップ:     0、合計:    40、期間: 20 s - PriceOfBread.Tests.dll (net10.0)
+   赤：PriceAfterClearingTests.G4_どの順の財も清算の前の値段で払い後の在庫で歩く
+   赤：PriceAfterClearingTests.G5_多国の道は一か月に一回だけ歩く
+## μ2 清算を通らない財を飛ばす
+   失敗!   -失敗:     7、合格:    33、スキップ:     0、合計:    40、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+   赤：OverbuyAheadTests.T2_先の値段は国内の値段を1か月回した値と同じ(span: 0)
+   赤：OverbuyAheadTests.T2_先の値段は国内の値段を1か月回した値と同じ(span: 15)
+   赤：OverbuyAheadTests.T2_先の値段は国内の値段を1か月回した値と同じ(span: 30)
+   赤：PriceAfterClearingTests.G2_一国の道の締めの直後の値段は次の月末に歩いた値段と同じ
+   赤：PriceAfterClearingTests.G3_清算を通らない財とつながらない州も歩く
+   赤：PriceAfterClearingTests.G5_一国の道も一か月に一回だけ歩く
+   赤：PriceAfterClearingTests.G5_多国の道は一か月に一回だけ歩く
+## μ3 道のつながらない州（座標の無い内陸の州）を飛ばす
+   失敗!   -失敗:     1、合格:    39、スキップ:     0、合計:    40、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+   赤：PriceAfterClearingTests.G3_清算を通らない財とつながらない州も歩く
+## μ4 財のループの前（清算の前）に歩かせる
+   失敗!   -失敗:    18、合格:    22、スキップ:     0、合計:    40、期間: 28 s - PriceOfBread.Tests.dll (net10.0)
+   赤：ClearingFillInstrumentTests.T3_着値が自州価格以上の売り手からは買わず安い売り手からだけ買う
+   赤：OverbuyAheadTests.T10_通らなかった量も売る月の値段で止まる
+   赤：OverbuyAheadTests.T13_次の売り手の払いが下がれば止まる在庫は増える
+   赤：OverbuyAheadTests.T14_売れない売り手には先読みを求めない
+   赤：OverbuyAheadTests.T17_海から陸へ替わったら止まる在庫を求め直す
+   赤：OverbuyAheadTests.T18_物価と為替と港の料金を入れても払いで止まる
+   赤：OverbuyAheadTests.T19_通らなかった量は一番安い払いで止まる(farPrice: 0.96999999999999997)
+   赤：OverbuyAheadTests.T19_通らなかった量は一番安い払いで止まる(farPrice: 1.03)
+   赤：OverbuyAheadTests.T3_値段を崩す所まで買わない
+   赤：OverbuyAheadTests.T4_払いが安ければ必要の側まで買う
+   赤：OverbuyAheadTests.T5_普通の値段の商いは細らない
+   赤：OverbuyAheadTests.T7_着いた荷は次の月に損を出さずに売れる
+   赤：OverbuyAheadTests.T8_先読みで止まる行の成約は1回
+   赤：PriceAfterClearingTests.G1_値段は荷が着いた後の在庫と輸出で決まる
+   赤：PriceAfterClearingTests.G4_どの順の財も清算の前の値段で払い後の在庫で歩く
+   赤：PriceAfterClearingTests.G5_多国の道は一か月に一回だけ歩く
+   赤：PriceAfterClearingTests.G6_為替が違っても金建ての値段の動きは同じ
+   赤：PriceAfterClearingTests.G7_先読みの見込んだ値段と歩の書いた値段は同じ
+## μ5 月末の日の初めにも財を歩かせる（二重）
+   失敗!   -失敗:     3、合格:    37、スキップ:     0、合計:    40、期間: 20 s - PriceOfBread.Tests.dll (net10.0)
+   赤：PriceAfterClearingTests.G5_一国の道も一か月に一回だけ歩く
+   赤：PriceAfterClearingTests.G5_多国の道は一か月に一回だけ歩く
+   赤：PriceMonthStepTests.既定の刻みでは値段は月の終わりだけで動き日14では動かない
+## μ6 1 国の道で歩を呼ばない
+   失敗!   -失敗:     3、合格:    37、スキップ:     0、合計:    40、期間: 21 s - PriceOfBread.Tests.dll (net10.0)
+   赤：PriceAfterClearingTests.G2_一国の道の締めの直後の値段は次の月末に歩いた値段と同じ
+   赤：PriceAfterClearingTests.G5_一国の道も一か月に一回だけ歩く
+   赤：PriceMonthStepTests.既定の刻みでは値段は月の終わりだけで動き日14では動かない
+## μ7 歩が輸出を 0 と読む
+   失敗!   -失敗:     5、合格:    35、スキップ:     0、合計:    40、期間: 19 s - PriceOfBread.Tests.dll (net10.0)
+   赤：OverbuyAheadTests.T2_先の値段は国内の値段を1か月回した値と同じ(span: 0)
+   赤：OverbuyAheadTests.T2_先の値段は国内の値段を1か月回した値と同じ(span: 15)
+   赤：OverbuyAheadTests.T2_先の値段は国内の値段を1か月回した値と同じ(span: 30)
+   赤：PriceAfterClearingTests.G1_値段は荷が着いた後の在庫と輸出で決まる
+   赤：PriceAfterClearingTests.G5_多国の道は一か月に一回だけ歩く
+## μ8 刻み 15 の時に月の半分だけ歩く
+   失敗!   -失敗:     2、合格:    38、スキップ:     0、合計:    40、期間: 20 s - PriceOfBread.Tests.dll (net10.0)
+   赤：OverbuyAheadTests.T2_先の値段は国内の値段を1か月回した値と同じ(span: 0)
+   赤：OverbuyAheadTests.T2_先の値段は国内の値段を1か月回した値と同じ(span: 15)
+## μ9（足した）止まっても残りの刻みを歩き続ける
+   失敗!   -失敗:     1、合格:    39、スキップ:     0、合計:    40、期間: 23 s - PriceOfBread.Tests.dll (net10.0)
+   赤：EconomyTests.張り付いた市場は不動点に着いたら月の残りを歩かない
+## μ10（足した）供給の立った財も 1 回で終える
+   失敗!   -失敗:     3、合格:    37、スキップ:     0、合計:    40、期間: 23 s - PriceOfBread.Tests.dll (net10.0)
+   赤：EconomyTests.張り付いた市場は不動点に着いたら月の残りを歩かない
+   赤：OverbuyAheadTests.T2_先の値段は国内の値段を1か月回した値と同じ(span: 0)
+   赤：OverbuyAheadTests.T2_先の値段は国内の値段を1か月回した値と同じ(span: 15)
+
+==== 後半（元のコミット 09e05c32e・台本 D:/PoB_work/c390pst_run/mut2.py。回した試験に WorldPriceByQuantityTests を足した 51 本） ====
+## 対照（変異なし）：失敗 0・合格 51
+## μ11（足した）世界の値段の平均を歩の前に取る：失敗 1・合格 50
+   赤：WorldPriceByQuantityTests.G9_世界の値段は歩いた後の州の値段の平均
+## μ1・μ4 を回し直した：赤の名は前半の表と同じ（μ1＝G4・G5、μ4＝18 本）。ほかの 8 本は回し直していない（変えたのは平均を取る所だけ）

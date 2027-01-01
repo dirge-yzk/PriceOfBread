@@ -41,22 +41,21 @@ public class SaveRoundTripTests
         }
     }
 
-    /// <summary>★眠りの印はセーブに載る（(1125)・作者 2026-11-13 のマルコフ性の洗い出し・作者「全て推奨で」で推奨を採った）：国内価格の月の残りの眠り（Market.FlowAsleep）・清算の成約しなかった行の印
+    /// <summary>★清算の失敗の印と覚えはセーブに載る（(1125)・作者 2026-11-13 のマルコフ性の洗い出し・作者「全て推奨で」で推奨を採った）：清算の成約しなかった行の印
     /// （Market.ClearFailLp）・成約の相手の州（Market.ClearPartners）は作業領域でなく状態＝四半期の途中のセーブでも往復で残る（旧は〈載らない〉を固定していた＝守る向きの反転）。
     /// ⚠突然変異「[NonSerialized] を戻す」で赤。</summary>
     [Fact]
-    public void 眠りの印はセーブに載る()
+    public void 清算の失敗の印と覚えはセーブに載る()
     {
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var m1 = sim1.Nations[0].World.Regions[0].Markets[0];
-        m1.FlowAsleep = true; m1.ClearFailLp = 5.0;
+        m1.ClearFailLp = 5.0;
         m1.ClearPartners = [sim1.Nations[1].World.Regions[0], sim1.Nations[0].World.Regions[0]];
         using var ms = new System.IO.MemoryStream();
         SaveGame.Save(sim1, ms);
         ms.Position = 0;
         var sim2 = SaveGame.Load(ms);
         var m2 = sim2.Nations[0].World.Regions[0].Markets[0];
-        Assert.True(m2.FlowAsleep);
         Assert.Equal(5.0, m2.ClearFailLp);
         Assert.NotNull(m2.ClearPartners);
         Assert.Equal(2, m2.ClearPartners!.Length);
@@ -87,7 +86,7 @@ public class SaveRoundTripTests
     }
 
     /// <summary>★四半期の途中（45・75 日目）のセーブ（(1125)・(1309)）：保存→読み→両方を同じ日数続けて、基礎貨幣・総人口・全市場の値段と在庫の和が一致し、保存される欄の値の違いが 0 件（順だけの違いは数えない）
-    /// （印が載らないと、読んだ側は月の途中の眠り・清算の記憶を失って軌道が分かれる）。</summary>
+    /// （印が載らないと、読んだ側は月の途中の清算の記憶を失って軌道が分かれる）。</summary>
     [Fact]
     public void 四半期の途中のセーブで続きが一致する()
     {
@@ -96,23 +95,23 @@ public class SaveRoundTripTests
         for (int q = 0; q < 6; q++) sim1.StepQuarter();
         // (1309) 同じ A から 45 日と 75 日の 2 点で保存する（読んだ側 B45・B75 を同じ四半期の終わり＝180 日目まで続けて A と比べる）
         for (int d = 0; d < 45; d++) sim1.StepDay();
-        var (asl45, fail45, par45) = SaveGame.MarkCounts(sim1);
+        var (fail45, par45) = SaveGame.MarkCounts(sim1);
         Assert.True(DayOf(sim1) == 45 && DayOf(sim1) % Calendar.DaysPerMonth != 0, $"45 日の点の日の位置が月の頭か違う（今 {DayOf(sim1)}）");   // (1316)
         using var ms = new System.IO.MemoryStream();
         SaveGame.Save(sim1, ms);
         ms.Position = 0;
         var sim2 = SaveGame.Load(ms);
         for (int d = 45; d < 75; d++) sim1.StepDay();
-        var (asl75, fail75, par75) = SaveGame.MarkCounts(sim1);
+        var (fail75, par75) = SaveGame.MarkCounts(sim1);
         using var ms75 = new System.IO.MemoryStream();
         SaveGame.Save(sim1, ms75);
         ms75.Position = 0;
         var sim3 = SaveGame.Load(ms75);
         // (1316) 保存の点の日の位置：月の頭でない＝第 1 清算（月の頭）の後で次の読みより前（印の有無だけでは 0 日の点でも立つ＝日の位置を読む）
         Assert.True(DayOf(sim1) == 75 && DayOf(sim1) % Calendar.DaysPerMonth != 0, $"75 日の点の日の位置が月の頭か違う（今 {DayOf(sim1)}）");
-        // 対照（空振りの緑を防ぐ）：保存の点で、眠り・清算の失敗の印・清算の覚えが立っている市場がある（印が次の読み手より前に立っている）
-        Assert.True(asl45 > 0 && fail45 > 0 && par45 > 0, $"45 日の点で印が立っていない（眠り {asl45}・失敗 {fail45}・覚え {par45}）");
-        Assert.True(asl75 > 0 && fail75 > 0 && par75 > 0, $"75 日の点で印が立っていない（眠り {asl75}・失敗 {fail75}・覚え {par75}）");
+        // 対照（空振りの緑を防ぐ）：保存の点で、清算の失敗の印・清算の覚えが立っている市場がある（印が次の読み手より前に立っている）
+        Assert.True(fail45 > 0 && par45 > 0, $"45 日の点で印が立っていない（失敗 {fail45}・覚え {par45}）");
+        Assert.True(fail75 > 0 && par75 > 0, $"75 日の点で印が立っていない（失敗 {fail75}・覚え {par75}）");
 
         for (int d = 0; d < 105; d++) { sim1.StepDay(); sim3.StepDay(); }
         for (int d = 0; d < 30; d++) sim2.StepDay();

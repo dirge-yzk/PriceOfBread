@@ -120,7 +120,7 @@ public class ClearingWedgeNonNegativeTests
         m.LastProduced = needMut * 1.01;   // 畳んだ形の上界は 0 以下・成約の単価（lp 以下）の需要も P 以下
         Assert.True(m.LastProduced >= needMut && m.LastProduced < needBase, $"P が上界の差の間にない（前提の破れ）mut={needMut} base={needBase} lp={needLp} P={m.LastProduced}");
         Assert.Equal(0.0, m.ClearFailLp);
-        Clear(b);
+        b.Sim.Market.StepHold(b.Sim.Nations, b.Sim.Coef, firstClearingOfQuarter: true);   // (2438) 清算だけを続けて 2 回見る盤＝間に値段を歩かせない（清算の終わりの歩は PriceAfterClearingTests が見る）
         Assert.True(m.LastImport == 0.0, $"imp={m.LastImport} mut={needMut} base={needBase} lp={needLp} P={m.LastProduced} own={b.Own.Markets[b.G].LastExport} for={b.Foreign.Markets[b.G].LastExport}");
         Assert.Equal(0.0, b.Foreign.Markets[b.G].LastExport);
         Assert.Equal(0.0, b.Own.Markets[b.G].LastExport);

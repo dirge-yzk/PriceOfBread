@@ -298,7 +298,7 @@ public class ProduceAtClearingTests
                 savF.SetValue(r.Pops[0], new MoneyStock(budget + keep)); savF.SetValue(r.Pops[2], new MoneyStock((budget + keep) * 0.5));
                 r.Pops[0].EarnedPerMonth = new MoneyPerMonth(60); r.Pops[2].EarnedPerMonth = new MoneyPerMonth(30);   // (2242) 先月の稼ぎ（贅沢の割り当ての元・予算とは別に毎月同じ）
                 EconomyStep.Run(r, c);
-                MarketFlow.StepDay(r, c, 30);
+                MarketFlow.StepDay(r, c, 30); MarketFlow.StepGoods(r, c, 30);
                 if (t >= 18) { sum += r.Markets[F].PopBought is { } pb && pb.Length > 2 ? pb[2] : 0; food += r.Pops[0].FoodNeed > 0 ? r.Pops[0].FoodMet / r.Pops[0].FoodNeed / 4.0 : 0; }
             }
             return (sum, food);
@@ -388,7 +388,7 @@ public class ProduceAtClearingTests
             double bud = t < 18 ? 60 : budget;
             savF.SetValue(r.Pops[0], new MoneyStock(bud)); savF.SetValue(r.Pops[2], new MoneyStock(bud * 0.5));
             EconomyStep.Run(r, c);
-            MarketFlow.StepDay(r, c, 30);
+            MarketFlow.StepDay(r, c, 30); MarketFlow.StepGoods(r, c, 30);
             if (t == 18) { sum = r.Markets[F].PopBought is { } pb && pb.Length > 2 ? pb[2] : 0; food = r.Pops[0].FoodNeed > 0 ? r.Pops[0].FoodMet / r.Pops[0].FoodNeed : 0; }
         }
         return (sum, food);

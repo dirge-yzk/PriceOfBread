@@ -19,6 +19,8 @@ SHORT_TH, STOCK_MONTHS_TH = 0.5, 24.0
 PXR_HI, PXR_LO = 20.0, 0.05
 PXR_HI_B1, PXR_LO_B1 = 50.0, 0.02
 FLOOR_REL = 0.0 if 'floor_rel' in MUT else 0.01        # 追記 2 ③：流量・需要の相対の床＝国×財の活きた行の中央値の 1%
+# (2436) 食の財（C# の Catalog.Goods の Nutrition > 0）の名。一致は InstrumentsMonTests が見張る
+FOOD_GOODS = ('パン', '加工肉', '干物', '缶詰', '米', '野菜', 'ジャガイモ', 'トウモロコシ')
 GENERAL_NATIONS = 3                                     # 財の一般の鍵＝その財で慢性の国が 3 国以上
 if 'thr_swap' in MUT: CHRONIC_YEARS, GENERAL_NATIONS = GENERAL_NATIONS, CHRONIC_YEARS   # 突然変異：特定の鍵の閾値（年数）と一般の鍵の閾値（国数）を取り違える
 PA_SINGLE, PA_FARMER = 0.5, 0.97
@@ -392,14 +394,17 @@ def an_seed(args):
             lg = [LEGIT[nm][q] for q in LEGIT[nm] if bs is not None and bs <= q <= bs + 4 * (best - 1) and isnum(LEGIT[nm][q])]
             R['ext']['6'][nm] = '凍結%d年(%d〜)正統性平均%s' % (best, 1783 + (bs or 0) // 4, ('%.2f' % (sum(lg) / len(lg))) if lg else 'nan')
     # ---- ② 材（pxgoods_s と goods_s）／⑧ B1 を併記
+    def order_qty(gd, dm, sold, sh):   # (2436) 食の財の需要は注文＝max(需要, 売れた量＋不足)（C# の MonReadGood と同じ式・行は国の和）。食でない財は需要のまま
+        if (gd in FOOD_GOODS or 'food_all' in MUT) and 'food_old' not in MUT and isnum(dm) and isnum(sold + sh): return max(dm, sold + sh)
+        return dm
     def goods_rows():
         if need('pxgoods'):
-            for r in stream(P('pxgoods'), ['time', 'nation', 'goodName', 'lastProducedQty', 'lastDemandQty', 'lastShortageQty', 'lastImportQty', 'stockQty', 'priceOverRefTimesLevelMedianRatio'], miss):
+            for r in stream(P('pxgoods'), ['time', 'nation', 'goodName', 'lastProducedQty', 'lastDemandQty', 'lastShortageQty', 'lastImportQty', 'stockQty', 'priceOverRefTimesLevelMedianRatio', 'lastSoldQty'], miss):
                 if tq(r[0]) is None: continue
-                yield (r[1], r[2], fl(r[3]), fl(r[4]), fl(r[5]), fl(r[6]), fl(r[7]), fl(r[8]))
+                yield (r[1], r[2], fl(r[3]), order_qty(r[2], fl(r[4]), fl(r[9]), fl(r[5])), fl(r[5]), fl(r[6]), fl(r[7]), fl(r[8]))
         if need('goods'):
-            for r in stream(P('goods'), ['quarter', 'nation', 'goodName', 'lastProducedQty', 'lastDemandQty', 'lastShortageQty', 'lastImportQty', 'stockQty'], miss):
-                yield (r[1], r[2], fl(r[3]), fl(r[4]), fl(r[5]), fl(r[6]), fl(r[7]), NAN)
+            for r in stream(P('goods'), ['quarter', 'nation', 'goodName', 'lastProducedQty', 'lastDemandQty', 'lastShortageQty', 'lastImportQty', 'stockQty', 'lastSoldQty'], miss):
+                yield (r[1], r[2], fl(r[3]), order_qty(r[2], fl(r[4]), fl(r[8]), fl(r[5])), fl(r[5]), fl(r[6]), fl(r[7]), NAN)
     G = collections.defaultdict(list)
     for row in goods_rows(): G[(row[0], row[1])].append(row[2:])
     has_good2 = os.path.isfile(P('mongood'))

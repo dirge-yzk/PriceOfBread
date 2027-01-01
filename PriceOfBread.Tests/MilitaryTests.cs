@@ -830,7 +830,7 @@ public class MilitaryTests
 
     /// <summary>★(192)（反証役 vn1#5＝呼び手の側の番人の穴）艦の購入の決済（EconomyStep.Run の海軍の調達）：発注（FleetOrder）を海軍の予算（Region.NavalBudget）で切った量だけ買い、
     /// 買えた艦を首都の州の艦の在庫（Region.FleetUnits）に積み、支払いを海軍の区分（TreasuryCat.Navy）へ入れる（国庫→造船の売上）。
-    /// 盤面＝英仏（外交は止める）を1か月→艦の在庫を空にし、海の必要量を置いて Run を直に呼ぶ（月次の予算の書き手 Simulation は通さない＝予算を手で置く）。
+    /// 盤面＝英仏（外交は止める）＝艦の発注が立つ月まで月ごとに回す（上限 12 か月・(2436)）→艦の在庫を空にし、海の必要量を置いて Run を直に呼ぶ（月次の予算の書き手 Simulation は通さない＝予算を手で置く）。
     /// ①予算＝必要額の1%＝積み増しは正で発注×1% 以下 ②同じ盤面をもう1つ作り予算を2% にすると積み増しが増える（予算で切られる＝供給で切られない範囲）③海軍の区分に支払いが立つ。
     /// ⚠突然変異「艦の発注の充足を陸の装備の予算（MilitaryBudget）で切る」「買えた艦を在庫に積まない」「支払いを陸軍の区分へ」で赤。</summary>
     [Fact]
@@ -840,10 +840,24 @@ public class MilitaryTests
         {
             var sim = Frozen152("イギリス", "フランス");
             var w = sim.Nations[0].World; var sp = w.SelfPower!; var r = w.Region; var c = w.Coef;
-            for (int d = 0; d < 90; d++) sim.StepDay();   // (2401) 60→90：土地税が次の月の頭に入る分だけ歳入が 1 か月遅い（盤の前提の直し）。★(418) 30→60：日用品の自給の点火で開幕の最初の月の歳入が薄く〔軍事費の器 23.9＜兵の給与 46.3＝払える側の上限が 0〕30 日目には艦の発注が立たない。60 日目で立つ（309）＝番人は購入の決済の規則を見る
+            int kw = System.Array.IndexOf(c.FleetGoodIds, Catalog.WarshipId);
+            // (2436) 日数を固定しない：艦の発注が立つ月まで月ごとに回す（軍事費の器が兵の給与を下回る月は払える側の上限が 0 で立たない＝歳入の入り方で月がずれる）。番人が見るのは購入の決済の規則
+            bool stands = false;
+            for (int month = 0; month < 12 && !stands; month++)
+            {
+                for (int d = 0; d < 30; d++) sim.StepDay();
+                // 立つかの確かめは値を置いて読み、戻す（立たない月の世界を動かさない）
+                var (needSea, skill, port, fleets) = (sp.NeedSea, sp.NavySkillMul, r.NationHasPort, w.Regions.Select(x => x.FleetUnits).ToArray());
+                sp.NeedSea = 0.4; sp.NavySkillMul = 1.0; r.NationHasPort = true;
+                foreach (var rr in w.Regions) rr.FleetUnits = null;
+                var probe = EconomyStep.FleetOrder(r, c, w, out double probeCost);
+                stands = probe is not null && probe[kw] > 0 && probeCost > 0;
+                sp.NeedSea = needSea; sp.NavySkillMul = skill; r.NationHasPort = port;
+                for (int i = 0; i < fleets.Length; i++) w.Regions[i].FleetUnits = fleets[i];
+            }
+            Assert.True(stands, "前提が崩れた：12 か月の内に帆船の軍艦の発注が立たない");
             sp.NeedSea = 0.4; sp.NavySkillMul = 1.0; r.NationHasPort = true;
             foreach (var rr in w.Regions) rr.FleetUnits = null;
-            int kw = System.Array.IndexOf(c.FleetGoodIds, Catalog.WarshipId);
             var q = EconomyStep.FleetOrder(r, c, w, out double cost);
             Assert.True(q is not null && q[kw] > 0 && cost > 0, "前提が崩れた：帆船の軍艦の発注が無い");
             r.NavalOrder = q;   // ★(679) 旗 NavalPortProcurement〔(824) で焼き込み〕：発注は月次の書き手 Simulation が州に配る（Run を直に呼ぶ本試験は Simulation を通らない）＝首都の州だけが港の盤面で Simulation が書く発注（国の発注×割合 1）を置く
@@ -1161,7 +1175,7 @@ public class MilitaryTests
             w.ConscriptionLaw = ConscriptionLaw.Volunteer; w.Policy.ConscriptionLaw = ConscriptionLaw.Volunteer;   // ★(161) 志願制＝兵卒と幹部の代金の分が同じ単価（徴兵制の手当は「徴兵制の兵卒の給与は…」の番人）・施行の目標も同じ法（月の施行が戻さない）
             c.MilitaryEnvelopeShare = new Share(envShare); c.MilitaryCadrePayRatio = cadre;
             for (int d = 0; d < Calendar.DaysPerMonth - 1; d++) sim.StepDay();
-            sim.StepDayOpen(); sim.StepDayDaily();   // 30日目の日次まで＝請求が読む作り手と市場
+            sim.StepDayOpen(); sim.StepDayDaily();   // 30日目の日次（役務と労働の値段の歩）まで＝請求が読む作り手と市場（財の値段は前の月の終わりに歩いた物・(2438)）
             double cash = 0;   // (2199) 幹部の給与の満額の手の和＝兵数×代金÷働き盛り
             foreach (var r in w.Regions)
                 if (r.SoldierPopIndex >= 0) cash += r.Pops[r.SoldierPopIndex].Size * RecruitWageLaborPriceTests.HandBill(r, c) / RecruitWageLaborPriceTests.HandPool(r, c).Adults;
@@ -1872,7 +1886,7 @@ public class MilitaryTests
             c.MilitaryEnvelopeShare = new Share(1e9); c.MilitaryCadrePayRatio = cadre;
             c.MaxSoldierFraction = new Share(1e-12);   // 席をほぼ0＝徴兵で兵が増えない（減らす枝は Military に無い・Meritocracy は四半期＝この1か月に走らない）
             for (int d = 0; d < Calendar.DaysPerMonth - 1; d++) sim.StepDay();   // 月の決算（30日目の締め）の直前まで
-            sim.StepDayOpen(); sim.StepDayDaily();   // (1826) c246rw 30日目の日次（値段の歩）まで＝請求が読む作り手と市場（単価の入力は日次で動く・旧の所得の欄は月の中で動かなかった）
+            sim.StepDayOpen(); sim.StepDayDaily();   // (1826) c246rw 30日目の日次（役務と労働の値段の歩）まで＝請求が読む作り手と市場（賃金は月末の日に動く・財の値段は前の月の終わりに歩いた物〔(2438)〕・旧の所得の欄は月の中で動かなかった）
             double e = 0, k = 0, g = 0;
             bool conscript = law >= ConscriptionLaw.Selective;
             foreach (var r in w.Regions)

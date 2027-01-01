@@ -88,7 +88,7 @@ public class InstrumentsArmsTests
     {
         double cost = 0;
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
-            if (Array.IndexOf(c.FleetGoodIds, c.MilitaryGoods[b]) < 0) cost += cap.MilitaryScalePeace * c.MilitaryRates[b] * Discovery.GoodGate(cap, c.MilitaryGoods[b]) * cap.Markets[c.MilitaryGoods[b]].Price;
+            if (Array.IndexOf(c.FleetGoodIds, c.MilitaryGoods[b]) < 0) cost += cap.MilitaryScalePeace * c.MilitaryRates[b] * Discovery.GoodGate(cap, c.MilitaryGoods[b]) * Instruments.ArmsPx(cap, c.MilitaryGoods[b]);   // (2438) 決算が使った値段（四半期の末の値段は清算の後に歩いた物）
         return cost;
     }
 

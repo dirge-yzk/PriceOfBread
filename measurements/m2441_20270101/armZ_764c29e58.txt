@@ -1,0 +1,41 @@
+# (2441) 腕 Z（ident m2441z・段 2・木 764c29e58＝nb＋pe2）。1 回で〈判定: 恒等〉（宣言は --rewritten-tables priceelas_s@scripts/instruments/c390pe2/chk_pe.py と --tests-delta 4）。★検算の台本は食の行の 3 列（hhElasW・hhCornerVal・hhFoodNoTVal）の値そのものを見ていない＝3 列の中身の裏づけは単体の盤 16〜21 と lines/corner.txt（食の全部の角の額の率 .00955→.00900・平均の弾力 .5045→.5049）
+ident start：段=2（基準 ff7565756 との差 197 本・段 2 の条件に当たった 1 本・ident.cfg は基準の鍵と注だけの差＝数えない）
+ident start：ラベル=m2441z 木=/d/PoB_work/wt_m2441z 作業=/d/PoB_work/ident_m2441z 腕=[a b t] 開始=2027-01-01 17:53:53
+ident start：腕は全て終わった（4 印）
+=== 恒等の判定（測った種で一致） m2441z（2027-01-01 18:25:14）===
+測った木：D:/PoB_work/wt_m2441z（HEAD 764c29e58・未コミット 0 本）
+基準の設定：D:/PoB_work/wt_m2441/scripts/instruments/ident/ident.cfg
+宣言：rewritten=['priceelas_s@scripts/instruments/c390pe2/chk_pe.py'] tests_delta=4
+腕 a：rc=0 end=2027-01-01 18:12:48
+腕 b：rc=0 end=2027-01-01 18:25:14
+腕 t：rc=0 end=2027-01-01 17:59:54
+判定の段：段 2（全表）
+測る木の SOURCE-HASH：c89a42ca14cd0938
+
+SOURCE-HASH（素の 5 種）SOURCE-HASH: c89a42ca14cd0938
+[素の 5 種] b5_ia_5.txt 対 b5_20270101_m2437
+  ○ 改行だけの不一致（違う行 161・CR は腕 161 個・基準 0 個・本文は全行一致・174 行・名乗り行を除く）
+[素の 5 種の .cost] b5_ia_5.txt.cost 対 b5_20270101_m2437.cost
+  ○ 件数の行 59 本・推定 261.1 秒・種ごとの忠実度 5 行が一致
+SOURCE-HASH（計器つき 5 種・種 6〜10）SOURCE-HASH: c89a42ca14cd0938
+[計器つき 5 種] b5_ib_5_s6.txt（種の数が基準と違う＝行ごとには比べない・基準の成績表と素の成績表に無い行の見出しを探す）
+  ○ 照合できた国の行が無い（基準の生の数 61 ＝ 参照表 61）
+  ○ 見出しの集合は基準と素の成績表の内（136 見出し）・新しい行 0
+[計器つき 5 種の .cost] b5_ib_5_s6.txt.cost（件数と推定は種の数が違うので比べない・件数の行の名前の集合と種 6〜10 の忠実度の行を比べる）
+  ○ 件数の行の名前 59 本が基準と同じ集合・種 6〜10 の忠実度の行 5 行が一致
+[計器の表] 腕 D:/PoB_work/ident_m2441z/out_ib_5_s6/ins  対  基準 D:/PoB_work/keep_2437/base_ins
+  種 6〜10 だけ比べる（基準 839 本・腕 839 本）
+  基準 839 本・腕 839 本・バイト一致 824 本
+  表の中身が宣言どおり変わった表（--rewritten-tables・検算の台本が 0）5 本：priceelas_s10.tsv［行 110755・必ず同じ行 103482（食でないか額 0）は全列一致・3 列が変わった食の行 1801（hhElasW 1759・hhCornerVal 1788・hhFoodNoTVal 10）・hhCornerVal の和 1.843e+06→1.746e+06］・priceelas_s6.tsv［行 110985・必ず同じ行 103698（食でないか額 0）は全列一致・3 列が変わった食の行 1748（hhElasW 1716・hhCornerVal 1732・hhFoodNoTVal 3）・hhCornerVal の和 1.017e+06→9.512e+05］・priceelas_s7.tsv［行 107492・必ず同じ行 100457（食でないか額 0）は全列一致・3 列が変わった食の行 1777（hhElasW 1713・hhCornerVal 1765・hhFoodNoTVal 7）・hhCornerVal の和 9.456e+05→8.702e+05］
+  既知の揺れの列だけが違う表 10 本：burscan_s:seconds×5・clock_s:worldTotalPerMonth@kind=C×5
+  ○ 計器の表は恒等（バイト一致 824・既知の揺れ 10・宣言された増減 0）・検算の台本で通った表 5
+  内訳：共通の表 839 本＝バイト一致 824＋既知の揺れ 10＋列が増えた 0＋行が増えた 0＋列が消えた 0＋検算の台本で通った表 5＋宣言の無い違い 0＋その他 0（和 839）・1 表は優先順〔宣言の無い違い→列が増えた→行が増えた→列が消えた→既知の揺れ→検算の台本〕の最初の区分にだけ数える
+[注視の表] 種を減らした形では比べない（基準の注視の表は 10 種から作る物＝計器の表が種 6〜10 でバイト一致なら読み手の入力は同じ）
+[テストの数] --list-tests
+  ○ Category!=FullLength 6160（基準 6156+4 を宣言）・FullLength 6（基準 6）
+  ○ 分けた形：H1 36＋H2 97＋I1 324＋I2 429＋R 3572＋T1 581＋T2 583＝5622（Tests の Category!=FullLength 5622・重なり 0）
+
+試験の腕は件数だけ（--list-tests）＝赤の有無は見ていない・赤の有無は ㉘ とフルスイートで見る（(1206)）
+判定: 恒等
+刈り込み：判定=判定: 恒等・表 839 本・消した 779 本（14.50GB）・残した 60 本
+刈り込みの結果：rc=0・刈り込み：判定=判定: 恒等・表 839 本・消した 779 本（14.50GB）・残した 60 本

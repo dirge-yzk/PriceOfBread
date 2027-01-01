@@ -22,7 +22,7 @@ public static partial class Instruments
         double MaxShortShare, double MaxStockMonths, double MaxPxr, double MinPxr, double DemandFloor, double FlowFloor);
 
     /// <summary>1 国×1 財の年末の標本（需要・流量〔産出＋輸入〕・不足・在庫・価格比の中央値）から数える。相対の床＝需要（正の年）・流量（正の年）の中央値の 1%。
-    /// 第 1 段（an_mon.py）の goods の式と同じ：活きた＝需要が床以上か流量が床以上／不足＝需要が床以上で 不足÷需要 ≧ 0.5／生産なし＝需要が床以上で流量が床未満／余り＝流量が床以上で 在庫÷流量 ≧ 24／価格＝pxr&gt;0 の年だけ。</summary>
+    /// 第 1 段（an_mon.py）の goods の式と同じ：活きた＝需要が床以上か流量が床以上／不足＝需要が床以上で 不足÷需要 ≧ 0.5（食の財の需要は注文＝<see cref="MonReadGood"/> の dem）／生産なし＝需要が床以上で流量が床未満／余り＝流量が床以上で 在庫÷流量 ≧ 24／価格＝pxr&gt;0 の年だけ。</summary>
     internal static MonGoodCount MonCount(IReadOnlyList<double> dem, IReadOnlyList<double> flow, IReadOnlyList<double> shortage, IReadOnlyList<double> stock, IReadOnlyList<double> pxr)
     {
         int n = dem.Count;
@@ -70,17 +70,20 @@ public static partial class Instruments
         return new MonGoodCount(n, act, pxy, sh, gl, np, hi, lo, hib, lob, maxSh, maxSt, maxPx, minPx, dfl, ffl);
     }
 
-    /// <summary>年末の 1 財の断面（州の和と州の価格比の中央値）。第 1 段の pxgoods_s の式と同じ：pxr＝Median(m.Price / (RefPrices[g] × r.PriceLevel))（分母が 1e-12 以下の州は外す）。州が無ければ false。</summary>
+    /// <summary>年末の 1 財の断面（州の和と州の価格比の中央値）。第 1 段の pxgoods_s の式と同じ：pxr＝Median(m.Price / (RefPrices[g] × r.PriceLevel))（分母が 1e-12 以下の州は外す）。州が無ければ false。
+    /// (2436) 食の財（Nutrition＞0）の dem は注文＝max(需要の和, 売れた量の和＋不足の和)：不足は注文の全部から数えるのに需要の欄は 1 回目に届かなかった分を引いて記すので、需要で割ると比が 1 を超える。食でない財は需要の和。
+    /// 画面の財の値段の表は州ごとに大きい方を取って足すが、ここは国の和で取る＝第 1 段（an_mon.py）は国の和の表しか読めず、2 つの段を同じ式にそろえる〈AI の推奨・確認待ち〉。</summary>
     internal static bool MonReadGood(World w, int g, out double dem, out double flow, out double shortage, out double stock, out double pxr)
     {
-        double prod = 0, imp = 0; dem = 0; shortage = 0; stock = 0; int n = 0; var rels = new List<double>();
+        double prod = 0, imp = 0, sold = 0; dem = 0; shortage = 0; stock = 0; int n = 0; var rels = new List<double>();
         foreach (var r in w.Regions)
         {
             if (g >= r.Markets.Length) continue;
             var m = r.Markets[g];
-            prod += m.LastProduced; dem += m.LastDemand; shortage += m.LastShortage; imp += m.LastImport; stock += m.Stock; n++;
+            prod += m.LastProduced; dem += m.LastDemand; shortage += m.LastShortage; sold += m.LastSold; imp += m.LastImport; stock += m.Stock; n++;
             double den = Catalog.RefPrices[g] * r.PriceLevel; if (den > 1e-12) rels.Add(m.Price / den);
         }
+        if (Catalog.Goods[g].Nutrition > 0) dem = Math.Max(dem, sold + shortage);
         flow = (double.IsFinite(prod) ? prod : 0) + (double.IsFinite(imp) ? imp : 0);
         pxr = Median(rels);
         return n > 0;

@@ -608,7 +608,8 @@ public static class Catalog
     /// 1 段目：全ての財を既定の作り方で解く。
     /// 2 段目：1783 年に開いた作り方を持つ財は、その中で費用が最も小さい物で解く。持たない財（開幕に誰も作れない）は 1 段目の値。
     /// 国ごとの既知は読まない＝どの国も同じ値。初めの値・足す順・回数は 1 段目と同じ＝上流も動かない財はビット単位で同じ。
-    /// 作り方の表を空で渡すと 1 段目そのもの。〔設計 root1221_refprice・A128〕</summary>
+    /// 作り方の表を空で渡すと 1 段目そのもの。〔設計 root1221_refprice・A128〕
+    /// 家内工業は候補に入れない＝農の労働を市場で買う別の帳で、建設の点数でも外している（SelfPlay の FacilityBuildScore）。</summary>
     internal static double[] ComputeRefPrices(GoodDef[] goods, (int Good, string Recipe, Input[] Materials)[] openRecipes)
     {
         var rp = new double[goods.Length];

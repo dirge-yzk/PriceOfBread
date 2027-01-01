@@ -100,7 +100,7 @@ public class LaborMarketFormTests
     {
         var off = OversuppliedLabor(0.12);   // 参照の 0.12 倍＝帯の床（WageClampMin 0.3）の下から出発
         Assert.Equal(0.3, off.World.Coef.WageClampMin);
-        MarketFlow.StepDay(off.World.Region, off.World.Coef, 10, null, true);
+        MarketFlow.StepDay(off.World.Region, off.World.Coef, 10);
         foreach (int gi in Labor3)
         {
             double pOff = off.World.Region.Markets[gi].Price;
@@ -122,8 +122,8 @@ public class LaborMarketFormTests
             }
             var batch = Start(); var daily = Start();
             var costB = new long[CostLedger.Count]; var costD = new long[CostLedger.Count];
-            MarketFlow.StepDay(batch.World.Region, batch.World.Coef, 10, costB, true);
-            for (int d = 0; d < 10; d++) MarketFlow.StepDay(daily.World.Region, daily.World.Coef, 1, costD, d == 0);
+            MarketFlow.StepDay(batch.World.Region, batch.World.Coef, 10, costB);
+            for (int d = 0; d < 10; d++) MarketFlow.StepDay(daily.World.Region, daily.World.Coef, 1, costD);
             foreach (int gi in Labor3)
             {
                 double pb = batch.World.Region.Markets[gi].Price, pd = daily.World.Region.Markets[gi].Price;
@@ -144,7 +144,7 @@ public class LaborMarketFormTests
         var off = OversuppliedLabor(0.5);
         foreach (int gi in Labor3) { var m = off.World.Region.Markets[gi]; m.LastProduced = 1.0; m.LastDemand = 1.0; m.LastSold = 1.0; m.LastImport = 0; }
         var before = Labor3.ToDictionary(gi => gi, gi => off.World.Region.Markets[gi].Price);
-        MarketFlow.StepDay(off.World.Region, off.World.Coef, 10, null, true);
+        MarketFlow.StepDay(off.World.Region, off.World.Coef, 10);
         foreach (int gi in Labor3)
             Assert.Equal(before[gi], off.World.Region.Markets[gi].Price);
     }
@@ -161,7 +161,7 @@ public class LaborMarketFormTests
                 m.Price = 0.12 * Wrp(off, gi); m.LastDemand = 1.0; m.LastProduced = 100.0;
             }
         }
-        MarketFlow.StepDay(off.World.Region, off.World.Coef, 10, null, true);
+        MarketFlow.StepDay(off.World.Region, off.World.Coef, 10);
         foreach (int gi in new[] { Catalog.EducationId, Catalog.HealthcareId })
             Assert.True(off.World.Region.Markets[gi].Price > 0.25 * Wrp(off, gi), $"役務の帯の床が効いていない gi={gi}");   // 役務は旧のまま＝床の下から出発しても床の近くへ引き上げられる
     }
@@ -301,9 +301,9 @@ public class LaborMarketFormTests
                 var m = s.World.Region.Markets[gi];
                 m.Price = floorS * 0.01; m.ReservationWage = m.Price;
             }
-        MarketFlow.StepDay(none.World.Region, none.World.Coef, 10, null, true, MinimumWageLaw.None);
-        MarketFlow.StepDay(trades.World.Region, trades.World.Coef, 10, null, true, MinimumWageLaw.Subsistence);
-        MarketFlow.StepDay(national.World.Region, national.World.Coef, 10, null, true, MinimumWageLaw.Sufficiency);
+        MarketFlow.StepDay(none.World.Region, none.World.Coef, 10, null, MinimumWageLaw.None);
+        MarketFlow.StepDay(trades.World.Region, trades.World.Coef, 10, null, MinimumWageLaw.Subsistence);
+        MarketFlow.StepDay(national.World.Region, national.World.Coef, 10, null, MinimumWageLaw.Sufficiency);
         double pNone = none.World.Region.Markets[Catalog.LaborId].Price;
         double pTrades = trades.World.Region.Markets[Catalog.LaborId].Price;
         Assert.True(pNone < floorS, "前提が崩れた：床の無い世界で値段が床に届いた");
@@ -612,7 +612,7 @@ public class LaborInstrumentTests
                     var ps = new Dictionary<Region, double>();
                     prep();
                     if (step)
-                        foreach (var r in list) { MarketFlow.StepDay(r, w.Coef, 1, null, true, w.MinimumWage); ps[r] = r.Markets[Catalog.LaborId].Price; }
+                        foreach (var r in list) { MarketFlow.StepDay(r, w.Coef, 1, null, w.MinimumWage); ps[r] = r.Markets[Catalog.LaborId].Price; }
                     tweak();
                     // 盤面の側から期待値：四半期末に床×0.90 未満の州の能力と、歩の直後の値段÷四半期末の値段の能力加重の平均
                     double bw = 0, seenCap = 0, ratioW = 0;

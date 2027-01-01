@@ -652,7 +652,7 @@ public sealed class MultiNationSim
     /// <summary>1日進める（UIの日次描画用）。各国を1日進め、四半期末に共有層をまとめて発火。四半期が締まった日に true を返す。</summary>
     public bool StepDay()
     {
-        // 相1 Open（四半期首）＝逐次　→　相2 Daily（価格形成・建設・信用＝実測74%）＝**並列**　→　相3 Close（月次決算・四半期末）＝(1631) 月末は国ごとに並列。〔履歴 MultiNationSim.cs#71〕
+        // 相1 Open（四半期首）＝逐次　→　相2 Daily（役務と労働の値段・建設・信用）＝**並列**　→　相3 Close（月次決算・四半期末）＝(1631) 月末は国ごとに並列。〔履歴 MultiNationSim.cs#71〕
         long t0 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         int clearingQuarter = Nations.Count > 0 ? Nations[0].World.Year * Calendar.QuartersPerYear + Nations[0].World.Quarter - 1 : 0;   // 今日の清算が属する四半期（四半期の末の締めが暦を進める前に控える）
         bool par = ParallelDays && Nations.Count > 1 && !Simulation.ConservationProbe;   // par〔履歴 MultiNationSim.cs#72〕
@@ -666,7 +666,7 @@ public sealed class MultiNationSim
         if (par)
             DispatchHeavyFirst(ref _costDaily, reverse: CloseMode == 2, TimedDaily);   // (1631) A2：重い国から 1 国ずつ配る（配る順は結果に入らない）
         else
-            foreach (var sim in Nations) TimedDaily(sim);    // 各国の鼓動（価格形成＝旬の最終日だけ・建設・信用）
+            foreach (var sim in Nations) TimedDaily(sim);    // 各国の鼓動（役務と労働の値段＝旬の最終日だけ・建設・信用。財の値段は清算の終わり＝BilateralMarket.StepBilateral）
         StageTimer.End(StageTimer.DailyWall, tDaily);   // 壁の時間は並列の呼びだけ（逐次の文化の分断の表は含めない）
         // 締めの前の世界の段（文化の分断の表）は逐次。〔履歴 MultiNationSim.cs#73〕〔履歴 MultiNationSim.cs#74〕
         List<World>? splitWorlds = null;   // (1230) 文化の分断 f の表（世界で 1 枚）＝四半期の末の締め（QuarterEnd の思想の更新）の直前に盤面から作り、締めの直後に消す

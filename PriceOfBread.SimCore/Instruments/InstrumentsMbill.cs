@@ -33,6 +33,7 @@ public static partial class Instruments
     /// <summary>月の頭（稼ぎと食の欄を消す前）：前の月を締め、年が替われば行にする。</summary>
     internal static void MbillHead(World w, Region r)
     {
+        ArmsHead(w, r);   // (2438) armsfill_s：決算が使う値段の控え（決算の頭の口はこの 1 か所）
         if (!MbillOn || w.WarmupFrozen || r.MerchantPop is null) return;
         var a = MbillAccs.GetValue(r, _ => new MbillAcc());
         MbillCloseMonth(a, w, r);

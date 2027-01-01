@@ -62,7 +62,7 @@ public class OverbuyAheadTests
         return (b, s, t);
     }
 
-    /// <summary>T2：〈1 か月後の値段〉は、Simulation.StepDayDaily を本当に 1 か月（30 日）回した市場の値段と同じ（試験の側に値段の歩みの回数を書かない）。国内の値段の刻み 30・15・0（旬と同じ）の 3 通り。
+    /// <summary>T2：〈売る月の値段〉は、清算の直後に走る 1 か月分の歩（Simulation.StepGoodsPrices）が書いた市場の値段と同じ（試験の側に値段の歩みの回数を書かない）。国内の値段の刻み 30・15・0（旬と同じ）の 3 通り。
     /// 需要の目標の欄 TargetStock には古い値を置く（先読みは次の月に使われる値＝需要×1 か月で読む）。⚠突然変異：刻みを読まず 10 日を 3 回 → 赤（値段 4・在庫 0・産出 0 は 30 日の 1 回で 26.6・10 日の 3 回で 21.8）・目標に古い欄を使う → 赤。</summary>
     [Theory]
     [InlineData(30)]
@@ -80,7 +80,7 @@ public class OverbuyAheadTests
                 var m = r.Markets[g.Id]; m.TargetStock = 3 * m.LastDemand + 1; double rp = g.RefPrice * r.PriceLevel;
                 a.Begin(k, m, rp); ahead[at++] = a.PriceAt(m.Stock) / rp;
             }
-            for (int d = 0; d < Calendar.DaysPerMonth; d++) { sim.StepDayDaily(); if (d < Calendar.DaysPerMonth - 1) sim.StepDayClose(); }
+            sim.StepGoodsPrices();
         }, c => c.PriceOnlyStepDays = span);
         Assert.Equal(grid.Count, at);
         for (int i = 0; i < grid.Count; i++) Assert.True(Math.Abs(ahead[i] / got[i] - 1) <= 1e-9, $"刻み {span}・{grid[i]}：先読み {ahead[i]:R}・本物 {got[i]:R}");
@@ -93,7 +93,6 @@ public class OverbuyAheadTests
     {
         var (b, _, t) = One(20, 17); b.Step(); double q = b.M(t).LastImport / 1000;
         Assert.InRange(q, 0.06, 0.10); Assert.InRange(Pay(b, t), 16.99, 17.01);
-        MarketFlow.StepDay(t, b.Nation(t).Coef, Calendar.DaysPerMonth);
         Assert.True(Price(b, t) >= 17 * 0.97, $"売る月の値段 {Price(b, t)} が払い 17 の 0.97 倍を割った");
     }
 
@@ -138,7 +137,6 @@ public class OverbuyAheadTests
             c.TransportWeightMarginScale = 40.0; Factor(b, s, t, f); Seller(b, s, t, 0.5, 1e9); Buyer(b, t, 20, d); b.Step();
             var m = b.M(t); double debt = t.MerchantPop!.Debt.Value / Rp(b, t), q = m.LastImport; Assert.True(q > 0.01 * d, $"倍 {f}：買わない盤");
             Assert.True(debt / q > 1.1 * 20 / (f + 0.31), $"倍 {f}：関税と運賃が払いに入っていない盤");
-            MarketFlow.StepDay(t, b.Nation(t).Coef, Calendar.DaysPerMonth);
             double sales = Math.Min(d, 0.97 * m.Stock) * Price(b, t);
             Assert.True(sales >= 0.95 * debt, $"倍 {f}：売り上げ {sales}・手形 {debt}（比 {sales / debt}）");
         }

@@ -24,7 +24,6 @@ public class StateProcureLedgerTests
         var r = s.World.Region;
         Assert.Contains(r.EnsureLiveGoods(), g => g.Id == G);   // 前提：石炭の市場が値段の式の対象
         var m = r.Markets[G];
-        m.FlowAsleep = false;
         m.Price = Catalog.RefPrices[G] * r.PriceLevel; m.LastDemand = 10.0; m.LastProduced = 10.0; m.LastImport = 0; m.LastSold = 10.0; m.LastExport = 0; m.Stock = 20.0;
         return s;
     }
@@ -55,7 +54,7 @@ public class StateProcureLedgerTests
             else if (viaProcure) InternationalMarket.Procure(w, r, G, 5.0, null, TreasuryCat.WarCost);
             else { m.LastDemand += 5.0; m.Stock -= 5.0; }
             Assert.True(m.LastProduced >= m.LastDemand + m.LastExport, "前提が崩れた：産出が需要の側を覆わない（上限に依らず流れの項が残る盤面でない）");
-            MarketFlow.StepDay(r, w.Coef, 10, null, true);
+            MarketFlow.StepGoods(r, w.Coef, 10);
             return m.Price;
         }
         double control = PriceAfter(false);

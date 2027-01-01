@@ -37,8 +37,8 @@ public sealed partial class Coefficients
     public double InterestRateEffect = 1.5;   // 金利が貸出意欲を抑える強さ＝貸出 ×clamp(1−これ×金利)
     public double PolicyRateBondWeight = 0.012;  // 政策金利→国債金利の上乗せ（高金利＝政府の借入も高くつく）
     public double PolicyRateCapitalDraw = 1.0;   // 政策金利→外資の引き付け（高金利が資本を呼ぶ＝carry/正貨還流。uniform分は ret−worldRate で相殺＝相対金利差が効く）
-    public double ConfidenceSpeed = 0.02;     // 信頼が育つ速さ（月次・遅い＝過信は平穏の年月が育てる。ミンスキー）
-    public double PanicSpeed = 0.20;          // 信頼が崩れる速さ（速い＝取り付けは一夜。非対称が恐慌の形を作る）
+    public double ConfidenceSpeed = 0.02;     // 信頼が目標（1−国債の評価損）へ戻る速さ（月次・崩れる速さ PanicSpeed より遅い）
+    public double PanicSpeed = 0.20;          // 信頼が崩れる速さ（月次・速い。非対称が恐慌の形を作る）
     public FractionPerQuarter GdpPeakDecay = FractionPerQuarter.FromQuarter(0.02);        // GDPピークの忘却係数（四半期）
     public double CrisisAusterityRelief = 0.5;    // 恐慌の谷での緊縮反射の緩和（1.0＝緩和なし＝1930年代の緊縮の罠を素通し）
     // === テーマD 貨幣金融（価格・バランスシート層）===

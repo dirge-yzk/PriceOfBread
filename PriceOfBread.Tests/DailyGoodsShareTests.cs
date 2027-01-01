@@ -540,7 +540,7 @@ public class DailyGoodsShareTests
                 double n = r.Pops.First(p => p.ClassId == cls).Size * 0.1, q = Got(r, Cloth, cls); if (Got(r, Veg, cls) > 1 && q < 1e-9 * n) none++; else if (q > 0.01 * n && q < 0.8 * n) some++;
             }
             foreach (var g in r.Goods) { var m = r.Markets[g.Id]; Near(m.PrevStock + m.LastProduced - m.LastSold, m.Stock, g.Name + " の帳", 1e-9); }
-            MarketFlow.StepDay(r, c, 30);
+            MarketFlow.StepDay(r, c, 30); MarketFlow.StepGoods(r, c, 30);
         }
         Assert.True(none > 3 && some > 3 && paid > 1, $"前提が崩れた：食だけを買った月 {none}・日用が足りない月 {some}・肩代わり {paid}");
     }
@@ -567,7 +567,7 @@ public class DailyGoodsShareTests
             foreach (var p in r.Pops) Assert.True(p.Savings.Value >= -1e-9, $"{t} か月目：{p.ClassName} の手持ちが負 {p.Savings.Value:R}");
             foreach (var g in r.Goods) { var m = r.Markets[g.Id]; Near(m.PrevStock + m.LastProduced - m.LastSold, m.Stock, g.Name + " の帳", 1e-9); traded += m.LastSold; }
             if (r.Markets[Cloth].PopBought is { } b && b[PopClass.Worker] < 0.1 * r.Pops[0].Size * 0.5) shortMonths++;
-            MarketFlow.StepDay(r, new Coefficients(), 30);
+            MarketFlow.StepDay(r, new Coefficients(), 30); MarketFlow.StepGoods(r, new Coefficients(), 30);
         }
         Assert.True(shortMonths > 6 && traded > 100, $"前提が崩れた：足りない月 {shortMonths}・売れた量 {traded}");
     }

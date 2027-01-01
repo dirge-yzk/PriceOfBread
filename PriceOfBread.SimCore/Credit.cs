@@ -36,7 +36,7 @@ public static class Credit
         {
             exCredit.Reset("CreditTarget");
             exCredit.Add("CreditTarget", "与信の上限（準備×信用乗数と返せる額の小さい方）", maxLoans);
-            exCredit.Add("CreditTarget", "銀行の信頼（ミンスキー）", maxLoans * confL - maxLoans);   // 字は画面の内訳の名。好況で脆くなる動きは無い＝信頼の目標は 1−国債の評価損だけ（(2426)）
+            exCredit.Add("CreditTarget", "銀行の信頼（ミンスキー）", maxLoans * confL - maxLoans);   // 字は説明の台帳（ExplainLedger）の内訳の名。CreditTarget の内訳を今読むのは試験だけ（画面と Runner は引かない）。好況で脆くなる動きは無い＝信頼の目標は 1−国債の評価損だけ（(2426)）
             exCredit.Add("CreditTarget", "政策金利（貸出意欲）", targetLoans - maxLoans * confL);
         }
         double adjSpd = c.CreditAdjustSpeed / div;
@@ -71,26 +71,49 @@ public static class Credit
         return new CreditTarget(reserveCap, repayable, maxLoans, maxLoans * confL * appetite);
     }
 
-    /// <summary>(1712) 与信の増減 delta を動かす 1 本（貸しは負にならない・回収は持ち手の貯蓄まで）。貸しが預けを作る＝外（Outside.Credit）から首都の投資家へ（投資家がいなければ全ての POP へ貯蓄の比で）。月の歩と開幕の解きが同じこの 1 本を呼ぶ。</summary>
+    /// <summary>(1712) 与信の増減 delta を動かす 1 本（貸しは負にならない・回収は、持ち手の貯蓄のうち翌月の食の代金と次の税を残した余りまで＝<see cref="RecallRoom"/>。取り残した分は残高に残り、次の歩でまた請求される）。貸しが預けを作る＝外（Outside.Credit）から首都の投資家へ（投資家がいなければ全ての POP へ貯蓄の比で貸し、余りの比で回収する）。月の歩と開幕の解きが同じこの 1 本を呼ぶ。</summary>
     internal static void MoveLoans(World w, Bank bank, double delta, Func<List<Pop>> popsOf)
     {
         if (bank.Loans.Value + delta < 0) delta = -bank.Loans.Value;
         var home = w.Region;
+        double lent = delta; List<double>? rooms = null;
+        if (delta < 0)
+        {
+            double room = RecallRoom(w, out rooms);
+            if (Instruments.On) Instruments.InvfinRecall(w, delta, room);
+            lent = Math.Max(delta, -room);
+        }
         if (home.InvestorPopIndex >= 0 && home.InvestorPopIndex < home.Pops.Count)
         {
             var inv = home.Pops[home.InvestorPopIndex];
-            double lent = Math.Max(delta, -Math.Max(0, inv.Savings.Value));
             if (lent > 0) World.Transfer((null, null), (w, [inv], [1.0]), lent, outside: World.Outside.Credit);
             else if (lent < 0) World.Transfer((w, [inv]), (null, null, null), -lent, outside: World.Outside.Credit);
         }
         else
         {
             var pops = popsOf();
-            var held = new List<double>(pops.Count); double heldSum = 0;
-            foreach (var p in pops) { double h = Math.Max(0, p.Savings.Value); held.Add(h); heldSum += h; }
-            double lent = Math.Max(delta, -heldSum);
+            var held = new List<double>(pops.Count);
+            foreach (var p in pops) held.Add(Recallable(p, 0));
             if (lent > 0) World.Transfer((null, null), (w, pops, held), lent, outside: World.Outside.Credit);
-            else if (lent < 0) World.Transfer((w, pops), (null, null, null), -lent, outside: World.Outside.Credit);
+            else if (lent < 0) World.Transfer((w, pops), (null, null, null), -lent, outside: World.Outside.Credit, fromWeights: rooms);
         }
+    }
+
+    /// <summary>層から取り立てられる額＝貯蓄のうち <paramref name="hold"/> を越える余り（負と数でない値は 0）。</summary>
+    internal static double Recallable(Pop p, double hold) { double v = p.Savings.Value - hold; return v > 0 ? v : 0; }
+
+    /// <summary>取り立てられる額の和：首都の投資家 1 層の余り。投資家がいなければ国の全ての層の余りの和（<paramref name="rooms"/>＝層ごと・州と POP の並び順）。手元へ残す額＝<see cref="Fiscal.BillKeep.Hold"/>。盤を書かない。
+    /// 投資家の枝の十分の一税の率は 0：近代の上の層には掛からない（<see cref="Fiscal.TitheClaim"/>）＝聖職者を探す走査をしない。</summary>
+    private static double RecallRoom(World w, out List<double>? rooms)
+    {
+        rooms = null; var home = w.Region; int inv = home.InvestorPopIndex;
+        if (inv >= 0 && inv < home.Pops.Count) return Recallable(home.Pops[inv], Fiscal.BillKeep.Of(w, home, 0).Hold(w, home, inv));
+        rooms = []; double sum = 0, tithe = Fiscal.TitheNow(w, w.Coef).Rate;
+        foreach (var r in w.Regions)
+        {
+            var keep = Fiscal.BillKeep.Of(w, r, tithe);
+            for (int k = 0; k < r.Pops.Count; k++) { double v = Recallable(r.Pops[k], keep.Hold(w, r, k)); rooms.Add(v); sum += v; }
+        }
+        return sum;
     }
 }

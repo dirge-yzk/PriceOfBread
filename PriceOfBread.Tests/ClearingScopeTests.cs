@@ -73,7 +73,7 @@ public class ClearingScopeTests
     {
         var (sim, g, _, buyers) = Board(3, staple: staple);
         SetCalendar(sim, 1800, 1);
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+        sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
         var set = new HashSet<int>();
         for (int i = 0; i < buyers.Count; i++) if (buyers[i].Markets[g].LastImport > 1e-9) set.Add(i);
         return set;
@@ -88,7 +88,7 @@ public class ClearingScopeTests
         SetCalendar(sim, 1800, quarter);
         if (warmup) foreach (var n in sim.Nations) n.World.WarmupFrozen = true;   // 暦が止まる
         prepare?.Invoke(buyers, g);
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+        sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
         var set = new HashSet<int>();
         for (int i = 0; i < buyers.Count; i++) if (buyers[i].Markets[g].LastImport > 1e-9) set.Add(i);
         return set;
@@ -156,11 +156,11 @@ public class ClearingScopeTests
             var (sim, g, sellers, buyers) = Board(3, c => c.ClearingIdleSearchQuarters = N);
             SetCalendar(sim, 1800, q);
             WakeByShortage(buyers, g);
-            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+            sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
             foreach (var r in sellers) { var m = r.Markets[g]; m.LastExport = 0; m.LastImport = 0; }
             foreach (var r in sellers.Concat(buyers)) r.LastTradePotential = r.LastSeaHaul = 0;   // ★(407) 最初の清算が書いた潜在量と海の運びで 2 回目の清算の容量の取り分が偏らない（旧の旗 TransportShareByPotential=0 の代わり）
             foreach (var r in buyers) { var m = r.Markets[g]; m.PrevImport = 0; m.LastImport = 0; m.LastExport = 0; m.Stock = 0; m.LastShortage = 1; m.Price *= priceUp; }
-            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+            sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
             var set = new HashSet<int>();
             for (int i = 0; i < buyers.Count; i++) if (buyers[i].Markets[g].LastImport > 1e-9) set.Add(i);
             return set;
@@ -184,7 +184,7 @@ public class ClearingScopeTests
         // ②は四半期の最初の清算の話＝2・3 回目（thin）の挙動はK に依らず今のまま（取引も不足も無い行は眠る）
         var (sim, g, _, buyers) = Board(3, c => c.ClearingIdleSearchQuarters = 4);
         SetCalendar(sim, 1800, 1);
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+        sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
         Assert.All(buyers, r => Assert.Equal(0.0, r.Markets[g].LastImport));
     }
 
@@ -197,7 +197,7 @@ public class ClearingScopeTests
         var (sim, g, sellers, buyers) = Board(3, c => c.ClearingPartnerScope = Math.Max(K, 1), nBuyers: 1);   // K=0＝覚えを消した行（覚えの無い行の対照）
         SetCalendar(sim, 1800, 1);
         double wp = buyers[0].Markets[g].Price / 8.0;
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+        sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
         Assert.True(sellers.Sum(r => r.Markets[g].LastExport) > 1e-9, "最初の清算で買い手が成約していない（盤面の前提の破れ）");
         if (K == 0) buyers[0].Markets[g].ClearPartners = null;
         NextMonth(g, sellers, buyers);
@@ -225,7 +225,7 @@ public class ClearingScopeTests
         {
             var (sim, g, sellers, buyer, wp) = AfterFirstClearing(K);
             sellers[xi].Markets[g].Price = 1.0 * wp;   // 覚えの相手は他より高くなったが、まだ買える（着値＜自州価格）
-            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+            sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
             detail += $" K={K}:[" + string.Join(",", sellers.Select((r, i) => $"{(i == xi ? "X" : "-")}{r.Name}:exp{r.Markets[g].LastExport:F1}/price{r.Markets[g].Price / wp:F2}/stock{r.Markets[g].Stock:F0}/target{r.Markets[g].TargetStock:F0}")) + $" 買い手 {buyer.Name} の輸入 {buyer.Markets[g].LastImport:F1}]";
             return sellers[xi].Markets[g].LastExport;
         }
@@ -242,7 +242,7 @@ public class ClearingScopeTests
         {
             var (sim, g, sellers, buyer, wp) = AfterFirstClearing(K);
             sellers[xi].Markets[g].Stock = sellers[xi].Markets[g].TargetStock;   // 覚えの先頭の相手は売れる分が無い
-            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+            sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
             var l = new List<double>();
             foreach (var n in sim.Nations)
                 foreach (var r in n.World.Regions)
@@ -275,7 +275,7 @@ public class ClearingScopeTests
         double full;
         {   // 覚えの無い行で X の売れる分が厚いときの X の取り分＝一部の目安
             var (sim, g, sellers, _, _) = AfterFirstClearing(0);
-            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+            sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
             full = sellers[xi].Markets[g].LastExport;
         }
         Assert.True(full > 1e-6, "X が売っていない（対照の破れ）");
@@ -283,7 +283,7 @@ public class ClearingScopeTests
         {
             var (sim, g, sellers, buyer, _) = AfterFirstClearing(K);
             sellers[xi].Markets[g].Stock = sellers[xi].Markets[g].TargetStock + 0.4 * full;   // 売れる分が満額の 4 割＝一部だけ売れて尽きる
-            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+            sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
             var l = new List<double>();
             foreach (var n in sim.Nations)
                 foreach (var r in n.World.Regions)
@@ -314,7 +314,7 @@ public class ClearingScopeTests
             var (sim, g, sellers, buyers) = Board(3, c => c.ClearingPartnerScope = Math.Max(K, 1), nBuyers: 1);
             SetCalendar(sim, 1800, 1);
             NextMonth(g, sellers, buyers);
-            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+            sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
             return (sellers[0].Markets[g].LastExport, sellers[1].Markets[g].LastExport);
         }
         var off = Run(0); var on = Run(1);
@@ -331,7 +331,7 @@ public class ClearingScopeTests
         {
             var (sim, g, _, _) = Board(3, c => c.ClearingPartnerScope = Math.Max(K, 1));
             SetCalendar(sim, 1800, 1);
-            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+            sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
             var l = new List<double>();
             foreach (var n in sim.Nations) foreach (var r in n.World.Regions) { var m = r.Markets[g]; l.Add(m.Stock); l.Add(m.LastImport); l.Add(m.LastExport); }
             return l;
@@ -379,12 +379,12 @@ public class ClearingScopeTests
             if (K > 0) Assert.NotNull(m.ClearPartners);
             double demand = m.LastDemand;
             m.LastDemand = 0;   // 次の四半期の最初の清算ではこの行は需要が無く飛ばされる（覚えを作り直せない）
-            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+            sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
             Assert.Null(m.ClearPartners);   // 最初の清算の頭で消えている
             m.LastDemand = demand; m.PrevImport = 1; m.LastImport = 0; m.Stock = 0;
             foreach (var r in sellers) { var sm = r.Markets[g]; sm.LastExport = 0; sm.LastImport = 0; }
             sellers[xi].Markets[g].Price = 1.0 * wp;
-            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+            sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
             return sellers[xi].Markets[g].LastExport;
         }
         Assert.Equal(BitConverter.DoubleToInt64Bits(FromX(0)), BitConverter.DoubleToInt64Bits(FromX(1)));
@@ -400,7 +400,7 @@ public class ClearingScopeTests
             var (sim, g, sellers, buyer, wp) = AfterFirstClearing(K);
             if (K > 0) Assert.NotNull(buyer.Markets[g].ClearPartners);
             sellers[xi].Markets[g].Price = 1.0 * wp;
-            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+            sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
             return (sellers[xi].Markets[g].LastExport, buyer.Markets[g].LastImport);
         }
         var off = Run(0); var on = Run(1);
@@ -435,7 +435,7 @@ public class ClearingScopePriceTests
             else { m.Price = wp; m.Stock = 0; m.TargetStock = 0; }
         }
         foreach (var n in sim.Nations) { n.World.Year = 1800; n.World.Quarter = 1; }
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+        sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
         Assert.True(sellers.Sum(r => r.Markets[g].LastExport) > 1e-9, "最初の清算で成約していない（盤面の前提の破れ）");
         var mem = buyer!.Markets[g].ClearPartners;
         int xi = K > 0 ? sellers.IndexOf(mem![0]) : -1;
@@ -448,7 +448,7 @@ public class ClearingScopePriceTests
         // 払った額＝買い手の州の家計の貯蓄の減り＋負債の増え（不足分の貸しは貯蓄と負債を同じだけ増やす）。2 回目の清算の前後だけで読む。
         double Net() { double s = 0; foreach (var p in buyer.Pops) s += p.Savings.Value - p.Debt.Value; return s; }
         double net0 = Net();
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+        sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
         double pay = net0 - Net();
         double others = 0; for (int i = 0; i < sellers.Count; i++) if (i != xi) others += sellers[i].Markets[g].LastExport;
         double fromRem = xi >= 0 ? sellers[xi].Markets[g].LastExport : 0.0;

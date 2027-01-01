@@ -22,7 +22,7 @@ public class PriceStepDaysTests
             m.LastDemand = cases[i].demand; m.LastProduced = cases[i].supply; m.LastImport = 0; m.LastExport = 0; m.Stock = cases[i].stock;
             m.Price = cases[i].mult * goods[i].RefPrice * r.PriceLevel;
         }
-        for (int t = 0; t < times; t++) MarketFlow.StepDay(r, c, days);
+        for (int t = 0; t < times; t++) MarketFlow.StepGoods(r, c, days);
         return goods.Select(g => r.Markets[g.Id].Price / (g.RefPrice * r.PriceLevel)).ToArray();
     }
 

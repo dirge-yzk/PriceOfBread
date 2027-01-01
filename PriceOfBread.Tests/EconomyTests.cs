@@ -39,14 +39,14 @@ public class EconomyTests
         double rpS = goods[0].RefPrice * r.PriceLevel, rpG = goods[1].RefPrice * r.PriceLevel;
         mS.LastDemand = 1e-6; mS.LastProduced = 0; mS.LastImport = 0; mS.LastExport = 0; mS.Stock = 0; mS.Price = 49 * rpS;       // 供給も在庫も無い（上に張り付く）・需要は Eps の桁（閉じた式を使えない＝日次の経路）
         mG.LastDemand = 10; mG.LastProduced = 1000; mG.LastImport = 0; mG.LastExport = 0; mG.Stock = 5000; mG.Price = 0.05 * rpG;   // 供給過剰（帯の下の端＝日次の経路）
-        for (int i = 0; i < 400; i++) MarketFlow.StepDay(r, c, 1);   // 不動点へ（1日ずつ）
+        for (int i = 0; i < 400; i++) MarketFlow.StepGoods(r, c, 1);   // 不動点へ（1日ずつ）
         double fp = mS.Price;
         Assert.True(fp > 20 * rpS, $"前提が崩れた：供給の無い財が上に張り付いていない（{fp / rpS} 倍）");
         double s0 = fp * (1 + 1e-9), g0 = 0.05 * rpG;   // 張り付いた財は不動点から少しだけずらす（1日の動き≈0.29e-9＜許し）・供給過剰の財は帯の下の端の手前から動かす
         double[] Run(int days, int times)
         {
             mS.Price = s0; mG.Price = g0;
-            for (int i = 0; i < times; i++) MarketFlow.StepDay(r, c, days);
+            for (int i = 0; i < times; i++) MarketFlow.StepGoods(r, c, days);
             return [mS.Price, mG.Price];
         }
         var one = Run(1, 1); var daily5 = Run(1, 5); var step5 = Run(5, 1);
@@ -73,7 +73,7 @@ public class EconomyTests
         double[] Run(int days, int times)
         {
             mF.Price = 5 * rpF; mN.Price = 1.2 * rpN;
-            for (int i = 0; i < times; i++) MarketFlow.StepDay(r, c, days);
+            for (int i = 0; i < times; i++) MarketFlow.StepGoods(r, c, days);
             return [mF.Price, mN.Price];
         }
         var one10 = Run(10, 1); var two5 = Run(5, 2);
@@ -83,7 +83,7 @@ public class EconomyTests
         Assert.True(System.Math.Abs(one10[1] - two5[1]) <= 1e-3 * two5[1], $"近い財の1歩と2歩の差 {(one10[1] - two5[1]) / two5[1]} が大きすぎる");
     }
 
-    /// <summary>★死んだ財の一覧の印（2026-09-30 作者裁定「計算量の予算」・恒等）：国内価格（<see cref="MarketFlow.StepDay"/>）は州の死んでいない財の一覧
+    /// <summary>★死んだ財の一覧の印（2026-09-30 作者裁定「計算量の予算」・恒等）：国内価格（<see cref="MarketFlow.StepGoods"/>）は州の死んでいない財の一覧
     /// （Region.LiveGoods＝需要か産出が 1e-9 以上）だけを回し、一覧は LastDemand／LastProduced の書き込み（「死んだ財か」が変わるとき）の印で作り直す。
     /// 一覧を作った後に死んだ財へ需要が立つと次の1歩で値段が動き、一覧を捨てて作り直した双子と州の全ての値段が1ビットも違わない。需要が消える書き込みで一覧から外れる。
     /// ⚠突然変異「LastDemand の書き込みで印を立てない」で赤（需要の立った財が動かない）。</summary>
@@ -100,12 +100,12 @@ public class EconomyTests
             m.LastDemand = 0; m.LastProduced = 0; m.LastImport = 0; m.LastExport = 0; m.Stock = 0; m.Price = 3 * g.RefPrice * r.PriceLevel;   // 死んだ財（参照より高い値のまま置く）
         }
         double p0 = rA.Markets[g.Id].Price;
-        MarketFlow.StepDay(rA, c, 10); MarketFlow.StepDay(rB, sB.World.Coef, 10);   // 一覧を作る（この財は死んでいる＝動かない）
+        MarketFlow.StepGoods(rA, c, 10); MarketFlow.StepGoods(rB, sB.World.Coef, 10);   // 一覧を作る（この財は死んでいる＝動かない）
         Assert.Equal(p0, rA.Markets[g.Id].Price);
         Assert.DoesNotContain(g, rA.LiveGoods!);
         rA.Markets[g.Id].LastDemand = 100; rB.Markets[g.Id].LastDemand = 100;   // 需要が立つ（一覧を作った後の直書き）
         rB.LiveGoods = null;   // 双子は作り直す
-        MarketFlow.StepDay(rA, c, 10); MarketFlow.StepDay(rB, sB.World.Coef, 10);
+        MarketFlow.StepGoods(rA, c, 10); MarketFlow.StepGoods(rB, sB.World.Coef, 10);
         Assert.NotEqual(p0, rA.Markets[g.Id].Price);                      // 需要の立った財が動いた
         for (int gi = 0; gi < rA.Markets.Length; gi++) Assert.Equal(rB.Markets[gi].Price, rA.Markets[gi].Price);
         rA.Markets[g.Id].LastDemand = 0;   // 需要も産出も消える
@@ -158,37 +158,38 @@ public class EconomyTests
         Assert.Equal(Truth(w), w.GdpPerMonth.Value);
     }
 
-    /// <summary>★月の残りを眠る市場（2026-09-30 計算量の予算 第2回・近似）：供給も在庫も無く参照より上に張り付いた財は、不動点に着いた旬に
-    /// 印（Market.FlowAsleep）が立ち、月の2旬目以降（monthStart=false）は回さない＝値段も在庫目標も1ビットも動かず、計算量の台帳の「価格：財の歩」に数えない。
-    /// 月の最初の旬（monthStart=true）は印を作り直して回す＝境界相で供給が立てば起きて動く。供給の立った財は眠らない。
-    /// ⚠突然変異「印を読まない」「印を立てない」で赤。</summary>
+    /// <summary>★止まった市場は月の残りの刻みを歩かない（2026-09-30 計算量の予算 第2回・(2438) で旬をまたぐ印から月の歩の中の打ち切りへ）：供給も在庫も無く参照より上に張り付いた財は、
+    /// 不動点に着いた刻みで月の歩（<see cref="MarketFlow.StepGoods"/>・30 日を 10 日の刻みで）を終える＝値段は 10 日を 1 回歩いた値とビットで同じ・計算量の台帳の「価格：財の歩」は 1。
+    /// 供給の立った財は終えない＝10 日を 3 回歩いた値とビットで同じ・台帳は 3。供給が立てば次の月の歩で動く。⚠突然変異「止まっても歩き続ける」「供給の立った財も 1 回で終える」で赤。</summary>
     [Fact]
-    public void 張り付いた市場は不動点に着いたら月の残りを眠る()
+    public void 張り付いた市場は不動点に着いたら月の残りを歩かない()
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var r = sim.World.Region; var c = sim.World.Coef;
         var goods = r.Goods.Where(g => g.Tier != GoodTier.Service && g.RefPrice > 0).Take(2).ToArray();
         Assert.True(goods.Length == 2, "前提が崩れた：財が2つ無い");
+        foreach (var x in r.Goods) { var mx = r.Markets[x.Id]; mx.LastDemand = 0; mx.LastProduced = 0; }   // 他の財は死んだ財（台帳の件数をこの 2 つだけにする）
         var mS = r.Markets[goods[0].Id]; var mG = r.Markets[goods[1].Id];
         double rpS = goods[0].RefPrice * r.PriceLevel, rpG = goods[1].RefPrice * r.PriceLevel;
         mS.LastDemand = 10; mS.LastProduced = 0; mS.LastImport = 0; mS.LastExport = 0; mS.Stock = 0; mS.Price = 49 * rpS;         // 供給も在庫も無い（上に張り付く）
         mG.LastDemand = 10; mG.LastProduced = 1000; mG.LastImport = 0; mG.LastExport = 0; mG.Stock = 5000; mG.Price = 0.05 * rpG;   // 供給過剰（帯の下の端）
-        for (int i = 0; i < 400; i++) MarketFlow.StepDay(r, c, 1);   // 不動点へ（既定＝月の最初の旬の扱い＝眠らない）
+        for (int i = 0; i < 400; i++) MarketFlow.StepGoods(r, c, 1);   // 不動点へ
         Assert.True(mS.Price > 20 * rpS, $"前提が崩れた：供給の無い財が上に張り付いていない（{mS.Price / rpS} 倍）");
-        MarketFlow.StepDay(r, c, 10, null, monthStart: true);   // 月の最初の旬＝不動点に着いている＝印が立つ
-        Assert.True(mS.FlowAsleep, "不動点に着いた張り付いた財に眠りの印が立たない");
-        Assert.False(mG.FlowAsleep, "供給の立った財が眠った");
-        double pS = mS.Price, tS = mS.TargetStock;
-        int awake = r.EnsureLiveGoods().Count(g => !r.Markets[g.Id].FlowAsleep);
-        var cost = new long[CostLedger.Count];
-        MarketFlow.StepDay(r, c, 10, cost, monthStart: false);   // 月の2旬目＝眠る
-        Assert.Equal(pS, mS.Price);
-        Assert.Equal(tS, mS.TargetStock);
-        Assert.Equal(awake, cost[CostLedger.PriceGoods]);   // 眠った財は回さない（台帳にも数えない）
-        mS.LastProduced = 100; mS.Stock = 100;   // 月の境で供給が立つ（境界相の書き込み）
-        MarketFlow.StepDay(r, c, 10, null, monthStart: true);   // 次の月の最初の旬＝印を作り直して回す
-        Assert.False(mS.FlowAsleep, "供給の立った財が眠ったまま");
-        Assert.True(mS.Price < pS, $"月の最初の旬に起きて動いていない（{mS.Price} ≧ {pS}）");
+        double s0 = mS.Price * (1 + 1e-9), g0 = 0.05 * rpG;
+        (double S, double G, long N) Run(int times, int days, int span)
+        {
+            mS.Price = s0; mG.Price = g0; var cost = new long[CostLedger.Count];
+            for (int i = 0; i < times; i++) MarketFlow.StepGoods(r, c, days, cost, span);
+            return (mS.Price, mG.Price, cost[CostLedger.PriceGoods]);
+        }
+        var one = Run(1, 10, 10); var three = Run(3, 10, 10); var month = Run(1, 30, 10);
+        Assert.NotEqual(one.S, three.S); Assert.NotEqual(one.G, three.G);   // 盤面の前提＝3 回歩けばどちらも 1 回とは違う
+        Assert.Equal(one.S, month.S);      // 止まった財は 1 つ目の刻みで終わり
+        Assert.Equal(three.G, month.G);    // 供給の立った財は 3 つとも歩く
+        Assert.Equal(1L + 3L, month.N);
+        double pS = mS.Price; mS.LastProduced = 100; mS.Stock = 100;   // 供給が立つ
+        MarketFlow.StepGoods(r, c, 30, null, 10);
+        Assert.True(mS.Price < pS, $"供給が立った次の月に動いていない（{mS.Price} ≧ {pS}）");
     }
 
     /// <summary>★張り付いた財の閉じた式（2026-09-30 (132) 計算量の予算・近似）：供給も在庫も無く帯の端（参照の20倍より上）に張り付いた財が
@@ -208,18 +209,18 @@ public class EconomyTests
         double Settle(double demand)
         {
             m.LastDemand = demand; m.LastProduced = 0; m.LastImport = 0; m.LastExport = 0; m.Stock = 0; m.Price = 49 * rp;   // 供給も在庫も無い（上に張り付く）
-            for (int i = 0; i < 400; i++) MarketFlow.StepDay(r, c, 1);   // 不動点へ
+            for (int i = 0; i < 400; i++) MarketFlow.StepGoods(r, c, 1);   // 不動点へ
             Assert.True(m.Price > 20 * rp, $"前提が崩れた：供給の無い財が帯の端に張り付いていない（{m.Price / rp} 倍）");
             return m.Price;
         }
         (double daily, double stepped, long runs) Both(double start)
         {
             m.Price = start;
-            for (int i = 0; i < 10; i++) MarketFlow.StepDay(r, c, 1);   // 日次の写像を1日ずつ
+            for (int i = 0; i < 10; i++) MarketFlow.StepGoods(r, c, 1);   // 日次の写像を1日ずつ
             double daily = m.Price;
             m.Price = start;
             var cost = new long[CostLedger.Count];
-            MarketFlow.StepDay(r, c, 10, cost, monthStart: true);        // 旬（h=10）
+            MarketFlow.StepGoods(r, c, 10, cost);        // 旬（h=10）
             Assert.Equal(1L, cost[CostLedger.PriceGoods]);
             return (daily, m.Price, cost[CostLedger.PriceDailyRuns]);
         }

@@ -34,8 +34,8 @@ public class PriceRoundTripTests
         var (a, _, ma) = Make(p: 0, i: 50, s: 50, d: 20, mult: 4);
         var (b, _, mb) = Make(p: 0, i: 0, s: 50, d: 20, mult: 4);
         Assert.Equal(Bits(ma.Price), Bits(mb.Price));   // 前提：同じ値から
-        MarketFlow.StepDay(a.World.Region, a.World.Coef, 30);
-        MarketFlow.StepDay(b.World.Region, b.World.Coef, 30);
+        MarketFlow.StepGoods(a.World.Region, a.World.Coef, 30);
+        MarketFlow.StepGoods(b.World.Region, b.World.Coef, 30);
         Assert.True(double.IsFinite(ma.Price) && ma.Price > 0, $"値 {ma.Price:R}");
         Assert.Equal(Bits(mb.Price), Bits(ma.Price));
     }
@@ -53,7 +53,7 @@ public class PriceRoundTripTests
         {
             m.LastImport = month % 2 == 0 ? 200 : 0;
             m.Stock = 200; m.LastDemand = 80; m.LastProduced = 0; m.LastExport = 0;
-            MarketFlow.StepDay(sim.World.Region, sim.World.Coef, 30);
+            MarketFlow.StepGoods(sim.World.Region, sim.World.Coef, 30);
             Assert.True(double.IsFinite(m.Price) && m.Price > 0, $"値 {m.Price:R}（{month} か月目）");
             double diff = m.Price - prev;
             if (System.Math.Abs(diff) > 1e-12 * prev)
@@ -82,7 +82,7 @@ public class PriceRoundTripTests
             double import = month % 2 == 0 ? 200 : 0;
             stock += import;
             m.LastImport = import; m.Stock = stock; m.LastDemand = 80; m.LastProduced = 0; m.LastExport = 0;
-            MarketFlow.StepDay(sim.World.Region, sim.World.Coef, 30);
+            MarketFlow.StepGoods(sim.World.Region, sim.World.Coef, 30);
             stock -= System.Math.Min(stock, 80);   // 消費
             Assert.True(double.IsFinite(m.Price) && m.Price > 0, $"値 {m.Price:R}（{month} か月目）");
             double diff = m.Price - prev;
@@ -121,7 +121,7 @@ public class PriceRoundTripTests
                 double gap = 1 - System.Math.Sqrt(stock / 80);   // 手の式（紙）：在庫の差の符号
                 if (month > 0 && System.Math.Sign(gap) != System.Math.Sign(prevGap)) gapSignChanges++;
                 prevGap = gap;
-                MarketFlow.StepDay(sim.World.Region, sim.World.Coef, 30);
+                MarketFlow.StepGoods(sim.World.Region, sim.World.Coef, 30);
                 stock -= System.Math.Min(stock, 80);
                 Assert.True(double.IsFinite(m.Price) && m.Price > 0, $"値 {m.Price:R}（{month} か月目）");
                 path[month] = m.Price;

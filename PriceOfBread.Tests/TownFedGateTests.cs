@@ -153,7 +153,8 @@ public class TownFedGateTests
             var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
             var w = sim.World; long cost0 = w.Cost[CostLedger.TownFoodCosts];
             foreach (var r in w.Regions) foreach (var m in r.Markets) m.Price *= 3;   // 決めた値と紛れない値段に置く
-            for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+            for (int d = 0; d < Calendar.DaysPerMonth - 1; d++) sim.StepDay();
+            sim.StepDayOpen(); sim.StepDayDaily(); sim.StepDayClose(); w.FlushLog();   // (2438) 30 日目は月の締めまで＝締めが使った値段のまま手の値を作る（StepDay は締めの直後に財の値段を 1 か月歩かせる）
             var p = Instruments.UrxPdPeek(w);
             Assert.Equal(w.Regions.Count, p.RegionMonths);
             Assert.Equal(w.Regions.Count, w.Cost[CostLedger.TownFoodCosts] - cost0);   // 計算量の台帳：州×月に 1 件

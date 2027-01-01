@@ -746,7 +746,7 @@ public static class EconomyStep
         int np = region.Producers.Count;
         // 計算量の台帳（診断・この国の台帳）：生産者×月・POP×月（月次決算の残り＝財政・犯罪・軍事・人口ほかは POP に比例）。world＝null（単国の直呼び）は数えない。
         long[]? costL = world?.Cost;
-        bool cap = region.CapitalEnabled && coef.MachineGoodId < ng && coef.CementGoodId < ng;
+        bool cap = CapitalRuns(region, coef);
         // 〔履歴 EconomyStep.cs#77〕
         bool warmFrozen = world?.WarmupFrozen == true;   // warmFrozen〔履歴 EconomyStep.cs#78〕
         bool eqOn = FactoryEquipment.On(coef, warmFrozen);   // 〔履歴 EconomyStep.cs#79〕
@@ -3075,6 +3075,9 @@ public static class EconomyStep
         internal double Of(Region r, int pop) => PerHead * r.Pops[pop].Size * (pop == FarmPop ? 1.0 - SelfShare : 1.0);
     }
 
+    /// <summary>州の投資家が建設へ投資する州か（資本が在り、機械とセメントの市場が在る）。真なら月の頭に投資の枠が食の予算より先に引かれる。</summary>
+    internal static bool CapitalRuns(Region r, Coefficients c) => r.CapitalEnabled && c.MachineGoodId < r.Markets.Length && c.CementGoodId < r.Markets.Length;
+
     /// <summary>翌月の食の代金の見積り（州に 1 回）＝主食の必要×単価（<see cref="ShelfFoodUnit"/>）。棚が空なら単価 0＝代金 0。盤を書かない。</summary>
     internal static NextFood NextFoodOf(Region region, World world)
     {
@@ -3209,12 +3212,12 @@ public static class EconomyStep
             mixPops++;
             double pUnit = (StapleLamBudget(p, bf) + (nNeed - mNeed) * cUnit) / nNeed;   // P＝(流れ L＋自給×安い食の単価)÷主食の必要（自給 0 なら L÷M）
             double t = pUnit > 0 ? 1.0 / pUnit : double.PositiveInfinity;   // t＝1÷P（P≦0 は極限＝最も安い財）
-            double qty = mNeed;
-            if (bf < mNeed * pMin) { t = double.PositiveInfinity; qty = bf / pMin; }   // 最も安い籠にも届かない層＝最も安い財を b÷p_min だけ
+            double qty = mNeed; bool solved = false, below = false;   // (2439) 食の弾力の計器へ渡すだけの印（予算で割合を解いた層・最も安い籠にも届かない層）＝分岐と値に使わない
+            if (bf < mNeed * pMin) { t = double.PositiveInfinity; qty = bf / pMin; below = true; }   // 最も安い籠にも届かない層＝最も安い財を b÷p_min だけ
             double c = FoodMixAt(sc, n, pMin, t, off);
             if (qty == mNeed && mNeed * c > bf)   // 籠の費用が手元の額 b（〔線 fx/nextfood〕bf）を超える＝c(P′)＝b÷M を t についてニュートン法 4 回（c は t に減る・dc/dt＝−分散）
             {
-                double target = bf / mNeed, tLo = t;
+                double target = bf / mNeed, tLo = t; solved = true;
                 for (int it = 0; it < 4; it++)
                 {
                     double v = 0;
@@ -3227,7 +3230,7 @@ public static class EconomyStep
                 }
                 if (mNeed * c > bf) qty = bf / c;   // 残りの浮動小数の差＝κ＝b÷籠の費用で縮める（予算の恒等式）
             }
-            if (insP && Tg.Pe) Instruments.PeFood(region, i, n, sc.F2Q1, off, sc.F2E, sc.F2Bp, sc.F2Order, qty, mNeed, bf);   // (2254) priceelas_s：食の混ざりの微分（人数の必要を掛ける前の割合から・読むだけ）
+            if (insP && Tg.Pe) Instruments.PeFood(region, i, n, sc.F2Q1, off, sc.F2E, sc.F2Bp, sc.F2Order, mNeed, bf, solved, below);   // (2254) priceelas_s：食の混ざりの微分（人数の必要を掛ける前の割合から・読むだけ）
             for (int j = 0; j < n; j++) sc.F2Q1[off + j] = qty * sc.F2Q1[off + j];
             mTot += mNeed;
         }
