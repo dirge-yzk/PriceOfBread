@@ -6,6 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); P = os.path.join(HERE, '..', 
 m = types.ModuleType('mut_shipstack'); m.__file__ = P; exec(compile(SRC.split(MARK)[0], 'mut_shipstack.py', 'exec'), m.__dict__)
 S = 'PriceOfBread.SimCore/'; E, TR, SM, MO, LX, IL = (S + x + '.cs' for x in ('EconomyStep', 'Transport', 'Simulation', 'Model', 'LuxuryResidual', 'Instruments/InstrumentsLux'))
 SUB = '- port - ship - needPaid'; PICK = 's = ip == shipPayer ? shipDue : 0'; SHARE = 'due * (Budget(w.Regions[i].Pops[p]) / held)'; GOT = 'Math.Min(m.LastRation.Of(o.Q[k]), o.Seen[k])'; PASS = 'ships?.Of(r), ports, shipDues[taxRi]);'
+LOOP = 'for (int k = 0; k < o.Q.Length; k++) { var m = o.R.Markets[c.ShipGoodIds[k]];'
 TAKE = 'double s = take * (Math.Max(0, p._savings.Value) / held); p._savings -= new MoneyStock(s);'
 NEW = [
  ('船の項を引かない', 'D1と D3_', LX, [(SUB, '- port - needPaid')]),
@@ -28,6 +29,9 @@ NEW = [
  ('払いを均等にする', 'D8と', MO, [(TAKE, 'double s = take / payers.Count(x => x._savings.Value > 0) * (p._savings.Value > 0 ? 1 : 0); p._savings -= new MoneyStock(s);')]),
  ('払い手を投資家から選ぶ', 'D5_ D8と', TR, [('r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex;', 'r.InvestorPopIndex >= 0 ? r.InvestorPopIndex : r.MerchantPopIndex;')]),
  ('貯蓄の和を州の並びで足す', 'D7_', TR, [('held = Budget(ShipPayers(w));\n        foreach (var o in ships.Rows)', 'held = 0; foreach (var r0 in w.Regions) { int i0 = ShipPayerIndex(r0); if (i0 >= 0) held += Budget(r0.Pops[i0]); }\n        foreach (var o in ships.Rows)')]),
+ ('1 つ目の船の財（帆船）だけを数える', 'D6_', TR, [(LOOP, LOOP.replace('k < o.Q.Length', 'k < 1'))]),
+ ('汽船に帆船の値段を使う', 'D6_', TR, [(GOT + ' * (m.Price *', GOT + ' * (o.R.Markets[c.ShipGoodIds[0]].Price *')]),
+ ('汽船の見込みの元を控えない', 'D6_', TR, [('q[i][k] = at[i][k] = x; tot += x;', 'q[i][k] = x; at[i][k] = k == 0 ? x : 0; tot += x;')]),
 ]
 m.MUT.clear(); m.MUT['n0'] = ('壊さない（対照）', '', '', []); m.MUT.update({f'm{i}': r for i, r in enumerate(NEW, 1)}); m.CLS = ('ShipLuxuryTests',)
 if __name__ == '__main__': exec(compile(MARK + SRC.split(MARK)[1], 'mut_shipstack.py', 'exec'), {**m.__dict__, '__name__': '__main__'})

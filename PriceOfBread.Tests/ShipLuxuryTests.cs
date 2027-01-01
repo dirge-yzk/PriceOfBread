@@ -60,7 +60,8 @@ public class ShipLuxuryTests
         Near(4.82625, d[w.Regions.IndexOf(a)], "A"); Near(0.53625, d[w.Regions.IndexOf(b)], "B"); Near(5.3625, d.Sum(), "国の和");
     }
 
-    /// <summary>D6：10 隻×0.5×値段 2×(1＋0.1)＝11。D6b：届いた割合が 1 でも、在庫と造船所の見込みが 3 隻なら 3×2×1.1＝6.6。注文を立てる側が控える見込み＝在庫 4＋能力 5×材料の届き 0.6＝7。</summary>
+    /// <summary>D6：10 隻×0.5×値段 2×(1＋0.1)＝11。D6b：届いた割合が 1 でも、在庫と造船所の見込みが 3 隻なら 3×2×1.1＝6.6。注文を立てる側が控える見込み＝在庫 4＋能力 5×材料の届き 0.6＝7。
+    /// D6c：汽船も同じ行に在る＝(帆船 10×0.5×2＋汽船 4×0.25×5)×1.1＝16.5。注文を立てる側は汽船の見込みの元（在庫 3）も控え、帆船 7×2＋汽船 3×5＝29。</summary>
     [Fact]
     public void D6_船の見込みは運賃を含み_在庫と造船所の見込みを超えない()
     {
@@ -69,6 +70,9 @@ public class ShipLuxuryTests
         Near(6.6, Transport.ShipDues(w, c, Orders([Row(a, 10, 0.1, 3)])).Sum(), "見込みの元 3");
         m.Stock = 4; var y = a.Producers.First(p => p.GoodId == Sail && Discovery.Gate(a, p) > 0); y.Capacity = 5; y.LastInputFill = 0.6; c.ShipCrewPerLoad = 0;
         var o = Transport.PlanShips(w, c, w.ShipCapacity)!; var row = Assert.Single(o.Rows); Assert.True(row.R == a && row.Q[0] > 7, $"前提：注文 {row.Q[0]} が見込みの元 7 を超える"); Near(7, row.Seen[0], "控えた見込みの元"); Near(14, Transport.ShipDues(w, c, o).Sum(), "7 隻×2");
+        var s = a.Markets[Catalog.SteamshipId]; s.Price = 5; s.LastRation = new Share(0.25); m.LastRation = new Share(0.5); Assert.Equal([Sail, Catalog.SteamshipId], c.ShipGoodIds);
+        Near(16.5, Transport.ShipDues(w, c, Orders([Row(a, 10, 0.1, 100) with { Q = [10, 4], Seen = [100, 100] }])).Sum(), "帆船と汽船"); s.LastRation = m.LastRation = new Share(1.0);
+        w.Discovered[Catalog.DiscoveryRowOf(Catalog.SteamshipId, "")] = true; s.Stock = 3; m.Stock = 7; y.Capacity = 0; o = Transport.PlanShips(w, c, w.ShipCapacity)!; row = Assert.Single(o.Rows); Assert.True(row.Q[0] > 7 && row.Q[1] > 3, $"前提：注文 {row.Q[0]}・{row.Q[1]}"); Near(3, row.Seen[1], "汽船の見込みの元"); Near(29, Transport.ShipDues(w, c, o).Sum(), "帆船 7×2＋汽船 3×5");
     }
 
     /// <summary>D7：州の並びを逆にしても、州ごとの額は全ビット同じ（足す順は州の番号の順）。</summary>
