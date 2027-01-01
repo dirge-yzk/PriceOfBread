@@ -1,0 +1,8 @@
+計算量 ClaimProducers：1566 → 2097（+33.9%）＝+2% 超・理由あり
+計算量 DeadMarketMonth：1459189 → 1489962（+2.1%）＝+2% 超・理由あり
+計算量 DiploHegemonScans：20817504 → 25241896（+21.3%）＝+2% 超・理由あり
+計算量 ConstructionSeen：4693 → 6286（+33.9%）＝+2% 超・理由あり
+計算量 TransportBuyScans：449225 → 392688（-12.6%）
+値の写し T2SoldiersExpected：210.99009931391547 → 210.99177954034153（最大の相対の変化 0.001%）
+書いた：PriceOfBread.Tests/WriterRatchetTests.cs・PriceOfBread.Tests/NationalConsciousnessRemovedTests.cs（試験の取り直しは別に 1 回走らせて緑を確かめる）
+基線 m2429 の表から：DiploHegemonScans 18262384→25241896（+38.2%・件数は国の数の 2 乗）・ConstructionSeen 5435→6286（+15.7%）・ClaimProducers 1818→2097（+15.3%）・TransportBuyScans 449225→392688（−12.6%）・DeadMarketMonth 1459189→1489962（+2.1%）・徴兵の値 209.68138543286045→210.99177954034153（+0.62%）。線だけの木：覇権の判定 sho 25510856・rfp 20817504／工事中 sho 5435（許しの内）・rfp 4693／請求 sho 1818（許しの内）・rfp 1566／徴兵 sho 209.6804234139413・rfp 210.99009931391547。軌道を動かしたのは 2 本とも（1 種の件数で、向きは線だけの木と合わせた木で割れる＝揺れ）。
