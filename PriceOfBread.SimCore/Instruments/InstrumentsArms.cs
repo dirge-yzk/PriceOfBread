@@ -26,6 +26,9 @@ public static partial class Instruments
     /// <summary>最後の月の決算が使った値段（控えが無ければ今の値段）。</summary>
     internal static double ArmsPx(Region r, int g) => ArmsPxs.TryGetValue(r, out var px) && g < px.Length && !double.IsNaN(px[g]) ? px[g] : r.Markets[g].Price;
 
+    /// <summary>財の配り率（型の値の取り出しはここ 1 か所）。</summary>
+    static double RationOf(Market m) => m.LastRation.Value;
+
     static readonly (string Name, int Id)[] ArmsNamed = [("rifle", Catalog.RifleId), ("ammo", Catalog.AmmunitionId), ("artillery", Catalog.ArtilleryId), ("horse", Catalog.HorseId)];
     static readonly string[] ArmsGoodCols =
     [
@@ -107,7 +110,7 @@ public static partial class Instruments
         double needShare = needCost > eps ? System.Math.Min(1.0, cap.MilitaryBudgetCeiling / needCost) : 0.0;
         double warShare = warCost > eps ? System.Math.Min(1.0, System.Math.Max(0.0, cap.MilitaryBudgetCeiling - needCost) / warCost) : 0.0;
         // (2449) 届いた燃料で動く車両の割合＝届いた量÷(今の規模×率)（式の写し）
-        double motorRun = scale * motorFull > eps ? System.Math.Min(1.0, (scalePeace * needShare + (scale - scalePeace) * warShare) * motorRate * motorGate * cap.Markets[Catalog.CrudeOilId].LastRation.Value / (scale * motorFull)) : 1.0;
+        double motorRun = scale * motorFull > eps ? System.Math.Min(1.0, (scalePeace * needShare + (scale - scalePeace) * warShare) * motorRate * motorGate * RationOf(cap.Markets[Catalog.CrudeOilId]) / (scale * motorFull)) : 1.0;
 
         var row = new List<string> { "q" + I(q), F(w.Year), NameOf(w) };
         double wantTot = 0, fillTot = 0, otherWant = 0, otherFill = 0;
@@ -125,7 +128,7 @@ public static partial class Instruments
             double rp = gid < Catalog.RefPrices.Length ? Catalog.RefPrices[gid] * priceLevel : 0.0, gate = gates[b];
             double plan = wantPeace * needShare + (durable ? (scale - scalePeace) * rate[b] * warShare : 0.0);
             double afford = want > eps ? plan / want : needShare;
-            double order = plan * gate, ration = mk.LastRation.Value, got = order * ration;
+            double order = plan * gate, ration = RationOf(mk), got = order * ration;
             double contrib = durable ? wantPeace * (target > eps ? System.Math.Min(1.0, System.Math.Max(0.0, held / target)) : 1.0) : System.Math.Min(wantPeace, got);   // (2323) 消耗品もエンジンと同じく必要の量まで（GotQty は買えた量のまま）
             if (gid == Catalog.AutomobileId) contrib = System.Math.Min(contrib, wantPeace * motorRun);   // (2449) 自動車は届いた燃料の分だけ
             wantTot += wantPeace; fillTot += contrib;

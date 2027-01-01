@@ -461,7 +461,7 @@ public static partial class Instruments
         if (Wants("paydown_s"))
         {
             if (sk.W is null) { sk.W = Open("paydown", seed); sk.W.WriteLine(PaydownHeaderText); }
-            for (int k = 0; k < PaydownGroups.Length; k++) if (a.C[k][0] > 0) sk.W.WriteLine(I(a.Year) + "\t" + PaydownGroups[k] + "\t" + string.Join('\t', a.C[k].Select(FR)) + "\t0\t0\t" + string.Join(' ', a.Hist[k].Select(h => I(h.Key) + ":" + I(h.Value))));
+            for (int k = 0; k < PaydownGroups.Length; k++) if (a.C[k][0] > 0) sk.W.WriteLine(I(a.Year) + "\t" + PaydownGroups[k] + "\t" + string.Join('\t', a.C[k].Select(FR)) + "\t0\t0\t" + string.Join(' ', a.Hist[k].Select(static h => { var (bin, n) = h; return bin.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + n.ToString(System.Globalization.CultureInfo.InvariantCulture); })));
             sk.W.WriteLine(I(a.Year) + "\tregions\t" + string.Join('\t', Enumerable.Repeat("0", PdAcc.Cols)) + "\t" + FR(a.DeepMonths) + "\t" + FR(a.CrossRef) + "\t");
         }
         if (Wants("paydownfam_s"))
