@@ -20,7 +20,7 @@ M = [
  ('m6', 'ShortOf から max を外す（後の値だけ）', [(E, FN, '=> ordered - available;')], 'S1 S2 S6'),
  ('m7', 'ShortOf が前の量だけを返す', [(E, FN, '=> before;')], 'S1 S2 S3 S4 S7 R C'),
  ('m8', '画面の食の需要を需要の欄のままにする', [(T, ORD, 'm.LastDemand;')], 'D1 D2'),
- ('m10', '2 回目は 1 回目の値だけを残す', [(E, TWO, 'm.LastShortage')], 'S10'),
+ ('m10', '2 回目は 1 回目の値だけを残す', [(E, TWO, 'm.LastShortage')], ''),
  ('m11', '画面の全ての財の需要を 売れた量＋不足 で出す', [(T, ORD, 'm.LastSold + m.LastShortage;')], 'D4'),
 ]
 F = 'FullyQualifiedName~FoodFirstOrderShortageTests'

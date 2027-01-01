@@ -52,7 +52,7 @@ public class FoodFirstOrderShortageTests
         Is(shBread, m[0].LastShortage, name + "：パンの足りない量"); Is(shPotato, m[1].LastShortage, name + "：芋の足りない量");
     }
 
-    /// <summary>S3：棚が 1 回目の注文より多く、2 回目の注文がその残りを超えた時は、超えた分（関数の値。月を回す盤は S10）。</summary>
+    /// <summary>S3：棚が 1 回目の注文より多く、2 回目の注文がその残りを超えた時は、超えた分（関数の値だけ。月を回すと、2 回目に記す量は 1 回目の届かなかった量の中に収まる＝盤では起きない・事前登録 [13]a）。</summary>
     [Fact]
     public void S3_足りない量の式の端()
     {
@@ -60,21 +60,6 @@ public class FoodFirstOrderShortageTests
         Is(0, first, "1 回目 100・在る量 120"); Is(30, EconomyStep.ShortOf(first, 150, 120), "2 回目 50 を足した注文 150");
         Is(80, EconomyStep.ShortOf(80, 50, 20), "1 回目の 80 は 2 回目の 30 で小さくならない"); Is(0, EconomyStep.ShortOf(0, 0, 0), "注文 0");
         Assert.True(double.IsNaN(EconomyStep.ShortOf(0, 100, double.NaN)), "在る量が NaN なら NaN");
-    }
-
-    /// <summary>S10：2 回目の側が効く月。お金の有る 100 人と貯蓄 0 の 100 人・パンの棚 10・芋の棚 50＝1 回目の注文は有る人の 50 ずつ（芋はちょうど足りて棚が空）。
-    /// 届かない残り 40 は〈1 回目に欲しくて届かなかった量〉の比（パン 40＋50・芋 0＋50）で記す＝芋の足りない量は 40×50÷140（1 回目の 0 より大きい）・パンは 1 回目の 40 のまま。</summary>
-    [Fact]
-    public void S10_2回目の注文が棚の残りを超えた分は足りない量に入る()
-    {
-        var r = Board(10, 50);
-        r.Pops[0].Size = 100;
-        r.Pops.Add(new Pop { ClassId = 0, ClassName = "労働者", IsUrban = false, Size = 100, Savings = new MoneyStock(0) });
-        EconomyStep.Run(r, new Coefficients());
-        var m = r.Markets;
-        Is(10, m[0].LastSold, "パンの売れた量"); Is(50, m[1].LastSold, "芋の売れた量");
-        Is(10 + 40.0 * 90 / 140, m[0].LastDemand, "パンの需要の欄"); Is(50 + 40.0 * 50 / 140, m[1].LastDemand, "芋の需要の欄");
-        Is(40, m[0].LastShortage, "パンの足りない量"); Is(40.0 * 50 / 140, m[1].LastShortage, "芋の足りない量");
     }
 
     /// <summary>S5：食でない財は今までと同じ＝需要の欄がそのまま注文で、足りない量は注文−在庫。</summary>
