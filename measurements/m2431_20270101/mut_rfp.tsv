@@ -1,0 +1,29 @@
+突然変異	クラス	合格	不合格	赤か緑	赤の試験
+base	BuildingGoodBundleTests	3	0	緑	
+base	DiscoveryScoreTests	1	0	緑	
+base	FullChainTests	2	0	緑	
+base	IvfInitialValuesTests	2	0	緑	
+base	OpenRecipeTableTests	4	0	緑	
+base	RecipeOrderLine1Tests	2	0	緑	
+base	RefPriceOpenRecipeTests	17	0	緑	
+base	SulfuricAcidSodaAshTests	1	0	緑	
+M0	OpenRecipeTableTests	4	0	緑	
+M0	RefPriceOpenRecipeTests	0	17	赤	G1_参照は開いた作り方の費用の最小で_開い・G3_名指しの値(キニーネ)・G3_名指しの値(小銃)・G3_名指しの値(新聞)・G3_名指しの値(時計)・G3_名指しの値(書籍)・G3_名指しの値(機械)・G3_名指しの値(火砲)・G3_名指しの値(紙)・G3_名指しの値(線路)・G3_名指しの値(肥料)・G3_名指しの値(蒸気機関)・G3_名指しの値(軍艦)・G3_名指しの値(鋼)・G4_閉じた作り方の量は参照を動かさず_開い・G5_既定の作り方の値から動く財は13だけで・G6_1783年に作れない材料の作り方は安く
+M1	OpenRecipeTableTests	4	0	緑	
+M1	RefPriceOpenRecipeTests	7	10	赤	G1_参照は開いた作り方の費用の最小で_開い・G3_名指しの値(キニーネ)・G3_名指しの値(小銃)・G3_名指しの値(新聞)・G3_名指しの値(時計)・G3_名指しの値(機械)・G3_名指しの値(蒸気機関)・G3_名指しの値(鋼)・G4_閉じた作り方の量は参照を動かさず_開い・G5_既定の作り方の値から動く財は13だけで
+M2	OpenRecipeTableTests	4	0	緑	
+M2	RefPriceOpenRecipeTests	0	17	赤	G1_参照は開いた作り方の費用の最小で_開い・G3_名指しの値(キニーネ)・G3_名指しの値(小銃)・G3_名指しの値(新聞)・G3_名指しの値(時計)・G3_名指しの値(書籍)・G3_名指しの値(機械)・G3_名指しの値(火砲)・G3_名指しの値(紙)・G3_名指しの値(線路)・G3_名指しの値(肥料)・G3_名指しの値(蒸気機関)・G3_名指しの値(軍艦)・G3_名指しの値(鋼)・G4_閉じた作り方の量は参照を動かさず_開い・G5_既定の作り方の値から動く財は13だけで・G6_1783年に作れない材料の作り方は安く
+M3	OpenRecipeTableTests	4	0	緑	
+M3	RefPriceOpenRecipeTests	10	7	赤	G1_参照は開いた作り方の費用の最小で_開い・G3_名指しの値(新聞)・G3_名指しの値(時計)・G3_名指しの値(機械)・G3_名指しの値(線路)・G3_名指しの値(蒸気機関)・G6_1783年に作れない材料の作り方は安く
+M5	BuildingGoodBundleTests	1	2	赤	建造物の組の参照価格の合計は鋼の組と揃い_B・段の参照の単位費用の順序と手の値
+M5	DiscoveryScoreTests	0	1	赤	一七八〇年代の蒸気機関は鋳鉄の機関で作れ_転
+M5	FullChainTests	0	2	赤	単離の前は樹皮の粉末が橋になり単離の後は参照・畳んだ中間財の下流は参照価格を保つ
+M5	IvfInitialValuesTests	1	1	赤	鋳鉄の機械の参照の費用は既定の機械の近傍
+M5	RecipeOrderLine1Tests	1	1	赤	O1_同じ財の作り方の参照の費用は手で書いた
+M5	SulfuricAcidSodaAshTests	0	1	赤	費用中立_旧の財の参照価格は動かずソーダ灰は
+M6	OpenRecipeTableTests	4	0	緑	
+M6	RefPriceOpenRecipeTests	16	1	赤	G6_1783年に作れない材料の作り方は安く
+M7	OpenRecipeTableTests	3	1	赤	T4_表の形は労働を持たず堆肥は畜産1_25
+M7	RefPriceOpenRecipeTests	17	0	緑	
+M8	OpenRecipeTableTests	3	1	赤	T1_開いた代わりの作り方は表の行と材料が一
+M8	RefPriceOpenRecipeTests	17	0	緑	

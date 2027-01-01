@@ -193,6 +193,7 @@ public class SubsidyMarkupTests
         Assert.True(mc > 0 && World.StateProfitShare(pr) < 1.0, $"前提：mc {mc:R}・民間の持分");
         var other = r.Producers.First(s => LaborFactory(s) && s != pr && Mc(s, r, w) > 0 && s.GoodId != pr.GoodId);
         r.Markets[other.GoodId].Price = 0.5 * Mc(other, r, w);   // 赤字だが補助を入れていない作り手
+        foreach (var q in w.Regions) if (q != r && World.FindFactory(q, pr.GoodId) is { } f) q.Markets[pr.GoodId].Price = 2.0 * Mc(f, q, w);   // (2431) c388rfp 軌道に依る前提の直し（Assert は同じ）：補助は〈国×財〉＝ほかの州が 1 つでも赤字なら入ったまま残る規則なので、ほかの州の黒字を盤面で置く（開幕の鉄の値段が下がり、1 州が 1% の赤字になっていた）
         mc = Mc(pr, r, w);
         pr.SubsidyRate = new Share(0.05);   // 押した時の低い率
         r.Markets[pr.GoodId].Price = 0.25 * mc;

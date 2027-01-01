@@ -211,7 +211,9 @@ public class DiscoveryScoreTests
             // 参照価格の世界の費用＝自己費用＋Σ投入×参照価格（労働力と高度労働力も参照価格）＝既定のレシピより高い（手の比 4.1675÷3.8962＝1.0696 の 1% 以内・紙の台本 c324rs/l1_paper.py）
             double RefCost(Producer p) => p.MarginalCost + p.Inputs.Sum(i => i.QtyPerOutput * Catalog.RefPrices[i.GoodId]);
             Assert.True(RefCost(ci) > RefCost(def), $"鋳鉄の機関 {RefCost(ci):F4} が既定 {RefCost(def):F4} 以下（順の逆転）");
-            Assert.True(System.Math.Abs(RefCost(ci) / RefCost(def) / 1.0696 - 1.0) <= 0.01, $"鋳鉄の機関÷既定＝{RefCost(ci) / RefCost(def):F4}（手の比 1.0696）");
+            double[] s1 = Catalog.ComputeRefPrices(Catalog.Goods, []);   // (2431) 手の比は既定の作り方の鎖（1 段目）の上の量の設計＝比は 1 段目・順は生きた参照で見る
+            double Ref1(Producer p) => p.MarginalCost + p.Inputs.Sum(i => i.QtyPerOutput * s1[i.GoodId]);
+            Assert.True(System.Math.Abs(Ref1(ci) / Ref1(def) / 1.0696 - 1.0) <= 0.01, $"鋳鉄の機関÷既定（1 段目）＝{Ref1(ci) / Ref1(def):F4}（手の比 1.0696）");
             Assert.Equal(bessemer, ci.RetiredByRow);
             Assert.False(w.Discovered[bessemer], "前提が崩れた（開幕に転炉鋼）");
             Assert.Equal(1.0, Discovery.Gate(rg, ci));
