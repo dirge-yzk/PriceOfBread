@@ -118,3 +118,10 @@
      計算量 ClaimProducers（請求：見た生産者（月））：枝 fx/shipbuy3 の 2,061 → 1,581（-23.3%）・main m2433 2,097（-24.6%）
      値の写し T2SoldiersExpected：枝 fx/shipbuy3 の 209.6813854328512 → 210.99177954033385（相対 +6.2e-03）・main m2433 210.99177954034153
    関係する組 53 クラスの結び〈測〉：898 本のうち 726 本が緑・赤 0 で、残りは手元の時間のため途中で止めた（1 本も回っていない組：BookReachTests CapSkipSellerPotentialTests ClearingLazyFillTests EmptyLandGainTests EmptyMerchantImportTests InstrumentHookClosureTests InstrumentsPeaceVaTests ShipLuxuryTests ・計器の大きい組 InstrumentsTests は途中まで）。残りは〈未実行〉＝Linux の全試験で回す。
+
+14. 反証への答え（2027-01-01・枝 fx/shipbuy5・走り 0 回＝結果の前・本体と試験と線は動かしていない）〈AI の推奨・確認待ち〉
+   〈未実行〉：全試験・重い試験・世界の走り・残りの壊し 105 件。
+   この木の決め（種 1〜20・1 度だけ）と送る順は、枝 fx/shiplux5 の measurements/fx_shiplux5_20270101_prereg.txt に書く。10 の〈開幕の船腹を見てから送る〉は、その 8 の関所に引き継ぐ。
+   13 の壊し e1〜e11：反証の担当が写しの木で回し、11 件とも予定どおり赤・対照 19 本は緑〈反証の測・LandRestTests の組だけ〉。
+   13 の写しの内、大きく動いた 2 つの訳：ConstructionSeen と ClaimProducers はどちらも 1 種 40 四半期の〈工事中の生産者の一覧〉の長さの和で、前は 10 日ごと、後は月ごとに数える〔後は工事中のほかに国の持ち分の在る物も数える〕〈ソース〉。だから 3 倍の比のまま一緒に動く（4,739÷1,581＝3.00・6,166÷2,061＝2.99・main 6,286÷2,097＝3.00）〈計算〉。
+     同じ数は main でも (2413)〜(2433) の取り直しで 6,109→4,926→5,435→4,693→6,286 と振れている〈ソース＝WriterRatchetTests の履歴〉。−23% はその幅の中で、着工の時期の揺れと読む〈推測〉。1 種の数なので、良し悪しは言わない。
