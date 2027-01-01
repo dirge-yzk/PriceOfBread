@@ -127,3 +127,15 @@
   古いセーブ：欄 FlowAsleep は読まれても無視される見込み（読んだだけ・走らせていない）。前の版で月の途中に保存した盤を新しい版で続けると、その月の末の財の歩が 1 回抜け、次の清算の後から歩く。同じ版どうしの往復には関係しない。形式の番号は上げない。
   docs/機能の台帳.md：合流で直すのは S02-H001a と S02-H001d の 2 行（H001d の錨は StepGoods の〈if (walk.AtRest) break;〉へ）。
   計算量の表の 5 行は、着手前の木の実測が無い＝この線の効きとは読まない。[13] で世界が替わるので、線の木でもう一度取り直す見込み。
+
+==== 追記 2（2027-01-01・1 回目のフルスイート〔木 09e05c32e〕の赤 5 本を見た後。世界の走りの前） ====
+[18] 赤 5 本と直し（6,166 本中。どれも (c) 機構の試験。世界の向きの主張の赤 (b)・史実の桁の赤 (a) は 0 本）
+  InstrumentsArmsTests A1・A3：計器 armsfill_s の欠け（[16] の一覧の漏れ）。四半期の末に軍需の発注を今の値段で写していた＝歩が清算の後へ移って、決算が使った値段と違った。
+    直し：月の決算の頭（EconomyStep.Run の頭の口 MbillHead の中）で首都の軍需の財の値段を控え、写しがそれを読む（ArmsPx）。計器だけ・セーブに載らない。A3 の盤の額（PeaceCost）も同じ値段で数える。Assert と幅は同じ。
+  ClearingWedgeNonNegativeTests W4・TownFedGateTests T11：[3] の〈値段を控える・歩かせない〉の漏れ。W4 は 1 回目の清算を StepHold へ、T11 は 30 日目を月の締めまでで止める（締めが使った値段で手の値を作る）。Assert と幅は同じ。
+  TransitTests〈交戦中は第2候補へ迂回し…〉：軌道に依る前提（試験のバグ）。〈国庫の動き＝通行料だけ〉の前提が関税 0 だけで、穀物法の関税を消していなかった。値段が歩いた後の盤でジェノヴァが穀物を輸入し、関税 0.229 が入った（通行料の区分 OtherIn の動きは 0＝国庫の区分の帳で確かめた）。前提に穀物法なしを足す。Assert は同じ。
+  W4・T11・Transit の 3 クラスは、直した試験を着手前の木 a01941686 でも回して緑（28 本）。
+[19] 四半期の末（清算の後）に今の値段を読む計器の表（ソースの呼び口を追った一覧）。値段の列と、値段から作る列は 1 歩進んだ値段になる：
+  nsfill_s・t1buy_s ほか InstrumentsBuyShadow の表・cearn_s・cpop_s・lwk_s・minecap_s・mintcap_s と mintreg_s の国の断面・mongood_s・nationgood_s の priceMeanGold・openmk_s・pband_s・pcost_s・ppower_s・pstaple_s・recipeout_s・sellr_s・sinkgood_s・subst_s・popyear 系の教育費・trstat_s・stproc_s。労働と役務の値段だけを読む列は元と同じ時点。
+  月の締めの中で読む表（pxgoods_s・pxmonth_s・f2_s・capvan_s・marryin_s・prodguard_s・urxpd_s・osolve_s）は元と同じ時点。
+  armsfill_s は [18] の直しで、決算が使った値段＝元と同じ時点。
