@@ -1,7 +1,7 @@
 """fx/sellres（捨てた本位金属の準備を商人に買わせる売りを消す線）の読み手。読むだけ。登録＝measurements/fx_sellres_20270102_prereg.txt。
 設計の台本 allcap.py・anacap.py・rs3_otto.py・rs3_mint2.py・rs3_guard.py の、採否に使う式だけを 1 本へ写した物。
-使い方：python -I -X utf8 read_sellres.py <計器つき 10 種の生のフォルダ> [基準の生のフォルダ]
-  1 つ＝その生の数だけ。2 つ＝通る線 P1・P2、止める線 S3、世界の数（基準との差÷登録の幅）も出す。入力＝mintcap・mbill・popyear・nation の _s1〜_s10。
+使い方：python -I -X utf8 read_sellres.py <計器つき 10 種の生のフォルダ> [基準の生のフォルダ] [最初の種＝1。種 11〜20 を読むだけの時は 11]
+  1 つ＝その生の数だけ。2 つ＝通る線 P1・P2、止める線 S3、世界の数（基準との差÷登録の幅）も出す。入力＝mintcap・mbill・popyear・nation の _s<種>（最初の種から 10 本）。
 """
 import collections as C, math, statistics as S, sys
 
@@ -98,23 +98,25 @@ def read(folder):
     return otto, m, w
 
 
-def main(arm, base=None):
+def main(arm, base=None, first=1):
+    global SEEDS
+    SEEDS = range(int(first), int(first) + 10)
     otto, m, w = read(arm); seen = [o for o in otto.values() if o]
     n1, n2 = sum(o['left'] for o in seen), sum(o['half'] for o in seen); stay = sum(o['half'] and not o['back'] for o in seen)
     early = S.mean(x[2] for x in m.values())
     print(f'読める種 {len(seen)}・返し残しが増えた種 {n1}・貯蓄が半分未満の種 {n2}（うち戻らない {stay}）・破産の和 {sum(o["broke"] for o in seen):.0f} 千人・1790〜1809 年の銀の買いの平均 {early:.0f}')
     if base is None:
-        for k in w[1]: print(k[0], k[1], f'{S.mean(r[k] for r in w.values()):.5g}')
+        for k in next(iter(w.values())): print(k[0], k[1], f'{S.mean(r[k] for r in w.values()):.5g}')
         return
     _, mb, wb = read(base)
     if len(seen) < 8: print('P1・P2：読めない（替わった種が 8 に満たない）')
     else: print('P1', '通る' if n1 <= 1 else '落ちる', '・P2', '通る' if n2 <= 2 else '落ちる')
     low = lambda i: min((x[i] for x in m.values() if x[i] == x[i]), default=float('nan')); move = early / S.mean(x[2] for x in mb.values()) - 1
     print('S3', f'銀の最小 {low(0):.4f} 金の最小 {low(1):.4f} 銀の買いの動き {100 * move:+.2f}%', '通る' if low(0) >= .95 and low(1) >= .95 and abs(move) <= .03 else '止める')
-    for k in w[1]:
+    for k in next(iter(w.values())):
         if k == ('清の飢えの死（千人あたり・年）', 1900): continue   # 散りが平均の 1.6 倍＝読まない（登録）
         b = [r[k] for r in wb.values()]; mean = S.mean(b); wide = 3 * S.stdev(b) * math.sqrt(.2); d = S.mean(r[k] for r in w.values()) - mean
         print(k[0], k[1], f'基準 {mean:.5g}（±{100 * wide / mean:.1f}%） 差 {100 * d / mean:+.1f}%', '★幅の外' if not abs(d) <= wide else '')
 
 
-main(*sys.argv[1:3])
+main(*sys.argv[1:4])
