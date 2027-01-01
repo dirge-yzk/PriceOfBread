@@ -111,21 +111,24 @@ public class RevoltIgnitionTests
         Assert.Equal(c.MilitancySpeed.Value, noble.Militancy, 9);                       // 1四半期＝σ
         Assert.True(noble.Militancy < c.RegionalRevoltThreshold, $"1四半期の欠乏で門を越えた（{noble.Militancy:F3}）＝作者裁定が破れる");
         Assert.Equal(1.0 + c.LivingRefSpeed * (0.10 - 1.0), noble.FoodRef, 12);   // 平常は駆動の【後】に慣れの速度で寄る（同一ティック内で閉じない）
+        var second = MilTerms.Of(w);
         Politics.Step(w, c);
         Assert.Equal(1.0 - Math.Pow(1.0 - c.MilitancySpeed.Value, 2), noble.Militancy, 9);   // 2四半期＝1−(1−σ)²
         Assert.True(noble.Militancy > c.RegionalRevoltThreshold, $"2四半期の欠乏でも門に届かない（{noble.Militancy:F3}）");
-        Assert.Equal(1.0, noble.MilFamine);   // 飽和帯＝駆動1.0（診断の内訳も同じ値）
+        Assert.Equal(1.0, second[noble].Famine);   // 飽和帯＝駆動1.0（診断の内訳も同じ値）
         // ★起点の番人：落ち込みが起点より小さい pop には飢餓の駆動が**厳密に0**（平時の揺れの9割）。
         //   落ち込み = 起点の半分 → 駆動 0。斜路の中（起点+0.5/利得＝門0.50に達する落ち込み）→ 駆動 0.5。
         double small = 0.5 * c.FamineDropOnset, ramp = c.FamineDropOnset + 0.5 / c.FamineDriveGain;
         foreach (var p in w.AllPops()) { p.Militancy = 0; p.FoodRef = 0.9; p.FoodMet = 0.9 - small; }
+        var still = MilTerms.Of(w);
         Politics.Step(w, c);
-        Assert.Equal(0.0, noble.MilFamine);
+        Assert.Equal(0.0, still[noble].Famine);
         // 闘争度の移動は**飢餓以外の3項だけ**（内訳の代入 3 本は target と同じ値・(551) で生活水準の項 MilLiving を削除・厭戦の欄は書き手が無く消えた）＝σ×(政治+民族)。飢餓が1ビットでも入れば等式が破れる。
-        Assert.Equal(c.MilitancySpeed.Value * noble.MilLoss, noble.Militancy, 9);   // (1984) 飢餓以外の項は喪失の 1 本（法の隔たりの項は消した）
+        Assert.Equal(c.MilitancySpeed.Value * still[noble].Loss, noble.Militancy, 9);   // (1984) 飢餓以外の項は喪失の 1 本（法の隔たりの項は消した）
         foreach (var p in w.AllPops()) { p.Militancy = 0; p.FoodRef = 0.9; p.FoodMet = 0.9 - ramp; }
+        var onRamp = MilTerms.Of(w);
         Politics.Step(w, c);
-        Assert.Equal(0.5, noble.MilFamine, 9);   // 斜路＝線形（クランプ前）＝門0.50に達する落ち込みで駆動ちょうど0.5
+        Assert.Equal(0.5, onRamp[noble].Famine, 9);   // 斜路＝線形（クランプ前）＝門0.50に達する落ち込みで駆動ちょうど0.5
     }
 
     // ★回B（2026-09-22）の既定値の宣言（導出は Coefficients.FamineDriveGain のコメント）＝段2の番人が読む。
@@ -141,7 +144,7 @@ public class RevoltIgnitionTests
         var w = sim.World; var c = w.Coef;
         foreach (var p in w.AllPops())
         {
-            p.Militancy = 0; p.LivingRef = p.Satisfaction; p.CoreEthnicShare = new Share(1.0);
+            p.Militancy = 0; p.LivingRef = p.NeedFill; p.CoreEthnicShare = new Share(1.0);
             p.FoodNeed = 1.0; p.FoodMet = foodMet; p.FoodRef = foodRef;
         }
         Pop? noble = null;
@@ -160,8 +163,9 @@ public class RevoltIgnitionTests
         static (double loss, double famine, double militancy) Probe(double foodMet)
         {
             var (w, c, noble) = FamineBoard(foodMet, foodRef: 1.0);
+            var terms = MilTerms.Of(w);
             Politics.Step(w, c);
-            return (noble.MilLoss, noble.MilFamine, noble.Militancy);
+            return (terms[noble].Loss, terms[noble].Famine, noble.Militancy);
         }
         Assert.True(new Coefficients().FamineDriveGain > 0, "飢餓の駆動が休眠に戻っている（裁定＝分割と対で既定の点火）");
         var fed = Probe(1.0);         // 平常どおり＝落ち込み0＝駆動0
@@ -184,12 +188,14 @@ public class RevoltIgnitionTests
         double expect = Math.Min(1.0, c.FamineDriveGain * (0.25 - c.FamineDropOnset));
         Assert.True(expect > 0, "前提：落差0.25が起点を超える係数");
         Assert.Equal(expect, Politics.FamineDrive(noble, c), 12);   // 純関数＝ループが呼ぶ1本（平常−充足−起点）
+        var terms = MilTerms.Of(w);
         Politics.Step(w, c);
-        Assert.Equal(expect, noble.MilFamine, 12);                  // ループの寄与も同じ値
+        Assert.Equal(expect, terms[noble].Famine, 12);                  // ループの寄与も同じ値
         // 同じ盤面で「落ちていない」腕（平常＝今の充足 0.75）＝駆動0。闘争度は飢餓の項の分だけ上に居る。
         var (w0, c0, noble0) = FamineBoard(foodMet: 0.75, foodRef: 0.75);
+        var terms0 = MilTerms.Of(w0);
         Politics.Step(w0, c0);
-        Assert.Equal(0.0, noble0.MilFamine);
+        Assert.Equal(0.0, terms0[noble0].Famine);
         Assert.True(noble.Militancy > noble0.Militancy + 1e-9, $"急な落ち込みが闘争度を上げない（{noble0.Militancy:F4} → {noble.Militancy:F4}）");
     }
 
@@ -203,16 +209,18 @@ public class RevoltIgnitionTests
         for (int q = 0; q < 4; q++)
         {
             foreach (var p in w.AllPops()) { p.FoodNeed = 1.0; p.FoodMet = 0.45; }   // 1年間ずっと同じ低さ（慢性）
+            var terms = MilTerms.Of(w);
             Politics.Step(w, c);
-            Assert.Equal(0.0, noble.MilFamine);
+            Assert.Equal(0.0, terms[noble].Famine);
             Assert.Equal(0.45, noble.FoodRef, 12);   // 平常は慢性の低さのまま（慣れの更新は今の充足へ寄せる＝動かない）
         }
         // ★開始時（1783年の塊）の形：平常が未捕捉（-1）の pop は初回に今の充足で捕まる＝慢性の低さが「平常」として入り、駆動0。
         var (w2, c2, noble2) = FamineBoard(foodMet: 0.45, foodRef: -1.0);
         Assert.Equal(0.0, Politics.FamineDrive(noble2, c2));   // 純関数は未捕捉＝今の充足として読む（書かない）
         Assert.Equal(-1.0, noble2.FoodRef);
+        var terms2 = MilTerms.Of(w2);
         Politics.Step(w2, c2);
-        Assert.Equal(0.0, noble2.MilFamine);
+        Assert.Equal(0.0, terms2[noble2].Famine);
         Assert.Equal(0.45, noble2.FoodRef, 12);
     }
 
@@ -802,7 +810,7 @@ public class RevoltIgnitionTests
         }
         Assert.True(payer is not null && payer.Size > 1e-9, "前提が崩れた：首都州に大衆POPが無い");
         payer!.Militancy = 0.9;
-        payer.LivingRef = payer.Satisfaction + 1.125;   // (1398) c149sd の写し（(1435) c154sd）：既定（旗 SatReadersToDiscontent 1）の参加は不満度 D だけ＝D＝0.8×1.125＝0.9 も置く（旗 0 では闘争度 0.9 が同じ役）
+        payer.LivingRef = payer.NeedFill + 1.125;   // (1398) c149sd の写し（(1435) c154sd）：既定（旗 SatReadersToDiscontent 1）の参加は不満度 D だけ＝D＝0.8×1.125＝0.9 も置く（旗 0 では闘争度 0.9 が同じ役）
         // 参加者の財布を厚くする＝**州の他POPの貯蓄の半分を移す**（金を湧かせない＝貨幣保存の番人が黙ったまま通しで走れる）
         double pool = 0;
         foreach (var p in r.Pops) if (!ReferenceEquals(p, payer) && p.Savings.Value > 0) { pool += p.Savings.Value * 0.5; p.SetSavings(p.Savings.Value * (0.5)); }

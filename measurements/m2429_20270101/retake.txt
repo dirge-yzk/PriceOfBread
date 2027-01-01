@@ -1,0 +1,6 @@
+計算量 DiploHegemonScans：20313204 → 18262384（-10.1%）
+計算量 ConstructionSeen：4926 → 5435（+10.3%）＝+2% 超・理由あり
+計算量 ClaimProducers：1647 → 1818（+10.4%）＝+2% 超・理由あり
+計算量 DeadProdZeroPop：149728 → 125215（-16.4%）
+書いた：PriceOfBread.Tests/WriterRatchetTests.cs・PriceOfBread.Tests/NationalConsciousnessRemovedTests.cs（試験の取り直しは別に 1 回走らせて緑を確かめる）
+基線 m2424 の表から：DiploHegemonScans 22989356→18262384（-20.6%）・ConstructionSeen 6109→5435（-11.0%）・ClaimProducers 2040→1818（-10.9%）・DeadProdZeroPop 121402→125215（+3.1%）。NonSeatPoolAdds 518865 と NonSeatPoolScans 1828947（oh の線の木の値）は許しの内＝そのまま（基線 472749・1691289）。徴兵の値は動かない。

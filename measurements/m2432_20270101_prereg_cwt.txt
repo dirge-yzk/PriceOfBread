@@ -1,0 +1,34 @@
+(2432) c388cwt 事前登録：政治の歩の戦時の読みを試験が見張る＋前の波の注と文書の残り（試験と注の線・恒等・予言 0）
+基点 origin/main ee0981c2c592215e1184b96ce96380b9e3ef5b92・枝 c388cwt。エンジンの式は 1 行も変えない（SimCore の差は注だけ）。
+
+[1] 恒等・予言 0。SimCore の差は Coefficients.p06_rank_discovery.cs の注 1 行と Credit.cs の行末の注 1 行だけで、トークンの差 0・行数の増減 0。計器の表・列は動かない。計算量は増えない。
+
+[2] 触る物と残す物
+ 項1 PriceOfBread.Tests/ConscriptWarGateTests.cs の C1〜C4・MilitancyLossFamineTests.cs の L2 に、Politics.Step の後の p.Militancy の Assert を足す（既存の Assert は残す）。
+   理由：(2427) で内訳の欄を消した時、この 5 本が試験の側の口 MilTerms.Of から読む形に替わり、Politics.cs:179 の atWarNow＝ConscriptWarNow(w) を見なくなった。
+   盤は闘争度の速さ 1・初めの闘争度 0・飢え 0 ＝ 歩の後の闘争度は目標（喪失＋飢えを 0〜1 に収めた値）。期待は試験の側の手の式（4×兵÷(兵＋庶民)）。
+   L2 の復員の段：前の歩で上がった闘争度は復員の前の Calm で 0 にしてから歩く（速さ 1 なので Calm が無くても残らない）。
+ 項2 Coefficients.p06_rank_discovery.cs:84 の注〈自国の専門職〉を〈自国の技師〉へ。MultiNationSim.StepDiscoveries の割る数は SpecialistClasses＝[PopClass.Engineer] の人数。
+ 項3 Credit.cs の内訳の行（画面の字〈銀行の信頼（ミンスキー）〉は変えない）に行末の注。Credit.cs のほかの注は (2426) の後の式に合っている。
+   docs/ゲーム概要と実装機能.md の〈ミンスキー型の信頼動学〉の節（消えた平穏線・パニック感応度・大衆の満足度の記述）と引き渡し価格の節（(2425) 海の危険と主食の封鎖は海の道だけ）。
+   docs/機能の台帳.md の S22-H032 の読み方（read_rate.py → mbilln_s の policyRateQ÷quarters）。
+ 項4 LandRestTests.cs に試験 1 本（T5）。2 四半期続けて凍る港は今の地図に在る（Climate.WinterFrozenQuarters＝2 の帯・清算は暦の第 4 と第 1 四半期に凍る）。
+ 読み手の grep：消す名・改名は無い。他の線との重なり：持ち主のファイルは自分だけ。
+
+[3] 足す試験と突然変異
+ 項1（試験の数は増えない・Assert を足すだけ）
+   M1 Politics.cs:179 を w.AtWarNow にする → C1 と C3 が赤。
+   M2 同じ行を false にする → C2（2 本）・C4・L2 が赤。
+   着手前の試験（ee0981c2c のまま）では M1・M2 とも 9 本全部が緑（事前登録の前の確かめ。c388cwt_work/pre_m1.done.log・pre_m2.done.log）。
+ 項4 T5＝凍る 2 四半期と解けた四半期とその次を続けて歩き、番でない行の輸入が 0・0・10・0。番の行は凍った四半期に陸で 10 買える（対照＝盤は陸で買える）。
+   M3 BilateralMarket.cs の thaw の条件から tr[t0].seaOk を外す → 2 本目の凍る四半期で起きて T5 が赤。
+ 件数の予言：試験 +1（[Fact] 1 本）。ソースを走査する番人の表は変わらない。
+
+[4] 合流の腕 Z に渡す宣言：--tests-delta 1
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
+
+追記 1（結果。門は変えない）
+- 突然変異：M1 は C1・C3 の 2 本が赤（9 本中 7 本緑）。M2 は C2（2 本）・C4・L2 の 4 本が赤（9 本中 5 本緑）。M3 は T5 が赤（凍る 2 本目の四半期の番でない財が 10）。控え c388cwt_work の pre_m*.done.log・post_m*.done.log・m3.done.log。
+- T5 の盤：欲しがる値段は凍らない四半期の道の表で先に決める（凍った後の表は陸の道になり、Asleep の前提が立たない）。
+- 項3 の文書の 3 か所（着値の節・ミンスキー型の節・S22-H032）は、この枝を切った後の main の記録のコミット 3e1a93dec で直っていた。二重になるのでこの枝では戻した（枝の差に docs は無い）。SimCore の注の直しは残した。

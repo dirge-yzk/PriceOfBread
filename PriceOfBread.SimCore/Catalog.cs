@@ -373,8 +373,6 @@ public static class Catalog
     public const double FactoryVa = 0.06;
     public const double RgoVa = 0.34;
 
-    public static readonly double[] RefPrices = ComputeRefPrices();
-
     private const int ChainRelaxIterations = 24;
 
     public static bool IsRefrigerable(int id) => id is FruitId or LivestockId or FishId or MeatId or PreservedMeatId;
@@ -425,7 +423,7 @@ public static class Catalog
         new("無煙火薬", GunpowderId, "無煙火薬", DiscoveryField.Process, 1880),
         new("水力発電", ElectricityId, "水力発電", DiscoveryField.Process, 1880),
         new("蒸気タービン", ElectricityId, "蒸気タービン", DiscoveryField.Process, 1880),
-        new("電動機", LaborId, "電動", DiscoveryField.Process, 1880),
+        new("電動機", LaborId, "電動", DiscoveryField.Process, 1880, ByBook: true),
         new("人絹", SilkClothId, "人絹", DiscoveryField.Process, 1890),
         new("石油火力", ElectricityId, "石油火力", DiscoveryField.Process, 1900),
         new("窒素固定", FertilizerId, "ハーバーボッシュ", DiscoveryField.Process, 1910),
@@ -458,7 +456,7 @@ public static class Catalog
         new("ソルベー法", SodaAshId, "ソルベー法", DiscoveryField.Process, 1860),
         new("電解", SodaAshId, "電解", DiscoveryField.Process, 1890, After: "石炭火力"),
         new("鋳鉄の骨組み", BuildingId, "鋳鉄の骨組み", DiscoveryField.Process, 1790),
-        new("細菌学", HealthcareId, "消毒の診療", DiscoveryField.Process, 1880),   // 昔の診療を退かせる（Retirements）。効きは CareRecipes
+        new("細菌学", HealthcareId, "消毒の診療", DiscoveryField.Process, 1880, ByBook: true),   // 昔の診療を退かせる（Retirements）。効きは CareRecipes
     ];
     public const int NoGood = -1;
 
@@ -472,8 +470,8 @@ public static class Catalog
 
     /// <summary>
     /// (2180) 1783 年に開いている代わりの作り方（門の行が無い・Simulation.cs が作る）の材料の量。労働と高度労働の 2 行は持たない（作り手が末尾に足す）。
-    /// Simulation.cs はこの表から材料を読む（量を 2 か所に持たない）。堆肥の畜産の量は係数 CompostLivestockInput の既定と同じ値を置き、
-    /// 作り手は係数を読むまま（番人 OpenRecipeTableTests が一致を見張る）。参照の値段の式（ComputeRefPrices）はまだこの表を読まない。
+    /// Simulation.cs はこの表から材料を読む（量を 2 か所に持たない）。番人 OpenRecipeTableTests が作り手との一致を見張る。
+    /// 参照の値段の式（ComputeRefPrices の 2 段目）もこの表を読む。
     /// </summary>
     public static readonly (int Good, string Recipe, Input[] Materials)[] OpenRecipes =
     [
@@ -506,6 +504,9 @@ public static class Catalog
         foreach (var r in OpenRecipes) if (r.Good == good && r.Recipe == recipe) return r.Materials;
         throw new System.ArgumentException($"開いた作り方の表に無い：{good}/{recipe}");
     }
+
+    /// <summary>参照の値段。発見の表・WeaponSuccessorGoods・OpenRecipes より下に置く（静的な初期化は書いた順）。</summary>
+    public static readonly double[] RefPrices = ComputeRefPrices(Goods, OpenRecipes);
 
     /// <summary>発見で開く診療の作り方：材料と、扶養力へ足す分 CapacityGain（全ての住民が必要を満たした時の割合）。作り手の材料もこの表から読む（量を 2 か所に持たない）。
     /// 表に無い作り方＝昔の診療の効きは 0（細菌学の前の医者は、死をほとんど減らさなかった）。0.6 は、消した係数 1.2×0.5 をそのまま移した数＝扶養力を消す計画と一緒に消す。〔設計 root1229_doctoreffect〈AI の推奨・確認待ち〉〕</summary>
@@ -606,21 +607,76 @@ public static class Catalog
         return -1;
     }
 
-    private static double[] ComputeRefPrices()
+    /// <summary>参照の値段＝1783 年の名目の物差し（起動の時に 1 回だけ解く表。走りの中では変えない）。
+    /// 1 段目：全ての財を既定の作り方で解く。
+    /// 2 段目：1783 年に開いた作り方を持つ財は、その中で費用が最も小さい物で解く。持たない財（開幕に誰も作れない）は 1 段目の値。
+    /// 国ごとの既知は読まない＝どの国も同じ値。初めの値・足す順・回数は 1 段目と同じ＝上流も動かない財はビット単位で同じ。
+    /// 作り方の表を空で渡すと 1 段目そのもの。〔設計 root1221_refprice・A128〕</summary>
+    internal static double[] ComputeRefPrices(GoodDef[] goods, (int Good, string Recipe, Input[] Materials)[] openRecipes)
     {
-        var rp = new double[Goods.Length];
-        foreach (var g in Goods)
+        var rp = new double[goods.Length];
+        foreach (var g in goods)
             rp[g.Id] = g.Tier == GoodTier.Service ? ServiceRefPrice(g.Id)
                      : g.Inputs.Length == 0 ? RgoVa + FarmLaborPerOutputOf(g.Id) * ServiceRefPrice(FarmLaborId)
                      : FactoryVa;
+        var live = (double[])rp.Clone();
         for (int iter = 0; iter < ChainRelaxIterations; iter++)
-            foreach (var g in Goods)
+            foreach (var g in goods)
+                if (IsMade(g)) rp[g.Id] = RecipeRefCost(g.Id, g.Inputs, rp);
+
+        var open = OpenGoods1783(goods, openRecipes);
+        foreach (var g in goods) if (!open[g.Id]) live[g.Id] = rp[g.Id];
+        for (int iter = 0; iter < ChainRelaxIterations; iter++)
+            foreach (var g in goods)
             {
-                if (g.Tier == GoodTier.Service || g.Inputs.Length == 0) continue;
-                double c = FactoryVa + LaborPerOutputOf(g.Id) * ServiceRefPrice(LaborId) + AdvLaborPerOutput(g.Id) * ServiceRefPrice(AdvLaborId);
-                foreach (var inp in g.Inputs) if (inp.GoodId >= 0 && inp.GoodId < rp.Length) c += inp.QtyPerOutput * rp[inp.GoodId];
-                rp[g.Id] = c;
+                if (!IsMade(g) || !open[g.Id]) continue;
+                double best = double.NaN;
+                if (DefaultOpen1783(g.Id) && MaterialsOpen(g.Inputs, open)) best = RecipeRefCost(g.Id, g.Inputs, live);
+                foreach (var r in openRecipes)
+                {
+                    if (r.Good != g.Id || DiscoveryRowOf(r.Good, r.Recipe) >= 0 || !MaterialsOpen(r.Materials, open)) continue;
+                    double c = RecipeRefCost(g.Id, r.Materials, live);
+                    if (double.IsNaN(best) || c < best) best = c;   // 〔例外 決まり4 A128〕開いた作り方の中の最小（同点は既定を残す）
+                }
+                live[g.Id] = best;
             }
-        return rp;
+        return live;
+    }
+
+    private static bool IsMade(GoodDef g) => g.Tier != GoodTier.Service && g.Inputs.Length > 0;
+
+    private static double RecipeRefCost(int id, Input[] materials, double[] rp)
+    {
+        double c = FactoryVa + LaborPerOutputOf(id) * ServiceRefPrice(LaborId) + AdvLaborPerOutput(id) * ServiceRefPrice(AdvLaborId);
+        foreach (var inp in materials) if (inp.GoodId >= 0 && inp.GoodId < rp.Length) c += inp.QtyPerOutput * rp[inp.GoodId];
+        return c;
+    }
+
+    private static bool DefaultOpen1783(int good) => DefaultDiscoveryRowOf(good) < 0 && OpenedByRowOf(good) < 0;
+
+    private static bool MaterialsOpen(Input[] materials, bool[] open)
+    {
+        foreach (var inp in materials) if (inp.GoodId >= 0 && inp.GoodId < open.Length && !open[inp.GoodId]) return false;
+        return true;
+    }
+
+    /// <summary>1783 年に作れる財＝役務・材料の無い財・開いた作り方（門の行が無く、材料が全て作れる財）を持つ財。増えなくなるまで回す。</summary>
+    private static bool[] OpenGoods1783(GoodDef[] goods, (int Good, string Recipe, Input[] Materials)[] openRecipes)
+    {
+        var open = new bool[goods.Length];
+        foreach (var g in goods) open[g.Id] = !IsMade(g);
+        for (bool grew = true; grew;)
+        {
+            grew = false;
+            foreach (var g in goods)
+            {
+                if (open[g.Id]) continue;
+                bool any = DefaultOpen1783(g.Id) && MaterialsOpen(g.Inputs, open);
+                foreach (var r in openRecipes)
+                    any |= r.Good == g.Id && DiscoveryRowOf(r.Good, r.Recipe) < 0 && MaterialsOpen(r.Materials, open);
+                if (any) { open[g.Id] = true; grew = true; }
+            }
+        }
+        return open;
     }
 }

@@ -34,14 +34,15 @@ public class PoliticsStepFusionTests
         return w;
     }
 
-    private static (long Xor, long Sum, int Count) Snapshot(World w)
+    private static (long Xor, long Sum, int Count) Snapshot(World w, IReadOnlyDictionary<Pop, (double Loss, double Famine)> terms)
     {
         long x = 0, s = 0; int n = 0;
         void Add(double v) { long b = BitConverter.DoubleToInt64Bits(v); x ^= b; unchecked { s += b; } }
         foreach (var p in w.AllPops())
         {
             n++;
-            Add(p.Consciousness); Add(p.Militancy); Add(p.MilLoss); Add(p.MilFamine); Add(p.LivingRef); Add(p.FoodRef);
+            var (loss, famine) = terms.TryGetValue(p, out var t) ? t : (0.0, 0.0);
+            Add(p.Consciousness); Add(p.Militancy); Add(loss); Add(famine); Add(p.LivingRef); Add(p.FoodRef);
             foreach (var v in p.IdeologyShares) Add(v);
         }
         Add(w.DynasticMandate); Add(w.ReformistPower); Add(w.RadicalPower);
@@ -53,8 +54,9 @@ public class PoliticsStepFusionTests
     {
         var w = Board();
         Politics.Step(w, w.Coef);
+        var terms = MilTerms.Of(w);   // (2427) 2 回目の歩が目標に使う 2 項（消した欄が持っていた値）
         Politics.Step(w, w.Coef);
-        var (x, s, n) = Snapshot(w);
+        var (x, s, n) = Snapshot(w, terms);
         Assert.True(n > 50, $"POP が少ない {n}");
         Assert.Equal(GoldenCount, n);
         Assert.Equal(GoldenXor, x);

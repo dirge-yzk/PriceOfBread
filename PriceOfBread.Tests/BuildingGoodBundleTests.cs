@@ -31,7 +31,8 @@ public class BuildingGoodBundleTests
         r.Pops[r.InvestorPopIndex].SetSavings(1e9);
     }
 
-    private static double RefCost(Producer p) => Catalog.FactoryVa + p.Inputs.Sum(i => i.QtyPerOutput * Catalog.RefPrices[i.GoodId]);
+    private static readonly double[] Stage1 = Catalog.ComputeRefPrices(Catalog.Goods, []);   // (2431) 量の設計（手の順と手の比）は既定の作り方の鎖の上で書いた物＝作り方の表を空で渡した 1 段目で見る。1783 年の生きた順は RefPriceOpenRecipeTests
+    private static double RefCost(Producer p) => Catalog.FactoryVa + p.Inputs.Sum(i => i.QtyPerOutput * Stage1[i.GoodId]);
 
     // ---------------------------------------------------------------- 財・旗・量の既定（手の値）
 
@@ -66,13 +67,14 @@ public class BuildingGoodBundleTests
     [Fact]
     public void 建造物の組の参照価格の合計は鋼の組と揃い_BundleRefは建造物の組()
     {
-        double[] rp = Catalog.RefPrices;
+        double[] rp = Stage1;
         double steelSet = 1.0 * rp[Catalog.SteelId] + 0.15 * rp[Catalog.MachineryId] + 0.4 * rp[Catalog.CementId] + 0.5 * rp[Catalog.LumberId];
         double buildSet = 2.3969 * rp[Catalog.BuildingId] + 0.15 * rp[Catalog.MachineryId];
         Assert.True(steelSet > 3 && buildSet > 3);
         // (2144) c324rs 作り方の量の 0.25 刻み（費用中立の逆算はしない＝設計 root1221_recipestep.md 2 節）：建造物の組÷鋼の組＝手の比 1.026463（直した道具 refprice_paper.py の 3.8279363÷3.72925・事前登録 m2144 追記 4）。旧は 1 の 0.02% 以内（費用中立の旧の規則）
         Assert.True(Math.Abs(buildSet / steelSet / 1.026463 - 1.0) < 2e-4, $"建造物の組÷鋼の組が手の比 1.026463 から 0.02% を超えて離れた（{buildSet} 対 {steelSet}）");
-        Assert.Equal(buildSet, EconomyStep.BundleRef(new Coefficients()), 9);           // 建造物の組
+        double live = 2.3969 * Catalog.RefPrices[Catalog.BuildingId] + 0.15 * Catalog.RefPrices[Catalog.MachineryId];
+        Assert.Equal(live, EconomyStep.BundleRef(new Coefficients()), 9);           // 建造物の組
     }
 
     // ---------------------------------------------------------------- 作り手：全ての州に 5 本

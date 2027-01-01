@@ -362,7 +362,7 @@ if (args.Length > 0 && args[0] == "chronicle")
     var inDep = new bool[N]; var depEnterC = new int[N]; var depDepth = new double[N]; var depTroughC = new int[N];
     var depCount = new int[N]; var depMaxDepth = new double[N]; var polChanges = new int[N];
     int greatDepTotal = 0, depTotal = 0;
-    var pFamine = new bool[N]; var pHeat = new bool[N]; var pAust = new bool[N];
+    var pFamine = new bool[N]; var pAust = new bool[N];
     var pDeval = m.Nations.Select(n => n.World.TreasuryLedger[(int)TreasuryCat.Devalue]).ToArray();   // 国庫の台帳の切り下げ（累積）＝前の四半期の値（累積の記憶は薄れて小さな切り下げを落とす）
     var lastDevalC = new int[N]; for (int i = 0; i < N; i++) lastDevalC[i] = -10;   // 通貨切り下げの間引き（スパイラルを年1回に）
     int prevLog = m.Diplomacy.Log.Count;
@@ -469,7 +469,6 @@ if (args.Length > 0 && args[0] == "chronicle")
                 else if (inDep[i]) { if (dd > depDepth[i]) { depDepth[i] = dd; depTroughC[i] = c; } if (dd < SelfPlayMatch.DepressionExitDrawdown) CloseDep(i, c, false); }
             }
             bool famine = w.HarvestFactor < 0.80; if (famine && !pFamine[i]) Ev(c, i, "飢饉", $"飢饉（不作 {w.HarvestFactor:P0}）"); pFamine[i] = famine;
-            bool heat = w.FinancialHeat > 0.85; if (heat && !pHeat[i]) Ev(c, i, "金融", $"信用過熱（与信 {w.FinancialHeat:P0}）"); pHeat[i] = heat;
             bool aust = w.AusterityIntensity > 0.01;
             if (aust && !pAust[i]) Ev(c, i, "財政", "緊縮財政に突入"); else if (!aust && pAust[i]) Ev(c, i, "財政", "緊縮財政を脱出");
             pAust[i] = aust;
@@ -579,7 +578,7 @@ if (args.Length > 0 && args[0] == "selfplay-batch")
     // ★史実基準（2026-08-22・作者指摘）：61カ国合算は史実に対応物がない診断値。史実（Maddison系）と比較できるのは大国8の切り口だけ＝
     //   実質GDPの−20%級は大国8で計5〜7回/1783-1934（ほぼ全て大戦・大恐慌型＝1783-1913の平時はほぼ0）・最大DDは露のWWI+内戦≈40%が上限。
     Console.WriteLine($"恐慌統計（大国8・1人あたり実質GDP・史実比較用）: エピソード {b.AvgMajorDepressionEpisodes:F1}/試合（史実参照 5〜7）　最大DD {b.MaxMajorDrawdown * 100:F1}%（史実参照 ≤40%・平時≤15%）{(b.MaxMajorDdNote.Length > 0 ? $"　出所 {b.MaxMajorDdNote}" : "")}");
-    Console.WriteLine($"恐慌の原因: 信用過熱先行 {b.OverheatShare * 100:F0}%　不作先行 {b.HarvestShare * 100:F0}%（残りは複合/その他）");
+    Console.WriteLine($"恐慌の原因: 不作先行 {b.HarvestShare * 100:F0}%（残りはその他）");
     Console.WriteLine($"金本位の強制離脱（兌換停止）: 総{b.GoldSuspensions}回（うちカバー率割れ {b.GoldCoverSuspensions}回）・発生試合 {b.GoldSuspensionMatches}/{b.N}");   // GoldCoverMin有効化2026-07-10
     Console.WriteLine($"国家の出入り: 生まれた国 {b.BornNations}　消えた国 {b.RemovedNations}　変名（統一/formable） {b.Formations}回　内戦分裂 {b.CivilWarSplits}回");
     if (b.WorldOutputMeans is { Count: > 0 } wom)   // (2239) 世界の実質の産出＝その年末に居る全ての国の和（参照価格換算の年額）・届いた種の平均
@@ -887,7 +886,7 @@ Console.WriteLine($"〇 完走(保存則): 合格 — {met.Year}年まで保存�
 // --- 各国の指標 ---
 Console.WriteLine($"{"国",-10}{"満足",6}{"床%",6}{"天井%",6}{"中間%",6}{"都市%",6}{"識字",6}{"植民地",6}");
 foreach (var n in met.Nations)
-    Console.WriteLine($"{n.Name,-10}{n.MeanSatisfaction,6:F2}" +
+    Console.WriteLine($"{n.Name,-10}{n.MeanNeedFill,6:F2}" +
                       $"{n.PriceFloorFrac * 100,6:F0}{n.PriceCeilFrac * 100,6:F0}{n.PriceMidFrac * 100,6:F0}" +
                       $"{n.UrbanShare * 100,6:F0}{n.MeanLiteracy,6:F2}{n.Colonies,6}");
 

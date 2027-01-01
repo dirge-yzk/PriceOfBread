@@ -13,7 +13,6 @@ public class AlertCatalogFormatTests
         ["ev_depression"] = [0.25],
         ["ev_recession"] = [0.12],
         ["ev_famine"] = [0.7],
-        ["ev_credit_heat"] = [0.9],
         ["ev_austerity"] = [],
         ["ev_austerity_end"] = [],
         ["ev_devaluation"] = [],

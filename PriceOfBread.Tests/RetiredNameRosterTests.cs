@@ -22,6 +22,7 @@ public class RetiredNameRosterTests
         ("DeletedPortCongestionTarget", new Regex(@"\b(PortCongestionTarget)\b", RegexOptions.Compiled), "2026-12-29", "線 fx/shipshare（〈AI の推奨・確認待ち〉・設計 root1229_shipshare.md §15）：港の投資の門の閾値（州の律速率 0.9 未満）を消した＝門は〈国の船が尽きて荷の通らない州が国に在る〉と〈この港に待つ荷が残る〉の 2 つ（Transport.PortHelps）"),
         ("DeletedWaterBudget", new Regex(@"\bInfraBudgetScale\b", RegexOptions.Compiled), "2026-12-29", "名簿 444・線 fx/waterbudget（設計 root1229_waterbudget 版 2・〈AI の推奨・確認待ち〉）：残りの歳入の 15% を人口の割合で州の水道へ配っていた係数。水の予算は、行政と同じ使えるお金から、必要 1 単位あたり同じ額で立てる（Fiscal.WaterBudget）。"),
         ("DeletedSupplyShip", new Regex(@"\b(ColonialShipBurden|OccupiedShipCapacity|LastColonialUpkeepPerMonth|ColonialUpkeep|claimColonialUpkeepPerMonth|LandBurdenEnd)\b|landShipBurdenAdded(Index|LandCount)\b|land(5y|20y|\{y\}y)ShipPerMonth\b", RegexOptions.Compiled), "2026-12-29", "線 fx/supplyship（〈AI の推奨・確認待ち〉・設計 root1229_seahaul.md 版 2 の段 1）：荷を積まない植民地の補給の船（負担が船の目標と使える船に掛かる）と、国庫が買う燃料・費目〈植民地の維持〉・計器の実の負担の列を消した＝本国と植民地の荷は清算がもう海の荷として船を使わせている。AI の土地の損得の見込み（Colonial.ShipBurdenOf）だけが残る"),
+        ("DeletedOh2426", new Regex(@"\b(FinancialHeat|FinancialHeatHot|OverheatFragility|OverheatFragilityThreshold|HeatClampMax|PolicyRateHeatLow|PolicyRateAtHeatLow|PolicyRateHeatHigh|PolicyRateAtHeatHigh|HeatPeak|HeatPeakDecay|OverheatMark|OverheatDepressions|OverheatShare|_prevHeatHot|heatHot)\b|(?:\\t|\b)heatQ\b|\b(?:[bB]ank|dbank)[!?]?\.Heat\b", RegexOptions.Compiled), "2026-12-21", "台帳 A134・名簿 478・393・00一覧の 0 の 471・(2426) c387oh（〈AI の推奨・確認待ち〉）：金融の過熱度（貸し÷投資家の前の月の所得から出る上限）を欄・係数・AI の金利の直線・恐慌の原因の分け・計器の列・知らせごと消した＝所得の落ちは貸しの上限だけを通る"),
         ("DeletedRs2374", new Regex(@"\b(PreTightenHeatFrac|PreTighteningInterestRate|OverheatHeatThreshold|TighteningInterestRate|NeutralInterestRate)\b", RegexOptions.Compiled), "2026-12-28", "00一覧の 0 の 463・(2374) c374rs（〈AI の推奨・確認待ち〉）：AI の政策金利の目標を過熱度の境で 0.22→0.32→0.45 と跳ばせる段の定数と、予防の引き締めの割合の係数＝目標は過熱度に比例する 1 本の直線"),
         ("DeletedPanicBuy", new Regex(@"\b(PanicBuyWeight|SelfPanMax)\b", RegexOptions.Compiled), "2026-12-29", "線 fx/towngate3（〈AI の推奨・確認待ち〉・設計 root1228_towngate.md §14・腕 arms56）：棚が目標の 1/4 を切ると主食の欲しい量を最大 1.5 倍にする固定の倍（買い占め）を、係数・食の混ざりの頭の配列・計器の写しごと消した＝欲しい量は人数の必要だけから決まる。"),
         ("DeletedTownGate", new Regex(@"\b(FamineMigrationFillGate|MigrationTemperature|MigrationValues|MigrationValueRow)\b", RegexOptions.Compiled), "2026-12-28", "線 fx/towngate（〈AI の推奨・確認待ち〉・設計 root1228_towngate.md）：農村→町の移りの、食の充足 0.8 の門と、門の月に町から村へ戻す値打ちの式（現金＋自給−家賃）と、所得の差を割る名目の 0.15 を消した。町の人数の目標は、行きたい人数と、町の今月の稼ぎで養える人数の足りない側（PopDecision.MonthlyFlow）。"),
@@ -64,7 +65,7 @@ public class RetiredNameRosterTests
             RegexOptions.Compiled), "2026-10-16（二重計上の裁定）・2026-12-02", "記憶 pob-abstract-scalar-abolition-2026-10-16（工業化度は既裁定）・台帳 A016"),
         ("WarExhaustion", new Regex(@"\bWarExhaustion\b", RegexOptions.Compiled), "2026-11-25（厭戦の 2 段の廃止）", "台帳 B014・記憶 pob-smoothing-units-quarterly-2026-11-25"),
         ("MilWar", new Regex(@"\bMilWar\b", RegexOptions.Compiled), "2026-10-16", "記憶 pob-abstract-scalar-abolition-2026-10-16「厭戦状態は戦争の傷により表現できるので二重計上」"),
-        ("Satisfaction", new Regex(@"\bSatisfaction\b", RegexOptions.Compiled), "2026-11-25", "台帳 B018・記憶 pob-discontent-militancy-split-2026-11-25"),
+        ("Satisfaction", new Regex(@"\b(Satisfaction|MeanSatisfaction)\b", RegexOptions.Compiled), "2026-11-25", "台帳 B018・記憶 pob-discontent-militancy-split-2026-11-25"),
         ("EffectiveCorruption", new Regex(@"\bEffectiveCorruption\b", RegexOptions.Compiled), "2026-09-08（10-16 に再確認）", "記憶 pob-abolish-corruption-and-decay-scalars・pob-abstract-scalar-abolition-2026-10-16"),
         ("LastBlockadeRisk", new Regex(@"\bLastBlockadeRisk\b", RegexOptions.Compiled), "2026-12-02", "台帳 A015「海上封鎖の危険の値 削除で」"),
         ("EraFactor", new Regex(@"\bEraFactor\b", RegexOptions.Compiled), "不明", "TechLevelRemovalTests 段4（時代係数・旗 EraOff は (843) で焼き込み）に出る名。作者の裁定の日は台帳・記憶に見つからない"),
@@ -177,6 +178,9 @@ public class RetiredNameRosterTests
         ("DeletedOverbuy", new Regex(@"\b(BuyPriceQty|powLp2|GoodsYAmp|AmpOf)\b", RegexOptions.Compiled), "2026-12-29", "線 fx/overbuy（〈AI の推奨・確認待ち〉）：買い手の量の〈値段は着値の単価で止まる〉と置いた式を消し、売る月の値段の先読み（MarketFlow.Ahead）へ替えた・値段の歩みの書き直しで使わなくなった関数 2 つ"),
         ("DeletedPu2379", new Regex(@"\b(CreditRating|CreditDebtTerm|CreditFxTerm|CreditBondTerm)\b", RegexOptions.Compiled), "2026-12-29", "名簿 477（〈AI の推奨・確認待ち〉）・(2379) c375pu：World に写していた外資信用の評点と内訳の 4 欄＝盤から CapitalMarket.CreditOf で読む（状態を持たない）"),
         ("DeletedLf2378", new Regex(@"\b(TransportTargetPerPop|PreRailCapacity|InlandRailAfterDecay|NearestPortDistanceKm|LastTransportCap|LandFreightPrice|LandFreightServed|RailCostIndex|PortHaulKm)\b", RegexOptions.Compiled), "2026-12-06", "名簿 495・244（作者 12-06「固定倍率は全て消す予定」・ほかは〈AI の推奨・確認待ち〉）・(2378) c375lf：船の容量は海の荷だけを縛る。人口×0.08 の陸の容量・港までの距離の割り引き・通る割合から作る陸の運賃の値段・港までの距離の控えと、陸の荷も縛っていた州の容量の欄を消した。陸の荷は LastLandPotential・LastLandHaul"),
+        ("DeletedPu2427Mil", new Regex(@"\b(MilLoss|MilFamine)\b", RegexOptions.Compiled), "2026-12-21", "名簿 473・(2427) c387pu：闘争度の目標の内訳の写し Pop の 2 欄を消した＝読み手は Politics.MilitancyTargetTerms を今の盤面で呼ぶ。"),
+        ("DeletedPu2427Sat", new Regex(@"\b(FarmerSatisfaction|WorkerSatisfaction)\b", RegexOptions.Compiled), "2026-11-25", "名簿 14・台帳 B018・(2427) c387pu：四半期の記録 TurnSnapshot の満足度の名の 2 欄を消した（読み手は試験の記録の行だけ）。"),
+        ("DeletedCl2431", new Regex(@"\bCompostLivestockInput\b", RegexOptions.Compiled), "2027-01-01", "(2431) c388rfp 台帳 A128（〈AI の推奨・確認待ち〉）：堆肥の畜産の量を Catalog.OpenRecipes の堆肥の行（1.25）へ一本化し、係数を消した＝作り手も参照の値段の式も表を読む"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。
@@ -213,13 +217,6 @@ public class RetiredNameRosterTests
         ("WarExhaustion", "App", "ViewModels/GameViewModel.Refresh.cs", 2),   // uifix3：調停の理由「厭戦」に自国の値を添える（作者の指摘 20・2026-12）＝旗 WarExitFromCapacity 0 の間だけ読む
 
 
-        ("Satisfaction", "SimCore", "Model.cs", 1),
-        ("Satisfaction", "SimCore", "SelfPlay.cs", 1),   // (2337) c366pu 名簿 14：NationStanding.Satisfaction の欄を消した（2→1）
-        ("Satisfaction", "Runner", "PlayHarness.cs", 2),
-        ("Satisfaction", "App", "SeriesStore.cs", 1),
-        ("Satisfaction", "App", "ViewModels/GameViewModel.Pop.cs", 1),
-        ("Satisfaction", "App", "ViewModels/GameViewModel.cs", 1),
-        ("Satisfaction", "Display", "PopTables.cs", 4),
 
 
 

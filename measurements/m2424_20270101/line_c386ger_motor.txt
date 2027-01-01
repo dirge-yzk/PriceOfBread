@@ -1,0 +1,14 @@
+94266
+quarter [7.0, 663.0, 94266]
+year [1785.0, 1949.0, 94266]
+decade [1880.0, 1880.0, 94266]
+engineerPerMonth [0.0, 0.0, 0]
+techTerm [0.0, 0.0, 0]
+knownFlag [0.0, 0.0, 0]
+needTerm [0.0, 0.0, 0]
+replaced [0.2085015853, 0.6527521642, 94266]
+cost [-1.0, -1.0, 94266]
+worldEngineerPerMonth [0.0, 0.0, 0]
+worldShare [nan, nan, 94266]
+ownLaborPerMonth [131.6634134, 1155660.32, 94266]
+{'kind': {'T'}, 'nation': {'イギリス', 'フランス', '日本', 'アメリカ'}, 'row': {'電動機'}}

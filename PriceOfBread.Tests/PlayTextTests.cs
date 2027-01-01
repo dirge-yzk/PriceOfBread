@@ -177,12 +177,11 @@ public class PlayTextTests
     }
 
     [Fact]
-    public void 銀行の行は貸しの残高と金融過熱度を出す()
+    public void 銀行の行は貸しの残高だけを出す()
     {
         var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
         var line = PlayText.BankLine(w);
-        Assert.StartsWith("銀行と信用： 貸しの残高 ", line);
-        Assert.Contains("金融過熱度 ", line);
+        Assert.Equal($"銀行と信用： 貸しの残高 {w.Bank!.Loans.Value:N0}", line);
     }
 
     [Fact]

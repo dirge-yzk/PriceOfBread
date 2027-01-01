@@ -38,6 +38,7 @@ public class MilitancyLossFamineTests
         foreach (var r in a.Regions) if (r.Rule.Length == 4) r.Rule[2] = 0.1;
         foreach (var r in b.Regions) if (r.Rule.Length == 4) r.Rule[2] = 0.3;
         Assert.False(a.AtWarNow); Assert.False(b.AtWarNow);
+        var ta = MilTerms.Of(a); var tb = MilTerms.Of(b);
         Politics.Step(a, a.Coef); Politics.Step(b, b.Coef);
         var pa = a.AllPops().ToList(); var pb = b.AllPops().ToList();
         Assert.Equal(pa.Count, pb.Count);
@@ -45,10 +46,10 @@ public class MilitancyLossFamineTests
         for (int i = 0; i < pa.Count; i++)
         {
             if (pa[i].Size <= 1e-9) continue;
-            Assert.Equal(0.5 * 0.1, pa[i].MilLoss, 12);
-            Assert.Equal(0.5 * 0.3, pb[i].MilLoss, 12);
-            Assert.Equal(3.0 * pa[i].MilLoss, pb[i].MilLoss, 12);
-            Assert.Equal(pb[i].MilLoss, pb[i].Militancy, 12);   // 闘争度＝目標＝喪失（飢え 0）
+            Assert.Equal(0.5 * 0.1, ta[pa[i]].Loss, 12);
+            Assert.Equal(0.5 * 0.3, tb[pb[i]].Loss, 12);
+            Assert.Equal(3.0 * ta[pa[i]].Loss, tb[pb[i]].Loss, 12);
+            Assert.Equal(tb[pb[i]].Loss, pb[i].Militancy, 12);   // 闘争度＝目標＝喪失（飢え 0）
             n++;
         }
         Assert.True(n > 50, $"対照：見た POP {n}");
@@ -70,21 +71,24 @@ public class MilitancyLossFamineTests
         bool Mass(Pop p) => !p.Closed && !p.IsSoldier && !p.IsModernElite;
 
         // 平時：0
+        var peace = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
-        foreach (var p in w.AllPops()) Assert.Equal(0.0, p.MilLoss);
+        foreach (var p in w.AllPops()) { Assert.Equal(0.0, peace[p].Loss); Assert.Equal(0.0, p.Militancy); }   // (2432) 政治の歩そのものの戦時の読み（闘争度＝目標）
         // 戦時：大衆の層だけ 4×州の兵÷(兵＋庶民)
         Calm(w);
         sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = foe, Score = 0.0 });
         Assert.True(w.AtWarNow);
         var expect = new List<double>();
         foreach (var r in w.Regions) { double sh = Share(r); foreach (var p in r.Pops) expect.Add(Mass(p) ? 4.0 * sh : 0.0); }
+        var war = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
         int i = 0, mass = 0;
         foreach (var r in w.Regions)
             foreach (var p in r.Pops)
             {
-                Assert.Equal(expect[i++], p.MilLoss, 12);
-                if (Mass(p) && p.MilLoss > 0.1) mass++;
+                Assert.Equal(Math.Min(1.0, expect[i]), p.Militancy, 12);   // (2432) 闘争度＝目標（飢え 0）
+                Assert.Equal(expect[i++], war[p].Loss, 12);
+                if (Mass(p) && war[p].Loss > 0.1) mass++;
             }
         Assert.True(mass > 20, $"対照：徴兵の項が立った大衆の POP {mass}");
         // 復員：兵が庶民へ戻る（戦時のまま）＝0
@@ -94,8 +98,9 @@ public class MilitancyLossFamineTests
             Pop? back = null; foreach (var p in r.Pops) if (Mass(p)) { back = p; break; }
             foreach (var p in r.Pops) if (p.IsSoldier && back is not null) { back.Size += p.Size; p.Size = 0; }
         }
+        var back2 = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
-        foreach (var p in w.AllPops()) Assert.Equal(0.0, p.MilLoss);
+        foreach (var p in w.AllPops()) { Assert.Equal(0.0, back2[p].Loss); Assert.Equal(0.0, p.Militancy); }
     }
 
     [Fact]
@@ -105,13 +110,14 @@ public class MilitancyLossFamineTests
         w.Polity = Polity.Absolutist;
         foreach (var p in w.AllPops()) { p.Consciousness = 0.95; p.Literacy = 0.95; }   // 旧の規則なら法の隔たりの項が立つ盤面（意識×識字×(1−声)×距離）
         Assert.False(w.AtWarNow);
+        var terms = MilTerms.Of(w);
         Politics.Step(w, w.Coef);
         int n = 0;
         foreach (var p in w.AllPops())
         {
             if (p.Size <= 1e-9) continue;
-            Assert.Equal(0.0, p.MilLoss);
-            Assert.Equal(0.0, p.MilFamine);
+            Assert.Equal(0.0, terms[p].Loss);
+            Assert.Equal(0.0, terms[p].Famine);
             Assert.Equal(0.0, p.Militancy);   // 目標＝Clamp01(喪失＋飢え)＝0・速さ 1
             n++;
         }

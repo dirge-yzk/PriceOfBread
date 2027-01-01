@@ -2,7 +2,7 @@
 
 public sealed record NationMetrics(
     string Name,
-    double MeanSatisfaction,
+    double MeanNeedFill,
     double PriceFloorFrac,
     double PriceCeilFrac,
     double PriceMidFrac,
@@ -77,7 +77,7 @@ public static class Metrics
             }
             nations.Add(new NationMetrics(
                 w.Region.Name,
-                NationalScore.MeanSatisfaction(w),
+                NationalScore.MeanNeedFill(w),
                 ng > 0 ? (double)floor / ng : 0,
                 ng > 0 ? (double)ceil / ng : 0,
                 ng > 0 ? (double)mid / ng : 0,

@@ -692,7 +692,6 @@ public sealed class World
         MoneyStock broad = BroadMoney;   // 全州の貯蓄の和は 1 回だけ求める（分子 BaseMoney と同じ式＝広義＋国庫−与信）
         return broad.Value > 1e-9 ? (broad + Treasury - OutstandingLoans) / broad : 1.0;
     }
-    public double FinancialHeat => Bank?.Heat ?? 0.0;   // 金融過熱度（恐慌の予兆ゲージ・ガラス箱）
 
     // --- 国庫・財政（§9-F／§6.2・段4b）---
     public bool FiscalEnabled { get; internal set; }
@@ -1023,7 +1022,7 @@ public sealed class World
     // 空＝対象外。〔履歴 World.cs#194〕
     public string RumpParentName = "";
     // 貿易路×メディアで広がる（MultiNationSim.StepDiffusion＝国の組の取引の割合×両国の媒体×放射の強さ〔思想＝持つ人の割合・制度＝解禁済みなら1〕の積み上げ）。〔履歴 World.cs#195〕
-    public double[] SpreadReach = new double[Discovery.SpreadRows.Length];
+    public double[] SpreadReach = new double[Discovery.ReachSlots];   // 思想の行の後ろに、本で伝わる製法の行（知っている国が 1 で放つ）
     public int RumpLowQuarters;
     public double PendingForeignBorrow;   // ★§1-4（Fiscal.cs の借入で外国の資本家の取り分があるときだけ書かれる）：今四半期の対外借入元本＝四半期末に他国資本家から対称控除される待ち行列
     public void LogAdd(EventForm form, int year, EventRef[] refs, params object?[] args) => PendingLog.Add(form, year, refs, args);

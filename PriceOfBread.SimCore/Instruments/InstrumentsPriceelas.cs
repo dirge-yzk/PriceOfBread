@@ -9,7 +9,7 @@ namespace PriceOfBread.SimCore;
 public static partial class Instruments
 {
     // 列の意味：clearRows＝清算の行の数・sellerRows＝着値が値段以下の売り手が居た行（取引・枠切れ・予算・量の小ささで終わった行。売れる量 0 の売り手だけの行は含めない）・
-    // shortRows＝輸入を引く前の、州の清算の足りない量（m.LastShortage＝需要−前の在庫−今月の産出の正の部分）が正の行・dealtRows＝手取りのある行・pairs＝組の数・
+    // shortRows＝輸入を引く前の、州の清算の足りない量（m.LastShortage＝注文−前の在庫−今月の産出の正の部分・(2430) 食の財は 1 回目の注文から数える＝m2429 までの食の行と直に比べない）が正の行・dealtRows＝手取りのある行・pairs＝組の数・
     // yZeroRows＝売れる量 0 の売り手だけの行（着値が値段以下の売り手は居たが、全て売れる量 0 で外れ、取引なしで終わった行）。
     internal const string PeHeaderText = "year\tnation\tgood\thhRows\thhBoundRows\thhVal\thhElasW\thhFoodNoTVal\tothVal\tdemMoney\tratioLe1\tratio1to2\tratio2to10\tratioGt10\tratioNoSupply\toscVal\triseVal\tclearRows\tsellerRows\tshortRows\tdealtRows\tpairs\tyZeroRows\thhCornerVal";
     internal const string PebHeaderText = "year\tnation\tpopMonths\tsumB0\tsumBring\tcntLe05\tcnt05to1\tcnt1to15\tcnt15to2\tcntGt2\tbw0Le05\tbw05to1\tbw1to15\tbw15to2\tbwGt2";

@@ -38,11 +38,12 @@ public class DiscontentReaderTests
     public void 闘争度の目標に生活の項は入らず_不満度の前クランプは落差の0_25に合う()
     {
         // (1984) 線 c285m2：旧の番人は〈法の項の欄 MilVoice が 0〉で生活の項の不在を見ていた（法の項は消した）。同じ性質を、落差 0.25 と 0 の 2 つの盤面で
-        //   闘争度の目標の 2 項（MilLoss・MilFamine）がビットで同じ＝生活の失望を読まない、で見る（㉜ の改め・事前登録 measurements/m1984_20261217_prereg_m2.txt）。
+        //   闘争度の目標の 2 項（喪失・飢え）がビットで同じ＝生活の失望を読まない、で見る（㉜ の改め・事前登録 measurements/m1984_20261217_prereg_m2.txt）。
         var w = Board(drop: 0.25); var w0 = Board(drop: 0.0);
         var c = w.Coef;
         var before = new Dictionary<Pop, double>();
         foreach (var p in ActivePops(w)) before[p] = Politics.Discontent(w, c, p);
+        var terms = MilTerms.Of(w); var terms0 = MilTerms.Of(w0);
         Politics.Step(w, c); Politics.Step(w0, w0.Coef);
         var a = ActivePops(w).ToList(); var z = ActivePops(w0).ToList();
         Assert.Equal(a.Count, z.Count);
@@ -51,8 +52,8 @@ public class DiscontentReaderTests
         {
             if (!before.TryGetValue(a[i], out double d0)) continue;   // Step の中で生まれた POP は比べない
             n++;
-            Assert.Equal(z[i].MilLoss, a[i].MilLoss);   // 喪失の項は生活の失望を読まない（ビット一致）
-            Assert.Equal(z[i].MilFamine, a[i].MilFamine);
+            Assert.Equal(terms0[z[i]].Loss, terms[a[i]].Loss);   // 喪失の項は生活の失望を読まない（ビット一致）
+            Assert.Equal(terms0[z[i]].Famine, terms[a[i]].Famine);
             Assert.Equal(d0, c.WantWeight * 0.25, 12);   // 不満度は生活の項を持つ（クランプの内）
         }
         Assert.True(n > 50, $"比べた POP が少ない {n}");
@@ -72,6 +73,7 @@ public class DiscontentReaderTests
         var w0 = Make(0.9); var w1 = Make(0.0);
         var pre = new List<double>();
         foreach (var p in ActivePops(w0)) pre.Add(Politics.Discontent(w0, w0.Coef, p));
+        var terms0 = MilTerms.Of(w0); var terms1 = MilTerms.Of(w1);
         Politics.Step(w0, w0.Coef); Politics.Step(w1, w1.Coef);
         var a = ActivePops(w0).ToList(); var b = ActivePops(w1).ToList();
         Assert.Equal(a.Count, b.Count);
@@ -79,8 +81,8 @@ public class DiscontentReaderTests
         int seen = 0;
         for (int i = 0; i < a.Count; i++)
         {
-            Assert.Equal(b[i].MilLoss, a[i].MilLoss);
-            Assert.Equal(b[i].MilFamine, a[i].MilFamine);
+            Assert.Equal(terms1[b[i]].Loss, terms0[a[i]].Loss);
+            Assert.Equal(terms1[b[i]].Famine, terms0[a[i]].Famine);
             Assert.Equal(0.0, pre[i]);   // 既定の不満度は政治の項を読まない（落差 0＝0）
             if (a[i].Consciousness > 0.5) seen++;
         }
@@ -98,9 +100,9 @@ public class DiscontentReaderTests
         {
             switch (i++ % 3)
             {
-                case 0: p.LivingRef = p.Satisfaction + 1.0; p.Militancy = 0.2; hi += p.Size; break;
-                case 1: p.LivingRef = p.Satisfaction + 0.625; p.Militancy = 0.5; mid += p.Size; break;
-                default: p.LivingRef = p.Satisfaction + 0.25; p.Militancy = 0.8; lo += p.Size; break;
+                case 0: p.LivingRef = p.NeedFill + 1.0; p.Militancy = 0.2; hi += p.Size; break;
+                case 1: p.LivingRef = p.NeedFill + 0.625; p.Militancy = 0.5; mid += p.Size; break;
+                default: p.LivingRef = p.NeedFill + 0.25; p.Militancy = 0.8; lo += p.Size; break;
             }
         }
         Assert.True(hi > 0 && mid > 0 && lo > 0);

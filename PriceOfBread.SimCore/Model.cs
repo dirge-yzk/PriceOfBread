@@ -100,7 +100,6 @@ public sealed class Pop
     internal double CargoRoom => Math.Max(0.0, (_savings - Debt).Value);   // 商人の居ない州で、この層が引き受けられる荷の代金＝貯蓄−借り（手形を振り出しても返しても変わらない）
     public MoneyStock BondHoldings;
     public double NeedFill => NeedTotal > 1e-9 ? PoliticalQuantities.Clamp01(NeedMet / NeedTotal) : 1.0;   // (1746) 充足の比（不満度の材料だけが読む・旧の欄 Satisfaction の書き手 EconomyStep と同じ式）
-    public double Satisfaction => NeedFill;   // (1746) 画面と Runner の読み口だけ（SimCore の判断は読まない・台帳 B018）
     public double Literacy;
     public double Consciousness;
     public double Militancy;
@@ -128,9 +127,6 @@ public sealed class Pop
     public double[] Ages = StdAges();
     public Share ChildLaborRate;
     public Share CoreEthnicShare = new Share(1.0);
-
-    public double MilLoss;   // (1984) 闘争度の目標の喪失の項（少数派＋外国の支配＋徴兵）＝表示と計器の内訳（旧 MilVoice・MilNation）
-    public double MilFamine;
 
     public double RemainingBudget;
     public double GoodDemand;

@@ -26,6 +26,7 @@ public class SubsidyDependenceRemovedTests
         for (int i = 0; i < r.Producers.Count; i++) if (LaborFactory(r.Producers[i])) { p = i; break; }
         Assert.True(p >= 0, "対照：労働を買う民間の工場が盤面に無い");
         foreach (var s in r.Producers) s.SubsidyRate = new Share(0.0);
+        r.Producers[p].Output = r.Producers[p].Capacity;   // (2431) c388rfp 軌道に依る前提の直し（Assert・12 か月・種・工場の選びは同じ）：赤字の産出は月 15% ずつ縮み 1 を切ると止まる＝赤字の月の数は開幕 1 か月の産出（鉄 14.2→3.1）で決まっていた。出発の産出を盤面で能力に置く
         return (sim, p);
     }
 

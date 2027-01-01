@@ -159,7 +159,7 @@ public class ConsumableFillByNeedTests
         // 盤：財布の厚い運動が弾薬と馬を満額買い、銃と大砲の市場は空＝充足は 0.391 と武器庫の分
         Pop payer = r.Pops.Where(p => !p.Closed && !p.IsModernElite && !p.IsSoldier).OrderByDescending(p => p.Size).First();
         foreach (var p in r.Pops) p.Militancy = 0;
-        payer.Militancy = 0.9; payer.LivingRef = payer.Satisfaction + 1.125;
+        payer.Militancy = 0.9; payer.LivingRef = payer.NeedFill + 1.125;
         payer.SetSavings(1e9);
         var (bloc, ideo) = FactionSnapshot.BlocIdeo(payer);
         var f = new FactionState { Region = r, Bloc = bloc, Ideo = ideo, Size = payer.Size, FightHeads = payer.Size, AvgMilitancy = 0.9, Cohesion = 1.0 };

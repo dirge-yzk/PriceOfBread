@@ -1,0 +1,123 @@
+===== table.txt
+行	期待	旧	新
+List<int> Help() {	宣言	読む	読む
+int[] Help() {	宣言	読む	読む
+string? Help() {	宣言	読む	読む
+Dictionary<int,int> Help() {	宣言	読む	読む
+_T Help() {	宣言	読む	読む
+System.String Help() {	宣言	読む	読む
+List<(int,int)> Help() {	宣言	読む	読む
+(int,int)[] Help() {	宣言	読む	読む
+Discovery.Terms[] Help() {	宣言	読む	読む
+var q = k switch { 1 when n > Help() => 1, _ => 2 };	宣言でない	読む	読まない
+var q = k switch { 1 when n < Help() => 1, _ => 2 };	宣言でない	読む	読まない
+var q = k switch { 1 when n> Help() => 1, _ => 2 };	宣言でない	読む	読まない
+var q = k switch { 1 when Help() => 1, _ => 2 };	宣言でない	読まない	読まない
+var q = k switch { 1 and Help() => 1, _ => 2 };	宣言でない	読まない	読まない
+var q = k switch { 1 or Help() => 1, _ => 2 };	宣言でない	読まない	読まない
+var q = k switch { 1 is Help() => 1, _ => 2 };	宣言でない	読まない	読まない
+var q = k switch { 1 in Help() => 1, _ => 2 };	宣言でない	読まない	読まない
+var q = k switch { 1 when n <> Help() => 1, _ => 2 };	宣言でない	読む	読まない
+Dictionary<string, string> Help() {	宣言	読む	読む
+return Help();	宣言でない	読まない	読まない
+if (ok) Help();	宣言でない	読まない	読まない
+if (ok) Help() {	宣言でない	読まない	読まない
+void Help() {	宣言	読む	読む
+int Help() => 1;	宣言	読む	読む
+===== mut.done.log
+== 対の確かめを外す(語の中の対と山かっこの余りの両方)
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\EventRecordTests.cs(292,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.anal
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\EventRecordTests.cs(304,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.anal
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\EventRecordTests.cs(308,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.ana
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\EventRecordTests.cs(335,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.ana
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\TestplayTextTests.cs(70,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.ana
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\Sq1594FastPathTests.cs(23,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.an
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\Sq1594FastPathTests.cs(27,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.a
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\MatchTallyTests.cs(46,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyz
+== 記号頭の許しを外す
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\TestplayTextTests.cs(70,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.ana
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\Sq1594FastPathTests.cs(23,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.an
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\Sq1594FastPathTests.cs(27,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.a
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\MatchTallyTests.cs(46,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyz
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\MatchTallyTests.cs(46,45): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analy
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\MatchTallyTests.cs(46,83): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analy
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\MatchTallyTests.cs(71,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analy
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\MatchTallyTests.cs(73,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyz
+== 頭の縛りを外す
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\EventRecordTests.cs(292,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.anal
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\EventRecordTests.cs(304,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.anal
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\EventRecordTests.cs(308,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.ana
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\EventRecordTests.cs(335,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.ana
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\MatchTallyTests.cs(46,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyz
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\MatchTallyTests.cs(46,45): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analy
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\MatchTallyTests.cs(46,83): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analy
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\MatchTallyTests.cs(71,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analy
+===== mut2.done.log
+== 対の確かめを外す(語の中の対と山かっこの余りの両方)
+[xUnit.net 00:00:02.21]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M19_型の語でない語の後ろの式は局所関数の宣言と読まない [FAIL]
+失敗!   -失敗:     1、合格:    21、スキップ:     0、合計:    22、期間: 975 ms - PriceOfBread.Tests.dll (net10.0)
+== 記号頭の許しを外す
+[xUnit.net 00:00:04.41]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M19_型の語でない語の後ろの式は局所関数の宣言と読まない [FAIL]
+失敗!   -失敗:     1、合格:    21、スキップ:     0、合計:    22、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== 頭の縛りを外す
+[xUnit.net 00:00:02.52]     PriceOfBread.Tests.InstrumentsCollectionGuardTests.M19_型の語でない語の後ろの式は局所関数の宣言と読まない [FAIL]
+失敗!   -失敗:     1、合格:    21、スキップ:     0、合計:    22、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+===== mut3.done.log
+== Fiscal.cs:85 目標の段
+[xUnit.net 00:00:04.80]     PriceOfBread.Tests.FiscalTests.行政費の請求は目標でなく今の段を読む [FAIL]
+失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+Updated 1 path from the index
+== PlayFacts 州別の分母を州の全人口へ
+[xUnit.net 00:00:07.41]     PriceOfBread.Tests.PlayHarnessTests.失業の節は置いた失業率から手で数えた失業者と率を出す [FAIL]
+失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 6 s - PriceOfBread.Tests.Ui.dll (net10.0)
+Updated 1 path from the index
+===== st1.done.log
+C1 合成の入力（第 1 段）：通る
+C1 合成の入力（第 2 段）：通る
+C1 封鎖が全て 0 の入力：通る
+C1 閾値の食い違う入力で止まる：通る
+C1 第 2 段の表が無いとき UNREAD は 3 行のまま：通る
+C4 決定性（2 回・種の順・並列の数・第 1 段と第 2 段）：通る
+C5 限界の申告：通る
+C2 突然変異（赤になれば合格）：
+  law_inv        ①                            赤(合格) 第1段入力=赤・第2段入力=赤 ｜欠け 1 参政権|段3
+  ye_off         ①②③⑤⑥(年末の断面揃え)               赤(合格) 第1段入力=赤・第2段入力=赤 ｜欠け 6 N1
+  r2_off         ①R2                          赤(合格) 第1段入力=赤・第2段入力=赤 ｜値違い 1 国有化:全て|段1 期待=2/記録 実際=6/先頭
+  r1_off         ①R1                          赤(合格) 第1段入力=赤・第2段入力=赤 ｜詳細に R1 が無い 1 最低賃金|段1
+  short_inv      ②                            赤(合格) 第1段入力=赤・第2段入力=通る ｜出てはいけない 2 N1|紙|short
+  floor_rel      ②(相対の床・noProd と glut の分離)    赤(合格) 第1段入力=赤・第2段入力=通る ｜出てはいけない 2 N1|塩|glut
+  chronic_years  ③(慢性の年数)                     赤(合格) 第1段入力=赤・第2段入力=赤 ｜出てはいけない 3 N5|Pa
+  pc_drop        ③Pc                          赤(合格) 第1段入力=赤・第2段入力=赤 ｜出てはいけない 3 N4|Pc|技師
+  pb_war         ③Pb                          赤(合格) 第1段入力=赤・第2段入力=赤 ｜出てはいけない 3 N3|Pb
+  key_one        ③⑤⑧(鍵の一般の段)                  赤(合格) 第1段入力=赤・第2段入力=赤 ｜欠け 3 *|Pa
+  d2_one         ④D2                          赤(合格) 第1段入力=赤・第2段入力=赤 ｜出てはいけない 4 D2|R3
+  d3_zero        ④D3                          赤(合格) 第1段入力=赤・第2段入力=赤 ｜出てはいけない 4 D3|N3
+  h2_one         ⑤H2                          赤(合格) 第1段入力=赤・第2段入力=赤 ｜出てはいけない 5 N3|H2
+  freeze_one     ⑥                            赤(合格) 第1段入力=赤・第2段入力=赤 ｜出てはいけない 6 N2
+  verb_one       ⑦                            赤(合格) 第1段入力=赤・第2段入力=通る ｜値違い 7 建設:重工業 期待=5/注視 実際=6/先頭
+  b2_inv         ⑧                            赤(合格) 第1段入力=赤・第2段入力=赤 ｜欠け 8 N1|B2farm
+  window_zero    ⑨(窓)                         赤(合格) 第1段入力=赤・第2段入力=赤 ｜値違い 9 N2 期待=3/先頭 実際=6/先頭
+  ev_defeat      ⑨敗戦                          赤(合格) 第1段入力=赤・第2段入力=赤 ｜値違い 9 N2 期待=3/先頭 実際=4/先頭
+  ev_civil       ⑨内戦                          赤(合格) 第1段入力=赤・第2段入力=赤 ｜値違い 9 N2 期待=3/先頭 実際=4/先頭
+  ev_epi         ⑨疫病                          赤(合格) 第1段入力=赤・第2段入力=赤 ｜値違い 9 N2 期待=3/先頭 実際=4/先頭
+  ev_collapse    ⑨崩壊                          赤(合格) 第1段入力=赤・第2段入力=赤 ｜値違い 9 N3 期待=0/見逃す 実際=1/先頭
+  fasc_last      ⑩                            赤(合格) 第1段入力=赤・第2段入力=赤 ｜⑩ MONSUM の値違い
+  hcode_off      ①(労働時間の番号→段の向き・3−番号)         赤(合格) 第1段入力=赤・第2段入力=通る ｜出てはいけない 1 労働時間|段1
+  denom_guard    ⑤(分母のガード)                    赤(合格) 第1段入力=赤・第2段入力=赤 ｜出てはいけない 5 N6|H1
+  lawchg_off     ⑥(法の変化の検出)                   赤(合格) 第1段入力=赤・第2段入力=赤 ｜出てはいけない 6 N2
+  b1_inv         ⑧B1(不等号)                     赤(合格) 第1段入力=赤・第2段入力=赤 ｜詳細に B1(≥50)40行 が無い 2 N1|ビール|pxHi
+  b1_excl_off    ⑧B1(②に載る物を除く規則)              赤(合格) 第1段入力=通る・第2段入力=赤 ｜出てはいけない 8 N1|ビール|B1hi
+  thr_swap       ②③⑤⑧(特定と一般の閾値の取り違え)          赤(合格) 第1段入力=赤・第2段入力=赤 ｜欠け 2 *|パン|short
+自己試験：全て通る
+===== scan.done.log（末尾）
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\TestplayTextTests.cs(70,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+  PriceOfBread.Tests -> D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\bin\Release\net10.0\PriceOfBread.Tests.dll
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests\bin\Release\net10.0\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+
+成功!   -失敗:     0、合格:   344、スキップ:     0、合計:   344、期間: 15 m 16 s - PriceOfBread.Tests.dll (net10.0)
+===== t1.done.log（末尾）
+D:\PoB_work\wt_c386tsm\PriceOfBread.Tests.Ui\bin\Release\net10.0\PriceOfBread.Tests.Ui.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+
+成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 3 s - PriceOfBread.Tests.Ui.dll (net10.0)

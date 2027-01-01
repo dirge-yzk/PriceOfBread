@@ -1760,7 +1760,7 @@ public static class EconomyStep
             if (twoL) { m.LastSold += scratch.S1; m.LastDemand += scratch.CycOrd; }   // (2061) 労働力の 1 段目の売りと注文を帳へ戻す
             if (p2 && coi == f2S + f2N - 1) p2Done = true;
             m.LastRation = new Share(p2 ? (scratch.F2CoreDem1[gi] + totalDemand > 1e-12 ? (scratch.F2CoreSold1[gi] + sold) / (scratch.F2CoreDem1[gi] + totalDemand) : (scratch.F2Avail1[gi] > 1e-12 ? 1.0 : 0)) : ration[gi]);   // 財別の配給率を記帳（生産タブの材別「供給:n%」が読む唯一の出所）。純記帳＝力学の読み手なし
-            m.LastShortage = p2 ? Math.Max(0, m.LastDemand - scratch.F2Avail1[gi]) : twoL ? Math.Max(0, totalDemand + scratch.CycOrd - available - scratch.S1) : Math.Max(0, totalDemand - available);   // (2061) 労働力は 2 段を合わせた注文と在庫
+            m.LastShortage = p2 ? ShortOf(m.LastShortage, m.LastDemand, scratch.F2Avail1[gi]) : twoL ? Math.Max(0, totalDemand + scratch.CycOrd - available - scratch.S1) : ShortOf(0, coreDemand + effDemand[gi], available);   // (2430) 食の財も 1 回目は注文の全部から数える（需要の欄 LastDemand は家計に届かない分を引いて記す＝そこから出すと、2 回目に別の食で済んだ分が消える）・(2061) 労働力は 2 段を合わせた注文と在庫
             // ※価格形成（在庫ギャップ＋需給フロー）は日次へ移譲（MarketFlow.StepDay）。〔履歴 EconomyStep.cs#272〕
         }
         {   // 台帳の締め〔履歴 EconomyStep.cs#273〕
@@ -2242,7 +2242,7 @@ public static class EconomyStep
             {
                 // 倒産中：採算回復 or 品薄（需要>供給＝数量ベース）なら操業再開。コブウェブで価格が希少性を反映しなくても数量で再開＝死のスパイラル防止・恐慌からの回復。
                 var rm = region.Markets[gi];
-                bool shortage = rm.LastShortage > 0;   // (1378)(1386) 同じ月の清算の足りない量（需要−前の在庫−今月の産出の正の部分）＝前の在庫で満たした月は品薄でない・NaN は品薄でない側
+                bool shortage = rm.LastShortage > 0;   // (1378)(1386) 同じ月の清算の足りない量（注文−前の在庫−今月の産出の正の部分・(2430) 食は 1 回目の注文から）＝前の在庫で満たした月は品薄でない・NaN は品薄でない側
                 if (margin > coef.FactoryReentryMargin || shortage) { s.Bankrupt = false; s.SmoothedMargin = 0; if (!eqS) s.Scale = coef.FactoryReentryScale; }   // FactoryReentryMargin〔履歴 EconomyStep.cs#349〕
             }
             // 免除は退出できない慢性赤字（肥料/甜菜糖/精密工作機械等＝倒産マージン割れで約200万生産者・月）の損失を資本家の負債（LossFinanced）へ垂れ流していた。〔履歴 EconomyStep.cs#350〕
@@ -3303,6 +3303,9 @@ public static class EconomyStep
         cUnit = mSum > 0 ? StapleCheapFill(region, sc, produced, n, mSum) : 0; sc.F2CheapUnit = cUnit > 0 ? cUnit : n > 0 ? pMin : 0;   // 詰める必要か在庫と産出が 0 の月の自給の値は籠の最も安い買い値・(1718) 州の市場の必要の和を安い順に詰めた費用÷詰めた量（籠の 8 財）
         return n;
     }
+
+    /// <summary>(2430) 清算の足りない量＝注文−在る量の正の部分。食の 2 回目は 1 回目に書いた量 before と比べて大きい方を取る＝同じ人の 2 度の注文を足さない。NaN はそのまま通す。</summary>
+    internal static double ShortOf(double before, double ordered, double available) => Math.Max(before, ordered - available);
 
     /// <summary>食の財の買い値＝市場の値段×買い手の楔。</summary>
     private static double FoodBuyerPrice(Region region, Coefficients coef, int id)

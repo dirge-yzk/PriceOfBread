@@ -113,7 +113,7 @@ def gen(root, stage2=False, blockade=True, bad_threshold=False, sub=None):
             rows.append((q, yr(q), 'N6', 1000, 1000 if q < 400 else 0.001, 0, 1, 0, 10, 0, 0, 0, 0, 0, 1.0))
         w(d, 'nation', s, H, rows)
         # ---- scalars_s
-        H = ['quarter', 'year', 'nation', 'polityCode', 'defeatShock', 'educationLaw', 'suffrage', 'censorship', 'nationalizedMaskCode']
+        H = ['quarter', 'year', 'nation', 'polityCode', 'defeatShock', 'educationLaw', 'suffrage', 'censorship', 'nationalizedMaskCode', 'workHoursLawCode']
         rows = []
         for n in NATIONS:
             for q in qs:
@@ -123,7 +123,9 @@ def gen(root, stage2=False, blockade=True, bad_threshold=False, sub=None):
                 suf = 1
                 if n == 'N2': suf = ((y - 1783) // 20) % 3
                 de = 0.5 if (n == 'N2' and s == 2 and q == 460) else 0.0
-                rows.append((q, y, n, pol, de, 2, suf, 0, 0))
+                # (2423) 労働時間の法の番号（8 時間 0・10 時間 1・12 時間 2・無制限 3）：N2 だけ 40 年ごとに 1 つ短くなる（3→2→1→0）。ほかは無制限のまま。読み手は 3−番号 で段にする
+                wh = 3 - min(3, max(0, (y - 1783) // 40)) if n == 'N2' else 3
+                rows.append((q, y, n, pol, de, 2, suf, 0, 0, wh))
         w(d, 'scalars', s, H, rows)
         w(d, 'labor', s, ['quarter', 'year', 'nation', 'lawCode', 'plainTinyPriceRegionShare', 'farmTinyPriceRegionShare'],
           [(q, yr(q), n, 0, 0.0, 0.9 if n == 'N1' else 0.0) for n in NATIONS for q in qs])

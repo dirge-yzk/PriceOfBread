@@ -901,7 +901,7 @@ public sealed class MultiNationSim
     /// <summary>
     /// 政府勝利＝反乱国の全州を親へ返還し国家を除去／反乱勝利＝同じ返還の後に政体変更の実行部（Politics.SettleRevolt＝旧経路の内戦の決着と同じ1本・革命の成就）。〔履歴 MultiNationSim.cs#104〕
     /// </summary>
-    private void StepDiffusion()
+    internal void StepDiffusion()   // internal＝番人 BookReachTests がこの 1 段だけを踏む
     {
         var c = _coef;
         if (!(c.DiffusionWeight > 0)) { Market.LastPairFlow = null; return; }
@@ -927,7 +927,7 @@ public sealed class MultiNationSim
             var nat = Ideologies.National(wr);
             for (int k2 = 0; k2 < prev[i2].Length; k2++)
             {
-                double src = Discovery.SpreadSource(wr, k2, nat);
+                double src = k2 < Discovery.SpreadRows.Length ? Discovery.SpreadSource(wr, k2, nat) : Discovery.BookSource(wr, k2);
                 if (src > prev[i2][k2]) prev[i2][k2] = src;
             }
         }
