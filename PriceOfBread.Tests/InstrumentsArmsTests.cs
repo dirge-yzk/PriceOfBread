@@ -84,11 +84,12 @@ public class InstrumentsArmsTests
 
     // (2297) 軌道に依る前提の直し：消耗品（弾薬・馬）の寄与は買った量（(2323) から必要の量まで）なので、戦時の行が平時の行と同じになるのは〈買える額が平時の必要に足りない〉国だけ。
     // その前提は基線の軌道で 3 国ともたまたま成り立っていた。戦時の行の額を平時の必要の額で切り、どの軌道でも同じ量を買う盤にする（Assert と許しは元のまま）。
-    private static double PeaceCost(Region cap, Coefficients c)
+    // (2443) px＝決算が使った首都の値段（財の番号ごと・試験が月末の日の歩の前に控える＝計器の控えを読まない）。
+    private static double PeaceCost(Region cap, Coefficients c, double[] px)
     {
         double cost = 0;
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
-            if (Array.IndexOf(c.FleetGoodIds, c.MilitaryGoods[b]) < 0) cost += cap.MilitaryScalePeace * c.MilitaryRates[b] * Discovery.GoodGate(cap, c.MilitaryGoods[b]) * Instruments.ArmsPx(cap, c.MilitaryGoods[b]);   // (2438) 決算が使った値段（四半期の末の値段は清算の後に歩いた物）
+            if (Array.IndexOf(c.FleetGoodIds, c.MilitaryGoods[b]) < 0) cost += cap.MilitaryScalePeace * c.MilitaryRates[b] * Discovery.GoodGate(cap, c.MilitaryGoods[b]) * px[c.MilitaryGoods[b]];   // (2438) 決算が使った値段（四半期の末の値段は清算の後に歩いた物）
         return cost;
     }
 
@@ -103,10 +104,13 @@ public class InstrumentsArmsTests
             var sim = new MultiNationSim(Configs(), Seed, _ => new UtilityAgent());
             sim.DiplomacyFrozen = true;
             Instruments.Phase(sim, Seed, "open"); sim.StartWarmup(); Instruments.Phase(sim, Seed, "warm");
-            for (int q = 0; q < 6; q++) sim.StepQuarter();
+            // (2443) 6 四半期。最後の日（月末＝決算の後に清算と値段の歩）の直前の首都の値段を控える＝最後の決算が使った値段（財の値段は清算の後にだけ歩く）
+            for (int d = 0; d < 6 * Calendar.DaysPerQuarter - 1; d++) sim.StepDay();
+            var held = sim.Nations.ToDictionary(n => n.World, n => n.World.Regions[0].Markets.Select(m => m.Price).ToArray());
+            sim.StepDay();
             Instruments.Quarter(sim, Seed, 100);   // 平時の行
             var peace = new Dictionary<string, double>();
-            foreach (var n in sim.Nations) { var cap = n.World.Regions[0]; peace[Instruments.NameOf(n.World)] = cap.MilitaryScalePeace; cap.MilitaryScale = 3.0 * cap.MilitaryScalePeace; cap.MilitaryBudgetCeiling = Math.Min(cap.MilitaryBudgetCeiling, PeaceCost(cap, n.World.Coef)); }
+            foreach (var n in sim.Nations) { var cap = n.World.Regions[0]; peace[Instruments.NameOf(n.World)] = cap.MilitaryScalePeace; cap.MilitaryScale = 3.0 * cap.MilitaryScalePeace; cap.MilitaryBudgetCeiling = Math.Min(cap.MilitaryBudgetCeiling, PeaceCost(cap, n.World.Coef, held[n.World])); }
             Instruments.Quarter(sim, Seed, 101);   // 戦時の行（同じ在庫・同じ物価）
             Instruments.Close(sim);
             var af = Read(dir, "armsfill");
@@ -129,6 +133,19 @@ public class InstrumentsArmsTests
                 pairs++;
             }
             Assert.True(pairs >= 3, $"調べた国が少ない {pairs}");
+            // (2443) 控えた時点の確かめ：計器の行の〈首都の値段÷(参照の値段×物価)〉から出る物価は、決算の値段で割れば 4 財で 1 つになる。歩の後の今の値段で割ると 1 つにならない（対照）。
+            // 列は突き合わせにだけ使う（PeaceCost は読まない）
+            (string Name, int Id)[] named = [("rifle", Catalog.RifleId), ("ammo", Catalog.AmmunitionId), ("artillery", Catalog.ArtilleryId), ("horse", Catalog.HorseId)];
+            int nowOff = 0;
+            foreach (var n in sim.Nations)
+            {
+                var rp = af.R.First(r => r[af.I("quarter")] == "q100" && r[af.I("nation")] == Instruments.NameOf(n.World));
+                double[] Level(double[] px) => named.Select(g => px[g.Id] / (Catalog.RefPrices[g.Id] * af.D(rp, g.Name + "CapitalPriceOverRefLevelRatio"))).ToArray();
+                var atClose = Level(held[n.World]); var now = Level(n.World.Regions[0].Markets.Select(m => m.Price).ToArray());
+                foreach (var v in atClose) Near(atClose[0], v);
+                if (now.Any(v => Math.Abs(v - now[0]) > 1e-4 * now[0])) nowOff++;
+            }
+            Assert.True(nowOff >= 1, "対照が効かない：歩の後の値段でも同じ物価になる");
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }

@@ -1,16 +1,15 @@
 namespace PriceOfBread.SimCore;
 
-// (1336) c140sp 計器 stproc_s：国家の購入（InternationalMarket.Procure の buyer null＝Colonial.BuyUpkeepGood）の量と、旧の規則（LastExport に積む）と新の規則（LastSold に積む）の輸出の値打ちを同じ盤面で数える。
-// 受け口は Procure の buyer null の 1 か所（StProcIfOn・want・buy・単価を受け取るだけ）。四半期の末に、その国の全ての州×全ての財の LastExport×Price を計器が自分で数える（エンジンの関数を呼ばない）。
+// (1336) c140sp 計器 stproc_s：国家の購入（InternationalMarket.Procure の buyer null＝Colonial.BuyUpkeepGood）の量と代金を数える。
+// 受け口は Procure の buyer null の 1 か所（StProcIfOn・want・buy・単価を受け取るだけ）。
 // 力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（置き場は計器の ConditionalWeakTable＝セーブに載らない）。Instruments.On かつ表が選ばれた時だけ書く。
-// 列：asSoldFlag＝旗 StateProcureAsSold・procCount＝この四半期の国家の購入の回数（buy＞0）・wantValueQ／buyValueQ＝want×単価／buy×単価の四半期の和・
-//   settleTickMatchFlag＝決済の月の値打ちを数えた Tick が行の Tick と同じ・settleBuyValueNow＝その Tick の国家の購入の値打ち（旧の規則が今の LastExport に入れている分）・
-//   exportValueNow＝Σ LastExport×Price（今の盤面）・exportValueOldRuleNow／exportValueNewRuleNow＝旧／新の規則の輸出の値打ち（旗 0 なら旧＝今・新＝今−決済の月・旗 1 なら新＝今・旧＝今＋決済の月）・
-//   stateShareOldRuleNow＝決済の月÷旧の規則の輸出の値打ち。
+// 列：procCount＝この四半期の国家の購入の回数（buy＞0）・wantValueQ／buyValueQ＝want×単価／buy×単価の四半期の和・
+//   settleTickMatchFlag＝決済の月の値打ちを数えた Tick が行の Tick と同じ・settleBuyValueNow＝その Tick の国家の購入の値打ち（払った時の単価）。
+// (2443) 旧の規則（LastExport に積む）との比べの列（asSoldFlag・exportValueNow・exportValueOldRuleNow・exportValueNewRuleNow・stateShareOldRuleNow）は消した
+// ＝旗と旧の規則はもう無く、(2438) の後は四半期の末の値段が清算の後に歩いた物で、払った額と合わない。
 public static partial class Instruments
 {
-    internal const string StProcHeaderText = "quarter\tyear\tnationIndex\tnation\tasSoldFlag\tprocCount\twantValueQ\tbuyValueQ"
-        + "\tsettleTickMatchFlag\tsettleBuyValueNow\texportValueNow\texportValueOldRuleNow\texportValueNewRuleNow\tstateShareOldRuleNow";
+    internal const string StProcHeaderText = "quarter\tyear\tnationIndex\tnation\tprocCount\twantValueQ\tbuyValueQ\tsettleTickMatchFlag\tsettleBuyValueNow";
 
     sealed class SpWorld { public int Count; public double WantQ, BuyQ, Settle; public long Tick = long.MinValue; }
     sealed class SpSink { public System.IO.StreamWriter? W; }
@@ -30,14 +29,11 @@ public static partial class Instruments
     internal static string StProcRow(World w, int nationIndex)
     {
         var s = SpWorlds.GetValue(w, _ => new SpWorld());
-        double now = 0;
-        foreach (var r in w.Regions) foreach (var m in r.Markets) now += m.LastExport * m.Price;
         bool match = s.Tick == w.Tick;
         double settle = match ? s.Settle : 0;
-        double oldRule = now + settle, newRule = now;
         static string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        string row = string.Join('\t', F(w.Year), I(nationIndex), NameOf(w), "1", I(s.Count), F(s.WantQ), F(s.BuyQ),
-            match ? "1" : "0", F(settle), F(now), F(oldRule), F(newRule), F(oldRule > 0 ? settle / oldRule : double.NaN));
+        string row = string.Join('\t', F(w.Year), I(nationIndex), NameOf(w), I(s.Count), F(s.WantQ), F(s.BuyQ),
+            match ? "1" : "0", F(settle));
         s.Count = 0; s.WantQ = s.BuyQ = 0;
         return row;
     }

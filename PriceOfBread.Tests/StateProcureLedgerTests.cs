@@ -10,7 +10,7 @@ namespace PriceOfBread.Tests;
 /// 国家の購入（InternationalMarket.Procure の buyer null＝Colonial.BuyUpkeepGood）は LastDemand に want を積み、旧は buy を LastExport にも積んだ＝値段の式
 /// （MarketFlow の需要の側＝LastDemand＋LastExport）が国家の需要を 2 回数えた。旗 1 は buy を LastSold に積む（造幣の引き取りと同じ）。旗は盤面で置く。
 /// 突然変異（scripts/instruments/c140sp/mut_sp.sh）：μ0 旗を読まない→T1・T2 赤／μ1 旗 1 も LastExport→T1・T2 赤／μ2 両方に積む→T1・T2・T3 赤／μ3 buyer ありも LastExport→T4 赤／
-/// μ4 計器が Tick で決済の月を戻さない→T5 赤／μ5 計器の新の規則の符号→T5 赤。</summary>
+/// μ4 計器が Tick で決済の月を戻さない→T5 赤。</summary>
 [Collection("Instruments")]
 public class StateProcureLedgerTests
 {
@@ -107,10 +107,10 @@ public class StateProcureLedgerTests
     /// <summary>計器の書式は有効数字 10 桁（Instruments.F の G10）＝相対の許し 1e-8（scale は比べる量の桁）。</summary>
     private static void Near(double e, double a, double scale, string what) => Assert.True(Math.Abs(e - a) <= 1e-8 * Math.Max(1.0, Math.Abs(scale)), $"{what}：{e} ≠ {a}");
 
-    /// <summary>計器 stproc_s の行：代金の和・旧の規則と新の規則の差＝決済の月の値打ち・今の輸出の値打ち＝試験が自分で数えた Σ LastExport×Price。
+    /// <summary>計器 stproc_s の行：回数・代金の和・決済の月の値打ち・列の数。
     /// 同じ Tick に 2 回・Tick を進めて 1 回買う（決済の月は Tick で戻る）。</summary>
     [Fact]
-    public void T5_計器stproc_sの行は台帳と同じ盤面の旧新に一致する()
+    public void T5_計器stproc_sの行は手の代金の和に一致する()
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_sp_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
@@ -123,17 +123,12 @@ public class StateProcureLedgerTests
             InternationalMarket.Procure(w, r, G, 2.0, null, TreasuryCat.WarCost);
             w.Tick++;
             InternationalMarket.Procure(w, r, G, 4.0, null, TreasuryCat.WarCost);
-            double own = 0;
-            foreach (var rr in w.Regions) foreach (var mm in rr.Markets) own += mm.LastExport * mm.Price;
             var v = Row(w);
-            Assert.Equal("1", v["asSoldFlag"]);
+            Assert.Equal(9, v.Count);   // (2443) 見出しと行の列の数（quarter year nationIndex nation＋5 列）
             Assert.Equal("3", v["procCount"]);
             Near(9.0 * px, D(v["buyValueQ"]), 9.0 * px, "buyValueQ");
             Assert.Equal("1", v["settleTickMatchFlag"]);
             Near(4.0 * px, D(v["settleBuyValueNow"]), 4.0 * px, "settleBuyValueNow");
-            Near(own, D(v["exportValueNow"]), own, "exportValueNow");
-            Near(4.0 * px, D(v["exportValueOldRuleNow"]) - D(v["exportValueNewRuleNow"]), own + 4.0 * px, "旧−新");
-            Near(own, D(v["exportValueNewRuleNow"]), own, "旗の側の規則＝今");
             var v2 = Row(w);   // 四半期の数えは戻る
             Assert.Equal("0", v2["procCount"]);
         }
