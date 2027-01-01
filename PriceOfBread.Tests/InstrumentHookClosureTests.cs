@@ -208,6 +208,7 @@ public class InstrumentHookClosureTests
         [InlineData("Basisx", "cearn_s,cpop_s,landsale_s,landshare_s")]
         [InlineData("BuyShadow", "minecap_s,nationgood_s,prodcap_s,recipeout_s,s4cost_s,sellr_s,t1buy_s,tb_s,tradeskip_s,trnation_s,trrail_s,trroute_s,trstat_s,tskshadow_s,tsreg_s")]
         [InlineData("Paydown", "paydown_s,paydownfam_s")]   // (2448) 置き場 PdAccs を分け合う 2 表
+        [InlineData("Deadrice", "deadrice_s,deaddraw_s,deadsecond_s,deadsum_s")]   // 置き場 DrAccs を分け合う 4 表
         [InlineData("Cede", "cederule_s,cpeace_s,crownpc_s,dep_s,formation2_s,ideology_s,imp_s,monai_s,mongood_s,monlaw_s,parlseat_s,rule_s,tensionwhy_s,unifwar_s,warband_s,warentry_s,warpair_s,wexit_s")]
         [InlineData("Cess", "cess_s,cessp_s")]
         [InlineData("Clock", "clock_s")]
@@ -281,8 +282,8 @@ public class InstrumentHookClosureTests
 
     // 閉じた file の累積の置き場（辞書・ConditionalWeakTable）。nation_s だけを選ぶ走りで空のまま、全表の走りでは溜まる。
     /// <summary>(2284) 0 の 341 表ごとの門 Tg.Inherit（inheritintent_s・inheritpar_s）で閉じた置き場。全表の走りで溜まるかは軌道に依る（短い走りで州の移りが起きるとは限らない＝(2193)・(2276) の件）ので ClosedAccs の〈全表の走りで溜まる〉対照には入れず、選ばない走りで溜まっていない事だけを見る（溜まる事の対照と閉じの直の確かめは InstrumentFixes2284Tests.T2）。</summary>
-    private static readonly string[] ClosedWhenPresent = ["InheritAccs", "InheritRegs", "InheritOwnStarts"];
-    private static readonly string[] ClosedAccs = ["PdAccs", "PeRegs", "PeClears", "PeSinks", "SlotcmpAccs", "PcMonthAccs","PcClearAccs", "PrcSinks", "AibAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "PopCloseAccs", "SoldierVacAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "CpIterFlags", "CpStates", "NgEvs", "PxSinks", "CkSinks", "CkWorlds", "CrownPrevs", "CrownSinks", "CrownSrcs", "FdDiags", "InvfinNats", "InvfinRegs", "InvfinSinks", "PvMonths", "PvStates", "DiscStaleAccs", "InheritBorns", "InheritSinks"];   // (1322) 後ろの 5 つは (1268) で入口を閉じたのに置き場の名簿が無かった物（CpIter・CpMonth・HabitLgStep・NgRegionMoved・PxstepTable の閉じを外すと赤になる）。(2294) InheritBorns・InheritSinks を閉じた側へ（InheritIntentTable は (2290) から選ばない走りでは先頭で返る・全表の走りでは四半期の末に必ず溜まる）。(1329) CpStates は CpMonth に加えて CpBefore・CmBefore の入口も閉じた（Cpmed・Dep・Impose・War の読み口は各自の Tg の門の内）＝擬似の欄 CpStates.Month をやめて本物の置き場で数える
+    private static readonly string[] ClosedWhenPresent = ["DrFamines", "InheritAccs", "InheritRegs", "InheritOwnStarts"];
+    private static readonly string[] ClosedAccs = ["DrAccs", "PdAccs", "PeRegs", "PeClears", "PeSinks", "SlotcmpAccs", "PcMonthAccs","PcClearAccs", "PrcSinks", "AibAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "PopCloseAccs", "SoldierVacAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "CpIterFlags", "CpStates", "NgEvs", "PxSinks", "CkSinks", "CkWorlds", "CrownPrevs", "CrownSinks", "CrownSrcs", "FdDiags", "InvfinNats", "InvfinRegs", "InvfinSinks", "PvMonths", "PvStates", "DiscStaleAccs", "InheritBorns", "InheritSinks"];   // (1322) 後ろの 5 つは (1268) で入口を閉じたのに置き場の名簿が無かった物（CpIter・CpMonth・HabitLgStep・NgRegionMoved・PxstepTable の閉じを外すと赤になる）。(2294) InheritBorns・InheritSinks を閉じた側へ（InheritIntentTable は (2290) から選ばない走りでは先頭で返る・全表の走りでは四半期の末に必ず溜まる）。(1329) CpStates は CpMonth に加えて CpBefore・CmBefore の入口も閉じた（Cpmed・Dep・Impose・War の読み口は各自の Tg の門の内）＝擬似の欄 CpStates.Month をやめて本物の置き場で数える
 
     [Fact]
     public void UnselectedTablesAccumulateNothing()
