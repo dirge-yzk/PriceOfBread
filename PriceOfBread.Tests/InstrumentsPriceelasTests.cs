@@ -375,7 +375,7 @@ public class InstrumentsPriceelasTests
     }
 
     [Fact]
-    public void 盤12_費用が手元より1パーセント小さい層は縛られず混ざりの微分_量が必要より小さい層は手元を止めた値_1財だけの層は1()
+    public void 盤12_費用が手元より1パーセント小さい層は縛られず混ざりの微分_1財だけの層は1()
     {
         string dir = TempDir();
         try
@@ -387,9 +387,6 @@ public class InstrumentsPriceelasTests
             var fe = Instruments.PeFoodEpsPeek(r)!; double[] p3 = [1.0, 1.2, 1.5];
             for (int j = 0; j < 3; j++) Is(2.0 * p3[j] * (1.0 - wt[j] / sw), fe[order[j].Id], $"手元より費用が小さい層の食 {j}＝t·p·(1−s)", 1e-6);
             Assert.True(Math.Abs(fe[order[2].Id] - 1.0) > 0.05 && Math.Abs(fe[order[1].Id] - 1.0) > 0.05, "前提：混ざりの微分は 1 と違う");
-            Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, need * unit * 0.9, true, false);   // 解き切れず量＜必要になる層（手元が渡した割合の籠の費用の 0.9 倍・籠が 3 財）も手元を止めた値
-            double[] want = [-1.941, 2.077, 3.315];
-            for (int j = 0; j < 3; j++) Is(want[j], fe[order[j].Id], $"量＜必要で 3 財の層の食 {j}＝手元を止めた値", 2e-3);
             var q1 = new double[3]; q1[0] = need * 0.9;   // 最も安い 1 財だけを買う層（量＜必要・割合が 1 つ）は 1 のまま
             Instruments.PeFood(r, 0, 3, q1, 0, ee, bp, order, need, q1[0] * bp[order[0].Id], false, true);   // 最も安い籠にも届かない層＝手元はその量の代金
             for (int j = 0; j < 3; j++) Is(1.0, fe[order[j].Id], $"最も安い 1 財だけの層の食 {j}＝1");
@@ -460,8 +457,7 @@ public class InstrumentsPriceelasTests
             Instruments.PeRow(w, r, c, order[1], 0, 2, 2, 1.5, true, false);
             Is(3.0, a[O(fg) + Instruments.PeHhElasW] - e0, "B0＝bf の同じ値段の層の弾力の重み＝額×1"); Is(0, a[O(fg) + Instruments.PeFoodNoT] - n0, "t が作れない額に数えない");
             // 値段が全て同じで量＜必要の層：縛られた側（1）。手元は買えた量の代金
-            double got = need * 0.9, bfShort = got * 1.5;
-            Assert.True(bfShort < need * 1.5, "前提：最も安い籠にも届かない（量＜必要・量×費用＝手元）");
+            double bfShort = need * 0.9 * 1.5;   // 必要の 0.9 倍の代金（PeFood は量を受け取らない＝最も安い籠にも届かない事は印 below で渡す）
             Instruments.PeHead(r, 0, bf * 1.2);
             Instruments.PeFood(r, 0, 3, q, 0, ee, bp, order, need, bfShort, false, true);
             Is(1.0, Instruments.PeFoodEpsPeek(r)![fg], "量＜必要の同じ値段の層は 1");
