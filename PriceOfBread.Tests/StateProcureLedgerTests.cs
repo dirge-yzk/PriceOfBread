@@ -9,7 +9,7 @@ namespace PriceOfBread.Tests;
 /// <summary>(1336) c140sp 旗 StateProcureAsSold の番人（事前登録 measurements/m1336_20261124_prereg_sp.txt の G1 の T1〜T5）。
 /// 国家の購入（InternationalMarket.Procure の buyer null＝Colonial.BuyUpkeepGood）は LastDemand に want を積み、旧は buy を LastExport にも積んだ＝値段の式
 /// （MarketFlow の需要の側＝LastDemand＋LastExport）が国家の需要を 2 回数えた。旗 1 は buy を LastSold に積む（造幣の引き取りと同じ）。旗は盤面で置く。
-/// 突然変異（scripts/instruments/c140sp/mut_sp.sh）：μ0 旗を読まない→T1・T2 赤／μ1 旗 1 も LastExport→T1・T2 赤／μ2 両方に積む→T1・T2・T3 赤／μ3 buyer ありも LastExport→T4 赤／
+/// 突然変異（scripts/instruments/c143sp/mut_sp.sh・旗の在った旧の木の記録）：μ0 旗を読まない→T1・T2 赤／μ1 旗 1 も LastExport→T1・T2 赤／μ2 両方に積む→T1・T2・T3 赤／μ3 buyer ありも LastExport→T4 赤／
 /// μ4 計器が Tick で決済の月を戻さない→T5 赤。</summary>
 [Collection("Instruments")]
 public class StateProcureLedgerTests
