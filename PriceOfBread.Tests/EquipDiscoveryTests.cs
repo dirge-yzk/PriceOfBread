@@ -181,11 +181,10 @@ public class EquipDiscoveryTests
         foreach (var goods in tiers)
             foreach (int g in goods) Assert.Equal(1.0, Discovery.GoodGate(r, g));
         double needHigh = EconomyStep.MilitaryProcurementNeed(r, c);
-        var (f0, f1) = (c.MotorFuelRate, c.AirFuelRate);   // (2445) 未発見の自動車と軍用機の分には、その燃料も入る
         var (m0, m1, m2, m3) = (c.MilitaryRates, c.MilitaryQualityRates, c.MilitaryTier3Rates, c.MilitaryAirRates);
-        (c.MilitaryRates, c.MilitaryQualityRates, c.MilitaryTier3Rates, c.MilitaryAirRates) = (z0, z1, z2, z3); c.MotorFuelRate = c.AirFuelRate = 0;
+        (c.MilitaryRates, c.MilitaryQualityRates, c.MilitaryTier3Rates, c.MilitaryAirRates) = (z0, z1, z2, z3);   // (2449) 自動車と軍用機の比が 0 なら、その燃料も 0（燃料は車両と機体の割合に比例）
         double needHighWithoutUndiscovered = EconomyStep.MilitaryProcurementNeed(r, c);
-        (c.MilitaryRates, c.MilitaryQualityRates, c.MilitaryTier3Rates, c.MilitaryAirRates) = (m0, m1, m2, m3); (c.MotorFuelRate, c.AirFuelRate) = (f0, f1);
+        (c.MilitaryRates, c.MilitaryQualityRates, c.MilitaryTier3Rates, c.MilitaryAirRates) = (m0, m1, m2, m3);
         System.Array.Copy(known0, r.Discovered!, known0.Length);
 
         Assert.True(needLow > 0, $"発見済みの装備まで見積から消えた（{needLow:F1}）");

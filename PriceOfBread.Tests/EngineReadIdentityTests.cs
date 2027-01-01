@@ -195,10 +195,10 @@ public class EngineReadIdentityTests
         Assert.True(ship >= 0 && rifle >= 0 && System.Array.IndexOf(c.FleetGoodIds, Catalog.WarshipId) >= 0, "前提が崩れた（軍艦か小銃が基本段にない）");
         var onlyShip = new double[n]; onlyShip[ship] = 1.0;
         r.MilitaryScalePeace = 80.0;
-        Assert.Equal(0.0, EconomyStep.PlanBaseArms(r, c, onlyShip, 0, 0).EstCost);   // (2347) 基本段の見積もりの 1 本
+        Assert.Equal(0.0, EconomyStep.PlanBaseArms(r, c, onlyShip, 0).EstCost);   // (2347) 基本段の見積もりの 1 本
         var onlyRifle = new double[n]; onlyRifle[rifle] = 0.25;
         double price = r.Markets[Catalog.RifleId].Price;
-        Assert.Equal(80.0 * 0.25 * price, EconomyStep.PlanBaseArms(r, c, onlyRifle, 0, 0).EstCost, 9);
+        Assert.Equal(80.0 * 0.25 * price, EconomyStep.PlanBaseArms(r, c, onlyRifle, 0).EstCost, 9);
     }
 
     // ===== 画-06：挑発のボタン脇の近隣波及 =====

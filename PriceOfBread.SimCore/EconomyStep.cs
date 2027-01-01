@@ -281,8 +281,7 @@ public static class EconomyStep
         int ng = region.Markets.Length;
         if (region.MilitaryScale <= 0 || !AllPresent(coef.MilitaryGoods, ng)) return 0;
         double[] milRates = DiscoveredRates(region, coef, coef.MilitaryGoods, coef.MilitaryRates);
-        double crude = CrudeMade(region);   // (2445) 月の決算の前に呼ばれる＝先月の産出（発注と同じ値）
-        double need = PlanBaseArms(region, coef, milRates, 0, crude).EstCost;   // (2347) 発注と同じ見積もり（(2445) 輜重の燃料を含む）
+        double need = PlanBaseArms(region, coef, milRates, 0).EstCost;   // (2347) 発注と同じ見積もり（(2445) 輜重の燃料を含む）
         if (AllPresent(coef.MilitaryQualityGoods, ng))
         {
             need += TierCost(region, coef, coef.MilitaryQualityGoods, DiscoveredRates(region, coef, coef.MilitaryQualityGoods, coef.MilitaryQualityRates), true);   // 段2a：耐久品
@@ -292,30 +291,47 @@ public static class EconomyStep
                 if (AllPresent(coef.MilitaryAirGoods, ng))
                 {
                     need += TierCost(region, coef, coef.MilitaryAirGoods, DiscoveredRates(region, coef, coef.MilitaryAirGoods, coef.MilitaryAirRates), false);   // TierCost〔履歴 EconomyStep.cs#27〕
-                    double fuel = FuelNeedQty(region, AirFuelRate(region, coef), crude);
-                    if (fuel > 0) need += fuel * region.Markets[Catalog.CrudeOilId].Price;   // (2445) 空軍の燃料（発注の aCost と同じ量・値段の門の前）
+                    double fuel = FuelNeedQty(region.MilitaryScale, AirFuelRate(region, coef), PlaneShare(region, coef));
+                    if (fuel > 0) need += fuel * region.Markets[Catalog.CrudeOilId].Price;   // (2445) 空軍の燃料（発注の aCost と同じ量・原油の値段の門の前）
                 }
             }
         }
         return need;
     }
 
-    /// <summary>州の市場に残っている原油の産出。月の決算（<see cref="Run"/>）が欄を 0 に戻す前に読めば先月の産出。原油の無い小さな盤は 0。</summary>
-    internal static double CrudeMade(Region region) => Catalog.CrudeOilId < region.Markets.Length ? region.Markets[Catalog.CrudeOilId].LastProduced : 0;
-
-    /// <summary>(2445) 輜重の燃料の率＝規模あたりの率×自動車の解禁度（装備の比 <see cref="DiscoveredRates"/> と同じ門＝車両の無い軍は燃料を要らない）。</summary>
+    /// <summary>(2445) 輜重の燃料の率＝規模あたりの率×自動車の解禁度（装備の比 <see cref="DiscoveredRates"/> と同じ門）。車両が目標どおり在る時の量＝<see cref="VehicleShare"/> を掛けて使う。</summary>
     internal static double MotorFuelRate(Region region, Coefficients coef) => coef.MotorFuelRate * Discovery.GoodGate(region, Catalog.AutomobileId);
 
-    /// <summary>(2445) 空軍の燃料の率＝規模あたりの率×軍用機の解禁度。</summary>
+    /// <summary>(2445) 空軍の燃料の率＝規模あたりの率×軍用機の解禁度。望む機体が全部届く時の量＝<see cref="PlaneShare"/> を掛けて使う。</summary>
     internal static double AirFuelRate(Region region, Coefficients coef) => coef.AirFuelRate * Discovery.GoodGate(region, Catalog.MilitaryAircraftId);
 
-    /// <summary>(2445) 軍の燃料（原油）の 1 か月の必要＝今の規模×率。先月の原油の産出 <paramref name="crudeMade"/> が必要の <see cref="Colonial.OilViableProductionFrac"/> 倍を越える月だけ立つ（越えない月は 0）。
-    /// 輜重と空軍・月初の必要額と発注と軍事タブが同じ 1 本を読む。</summary>
-    internal static double FuelNeedQty(Region region, double rate, double crudeMade)
+    /// <summary>(2449) 軍の燃料（原油）の 1 か月の必要＝規模×率×動く車両か機体の割合。原油を掘る国かどうかは見ない＝足りなければ市場で買い、届かなければ動かない。
+    /// 輜重と空軍・月初の必要額と見積もりと発注と決済と軍事タブが同じ 1 本を読む。</summary>
+    internal static double FuelNeedQty(double scale, double rate, double share) => scale * rate * share;
+
+    /// <summary>(2449) 輜重の燃料を要る車両の割合＝武器庫の自動車÷目標（0〜1＝目標を超えた車両は動かす兵が居ない・値域の守り）。rates＝発見の解禁度を通した基本段の表。目標 0（未発見・軍が無い）は 0。</summary>
+    internal static double VehicleShare(Region region, Coefficients coef, double[] rates)
     {
-        double need = region.MilitaryScale * rate;
-        return need > 0 && crudeMade > Colonial.OilViableProductionFrac * need ? need : 0;
+        int b = System.Array.IndexOf(coef.MilitaryGoods, Catalog.AutomobileId);
+        if (b < 0) return 0;
+        double target = BaseArmsTarget(region.MilitaryScalePeace, rates[b], BaseArmsWear(coef, b), LandMul(coef, Catalog.AutomobileId));
+        return target > Eps ? PoliticalQuantities.Clamp01(ArmsOnHand(region, Catalog.AutomobileId, target) / target) : 0;
     }
+
+    /// <summary>(2449) 空軍の燃料を要る機体の割合の見込み＝min(軍用機の値段の門, (首都の在庫＋先月の産出)÷望む軍用機)。在庫には売れ残りと着いた輸入がもう入っている。
+    /// 月の決算（<see cref="Run"/>）の頭（傷みの前・産出の欄を 0 に戻す前）に読めば月初の必要額と同じ値。望む機体が 0（未発見・軍が無い）は 0。⚠先月の充足 MilitaryAirFill は読まない＝燃料で減った値なので、0 から戻れなくなる。</summary>
+    internal static double PlaneShare(Region region, Coefficients coef)
+    {
+        int b = System.Array.IndexOf(coef.MilitaryAirGoods, Catalog.MilitaryAircraftId);
+        if (b < 0 || !(region.MilitaryScale > 0) || Catalog.MilitaryAircraftId >= region.Markets.Length) return 0;
+        double want = region.MilitaryScale * coef.MilitaryAirRates[b] * Discovery.GoodGate(region, Catalog.MilitaryAircraftId);
+        if (!(want > Eps)) return 0;
+        var m = region.Markets[Catalog.MilitaryAircraftId];
+        return Math.Min(StatePriceAfford(region, coef, Catalog.MilitaryAircraftId), PoliticalQuantities.Clamp01((m.Stock + m.LastProduced) / want));
+    }
+
+    /// <summary>(2449) 届いた燃料で動く車両か機体の割合＝届いた量÷全部が動く時の量（規模×率）。燃料の要らない盤（率 0）は 1。</summary>
+    private static double FuelRunShare(double got, double full) => full > Eps ? PoliticalQuantities.Clamp01(got / full) : 1.0;
 
     /// <summary>
     /// 陸の装備の見積・発注・充足の分母・在庫の目標が同じ1本を読む （分子と分母を同じ規則で）＝艦は陸の装備の必要量にも充足にも質の乗数にも入らない（艦の強さは海軍力〔Power.NavalPower〕に1度だけ数える＝思想⑨）。〔履歴 EconomyStep.cs#28〕
@@ -623,8 +639,8 @@ public static class EconomyStep
     }
 
     /// <summary>(2347) 基本段の見積もりと割り。rates は発見の解禁度を通した表。発注・軍需の必要額・軍事タブが同じ 1 本を読む。
-    /// (2445) 輜重の燃料も入る（平時の規模の分は必要・戦時の増しは上乗せ）。crudeMade＝先月の原油の産出（<see cref="FuelNeedQty"/> の門）。</summary>
-    internal static BaseArmsPlan PlanBaseArms(Region region, Coefficients coef, double[] rates, double budget, double crudeMade)
+    /// (2445) 輜重の燃料も入る（平時の規模の分は必要・戦時の増しは上乗せ）。(2449) 武器庫に在る車両の分だけ（<see cref="VehicleShare"/>）。</summary>
+    internal static BaseArmsPlan PlanBaseArms(Region region, Coefficients coef, double[] rates, double budget)
     {
         double need = 0, war = 0, needWant = 0, warWant = 0;
         for (int b = 0; b < coef.MilitaryGoods.Length; b++)
@@ -635,11 +651,11 @@ public static class EconomyStep
             need += needCost; needWant += needCost * gate;
             war += warCost; warWant += warCost * gate;
         }
-        double fuelRate = MotorFuelRate(region, coef);
-        if (FuelNeedQty(region, fuelRate, crudeMade) > 0)
+        double fuelRate = MotorFuelRate(region, coef), vehicles = VehicleShare(region, coef, rates);
+        if (fuelRate * vehicles > 0)
         {
             double price = region.Markets[Catalog.CrudeOilId].Price, gate = StatePriceAfford(region, coef, Catalog.CrudeOilId);
-            double needCost = region.MilitaryScalePeace * fuelRate * price, warCost = (region.MilitaryScale - region.MilitaryScalePeace) * fuelRate * price;
+            double needCost = FuelNeedQty(region.MilitaryScalePeace, fuelRate, vehicles) * price, warCost = FuelNeedQty(region.MilitaryScale - region.MilitaryScalePeace, fuelRate, vehicles) * price;
             need += needCost; needWant += needCost * gate;
             war += warCost; warWant += warCost * gate;
         }
@@ -848,6 +864,7 @@ public static class EconomyStep
         long insRows = 0, insBound = 0; double insDesired = 0, insDemand = 0;
         double[]? insSpend = insOn ? Instruments.SpendBuf(world!) : null;   // insSpend〔履歴 EconomyStep.cs#93〕
         var insEnt = insOn ? Instruments.EntryBegin(world!, region) : null;   // 助走の月は null〔履歴 EconomyStep.cs#94〕
+        double planeShare = PlaneShare(region, coef);   // (2449) 空軍の燃料を要る機体の割合の見込み＝傷みと産出の 0 戻しの前に控える（月初の必要額と同じ値）
         // だぶつきの恒久滞留を防ぐ。〔履歴 EconomyStep.cs#97〕
         double refrigeration = coef.RefrigerationEffect > 0 && Discovery.Refrigeration(region.Discovered)
             ? 1.0 : 0;   // 0〔履歴 EconomyStep.cs#98〕
@@ -864,7 +881,6 @@ public static class EconomyStep
             }
         if (scratch.BoughtPrev.Length < ng) scratch.BoughtPrev = new double[]?[ng];
         var boughtPrev = scratch.BoughtPrev;
-        double crudePrev = CrudeMade(region);   // (2445) 先月の原油の産出（下で 0 に戻す前に控える）＝軍の燃料の門。月初の必要額と同じ値
         for (int gb = 0; gb < ng; gb++) boughtPrev[gb] = region.Markets[gb].PopBought;   // (2242) 先月の買った量の参照（下で null にする前に控える・新しい月は別の配列を作る）〔履歴 EconomyStep.cs#87〕
         foreach (var m in region.Markets)
         {
@@ -1089,7 +1105,7 @@ public static class EconomyStep
         double conGapMoney = 0;          // (2242) 建てたい額（見込みの分を除く）−予算（自国の通貨・月）＝贅沢の割り当てが引く
         double conLaborUnits = 0;        // 経5：資本家建設の工賃を労働力財として立てた需要量（工賃予算/労働価格・配給前）。〔履歴 EconomyStep.cs#139〕
         // (1803) c239sw 鉄道の石炭の門 railCoalGate は保守と一緒に消した。〔履歴 EconomyStep.cs#140〕
-        double airFuelNeed = 0, airFuelWant = 0, motorFuelWant = 0;   // need=afford前の必要量（充足率の分母）・want=発注量（決済はこの量×ration＝militaryDemandの他の書き手と混ざらない）〔履歴 EconomyStep.cs#141〕
+        double airFuelFull = 0, airFuelWant = 0, motorFuelFull = 0, motorFuelWant = 0;   // full=車両と機体が全部動く時の量（届いた燃料で動く割合の分母）・want=発注量（決済はこの量×ration＝militaryDemandの他の書き手と混ざらない）〔履歴 EconomyStep.cs#141〕
         // 経17：資本家建設束のうち先月から繰越した資材（律速で使い残した非律速成分）を今月適用した量（good.Id添字）。〔履歴 EconomyStep.cs#142〕
         double[]? conCarryApplied = null;
         int conWorker = -1;   // 建設の工賃の受け手（工場労働者）
@@ -1165,7 +1181,7 @@ public static class EconomyStep
         {
             // estCost〔履歴 EconomyStep.cs#165〕
             double signalBudget = region.MilitaryBudgetCeiling;
-            var basePlan = PlanBaseArms(region, coef, milRates, signalBudget, crudePrev);
+            var basePlan = PlanBaseArms(region, coef, milRates, signalBudget);
             double estCost = basePlan.EstCost;
             // ★1で切らない生の比（軍の恒常性の信号）。〔履歴 EconomyStep.cs#166〕
             double affordRaw = estCost > Eps ? signalBudget / estCost : 1.0;
@@ -1177,13 +1193,11 @@ public static class EconomyStep
                 double bMul = LandMul(coef, bg);
                 militaryDemand[bg] += basePlan.Order(BaseArmsNeedQty(region, milRates[b], bMul), BaseArmsWarQty(region, coef, b, milRates[b], bMul)) * PriceAfford(bg);
             }
-            // 供給実在ガード＝原油の継続生産があるときだけ需要を立てる（掘削解禁1859前の紙需要で価格シグナルを汚さない＝Colonial B6と同じ規律）。〔履歴 EconomyStep.cs#168〕
-            double motorRate = MotorFuelRate(region, coef);
-            if (FuelNeedQty(region, motorRate, crudePrev) > 0)
-            {
-                motorFuelWant = basePlan.Order(region.MilitaryScalePeace * motorRate, (region.MilitaryScale - region.MilitaryScalePeace) * motorRate) * PriceAfford(Catalog.CrudeOilId);   // (2347) 輜重の自動車と同じ割り
-                militaryDemand[Catalog.CrudeOilId] += motorFuelWant;
-            }
+            // 武器庫に在る車両の分だけ注文する（車両は自動車の発見の後にしか無い＝掘削の前の紙の注文は立たない）。原油を掘る国かどうかは見ない。〔履歴 EconomyStep.cs#168〕
+            double motorRate = MotorFuelRate(region, coef), vehicles = VehicleShare(region, coef, milRates);
+            motorFuelFull = FuelNeedQty(region.MilitaryScale, motorRate, 1.0);
+            motorFuelWant = basePlan.Order(FuelNeedQty(region.MilitaryScalePeace, motorRate, vehicles), FuelNeedQty(region.MilitaryScale - region.MilitaryScalePeace, motorRate, vehicles)) * PriceAfford(Catalog.CrudeOilId);   // (2347) 輜重の自動車と同じ割り
+            if (motorFuelWant > 0) militaryDemand[Catalog.CrudeOilId] += motorFuelWant;
             // OrderTier〔履歴 EconomyStep.cs#169〕
 
             // ★段2a：見積もりは**実際に発注する量**（不足分）で立てる。〔履歴 EconomyStep.cs#170〕
@@ -1218,8 +1232,9 @@ public static class EconomyStep
                     if (AllPresent(coef.MilitaryAirGoods, ng))
                     {
                         double aCost = TierCost(region, coef, coef.MilitaryAirGoods, airRates, false, true);   // (2367) 望む量の費用 aCost〔履歴 EconomyStep.cs#173〕
-                        // 供給実在ガード＝原油の継続生産があるときだけ（輜重と同じ 1 本 FuelNeedQty・先月の産出を読む）。〔履歴 EconomyStep.cs#174〕
-                        airFuelNeed = FuelNeedQty(region, AirFuelRate(region, coef), crudePrev);
+                        // 届く見込みの機体の分だけ（輜重と同じ 1 本 FuelNeedQty・月の頭に控えた planeShare）。〔履歴 EconomyStep.cs#174〕
+                        double airFuelRate = AirFuelRate(region, coef), airFuelNeed = FuelNeedQty(region.MilitaryScale, airFuelRate, planeShare);
+                        airFuelFull = FuelNeedQty(region.MilitaryScale, airFuelRate, 1.0);
                         if (airFuelNeed > 0) aCost += airFuelNeed * PriceAfford(Catalog.CrudeOilId) * region.Markets[Catalog.CrudeOilId].Price;
                         double aAfford = BudgetShare(remainingA, aCost);
                         for (int b = 0; b < coef.MilitaryAirGoods.Length; b++)
@@ -1954,6 +1969,7 @@ public static class EconomyStep
             // 〔履歴 EconomyStep.cs#304〕
             bool opening = region.ArmsStock is null;   // 武器庫が一度も開いていない＝1783年の開幕の軍（ArmsHeld＝この月だけ未初期化を目標と読む・上位段と tier3 も同じ月の同じ値）
             region.ArmsStock ??= new Dictionary<int, double>();
+            double motorFuelGot = motorFuelWant > 0 ? motorFuelWant * ration[Catalog.CrudeOilId] : 0.0, motorRun = FuelRunShare(motorFuelGot, motorFuelFull);   // (2449) 届いた燃料で動く車両の割合
             for (int b = 0; b < coef.MilitaryGoods.Length; b++)
             {
                 int gi = coef.MilitaryGoods[b];
@@ -1971,14 +1987,14 @@ public static class EconomyStep
                     region.StateSpent[(int)TreasuryCat.Army] += pay;
                 }
                 // 消耗品の寄与は必要の量まで（ArmsFillContribution）〔履歴 EconomyStep.cs#307〕
-                equipGot += ArmsFillContribution(region, coef, coef.MilitaryGoods, b, want, got, milRates[b], region.MilitaryScalePeace, mul, region.ArmsStock, opening);
+                double contrib = ArmsFillContribution(region, coef, coef.MilitaryGoods, b, want, got, milRates[b], region.MilitaryScalePeace, mul, region.ArmsStock, opening);
+                equipGot += gi == Catalog.AutomobileId ? Math.Min(contrib, want * motorRun) : contrib;   // (2449) 動くのは、武器庫の車両と届いた燃料の少ない方だけ（ほかの装備は燃料を要らない）
             }
             region.MilitaryEquipFill = EquipFill(equipWant, equipGot);
-            // ⚠equipWant/equipGot（装備充足の分母分子）には入れない＝純消費。〔履歴 EconomyStep.cs#308〕
-            if (motorFuelWant > 0 && Catalog.CrudeOilId < ng)
+            // ⚠燃料そのものは equipWant/equipGot（装備充足の分母分子）に入れない＝消費。効きは上の自動車の寄与だけ。〔履歴 EconomyStep.cs#308〕
+            if (motorFuelWant > 0)
             {
-                double mfGot = motorFuelWant * ration[Catalog.CrudeOilId];
-                double mfPay = mfGot * clearPrice[Catalog.CrudeOilId];
+                double mfPay = motorFuelGot * clearPrice[Catalog.CrudeOilId];
                 revenue[Catalog.CrudeOilId] += mfPay;
                 region.StateSpent[(int)TreasuryCat.Army] += mfPay;
             }
@@ -2020,28 +2036,34 @@ public static class EconomyStep
             // 1934拡張E2：空軍装備の充足率（Diplomacy が AirPower=Military×これ に使う＝空の別枠）。財の解禁前は got 0 ＝ Fill 0。
             if (AllPresent(coef.MilitaryAirGoods, ng))
             {
-                double aWant = 0, aGot = 0;
+                double aWant = 0, aGot = 0, afUse = 0;
+                double afGot = airFuelWant > 0 ? airFuelWant * ration[Catalog.CrudeOilId] : 0.0, airRun = FuelRunShare(afGot, airFuelFull);   // (2449) 届いた燃料で飛べる機体の割合
                 for (int b = 0; b < coef.MilitaryAirGoods.Length; b++)
                 {
                     int gi = coef.MilitaryAirGoods[b];
-                    aWant += region.MilitaryScale * airRates[b];
+                    double want = region.MilitaryScale * airRates[b];
+                    aWant += want;
                     if (militaryDemand[gi] <= 0) continue;
                     double got = militaryDemand[gi] * ration[gi];
-                    aGot += got;
+                    if (gi == Catalog.MilitaryAircraftId)
+                    {   // (2449) 飛べるのは、届いた機体と届いた燃料の少ない方だけ。使う燃料は届いた機体の分まで。化学兵器は燃料を要らない
+                        aGot += Math.Min(got, want * airRun);
+                        if (want > Eps) afUse = Math.Min(afGot, airFuelFull * (got / want));
+                    }
+                    else aGot += got;
                     double pay = got * clearPrice[gi];
                     revenue[gi] += pay;
                     region.StateSpent[(int)TreasuryCat.Army] += pay;
                 }
                 region.MilitaryAirFill = aWant > Eps ? PoliticalQuantities.Clamp01(aGot / aWant) : 0.0;
                 // ⚠aWant（分母）には一切触れない。〔履歴 EconomyStep.cs#311〕
-                if (airFuelWant > 0 && airFuelNeed > Eps && Catalog.CrudeOilId < ng)
+                if (afGot > 0)
                 {
-                    double afGot = airFuelWant * ration[Catalog.CrudeOilId];
-                    double afPay = afGot * clearPrice[Catalog.CrudeOilId];
+                    double afPay = afUse * clearPrice[Catalog.CrudeOilId];
                     revenue[Catalog.CrudeOilId] += afPay;
                     region.StateSpent[(int)TreasuryCat.Army] += afPay;
-                    double fuelFill = PoliticalQuantities.Clamp01(afGot / airFuelNeed);   // NaN は Clamp01 が0＝飛べない側へ
-                    region.MilitaryAirFill *= fuelFill;
+                    double back = afGot - afUse;   // 機体が見込みより届かず使わなかった分は払わず、売り手の在庫へ戻す（工場が使わなかった投入と同じ型）
+                    if (back > 0) { var mc = region.Markets[Catalog.CrudeOilId]; mc.Stock += back; mc.LastSold -= back; }
                 }
             }
 
