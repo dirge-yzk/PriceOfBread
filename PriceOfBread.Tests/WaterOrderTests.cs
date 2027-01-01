@@ -7,6 +7,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>水道局は国の先月の注文の分までしか計画せず、残った水は翌月へ持ち越さない（線 fx/waterorder・設計 root0102_waterorder 版 2・事前登録 measurements/fx_waterorder_20270101_prereg.txt の W1〜W8・〈AI の推奨・確認待ち〉）。
+/// 値段の歩は線 fx/waterprice（measurements/fx_waterprice_20270102_prereg.txt）で替わった＝W3c・W4・W4b・W4c の期待はその後の規則（値段は〈能力×採算＝注文〉で止まる・計画は注文×先月の届き）の数。
 /// 期待は盤に置いた手の数（必要 100・能力はその何倍か・月 15% の追従）。壊しの表＝scripts/instruments/fxwaterorder/mut_waterorder.py。</summary>
 public class WaterOrderTests
 {
@@ -87,15 +88,21 @@ public class WaterOrderTests
         Near(100, log[61].Plan); Near(100, log[61].Sold);
     }
 
-    /// <summary>上がりは待たない。能力 6 倍の行は、月 15% ずつの追従なら 175 までしか戻らない盤（能力 150 倍の行は 15% ずつでも注文を超えるので、この違いを見分けない）。</summary>
-    [Theory]
-    [InlineData(150, 1.0)]
-    [InlineData(6, 0.5)]
-    public void W3_都市の必要が5倍になった次の月に_計画は新しい注文と同じ(double ratio, double cost)
+    [Fact]
+    public void W3_都市の必要が5倍になった次の月に_計画は新しい注文と同じ()
     {
-        var log = Run(ratio, 20, _ => cost, t => t < 12 ? 100 : 500, (_, _) => 1);
-        if (ratio < 10) Near(175, Crept(log, 13));   // 前提：15% ずつでは届かない
+        var log = Run(150, 20, _ => 1.0, t => t < 12 ? 100 : 500, (_, _) => 1);
         Near(100, log[12].Plan); Near(500, log[13].Plan);
+    }
+
+    /// <summary>上がりは待たない。能力が必要の 6 倍しか無い州は、値段が 1 か月に上がる分だけ売り手が出す量が増える：手で書いた日ごとの歩（費用 .5・値段 .5417 から・注文 500）で 1 か月目 345.70・2 か月目 435.22。月 15% ずつの追従なら 1 か月目は 136.9。</summary>
+    [Fact]
+    public void W3c_能力の余りが少ない州の計画は_15パーセントずつでなく値段が呼んだ量まで上がる()
+    {
+        var log = Run(6, 40, _ => 0.5, t => t < 12 ? 100 : 500, (_, _) => 1);
+        Near(136.855, Crept(log, 13), 1e-4);
+        Near(345.70245408518934, log[13].Plan); Near(435.21991897214133, log[14].Plan);
+        Near(500, log[39].Plan, 1e-3);
     }
 
     [Fact]
@@ -105,27 +112,35 @@ public class WaterOrderTests
         Near(100, log[12].Plan); Near(20, log[13].Plan);
     }
 
-    /// <summary>途切れた月の売れ残りで値段は下がっている。費用 0.5（参照 0.6 より安い）は戻った月の不足 1 回で値段が費用の上へ戻り、翌月に全量。費用 1.0（参照の 1.67 倍）はもう 1 か月かかる＝戻りが 2 か月になる側も固定する。
-    /// 能力 3 倍の行は、月 15% ずつの追従なら翌月に注文の 3 割へも届かない盤。</summary>
+    /// <summary>途切れた月に値段は費用まで下がって止まる（帯の中の前の歩は費用の下まで下がり、参照の 1.67 倍の費用では戻りに 2 か月かかった）。戻った次の月に全量。
+    /// 能力 3 倍の州は、値段が 1 か月に上がる分だけ：手で書いた日ごとの歩（費用 .5・値段 .5 から・注文 100）で 1 か月目 87.70・2 か月目 97.90。月 15% ずつの追従なら 1 か月目は 3 割へも届かない。</summary>
     [Theory]
-    [InlineData(150, 0.5, 1)]
-    [InlineData(3, 0.5, 1)]
-    [InlineData(150, 1.0, 2)]
-    public void W4_国の予算が1年途切れて戻ると_値段が費用の上へ戻った月に計画は注文の全量へ戻る(double ratio, double cost, int months)
+    [InlineData(150, 0.5, 100, 100)]
+    [InlineData(150, 1.0, 100, 100)]
+    [InlineData(3, 0.5, 87.6963776675253, 97.89992922037611)]
+    public void W4_国の予算が1年途切れて戻ると_計画は次の月に値段が呼んだ量へ戻る(double ratio, double cost, double first, double second)
     {
         var log = Run(ratio, 40, _ => cost, _ => 100, (_, _) => 1, t => t is >= 12 and < 24 ? 0 : 1e9);
         if (ratio < 10) Assert.InRange(Crept(log, 25), 1, 30);   // 前提：15% ずつでは届かない
         Assert.All(log.Skip(13).Take(11), x => { Assert.Equal(0, x.Order); Assert.Equal(0, x.Plan); Assert.Equal(0, x.Asked); });
         Near(100, log[24].Order); Assert.Equal(0, log[24].Plan);   // 注文が 0 から立つ月は 1 か月遅れる
-        for (int k = 1; k < months; k++) { Assert.Equal(0, log[24 + k].Full); Assert.Equal(0, log[24 + k].Plan); }   // 値段がまだ費用の下
-        Near(100, log[24 + months].Plan);
+        Near(first, log[25].Plan); Near(second, log[26].Plan);
     }
 
+    /// <summary>値段は〈能力×採算＝注文〉で止まる＝計画は注文×先月の届き（台帳 A116 の例外は、ほかの作り手と同じ 1 回）。届きが水道局の注文で動かない州では、作る量は注文×届き×届き＝16（設計 root0102_waterprice §3 の盤）。</summary>
     [Fact]
-    public void W4b_材料が4割しか届かない州でも_計画は届いた量でなく注文の全量()
+    public void W4b_材料が4割しか届かない州の計画は_注文の4割()
     {
-        var log = Run(150, 60, _ => 1.0, _ => 100, (_, _) => 0.4);
-        Assert.All(log.Skip(2), x => { Near(100, x.Plan); Near(40, x.Sold); });
+        var log = Run(150, 80, _ => 1.0, _ => 100, (_, _) => 0.4);
+        Assert.All(log.Skip(70), x => { Near(40, x.Plan, 1e-3); Near(16, x.Sold, 1e-3); });
+    }
+
+    /// <summary>計画は先月に作った量でなく注文を読む：材料が 1 か月だけ来なくても、次に届いた月の翌月には注文の全量。</summary>
+    [Fact]
+    public void W4c_材料が1か月だけ来なくても_届いた次の月に計画は注文の全量へ戻る()
+    {
+        var log = Run(150, 30, _ => 1.0, _ => 100, (t, _) => t == 12 ? 0 : 1);
+        Assert.Equal(0, log[12].Sold); Near(85, log[13].Plan); Near(100, log[14].Plan);
     }
 
     /// <summary>本体の 1 か月（goods.json を読む世界）：残っていた水は消え、計画も作りたい量も先月の国の注文まで。能力はその何倍も在る。</summary>

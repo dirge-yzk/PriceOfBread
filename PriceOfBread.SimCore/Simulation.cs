@@ -1422,7 +1422,7 @@ public sealed class Simulation
                 // 国債の利回りの上乗せと金融の熱の州の写しは消した（線 fx/investsignal：信号は国債の利回りを直に読む）〔履歴 Simulation.cs#156〕
                 // CivilWarActive〔履歴 Simulation.cs#157〕
                 r.CivilWarActive = World.InCivilWar;   // CivilWarActive〔履歴 Simulation.cs#158〕
-                if (priceDay) MarketFlow.StepDay(r, World.Coef, hPrice, cost, World.MinimumWage);   // 役務と労働の値段を、旬の h 日ぶん動かす（財は月の清算の直後＝StepGoodsPrices）
+                if (priceDay) MarketFlow.StepDay(r, World.Coef, hPrice, cost, World.MinimumWage, World);   // 役務と労働の値段を、旬の h 日ぶん動かす（財は月の清算の直後＝StepGoodsPrices）
             }
         ProbeCheck("日次価格");
         if (spanStart) World.StepConstruction(hFlow);                               // 工場建設の進捗（旬の初日に h 日ぶん・労務費を働いた日数ぶん払って進む）

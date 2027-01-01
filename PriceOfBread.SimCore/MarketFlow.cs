@@ -32,8 +32,9 @@ public static class MarketFlow
     }
     [System.ThreadStatic] private static double PrefetchSink;
 
-    /// <summary>役務と労働の値段を days 日進める（月の締めの直前＝Simulation.StepDayDaily）。財は動かさない（<see cref="StepGoods"/>）。</summary>
-    public static void StepDay(Region region, Coefficients coef, int days = 1, long[]? cost = null, MinimumWageLaw minWage = MinimumWageLaw.None)
+    /// <summary>役務と労働の値段を days 日進める（月の締めの直前＝Simulation.StepDayDaily）。財は動かさない（<see cref="StepGoods"/>）。
+    /// <paramref name="world"/>＝水道局の費用の側の物価を読む国（無ければ物価 1）。</summary>
+    public static void StepDay(Region region, Coefficients coef, int days = 1, long[]? cost = null, MinimumWageLaw minWage = MinimumWageLaw.None, World? world = null)
     {
         int h = days;
         double div = Calendar.DaysPerMonth;
@@ -46,6 +47,7 @@ public static class MarketFlow
         long nLive = 0, nSteps = 0, nClosedL = 0, nClosedS = 0, nStart = 0, nStartHi = 0, nStartSvc = 0, nPred = 0, nLabor = 0, nHard = 0, nNaN = 0, nStep1 = 0, nRun = 0, nSkip = 0;
         long kLabor = 0, kSvcD = 0, kRunL = 0, kRunS = 0;
         bool insOn = Instruments.On;
+        var toOrder = region.Producers.Find(EconomyStep.MakesToOrder);   // 注文の分だけ作る役務の作り手（水道局・州に 1 つ）
         foreach (var good in region.EnsureLiveGoods())
         {
             if (good.Tier != GoodTier.Service) continue;
@@ -104,6 +106,17 @@ public static class MarketFlow
                 if (h == 1) nStep1++; else nLabor++;
                 nRun += run; nSkip += h - run; kLabor++; kRunL += run;
             }
+            else if (toOrder is not null && toOrder.GoodId == gi)
+            {
+                int run = 0;
+                if (toOrder.Capacity > 0)   // 売り手が居ない月は値段が付かない＝歩を休む（非数も休む）
+                {
+                    double mc = EconomyStep.MineralSelfCost(toOrder, region, coef, world) + EconomyStep.InputCostPerUnit(toOrder, region, region, coef);   // この後の計画と同じ費用。労働力と技師の値段は上の枝で先に歩いている（財の番号の順）
+                    m.Price = StepToOrderPrice(m.Price, totalDemand, toOrder, mc, coef, h, out run);
+                }
+                if (h == 1) nStep1++; else nHard++;
+                nRun += run; nSkip += h - run; kSvcD++; kRunS += run;
+            }
             else
             {
                 // 〔例外 ⑧ A133〕家事奉仕だけは財の側の広い帯（止まる所は供給 0 で参照の約 21.8 倍・下見の腕 10 種の最大は 9 倍＝その腕では帯は値段を止めていない）。買い手が全て家計で、値段が上がれば欲しい量が減る。供給 0 の役務の値段を決める形ができたら消す〈AI の推奨・確認待ち〉
@@ -161,6 +174,27 @@ public static class MarketFlow
             System.Threading.Interlocked.Add(ref CntDailyLabor, nLabor);
             System.Threading.Interlocked.Add(ref CntClosedLabor, nClosedL);
         }
+    }
+
+    /// <summary>注文の分だけ作る役務の値段を days 日進める：売り手が出す量（能力×その日の値段での採算）と注文の差で毎日動き、〈出す量＝注文〉の値段＝費用×(1＋SupplySlope×注文÷能力) をまたぐ日にそこで止まる。
+    /// 能力が注文に足りなければ止まり所は無く、国の財布が注文を縮めるまで上がる。〔設計 root0102_waterprice §3〕
+    /// 〔例外 ⑧ A133〕役務のうち水道局だけは賃金の帯を読まない：人の数でなく買った材料で作るので、帯が値段を費用の下で止め、水が作られない。水道局をスロットの工場へ移す線か、役務の全部が同じ値段の道へ移る線で消す〈AI の推奨・確認待ち〉</summary>
+    private static double StepToOrderPrice(double price, double order, Producer maker, double mc, Coefficients coef, int days, out int run)
+    {
+        double capacity = maker.Capacity;   // 材料の届きは掛けない（掛けると、届き 0 の州で値段が際限なく上がる）
+        double stop = order <= capacity ? mc * (1 + coef.SupplySlope * order / capacity) : double.PositiveInfinity;
+        double speed = coef.FlowAdjustSpeed / Calendar.DaysPerMonth, p = price;
+        run = 0;
+        while (run < days && p != stop)
+        {
+            run++;
+            double offer = capacity * EconomyStep.ProfitFactor(maker, p, mc, coef);
+            double p1 = p * (1 + speed * ((order - offer) / (order + offer + Eps)));
+            if (p < stop != p1 < stop) return stop;
+            if (Same(p1, p)) break;   // 注文 0 で費用の下＝動かない
+            p = p1;
+        }
+        return p;
     }
 
     private static void CountSteps(long steps, long start, long startHi, long pred, long hard, long nan, long step1, long run, long skip)
