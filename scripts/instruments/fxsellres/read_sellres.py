@@ -18,7 +18,7 @@ def table(folder, name, seed, cut=-1):
 
 
 def ottoman(folder, seed):
-    """オスマンが銀本位をやめた最初の四半期と、その首都の商人：返し残しの月が増えたか・貯蓄（食の何か月分）が半分未満か・8 年で半分へ戻ったか・後 3 年の破産（千人）。替わらなければ None。"""
+    """オスマンが銀本位をやめた最初の四半期と、その首都の商人：返し残しの月が増えたか・貯蓄（食の何か月分）が半分未満か・8 年で半分へ戻ったか・後 3 年の破産（千人）。替わらないか、前の年の貯蓄か次の年の表が無ければ None＝読めない。替わった年か次の年に首都の商人の食の代金が無い（居なくなった）種は、両方とも害の側に数える（登録 [9] f）。"""
     last = when = None
     for h, v in table(folder, 'mintcap', seed):
         if v[h['nation']] != 'オスマン': continue
@@ -26,15 +26,18 @@ def ottoman(folder, seed):
             when = ((1783 * 4 + int(v[h['q']])) // 4, v[h['capRegion']]); break
         last = v[h['law']]
     if when is None: return None
-    y, cap = when; rows = {}
+    y, cap = when; rows = {}; end = 0
     for h, v in table(folder, 'mbill', seed):
+        end = max(end, int(v[0]))
         if v[h['region']] == cap: rows[int(v[0])] = {k: num(v[h[k]]) for k in ('savF', 'foodMonthsK', 'leftMonths', 'bankruptK')}
     g = lambda t, k: rows.get(t, {}).get(k, 0.0)
     sav = lambda t: g(t, 'savF') / g(t, 'foodMonthsK') if g(t, 'foodMonthsK') > 0 else float('nan')
     s0, s1 = sav(y - 1), min(sav(y), sav(y + 1))
+    if not s0 > 0 or y + 1 > end: return None
+    gone = not (math.isfinite(sav(y)) and math.isfinite(sav(y + 1)))
     back = [sav(y + k) / s0 for k in range(2, 9) if y + k in rows] if s0 > 0 else []
-    return dict(year=y, left=g(y, 'leftMonths') + g(y + 1, 'leftMonths') > g(y - 1, 'leftMonths') + g(y - 2, 'leftMonths'),
-                half=s1 < .5 * s0, back=bool(back) and max(back) >= .5, ratio=s1 / s0 if s0 > 0 else float('nan'),
+    return dict(year=y, left=gone or g(y, 'leftMonths') + g(y + 1, 'leftMonths') > g(y - 1, 'leftMonths') + g(y - 2, 'leftMonths'),
+                half=gone or s1 < .5 * s0, back=bool(back) and max(back) >= .5, ratio=s1 / s0 if s0 > 0 else float('nan'),
                 broke=sum(g(y + k, 'bankruptK') for k in range(3)))
 
 
@@ -90,7 +93,7 @@ def read(folder):
     print('##', folder)
     for s in SEEDS:
         o = otto[s]
-        print(s, 'オスマンは銀をやめていない' if o is None else f"{o['year']} 年 返し残しが増えた={o['left']} 貯蓄が半分未満={o['half']}（前の年の {o['ratio']:.2f} 倍・8 年で戻る={o['back']}） 破産 {o['broke']:.0f} 千人",
+        print(s, '読めない（オスマンが銀をやめていないか、前の年の貯蓄か次の年の表が無い）' if o is None else f"{o['year']} 年 返し残しが増えた={o['left']} 貯蓄が半分未満={o['half']}（前の年の {o['ratio']:.2f} 倍・8 年で戻る={o['back']}） 破産 {o['broke']:.0f} 千人",
               f'| 実際÷影の最小 銀 {m[s][0]:.4f} 金 {m[s][1]:.4f} 1790〜1809 年の銀 {m[s][2]:.0f}')
     ams = [amsterdam(folder, s) for s in SEEDS]
     print('アムステルダムの商人 1783〜1799 年（読むだけ・10 種の平均） 貯蓄＝食の', f'{S.mean(a[0] for a in ams):.2f} か月分・最小の年 {S.mean(a[1] for a in ams):.2f}・返し残しの月の和 {S.mean(a[2] for a in ams):.2f}・破産の和 {S.mean(a[3] for a in ams):.2f} 千人',
