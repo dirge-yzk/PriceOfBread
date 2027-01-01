@@ -39,7 +39,7 @@ public class MintcapInstrumentTests
     private static double Budget(World w)
     {
         double coverTarget = w.Coef.GoldCoverMin.Value * w.Coef.GoldRejoinCoverMargin;
-        return System.Math.Max(0.0, coverTarget * w.BroadMoney.Value - w.BaseMoney.Value) * w.Coef.MintReserveSellRatePerMonth.Value;
+        return System.Math.Max(0.0, coverTarget * w.BroadMoney.Value - w.BaseMoney.Value) * w.Coef.MintReserveBuyRatePerMonth.Value;
     }
     private static void Short(World w) => w.Coef.GoldCoverMin = new Share(0.99);
     private static void Ok(World w) => w.Coef.GoldCoverMin = new Share(0.0001);

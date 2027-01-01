@@ -12,6 +12,7 @@ public class RetiredNameRosterTests
     /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
     internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
     [
+        ("DeletedSellReserve", new Regex(@"\b(SellDemonetizedReserves|SellReserve|SilverReserveQty|GoldReserveQty|MintReserveSellRatePerMonth)\b", RegexOptions.Compiled), "2027-01-02", "線 fx/sellres 段 2（〈AI の推奨・確認待ち〉・設計 root0102_sellreserve.md 版 3）：本位を替えた国が、捨てた金属の準備を首都の商人に貯蓄の全部まで買わせる売りと、準備の量の欄 2 本を消した。残った買いの歩調は MintReserveBuyRatePerMonth へ名を替えた（値は同じ）"),
         ("DeletedMintParitySells", new Regex(@"\bMintParitySells\b", RegexOptions.Compiled), "2027-01-02", "線 fx/sellres 段 1（〈AI の推奨・確認待ち〉・設計 root0102_sellreserve.md 版 3）：造幣局が平価の上で準備の金属を平価で売る旗。既定 0 のまま 1 度も点かず、造幣局は買うだけになった"),
         ("DeletedFlowAsleep", new Regex(@"\b(FlowAsleep|monthStartSpan)\b", RegexOptions.Compiled), "2027-01-01", "(2438) c390pst（〈AI の推奨・確認待ち〉）：財の値段の歩を月の清算の直後へ移し、1 か月分を 1 つの関数の中で歩くので、月の残りを眠る印は書き手も読み手も無くなった"),
         ("DeletedSeaHaul", new Regex(@"\b(ShipTier2CapMult|ShipFuelRate|PortCapToThroughput|SteamRelief|seaCapEnd|seaCapPerMonth)\b", RegexOptions.Compiled), "2026-12-29", "線 fx/seahaul（〈AI の推奨・確認待ち〉・設計 root1229_seahaul.md 版 2 の段 3）：海の荷を重さ×（km÷速さ＋港の待ち）の時間で数え、汽船の固定の倍 2.5・容量あたりの燃料 0.0016・港の設備を容量へ足す 1.0・蒸気の割り引きを消した。計器の列は単位が船の時間に替わったので名も替えた（seaCapSailTimeEnd・seaCapSailTime）"),

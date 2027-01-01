@@ -137,15 +137,15 @@ public class MerchantReceiptTests
         Assert.Equal(0.3, s.MerchantShare.Value); Assert.Equal(0.3 * (100 - s.LastExport), s.MerchantShare.Value * s.Stock, 9);
     }
 
-    /// <summary>国庫の準備の金属を商人が買う：買った分だけ商人の物が増える（在庫 10 のうち 2 → 2＋買った量）。州が国を移っても持ち分は州の在庫と一緒に移る。セーブと読み込みで残る。</summary>
+    /// <summary>荷が着く：着いた分だけ商人の物が増える（在庫 10 のうち 2 → 2＋5）。州が国を移っても持ち分は州の在庫と一緒に移る。セーブと読み込みで残る。</summary>
     [Fact]
-    public void 準備の売り_州の移り_セーブで持ち分が保たれる()
+    public void 荷の着き_州の移り_セーブで持ち分が保たれる()
     {
         var sim = new MultiNationSim([WorldData.ByName("ジェノヴァ"), WorldData.ByName("トスカーナ")], seed: 1789) { DiplomacyFrozen = true };
         var n = sim.Nations[0]; var r = n.World.Regions.First(x => x.GoodOf(Catalog.SilverId) is not null && x.MerchantPop is { Size: > 1e-6 }); var m = r.Markets[Catalog.SilverId];
-        r.MerchantPop!.SetSavings(1e9); m.Price = 1; m.Stock = 10; m.LastImport = 0; m.MerchantShare = new Share(0.2);
-        double sold = (double)typeof(Simulation).GetMethod("SellReserve", Any)!.Invoke(n, [r, Catalog.SilverId, 5.0, 1.0])!;
-        Assert.Equal(5, sold, 9); Assert.Equal(7, m.MerchantShare.Value * m.Stock, 9);
+        m.Stock = 10; m.LastImport = 0; m.MerchantShare = new Share(0.2);
+        m.ReceiveCargo(5);
+        Assert.Equal(15, m.Stock, 9); Assert.Equal(5, m.LastImport, 9); Assert.Equal(7, m.MerchantShare.Value * m.Stock, 9);
         Territory.Rehome(r, Territory.Rehoming.Ceded); Assert.Equal(7, m.MerchantShare.Value * m.Stock, 9);
         using var ms = new MemoryStream(); SaveGame.Save(sim, ms); ms.Position = 0; var back = SaveGame.Load(ms);
         Assert.Equal(m.MerchantShare.Value, back.Nations[0].World.Regions.First(x => x.Name == r.Name).Markets[Catalog.SilverId].MerchantShare.Value);

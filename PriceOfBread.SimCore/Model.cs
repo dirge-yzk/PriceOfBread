@@ -600,7 +600,7 @@ public sealed class Market
     /// どちらも 0〜1 の数の重みつきの平均＝在庫を超えない。開幕は 0（全て作り手の物）で、助走の荷が混ざって決まる。開幕の在庫の置き直しと使わなかった投入の戻しは、割合を保ったまま在庫を動かす。</summary>
     public Share MerchantShare;
 
-    /// <summary>荷が着く（州と州の清算・国庫の準備の金属を商人が買う）：在庫と輸入の帳を増やし、着いた分を商人の物として混ぜる。q は正。</summary>
+    /// <summary>荷が着く（州と州の清算）：在庫と輸入の帳を増やし、着いた分を商人の物として混ぜる。q は正。</summary>
     internal void ReceiveCargo(double q)
     {
         double s = Stock;

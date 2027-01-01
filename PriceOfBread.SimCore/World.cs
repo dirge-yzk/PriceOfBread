@@ -508,7 +508,7 @@ public sealed class World
     {
         /// <summary>国境の出入り（<see cref="CumulativeTradeFlow"/>・既定）＝対外の相手が四半期末に決まる出入り・貿易・移転。</summary>
         Border,
-        /// <summary>造幣局（<see cref="CumulativeGoldMinted"/>）＝鋳造の代金と準備の売却（段3-5・C8）。</summary>
+        /// <summary>造幣局（<see cref="CumulativeGoldMinted"/>）＝鋳造の代金（段3-5・C8）。</summary>
         Mint,
         /// <summary>不換の発行者（<see cref="CumulativeFiatIssued"/>）＝切り下げの新規発行と通貨改革の焼却。</summary>
         Fiat,
@@ -831,9 +831,7 @@ public sealed class World
     /// MultiNationSim が四半期同期で注入（WorldGoodsPrices と同型＝World は他国を直接見られない）。〔履歴 World.cs#170〕
     /// </summary>
     public double[]? WorldGoodsProduced { get; internal set; }
-    // 法が本位を捨てると MintReserveSellRatePerMonth/月で市場へ売られる   ＝**買い手の消滅と投げ売りが同時に起きる**（独1871年型）。〔履歴 World.cs#171〕
-    public double SilverReserveQty { get; internal set; }
-    public double GoldReserveQty { get; internal set; }
+    // 造幣局が買った金属は貨幣になる＝準備の金属の量は持たない。〔履歴 World.cs#171〕
     public double RailCapacity => Transport.RailTrackSum(this);   // 鉄道輸送容量（内陸→港）。〔履歴 World.cs#172〕
     public double ShipCapacity { get; internal set; }          // 船腹＝国の商船が積める重さの和（帆船も汽船も 1 単位＝ShipLoadPerUnit）。働きは Transport.ShipPower（帆船の時間）
     // ShipCapacity は帆船と汽船の合算で購入後に区別が消えるため、燃料需要の按分にこの1本だけ状態を持つ（在庫の中身は記憶が無いと導けない）。〔履歴 World.cs#173〕

@@ -232,6 +232,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "MintReserveSellRatePerMonth",   // 線 fx/sellres 段 2：捨てた金属の準備の売りを消し、残った買いの歩調の名を MintReserveBuyRatePerMonth へ替えた（値 .08 は同じ）
         "MintParitySells",   // 線 fx/sellres 段 1：造幣局が平価の上で準備を平価で売る眠った旗（既定 0）を枝ごと消した（番人は RetiredNameRosterTests）
         "PanicBuyWeight",   // 線 fx/towngate3：棚が目標の 1/4 を切ると主食の欲しい量を最大 1.5 倍にする固定の倍を消した（番人は FoodMixTests の T17・T19 と RetiredNameRosterTests）
         "MeritGroupWeight", "MinorityPenaltyModernBlend", "MinorityPromotionPenalty",   // (2263) c351lc：昇格の流れと職探しの門から、政体の表に依る度合いと少数派の割引を消した（番人は PromotionPolityFreeTests）

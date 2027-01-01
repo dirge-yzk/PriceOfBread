@@ -120,7 +120,6 @@ public class TransferDustRootTests
         var (sim, w, r, pa, pb, mer) = SalesBoard(Catalog.SilverId, 3e-13, 1e-13);
         w.Coef.MintReserveTargetWeight = 0.0;   // 準備の不足の予算 0＝市場買いは立たない
         w.MonetaryLaw = MonetaryStandardLaw.Silver;
-        w.GoldReserveQty = 0;                   // 隔離：銀本位で金の準備を投げ売る道を閉じる
         foreach (var other in w.Regions)
             if (!ReferenceEquals(other, r) && other.GoodOf(Catalog.SilverId) is not null) other.Markets[Catalog.SilverId].Stock = 0;
         Assert.True(r.GoodOf(Catalog.SilverId) is not null, "前提：首都の州に銀の市場");
@@ -128,9 +127,9 @@ public class TransferDustRootTests
         double parity = Catalog.RefPrices[Catalog.SilverId];
         m.Price = parity * 0.5; m.Stock = 1000; m.PrevImport = 0; m.LastImport = 0; m.LastProduced = 1;
         Assert.True(m.Stock * w.Coef.MintFloorBuyRatePerMonth.Value > 1e-12, "前提：買う量が 1e-12 を越える");
-        double res0 = w.SilverReserveQty;
+        double stock0 = m.Stock;
         Mint(sim);
-        double qty = w.SilverReserveQty - res0;
+        double qty = stock0 - m.Stock;
         Assert.True(qty > 1e-12, $"鋳造が立っていない（{qty}）");
         Rel(3.0, pa.LastRevenue / pb.LastRevenue, 1e-9, "帳の売上の比");
         Rel(qty * parity, pa.LastRevenue + pb.LastRevenue, 1e-9, "帳の売上の和＝鋳造の払い（買った量×平価）");

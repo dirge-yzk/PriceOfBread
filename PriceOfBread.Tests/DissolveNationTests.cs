@@ -10,7 +10,7 @@ public class DissolveNationTests
     private static double Sum(World[] ws, System.Func<World, double> f) { double s = 0; foreach (var w in ws) s += f(w); return s; }
 
     [Fact]
-    public void 国の消滅の1本_債務と請求と準備金と世界の貨幣は前後で閉じ_名簿と行列の添字が詰まる()
+    public void 国の消滅の1本_債務と請求と世界の貨幣は前後で閉じ_名簿と行列の添字が詰まる()
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var pw = sim.Nations[0].World;
@@ -24,7 +24,6 @@ public class DissolveNationTests
         double fd = 0.1 * scale;
         rw.ForeignDebt += new MoneyStock(fd); rw.GovDebt += new MoneyStock(fd);
         rw.ForeignBondClaims += new MoneyStock(0.03 * scale);
-        rw.SilverReserveQty += 7.0; rw.GoldReserveQty += 3.0;
         // 行列の各要素を別の値に置く＝詰めの添字の取り違えが値で割れる
         int n = sim.Nations.Count;
         var q = new double[n][];
@@ -35,9 +34,8 @@ public class DissolveNationTests
         var all0 = sim.Nations.ConvertAll(x => x.World).ToArray();
         double world0 = WorldBase(all0), fx0 = sim.Diplomacy.CumulativeFxResidual;
         double fdW0 = Sum(all0, w => w.ForeignDebt.Value * w.FxRate), clW0 = Sum(all0, w => w.ForeignBondClaims.Value * w.FxRate);
-        double sil0 = Sum(all0, w => w.SilverReserveQty), gold0 = Sum(all0, w => w.GoldReserveQty);
-        double pfd0 = pw.ForeignDebt.Value, pgd0 = pw.GovDebt.Value, pcl0 = pw.ForeignBondClaims.Value, psil0 = pw.SilverReserveQty, pgold0 = pw.GoldReserveQty;
-        double rsil = rw.SilverReserveQty, rgold = rw.GoldReserveQty, rfd = rw.ForeignDebt.Value, rgd = rw.GovDebt.Value, rcl = rw.ForeignBondClaims.Value;
+        double pfd0 = pw.ForeignDebt.Value, pgd0 = pw.GovDebt.Value, pcl0 = pw.ForeignBondClaims.Value;
+        double rfd = rw.ForeignDebt.Value, rgd = rw.GovDebt.Value, rcl = rw.ForeignBondClaims.Value;
         // (2018) c291fa 線 A：吸う前の束の比で、自分の外債に向く分 y＝(C_r×D_p＋C_p×D_r)÷ΣD÷親の為替（金建て・反乱の勝ち＝外債を引き継ぐ）は親の外債と債権から国内の保有へ戻る
         double y = (rw.ForeignBondClaims.Value * rw.FxRate * pw.ForeignDebt.Value * pw.FxRate + pw.ForeignBondClaims.Value * pw.FxRate * rw.ForeignDebt.Value * rw.FxRate) / fdW0 / pw.FxRate;
         double gapW0 = clW0 - fdW0;
@@ -59,11 +57,6 @@ public class DissolveNationTests
         Assert.True(System.Math.Abs(Sum(all1, w => w.ForeignDebt.Value * w.FxRate) - (fdW0 - y * pw.FxRate)) <= tol, "対外債の金の値打ちの和が戻した分の外で動いた");
         Assert.True(System.Math.Abs(Sum(all1, w => (w.ForeignBondClaims.Value - w.ForeignDebt.Value) * w.FxRate) - gapW0) <= tol, "債権の和−外債の和（金の値打ち）が前後で動いた");
         Assert.True(System.Math.Abs(Sum(all1, w => w.ForeignBondClaims.Value * w.FxRate) - (clW0 - y * pw.FxRate)) <= tol, "債権の金の値打ちの和が戻した分の外で動いた");
-        // 準備金は現物＝換算せずそのまま親へ
-        Assert.Equal(psil0 + rsil, pw.SilverReserveQty, 9);
-        Assert.Equal(pgold0 + rgold, pw.GoldReserveQty, 9);
-        Assert.True(System.Math.Abs(Sum(all1, w => w.SilverReserveQty) - sil0) <= 1e-9 * System.Math.Max(1.0, sil0), "銀の準備の和が動いた");
-        Assert.True(System.Math.Abs(Sum(all1, w => w.GoldReserveQty) - gold0) <= 1e-9 * System.Math.Max(1.0, gold0), "金の準備の和が動いた");
         // 行列の添字詰め（消えた国の行と列を除く）
         var pfq = sim.Market.PairFlowQ!;
         Assert.Equal(n - 1, pfq.Length);

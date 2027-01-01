@@ -1021,7 +1021,7 @@ public sealed class MultiNationSim
         // 遷都の1本（World.SetCapital＝Id と Regions[0]・距離の基準の座標・植民地財）。〔履歴 MultiNationSim.cs#112〕
         if (pw.SecedingRegion is { } seat && moving.Contains(seat)) pw.SetCapital(seat);
         if (pw.SecedingRegion is { } seat2 && moving.Contains(seat2)) pw.SecedingRegion = null;   // 首都がまだ別の相手の手にある時は、下の RemovePower の後の ReleaseSecedingSeat が決める
-        // 金属の準備は現物＝換算しない。〔履歴 MultiNationSim.cs#113〕
+        // 国庫は移し方の 1 本で親の通貨へ換算して渡す。〔履歴 MultiNationSim.cs#113〕
         double Tin = World.CrossFx(rw, pw, T, book: false);   // 換算の目安（台帳には積まない＝移し方の1本が積む）
         if (T > 0) World.Transfer((rw, null), (pw, null, null), T, TreasuryCat.OtherOut, toCat: TreasuryCat.OtherIn);
         else if (T < 0) World.Transfer((pw, null), (rw, null, null), -Tin, TreasuryCat.OtherOut, toCat: TreasuryCat.OtherIn);
@@ -1037,7 +1037,6 @@ public sealed class MultiNationSim
         //   全ての保有国へ同じ倍率で写す（債権の読み手は合わせの後の利払いの配りだけ＝間に読む機構が無い）。反乱国自身の債権は次の行で親へ。
         pw.ForeignBondClaims += World.CrossFx(rw, pw, rw.ForeignBondClaims, book: false);
         pw.ForeignIntPaidThisQuarter += World.CrossFx(rw, pw, rw.ForeignIntPaidThisQuarter, book: false); pw.PendingForeignBorrow += World.CrossFx(rw, pw, rw.PendingForeignBorrow, book: false);
-        pw.SilverReserveQty += rw.SilverReserveQty; pw.GoldReserveQty += rw.GoldReserveQty;
         // 反乱国の植民地（戦中に得た場合の防御）＝親へ移す（無主化して消さない）
         foreach (var col in rebelP.ColonyList) Diplomacy.AcquireColony(parentP, col, _coef);   // 植民地の受け取りの1本（講和の奪取・無血併合と同じ＝国を持つ受け手は植民地格の州へ）
         rebelP.ColonyList.Clear();

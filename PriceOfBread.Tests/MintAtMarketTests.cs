@@ -32,7 +32,7 @@ public class MintAtMarketTests
     private static double Budget(World w)
     {
         double coverTarget = w.Coef.GoldCoverMin.Value * w.Coef.GoldRejoinCoverMargin;
-        return System.Math.Max(0.0, coverTarget * w.BroadMoney.Value - w.BaseMoney.Value) * w.Coef.MintReserveSellRatePerMonth.Value;
+        return System.Math.Max(0.0, coverTarget * w.BroadMoney.Value - w.BaseMoney.Value) * w.Coef.MintReserveBuyRatePerMonth.Value;
     }
 
     private static void Mint(Simulation sim)
@@ -58,16 +58,16 @@ public class MintAtMarketTests
         double stockQty = m.Stock * rate;
         double expectQty = System.Math.Min(stockQty, budgetQty);
         Assert.Equal(stockOverBudgetQty < 1.0, stockQty < budgetQty);   // 前提：行ごとに縛る側が決まっている
-        double reserve0 = w.SilverReserveQty, stock0 = m.Stock, sold0 = m.LastSold, minted0 = w.CumulativeGoldMinted.Value, d0 = D(w), price0 = m.Price;
+        double stock0 = m.Stock, sold0 = m.LastSold, minted0 = w.CumulativeGoldMinted.Value, d0 = D(w), price0 = m.Price;
         Mint(sim);
-        double qty = w.SilverReserveQty - reserve0;
-        Assert.True(qty > 0, "市場買いが立っていない（準備が増えない）");
+        double qty = stock0 - m.Stock;                                                  // 買った量＝首都の店の減り
+        Assert.True(qty > 0, "市場買いが立っていない（店の在庫が減らない）");
         Assert.Equal(expectQty, qty, 9);                                               // 数量＝在庫と予算の小さい方
-        Assert.Equal(stock0 - qty, m.Stock, 9);                                         // 在庫は買った分だけ減る
         Assert.Equal(sold0 + qty, m.LastSold, 9);                                       // 造幣局への引き取り（LastSold＋）
         Assert.Equal(price0, m.Price);                                                  // 鋳造は値段を書かない
         double value = w.CumulativeGoldMinted.Value - minted0;
         Assert.Equal(qty * price0, value, 6);                                           // 鋳造の価値＝数量×市場価格（平価建てでない）
+        Assert.Equal(expectQty * price0, value, 6);                                     // 台帳の増えも、試験が数えた量の代金と同じ（店の減りと台帳の増えの両方を見る）
         Assert.True(System.Math.Abs(value - qty * parity) > 1e-6 * value, "前提が崩れた：市場価格と平価が同じで価値を見分けられない");
         Assert.True(System.Math.Abs(D(w) - d0) <= 1e-9 * System.Math.Max(1.0, System.Math.Abs(d0)), $"保存量Dが動いた {d0}→{D(w)}");
     }
@@ -93,13 +93,13 @@ public class MintAtMarketTests
         m2.Stock = 5.0 * budgetQty / rate;               // 予算で縛る（容量＝予算の 5 倍）
         double cap1 = m.Stock * rate, cap2 = m2.Stock * rate;
         Assert.True(cap1 < budgetQty && cap2 > budgetQty && cap1 + cap2 > budgetQty, "前提が崩れた：片方は在庫で縛られ、もう片方は予算を超える");
-        double stock1 = m.Stock, stock2 = m2.Stock, price0 = m.Price, minted0 = w.CumulativeGoldMinted.Value, d0 = D(w), reserve0 = w.SilverReserveQty;
+        double stock1 = m.Stock, stock2 = m2.Stock, price0 = m.Price, minted0 = w.CumulativeGoldMinted.Value, d0 = D(w);
         Mint(sim);
         double q1 = stock1 - m.Stock, q2 = stock2 - m2.Stock;
         Assert.True(q1 >= 0 && q2 >= 0 && q1 + q2 > 0, "市場買いが立っていない");
         Assert.True(q1 <= cap1 * (1 + 1e-9) && q2 <= cap2 * (1 + 1e-9), "各州の引き取りは自分の在庫×月次率を超えない");
         Assert.Equal(budget, (q1 + q2) * price0, 6);                                                // 州をまたいで予算を 1 本で使い切る（二重に使わない）
-        Assert.Equal(budgetQty, w.SilverReserveQty - reserve0, 9);                                   // 準備の増え＝予算÷市場価格
+        Assert.True(System.Math.Abs(q1 + q2 - budgetQty) <= 1e-12 * budgetQty, $"2 州の店の減りの和 {q1 + q2} が 予算÷市場価格 {budgetQty} でない");
         Assert.Equal(budget, w.CumulativeGoldMinted.Value - minted0, 6);                             // 鋳造の価値の合計＝予算
         Assert.True(System.Math.Abs(D(w) - d0) <= 1e-9 * System.Math.Max(1.0, System.Math.Abs(d0)), $"保存量Dが動いた {d0}→{D(w)}");
     }
@@ -111,10 +111,40 @@ public class MintAtMarketTests
         w.Coef.GoldCoverMin = new Share(0.0001);           // 目標カバー率が実際のカバー率を下回る＝準備は足りている
         Assert.Equal(0.0, Budget(w));
         m.Stock = 100.0;
-        double reserve0 = w.SilverReserveQty, stock0 = m.Stock, minted0 = w.CumulativeGoldMinted.Value;
+        double stock0 = m.Stock, minted0 = w.CumulativeGoldMinted.Value;
         Mint(sim);
-        Assert.Equal(reserve0, w.SilverReserveQty);
         Assert.Equal(stock0, m.Stock);
         Assert.Equal(minted0, w.CumulativeGoldMinted.Value);
+    }
+
+    /// <summary>線 fx/sellres：本位の金属を捨てた国は、その金属を首都の商人に買わせない。盤＝密閉 1 国の仏。古い金属の本位で 1 度鋳て（店が減り貨幣が増える）から法を替え、MintGold を 1 回。
+    /// 新しい本位の金属の店は空に置く＝買いも立たない。期待＝首都の全ての層の貯蓄・捨てた金属の店の在庫と輸入と商人の持ち分・鋳造の台帳が 1 ビットも動かない。
+    /// ⚠突然変異「首都の商人から貨幣を取って銀を店へ足す 1 行を戻す」で赤。</summary>
+    [Theory]
+    [InlineData(MonetaryStandardLaw.Silver, MonetaryStandardLaw.Gold)]
+    [InlineData(MonetaryStandardLaw.Silver, MonetaryStandardLaw.Fiat)]
+    [InlineData(MonetaryStandardLaw.Gold, MonetaryStandardLaw.Fiat)]
+    public void 本位の金属を捨てた国は首都の商人に買わせない(MonetaryStandardLaw before, MonetaryStandardLaw after)
+    {
+        var sim = new Simulation(NationConfig.France().ToScenario(1), new NullAgent());
+        var w = sim.World; var r = w.Region;
+        w.Coef.GoldCoverMin = new Share(0.0001);           // 準備は足りている＝平価の持ち込みだけ
+        int old = before == MonetaryStandardLaw.Silver ? Catalog.SilverId : Catalog.GoldOreId, other = old == Catalog.SilverId ? Catalog.GoldOreId : Catalog.SilverId;
+        foreach (var x in w.Regions)
+            foreach (int g in new[] { old, other }) if (x.GoodOf(g) is not null) x.Markets[g].Stock = 0;
+        Assert.True(r.GoodOf(old) is not null && r.MerchantPop is { Size: > 1e-6 }, "前提＝首都の州に本位の金属の市場と商人がいる");
+        var m = r.Markets[old];
+        m.Price = Catalog.RefPrices[old] * 0.5; m.Stock = 1000;
+        w.MonetaryLaw = before;
+        double minted0 = w.CumulativeGoldMinted.Value;
+        Mint(sim);
+        Assert.Equal(1000 * (1 - w.Coef.MintFloorBuyRatePerMonth.Value), m.Stock, 9);      // 前提：捨てる前に鋳た（店が減った）
+        Assert.True(w.CumulativeGoldMinted.Value > minted0, "前提：捨てる前に貨幣が増えた");
+        r.MerchantPop!.SetSavings(1e6);                     // 買わせる口が在れば必ず払える額
+        w.MonetaryLaw = after;
+        double[] Read() => [m.Stock, m.LastImport, m.MerchantShare.Value, w.CumulativeGoldMinted.Value, w.BaseMoney.Value, .. r.Pops.Select(p => p.Savings.Value)];
+        var was = Read();
+        Mint(sim);
+        Assert.Equal(was, Read());
     }
 }

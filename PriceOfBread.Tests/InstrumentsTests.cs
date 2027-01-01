@@ -1319,7 +1319,7 @@ public class InstrumentsTests
             .Select(l => l.Split('\t'))
             .Where(c => c[0].Length > 0)
             .Select(c => (File: c[0], Anchor: c[1])).ToList();
-        Assert.True(keys.Count >= 60, $"鍵が少なすぎる（{keys.Count}）＝表の読み方が壊れた");
+        Assert.True(keys.Count >= 59, $"鍵が少なすぎる（{keys.Count}）＝表の読み方が壊れた");   // 線 fx/sellres 60→59：商人に銀を買わせる売りの呼びを本体から消したので、表の 1 行も消えた
         Assert.Equal(keys.Count, keys.Distinct().Count());
         string[] calls = ["Transfer(", "Blend(", "PaySales(", "Procure(", "GiveGold(", "TakeGold("];
         static string Code(string x) { int k = x.IndexOf("//", StringComparison.Ordinal); return (k >= 0 ? x[..k] : x).Trim(); }

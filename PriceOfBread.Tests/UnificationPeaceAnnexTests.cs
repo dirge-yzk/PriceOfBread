@@ -110,7 +110,7 @@ public class UnificationPeaceAnnexTests
 
     static double[] Totals(MultiNationSim sim)
     {
-        double tr = 0, sav = 0, debt = 0, bank = 0, gov = 0, fdebt = 0, held = 0, silver = 0, gold = 0, pop = 0;
+        double tr = 0, sav = 0, debt = 0, bank = 0, gov = 0, fdebt = 0, held = 0, pop = 0;
         foreach (var n in sim.Nations)
         {
             var w = n.World; double fx = w.FxRate;
@@ -119,10 +119,9 @@ public class UnificationPeaceAnnexTests
                 foreach (var p in r.Pops) { sav += p.Savings.Value * fx; debt += p.Debt.Value * fx; held += p.BondHoldings.Value * fx; }
             if (w.Bank is { } b) bank += (b.Loans.Value + b.HouseholdLoans.Value) * fx;
             gov += w.GovDebt.Value * fx; fdebt += w.ForeignDebt.Value * fx;
-            silver += w.SilverReserveQty; gold += w.GoldReserveQty;
             foreach (var r in w.Regions) pop += r.SumPopulation();
         }
-        return [tr, sav, debt, bank, gov, fdebt, held, silver, gold, pop];
+        return [tr, sav, debt, bank, gov, fdebt, held, pop];
     }
 
     [Fact]
@@ -141,11 +140,11 @@ public class UnificationPeaceAnnexTests
         holder.BondHoldings += new MoneyStock(1000.0); hw.GovDebt += new MoneyStock(1000.0);
         Peace(sim, pr, hv, 1.3);
         var before = Totals(sim);
-        Assert.True(before[0] > 0 && before[4] > 0 && before[9] > 0, "前提：和が 0 でない");
+        Assert.True(before[0] > 0 && before[4] > 0 && before[7] > 0, "前提：和が 0 でない");
         sim.ReabsorbNations();
         Assert.False(Alive(sim, hv));
         var after = Totals(sim);
-        string[] label = ["国庫", "貯蓄", "負債", "銀行の貸出", "国債の元本", "外債", "国債の保有", "銀", "金", "人口"];
+        string[] label = ["国庫", "貯蓄", "負債", "銀行の貸出", "国債の元本", "外債", "国債の保有", "人口"];
         for (int k = 0; k < before.Length; k++)
             Assert.True(Math.Abs(after[k] - before[k]) <= 1e-9 * Math.Max(1.0, Math.Abs(before[k])), $"{label[k]} の和が変わった：{before[k]} → {after[k]}");
         Assert.True(pr.Nation!.GovDebt.Value * pr.Nation.FxRate >= 1000.0 * hw.FxRate - 1e-9, "勝ち手が負け手の国債を引き継いでいない");
@@ -285,7 +284,7 @@ public class UnificationPeaceAnnexTests
             }
             Assert.True(all.SetEquals(pr.Nation!.Regions));
             var after = Totals(sim);
-            int[] keptSums = [0, 1, 4, 6, 9];   // 国庫・貯蓄・国債の元本・国債の保有・人口の和
+            int[] keptSums = [0, 1, 4, 6, 7];   // 国庫・貯蓄・国債の元本・国債の保有・人口の和
             foreach (int k in keptSums)
                 Assert.True(Math.Abs(after[k] - before[k]) <= 1e-9 * Math.Max(1.0, Math.Abs(before[k])), $"和 {k} が変わった：{before[k]} → {after[k]}");
             double[] own = [pr.Nation.Treasury.Value, pr.Nation.GovDebt.Value, pr.Nation.ForeignDebt.Value];

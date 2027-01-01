@@ -25,7 +25,7 @@ public sealed partial class Coefficients
     public double DepositGradeFloor = 0.15;       // 掘り尽くしたあとの品位（深部の残滓＝ゼロにしない。閉山は採算側が決める）
     public double RgoScaleSpeedFactor = 0.25;   // 鉱山・畑の規模調整速度の倍率（坑道・開墾＝年単位。時定数は均衡を動かさない＝掃討基準の免除カテゴリ）
     public RatePerMonth MintFloorBuyRatePerMonth = new(0.25);    // 床モードの月次購入率（在庫のこの割合まで/月）
-    public RatePerMonth MintReserveSellRatePerMonth = new(0.08); // 法が本位金属を捨てたあと準備を市場へ売る月次率（独1873-79のターラー銀売却＝暴落を深めた投げ売り。売り切りに約1年）
+    public RatePerMonth MintReserveBuyRatePerMonth = new(0.08);  // 準備が足りない時、足りない分のうち今月に市場で買う割合（値は、消した〈捨てた金属の売り〉の率と揃えた物＝今は根拠が無い）
     // ==== 銀本位の史実度（2026-08-21・作者裁定「原因究明し原則に従って修正」→同日点火）====
     public double SilverParityDemandWeighted = 0.0;   // 全ての州の票の和が正でないときは比が不正の扱い（旧の統計へ倒れる）
     public double MintBuysAtCapital = 0.0;   // (1180) 器（B-1′ の段 B′-0）＝造幣の買いを首都の州の市場だけに立てる（Simulation.MintGold の州の繰り返し）。0＝全ての州＝厳密恒等

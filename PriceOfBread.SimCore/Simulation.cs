@@ -2284,9 +2284,7 @@ public sealed class Simulation
         int metal = Catalog.GoldOreId;
         bool isFiat = World.MonetaryLaw == MonetaryStandardLaw.Fiat;
         if (!isFiat) metal = World.MonetaryLaw == MonetaryStandardLaw.Silver ? Catalog.SilverId : Catalog.GoldOreId;
-        // 買うより先に売る＝   金へ移った国は同じ月から銀を吐き出す（独1871年型＝買い手の消滅と投げ売りが同時）。〔履歴 Simulation.cs#321〕
-        SellDemonetizedReserves(metal, isFiat);
-        if (isFiat) return;   // 不換＝準備需要そのものが無い（造幣しない）
+        if (isFiat) return;   // 不換＝準備需要そのものが無い（造幣しない）。法が捨てた金属の準備を首都の商人に買わせる売りは消した＝鋳た貨幣は流通し続け、需要だけが減る。〔履歴 Simulation.cs#321〕〔履歴 Simulation.cs#333〕〔履歴 Simulation.cs#334〕
         // ★準備需要（G3）：買う量は「基礎貨幣×目標カバー率 − 現在の準備」＝準備が足りているほど買わない。〔履歴 Simulation.cs#322〕
         double gapLeft = 0;      // gapLeft〔履歴 Simulation.cs#324〕・準備の不足の写し coverShort は平価で売る枝と一緒に消した〔履歴 Simulation.cs#323〕
         if (World.Coef.MintReserveTargetWeight > 0)
@@ -2296,7 +2294,7 @@ public sealed class Simulation
             double shortfall = coverTarget > 1e-9 ? (coverTarget - coverage) / coverTarget : 0;
             shortfall = PoliticalQuantities.Clamp01(shortfall);   // NaN は Clamp01 が0＝造幣停止側へ倒す
             if (shortfall > 1e-9)
-                gapLeft = Math.Max(0, (coverTarget * World.BroadMoney - World.BaseMoney).Value) * PoliticalQuantities.Clamp01(World.Coef.MintReserveSellRatePerMonth.Value);   // 買い戻しの歩調＝投げ売りと同じ率（独1873-79の逆向き）
+                gapLeft = Math.Max(0, (coverTarget * World.BroadMoney - World.BaseMoney).Value) * PoliticalQuantities.Clamp01(World.Coef.MintReserveBuyRatePerMonth.Value);   // 今月の予算＝足りない分のうち、この率だけ
         }
         // parity〔履歴 Simulation.cs#325〕
         double parity = Catalog.RefPrices[metal];   // 造幣平価（固定・RefPrice建て）＝史実の固定平価。市場価格がこれを超えれば誰も持ち込まない
@@ -2329,41 +2327,7 @@ public sealed class Simulation
             // 実測＝造幣は世界の銀産出の12.8〜17.7%を毎月吸っているのに、銀/金の相対価格は151年で2〜3%しか動かない。〔履歴 Simulation.cs#331〕
             m.LastDemand += qty;   // qty〔履歴 Simulation.cs#332〕
             //（鋳造の台帳＝基礎貨幣増の正当な源は、上の移し方の1本〔minted〕が動いた額で書いた＝MoneyConservation が許容）
-            // ★床モード＝吸った現物を国の準備として保持（旧来は「コインになって消える」＝追跡しない＝恒等）。
-            //   法が本位を捨てたとき、この準備が市場へ売られる＝暴落を深める投げ売りが台本なしで出る。
-            if (metal == Catalog.SilverId) World.SilverReserveQty += qty; else World.GoldReserveQty += qty;
         }
-    }
-
-    /// <summary>
-    /// ⚠鋳造時に発行された貨幣は流通し続ける（demonetized coins＝不換のオーバーハング）。〔履歴 Simulation.cs#333〕
-    /// </summary>
-    private void SellDemonetizedReserves(int lawMetal, bool isFiat)
-    {
-        double rate = PoliticalQuantities.Clamp01(World.Coef.MintReserveSellRatePerMonth.Value);
-        if (rate <= 0) return;
-        if (World.SilverReserveQty > 1e-9 && (isFiat || lawMetal != Catalog.SilverId))
-            World.SilverReserveQty -= SellReserve(World.Region, Catalog.SilverId, World.SilverReserveQty * rate);
-        if (World.GoldReserveQty > 1e-9 && (isFiat || lawMetal != Catalog.GoldOreId))
-            World.GoldReserveQty -= SellReserve(World.Region, Catalog.GoldOreId, World.GoldReserveQty * rate);
-    }
-
-    /// <summary>
-    /// 払えるのは貯蓄まで＝払えない分は売らない（量を減らす）。〔履歴 Simulation.cs#334〕
-    /// </summary>
-    private double SellReserve(Region r, int gid, double qty, double price = double.NaN)
-    {
-        if (!(qty > 1e-12) || r.GoodOf(gid) is null) return 0;
-        var m = r.Markets[gid];
-        if (double.IsNaN(price)) price = m.Price;
-        if (!(price > 1e-12)) return 0;   // 否定形＝NaN・0 の値段では売らない
-        int b = r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count ? r.MerchantPopIndex
-              : r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count ? r.InvestorPopIndex : -1;
-        if (b < 0) return 0;
-        double sold = World.Transfer((World, [r.Pops[b]]), (null, null, null), qty * price, outside: World.Outside.Mint) / price;   // 払えた額の分だけ（Transfer は貯蓄まで）
-        if (!(sold > 1e-12)) return 0;
-        m.ReceiveCargo(sold);
-        return sold;
     }
 
     // 〔履歴 Simulation.cs#335〕（黒字からの家計の借りの返済は旗ごと消した）

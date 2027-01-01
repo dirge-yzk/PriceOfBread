@@ -42,7 +42,7 @@ public static partial class Instruments
             double target = w.Coef.GoldCoverMin.Value * w.Coef.GoldRejoinCoverMargin;
             double sf = target > 1e-9 ? (target - coverage) / target : 0;
             shortfall = !(sf > 0) ? 0 : sf > 1 ? 1 : sf;
-            if (shortfall > 1e-9) gapLeft = System.Math.Max(0, target * w.BroadMoney.Value - w.BaseMoney.Value) * MintregRate(w.Coef.MintReserveSellRatePerMonth.Value);
+            if (shortfall > 1e-9) gapLeft = System.Math.Max(0, target * w.BroadMoney.Value - w.BaseMoney.Value) * MintregRate(w.Coef.MintReserveBuyRatePerMonth.Value);
         }
         double gapStart = gapLeft, rate = MintregRate(w.Coef.MintFloorBuyRatePerMonth.Value);
         foreach (var r in w.Regions)

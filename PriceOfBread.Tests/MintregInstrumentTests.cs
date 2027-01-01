@@ -38,7 +38,7 @@ public class MintregInstrumentTests
     private static double Budget(World w)
     {
         double coverTarget = w.Coef.GoldCoverMin.Value * w.Coef.GoldRejoinCoverMargin;
-        return System.Math.Max(0.0, coverTarget * w.BroadMoney.Value - w.BaseMoney.Value) * w.Coef.MintReserveSellRatePerMonth.Value;
+        return System.Math.Max(0.0, coverTarget * w.BroadMoney.Value - w.BaseMoney.Value) * w.Coef.MintReserveBuyRatePerMonth.Value;
     }
 
     private static void Short(World w) => w.Coef.GoldCoverMin = new Share(0.99);   // 準備不足
@@ -142,7 +142,7 @@ public class MintregInstrumentTests
                 Short(w); m1.Price = parity * 1.5; m1.Stock = 100; m2.Price = parity * 0.5; m2.Stock = 100; Mint(sim);
                 Ok(w); m1.Stock = 50; Mint(sim);
                 bool collected = Instruments.MintregPeek(r1) is not null;
-                return [collected ? 1 : 0, w.BaseMoney.Value, w.SilverReserveQty, w.CumulativeGoldMinted.Value, m1.Stock, m2.Stock, m1.LastDemand, m2.LastDemand];
+                return [collected ? 1 : 0, w.BaseMoney.Value, w.CumulativeGoldMinted.Value, m1.Stock, m2.Stock, m1.LastDemand, m2.LastDemand];
             }
             finally { scope?.Dispose(); }
         }
@@ -157,6 +157,6 @@ public class MintregInstrumentTests
             Assert.Equal(System.BitConverter.DoubleToInt64Bits(off[i]), System.BitConverter.DoubleToInt64Bits(on[i]));
             Assert.Equal(System.BitConverter.DoubleToInt64Bits(off[i]), System.BitConverter.DoubleToInt64Bits(other[i]));
         }
-        Assert.True(off[3] > 0, "前提＝台本の月に造幣が実際に動いている");
+        Assert.True(off[2] > 0, "前提＝台本の月に造幣が実際に動いている");
     }
 }
