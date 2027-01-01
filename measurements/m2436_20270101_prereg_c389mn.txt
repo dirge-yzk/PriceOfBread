@@ -1,0 +1,34 @@
+(2436) 線 c389mn 事前登録（恒等・計器と試験）。基点 3159cf5fc。結果を見た後に変えない。
+
+[1] 恒等・予言 0：世界の状態は 1 ビットも変わらない（直すのは計器 SimCore/Instruments/InstrumentsMon.cs の MonReadGood と MonCount の説明・読み手 an_mon.py・試験だけ）。
+    力学は MonReadGood を呼ばない（呼ぶのは計器と試験）。状態・乱数・係数の増減は 0。
+    変わるのは計器の表 mongood_s の食の財の行だけ。食の財＝Catalog.Goods[g].Nutrition > 0（パン・加工肉・干物・缶詰・米・野菜・ジャガイモ・トウモロコシの 8 つ）。
+    形：食の財は国の和で 注文＝max(需要の和, 売れた量の和＋不足の和) を dem として返す。食でない財は需要の和のまま。
+    国の和にする訳：第 1 段の an_mon.py は国の和の表（pxgoods・goods）しか読めず、2 つの段を同じ式にそろえるため〈AI の推奨・確認待ち〉。画面（Display/MarketTables.cs の Lines）は州ごとに大きい方を取って足すので一致しない。
+    変わってよい列（dem が入る物）：activeYears・shortYears_ge0.5・noProdYears_floorRel0.01・maxShortShare・demandFloorQty。
+    変わらない列：nationUid・nationIndex・nation・goodName・aliveYears・pxYears・glutYears_ge24・pxHiYears_ge20・pxLoYears_le0.05・pxHiB1Years_ge50・pxLoB1Years_le0.02・maxStockMonths・maxPxr・minPxr・flowFloorQty。見出し・行の数・列の数も変わらない。
+    注視の表（mon_*.txt）で動きうるもの：項目 2 の食の財の鍵（short・noProd、活きた年の分母）・一般の鍵 *|<食の財>|…・MONSUM の 2 と 2(差)。ほかの項目は動かない。
+
+[2] 消す物と残す物
+    消す名前は無い。置き換える式：InstrumentsMon.cs MonReadGood の dem（需要の和）→食の財は注文。an_mon.py の goods_rows の dm も同じ式。
+    an_mon.py に足す物：食の財の名の並び FOOD_GOODS（C# の並びとの一致は試験で見張る）・列 lastSoldQty の読み・自己試験の突然変異の入口 food_old と food_all。
+    MonReadGood の読み手（grep・SimCore・Runner・App・Display・Tests・scripts）：InstrumentsMon.cs の MonGoodYear・InstrumentsMonTests.cs・InstrumentFixes2284Tests.cs:171（flow だけ読む）。POB_COEF の名前と SaveGame の欄に当たる物は無い。
+    他の線との重なり：無い（lk は EconomyStep.cs・Bank の側、nt は注と読み手の基準）。EconomyStep.cs は読むだけ。
+    前提が新しい式に触れる試験：InstrumentsMonTests の〈年末の価格比の中央値は…〉は食の財（最初の主食＝パン）の dem を需要の和と比べ、LastSold を置いていない（直前の月の値が残る）。盤に LastSold=0 を 1 つ足す（Assert は変えない）。
+    入れない物：0 の 537 の②③④・0 の 507 の計算量の行の名・LastDemand と LastShortage の式。
+
+[3] 足す試験と突然変異
+    ① InstrumentsMonTests に手の盤（食の財 1 つ・2 州、対照は紙）：dem＝max(需要の和, 売れた量の和＋不足の和)・州ごとの大きい方の和とは違う数・比は 1 を超えない・食でない財は需要の和。
+    ② InstrumentsMonTests に an_mon.py の FOOD_GOODS＝Catalog の Nutrition>0 の名の並び。
+    ③ selftest.py：同じ生の数から、第 1 段（pxgoods）と第 2 段（mongood）の食の財の不足の年が同じ数になる見本（N4|ジャガイモ 30/68）と、食でない財の対照（N4|紙 50/68）。
+    ④ 艦の購入の試験：90 日固定をやめ、艦の発注が立つ月まで月ごとに回す（上限 12 か月・届かなければ〈前提が崩れた〉で赤・月の途中の確かめは値を戻して世界を動かさない）。Assert 4 本と幅は変えない。区分＝軌道に依る前提の直し。
+    突然変異：MonReadGood の食の判定を外す→①の紙が赤／売れた量を足さない→①の手の数が赤／an_mon.py を旧の式へ（food_old）→③が赤／食の判定を外す（food_all）→③の紙が赤／艦の予算を陸の予算で切る→④が赤。
+    件数の予言：Tests の数 +2（①②）。走査の番人の件数は変わらない。
+
+[4] 合流の腕 Z に渡す宣言：--rewritten-tables mongood_s@scripts/instruments/c389mn/chk_mongood.py --tests-delta 2
+    台本が見る事：見出しと行の数が同じ・食でない財の行は字で一致・食の財は上の 5 列だけが違ってよい・有限（maxShortShare は nan も可）で値域の内（活きた年 0〜aliveYears・不足と生産なし 0〜活きた年・比 0〜1・床 0 以上）。
+
+[5] 腕 Z が〈判定: 恒等〉なら採る。
+
+基線の側：食の財の不足の年は m2433 の注視の表と直に比べない。m2433 の生（keep_2433/base_ins の pxgoods_s・goods_s は無い）を新しい an_mon.py で畳み直した表を残す。
+    m2433 の mongood_s は数え済みの年数だけで、年ごとの生が無いので新しい式で数え直せない。畳み直せるのは第 1 段（pxgoods＝9 国・試合の最初の 12 年）だけ。
