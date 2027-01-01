@@ -909,6 +909,8 @@ public class PolicyPoliticsTests
         w.SetMilitarySpending(new Share(0.25), w.NavalSpendShare);   // 段1
         foreach (var q in w.Diplomacy!.Powers) if (q != w.SelfPower) w.Diplomacy.SeedTension(w.SelfPower!, q, 0);   // 開幕の緊張 50（軍備の点 1.0）を外す＝工業の点は 1.2×信号で 1.2 を超えない（線 fx/investsignal）ので、緊張が残ると軍備の方針になり、この盤の前提が立たない
         w.Diplomacy!.Wars.Add(new War { A = w.SelfPower!, B = foe });   // 交戦中・敗色0
+        foreach (var r in w.Regions) foreach (var q in r.Producers)   // (2431) c388rfp 軌道に依る前提の直し（Assert は同じ）：開幕の値段が開いた作り方の費用ちょうどになり、工場の儲けの見込みが 0＝植民地の守りの点だけが残って軍備の方針になる。工場の儲けを盤面で置く（値段＝限界費用の 2 倍以上）
+            if (q.BuysLabor && !q.IsRgo && !Catalog.IsLaborGood(q.GoodId) && q.Inputs.Count > 0) r.Markets[q.GoodId].Price = System.Math.Max(r.Markets[q.GoodId].Price, 2.0 * (EconomyStep.MineralSelfCost(q, r, w.Coef, w) + EconomyStep.InputCostPerUnit(q, r, r, w.Coef)));
         Assert.NotEqual(UtilityAgent.Stance.Militarize, UtilityAgent.ChooseStance(w, out _));   // 前提：非軍備スタンス（教義の目標は段1）
         new UtilityAgent().DecideQuarter(w);
         Assert.True(w.AtWarNow);
