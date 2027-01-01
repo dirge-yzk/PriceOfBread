@@ -41,7 +41,7 @@ public class InstrumentsImcapTests
             var r = sim.World.Region;
             double[] px = g.Select(x => r.Markets[x.Id].Price).ToArray();
             var c = sim.World.Coef;
-            MarketFlow.StepDay(r, c, 30, null, true);
+            MarketFlow.StepGoods(r, c, 30);
             var a = Instruments.ImcapPeek(r);
             Assert.NotNull(a);
             Assert.Equal(3L, a!.Rows);
@@ -53,18 +53,20 @@ public class InstrumentsImcapTests
             Assert.Equal(60.0, a.SumI);
             Assert.Equal(50 * px[0] + 100 * px[1] + 130 * px[2], a.ValOld, 9);
             Assert.Equal(20 * px[0] + 100 * px[1] + 120 * px[2], a.ValNew, 9);
-            MarketFlow.StepDay(r, sim.World.Coef, 30, null, false);
-            Assert.Equal(3L, a.Rows);   // 月の初めでない回は数えない
+            MarketFlow.StepDay(r, c, 30);
+            Assert.Equal(3L, a.Rows);   // 役務と労働の歩は数えない
+            MarketFlow.StepGoods(r, c, 30, null, 10);
+            Assert.Equal(6L, a.Rows);   // 刻み 10 日で 3 回歩いても 1 市場 1 回
             Instruments.Configure(null, null); Instruments.SelectTables(null);
 
             Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
             var (sim2, _, _) = Board();
-            MarketFlow.StepDay(sim2.World.Region, sim2.World.Coef, 30, null, true);
+            MarketFlow.StepGoods(sim2.World.Region, sim2.World.Coef, 30);
             Assert.Null(Instruments.ImcapPeek(sim2.World.Region));   // 表を選ばない
             Instruments.Configure(null, null); Instruments.SelectTables(null);
 
             var (sim3, _, _) = Board();
-            MarketFlow.StepDay(sim3.World.Region, sim3.World.Coef, 30, null, true);
+            MarketFlow.StepGoods(sim3.World.Region, sim3.World.Coef, 30);
             Assert.Null(Instruments.ImcapPeek(sim3.World.Region));   // 計器が Off
         }
         finally { Instruments.Configure(null, null); Instruments.SelectTables(null); try { System.IO.Directory.Delete(dir, true); } catch { } }

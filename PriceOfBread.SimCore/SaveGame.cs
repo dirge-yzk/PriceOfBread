@@ -120,13 +120,13 @@ public static class SaveGame
         return res;
     }
 
-    /// <summary>(1309) 保存の点の対照＝A の側で、眠りの印・清算の失敗の印・清算の覚えが立っている市場の数（印が次の読み手より前に立っている件数）。</summary>
-    internal static (int Asleep, int FailLp, int Partners) MarkCounts(MultiNationSim s)
+    /// <summary>(1309) 保存の点の対照＝A の側で、清算の失敗の印・清算の覚えが立っている市場の数（印が次の読み手より前に立っている件数）。</summary>
+    internal static (int FailLp, int Partners) MarkCounts(MultiNationSim s)
     {
-        int a = 0, f = 0, p = 0;
+        int f = 0, p = 0;
         foreach (var n in s.Nations) foreach (var r in n.World.Regions) foreach (var m in r.Markets)
-        { if (m.FlowAsleep) a++; if (m.ClearFailLp > 0) f++; if (m.ClearPartners is not null) p++; }
-        return (a, f, p);
+        { if (m.ClearFailLp > 0) f++; if (m.ClearPartners is not null) p++; }
+        return (f, p);
     }
 
     private enum Tag : byte

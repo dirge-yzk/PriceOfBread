@@ -5,25 +5,25 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を足さない。〔履歴 InstrumentsPxstep.cs#1〕
 public static partial class Instruments
 {
-    internal static readonly string[] PxBranchNames = ["labor", "svcClosed", "svcDaily", "goodsClosed", "pinnedClosed", "goodsDaily", "dormant", "dead", "other"];
-    const int PxB = 9;
+    internal static readonly string[] PxBranchNames = ["labor", "svcClosed", "svcDaily", "goodsClosed", "pinnedClosed", "goodsDaily", "dead", "other"];
+    const int PxB = 8;
 
     sealed class PxAcc { public readonly long[] Cnt = new long[3 * PxB], Runs = new long[3 * PxB]; }
     sealed class PxSink { public System.IO.StreamWriter? W; public bool Header; public ulong Seed; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, PxAcc> PxAccs = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, PxSink> PxSinks = new();
 
-    /// <summary>StepDay の終わりの 1 か所（<c>Instruments.On</c> を読んだ呼び手だけが呼ぶ）。局所の数を渡すだけ：<paramref name="live"/>＝生きた財の一覧の長さ・<paramref name="steps"/>＝歩に入れた財・
-    /// 残りは枝ごとの件数と日次の日数。dead＝live−dormant−steps・other＝steps−6 枝の和。</summary>
-    internal static void PxStep(Region r, long live, long steps, long dormant, long labor, long svcClosed, long svcDaily, long goodsClosed, long pinned, long goodsDaily,
+    /// <summary>StepDay（役務と労働）と StepGoods（財）の終わりの 1 か所ずつ（<c>Instruments.On</c> を読んだ呼び手だけが呼ぶ）。局所の数を渡すだけ：<paramref name="live"/>＝生きた財の一覧の長さ・<paramref name="steps"/>＝歩に入れた財・
+    /// 残りは枝ごとの件数と日次の日数。dead＝live−steps・other＝steps−6 枝の和。</summary>
+    internal static void PxStep(Region r, long live, long steps, long labor, long svcClosed, long svcDaily, long goodsClosed, long pinned, long goodsDaily,
         long runsLabor, long runsSvc, long runsGoods)
     {
         if (!Tg.Pxstep) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         var a = PxAccs.GetValue(r, _ => new PxAcc());
         int o = (int)r.Tier * PxB;
         a.Cnt[o + 0] += labor; a.Cnt[o + 1] += svcClosed; a.Cnt[o + 2] += svcDaily; a.Cnt[o + 3] += goodsClosed; a.Cnt[o + 4] += pinned; a.Cnt[o + 5] += goodsDaily;
-        a.Cnt[o + 6] += dormant; a.Cnt[o + 7] += live - dormant - steps;
-        a.Cnt[o + 8] += steps - (labor + svcClosed + svcDaily + goodsClosed + pinned + goodsDaily);
+        a.Cnt[o + 6] += live - steps;
+        a.Cnt[o + 7] += steps - (labor + svcClosed + svcDaily + goodsClosed + pinned + goodsDaily);
         a.Runs[o + 0] += runsLabor; a.Runs[o + 2] += runsSvc; a.Runs[o + 5] += runsGoods;
     }
 

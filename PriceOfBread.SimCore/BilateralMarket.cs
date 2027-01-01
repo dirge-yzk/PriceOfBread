@@ -1347,7 +1347,7 @@ public sealed partial class InternationalMarket
         }
         Cost[CostLedger.ClearingKmCompose] += ks.NComp; Cost[CostLedger.ClearingKmRaw] += ks.NRaw;
         Cost[CostLedger.ClearingA1Eval] += nA1;
-        Cost[CostLedger.ClearingA1Invalidate] += A1Invalidate(a1Pr, a1Tot);   // 写しはその月の清算だけが読む＝並べた生産者だけ 0 へ戻す
+        PrepNations(nations, i => nations[i].StepGoodsPrices()); Cost[CostLedger.ClearingA1Invalidate] += A1Invalidate(a1Pr, a1Tot);   // 写しはその月の清算だけが読む＝並べた生産者だけ 0 へ戻す。その前に、全ての財の清算が終わった盤で財の値段を 1 か月分歩かせる（財のループの途中で書くと、後の財が歩いた後の値段を読む）
         if (Instruments.On) Instruments.CearnImportPayRegion(null); ts?.End(Cost[CostLedger.ClearingRows]); if (dip is not null) dip.CumulativeFxResidual += fxIntended;
         for (int i = 0; i < nn; i++)
         {

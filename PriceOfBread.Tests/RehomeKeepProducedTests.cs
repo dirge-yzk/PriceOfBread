@@ -44,7 +44,7 @@ public class RehomeKeepProducedTests
         foreach (var g in r.Goods) { var m = r.Markets[g.Id]; e = Math.Max(e, Math.Abs(m.Stock - (m.PrevStock + m.LastProduced + m.LastImport - m.LastSold - m.LastExport))); }
         return e;
     }
-    private static void Price(Region r, Coefficients c) => MarketFlow.StepDay(r, c, 30);
+    private static void Price(Region r, Coefficients c) { MarketFlow.StepDay(r, c, 30); MarketFlow.StepGoods(r, c, 30); }
 
     [Fact]
     public void 門1_盤で移した州の値段は移さない州と同じで帳は閉じる()

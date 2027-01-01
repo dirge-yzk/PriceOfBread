@@ -35,7 +35,7 @@ public class PriceSupplyImportOnceImTests
     private static double Run(Board b, int n)
     {
         var (sim, g) = Make(b);
-        for (int t = 0; t < n; t++) MarketFlow.StepDay(sim.World.Region, sim.World.Coef, 30);
+        for (int t = 0; t < n; t++) MarketFlow.StepGoods(sim.World.Region, sim.World.Coef, 30);
         return Dev(sim, g);
     }
 
@@ -94,7 +94,7 @@ public class PriceSupplyImportOnceImTests
         double s = Run(B4, 3), p = Run(B4t, 3);
         Assert.Equal(p, s);   // どちらも供給 100＝需要・同じ gap
         double one = Run(B4, 0);
-        var (sim, g) = Make(B4); MarketFlow.StepDay(sim.World.Region, sim.World.Coef, 1);
+        var (sim, g) = Make(B4); MarketFlow.StepGoods(sim.World.Region, sim.World.Coef, 1);
         double d1 = Dev(sim, g);
         Assert.True(d1 < one, $"値＝参照で備蓄が目標を超える州の値が下がらない（{one:R}→{d1:R}）");
         var c = new Coefficients();
@@ -123,7 +123,7 @@ public class PriceSupplyImportOnceImTests
         {
             double a = mo % 2 == 0 ? 60 : 0;
             m.LastImport = a; m.Stock = left + a; m.LastProduced = 0; m.LastDemand = 80;
-            MarketFlow.StepDay(sim.World.Region, sim.World.Coef, 30);
+            MarketFlow.StepGoods(sim.World.Region, sim.World.Coef, 30);
             left = m.Stock - System.Math.Min(m.Stock, 80);
             if (mo >= Months / 2) { double d = Dev(sim, g); hi = System.Math.Max(hi, d); lo = System.Math.Min(lo, d); }
         }

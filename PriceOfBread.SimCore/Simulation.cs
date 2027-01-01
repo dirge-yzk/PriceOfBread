@@ -1381,7 +1381,9 @@ public sealed class Simulation
     {
         StepDayOpen();
         StepDayDaily();
+        bool monthEnd = Calendar.IsMonthEndDay(_dayInQuarter);
         bool q = StepDayClose();
+        if (monthEnd) StepGoodsPrices();   // 1 国だけの道は清算が無い＝月の締めの直後（多国は清算の中＝BilateralMarket.StepBilateral の終わり）
         World.FlushLog();   // 単独呼び＝境界ごとに自国分を即時反映（多国は MultiNationSim が国順にフラッシュ＝順序決定論）
         return q;
     }
@@ -1407,13 +1409,11 @@ public sealed class Simulation
         int hFlow = World.Coef.PriceFlowStepDays;
         if (hFlow < 1 || Calendar.DaysPerMonth % hFlow != 0)
             throw new System.InvalidOperationException($"PriceFlowStepDays={hFlow} は {Calendar.DaysPerMonth} の約数でない（旬は月をまたげない）");
-        int hPrice = World.Coef.PriceOnlyStepDays > 0 ? World.Coef.PriceOnlyStepDays : hFlow;   // ★(spg2) ① 国内価格だけの刻み（0＝同じ旬）
-        if (Calendar.DaysPerMonth % hPrice != 0)
-            throw new System.InvalidOperationException($"PriceOnlyStepDays={hPrice} は {Calendar.DaysPerMonth} の約数でない（旬は月をまたげない）");
+        int hPrice = MarketFlow.SpanDays(World.Coef);   // ★(spg2) ① 国内価格だけの刻み（0＝同じ旬）
         bool priceDay = Calendar.IsSpanEndDay(_dayInQuarter, hPrice);
         bool spanStart = Calendar.IsSpanStartDay(_dayInQuarter, hFlow);   // 旬の初日（建設と信用＝S3c）
         long[]? cost = priceDay || spanStart ? World.Cost : null;   // 計算量の台帳（診断・この国の台帳＝並列の日次相でも国ごと）
-        bool monthStartSpan = Calendar.DayInMonth(_dayInQuarter) < hPrice;   // monthStartSpan〔履歴 Simulation.cs#155〕
+        // 財の値段は月の清算の直後に歩く（StepGoodsPrices）＝ここで歩くのは役務と労働だけ〔履歴 Simulation.cs#155〕
         var farmRentCap = new Share(System.Math.Min(RentCap(World.LandReform, World.Coef.LandReformRentCap.Value), RentCap(World.SerfEmancipation, World.Coef.SerfEmancipationRentCap.Value)));   // 地代上限＝土地改革/農奴解放の段階で（限定的＝なしと全面の中間）。
         foreach (var r in World.Regions)
             {
@@ -1422,7 +1422,7 @@ public sealed class Simulation
                 // 国債の利回りの上乗せと金融の熱の州の写しは消した（線 fx/investsignal：信号は国債の利回りを直に読む）〔履歴 Simulation.cs#156〕
                 // CivilWarActive〔履歴 Simulation.cs#157〕
                 r.CivilWarActive = World.InCivilWar;   // CivilWarActive〔履歴 Simulation.cs#158〕
-                if (priceDay) MarketFlow.StepDay(r, World.Coef, hPrice, cost, monthStartSpan, World.MinimumWage);   // 物価水準を複製し需給を読み、旬の h 日ぶん価格を少しずつ動かす（月の2旬目以降は不動点に着いた張り付いた財を眠らせる）
+                if (priceDay) MarketFlow.StepDay(r, World.Coef, hPrice, cost, World.MinimumWage);   // 役務と労働の値段を、旬の h 日ぶん動かす（財は月の清算の直後＝StepGoodsPrices）
             }
         ProbeCheck("日次価格");
         if (spanStart) World.StepConstruction(hFlow);                               // 工場建設の進捗（旬の初日に h 日ぶん・労務費を働いた日数ぶん払って進む）
@@ -2560,6 +2560,13 @@ public sealed class Simulation
             Credit.MoveLoans(World, bank, target.Target - bank.Loans.Value, () => all ??= [.. World.Regions.SelectMany(r => r.Pops)]);   // 投資家のいない国だけが読む（Credit.Step の Pops と同じ順）
         }
         if (ins) Instruments.OsolveAfter(World);
+    }
+
+    /// <summary>財の値段の歩：この国の全ての州の全ての財（清算を通らない財・道のつながらない州・港の凍った州も）を 1 か月分進める。月に 1 回だけ呼ぶ。この国の州だけを書く＝国ごとに並列でよい。</summary>
+    internal void StepGoodsPrices()
+    {
+        int span = MarketFlow.SpanDays(World.Coef);
+        foreach (var r in World.Regions) MarketFlow.StepGoods(r, World.Coef, Calendar.DaysPerMonth, World.Cost, span);
     }
 
     /// <summary>(1725) c215te 開幕の海運の容量と船の財の市場の在庫を助走の終わりに解く（呼び手＝MultiNationSim.WarmupEconomy の最後の四半期の後・RebaselineInvariants の前・PlaceSlots の前）。

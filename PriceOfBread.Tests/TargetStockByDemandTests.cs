@@ -55,7 +55,7 @@ public class TargetStockByDemandTests
         var (b, rows) = SmallRegion();
         var c = b.Bw.Coef;
         Assert.True(c.TargetStockBuffer > 0, $"前提：TargetStockBuffer {c.TargetStockBuffer} が正");
-        MarketFlow.StepDay(b.Buyer, c, 1);
+        MarketFlow.StepGoods(b.Buyer, c, 1);
         foreach (var (g, d) in rows)
         {
             var m = b.Buyer.Markets[g];
@@ -79,7 +79,7 @@ public class TargetStockByDemandTests
             double wp = b.Sim.Market.Price[b.G];
             ms.Price = 0.005 * wp;   // 売り手は十分に安い（着値が買い手の値段を下回る）
             m.LastDemand = d; m.LastProduced = 0; m.Stock = 0; m.TargetStock = 0;
-            MarketFlow.StepDay(b.Buyer, b.Bw.Coef, 1);   // 目標は値の式が置く
+            MarketFlow.StepGoods(b.Buyer, b.Bw.Coef, 1);   // 目標は値の式が置く
             double rp = b.Bw.Region.GoodOf(b.G)!.RefPrice;
             m.Price = rp * b.Buyer.PriceLevel / 9.0;   // rpT÷lp＝9 に置き直す（1 日の値の動きを消す）
             m.Stock = 0; m.LastImport = 0;
@@ -104,7 +104,7 @@ public class TargetStockByDemandTests
         m.LastDemand = d; m.LastProduced = 0; m.Stock = s; m.TargetStock = 0;
         Assert.True(c.InventoryAdjustGain > 0, $"前提：InventoryAdjustGain {c.InventoryAdjustGain} が正（0 なら項が消える）");
         Assert.True(c.DesiredInventoryCover == c.TargetStockBuffer, "前提：DesiredInventoryCover と TargetStockBuffer が一致（定常でギャップ 0 の対）");
-        MarketFlow.StepDay(b.Buyer, c, 1);
+        MarketFlow.StepGoods(b.Buyer, c, 1);
         double desired = c.DesiredInventoryCover * d;
         Assert.True(m.TargetStock == desired, $"値の式の目標 {m.TargetStock} が DesiredInventoryCover×需要 {desired} でない");
         // (2061) c303lb 線 B（B9）：計画の側の望む在庫は州の傷みで持てない分を除く（望む在庫×(1−州の傷み)）。値の式の目標（上の TargetStock）は変えない＝2 つの定義に割れるのは記録（lineB.md・t1_fix4 B9）。
@@ -123,7 +123,7 @@ public class TargetStockByDemandTests
         var m = b.Buyer.Markets[b.G];
         m.LastDemand = 0; m.LastProduced = 0.5; m.Stock = 0.2; m.TargetStock = 0;
         double p0 = m.Price;
-        MarketFlow.StepDay(b.Buyer, b.Bw.Coef, 1);
+        MarketFlow.StepGoods(b.Buyer, b.Bw.Coef, 1);
         Assert.True(m.TargetStock == 0, $"需要 0 の行の目標 {m.TargetStock} が 0 でない");
         Assert.True(m.Price <= p0, $"需要 0・産出正の行で値が上がった {p0} → {m.Price}");
         Assert.True(double.IsFinite(m.Price) && m.Price > 0, $"値 {m.Price} が有限の正でない");
@@ -141,7 +141,7 @@ public class TargetStockByDemandTests
         // 値を参照（RefPrice×物価水準）に置く＝弾力の項が需給の項を 0 から動かさない（値が参照より上だと需給の項が負になり、旧の規則でも下がる）。
         m2.Price = b2.Buyer.Goods.First(x => x.Id == b2.G).RefPrice * b2.Buyer.PriceLevel;
         double q0 = m2.Price;
-        MarketFlow.StepDay(b2.Buyer, b2.Bw.Coef, 1);
+        MarketFlow.StepGoods(b2.Buyer, b2.Bw.Coef, 1);
         Assert.True(m2.Price < q0, $"在庫が目標の 20 倍の行で値が下がらない {q0} → {m2.Price}");
         Assert.True(Math.Abs(m2.TargetStock - b2.Bw.Coef.TargetStockBuffer * d2) <= 1e-12, $"目標 {m2.TargetStock} が Buffer×需要でない");
     }

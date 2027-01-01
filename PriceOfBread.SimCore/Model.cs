@@ -627,7 +627,6 @@ public sealed class Market
     private double _lastDemand;
     internal const double DeadEps = 1e-9;
     [System.NonSerialized] internal Region? _liveRegion;
-    internal bool FlowAsleep;
     internal double ClearFailLp;
     internal Region[]? ClearPartners;
     public double ReservationWage;

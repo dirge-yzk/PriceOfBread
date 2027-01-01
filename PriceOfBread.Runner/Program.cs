@@ -234,9 +234,9 @@ if (args.Length > 0 && args[0] == "savetest")
             using var msK = new System.IO.MemoryStream();
             SaveGame.Save(sim1, msK);
             blobs.Add(msK.ToArray());
-            var (mAsleep, mFail, mPartners) = SaveGame.MarkCounts(sim1);
+            var (mFail, mPartners) = SaveGame.MarkCounts(sim1);
             System.Console.WriteLine($"保存 {msK.Length / 1024.0 / 1024.0:F1}MB（{swK.ElapsedMilliseconds}ms）／{preQ}四半期＋{d}日の点");
-            System.Console.WriteLine($"savetest 保存の点 {d}日・印前（眠り {mAsleep}・失敗 {mFail}・覚え {mPartners}）");
+            System.Console.WriteLine($"savetest 保存の点 {d}日・印前（失敗 {mFail}・覚え {mPartners}）");
         }
         for (; curDay < endDay; curDay++) sim1.StepDay();
         int diffK = 0, stateBad = 0; double worstK = 0;

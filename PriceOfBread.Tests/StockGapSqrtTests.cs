@@ -35,7 +35,7 @@ public class StockGapSqrtTests
     {
         var (sim, gs) = Make(1); var r = sim.World.Region; var g = gs[0]; var c = sim.World.Coef;
         Set(r, g, D, D, stock, 1.0);
-        MarketFlow.StepDay(r, c, 1);
+        MarketFlow.StepGoods(r, c, 1);
         ratio = r.Markets[g.Id].Price / Rp(r, g);
         return (ratio - 1) / (c.PriceAdjustSpeed / 30 * c.PriceAmpCenter);
     }
@@ -70,7 +70,7 @@ public class StockGapSqrtTests
     {
         var (sim, gs) = Make(1); var r = sim.World.Region; var g = gs[0];
         Set(r, g, demand, produced, stock, 1.0);
-        MarketFlow.StepDay(r, sim.World.Coef, days);
+        MarketFlow.StepGoods(r, sim.World.Coef, days);
         double p = r.Markets[g.Id].Price;
         Assert.True(double.IsFinite(p) && p > 0, $"値段 {p:R}（需要 {demand}・在庫 {stock}・{days} 日）");
     }
@@ -81,7 +81,7 @@ public class StockGapSqrtTests
         var (sim, gs) = Make(3); var r = sim.World.Region; var c = sim.World.Coef;
         double[] rs = { 4, 16, 64 };
         for (int i = 0; i < 3; i++) Set(r, gs[i], D, D, D * rs[i], 1.0);
-        for (int mo = 0; mo < 60; mo++) MarketFlow.StepDay(r, c, 30);
+        for (int mo = 0; mo < 60; mo++) MarketFlow.StepGoods(r, c, 30);
         double[] dev = new double[3];
         for (int i = 0; i < 3; i++) dev[i] = r.Markets[gs[i].Id].Price / Rp(r, gs[i]);
         // 手の止まる所（供給＝需要）：flow＝(1−x^(2e))÷(1＋x^(2e))＝f・f＝−(速さ_在庫÷速さ_流れ)×gap
@@ -105,7 +105,7 @@ public class StockGapSqrtTests
         {
             var m = r.Markets[g.Id];
             m.LastDemand = D; m.LastProduced = prod; m.LastImport = 0; m.LastExport = 0; m.Stock = stock;
-            MarketFlow.StepDay(r, c, 30);
+            MarketFlow.StepGoods(r, c, 30);
             double p = m.Price;
             // 試験の中の作り手（手の式）：目標＝能力×採算・採算＝clamp01((P−mc)÷(傾き×mc))・Toward・売り＝需要まで・腐り
             double margin = System.Math.Min(1, System.Math.Max(0, (p - mc) / (c.SupplySlope * mc)));
@@ -128,8 +128,8 @@ public class StockGapSqrtTests
         double[] rs = { 0.25, 1, 4, 16 };
         var (a, ga) = Make(4); var (b, gb) = Make(4);
         for (int i = 0; i < 4; i++) { Set(a.World.Region, ga[i], D, D, D * rs[i], 1.0); Set(b.World.Region, gb[i], D, D, D * rs[i], 1.0); }
-        MarketFlow.StepDay(a.World.Region, a.World.Coef, 30);
-        for (int d = 0; d < 30; d++) MarketFlow.StepDay(b.World.Region, b.World.Coef, 1);
+        MarketFlow.StepGoods(a.World.Region, a.World.Coef, 30);
+        for (int d = 0; d < 30; d++) MarketFlow.StepGoods(b.World.Region, b.World.Coef, 1);
         for (int i = 0; i < 4; i++)
         {
             double pa = a.World.Region.Markets[ga[i].Id].Price, pb = b.World.Region.Markets[gb[i].Id].Price;
@@ -150,7 +150,7 @@ public class StockGapSqrtTests
             MarketFlow.StepDay(s.World.Region, s.World.Coef, 30);
             svc[i] = s.World.Region.Markets[gs[0].Id].Price;
             var (t, gt) = Make(1); Set(t.World.Region, gt[0], D, D, stocks[i], 1.0);
-            MarketFlow.StepDay(t.World.Region, t.World.Coef, 30);
+            MarketFlow.StepGoods(t.World.Region, t.World.Coef, 30);
             gpx[i] = t.World.Region.Markets[gt[0].Id].Price;
         }
         Assert.Equal(System.BitConverter.DoubleToInt64Bits(svc[0]), System.BitConverter.DoubleToInt64Bits(svc[1]));
