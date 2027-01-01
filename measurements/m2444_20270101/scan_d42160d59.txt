@@ -1,0 +1,1 @@
+(2444) 走査の試験の束（pob_filter fixed28 scan）を記録のコミット d42160d59 で回した：成功!   -失敗:     0、合格:   344、スキップ:     0、合計:   344、期間: 5 m 59 s - PriceOfBread.Tests.dll (net10.0)
