@@ -2467,7 +2467,7 @@ public static class EconomyStep
 
     /// <summary>作りたい量＝能力×採算（材料の届きを掛ける前・再開の注文の元）。注文の分だけ作る役務は、計画と同じく先月の注文まで＝止まった水道局が能力の 3% 分（必要の何倍も）の材料を注文しない。</summary>
     internal static double WantedOutput(Producer s, Region region, double profitFactor)
-        => MakesToOrder(s) ? Math.Min(s.Capacity * profitFactor, region.Markets[s.GoodId].LastDemand) : s.Capacity * profitFactor;
+        => MakesToOrder(s) ? Math.Min(s.Capacity * profitFactor, region.Markets[s.GoodId].LastDemand) : s.Capacity * profitFactor;   // 〔例外 ⑧ A133〕注文で止める＝SupplyTargetAt の印と同じ訳
 
     /// <summary>
     /// ① 供給の目標と追従を 1 本にした純関数（T0a・旗なし・恒等の括り出し）：能力×投入充足×採算 →×在庫の調整 → Toward → 負の切り捨て → 未発明と床。
@@ -2490,7 +2490,7 @@ public static class EconomyStep
         double invAdj = InventoryAdjust(region, s.GoodId, coef);
         target *= invAdj;
         double output = PoliticalQuantities.Toward(s.Output, target, coef.SupplyAdjustSpeed);
-        if (MakesToOrder(s)) output = Math.Min(region.Markets[s.GoodId].LastDemand, Math.Max(target, output));   // 貯められない役務は買い手の居る量だけ計画する（先月の注文＝都市の人・国の予算・値段で毎月動く量で、決まった上限ではない）。能力は余っているので上がりは待たず、下がりは上の追従のまま
+        if (MakesToOrder(s)) output = Math.Min(region.Markets[s.GoodId].LastDemand, Math.Max(target, output));   // 〔例外 ⑧ A133〕貯められず買い手が国 1 人の役務で、注文を超えた分は売れない＝先月の注文の量で止める（都市の人・国の予算・値段で毎月動く量）。水道局をスロットの工場へ移す線で消す〈AI の推奨・確認待ち〉。能力は余っているので上がりは待たず、下がりは上の追従のまま
         if (output < 0) output = 0;
         // 上の追従式は**目標が0でも幾何級数で減るだけ**でゼロに到達しない＝1783年に内燃機関・自動車が 「生産量0.0kなのに世界シェア3%/5%」を持ち、廃棄率の分母が 1e-8 級になって 12,543,372% と出ていた。〔履歴 EconomyStep.cs#135〕
         {

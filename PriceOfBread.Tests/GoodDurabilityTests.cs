@@ -8,7 +8,7 @@ namespace PriceOfBread.Tests;
 /// 恒等の段なので、表の値は旧の値と**ビットまで同じ**であること・耐久度は読み口だけで出すこと（<c>1−(1−0.06)≠0.06</c> の罠を踏まない）を確かめる。</summary>
 public class GoodDurabilityTests
 {
-    // ---- 旧 SpoilageOf（2026-10-15 の main 9baaf03 の switch をそのまま写した。変えない）----
+    // ---- 旧 SpoilageOf（2026-10-15 の main 9baaf03 の switch をそのまま写した。変えない。(2442) で上下水道だけ 1.0 へ置き換えた）----
     private static double OldSpoilageOf(int id) => id switch
     {
         Catalog.LaborId or Catalog.EducationId or Catalog.HealthcareId or Catalog.AdminId or Catalog.AdvLaborId or Catalog.FarmLaborId or Catalog.DomesticServiceId or Catalog.ElectricityId

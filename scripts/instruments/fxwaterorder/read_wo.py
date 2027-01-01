@@ -102,7 +102,7 @@ def read(pb, pa):
     med = lambda X, f: st.median(map(f, X)); rat = lambda a, b: (lambda x: x[a] / x[b] if x[b] else 0.0)
     for y in SHOT:
         g = lambda a, b: f'{med(B, rat(f"{a}|{y}", f"{b}|{y}")):.2f}→{med(A, rat(f"{a}|{y}", f"{b}|{y}")):.2f}'
-        print(f'{y}\t届いた÷必要 {g("届", "必")}（植民地 {g("植届", "植必")}）\t注文÷必要 {g("水注", "必")}\t届いた÷注文 {g("届", "水注")}\t値段÷材料と人手の費用 {g("値中", "費中")}\t水道局の利益÷費用 {med(B, lambda x: x[f"値|{y}"] / x[f"作費|{y}"] - 1 if x[f"作費|{y}"] else 0):+.2f}→{med(A, lambda x: x[f"値|{y}"] / x[f"作費|{y}"] - 1 if x[f"作費|{y}"] else 0):+.2f}\t注文より多く作った州 {mean(B, lambda x: x[f"超|{y}"]):.0f}→{mean(A, lambda x: x[f"超|{y}"]):.0f}'
+        print(f'{y}\t届いた÷必要 {g("届", "必")}（植民地 {g("植届", "植必")}）\t注文÷必要 {g("水注", "必")}\t届いた÷注文 {g("届", "水注")}\t値段÷セメントと鋼の費用 {g("値中", "費中")}\t売上÷セメントと鋼の費用−1 {med(B, lambda x: x[f"値|{y}"] / x[f"作費|{y}"] - 1 if x[f"作費|{y}"] else 0):+.2f}→{med(A, lambda x: x[f"値|{y}"] / x[f"作費|{y}"] - 1 if x[f"作費|{y}"] else 0):+.2f}\t注文より多く作った州 {mean(B, lambda x: x[f"超|{y}"]):.0f}→{mean(A, lambda x: x[f"超|{y}"]):.0f}'
               + ''.join(f'\t{w}の注文 {mean(A, lambda x: x[f"{k}注|{y}"]) / max(1e-9, mean(B, lambda x: x[f"{k}注|{y}"])):.2f} 倍・作÷注 {g(k + "作", k + "注")}' for k, w in (('セ', 'セメント'), ('鋼', '鋼'), ('技', '技師'))))
     print('開幕の元の人口の和', '%.0f→%.0f（%.4f）' % cmp(lambda x: x['元の人口'])[:3], '｜植民地の工場労働者（千人・階級の表の在る種だけ）', *(f'{y} 年 ' + '→'.join(f'{st.fmean([x[f"植工|{y}"] for x in X if x[f"植工|{y}"]] or [0]):.0f}' for X in (B, A)) for y in (1799, 1815)))
     print('人口÷扶養力（種の中央）', *(f'{c} {y} 年 {med(B, lambda x: x[f"込|{c}|{y}"]):.3f}→{med(A, lambda x: x[f"込|{c}|{y}"]):.3f}' for c in ('清', 'ロシア', 'イギリス') for y in (1830, 1850)))
