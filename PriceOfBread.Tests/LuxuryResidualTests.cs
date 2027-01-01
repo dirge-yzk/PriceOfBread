@@ -21,7 +21,7 @@ public class LuxuryResidualTests
     };
 
     /// <summary>試す層 1 つ（並びの 0・人数 <paramref name="size"/>・貯蓄は厚い）の州。先月の必需の払い <paramref name="needPaid"/> は先月の買った量に置く。</summary>
-    private static (Region R, Pop P) Board(double earned = 100, double needPaid = 40, double savings = 1e6, double size = 1, double luxCost = 5, double svcCost = 1, Pop? who = null)
+    internal static (Region R, Pop P) Board(double earned = 100, double needPaid = 40, double savings = 1e6, double size = 1, double luxCost = 5, double svcCost = 1, Pop? who = null)
     {
         var mk = new Market[Catalog.Goods.Length];
         for (int i = 0; i < mk.Length; i++) mk[i] = new Market { Price = 1.0, Stock = 1e9, TargetStock = 1 };
@@ -36,14 +36,14 @@ public class LuxuryResidualTests
 
     private static void Is(double want, double got, string what, double tol = Near) => Assert.True(Math.Abs(want - got) <= tol, $"{what}：手の数 {want}・実際 {got}");
 
-    private static void Orders(Region r, double lux, double svc, string what, double tol = Near)
+    internal static void Orders(Region r, double lux, double svc, string what, double tol = Near)
     {
         Is(lux, r.Markets[L].LastDemand * r.Markets[L].Price, what + "：贅沢の注文の額", tol);
         Is(svc, r.Markets[S].LastDemand * r.Markets[S].Price, what + "：家事奉仕の注文の額", tol);
     }
 
     // ---------------- 建設の盤（投資家）：建造物・機械・労働力を足し、建てたい額を手で決める
-    private static Region InvestorBoard(double earned, double needPaid, double savings, double lux = 5, double svc = 1)
+    internal static Region InvestorBoard(double earned, double needPaid, double savings, double lux = 5, double svc = 1)
     {
         var (r, p) = Board(earned, needPaid, savings, luxCost: lux, svcCost: svc, who: new Pop { ClassId = PopClass.Capitalist, ClassName = "資本家", IsUrban = true, Size = 1, Savings = new MoneyStock(savings), EarnedPerMonth = new MoneyPerMonth(earned) });
         Good building = G(Catalog.BuildingId, 0), machine = G(new Coefficients().MachineGoodId, 0), labor = G(Lab, 0);
@@ -58,7 +58,7 @@ public class LuxuryResidualTests
 
     /// <summary>民間の建てたい額がちょうど <paramref name="want"/> になる工場を投資家の盤へ足す：先月の儲け＝want÷0.6（割合＝傷み 0.003÷(国債の基礎金利の月の率 0.002＋0.003)）。
     /// 2 スロット在るので見込みは立たず、原価（労働 100）が値段 1 を超えるので今月は作らず・買わない。持ち主は労働者＝投資家の払いには出ない。</summary>
-    private static Region Wanting(Region r, double want)
+    internal static Region Wanting(Region r, double want)
     {
         r.Goods = [.. r.Goods, G(Fac, 0)]; r.SlotsPlaced = true;
         r.Producers.Add(new Producer { GoodId = Fac, BuysLabor = true, Scale = 2, Productivity = 1.0, MarginalCost = 1, LaborPopIndex = 1, OwnerPopIndex = 1, RentShare = default, LastRevenue = want / 0.6, Inputs = [new Input(Lab, 100)] });

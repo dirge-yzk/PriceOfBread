@@ -8,9 +8,10 @@
  使用人・商人 y：その年の四半期の平均の人数（百万人）｜飢え <層> 期：4×Σ飢えの死÷Σ四半期の人数（年・％）
  輸入額 期：Σ importsPerClearing×3（金建て・百万）｜返残÷荷 期：Σ heirDebtAfterSettleSum÷Σ importPaidPerQuarter
  兌換停止 回・国：mintcap_s の onGold が 1→0 で、その四半期の貨幣の法が 0 でない回数と、起きた国の数（1913 年まで・1949 年まで）
- 狙い <層> 期（止2・9 か国×年の中央）：左−右−切れた額。左＝(手取り−税−払い−港の払い)÷手取り〔払いは class_s＝割り当てと別の口〕・右＝((注文−払った贅沢)−切った負の額＋建てたいが切られた額)÷手取り・切れた額＝luxCutByCash÷手取り
+ 狙い <層> 期（止2・9 か国×年の中央）：左−右−切れた額。左＝(手取り−税−払い−港の払い)÷手取り〔払いは class_s＝割り当てと別の口〕・右＝((注文−払った贅沢)−切った負の額＋建てたいが切られた額＋船の代金と乗組の見込み shipDue)÷手取り・切れた額＝luxCutByCash÷手取り
  届いた割合 <層> 期＝払った贅沢÷注文
  内訳（追記 2）：狙いの量は、式を開くと〈見込み−実の払い〉だけ（手取りと税は左右で消える＝税の誤りは見えない）。必需＝needPaid−needActual・建設＝construction−(払い−needActual−luxPaid)・港＝port−portPaid・買う物なし＝allotNoGood（どれも÷手取り・和が狙いの量）
+ 船（線 fx/shiplux）：割り当ては船の見込みも引くが、船の払いは class_s の払いに入らない（貯蓄だけが減る）＝右へ足し戻す。列の無い古い生は 0。見込みと実の払いの差は、ここでは見えない（fxshiplux/read_w1.py が見る）
  税の差 <層> 期＝(tax−taxTaken)÷手取り の絶対値の中央・税の比＝Σtax÷ΣtaxTaken（taxTaken は徴税の環が実際に取った額）
  船の国：スペイン・ポルトガル・ネーデルラントの商人の 貯蓄÷月の手取り（class_s の年の断面の中央）と、国の借り÷四半期の荷の払い（cearn_s・商人の借りの和÷払いの和・M だけ）"""
 import sys, os, math, collections
@@ -28,9 +29,9 @@ def q(x):
     return v if math.isfinite(v) else 0.0
 def rows(t, s, cols):
     with open(f'{B}{t}_s{s}.tsv', encoding='utf-8') as f:
-        h = f.readline().rstrip('\n').split('\t'); I = [h.index(c) for c in cols]
+        h = f.readline().rstrip('\n').split('\t'); I = [-1 if c == 'shipDue' and c not in h else h.index(c) for c in cols]   # shipDue の無い古い生は 0
         for l in f:
-            v = l.rstrip('\n').split('\t'); yield [v[i] for i in I]
+            v = l.rstrip('\n').split('\t'); yield ['0' if i < 0 else v[i] for i in I]
 d = lambda u, v: u / v if v > 0 else float('nan')
 def med(v):
     v = sorted(v); n = len(v); return float('nan') if not n else (v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2)
@@ -80,7 +81,7 @@ def one(s):
     for Y in (1913, 1949): w = [n for y, n in stop if y <= Y]; o[f'兌換停止 回 {Y}まで'] = len(w); o[f'兌換停止 国 {Y}まで'] = len(set(w))
     bad = []; mt = {}
     if os.path.exists(f'{B}lux_s{s}.tsv'):
-        C = ('earned', 'tax', 'portPaid', 'luxOrdered', 'luxPaid', 'cutNegative', 'conGap', 'luxCutByCash', 'allot', 'luxWanted', 'allotNoGood', 'popDupMonths', 'wantGapMonths', 'nonFiniteMonths', 'popMonths', 'port', 'needPaid', 'construction', 'needActual', 'taxTaken')
+        C = ('earned', 'tax', 'portPaid', 'luxOrdered', 'luxPaid', 'cutNegative', 'conGap', 'luxCutByCash', 'allot', 'luxWanted', 'allotNoGood', 'popDupMonths', 'wantGapMonths', 'nonFiniteMonths', 'popMonths', 'port', 'needPaid', 'construction', 'needActual', 'taxTaken', 'shipDue')
         L = collections.defaultdict(lambda: [0.0] * len(C))
         for y, n, c, *v in rows('lux', s, ('year', 'nation', 'className', *C)):
             x = L[y, n, c]
@@ -90,7 +91,7 @@ def one(s):
             g = dict(zip(C, v))
             for k in ('popDupMonths', 'wantGapMonths', 'nonFiniteMonths', 'popMonths'): mt[k] = mt.get(k, 0.0) + g[k]
             if c not in AIM or not g['earned'] > 0 or (y, n, c) not in paid: continue
-            e = g['earned']; cut = g['luxCutByCash'] / e; lr = (e - g['tax'] - paid[y, n, c] - g['portPaid'] - (g['luxOrdered'] - g['luxPaid'] - g['cutNegative'] + g['conGap'])) / e
+            e = g['earned']; cut = g['luxCutByCash'] / e; lr = (e - g['tax'] - paid[y, n, c] - g['portPaid'] - (g['luxOrdered'] - g['luxPaid'] - g['cutNegative'] + g['conGap'] + g['shipDue'])) / e
             pt = ((g['needPaid'] - g['needActual']) / e, (g['construction'] - (paid[y, n, c] - g['needActual'] - g['luxPaid'])) / e, (g['port'] - g['portPaid']) / e, g['allotNoGood'] / e)
             for p in at(P5, int(y)): H[c, p].append((lr - cut, lr, cut)); G[c, p].append((g['luxPaid'], g['luxOrdered'])); D[c, p].append((*pt, (g['tax'] - g['taxTaken']) / e, g['tax'], g['taxTaken'])); NM[c, p, n].append(lr - cut)
         for c in AIM:

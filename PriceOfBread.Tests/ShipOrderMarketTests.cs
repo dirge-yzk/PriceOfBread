@@ -41,7 +41,7 @@ public class ShipOrderMarketTests
         Assert.True(x.Fish.EffFill < 0.5, $"漁の船の届き {x.Fish.EffFill}（残りが無いので下がる）");
         // 取り置きを買う
         double cap0 = x.W.ShipCapacity, demand = m.LastDemand, m0 = Money(x.W); x.W.ShipCapacity = 0; x.C.ShipSteamCoalPerMonth = 0;
-        var orders = new Transport.ShipOrders([new(x.R, [3 * plan, 0], new(x.R, 0, 0, 0, 0, 0, 0))], [30, 75], 90 * plan, 90 * plan);
+        var orders = new Transport.ShipOrders([new(x.R, [3 * plan, 0], new(x.R, 0, 0, 0, 0, 0, 0), [0, 0])], [30, 75], 90 * plan, 90 * plan);
         Transport.Step(x.W, x.C, orders);
         Assert.Equal(0.0, m.Stock); Near(1.2 * plan, m.LastSold, "売れた量（商船を足した後）", 1e-9); Assert.Equal(demand, m.LastDemand);
         Near(0.9 * plan * 30, x.W.ShipCapacity, "船腹"); Near(m0, Money(x.W), "お金の和");

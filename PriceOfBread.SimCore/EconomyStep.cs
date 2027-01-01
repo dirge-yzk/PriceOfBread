@@ -738,7 +738,7 @@ public static class EconomyStep
 
     /// <param name="taxClaims">この月の頭に取った税の請求の満額（POP の並び・Fiscal.TaxBook.ByRegion＝先月の稼ぎに掛かった分）。null は 0。</param>
     /// <param name="lawHoursOutput">労働時間の法が全員に届いた時の、工場の労働力の出来の倍（<see cref="LaborSupply.LawHoursOutput"/>）。1.0＝何もしない。掛かるのは工場の労働力の財を作る行だけ（台帳 A145）。</param>
-    public static void Run(Region region, Coefficients coef, double lawHoursOutput = 1.0, Bank? bank = null, World? world = null, double[]? taxClaims = null, double[]? shipOrder = null, Transport.PortView ports = default)
+    public static void Run(Region region, Coefficients coef, double lawHoursOutput = 1.0, Bank? bank = null, World? world = null, double[]? taxClaims = null, double[]? shipOrder = null, Transport.PortView ports = default, double shipDue = 0)
     {
         Prefetch(region);   // ★(spr) R1 先読み（読むだけ・値を書かない＝恒等。Prefetch の注）
         // SubstMonthHead〔履歴 EconomyStep.cs#75〕・SubsistenceHead〔履歴 EconomyStep.cs#76〕：(2104) c315ss 自給の頭は土地の逓減の後へ移した（計器の段 2 の焼きの頭は列ごと消した）
@@ -1445,7 +1445,7 @@ public static class EconomyStep
             luxCon[region.InvestorPopIndex] += ConBuy(bundle.G0, bundle.Q0) + ConBuy(bundle.G1, bundle.Q1) + ConBuy(bundle.G2, bundle.Q2) + ConBuy(bundle.G3, bundle.Q3)
                 + (conLaborUnits > 0 && Catalog.LaborId < ng ? conLaborUnits * region.Markets[Catalog.LaborId].Price * region.Markets[Catalog.LaborId].LastRation.Value : 0);
         }
-        double[] luxLambda = ResidualLambda(region, coef, world, scratch, demandGate, isService, taxClaims, conGapMoney, ports);
+        double[] luxLambda = ResidualLambda(region, coef, world, scratch, demandGate, isService, taxClaims, conGapMoney, ports, shipDue);
         if (costL is not null) costL[CostLedger.LuxuryAllotPops] += region.Pops.Count;
         // ★純記帳の準備だけ＝ここでは何も決めない（力学の読み手はゼロ）。〔履歴 EconomyStep.cs#198〕
         int popClassLen = 0;
@@ -2728,9 +2728,9 @@ public static class EconomyStep
         }
     }
 
-    /// <summary>(2242) c347lx 層ごとの λ（設計 root1223_luxdemand.md §3・root1224_seat_luxdemand.md §3）。E＝LastEarnedPerMonth（先月の稼ぎ）・T＝その稼ぎに掛かった税の請求・H＝港の月割・B＝先月の必需の払い・C＝建設と再開の発注（sc.LuxCon）＋建てたい額が予算で切られた分 conGap（投資家だけ）・
+    /// <summary>(2242) c347lx 層ごとの λ（設計 root1223_luxdemand.md §3・root1224_seat_luxdemand.md §3）。E＝LastEarnedPerMonth（先月の稼ぎ）・T＝その稼ぎに掛かった税の請求・H＝港の月割・S＝商船の代金と乗組の賃金の、この州の払い手の分（shipDue・Transport.ShipDues・払い手の行だけ）・B＝先月の必需の払い・C＝建設と再開の発注（sc.LuxCon）＋建てたい額が予算で切られた分 conGap（投資家だけ）・
     /// 荷の代金の項は無い：E は清算の頭で返した荷の代金を引いた手取り＝もう 1 度引くと二重。全ての層に同じ式。</summary>
-    private static double[] ResidualLambda(Region region, Coefficients coef, World? world, Scratch sc, double[] demandGate, bool[] isService, double[]? taxClaims, double conGap, in Transport.PortView ports)
+    private static double[] ResidualLambda(Region region, Coefficients coef, World? world, Scratch sc, double[] demandGate, bool[] isService, double[]? taxClaims, double conGap, in Transport.PortView ports, double shipDue)
     {
         int npop = region.Pops.Count;
         double[] lam = sc.LuxLam, sumW = sc.LuxW, need = sc.LuxNeed;
@@ -2757,17 +2757,18 @@ public static class EconomyStep
         }
         // 港の月割：港を払う四半期の末と同じ式の額（多国の世界だけが港を払う）
         double portMonth = world is not null && !world.StepsDiplomacy ? Calendar.PerQuarterToPerMonth(Transport.PortBillOf(world, region, coef, ports, world.FiscalFundingRatio).Investor) : 0;
+        int shipPayer = Transport.ShipPayerIndex(region);
         for (int ip = 0; ip < npop; ip++)
         {
             var p = region.Pops[ip];
             bool inv = ip == region.InvestorPopIndex;
-            double e = p.LastEarnedPerMonth.Value, t = taxClaims is not null && ip < taxClaims.Length ? taxClaims[ip] : 0, h = inv ? portMonth : 0, gap = inv && conGap > 0 ? conGap : 0;
-            double before = LuxuryResidual.Before(e, t, h, need[ip], sc.LuxCon[ip] + gap), x = LuxuryResidual.Allot(before);
+            double e = p.LastEarnedPerMonth.Value, t = taxClaims is not null && ip < taxClaims.Length ? taxClaims[ip] : 0, h = inv ? portMonth : 0, s = ip == shipPayer ? shipDue : 0, gap = inv && conGap > 0 ? conGap : 0;
+            double before = LuxuryResidual.Before(e, t, h, s, need[ip], sc.LuxCon[ip] + gap), x = LuxuryResidual.Allot(before);
             lam[ip] = LuxuryResidual.Lambda(x, sumW[ip]);
             if (gauge)
             {
                 bool dup = false; for (int k = 0; k < ip; k++) if (region.Pops[k].ClassId == p.ClassId && region.Pops[k].Size > 0 && p.Size > 0) { dup = true; break; }   // 同じ階級の層が州に 2 つあれば PopBought の分け方が要る＝数える
-                Instruments.LuxPop(region, p, e, t, h, need[ip], sc.LuxCon[ip], gap, sumW[ip], before, dup);
+                Instruments.LuxPop(region, p, e, t, h, need[ip], sc.LuxCon[ip], gap, sumW[ip], before, dup, s);
             }
         }
         return lam;

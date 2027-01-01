@@ -8,7 +8,7 @@ if '--only' in A: i = A.index('--only'); ONLY = set(A[i + 1].split(',')); del A[
 OUT, OLD, *TREES = A
 S = 'PriceOfBread.SimCore/'; E, B, K, F, M, P, C, W, N, I, X = (S + x for x in ('EconomyStep.cs', 'BilateralMarket.cs', 'MarketFlow.cs', 'Fiscal.cs', 'Simulation.cs', 'MultiNationSim.cs', 'Coefficients.p08_audit_soldiers.cs', 'World.cs', 'Instruments/Instruments.cs', 'Instruments/InstrumentsCearn.cs', 'LuxuryResidual.cs'))
 T = lambda *n: ['LuxuryResidualTests.盤' + x for x in n]; R = ['RetiredNameRosterTests.']; HEAD = 'ServantPriceBandTests.使用人が居ない州'
-BEF = 'LuxuryResidual.Before(e, t, h, need[ip], sc.LuxCon[ip] + gap)'; EE = 'double e = p.LastEarnedPerMonth.Value,'; ORDER = 'if (residualGood) desired *= luxLambda[pIdx];'
+BEF = 'LuxuryResidual.Before(e, t, h, s, need[ip], sc.LuxCon[ip] + gap)'; EE = 'double e = p.LastEarnedPerMonth.Value,'; ORDER = 'if (residualGood) desired *= luxLambda[pIdx];'
 CON = 'luxCon[region.InvestorPopIndex] += ConBuy('; WAGE = '(conLaborUnits > 0 && Catalog.LaborId < ng ? conLaborUnits * region.Markets[Catalog.LaborId].Price * region.Markets[Catalog.LaborId].LastRation.Value : 0)'
 MU = [
  ('M00 対照（字を変えない）', [], []),
