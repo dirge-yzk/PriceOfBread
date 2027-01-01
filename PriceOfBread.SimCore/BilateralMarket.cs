@@ -1182,6 +1182,21 @@ public sealed partial class InternationalMarket
                         }
                         aheadPay = double.NaN;
                         pd?.Cut(tr[t].r, nations[ni].World, g, m, secondDelA >= lp, oldQ, unitTop, costTop, Math.Min(X, qY), unitA, costA, candF![bestPos], payStop);
+                        if (pd is not null && payStop == PayStop.NoBuy)
+                        {   // 計器だけ：言い値でも買えずに閉じる行に、言い値の払いが先の値段より（許しの幅を越えて）安い売り手が残っていたか。世界の値も台帳の件数も書かない（先読みは計器の持ち物・距離は候補の表の写し）
+                            var look = pd.Look; look.Begin(goodsK[ni], m, gd.RefPrice * tr[t].r.PriceLevel); double lnCut = look.LnHere(m.Stock) - MarketFlow.Ahead.LnTol, payLow = double.PositiveInfinity; int at = -1, open = 0; PayRow lowRow = default; long cnt9 = 0;
+                            for (int k = 0; k < candN; k++)
+                            {
+                                int ps = candS[k]; if (k == bestPos || !(left[ps] > 1e-12) || !(candD![k] < lp)) continue;
+                                int pn = sellers[ps].Node, pi = tr[pn].nation; bool bySea = candR[k] == RoadSea; double du = pi != ni ? duty : 0.0, fr = freightRate > 1e-12 ? freightRate * candK![k] / Diplomacy.DistanceNormKm : 0.0, fT = bySea && portOwner[t] is not null ? c.PortFeeRate : 0.0, fS = bySea && portOwner[pn] is not null ? c.PortFeeRate : 0.0;
+                                double pay = PayOf(sellers[ps].Price, du, fr, fT, fS, exRate[ni]); if (!(pay < payLow) || !(look.LnOf(pay) < lnCut)) continue;
+                                double room = bySea ? Math.Min(SeaRoom(capLeft[t], Transport.SailTimeOf(Wg, candK![k], seaWait[t], c)), SeaRoom(capLeft[pn], Transport.SailTimeOf(Wg, candK![k], seaWait[pn], c))) : double.PositiveInfinity;
+                                payLow = pay; at = k; lowRow = new PayRow(m, mktOf[pn], rpT, RefGold(gd, tr[pn].r, exRate[pi]), lp, c.PriceElasticity, candF![k], du, fr, fT, fS, exRate[ni], budget[t], left[ps], room, a1Pr, a1St, t * gc + g, nations[ni].World.Coef);
+                            }
+                            for (int k = 0; k < pendN; k++) if (pendLB[k] < lp && left[pendS[k]] > 1e-12 && look.LnOf(sellers[pendS[k]].Price * (1 + (tr[sellers[pendS[k]].Node].nation != ni ? duty : 0.0)) / exRate[ni]) < lnCut) open++;
+                            PayAt got = default; if (at >= 0) PayDown(lowRow, look, candD![at], lp, 0, ref cnt9, out got);
+                            pd.Shut(got.Qty, open);
+                        }
                     }
                     if (ts is not null) ts.Iter(X, Y, left[bestA], affordQ, seaRoom);
                     double qA = Math.Min(X, qY);
@@ -1249,7 +1264,7 @@ public sealed partial class InternationalMarket
                     ls?.Deal(t, snA, routeA, qA * Wg, potW, candR[bestPos] == RoadLandFromSea);
                     if (insDeal) Instruments.TradeDeal(this, nations[ni].World, nations[siA].World, tr[snA].r, tr[t].r, Wg, qA, vA, frG, routeA, crossA, shipShare[siA], shipShare[ni], g, crossA ? vA * protect / exRate[ni] : 0.0, crossA ? vA * cornPen / exRate[ni] : 0.0);
                     if (ts is not null) ts.Deal(crossA);
-                    pd?.Deal(qA, vA);
+                    pd?.Deal(qA, vA, g, crossA);
                     if (crossA) { importVal[ni] += vA + frG; impByGood[ni][g] += vA + frG; exportVal[siA] += vA; expByGood[siA][g] += vA; }
                     if (crossA) { partnerBal[ni] += partnerStd[siA] * vA; partnerTot[ni] += vA; partnerBal[siA] += partnerStd[ni] * vA; partnerTot[siA] += vA; }
                     if (seaA) { tr[t].r.LastPortThroughput += vA; tr[snA].r.LastPortThroughput += vA; }

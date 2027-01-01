@@ -266,4 +266,49 @@ public class SellerPriceDownTests
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); Instruments.On = on; try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { } }
     }
+
+    /// <summary>計器を付けて盤を 1 か月進め、（畳み・世界のビット）を返す。</summary>
+    private static (Instruments.PdAcc? Acc, long[] World) Watched(Bd b, Action<Bd>? before = null)
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_sel_" + Guid.NewGuid().ToString("N")); bool on = Instruments.On;
+        try { Instruments.Configure(dir, "*"); Instruments.SelectTables("paydown_s,paydownfam_s"); before?.Invoke(b); b.Step(); return (Instruments.PdSnapshot(b.Sim.Market), Bits(b)); }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); Instruments.On = on; try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { } }
+    }
+
+    /// <summary>P2：開幕の前の助走（暦と政治を止めた月）の行は表に入らない。月の番号 0 は開幕の月。⚠助走を除く判定を外す → 赤。</summary>
+    [Fact]
+    public void P2_助走の月は表に入らない()
+    {
+        var (b, s, t) = One(20, 6); foreach (var n in b.Sim.Nations) n.World.WarmupFrozen = true; long d0 = b.Sim.Market.DealCount;
+        var w = Watched(b); Assert.Equal(1, b.Sim.Market.DealCount - d0); Assert.Null(w.Acc);
+        foreach (var n in b.Sim.Nations) n.World.WarmupFrozen = false; Seller(b, s, t, 6, Plenty, d: 1000); Buyer(b, t, 20, 1000);
+        var g = Watched(b).Acc!; Assert.Equal(1.0, g.C.Sum(c => c[0])); Assert.Equal(1, g.Month);
+    }
+
+    /// <summary>P3：言い値でも買えない売り手で行を閉じる近道の漏れを数える（閉じ方は設計どおりのまま・崖を書き留める）。値段 12・近い売り手（着値 10.4）と、着値は高いが払いの安い遠い売り手。
+    /// 在庫を、買う前の先の値段が近い売り手の言い値の 1.06 倍になる所へ置けば、近い方から買った後に遠い方からも買う。.95 倍の所なら、そこで閉じて遠い方から買わず、表は〈安い売り手が残っていた行 1・買えた量〉を書く。⚠残った売り手の数えを外す → 赤。</summary>
+    [Theory]
+    [InlineData(1.06, false)]
+    [InlineData(0.95, true)]
+    public void P3_買えずに閉じた行に安い売り手が残っていたかを数える(double k, bool shut)
+    {
+        (Bd B, Region T, Region Nr, Region Fa, double Fn, double Cn, double Ff, double Cf, double AskN, double AskF) Board(out double have)
+        {
+            var x = NearFar(); double lo = 0, hi = 3; for (int i = 0; i < 60; i++) { double h = (lo + hi) / 2; if (Month(12, h, 0) >= k * x.AskN) lo = h; else hi = h; }
+            have = lo; x.B.M(x.T).Stock = lo * 1000; return x;
+        }
+        var a = Board(out double have); a.B.Step(); var x = Board(out _); var (acc, world) = Watched(x.B); Assert.Equal(Bits(a.B), world);
+        double near = x.B.M(x.Nr).LastExport, far = x.B.M(x.Fa).LastExport, rf = Catalog.RefPrices[x.B.G]; var c = acc!.C[3]; Assert.Equal(1.0, c[0]);
+        if (!shut) { Assert.True(near > 0 && far > 50, $"近い {near}・遠い {far}"); Assert.Equal(0.0, c[21]); return; }
+        Assert.Equal(0.0, near + far); Assert.Equal(1.0, c[20]); Assert.Equal(1.0, c[21]); Near(Hand(12, x.AskF, x.Ff, x.Cf, _ => Plenty, 12, have: have).Qty * 1000 * rf, c[22], 0.12, "安い売り手から買えた量");
+    }
+
+    /// <summary>P4：先月の需要の 2 か月分を超えた行の荷と、目標が先月の需要の 2 倍を超える行。N14 の盤（目標 80 か月分）は両方 1、N1 の盤（目標 1 か月分・量 .43）は両方 0。⚠目標の比べを外す → 赤。</summary>
+    [Fact]
+    public void P4_二か月分を超えた荷と高い目標を分けて数える()
+    {
+        var b = SeaLandFreightTests.Make(); var s = Ports(b, 0)[0]; var t = Ports(b, 1)[0]; b.Nation(t).Tariff = C - 1; Factor(b, s, t, F - (C - 1)); Seller(b, s, t, 2, 100, d: 1000); Buyer(b, t, 21.9, 77, q: 1, target: 6150 / 77.0);
+        var acc = Watched(b).Acc!; var c = acc.C[1]; double rf = Catalog.RefPrices[b.G]; Near(b.M(t).LastImport * rf, c[17], 1e-9, "超えた行の荷"); Assert.Equal(1.0, c[18]); Assert.Equal(1.0, c[19]); Near(b.M(t).LastImport * rf, acc.CrossRef, 1e-9, "国をまたぐ荷");
+        var n1 = Watched(One(20, 6).B).Acc!.C[1]; Assert.Equal(1.0, n1[0]); Assert.Equal(0.0, n1[17] + n1[18] + n1[19] + n1[20]);
+    }
 }

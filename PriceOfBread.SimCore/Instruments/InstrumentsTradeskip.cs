@@ -383,18 +383,18 @@ public static partial class Instruments
     static void TradeskipClose(MultiNationSim sim) { PaydownClose(sim); if (TsSinks.TryGetValue(sim, out var sk)) { sk.W?.Dispose(); sk.W = null; sk.WShadow?.Dispose(); sk.WShadow = null; sk.WReg?.Dispose(); sk.WReg = null; } }
 
     // ---- (2448) paydown_s・paydownfam_s：先読みが量を切った買い手の行と、売り手が下げた単価。世界の値を書かない・乱数を引かない・距離の表を呼ばない。
-    internal const string PaydownHeaderText = "year\tgroup\tcutRows\tloweredRows\tkeptRows\tnoBuyRows\toldRefQty\tnewRefQty\toldRecv\tnewRecv\tstopAsk\tstopNeed\tstopSell\tstopLeft\tstopMoney\tstopSea\toverTwoOldRows\toverTwoNewRows\thitMoved\tdeepMonths\thist";
+    internal const string PaydownHeaderText = "year\tgroup\tcutRows\tloweredRows\tkeptRows\tnoBuyRows\toldRefQty\tnewRefQty\toldRecv\tnewRecv\tstopAsk\tstopNeed\tstopSell\tstopLeft\tstopMoney\tstopSea\toverTwoOldRows\toverTwoNewRows\thitMoved\toverTwoNewRefQty\ttargetTwoRows\toverTwoTargetRows\tshutRows\tshutCheaperRows\tshutCheaperRefQty\tshutOpenRows\tdeepMonths\tcrossRefQty\thist";
     internal const string PaydownfamHeaderText = "month\tyear\tfromDeep\tnation\tregion\tgood\tone\tstop\tshortQty\toldQty\tnewQty\tdemandQty\tpayOld\tpay\tpriceNext";
     internal static readonly string[] PaydownGroups = ["one_staple", "one_other", "many_staple", "many_other"];
 
     internal sealed class PdAcc
     {
-        internal const int Cols = 17, Before = 3, After = 6;   // 深い飢饉の前 3 か月〜後 6 か月
+        internal const int Cols = 24, Before = 3, After = 6;   // 深い飢饉の前 3 か月〜後 6 か月
         internal const double DeepRatio = 3.0;                 // 主食の値段（需要の重み）÷（基準×物価）
         internal readonly double[][] C = [new double[Cols], new double[Cols], new double[Cols], new double[Cols]];
         internal readonly SortedDictionary<int, int>[] Hist = [new(), new(), new(), new()];
-        internal int Month, Year; internal double DeepMonths; internal bool Any;
-        internal sealed class Row { internal Region R = null!; internal Market M = null!; internal string Nation = "", Region = ""; internal int G, Month, Year, Stop; internal bool One, Lowered, Moved; internal double Short, Demand, OldQ, NewQ, OldV, NewV, PayOld, Pay, Level, Stock, Export, PriceNext; }
+        internal int Month, Year; internal double DeepMonths, CrossRef; internal bool Any; internal readonly MarketFlow.Ahead Look = new();   // Look＝計器だけが歩かせる先読み（本物の件数と覚えに触れない）
+        internal sealed class Row { internal Region R = null!; internal Market M = null!; internal string Nation = "", Region = ""; internal int G, Month, Year, Stop; internal int Open; internal bool One, Lowered, Moved, Shut; internal double Cheaper, Short, Demand, Target, OldQ, NewQ, OldV, NewV, PayOld, Pay, Level, Stock, Export, PriceNext; }
         readonly List<Row> rows = []; readonly Dictionary<Region, (int LastDeep, List<Row> Wait)> fam = []; internal readonly List<(Row R, int From)> Out = [];
         Row? cur; double qty, val; bool mine;
 
@@ -402,11 +402,13 @@ public static partial class Instruments
         /// <summary>先読みが量を切った成約（量 0 で終わる物も）。oldQ と unitOld＝上の端の単価のままの時の量と単価・fac＝着値の倍。</summary>
         internal void Cut(Region r, World w, int g, Market m, bool one, double oldQ, double unitOld, double payOld, double newQ, double unit, double pay, double fac, InternationalMarket.PayStop stop)
         {
-            if (cur is null) { cur = new Row { R = r, M = m, Nation = NameOf(w), Region = r.Name, G = g, Month = Month, Year = w.Year, One = one, Short = m.LastShortage, Demand = m.LastDemand, OldQ = qty + oldQ, OldV = val + oldQ * unitOld / fac, PayOld = payOld, Pay = payOld, Level = r.PriceLevel * w.ExchangeRate, Stop = (int)stop }; rows.Add(cur); }
+            if (cur is null) { cur = new Row { R = r, M = m, Nation = NameOf(w), Region = r.Name, G = g, Month = Month, Year = w.Year, One = one, Short = m.LastShortage, Demand = m.LastDemand, Target = m.TargetStock, OldQ = qty + oldQ, OldV = val + oldQ * unitOld / fac, PayOld = payOld, Pay = payOld, Level = r.PriceLevel * w.ExchangeRate, Stop = (int)stop }; rows.Add(cur); }
             if (!(newQ > 1e-12)) return;
             cur.Stop = (int)stop; mine = true; cur.Moved = false; cur.Pay = pay; if (unit < unitOld) cur.Lowered = true;
         }
-        internal void Deal(double q, double v) { qty += q; val += v; if (!mine && cur is not null) cur.Moved = true; mine = false; }
+        /// <summary>言い値でも買えずに閉じた行：言い値の払いが先の値段より安い売り手（一番安い 1 人）から買えた量 cheaper（居なければ 0）・着値の計算が済んでいない、払いの安いかもしれない者の数 open。</summary>
+        internal void Shut(double cheaper, int open) { if (cur is null) return; cur.Shut = true; cur.Cheaper = cheaper; cur.Open = open; }
+        internal void Deal(double q, double v, int g, bool cross) { qty += q; val += v; if (cross) CrossRef += q * Catalog.RefPrices[g]; if (!mine && cur is not null) cur.Moved = true; mine = false; }
         internal void RowEnd(Market m) { if (cur is null) return; cur.NewQ = qty; cur.NewV = val; cur.Stock = m.Stock; cur.Export = m.LastExport; cur = null; }
 
         /// <summary>清算の終わり（財の値段が 1 か月歩いた直後）：切られた行を年の和へ足し、深い飢饉の前後の主食の行を 1 本ずつ出す。</summary>
@@ -418,7 +420,8 @@ public static partial class Instruments
                 var gd = Catalog.Goods[x.G]; var c = C[(x.One ? 0 : 2) + (gd.Tier == GoodTier.Staple ? 0 : 1)]; x.PriceNext = x.M.Price; bool bought = x.Stop < (int)InternationalMarket.PayStop.Kept;
                 c[0]++; if (x.Lowered) c[1]++; if (x.Stop == (int)InternationalMarket.PayStop.Kept) c[2]++; if (x.Stop == (int)InternationalMarket.PayStop.NoBuy || !(x.NewQ > 1e-12)) c[3]++;
                 c[4] += x.OldQ * Catalog.RefPrices[x.G]; c[5] += x.NewQ * Catalog.RefPrices[x.G]; c[6] += x.OldV / x.Level; c[7] += x.NewV / x.Level; if (bought) c[8 + x.Stop]++;
-                if (x.OldQ > 2 * x.Demand) c[14]++; if (x.NewQ > 2 * x.Demand) c[15]++;
+                if (x.OldQ > 2 * x.Demand) c[14]++; if (x.NewQ > 2 * x.Demand) { c[15]++; c[17] += x.NewQ * Catalog.RefPrices[x.G]; if (x.Target > 2 * x.Demand) c[19]++; } if (x.Target > 2 * x.Demand) c[18]++;
+                if (x.Shut) { c[20]++; if (x.Cheaper > 1e-12) { c[21]++; c[22] += x.Cheaper * Catalog.RefPrices[x.G]; } if (x.Open > 0) c[23]++; }
                 if (!x.Lowered) continue;
                 if (x.Moved || x.M.Stock != x.Stock || x.M.LastExport != x.Export) { c[16]++; continue; }
                 var h = Hist[(x.One ? 0 : 2) + (gd.Tier == GoodTier.Staple ? 0 : 1)]; int b = (int)System.Math.Floor(100 * System.Math.Log(x.PriceNext / x.Pay)); h[b] = h.GetValueOrDefault(b) + 1;
@@ -440,15 +443,15 @@ public static partial class Instruments
             }
             rows.Clear(); Month++;
         }
-        internal void YearReset() { foreach (var c in C) System.Array.Clear(c); foreach (var h in Hist) h.Clear(); Out.Clear(); DeepMonths = 0; Any = false; }
+        internal void YearReset() { foreach (var c in C) System.Array.Clear(c); foreach (var h in Hist) h.Clear(); Out.Clear(); DeepMonths = CrossRef = 0; Any = false; }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InternationalMarket, PdAcc> PdAccs = new();
     sealed class PdSink { public System.IO.StreamWriter? W, WFam; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, PdSink> PdSinks = new();
 
-    /// <summary>清算の頭：2 表のどちらも選ばれていなければ null。</summary>
+    /// <summary>清算の頭：2 表のどちらも選ばれていなければ null。開幕の前の助走（暦と政治を止めた月）も null＝表に混ぜない（月の番号 0 は開幕の月）。</summary>
     internal static PdAcc? PdBegin(InternationalMarket m, IReadOnlyList<Simulation> nations)
-        => On && nations.Count > 0 && (Wants("paydown_s") || Wants("paydownfam_s")) ? PdAccs.GetValue(m, _ => new PdAcc()) : null;
+        => On && nations.Count > 0 && !nations[0].World.WarmupFrozen && (Wants("paydown_s") || Wants("paydownfam_s")) ? PdAccs.GetValue(m, _ => new PdAcc()) : null;
     internal static PdAcc? PdSnapshot(InternationalMarket m) => PdAccs.TryGetValue(m, out var a) ? a : null;
 
     static void PaydownTable(MultiNationSim sim, ulong seed, int q)
@@ -458,8 +461,8 @@ public static partial class Instruments
         if (Wants("paydown_s"))
         {
             if (sk.W is null) { sk.W = Open("paydown", seed); sk.W.WriteLine(PaydownHeaderText); }
-            for (int k = 0; k < PaydownGroups.Length; k++) if (a.C[k][0] > 0) sk.W.WriteLine(I(a.Year) + "\t" + PaydownGroups[k] + "\t" + string.Join('\t', a.C[k].Select(FR)) + "\t0\t" + string.Join(' ', a.Hist[k].Select(h => I(h.Key) + ":" + I(h.Value))));
-            sk.W.WriteLine(I(a.Year) + "\tregions\t" + string.Join('\t', Enumerable.Repeat("0", PdAcc.Cols)) + "\t" + FR(a.DeepMonths) + "\t");
+            for (int k = 0; k < PaydownGroups.Length; k++) if (a.C[k][0] > 0) sk.W.WriteLine(I(a.Year) + "\t" + PaydownGroups[k] + "\t" + string.Join('\t', a.C[k].Select(FR)) + "\t0\t0\t" + string.Join(' ', a.Hist[k].Select(h => I(h.Key) + ":" + I(h.Value))));
+            sk.W.WriteLine(I(a.Year) + "\tregions\t" + string.Join('\t', Enumerable.Repeat("0", PdAcc.Cols)) + "\t" + FR(a.DeepMonths) + "\t" + FR(a.CrossRef) + "\t");
         }
         if (Wants("paydownfam_s"))
         {
