@@ -840,10 +840,24 @@ public class MilitaryTests
         {
             var sim = Frozen152("イギリス", "フランス");
             var w = sim.Nations[0].World; var sp = w.SelfPower!; var r = w.Region; var c = w.Coef;
-            for (int d = 0; d < 90; d++) sim.StepDay();   // (2401) 60→90：土地税が次の月の頭に入る分だけ歳入が 1 か月遅い（盤の前提の直し）。★(418) 30→60：日用品の自給の点火で開幕の最初の月の歳入が薄く〔軍事費の器 23.9＜兵の給与 46.3＝払える側の上限が 0〕30 日目には艦の発注が立たない。60 日目で立つ（309）＝番人は購入の決済の規則を見る
+            int kw = System.Array.IndexOf(c.FleetGoodIds, Catalog.WarshipId);
+            // (2436) 日数を固定しない：艦の発注が立つ月まで月ごとに回す（軍事費の器が兵の給与を下回る月は払える側の上限が 0 で立たない＝歳入の入り方で月がずれる）。番人が見るのは購入の決済の規則
+            bool stands = false;
+            for (int month = 0; month < 12 && !stands; month++)
+            {
+                for (int d = 0; d < 30; d++) sim.StepDay();
+                // 立つかの確かめは値を置いて読み、戻す（立たない月の世界を動かさない）
+                var (needSea, skill, port, fleets) = (sp.NeedSea, sp.NavySkillMul, r.NationHasPort, w.Regions.Select(x => x.FleetUnits).ToArray());
+                sp.NeedSea = 0.4; sp.NavySkillMul = 1.0; r.NationHasPort = true;
+                foreach (var rr in w.Regions) rr.FleetUnits = null;
+                var probe = EconomyStep.FleetOrder(r, c, w, out double probeCost);
+                stands = probe is not null && probe[kw] > 0 && probeCost > 0;
+                sp.NeedSea = needSea; sp.NavySkillMul = skill; r.NationHasPort = port;
+                for (int i = 0; i < fleets.Length; i++) w.Regions[i].FleetUnits = fleets[i];
+            }
+            Assert.True(stands, "前提が崩れた：12 か月の内に帆船の軍艦の発注が立たない");
             sp.NeedSea = 0.4; sp.NavySkillMul = 1.0; r.NationHasPort = true;
             foreach (var rr in w.Regions) rr.FleetUnits = null;
-            int kw = System.Array.IndexOf(c.FleetGoodIds, Catalog.WarshipId);
             var q = EconomyStep.FleetOrder(r, c, w, out double cost);
             Assert.True(q is not null && q[kw] > 0 && cost > 0, "前提が崩れた：帆船の軍艦の発注が無い");
             r.NavalOrder = q;   // ★(679) 旗 NavalPortProcurement〔(824) で焼き込み〕：発注は月次の書き手 Simulation が州に配る（Run を直に呼ぶ本試験は Simulation を通らない）＝首都の州だけが港の盤面で Simulation が書く発注（国の発注×割合 1）を置く

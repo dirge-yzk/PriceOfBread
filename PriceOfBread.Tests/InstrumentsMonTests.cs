@@ -114,7 +114,7 @@ public class InstrumentsMonTests
             r.PriceLevel = 0.5 + (i % 3) * 0.75;                   // 0.5・1.25・2.0（1 以外）
             var m = r.Markets[g];
             m.Price = ratio * Catalog.RefPrices[g] * r.PriceLevel;
-            m.LastDemand = 3 + i; m.LastShortage = 1 + i % 4; m.Stock = 7 + i;
+            m.LastDemand = 3 + i; m.LastShortage = 1 + i % 4; m.Stock = 7 + i; m.LastSold = 0;   // (2436) 最初の主食は食の財＝dem は注文。売れた量を 0 にして需要の和のまま比べる
             demSum += m.LastDemand; shSum += m.LastShortage; stkSum += m.Stock;
             ratios.Add(ratio); i++;
         }
@@ -124,6 +124,55 @@ public class InstrumentsMonTests
         double expect = ratios.Count % 2 == 1 ? ratios[mid] : 0.5 * (ratios[mid - 1] + ratios[mid]);
         Assert.Equal(expect, pxr, 9);
         Assert.Equal(demSum, dem, 9); Assert.Equal(shSum, sh, 9); Assert.Equal(stkSum, stk, 9);
+    }
+
+    /// <summary>(2436) 食の財の dem は国の和の注文＝max(需要の和, 売れた量の和＋不足の和)・食でない財は需要の和。手の盤＝2 州（ほかの州の欄は 0）。
+    /// ⚠突然変異「食の判定を外して全部の財に当てる」「売れた量を足さない」で赤。</summary>
+    [Fact]
+    public void 食の財の需要は国の和の注文で数え_食でない財は需要の和のまま()
+    {
+        var sim = Make();
+        var w = sim.Nations[0].World;
+        Assert.True(w.Regions.Count >= 2, "前提が崩れた：州が 2 つ無い");
+        int food = Catalog.BreadId, other = Catalog.PaperId;
+        Assert.True(Catalog.Goods[food].Nutrition > 0 && !(Catalog.Goods[other].Nutrition > 0), "前提が崩れた：食の財と食でない財の組");
+        (double Dem, double Short) Read(int g, (double D, double S, double X) a, (double D, double S, double X) b)
+        {
+            foreach (var r in w.Regions) { var m0 = r.Markets[g]; m0.LastDemand = 0; m0.LastSold = 0; m0.LastShortage = 0; }
+            var m = w.Regions[0].Markets[g]; (m.LastDemand, m.LastSold, m.LastShortage) = a;
+            m = w.Regions[1].Markets[g]; (m.LastDemand, m.LastSold, m.LastShortage) = b;
+            Assert.True(Instruments.MonReadGood(w, g, out double dem, out _, out double sh, out _, out _));
+            return (dem, sh);
+        }
+        // 注文のほうが大きい：需要の和 30・売れた量＋不足の和 52（州ごとに大きい方を取って足すと 45＋20＝65）
+        var x = Read(food, (10, 30, 15), (20, 2, 5));
+        Assert.Equal(52.0, x.Dem, 12); Assert.Equal(20.0, x.Short, 12);
+        // 需要のほうが大きい：需要の和 110・注文 52
+        Assert.Equal(110.0, Read(food, (10, 30, 15), (100, 2, 5)).Dem, 12);
+        // 不足が需要を超える盤＝比は 1 を超えない（旧は 4）
+        var y = Read(food, (1, 0, 4), (0, 0, 0));
+        Assert.Equal(4.0, y.Dem, 12);
+        // 食でない財は同じ数でも需要の和
+        var z = Read(other, (10, 30, 15), (20, 2, 5));
+        Assert.Equal(30.0, z.Dem, 12); Assert.Equal(20.0, z.Short, 12);
+        // 不足の年：食の財は 20÷52＝0.38 で数えない・食でない財は 20÷30＝0.67 で数える
+        var nil = new List<double> { 0 };
+        Instruments.MonGoodCount Count((double Dem, double Short) v) => Instruments.MonCount(new List<double> { v.Dem }, nil, new List<double> { v.Short }, nil, nil);
+        Assert.Equal(0, Count(x).Short); Assert.Equal(20.0 / 52.0, Count(x).MaxShortShare, 12);
+        Assert.Equal(1, Count(z).Short); Assert.Equal(20.0 / 30.0, Count(z).MaxShortShare, 12);
+        Assert.Equal(1.0, Count(y).MaxShortShare, 12);
+    }
+
+    /// <summary>(2436) 読み手 mon/an_mon.py は食の財を名の並び FOOD_GOODS で決める＝C# の Nutrition＞0 の財の並びと同じでなければ 2 つの段の式がずれる。</summary>
+    [Fact]
+    public void an_monの食の財の名はCatalogの栄養のある財と一致する()
+    {
+        string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "scripts", "instruments", "mon", "an_mon.py"));
+        var line = System.Text.RegularExpressions.Regex.Match(src, @"^FOOD_GOODS = \((.*)\)\r?$", System.Text.RegularExpressions.RegexOptions.Multiline);
+        Assert.True(line.Success, "FOOD_GOODS の行が無い");
+        var py = System.Text.RegularExpressions.Regex.Matches(line.Groups[1].Value, "'([^']+)'").Select(m => m.Groups[1].Value).OrderBy(n => n, StringComparer.Ordinal).ToList();
+        var cs = Catalog.Goods.Where(g => g.Nutrition > 0).Select(g => g.Name).OrderBy(n => n, StringComparer.Ordinal).ToList();
+        Assert.Equal(cs, py);
     }
 
     // ---------------------------------------------------------------- ③ monai_s ----------------------------------------------------------------
