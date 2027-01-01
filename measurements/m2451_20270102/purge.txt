@@ -1,0 +1,65 @@
+(2451) 合わせた木 c339e1f47 の名簿の突き合わせ（purge_touch.py 1a926dbd3 HEAD）。62 行＝線の報告（c393sel 15 行・c393fue 51 行・c393rdt 0 行・重なり 47 189 213 349）の番号の和と全て一致・欠け 0。理由は線の報告のとおり。
+消した：497 の軍の側（産出の門を読まない・船の燃料選びが残る＝名簿は〈一部〉）・498（届いた燃料で動く車両だけが自動車の充足に寄与する）。318 と 370 は型が恒等だが、どちらも線の持つ関数の外で、次の波の恒等の掃除へ送る。
+名簿の行で、この差分が触った所にある物：62 行（線の報告に 1 行ずつ〈消した〉か〈消さない理由〉を書く）
+4	Industrialization	挙動	root1221_investsignal.md・root1221_slotre	名 UtilityAgent・行 EconomyStep.cs:2333・行 EconomyStep.cs:807
+44	AnimalPower	挙動	台帳 A049・root1221_slotrecipe.md（機械化の形 (b)	行 EconomyStep.cs:876
+47	PriceLevel・PriceLevel	挙動	root1221_reads2_190.md・root1221_reads2_1	名 PriceLevel
+48	CostPriceLevel	挙動	root1221_agrilabor.md	行 EconomyStep.cs:2749
+54	ExchangeRate	挙動	root1221_ceilings.md	名 ExchangeRate
+56	SmoothedMargin	挙動	root1221_window.md・root1221_reads2_190.m	行 EconomyStep.cs:2200-2201
+58	LaborWeight	挙動		名 LaborWeight・行 EconomyStep.cs:793-797
+73	UnemploymentEma	挙動	root1221_reads.md（職探し）	行 EconomyStep.cs:2289-2290
+77	ReservationWage	挙動		行 MarketFlow.cs:92・:118
+97	BlockadeStapleBias	挙動		行 BilateralMarket.cs:825・:887
+101	CapitalCreditFloor	挙動	root1221_investsignal.md・台帳 A133	行 EconomyStep.cs:1022
+107	CivilWarEconomyDisruption	挙動		行 EconomyStep.cs:921-922
+112	ColonyShipOccupyPerDist	挙動		行 Colonial.cs:21
+147	FactoryMothballCap	挙動	台帳 A133（裁定の台帳.md:323）	行 EconomyStep.cs:2184
+161	HealthCrowdingBoost	挙動	k92_1211/design.md:155	行 EconomyStep.cs:1453
+171	IndDepreciation	挙動	root1221_investsignal.md・root1221_slotre	行 EconomyStep.cs:806
+172	IndInvestmentFrac	挙動	root1221_investsignal.md・root1221_growth	行 EconomyStep.cs:750・1008
+174	IndPerConstruction	挙動	root1221_investsignal.md	行 EconomyStep.cs:992・2436・2441
+189	LandSeaCostRatio	挙動		名 LandMul・行 BilateralMarket.cs:460
+213	RailCostFraction	挙動		名 LandMul・行 BilateralMarket.cs:446
+222	ScaleEconomyGain	挙動	root1221_slotrecipe.md:457（A068・台帳 38 行）	行 EconomyStep.cs:925・929
+223	ScaleEconomyHalf	挙動	root1221_slotrecipe.md:457（A068）	行 EconomyStep.cs:929
+224	ScaleFloor	挙動	root1221_ceilings.md:124・A125	行 EconomyStep.cs:2186
+225	ScaleMax	挙動	root1221_ceilings.md:123・A125	行 EconomyStep.cs:2175・2186-2189
+250	WageClampMax	挙動	root1221_ceilings.md:54（柔らかい帯は仕分けの外）	行 MarketFlow.cs:40-41
+251	WageClampMin	挙動	root1221_ceilings.md:54	行 MarketFlow.cs:42
+261	WarLivestockOutputDamage	挙動		行 EconomyStep.cs:884
+279	ColonialUnrestHomeWeight・ColoniesForFullColonial	挙動	root1221_ceilings.md §3-9（:189）・A093	行 Colonial.cs:51
+299	建設の資材の量に国の支払い率	挙動	スロットの作り直し（A125・root1221_slotrecipe.md）	行 EconomyStep.cs:2155・:2166・行 EconomyStep.cs:2301・:2312
+311	PriceFactorMax・DemandElasticityMaxDaily・DemandElas	挙動	root1221_priceband.md（表 7）・root1221_ceil	行 EconomyStep.cs:1392・行 EconomyStep.cs:1478・:2726
+318	LastPairFlow	恒等	⑨ 掃除	行 BilateralMarket.cs:42
+336	発見の 0/1	挙動	発見の連続化・習熟（A072）・ver2.0 の後	名 Discovered
+349	母港の判定	挙動	軍の予算	行 BilateralMarket.cs:395・行 EconomyStep.cs:411・:424-431・行 EconomyStep.cs:424・:437
+350	鉄道の運賃を外国の持分で外国の投資家へ	挙動	支配度の作り直し（A093）	行 BilateralMarket.cs:132-180・行 BilateralMarket.cs:133-181・:1191
+351	植民地の地代を州の格で首都の資本家（不在地主）へ	挙動	支配度の作り直し（A093）	行 Colonial.cs:46-74・行 Colonial.cs:69-74・行 EconomyStep.cs:641・:1976・行 EconomyStep
+357	ArmyPoliticalWeight	挙動	法の作り直し（A093・A058 に入るかは不明）	行 GameViewModel.Politics.cs:281・行 GameViewModel.Politics.cs:282
+365	王権が議会を押し戻す 2 本（巻き戻しの 4 つの門・王権を推す思想の圧）	挙動	王権と議会の作り直し・root1221_ceilings.md:271-272	行 GameViewModel.Politics.cs:296-303・行 Gam
+370	CumEducationCost・CumStateMonopolyRevenue	恒等	累計 2 本の線	行 EconomyStep.cs:1545・:1587・行 EconomyStep.cs:1642・:1684
+383	DebtGrip の Clamp01	挙動	root1221_ceilings.md:114・王権と議会	名 Clamp01
+392	国債の評価損の重み Clamp01(債務÷年の GDP)（BondLossConfWeight 0.	挙動	束〈市場と財政の天井と床〉	名 Clamp01
+396	議会の圧力で統制力に足して Clamp01（ParliamentPressureRate 0.04）	挙動	王権と議会・A103	名 Clamp01
+399	兵器の傷み Math.Min(0.9, warWear)	挙動	戦争の作り直し（ver2.0 の後）	名 ArmsFillContribution・行 EconomyStep.cs:530
+411	関税の好みの輸出の反対の項 Clamp01((輸出＋作り手向けの輸入)÷月の名目 GDP)（Tari	挙動	法の好み（政治の作り直し）	名 Clamp01
+413	挑戦の比 Clamp01(挑戦÷max(1, 強制))	挙動	王権と議会・A103	名 Clamp01
+414	軍の押しの重み Clamp01(兵の割合÷平時の上限) と和の Clamp01(重み＋解散＋0.5×	挙動	王権と議会・A103	名 Clamp01
+415	不満度＝Clamp01(WantWeight 0.8×Pos(差))	挙動	A103（闘争度の 2 項）	名 Clamp01
+416	便乗の勢い Clamp01((改革派＋急進派)÷強制×BandwagonSensitivity 0.	挙動	王権と議会・A103	名 Clamp01
+417	意識の目標 Clamp01((識字×転化×都市＋便乗)×報道)（最大 1.875）	挙動	王権と議会・A103	名 Clamp01
+421	保守の重み Clamp01(rich÷2) と富の超過の上 WealthExcessCap 3＝二重	挙動	政治の作り直し	名 Clamp01
+422	恐慌の強さ Clamp01(落ち込み÷FascismCrisisSlumpRef 0.20)	挙動	政治の作り直し	名 Clamp01
+423	左派の脅威 Clamp01(左派の割合÷FascismCrisisLeftRef 0.30)	挙動	政治の作り直し	名 Clamp01
+429	合流した勢力の結束 Clamp01(大＋FactionMergeCohesionGain 0.5×小	挙動	王権と議会・A103	名 Clamp01・行 Coefficients.p10_ai_silver_overrides.cs:19
+431	衛生 Clamp01(インフラ＋SoapSanitationWeight 0.3×石鹸)	挙動	上下水道の錠（sanit_1209/design.md）	名 Clamp01
+492	成約ごとに掛かる対外の率と 400 回の打ち切り（IsolationExportWeight・Heg	挙動	名簿 164・165・184・354 と同じ線。交戦の側を先に	行 BilateralMarket.cs:28-37・:794-795・:903-905
+493	陸の運賃を世界の船の持ち主へ配る	挙動	次の行（着値と実際の運賃）と同じ線。名簿 350 は線路の外国の持分で別	行 BilateralMarket.cs:1132-1141・:1191-1199
+494	着値の運び賃は重さで増え、払う運賃は重さを読まない	挙動	前の行と同じ線	行 BilateralMarket.cs:684-689・:937-940・:1021-1024・:1058-1064・:1115
+496	輸入の商人の予算が借金 0 なら無限・残れば持ち金だけ	挙動	台帳 B084（2 回目）。前の案は今と同じ振る舞いになると m1529 の記録	行 BilateralMarket.cs:702-707・:883・
+497	首都の州が自分で掘った原油が必要の 25% を超えた時だけ軍の燃料を買う（OilViableProd	挙動	陸の荷を船の容量で縛る行の後〈AI の推奨・確認待ち〉	名 OilViableProdu
+498	車両の燃料は買えても買えなくても軍の力が変わらない（MotorFuelRate 0.05）	挙動	前の行と必ず同じ線（門だけを外すと全ての国が効きの無い買い物をする）	名 Mo
+499	工事の進みと材料の採算率が物価を読まない	挙動	単独の線。EconomyStep.cs を触る線と重ねない	行 EconomyStep.cs:2283-2287
+511	州の値打ちに土地の逓減を直に掛ける（LandFactor）	挙動	移民の作り直し（A090・線 P）	行 EconomyStep.cs:823
+530	内戦で残った国が 5 年の時計で親へ戻る（RumpReabsorbYears・RumpGdpFrac	挙動	戦争の作り直し（A093・ver2.0 の後）	行 Coefficients.p10_ai_silver_overrides.cs:42-43
