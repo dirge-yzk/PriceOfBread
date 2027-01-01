@@ -1,6 +1,8 @@
 """fx/loankeep の読み手：貸しの取り立てが翌月の食の代金と次の税を残す線。事前登録 measurements/fx_loankeep_20270101_prereg.txt [6]。
  fold  <計器の生のフォルダ> <種> <出力の表>     種 1 つを国×四半期の表に畳む（1 種 1〜2 分・計器つきの種 1〜10）
- judge <直前の基線の表の並び> <線の表の並び>    同じ種どうしで比べ、止める線 1〜3 と読む数を出す（表はコンマ区切り）
+ judge <直前の基線の表の並び> <線の表の並び>    同じ種どうしで比べ、止める線 1〜3 と読む数を出す（表はコンマ区切り）。
+        (2440) 種の組ごとに（四半期・国）の行がそろうかを見る。そろわなければ、違う国と四半期の数を先に出してから今と同じ数を出し、終了 2（世界が分かれて在る国が違う時もここに当たる）
+ --selftest   judge の手の小さな表で自分を確かめる
  rate  <直前の基線の popyear の並び> <線の popyear の並び>   飢えの死の率（1884 年以降）の比（止める線 4・種 1〜20）
  ratio <直前の基線の表の並び> <線の表の並び>    取り立てが細る四半期と縛った四半期の〈貸し÷返せる額〉の中央と 9 割点（読むだけ・登録 [9] f）
  open  <直前の基線の生> <線の生>                開幕の四半期の資本家の貯蓄を種ごとに比べる（読むだけ・登録 [9] c の頼み・種 1〜10・為替を掛けて金でそろえる）
@@ -38,6 +40,34 @@ def fold(d, s, out):
             if r is None or (q, n) not in k or (q, n) not in earn: continue
             v = (k[(q, n)], earn[(q, n)], loan.get((y, n), math.nan), food.get((y, n, r), math.nan) / fx, hm, rp, min(fam.get((q, n), 0), famr.get((q, n), 0)), tax.get((q, n), math.nan), bs, hd)
             print('\t'.join([q, y, n] + ['%.9g' % x for x in v]), file=o)
+def unequal(pa, pb):
+    """(2440) 表の組の（四半期・国）の行の違いを書く行の並び（そろえば空）。"""
+    k = []
+    for p in (pa, pb):
+        with open(p, encoding='utf-8') as f:
+            assert f.readline().rstrip('\n').split('\t') == HEAD, p
+            k.append(collections.Counter((a[0], a[2]) for a in (l.rstrip('\n').split('\t') for l in f)))
+    x, y = k[0] - k[1], k[1] - k[0]
+    if not (x or y): return []
+    nat = sorted({n for _, n in x} | {n for _, n in y})
+    per = [(n, sum(v for (_, m), v in x.items() if m == n), sum(v for (_, m), v in y.items() if m == n)) for n in nat]
+    return [f'国×四半期がそろわない（{pa} と {pb}）：違う国 {len(nat)}・四半期の数 {sum(x.values()) + sum(y.values())}（基線だけ {sum(x.values())}・線だけ {sum(y.values())}）'] + [f'  {n}：基線だけ {a}・線だけ {b}' for n, a, b in per]
+def selftest():
+    import os, subprocess, tempfile
+    rows = [[q, '1800', n, '10', '1', '200', '1', '5', '1', '0.1', '0.1', '0', h] for q, n, h in (('1', 'A', '1'), ('2', 'A', '0'), ('1', 'B', '0'))]
+    bad = 0
+    with tempfile.TemporaryDirectory() as d:
+        for name, a, b, want, msg in (('そろう', rows, rows, 0, ''), ('線の表の 1 行欠け', rows, rows[:-1], 2, '違う国 1・四半期の数 1（基線だけ 1・線だけ 0）'),
+                                      ('基線の表の 1 行欠け', rows[1:], rows, 2, '違う国 1・四半期の数 1（基線だけ 0・線だけ 1）')):
+            ps = []
+            for i, t in enumerate((a, b)):
+                ps.append(os.path.join(d, f'{i}.tsv'))
+                with open(ps[i], 'w', encoding='utf-8', newline='\n') as o: o.write(''.join('\t'.join(r) + '\n' for r in [HEAD] + t))
+            p = subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.abspath(__file__), 'judge'] + ps, capture_output=True, text=True, encoding='utf-8')
+            ok = p.returncode == want and msg in p.stdout and ('そろわない' in p.stdout) == (want == 2) and '線 1（' in p.stdout
+            bad += not ok; print('通る' if ok else '失敗', name, f'終了 {p.returncode}（待ち {want}）')
+            if not ok: print(p.stdout, p.stderr)
+    sys.exit(1 if bad else 0)
 def count(paths):
     c = collections.Counter(); seen = False; runs = [0]   # runs＝縛った四半期の続きの長さ（国ごと）
     for p in paths:
@@ -73,15 +103,20 @@ def verdict(x, lim, over): return ('通る' if x <= lim else over) if math.isfin
 OVER3 = '超えた（世界の数＝記録の先頭に書いて採る・登録 [9] f）'
 if __name__ == '__main__':
     m, a = sys.argv[1], sys.argv[2:]
-    if m == 'fold': fold(a[0], int(a[1]), a[2])
+    if m == '--selftest': selftest()
+    elif m == 'fold': fold(a[0], int(a[1]), a[2])
     elif m == 'judge':
-        A, B = a[0].split(','), a[1].split(','); assert len(A) == len(B); (x, _), (y, seen) = count(A), count(B)
+        A, B = a[0].split(','), a[1].split(','); assert len(A) == len(B)
+        gap = [l for pa, pb in zip(A, B) for l in unequal(pa, pb)]
+        for l in gap: print(l)
+        (x, _), (y, seen) = count(A), count(B)
         for k in sorted(set(x) | set(y)): print(f'{k}\t{x[k]:.6g}\t{y[k]:.6g}')
         r2 = 2 * x['底 0.8F 未満・稼ぎが足りない']; k3 = '貸し÷返せる額が 1.5 超'
         print('線 1（縛った歩の在る国×四半期が 0 なら止める）：', (f"{y['縛った歩の在る国×四半期']:.0f}", '止める' if y['縛った歩の在る国×四半期'] == 0 else '通る') if seen else '列が無い＝通さない')
         print('線 2（底 0.8F 未満が、直前の基線の〈底 0.8F 未満で稼ぎが足りない〉の 2 倍を超えたら止める）：', f"{y['底 0.8F 未満']}／{r2}", '止める' if y['底 0.8F 未満'] > r2 else '通る')
         g3 = (y[k3] / y['国×四半期']) / (x[k3] / x['国×四半期'])
         print('線 3（貸し÷返せる額が 1.5 超の割合の、直前の基線との比の線 1.10）：', f'{g3:.4f}', verdict(g3, 1.10, OVER3))
+        if gap: sys.exit(2)
     elif m == 'ratio':
         for side, ps in (('直前の基線', a[0]), ('線', a[1])):
             for k, v in ratio(ps.split(',')).items():
