@@ -1,4 +1,4 @@
-# (2433) 貿易÷GDP（輸出と輸入の平均・%）を国と時代と 1949 年の四半期ごとに、基線 keep_2433 と腕（引数 1＝M の生・2＝S11 の生）で並べる。記録だけ。
+# (2433) 貿易÷GDP（輸出と輸入の平均・%）を国と時代と 1949 年の四半期ごとに、基線 keep_2437 と腕（引数 1＝M の生・2＝S11 の生）で並べる。記録だけ。
 import sys, statistics as st, collections as C
 from concurrent.futures import ProcessPoolExecutor
 N='イギリス フランス プロイセン アメリカ ロシア オーストリア 日本 清 スペイン オスマン'.split()
@@ -14,7 +14,7 @@ def one(a):
                 if y==1949: k=(v[I[2]],'1949 q'+str(int(v[I[0]])%4)); o[k][0]+=float(v[I[4]] or 0)*c; o[k][1]+=float(v[I[5]] or 0)*c; o[k][2]+=float(v[I[3]] or 0)
     return {k:((a+b)/2/g*100 if g else 0) for k,(a,b,g) in o.items()}
 if __name__=='__main__':
-    A='D:/PoB_work/';B=A+'keep_2433/'
+    A='D:/PoB_work/';B=A+'keep_2437/'
     J=[(B+'base_ins',s) for s in range(1,11)]+[(B+'a11',s) for s in range(11,21)]+[(sys.argv[1],s) for s in range(1,11)]+[(sys.argv[2],s) for s in range(11,21)]
     with ProcessPoolExecutor(5) as ex: R=list(ex.map(one,J))
     for p in ('1784-1815','1816-49','1850-99','1900-49','1949 q0','1949 q1','1949 q2','1949 q3'):

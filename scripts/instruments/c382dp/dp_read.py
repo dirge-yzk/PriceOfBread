@@ -1,6 +1,6 @@
 # (2406) 診療の作り方＋開幕の元の人口（線 dp）の読み手。基線の表（計器つきの M と S11 が必ず書く表）だけから、止める線 4・5・6・7・9・10・11・12 と、線 2 の弱い版、読む線 r1・r4・r5 を読む。
 #   python -I -X utf8 dp_read.py <M の生> <S11 の生> [--base <基準の M> <基準の S11>] [--cost <M の .cost> <S11 の .cost>] [--fold <置き場>]
-#   (2433) --base を省くと基準は D:/PoB_work/keep_2433 の base_ins と a11（今の基線。替わった合流がこの行と既定を直す・その keep が外れたら必ず --base を渡す）。--fold は 1 本ごとの畳みの置き場（同じ置き場は、元の表の大きさと時刻が畳みの印と同じ時だけ使い回す）。
+#   (2437) --base を省くと基準は D:/PoB_work/keep_2437 の base_ins と a11（今の基線。替わった合流がこの行と既定を直す・その keep が外れたら必ず --base を渡す）。--fold は 1 本ごとの畳みの置き場（同じ置き場は、元の表の大きさと時刻が畳みの印と同じ時だけ使い回す）。
 #   --cost は線 7 の計算量の読みに要る：M と S11 の .cost の〈推定の計算量（1試合）〉の平均が 280 秒（MultiNationSim.cs の BudgetLimitEstSeconds の写し）を超えたら保留。渡さない時は線 7 を読まず、結びの末尾に〈決められない：線 7〉と書いて終了 2（保留の線に当たれば 1 が先）。
 #   両方の経路の確かめは check_cost.sh（渡す側＝終了 0 と線 7 の行・渡さない側＝終了 2 と〈--cost が無い〉）。
 #   元＝E:/PoB_work/popfix80/arms80_read.py（線・数え方・終了の番号は同じ）。計器の列が違うので、読む元だけを替えた：
@@ -67,7 +67,7 @@ def main():
     A = sys.argv[1:]; opt = {}
     for k in ('--base', '--cost', '--fold'):
         if k in A: i = A.index(k); n = 1 if k == '--fold' else 2; opt[k] = A[i + 1:i + 1 + n]; del A[i:i + 1 + n]
-    MI, SI = A; BM, BS = opt.get('--base', ['D:/PoB_work/keep_2433/base_ins', 'D:/PoB_work/keep_2433/a11']); cache = opt.get('--fold', [None])[0]
+    MI, SI = A; BM, BS = opt.get('--base', ['D:/PoB_work/keep_2437/base_ins', 'D:/PoB_work/keep_2437/a11']); cache = opt.get('--fold', [None])[0]
     if cache: os.makedirs(cache, exist_ok=True)
     job = [(D, s, cache) for D, Z in ((BM, range(1, 11)), (BS, range(11, 21)), (MI, range(1, 11)), (SI, range(11, 21))) for s in Z]
     with Pool(int(os.environ.get('DP_POOL', '4'))) as p: R = p.map(fold, job, chunksize=1)

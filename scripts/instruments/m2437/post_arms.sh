@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # (2437) 合流（波389）の腕の後の読み（m2433/post_arms.sh の写し・lines の数えを、この波の挙動の線 c389lk〔fxloankeep/read_loankeep.py の fold・judge・ratio・rate・open と lk_extra.py〕の読み手と wave389.py へ替え、検診の段 check を外した）：
-#   bash scripts/instruments/m2437/post_arms.sh gate|lines|M|S11|rec <木の sha> <M の生> <M の成績表> <S11 の生> <S11 の成績表> <出力の置き場>   基線は m2433。gate は M だけで回せる（線 1〜3・ratio・open・lk_extra）。lines と rec は 20 種をそろえて 1 回。読むだけ。
+#   bash scripts/instruments/m2437/post_arms.sh gate|lines|M|S11|rec <木の sha> <M の生> <M の成績表> <S11 の生> <S11 の成績表> <出力の置き場>   回した時の基線は m2433・採った後に既定を m2437 へ直した。gate はこの波だけの段（基線の畳み FB は m2433 の物）で、M だけで回せる（線 1〜3・ratio・open・lk_extra）。lines と rec は 20 種をそろえて 1 回。読むだけ。
 export PYTHONUTF8=1
-K=$1; SHA=$2; MI=$3; MC=$4; SI=$5; SC=$6; O=$7; R="$(cd "$(dirname "$0")/../../.." && pwd -W)"; S=$R/scripts/instruments; T=$S/m2437; B=D:/PoB_work/keep_2433; PY="python -I -X utf8"; cd "$R"
+K=$1; SHA=$2; MI=$3; MC=$4; SI=$5; SC=$6; O=$7; R="$(cd "$(dirname "$0")/../../.." && pwd -W)"; S=$R/scripts/instruments; T=$S/m2437; B=D:/PoB_work/keep_2437; PY="python -I -X utf8"; cd "$R"
 mkdir -p "$O"
 case $K in
   gate) L=$O/lines; mkdir -p $L; LK=$S/fxloankeep/read_loankeep.py; FO=${FO:-D:/PoB_work/m2437_work/fold}; FB=${FB:-D:/PoB_work/c389lk_work/base}; mkdir -p $FO; export LK MI FO
@@ -15,15 +15,15 @@ case $K in
       PX=$(for s in 1 2 3 4 5 6 7 8 9 10; do printf '%s/popyear_s%s.tsv,' $MI $s; done; for s in 11 12 13 14 15 16 17 18 19 20; do printf '%s/popyear_s%s.tsv,' $SI $s; done)
       $PY $S/fxloankeep/read_loankeep.py rate "${PB%,}" "${PX%,}" > $L/lk_rate.txt 2>&1; echo "rate rc=$?"
       $PY $T/wave389.py $B/base_ins $B/a11 $MI $SI > $L/wave389.txt 2>&1; echo "wave389 rc=$?"
-      $PY $T/costrows.py $R/measurements/b10_20270101_m2433_ins.cost $MC.cost $R/measurements/b10s11_20270101_m2433_ins.cost $SC.cost > $L/costrows.txt 2>&1; echo "costrows rc=$?"
+      $PY $T/costrows.py $R/measurements/b10_20270101_m2437_ins.cost $MC.cost $R/measurements/b10s11_20270101_m2437_ins.cost $SC.cost > $L/costrows.txt 2>&1; echo "costrows rc=$?"
       $PY $T/famrate.py $MI $SI > $L/famrate.txt 2>&1; echo "famrate rc=$?"
       $PY $T/tradeshare.py $MI $SI > $L/tradeshare.txt 2>&1; echo "tradeshare rc=$?"
       $PY $T/bases4.py $MI $SI > $L/bases4.txt 2>&1; echo "bases4 rc=$?"
       $PY $T/extra.py $B/base_ins $B/a11 $MI $SI > $L/extra.txt 2>&1; echo "extra rc=$?"
       $PY $T/read_side.py $B/base_ins $B/a11 $MI $SI > $L/read_side.txt 2>&1; echo "read_side rc=$?"
       for y in "1783 1783" "1784 1799" "1800 1815" "1816 1849" "1850 1899" "1900 1949"; do $PY $T/fam.py $B/base_ins $B/a11 $MI $SI $y; done > $L/fam.txt 2>&1; echo "fam rc=$?" ;;
-  M) bash $T/read_m2437.sh $MI $MC b10_20270101_m2433_ins $B/base_ins ${TAGM:-m2437M} $O/readM 1 ;;
-  S11) BASENAME=${BASENAME:?新しい基線の名} bash $T/read_m2437.sh $SI $SC b10s11_20270101_m2433_ins $B/a11 ${TAGS:-m2437S} $O/readS11 11 ;;
+  M) bash $T/read_m2437.sh $MI $MC b10_20270101_m2437_ins $B/base_ins ${TAGM:-m2437M} $O/readM 1 ;;
+  S11) BASENAME=${BASENAME:?新しい基線の名} bash $T/read_m2437.sh $SI $SC b10s11_20270101_m2437_ins $B/a11 ${TAGS:-m2437S} $O/readS11 11 ;;
   rec) $PY $T/gdp20.py $MI $SI > $O/gdp20.txt 2>&1; echo "gdp20 rc=$?"
       $PY $T/gdp8.py $B/base_ins $B/a11 $MI $SI > $O/gdp8.txt 2>&1; echo "gdp8 rc=$?"
       $PY $T/post.py $MI $SI > $O/post.txt 2>&1; echo "post rc=$?"

@@ -1,7 +1,7 @@
-# (2433) 飢えの死の率（千人年あたり・popclose_s の deathsFamineK÷populationK）を時代ごとに、基線 keep_2433 と腕（引数 1＝M の生・2＝S11 の生）で並べる。幅は基線の 20 種の並べ替え。記録だけ。
+# (2433) 飢えの死の率（千人年あたり・popclose_s の deathsFamineK÷populationK）を時代ごとに、基線 keep_2437 と腕（引数 1＝M の生・2＝S11 の生）で並べる。幅は基線の 20 種の並べ替え。記録だけ。
 import sys,random,statistics as st
 from concurrent.futures import ProcessPoolExecutor
-B='D:/PoB_work/keep_2433/'; A='D:/PoB_work/'
+B='D:/PoB_work/keep_2437/'; A='D:/PoB_work/'
 def one(a):
     d,s=a; o={}
     with open(f'{d}/popclose_s{s}.tsv',encoding='utf-8-sig') as f:
