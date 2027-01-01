@@ -1,0 +1,28 @@
+# (2433) c388rfp の後半の突然変異（フルスイートの後に直した試験が機構を壊すと赤になるか）の赤の名。元は D:/PoB_work/c388rfp_work の pre3・pre4 のログ（合流が写した・木 wt_c388rfp_pre は使い捨て）。軍需の 13 本に当てたのは〈参照の 2 段目を捨てる〉だけ＝機構を壊した確かめは残りの 4 クラス（反証役の低）。
+== pre3（着手前の木 ee0981c2c・変えない・150 本）
+成功!   -失敗:     0、合格:   150、スキップ:     0、合計:   150、期間: 1 m 51 s - PriceOfBread.Tests.dll (net10.0)
+== pre4（突然変異を当てた木）
+PriceOfBread.Tests.PolicyPoliticsTests.法整備のゲートはNullAgentでは不動で保存も保つ [FAIL]
+PriceOfBread.Tests.PolicyPoliticsTests.環1_重税の世界では大衆の各層の貯蓄が請求の分だけ細る [FAIL]
+PriceOfBread.Tests.PolicyPoliticsTests.総動員していない交戦国のAIは戦時段を目標に置かない [FAIL]
+PriceOfBread.Tests.ReformPathTests.D2_ReligiousはPublicと同じ割合の財源を持つ [FAIL]
+PriceOfBread.Tests.ReformPathTests.D2_Religiousは国庫が教育を買う_教育費0なら買わない [FAIL]
+PriceOfBread.Tests.ReformPathTests.D2_国庫の購入は保存量Dを動かさない [FAIL]
+PriceOfBread.Tests.SubsidyMarkupTests.T10_取った州の補助は国中へ広がらない [FAIL]
+PriceOfBread.Tests.SubsidyMarkupTests.T11_AIの決めの直後の置き直しは何も変えない [FAIL]
+PriceOfBread.Tests.SubsidyMarkupTests.T8_入っている補助の率は四半期の頭に置き直され赤字が消えると0 [FAIL]
+PriceOfBread.Tests.SubsidyMarkupTests.T9_片方の州が黒字で0になっても赤字へ戻れば率が戻り_全ての州が黒字なら終わる [FAIL]
+PriceOfBread.Tests.WarConsumableOrderTests.G10_輜重の燃料は平時の必要に戦時の上乗せを予算の余りの分だけ足して注文する [FAIL]
+PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 1.0998000000000001, consumable: 0.25, arms: 0.25) [FAIL]
+PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 2.1996000000000002, consumable: 0.5, arms: 0.5) [FAIL]
+PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 3.7601, consumable: 0.5, arms: 1) [FAIL]
+PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 9, consumable: 0.5, arms: 1.5) [FAIL]
+PriceOfBread.Tests.WarConsumableOrderTests.G11b_軍の請求は値段の門の前の費用のまま [FAIL]
+PriceOfBread.Tests.WarConsumableOrderTests.G11c_軍需調達の必要額は値段の門の前の費用で_戦時の上乗せは手の数だけ増える [FAIL]
+PriceOfBread.Tests.WarConsumableOrderTests.G13_高い財だけを控え_安い財の割りは高い財の門で減らない [FAIL]
+PriceOfBread.Tests.WarConsumableOrderTests.G2_予算が足りない戦時は浮いた分が銃と大砲へ行く [FAIL]
+PriceOfBread.Tests.WarConsumableOrderTests.G4_必要に届かない予算では戦時も平時と同じだけ弾薬を買う [FAIL]
+PriceOfBread.Tests.WarConsumableOrderTests.G7_戦時の必要額の増しは銃と大砲の上乗せだけ [FAIL]
+PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数(price: 0.01, budget: 9, gate: 1, arms: 2.4741420000000001, consumable: 1) [FAIL]
+PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数(price: 2.5, budget: 3.7601, gate: 0.5, arms: 1, consumable: 0.5) [FAIL]
+失敗!   -失敗:    23、合格:   127、スキップ:     0、合計:   150、期間: 1 m 48 s - PriceOfBread.Tests.dll (net10.0)

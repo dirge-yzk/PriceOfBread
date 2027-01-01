@@ -1,0 +1,52 @@
+# (1426) split suite 木=/d/PoB_work/wt_c388rfp HEAD=1508fc726 2027-01-01 09:23:34
+list-tests Tests(Category!=FullLength)=5574 分け: H1=36 H2=97 I1=322 I2=428 T1=592 T2=567 R=3532 分けの和=5574 自動の拾い=132 Tests.Ui=538 和=6112 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 11 m 40 s - PriceOfBread.Tests.dll (net10.0) 壁 710 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    96、スキップ:     1、合計:    97、期間: 9 m 23 s - PriceOfBread.Tests.dll (net10.0) 壁 574 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   322、スキップ:     0、合計:   322、期間: 12 m 12 s - PriceOfBread.Tests.dll (net10.0) 壁 747 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   428、スキップ:     0、合計:   428、期間: 10 m 10 s - PriceOfBread.Tests.dll (net10.0) 壁 621 秒
+Tests T1 rc=0 成功!   -失敗:     0、合格:   592、スキップ:     0、合計:   592、期間: 19 m 4 s - PriceOfBread.Tests.dll (net10.0) 壁 1153 秒
+Tests T2 rc=1 失敗!   -失敗:    13、合格:   554、スキップ:     0、合計:   567、期間: 21 m 51 s - PriceOfBread.Tests.dll (net10.0) 壁 1320 秒
+Tests R rc=1 失敗!   -失敗:     4、合格:  3523、スキップ:     5、合計:  3532、期間: 17 m 12 s - PriceOfBread.Tests.dll (net10.0) 壁 1044 秒
+Tests(分けた H1 H2 I1 I2 T1 T2 R・同時 7) 壁 1322 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 1662 秒
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 2.446269, consumable: 0.5, arms: 0.5) [10 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 1.2231345, consumable: 0.25, arms: 0.25) [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 4.2534380000000001, consumable: 0.5, arms: 1) [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 9, consumable: 0.5, arms: 1.5) [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G2_予算が足りない戦時は浮いた分が銃と大砲へ行く [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11b_軍の請求は値段の門の前の費用のまま [1 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G4_必要に届かない予算では戦時も平時と同じだけ弾薬を買う [9 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G7_戦時の必要額の増しは銃と大砲の上乗せだけ [857 ms]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数(price: 2.5, budget: 4.2534380000000001, gate: 0.5, arms: 1, consumable: 0.5) [2 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数(price: 0.01, budget: 9, gate: 1, arms: 2.1364359999999998, consumable: 1) [1 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G13_高い財だけを控え_安い財の割りは高い財の門で減らない [3 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G11c_軍需調達の必要額は値段の門の前の費用で_戦時の上乗せは手の数だけ増える [1 s]
+  失敗 PriceOfBread.Tests.WarConsumableOrderTests.G10_輜重の燃料は平時の必要に戦時の上乗せを予算の余りの分だけ足して注文する [2 s]
+  失敗 PriceOfBread.Tests.ReformPathTests.D2_国庫の購入は保存量Dを動かさない [1 s]
+  失敗 PriceOfBread.Tests.ReformPathTests.D2_Religiousは国庫が教育を買う_教育費0なら買わない [239 ms]
+  失敗 PriceOfBread.Tests.SubsidyMarkupTests.T8_入っている補助の率は四半期の頭に置き直され赤字が消えると0 [12 ms]
+  失敗 PriceOfBread.Tests.PolicyPoliticsTests.総動員していない交戦国のAIは戦時段を目標に置かない [297 ms]
+Tests.Ui rc=1 失敗!   -失敗:     2、合格:   536、スキップ:     0、合計:   538、期間: 6 m 1 s - PriceOfBread.Tests.Ui.dll (net10.0) 壁 377 秒
+  失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5b_値段が高い月の割りと発注もエンジンと同じ [1 s]
+  失敗 PriceOfBread.Tests.WarConsumableScreenTests.G5_戦時の弾薬と馬の必要は平時の量で_銃の割りはエンジンと同じ [1 s]
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 13 m 56 s - PriceOfBread.Tests.dll (net10.0) 壁 850 秒
+savetest・leakhunt 壁 1083 秒
+savetest: savetest OK：12四半期後も全54カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 97・合格 96・失敗 0・スキップ 1
+trx tests_I1.trx：合計 322・合格 322・失敗 0・スキップ 0
+trx tests_I2.trx：合計 428・合格 428・失敗 0・スキップ 0
+trx tests_T1.trx：合計 592・合格 592・失敗 0・スキップ 0
+trx tests_T2.trx：合計 567・合格 554・失敗 13・スキップ 0
+trx tests_R.trx：合計 3532・合格 3523・失敗 4・スキップ 5
+trx ui.trx：合計 538・合格 536・失敗 2・スキップ 0
+和：合計 6112・合格 6087・失敗 19・スキップ 6
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.PolicyPoliticsTests.総動員していない交戦国のAIは戦時段を目標に置かない;PriceOfBread.Tests.ReformPathTests.D2_Religiousは国庫が教育を買う_教育費0なら買わない;PriceOfBread.Tests.ReformPathTests.D2_国庫の購入は保存量Dを動かさない;PriceOfBread.Tests.SubsidyMarkupTests.T8_入っている補助の率は四半期の頭に置き直され赤字が消えると0;PriceOfBread.Tests.WarConsumableOrderTests.G10_輜重の燃料は平時の必要に戦時の上乗せを予算の余りの分だけ足して注文する;PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 1.2231345, consumable: 0.25, arms: 0.25);PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 2.446269, consumable: 0.5, arms: 0.5);PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 4.2534380000000001, consumable: 0.5, arms: 1);PriceOfBread.Tests.WarConsumableOrderTests.G11_値段が高い月は望む量を1度だけ決めて_予算が足りない分だけ減らす(budget: 9, consumable: 0.5, arms: 1.5);PriceOfBread.Tests.WarConsumableOrderTests.G11b_軍の請求は値段の門の前の費用のまま;PriceOfBread.Tests.WarConsumableOrderTests.G11c_軍需調達の必要額は値段の門の前の費用で_戦時の上乗せは手の数だけ増える;PriceOfBread.Tests.WarConsumableOrderTests.G13_高い財だけを控え_安い財の割りは高い財の門で減らない;PriceOfBread.Tests.WarConsumableOrderTests.G2_予算が足りない戦時は浮いた分が銃と大砲へ行く;PriceOfBread.Tests.WarConsumableOrderTests.G4_必要に届かない予算では戦時も平時と同じだけ弾薬を買う;PriceOfBread.Tests.WarConsumableOrderTests.G7_戦時の必要額の増しは銃と大砲の上乗せだけ;PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数(price: 0.01, budget: 9, gate: 1, arms: 2.1364359999999998, consumable: 1);PriceOfBread.Tests.WarConsumableOrderTests.G8_計器の発注の写しも同じ手の数(price: 2.5, budget: 4.2534380000000001, gate: 0.5, arms: 1, consumable: 0.5);PriceOfBread.Tests.WarConsumableScreenTests.G5_戦時の弾薬と馬の必要は平時の量で_銃の割りはエンジンと同じ;PriceOfBread.Tests.WarConsumableScreenTests.G5b_値段が高い月の割りと発注もエンジンと同じ
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.MobilityTests.十分の一税が3割と0の双子は聖職者が国教の側より順に少なく開幕も割るが人は残る;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い;PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない
+--list-tests の数 6112・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=3
+SUITEDONE 2027-01-01 09:53:33
