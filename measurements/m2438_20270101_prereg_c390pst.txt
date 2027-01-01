@@ -1,0 +1,88 @@
+(2438) 線 c390pst 事前登録（挙動・1 回目・前半）。基点 a01941686（基線 m2437）。作業フォルダ：worktree D:/PoB_work/wt_c390pst・走りの生 D:/PoB_work/c390pst_run。結果を見た後に門・母集合・読み方を変えない。
+
+[1] 形
+財（役務でない全ての財）の値段の歩を、月末の日の初め（月の締めの前・Simulation.StepDayDaily）から、その月の国をまたぐ清算が全部終わった後（BilateralMarket.StepBilateral の財のループの後・A1Invalidate の前）へ移す。1 国だけの道（Simulation.StepDay）は月の締めの直後。
+  - 歩の式は替えない（MarketFlow.GoodsStep・刻み・在庫の目標 TargetStockOf・死んだ財の飛ばし・小数の計算の順）。1 か月に 1 回・30 日ぶん。
+  - MarketFlow.StepDay には役務と労働だけが残る（時点も式も今のまま）。新しい関数 MarketFlow.StepGoods（州の財を days 日、刻み span 日ずつ進める）を、国ごとに Simulation.StepGoodsPrices が全ての州で呼ぶ。清算では国ごとに並列（PrepNations・国をまたいで書かない）。
+  - 州の全て（道のつながらない州・港の凍った州）と財の全て（清算が飛ばす NonTradeable：肉・電力・建造物・住居）を含める。
+  - 刻みが 30 より小さい時（PriceOnlyStepDays 15・0）は、清算の後に月の分を刻みの回数だけ続けて歩く＝清算の買い手の先読み（MarketFlow.Ahead）と同じ。止まった財は月の残りを飛ばす（関数の中で閉じる）。
+  - 旧の順・旗は残さない（A087）。新しい状態・係数は 0。
+消す物：Market.FlowAsleep（財の〈月の残りを眠る〉印。月の分を 1 つの関数の中で歩くので、旬をまたいで覚える物が無くなる＝書き手も読み手も 0）・StepDay の引数 monthStart・Simulation の monthStartSpan・計器 PxStep の引数と枝の名 dormant・SaveGame.MarkCounts の眠りの数（Runner の savetest の表示 1 行が読む）。
+  〈AI の推奨・確認待ち〉指示は〈セーブの形は変えない〉と〈FlowAsleep が要らなくなるなら財の側を消す〉の両方を言う。役務と労働は元からこの印を立てない＝財の側を消すと欄ごと死ぬ。死んだ欄をセーブに残さず消す（欄が 1 つ減る・足す欄は 0・印 POBSIM5 はそのまま）。
+  セーブ：既定の刻み 30 では、印は書かれても読まれない（月の最初の歩で必ず消えて作り直される）＝消しても世界は動かない。
+
+[2] 前提と、線の最初の点検（origin/main a01941686 の行）
+値段の歩が読む欄（LastDemand・LastProduced・Stock・LastExport・PriceLevel と、今の値段 Price）を書く所の全て。清算の終わりから次の月の締めまでに書くか：
+  | 所 | 書く欄 | いつ | 間に入るか |
+  | EconomyStep.cs:840・841・1599・1681・1683・1754・1755・1757・1810 | 在庫・需要・産出・輸出の 0 戻し | 月の締め | いいえ |
+  | BilateralMarket.cs:1216・1218（ReceiveCargo） | 在庫・輸出 | 清算（歩の前） | いいえ |
+  | Transport.cs:177・378・482・506・565（Procure） | 需要・在庫 | 月の締め（Transport.Step＝Simulation.cs:1901） | いいえ |
+  | Simulation.cs:2342・2345・2380（鋳造と準備の売り） | 在庫・需要 | 月の締め | いいえ |
+  | Colonial.cs:73（侵略の物資。World.cs:1676・1733・1734・1744） | 需要・在庫 | 外交（Diplomacy.cs:1708・1731）＝四半期の末の清算の前。プレイヤーの釦も同じ歩 | いいえ |
+  | MultiNationSim.StepPorts（:1204） | 無し（お金だけ） | 清算の後 | いいえ |
+  | Simulation.cs:1579・Territory.cs:371・MultiNationSim.cs:411（州の物価） | 物価 | 四半期の末の締め・州が国を移る時（外交・どれも清算の前に州へ写る） | いいえ |
+  | World.cs:1275・1281（国の物価） | 物価 | 四半期の末の締め（清算の前） | いいえ |
+  | Simulation.cs:2554（SolveOpeningStockCredit）・:2591（SolveOpeningTransport） | 在庫 | 助走の最初と最後の四半期の終わり（清算の後） | はい＝残る例外（開幕だけ）。解いた在庫を値段が読むのは、次の月の清算の後 |
+  | Territory.cs:314（州が国を移る時の為替の換算） | 値段 | 外交・分離と合併 | 値段の数字を通貨ごと換えるだけ（金で見て同じ） |
+  結論：漏れは助走の 2 つだけ。だから 1 国の盤では〈締めの直後の値段〉＝〈次の月末の日の値段〉（門 G2）。
+約 29 日早く新しい値段を読むようになる所（値段の大きさは替わらないので、閾値の見直しは要らない＝値段の比と割合だけを読む）：
+  工場の建設の進み（World.StepConstruction）・信用（Credit.Step）・四半期の初めの国の決め（QuarterStart の AI・請求・国営の手当て Fiscal.cs:740・EconomyStep.cs:2401）・港の投資と国際金融（清算の後の共有層）・発見の値段の表（Discovery.cs:587）・銀と金の値段の比（MultiNationSim.cs:748）・SelfPlay.cs:724・755・816・831（AI の着工の見込み）・ProductionDiag と画面・計器（清算の後に値段を写す表）・外交（Diplomacy.Step は次の四半期の末＝その月の締めの前に歩が無いので、読む値段は前の清算の後の物）。
+  最低賃金の床（MinimumWageFloor.cs:27 の籠の和）：旧は財の番号の順の途中で読み、番号の小さい財だけ新しい値段だった。新は全ての財が同じ月の値段。
+  月の締め（家計・作り手・税・賃金・鋳造）と、清算そのもの・四半期の末の写し（Snapshot）が読む財の値段は、どちらの順でも〈前の清算の後の在庫で歩いた値段〉＝同じ。
+  清算のループの中で他の財の値段を読む所は今は無い（BilateralMarket.cs:860〜1290 に州の市場を引く式は財 g の物だけ）。
+
+[3] 置き換える旧の規則と、それを固定する試験（grep：MarketFlow.StepDay( と FlowAsleep と monthStart）
+  財の値段を見るので StepGoods へ付け替える：EconomyTests（打ち切り・小刻み・死んだ財の印・閉じた式・眠り）・GoodsStepTests T1・PriceStepDaysTests・PriceRoundTripTests・PriceSupplyImportOnceImTests（T14 の役務は StepDay のまま）・StockGapSqrtTests（G5 の役務は StepDay のまま）・TargetStockByDemandTests・StateProcureLedgerTests T2・InstrumentsImcapTests・TradeClearingTests の StepPair。
+  両方を呼ぶ：ClearingFillInstrumentTests T2・T5・DailyGoodsShareTests の 2 本・ProduceAtClearingTests の 2 つの盤・RehomeKeepProducedTests。
+  清算が歩くので、後の StepDay を消す：OverbuyAheadTests T3・T7・TradeBuyFillsStockGapTests の月の輪（最初の月だけ歩く・売り手の値段は毎月置き直す）。OverbuyAheadTests T2（刻み 30・15・0）は〈1 か月の日次〉でなく清算の後の歩と比べる。
+  役務と労働だけを見るので引数 monthStart を外すだけ：LaborClosedTests（他の市場を眠らせていた所は、他の役務を死んだ市場に置く）・LaborMarketFormTests・ServiceClosedTests・ServantPriceBandTests・StateEduDemandTests・LawHoursFactoryOnlyTests。
+  説明か時点を直す：PriceMonthStepTests（日 29 に動く＝残す・最低賃金の床が月 1 回＝残す・刻み 15 でも財は日 29 だけ＝日 14 に動くのは役務と労働）・EconomyTests の眠りの試験（月の中の刻みを止まった所で打ち切る、へ）・SaveRoundTripTests〈眠りの印はセーブに載る〉（清算の失敗の印と覚えだけを見る）。
+  清算（Market.Step）を直に呼んで、後で値段を読む試験：BillBlockedColumns・BundleBetaRemoval・CearnTradeColumns・ClearingWedgeNonNegative・MerchantBill・TakeDustFloor・WorldPriceByQuantity・ClearingScope・TradeClearing ほか。歩が走った後の値段を〈払った値段〉と読む所は、清算の前に値段を控える形へ直す（Assert の値と幅は替えない）。読んで見つけた物は前半で直し、全試験で残る物は後半で直す。
+
+[4] 門（全て型〈単体〉・名乗り〈狙いの量〉。試験 PriceOfBread.Tests/PriceAfterClearingTests.cs。期待は試験の側の写し OldGoodsWalk.cs・許し 1e-9 倍）
+  G1 2 州の盤：売り手と買い手の値段＝清算の後の在庫・輸出で歩いた値段。盤の前提＝清算の前の在庫で歩いた値段・輸出を 0 と読んだ値段のどちらとも 1% 以上違う。買い手の値段は、荷の無い時に歩いた値段より低い。
+  G2 1 国の道：30 日目の終わりの値段＝59 日目の終わりの欄で歩いた値段。歩が読む 5 つの欄は 2 つの時点でビットで同じ。動いた市場 20 より多い。
+     追加（1 度だけの記録）：着手前の木で次の月末の日の歩の直後に取った値段の写し（種 41・42・43・財 1,710 行）と、新しい木の 30 日目の終わりの値段がビットで同じ＝違い 0 行。
+  G3 清算を通らない財 4 つ・道のつながらない州・港の凍った州の値段が歩く。需要も産出も 0 の財は在庫が在っても動かない（両側）。
+  G4 清算の順の先頭・真ん中・末尾の財が、どれも清算の前の値段で払い、後の在庫で歩く。
+     〈素案との違い〉素案は〈財のループの順を入れ替えても同じ〉。順はエンジンの中で値段÷重さから決まり、入れ替える口が無い（試験のために口を足さない）＝順の違う 3 つの財を同じ盤で見る形にした。
+  G5 多国の道（四半期の末を含む 4 か月）と 1 国の道：月末でない日は財の値段が 1 つも動かず、月末の日は全ての市場が〈前の日の値段から 1 回だけ歩いた値段〉。計算量の件数 PriceGoods の増え＝生きた市場の数（役務は日の初め・財は日の終わりの数）。
+  G6 買い手の国の為替が 2 倍・物価と値段の数字が半分の盤で、金建ての値段・輸入・売り手の値段が同じ（1e-9 倍）。
+  G7 先読みで止まる盤で、先読みの見込んだ値段＝書いた値段がビットで同じ。書いた値段は払いの 0.97 倍を割らない。
+  世界の数の門は置かない（下の予言は記録）。
+着手前の木で門が落ちること：確かめた。9 本とも赤（measurements/m2438_20270101/gates_on_base.txt）。何もしない実装では通らない。
+  盤の数（G1 の売り手の需要と在庫・G4 の前提の幅）は、着手前の木で盤の前提が立つように置いた（エンジンを替える前）。
+
+[5] 突然変異（使い捨ての木 D:/PoB_work/wt_c390pst_mut・回すのは表の試験のクラスだけ）
+  | 番号 | 変異 | 赤になるはずの門 |
+  | 対照 | 何も変えない | 無し（緑） |
+  | μ1 | 財のループの真ん中で全ての財を歩かせる | G4・G5 |
+  | μ2 | NonTradeable の財を飛ばす | G3・G5 |
+  | μ3 | 道のつながらない州を飛ばす | G3 |
+  | μ4 | 財のループの前（清算の前）に歩かせる | G1・G4 |
+  | μ5 | StepDayDaily でも財を歩かせる（二重） | G5・G2 |
+  | μ6 | 1 国の道で歩を呼ばない | G2・G5 |
+  | μ7 | 歩が輸出を 0 と読む | G1 |
+  | μ8 | 刻み 15 の時に月の半分だけ歩く | OverbuyAheadTests T2（刻み 15・0） |
+  緑の変異が在れば試験を足す。
+
+[6] 番人の点検と、変わる件数の予言
+  WriterRatchetTests（軌道の件数の写し ★(749)・40 四半期）：PriceGoods と DeadMarketMonth は ±2%・PriceDailyRuns・PriceDailyRunsSvc・ClearingAheadSteps・ClearingAheadSolves は ±15%。ほかの行も世界が替わるので ±10% の外へ出うる＝線の木の実測で取り直し、前後を報告に書く。新しい計数は 0・消える計数は 0。
+  OnDoubleReadScanTests：Instruments.On の読みは足さない。StepBilateral の呼ぶ 1 か所は A1Invalidate と同じ行に足す（行の番号を鍵にする計器をずらさない）。
+  RetiredNameRosterTests：消した名 FlowAsleep を足すかは、名簿の決まりを読んで決める。
+  試験の数：+9（PriceAfterClearingTests）と、付け替えで増減する InlineData。
+
+[7] 世界の予言（記録だけ・門でない）
+  開幕の助走から m2437 と違う世界になる（最初の清算の直後から値段が動く＝助走の歩が 1 回増える）。全ての種で nation_s が 1783 年の最初の行から違う。
+  輸入の着いた財の値段が、着いた月の内に下がる（単体 G1）。世界の産出・人口・飢えの死・輸入の量・工事の採算の件数・開幕 5 年の物価は、向きを決めず、基線 m2437 の種の幅と statkit_m2437.txt の〈見分けられる最小の変化〉と並べて読む。
+  大きな改善を狙う線ではない。月の締めと清算が読む値段は元と同じ時点なので、効きは信用・建設・AI の決め・助走の在庫の解きの順から来る。
+止める線（狙いの量と同じ扱い）：非有限・保存則の破れ・負の値段・計算量 280 秒・G1〜G7 の破れ。
+世界の数（値段の往復の額・輸入の量・工事の採算の件数・飢えの死・開幕 5 年の物価）は破れても記録の先頭に書いて採る。
+州の空洞化（ピークの 1/10 未満）：記録の先頭に書いて採る。件ごとに〈線が原因／元からの弱さ＝基線の同じ種で同じ州がすでにピークの 1/4 未満〉に分け、線が原因の件は 00一覧へ起票する。
+
+[8] 計算量の割り当て：±2 秒の見込み（予言の幅 ±3.3 秒）。歩の回数も日の刻みも同じ・国ごとに並列。1 本の腕で門にしない。
+[9] S11 の台本が読む表：基線の s11_tables.txt のまま（足す物・除く物は無い）。計器の時点のずれ：pxstep_s と imcap_s は月の歩が 1 か月早い四半期に入る。清算の後に値段を写す表（pxgoods_s・pxmonth_s・mongood_s ほか）の値段は、次の月の締めが使う値段になる（旧は前の月の締めが使った値段）＝基線と比べる時は 1 か月ぶんのずれがある。
+[10] 合流の腕 Z に渡す宣言：無し（挙動の線＝腕 Z の木には入れない）。
+[11] 一掃の名簿：挙動の行 77・97・189・213・250・251・349・350・492〜494・496 は別の線の物＝触れない。
+[12] 入れない物：理論の値段の式・国の請求の単価・値段の帯・輸入の買い方・船と運賃・App。
+予言した赤・見た赤のまま合流へ出さない。
