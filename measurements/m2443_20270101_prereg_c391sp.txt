@@ -10,7 +10,7 @@
     旧：2 つの表の（四半期・国）の行が 1 つでも違えば終了 2。新：国が片方に居ない・始まりや終わりの四半期が違うだけなら、数を出して終了 0。終了 2 は〈表の終わりの四半期の違い（表の全部の国の最後の四半期）〉と〈国の最初と最後の四半期の間の欠け（穴）〉だけ。線 1〜3 の数と式は変えない。
     基線の表に元から穴が在るかを先に数えた（結果の前）：m2437 の畳んだ表（D:/PoB_work/m2437_work/fold・10 種）と、m2441 の生（keep_2441/base_ins）を同じ読み手で畳んだ 10 種のどちらも、穴 0・表の途中の四半期の欠け 0・重複の行 0（国 61・四半期 0〜667・終わりが早い国は種ごとに 0〜8）。穴が無いので〈基線に無い穴だけを見る〉の条件は置かず、どちらの表の穴も終了 2。
     数の変わり：一度消えて後で戻る国が在る世界は〈穴〉になる（測った 20 本の表では 0）。
-    読み手の grep：judge を呼ぶ台本は無い（名は事前登録と記録の中だけ）。
+    読み手の grep（項 1 のコミットで直した）：judge を呼ぶのは (2437) の合流の一度きりの台本 scripts/instruments/m2437/post_arms.sh の gate 段だけ（終了の値を書き出すだけ・触らない）。
   項 2（stproc_s）SimCore/Instruments/InstrumentsStProc.cs の見出しと StProcRow から asSoldFlag・exportValueNow・exportValueOldRuleNow・exportValueNewRuleNow・stateShareOldRuleNow の 5 列を消す（Σ LastExport×Price を数える環も）。残す列＝quarter・year・nationIndex・nation・procCount・wantValueQ・buyValueQ・settleTickMatchFlag・settleBuyValueNow。受け口（InternationalMarket.cs:137）と表の登録（Instruments.cs:1796）は触らない。
     理由：exportValue の 3 列は (2438) で四半期の末の値段が清算の後に 1 か月歩いた物になり、払った額と合わない。旧の規則と旗 StateProcureAsSold はもう無い（asSoldFlag は常に 1）。
     読み手の grep（5 つの名・StProc）：SimCore は InstrumentsStProc.cs だけ。Tests は StateProcureLedgerTests.cs だけ（RetiredNameRosterTests の StProcPeek は別の名）。Runner・App・Display・scripts・POB_COEF・SaveGame に名は無い。scripts/instruments/c143sp/mut_sp.sh は (1336) の一度きりの突然変異の台本で、書き換える行のうち〈新の規則の符号〉の行は着手の前から無い（触らない）。measurements の過去の登録と keepsum には名が残る（書庫）。
