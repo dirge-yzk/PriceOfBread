@@ -2,13 +2,12 @@
 # 使い方：python -I -X utf8 mut_sho.py <写しの木> <出力> [番…]。写しの木はこの台本が毎回元へ戻す。
 import sys, subprocess, re, os, datetime
 root, out = sys.argv[1], sys.argv[2]; only = sys.argv[3:]
-E = 'PriceOfBread.SimCore/EconomyStep.cs'; S = 'PriceOfBread.Display/ProblemScan.cs'; T = 'PriceOfBread.Display/MarketTables.cs'
+E = 'PriceOfBread.SimCore/EconomyStep.cs'; T = 'PriceOfBread.Display/MarketTables.cs'
 ONE = 'ShortOf(0, coreDemand + effDemand[gi], available)'
 TWO = 'ShortOf(m.LastShortage, m.LastDemand, scratch.F2Avail1[gi])'
 FN = '=> Math.Max(before, ordered - available);'
 DEM = 'm.LastDemand = p2 ? m.LastDemand + totalDemand : totalDemand;'
-RATIO = 'double miss = l.Shortage / (l.Sold + l.Shortage);'
-GATE = '|| shortage[g] > eps)) continue;'
+ORD = 'Catalog.Goods[g].Nutrition > 0 ? Math.Max(m.LastDemand, m.LastSold + m.LastShortage) : m.LastDemand;'
 OLD1 = 'Math.Max(0, totalDemand - available)'; OLD2 = 'Math.Max(0, m.LastDemand - scratch.F2Avail1[gi])'
 M = [
  ('0', '対照（何も変えない）', [], ''),
@@ -20,13 +19,14 @@ M = [
  ('m5', '食でない財の式から効率化の注文を落とす', [(E, ONE, 'ShortOf(0, food ? coreDemand + effDemand[gi] : coreDemand, available)')], 'S9'),
  ('m6', 'ShortOf から max を外す（後の値だけ）', [(E, FN, '=> ordered - available;')], 'S1 S2 S6'),
  ('m7', 'ShortOf が前の量だけを返す', [(E, FN, '=> before;')], 'S1 S2 S3 S4 S7 R C'),
- ('m8', '画面の不足率を 不足÷需要の欄 へ戻す', [(S, RATIO, 'if (!(l.Demand > 0)) continue; double miss = Math.Min(1.0, l.Shortage / l.Demand);')], 'D1 D2'),
- ('m9', '値段の表の行の条件を戻す', [(T, GATE, ')) continue;')], 'D2'),
+ ('m8', '画面の食の需要を需要の欄のままにする', [(T, ORD, 'm.LastDemand;')], 'D1 D2'),
+ ('m10', '2 回目は 1 回目の値だけを残す', [(E, TWO, 'm.LastShortage')], 'S10'),
+ ('m11', '画面の全ての財の需要を 売れた量＋不足 で出す', [(T, ORD, 'm.LastSold + m.LastShortage;')], 'D4'),
 ]
 F = 'FullyQualifiedName~FoodFirstOrderShortageTests'
 log = open(out, 'a', encoding='utf-8', newline='\n')
 def tag(x):
-    r = re.search(r'name: "([SD]\d)', x)
+    r = re.search(r'name: "([SD]\d+)', x)
     return r.group(1) if r else re.sub(r'_.*', '', x.split('.')[-1] if '(' not in x else x.split('(')[0].split('.')[-1])
 for no, name, ed, want in M:
     if only and no not in only: continue

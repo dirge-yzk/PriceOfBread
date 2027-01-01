@@ -52,7 +52,7 @@ public class FoodFirstOrderShortageTests
         Is(shBread, m[0].LastShortage, name + "：パンの足りない量"); Is(shPotato, m[1].LastShortage, name + "：芋の足りない量");
     }
 
-    /// <summary>S3：棚が 1 回目の注文より多く、2 回目の注文がその残りを超えた時は、超えた分（関数の値＝月を回す盤では作れない）。</summary>
+    /// <summary>S3：棚が 1 回目の注文より多く、2 回目の注文がその残りを超えた時は、超えた分（関数の値。月を回す盤は S10）。</summary>
     [Fact]
     public void S3_足りない量の式の端()
     {
@@ -60,6 +60,21 @@ public class FoodFirstOrderShortageTests
         Is(0, first, "1 回目 100・在る量 120"); Is(30, EconomyStep.ShortOf(first, 150, 120), "2 回目 50 を足した注文 150");
         Is(80, EconomyStep.ShortOf(80, 50, 20), "1 回目の 80 は 2 回目の 30 で小さくならない"); Is(0, EconomyStep.ShortOf(0, 0, 0), "注文 0");
         Assert.True(double.IsNaN(EconomyStep.ShortOf(0, 100, double.NaN)), "在る量が NaN なら NaN");
+    }
+
+    /// <summary>S10：2 回目の側が効く月。お金の有る 100 人と貯蓄 0 の 100 人・パンの棚 10・芋の棚 50＝1 回目の注文は有る人の 50 ずつ（芋はちょうど足りて棚が空）。
+    /// 届かない残り 40 は〈1 回目に欲しくて届かなかった量〉の比（パン 40＋50・芋 0＋50）で記す＝芋の足りない量は 40×50÷140（1 回目の 0 より大きい）・パンは 1 回目の 40 のまま。</summary>
+    [Fact]
+    public void S10_2回目の注文が棚の残りを超えた分は足りない量に入る()
+    {
+        var r = Board(10, 50);
+        r.Pops[0].Size = 100;
+        r.Pops.Add(new Pop { ClassId = 0, ClassName = "労働者", IsUrban = false, Size = 100, Savings = new MoneyStock(0) });
+        EconomyStep.Run(r, new Coefficients());
+        var m = r.Markets;
+        Is(10, m[0].LastSold, "パンの売れた量"); Is(50, m[1].LastSold, "芋の売れた量");
+        Is(10 + 40.0 * 90 / 140, m[0].LastDemand, "パンの需要の欄"); Is(50 + 40.0 * 50 / 140, m[1].LastDemand, "芋の需要の欄");
+        Is(40, m[0].LastShortage, "パンの足りない量"); Is(40.0 * 50 / 140, m[1].LastShortage, "芋の足りない量");
     }
 
     /// <summary>S5：食でない財は今までと同じ＝需要の欄がそのまま注文で、足りない量は注文−在庫。</summary>
@@ -124,8 +139,8 @@ public class FoodFirstOrderShortageTests
         Assert.True(Month(150, 150, baker: true).Producers[0].Bankrupt, "パンの足りた月に、倒産したパン屋が再開した");
     }
 
-    /// <summary>C の盤：英と仏。売り手 3 つの港の州はパンの棚が厚い。買い手の州は 1 か月を回し（パンの棚 bread・ほかの主食は厚い・パン屋なし）、その月が書いた足りない量をそのまま残して、
-    /// 取引の欄だけを〈前の月に輸入が無い・高い値段〉に置き、四半期の最初の清算を 1 回。返す物＝パンを買った買い手の番号と、買い手の足りない量。</summary>
+    /// <summary>C の盤：英と仏。売り手 3 つの港の州はパンの棚が厚い。買い手の州は 1 か月を回し（パンの棚 bread・ほかの主食は厚い・パン屋なし）、その月が書いた足りない量だけをそのまま残して、
+    /// 取引の欄を〈前の月に輸入が無い・高い値段〉に、需要の欄を 500、目標の在庫を 50 に置き直し、四半期の最初の清算を 1 回。見るのは行が起きて売り手を探す事だけ＝買う量は見ない（その月の需要の欄が 0 の行は、起きても〈必要なし〉で終わる）。返す物＝パンを買った買い手の番号と、買い手の足りない量。</summary>
     static (HashSet<int> Bought, double[] Short) Clear(int idle, int quarter, double bread)
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789) { DiplomacyFrozen = true };
@@ -158,7 +173,7 @@ public class FoodFirstOrderShortageTests
         return (Enumerable.Range(0, buyers.Count).Where(i => buyers[i].R.Markets[g].LastImport > 1e-9).ToHashSet(), buyers.Select(x => x.R.Markets[g].LastShortage).ToArray());
     }
 
-    /// <summary>C1・C2：1 回目にパンが足りなかった州の行は、番でない四半期にも売り手を探す。足りた州の行は番の四半期だけ（4 四半期に 1 回）。</summary>
+    /// <summary>C1・C2：1 回目にパンが足りなかった州の行は、番でない四半期にも起きて売り手を探す（需要の欄と目標の在庫は置き直した盤）。足りた州の行は番の四半期だけ（4 四半期に 1 回）。</summary>
     [Fact]
     public void C_パンが足りなかった州は番でない四半期にも買い_足りた州の行は番の四半期だけ()
     {
@@ -177,12 +192,13 @@ public class FoodFirstOrderShortageTests
         foreach (int i in all) Assert.True(turns[i] == 1, $"足りた州 {i} の行が 4 四半期に {turns[i]} 回探した（1 回のはず）");
     }
 
-    /// <summary>D1〜D3：問題の一覧の不足率＝不足÷（売れた量＋不足）。需要の欄が 0 の月（棚が空で別の食で済んだ月）も、財の値段の表と問題の一覧に行が出る。</summary>
+    /// <summary>D1〜D4：財の値段の表の〈需要〉は注文＝食の財は売れた量＋不足（需要の欄が 0 の月〔棚が空で別の食で済んだ月〕も行が出る）・ほかの財は需要の欄のまま（D4＝国庫の買いの届かない分や投入の戻しで、売れた量＋不足と食い違う月）。問題の一覧の不足率＝不足÷需要。</summary>
     [Theory]
-    [InlineData("D1 芋で済んだ月のパン", true, 20, 20, 80, 0.8)]
-    [InlineData("D2 パンの棚が空", true, 0, 0, 100, 1.0)]
-    [InlineData("D3 食でない財", false, 100, 20, 80, 0.8)]
-    public void D_問題の一覧の不足率は売れた量と不足の和で割る(string name, bool food, double demand, double sold, double shortage, double want)
+    [InlineData("D1 芋で済んだ月のパン", true, 20, 20, 80, 100, 0.8)]
+    [InlineData("D2 パンの棚が空", true, 0, 0, 100, 100, 1.0)]
+    [InlineData("D3 食でない財", false, 100, 20, 80, 100, 0.8)]
+    [InlineData("D4 食でない財で売れた量＋不足が需要の欄より小さい", false, 100, 20, 50, 100, 0.5)]
+    public void D_表の需要は注文で_問題の一覧の不足率はそれで割る(string name, bool food, double demand, double sold, double shortage, double order, double want)
     {
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.Prussia()], seed: 1789);
         var w = sim.Nations[0].World;
@@ -191,6 +207,7 @@ public class FoodFirstOrderShortageTests
         foreach (var r in w.Regions) { var x = r.Markets[g]; x.LastDemand = x.LastSold = x.LastShortage = x.LastProduced = 0; }
         var m = w.Region.Markets[g]; m.LastDemand = demand; m.LastSold = sold; m.LastShortage = shortage;
         Assert.Contains(MarketTables.Prices.Read(sim, w).Rows, r => r.Key == g.ToString());
+        Is(order, MarketTables.Lines(sim, w).Single(l => l.Good == g).Demand, name + "：表の需要");
         var hit = ProblemScan.Scan(sim, w).Single(p => p.Kind == ProblemKind.GoodShortage && p.Key == "short|" + g);
         Is(want, hit.Size, name + "：不足率");
     }

@@ -101,7 +101,7 @@ public static class ProblemScan
             .ToList();
     }
 
-    // 財の不足＝注文（売れた量＋不足）に対して満たせなかった割合（2026-11-11 作者指示：額では程度が分からない）。財の値段の表と同じ行・同じ値から作る。
+    // 財の不足＝必要量（前期の総需要）に対して満たせなかった割合（2026-11-11 作者指示：額では程度が分からない）。財の値段の表と同じ行・同じ値から作る。
     // 実数の列は世界価格比（財の値段の表の「世界価格比」と同じ値＝国内価格×為替÷世界価格・作者 2026-12-09「財名 +世界価格比　不足率 にする」）
     private static void Shortage(MultiNationSim sim, World w, List<ProblemItem> o)
     {
@@ -109,9 +109,8 @@ public static class ProblemScan
         foreach (var l in MarketTables.Lines(sim, w))
         {
             if (l.Good >= 0 && l.Good < unavailable.Length && unavailable[l.Good]) continue;
-            if (!(l.Shortage > 0)) continue;   // 否定形＝NaN も落とす
-            double miss = l.Shortage / (l.Sold + l.Shortage);   // (2430) 注文＝売れた量＋不足（食の需要の欄は 1 回目に届かなかった分を含まない）
-            o.Add(new ProblemItem(ProblemKind.GoodShortage, "short|" + l.Good, l.Name, miss, Unit.Share, Page.Market, "market.prices", l.Good.ToString(), "", double.IsFinite(l.Gap) ? l.Gap + 1.0 : null, Unit.Share, miss));   // 財の値段の表の行（国内で作られない財は生産の財の表に行が無い＝不足の列を持つ値段の表へ飛ぶ）
+            if (!(l.Shortage > 0) || !(l.Demand > 0)) continue;   // 否定形＝NaN も落とす
+            o.Add(new ProblemItem(ProblemKind.GoodShortage, "short|" + l.Good, l.Name, Math.Min(1.0, l.Shortage / l.Demand), Unit.Share, Page.Market, "market.prices", l.Good.ToString(), "", double.IsFinite(l.Gap) ? l.Gap + 1.0 : null, Unit.Share, Math.Min(1.0, l.Shortage / l.Demand)));   // 財の値段の表の行（国内で作られない財は生産の財の表に行が無い＝不足の列を持つ値段の表へ飛ぶ）
         }
     }
 
