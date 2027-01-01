@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1945) c275ws 水道局の作り手の投入は財の行（上下水道）を読む。事前登録 measurements/m1945_20261216_prereg_ws.txt の T1・T2。</summary>
+/// <summary>(1945) c275ws 水道局の作り手の投入は財の行（上下水道）を読む。事前登録 measurements/m1945_20261216_prereg_ws.txt の T1・T2。材料の量の期待は measurements/fx_waterprice_20270102_prereg.txt の P7（壊し⑥＝鉄を鋼へ戻すと赤）。</summary>
 public class SewerBureauInputsTests
 {
     private static Producer Bureau()
@@ -35,7 +35,7 @@ public class SewerBureauInputsTests
         var got = Bureau().Inputs;
         Assert.Equal(4, got.Count);
         Assert.Equal((Catalog.CementId, 0.4), (got[0].GoodId, got[0].QtyPerOutput));
-        Assert.Equal((Catalog.SteelId, 0.2), (got[1].GoodId, got[1].QtyPerOutput));
+        Assert.Equal((Catalog.IronId, 0.25), (got[1].GoodId, got[1].QtyPerOutput));   // P7 本管は鋳鉄（前は 鋼 .2）
         Assert.Equal((Catalog.LaborId, Catalog.LaborPerOutputOf(Catalog.InfrastructureId)), (got[2].GoodId, got[2].QtyPerOutput));
         Assert.Equal((Catalog.AdvLaborId, 0.2), (got[3].GoodId, got[3].QtyPerOutput));
     }
