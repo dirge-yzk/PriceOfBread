@@ -1,0 +1,16 @@
+(2438) c390pst 計算量の件数（1 種 40 四半期・線の木 a95819b0e の実測・WriterRatchetTests）
+ 左の数は表の宣言の値（それぞれ前に取り直した時の値）で、着手前の木の実測ではない
+ 予言の行（事前登録 [6]）：6 行とも予言の幅の内・許しの内なので表は書き換えない
+  財の歩 PriceGoods                 5,114,813 →  5,022,339（-1.8%・予言 ±2%）
+  死んだ市場 DeadMarketMonth        1,489,962 →  1,472,560（-1.2%・予言 ±2%）
+  財の日次の写像 PriceDailyRuns    21,884,565 → 21,678,234（-0.9%・予言 ±15%）
+  役務と労働 PriceDailyRunsSvc      5,120,460 →  5,112,100（-0.2%・予言 ±15%）
+  先読みの刻み ClearingAheadSteps  13,000,760 → 12,488,708（-3.9%・予言 ±15%）
+  先読みの解き ClearingAheadSolves    771,219 →    741,223（-3.9%・予言 ±15%）
+ 許しの外へ出て取り直した行（結果の後の取り直し・行ごとの向きと幅は予言していない）
+  TransportBuyScans     392,688 →    416,441（+6.0%）
+  DiploHegemonScans  25,241,896 → 18,612,032（-26.3%）
+  DeadProdZeroPop       142,562 →    120,180（-15.7%）
+  NonSeatPoolScans    1,828,947 →  1,600,921（-12.5%）
+  NonSeatPoolAdds       518,865 →    447,495（-13.8%）
+ 徴兵の値の写し（NationalConsciousnessRemovedTests）と政治の刻みの写し（PoliticsStepFusionTests）：取り直し 0 行
