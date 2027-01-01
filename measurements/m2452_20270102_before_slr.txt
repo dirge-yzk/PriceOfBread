@@ -1,0 +1,5 @@
+# 着手前の木（main 14aba0617 の本体＋この線の MintAtMarketTests。係数の名だけ旧の名へ読み替え）で MintAtMarketTests を回した結果
+PriceOfBread.Tests.MintAtMarketTests.本位の金属を捨てた国は首都の商人に買わせない(before: Gold, after: Fiat) [FAIL]
+PriceOfBread.Tests.MintAtMarketTests.本位の金属を捨てた国は首都の商人に買わせない(before: Silver, after: Fiat) [FAIL]
+PriceOfBread.Tests.MintAtMarketTests.本位の金属を捨てた国は首都の商人に買わせない(before: Silver, after: Gold) [FAIL]
+失敗!   -失敗:     3、合格:     4、スキップ:     0、合計:     7、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
