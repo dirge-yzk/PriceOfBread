@@ -1,8 +1,8 @@
-# (2441) m2437 の写し：基線の種 1〜10 は keep_2441/base_ins、種 11〜20 は keep_2437/a11 のまま（(2441) は S11 を回していない＝2 つの組は別の木の世界）。
-# (2433) 飢えの死の率（千人年あたり・popclose_s の deathsFamineK÷populationK）を時代ごとに、基線（keep_2441/base_ins と keep_2437/a11）と腕（引数 1＝M の生・2＝S11 の生）で並べる。幅は基線の 20 種の並べ替え。記録だけ。
+# (2444) m2441 の写し：採った後に既定の基線を keep_2444（base_ins と a11・同じ木）へ直した。
+# (2433) 飢えの死の率（千人年あたり・popclose_s の deathsFamineK÷populationK）を時代ごとに、基線（keep_2444/base_ins と keep_2444/a11）と腕（引数 1＝M の生・2＝S11 の生）で並べる。幅は基線の 20 種の並べ替え。記録だけ。
 import sys,random,statistics as st
 from concurrent.futures import ProcessPoolExecutor
-B='D:/PoB_work/keep_2441/'; BS='D:/PoB_work/keep_2437/'; A='D:/PoB_work/'
+B='D:/PoB_work/keep_2444/'; BS='D:/PoB_work/keep_2444/'; A='D:/PoB_work/'
 def one(a):
     d,s=a; o={}
     with open(f'{d}/popclose_s{s}.tsv',encoding='utf-8-sig') as f:

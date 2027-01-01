@@ -1,0 +1,1 @@
+args INS=D:/PoB_work/m2444S_work/out_m2444S_10_s11/ins CARD=D:/PoB_work/m2444S_work/b10_m2444S_10_s11.txt BCARD=b10s11_20270101_m2437_ins BASE=D:/PoB_work/keep_2437/a11 TAG=m2444S OUT=D:/PoB_work/wt_m2444/measurements/m2444_20270101/readS11 SB=11 K=E:/PoB_work/keep_1711 NGB=ng2441_20270101:m2441M 2027-01-01 21:23:00

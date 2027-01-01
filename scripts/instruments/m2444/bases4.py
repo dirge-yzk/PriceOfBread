@@ -1,5 +1,5 @@
-# (2441) m2437 の写し：基線の種 1〜10 は keep_2441/base_ins、種 11〜20 は keep_2437/a11 のまま（(2441) は S11 を回していない＝2 つの組は別の木の世界）。
-# (2433) 9 か国の実質の産出と人口・世界の計を、前と今の基線（m2437・m2441）と、この回の腕で並べる（m2429/bases4.py の写し。種 1〜10／11〜20 の平均・記録だけ）。読むだけ。
+# (2444) m2441 の写し：採った後に既定の基線を keep_2444（base_ins と a11・同じ木）へ直した。
+# (2433) 9 か国の実質の産出と人口・世界の計を、前と今の基線（m2441・m2444）と、この回の腕で並べる（m2429/bases4.py の写し。種 1〜10／11〜20 の平均・記録だけ）。読むだけ。
 #   python -I -X utf8 bases4.py <腕 M の生> <腕 S11 の生>
 import os, sys, statistics as st, collections as C
 from concurrent.futures import ProcessPoolExecutor
@@ -21,11 +21,11 @@ def one(a):
 
 
 if __name__ == '__main__':
-    G = [('2437', K + '2437/base_ins', K + '2437/a11'), ('2441', K + '2441/base_ins', K + '2437/a11')] + [('腕', sys.argv[1], sys.argv[2])]
+    G = [('2441', K + '2441/base_ins', K + '2437/a11'), ('2444', K + '2444/base_ins', K + '2444/a11')] + [('腕', sys.argv[1], sys.argv[2])]
     PR = [[(d, S) for d, S in ((m, range(1, 11)), (a, range(11, 21))) if os.path.isfile(f'{d}/nation_s{S[0]}.tsv')] for _, m, a in G]   # (2392) 片方の組の生が無い基線（m2381 の a11）は在る組だけで平均する
     J = [(d, s) for p in PR for d, S in p for s in S]
     with ProcessPoolExecutor(5) as ex: R = dict(zip(J, ex.map(one, J)))
-    print('量', '国', '年', *(f'{g[0]} 種1〜10／11〜20' for g in G), '腕÷m2441', '腕÷（2 つの基線の平均）', sep='\t')
+    print('量', '国', '年', *(f'{g[0]} 種1〜10／11〜20' for g in G), '腕÷m2444', '腕÷（2 つの基線の平均）', sep='\t')
     for k, nm in ((0, '産出'), (1, '人口')):
         for n in ['世界', '清'] + N[:-1]:
             for y in Y:
