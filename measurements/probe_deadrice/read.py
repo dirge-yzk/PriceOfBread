@@ -8,7 +8,7 @@ def div(a, b): return a / b if b else float('nan')
 def read(s, lo, hi):
     o = {}; inn = lambda r: lo <= int(r['year']) <= hi
     S = [r for r in rows(INS, 'deadsum', s) if inn(r)]; k = lambda c: sum(float(r[c]) for r in S); fam = k('famineK')
-    o['飢えの死（千人）'] = fam; o['A'] = div(k('famCheapStaple'), fam); o['B'] = div(k('famTookCheapStaple'), k('famCheapStaple')); o['A×B'] = div(k('famTookCheapStaple'), fam); o['S'] = div(k('famSecondStaple'), fam); o['W'] = div(k('famPayAvg'), fam)
+    o['飢えの死（千人）'] = fam; o['A'] = div(k('famCheapStaple'), fam); o['B'] = div(k('famTookCheapStaple'), k('famCheapStaple')); o['A×B'] = div(k('famTookCheapStaple'), fam); o['S'] = div(k('famSecondStaple'), fam); o['残り A−A×B−S'] = o['A'] - o['A×B'] - o['S']; o['W'] = div(k('famPayAvg'), fam)
     for n, c in (('幅 A・8 財の平均', 'famCheapAvg'), ('幅 A×B・8 財の平均', 'famTookCheapAvg'), ('幅 A・最安', 'famCheapMin'), ('幅 A×B・影の買いの払い', 'famTookPaidStaple'), ('幅 W・主食の平均', 'famPayStaple'), ('幅 影の買いが正の全部', 'famTook'), ('主食を買っていない州', 'famNoStaple'), ('死んだ米の州の全部', 'famDead')): o[n] = div(k(c), fam)
     o['確かめ auditBad'] = k('auditBad'); o['確かめ evalMonths÷deadMonths'] = div(k('evalMonths'), k('deadMonths')); o['記録 死んだ州の割合（毎月）'] = div(k('deadMonths'), k('regionMonths'))
     o['確かめ 飢えの死÷popyear'] = div(fam, sum(float(r['deathsFamineK']) for r in rows(INS, 'popyear', s) if lo <= int(r['year']) + 1 <= hi))   # popyear_s の年の札は 1 つ前（1783 年の行＝この表の 1784 年の行）
