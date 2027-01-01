@@ -34,11 +34,11 @@ public class LaborClosedTests
             Assert.True(m.Price < wrp, $"前提が崩れた：床の近くの値段が参照より上（{m.Price / wrp:F3} 倍）");
         }
         bool frozen = law != MinimumWageLaw.None;
-        if (frozen)   // 法の床の世界：籠（需要のある主食の値段）は要るが、旬の中で動くと床が動く＝他の財はこの月を眠らせて値段を止める（月の2旬目の歩＝眠った財を回さない）
-            foreach (var g in r.Goods) r.Markets[g.Id].FlowAsleep = g.Id != Catalog.LaborId;
+        if (frozen)   // 法の床の世界：籠（需要のある主食の値段）は財＝この歩では動かない。日数の台帳を労働だけにするため、ほかの役務を死んだ市場にする
+            foreach (var g in r.Goods) if (g.Tier == GoodTier.Service && g.Id != Catalog.LaborId) { r.Markets[g.Id].LastDemand = 0; r.Markets[g.Id].LastProduced = 0; }
         var cost = new long[CostLedger.Count];
-        if (closedStep) MarketFlow.StepDay(r, c, Days, cost, !frozen, law);
-        else for (int d = 0; d < Days; d++) MarketFlow.StepDay(r, c, 1, cost, !frozen, law);
+        if (closedStep) MarketFlow.StepDay(r, c, Days, cost, law);
+        else for (int d = 0; d < Days; d++) MarketFlow.StepDay(r, c, 1, cost, law);
         return (m.Price / wrp, m.ReservationWage / wrp, cost[CostLedger.PriceDailyRunsSvc]);
     }
 

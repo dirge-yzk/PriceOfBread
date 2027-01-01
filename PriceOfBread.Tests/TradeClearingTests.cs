@@ -66,18 +66,17 @@ public class TradeClearingTests
         {
             if (good.Tier == GoodTier.Service || Catalog.IsLaborGood(good.Id)) continue;
             var m = r.Markets[good.Id];
-            m.FlowAsleep = false;
             m.Price = good.RefPrice * r.PriceLevel; m.LastDemand = demand; m.LastProduced = produced; m.LastImport = 0; m.LastSold = demand; m.Stock = stock;
             m.LastExport = export;
         }
         return s;
     }
 
-    /// <summary>輸出のある世界 a と無い世界 b を StepDay(10) で 1 回動かした値段の組（役務と労働でない財）。</summary>
+    /// <summary>輸出のある世界 a と無い世界 b を StepGoods(10) で 1 回動かした値段の組（役務と労働でない財）。</summary>
     private static List<(int gi, double pa, double pb)> StepPair(Simulation a, Simulation b)
     {
-        MarketFlow.StepDay(a.World.Region, a.World.Coef, 10, null, true);
-        MarketFlow.StepDay(b.World.Region, b.World.Coef, 10, null, true);
+        MarketFlow.StepGoods(a.World.Region, a.World.Coef, 10);
+        MarketFlow.StepGoods(b.World.Region, b.World.Coef, 10);
         var o = new List<(int, double, double)>();
         foreach (var good in a.World.Region.EnsureLiveGoods())
         {
@@ -470,14 +469,14 @@ public class TradeClearingTests
         var (sim, g, seller, seller2, w, fr) = SeaBlocked();
         long Fills() => sim.CostTotals()[CostLedger.ClearingFills];
         long f0 = Fills();
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+        sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
         Assert.True(Fills() > f0, "四半期の最初の清算で運べない行が回っていない（テスト前提の破れ）");
         var pot = fr.ToDictionary(r => r, r => (r.LastTradePotential, r.LastTradeThrottle, r.LastLandPotential, r.LastLandHaul));
         Assert.True(fr.Any(r => r.LastTradePotential > 1e-9), "運べない買い手の潜在量が0（テスト前提の破れ）");
         void Wake() { foreach (var r in fr) { var m = r.Markets[g]; m.PrevImport = 0; m.LastShortage = 100; m.Price *= 1.01; m.LastDemand = 6000; } }   // 月の清算で起きる行・欲しい量も増やす（書けば潜在量が変わる）
         foreach (var r in fr) Assert.Equal(0.0, r.Markets[g].LastImport);
         Wake(); long f1 = Fills();
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+        sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
         Assert.Equal(f1, Fills());   // 運べない組の着値の充填が0
         foreach (var r in fr)
         {
@@ -488,11 +487,11 @@ public class TradeClearingTests
         // 陸でつながる売り手（仏の 1 州）を足す
         var land = fr[0]; { var m = land.Markets[g]; m.Price = 0.3 * sim.Market.Price[g] / w.FxRate; m.Stock = 1e5; m.TargetStock = 0; m.LastDemand = 1; m.LastProduced = 1e6; }
         Wake(); { var m = land.Markets[g]; m.Price = 0.3 * sim.Market.Price[g] / w.FxRate; m.LastDemand = 1; m.LastShortage = 0; }
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+        sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
         Assert.True(fr.Skip(1).Count(r => r.Markets[g].LastImport > 1.0) >= 2, "買い手の海が 0 だと、陸でつながる売り手からも買えない");
         foreach (var r in fr) Assert.Equal(pot[r].LastTradePotential, r.LastTradePotential);
         foreach (var r in fr.Skip(1)) r.Markets[g].Stock = 0;   // 着いた荷を空にして、もう 1 度欲しがらせる
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+        sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
         Assert.Contains(fr, r => r.LastLandPotential > 0); Assert.Contains(fr, r => r.LastTradePotential != pot[r].LastTradePotential);   // 四半期の最初の清算は書く
     }
 
@@ -519,17 +518,17 @@ public class TradeClearingTests
         foreach (var sr in new[] { seller, seller2 }) sr.Markets[g].Price = 5.0 * wp;   // 売り手は買い手（2倍）より高い＝着値≧自州価格＝成約しない
         hungry!.Markets[g].LastShortage = 100;   // 不足だけで起きる行（前の月に輸入が無い）
         idle!.Markets[g].Price = 0; idle.Markets[g].ClearFailLp = 123;   // 買い手の行に入らない州（値段0）に古い印
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+        sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
         Assert.Equal(0.0, Imported(sim, g));   // 盤面の前提＝成約しない
         Assert.Equal(0.0, idle.Markets[g].ClearFailLp);   // 四半期の最初の清算は古い印を消す
         double failLp = hungry.Markets[g].ClearFailLp;
         Assert.True(failLp > 0, "走査して成約しなかった行に印が立たない");
         seller2.Markets[g].Price = 0.6 * wp;   // 売り手が安くなった（売り手の側の変化）
         double before = Imported(sim, g);
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+        sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
         Assert.Equal(before, Imported(sim, g));   // 自州価格が上がっていない＝眠る（月の途中では起きない）
         hungry.Markets[g].Price *= 1.01;   // 自州価格が印の値を超えて上がる＝起きる
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
+        sim.Market.StepHold(sim.Nations, sim.Coef, firstClearingOfQuarter: false);
         Assert.True(hungry.Markets[g].LastImport > 1e-9, "自州価格が上がった行が月の清算で起きなかった");
         Assert.Equal(0.0, hungry.Markets[g].ClearFailLp);   // 成約した行は印なし
     }

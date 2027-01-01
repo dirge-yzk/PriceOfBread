@@ -1,0 +1,58 @@
+(2438) c390pst フルスイート（SKIPINS=1・split_suite.sh）
+■ 1 回目：木 09e05c32e。赤 5 本（中身と直しは事前登録の追記 [18]）
+  失敗 PriceOfBread.Tests.InstrumentsArmsTests.A1_充足の寄与の和は_stock_の装備の充足と合う [4 s]
+  失敗 PriceOfBread.Tests.InstrumentsArmsTests.A3_戦時の盤で充足の分母は平時の必要 [2 s]
+  失敗 PriceOfBread.Tests.TownFedGateTests.月の歩は今月の州の食の代金を渡す [346 ms]
+  失敗 PriceOfBread.Tests.ClearingWedgeNonNegativeTests.W4_負の楔で門を通り成約しない行はClearFailLpの印を残し二回目の清算でも成約しない [4 ms]
+  失敗 PriceOfBread.Tests.TransitTests.交戦中は第2候補へ迂回し両方交戦なら旧フォールバックへ退避する [132 ms]
+和：合計 6166・合格 6155・失敗 5・スキップ 6
+
+■ 2 回目：木 b597482a8（最後の形）
+# (1426) split suite 木=/d/PoB_work/wt_c390pst HEAD=b597482a8 2027-01-01 17:11:00
+list-tests Tests(Category!=FullLength)=5628 分け: H1=36 H2=97 I1=324 I2=429 T1=581 T2=588 R=3573 分けの和=5628 自動の拾い=133 Tests.Ui=538 和=6166 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 6 m 29 s - PriceOfBread.Tests.dll (net10.0) 壁 393 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    96、スキップ:     1、合計:    97、期間: 5 m 26 s - PriceOfBread.Tests.dll (net10.0) 壁 330 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   324、スキップ:     0、合計:   324、期間: 6 m 45 s - PriceOfBread.Tests.dll (net10.0) 壁 409 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   429、スキップ:     0、合計:   429、期間: 7 m 25 s - PriceOfBread.Tests.dll (net10.0) 壁 450 秒
+Tests T1 rc=0 成功!   -失敗:     0、合格:   581、スキップ:     0、合計:   581、期間: 11 m 1 s - PriceOfBread.Tests.dll (net10.0) 壁 665 秒
+Tests T2 rc=0 成功!   -失敗:     0、合格:   588、スキップ:     0、合計:   588、期間: 10 m 35 s - PriceOfBread.Tests.dll (net10.0) 壁 639 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  3568、スキップ:     5、合計:  3573、期間: 10 m - PriceOfBread.Tests.dll (net10.0) 壁 605 秒
+Tests(分けた H1 H2 I1 I2 T1 T2 R・同時 7) 壁 665 秒（並べて回し始めてから分けた組の最後の終わりまで）・枠全体（全長・画面・savetest と leakhunt を含む）壁 728 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   538、スキップ:     0、合計:   538、期間: 3 m - PriceOfBread.Tests.Ui.dll (net10.0) 壁 186 秒
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 5 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 313 秒
+savetest・leakhunt 壁 398 秒
+savetest: savetest OK：12四半期後も全58カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし）
+ 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0
+ 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
+ 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 97・合格 96・失敗 0・スキップ 1
+trx tests_I1.trx：合計 324・合格 324・失敗 0・スキップ 0
+trx tests_I2.trx：合計 429・合格 429・失敗 0・スキップ 0
+trx tests_T1.trx：合計 581・合格 581・失敗 0・スキップ 0
+trx tests_T2.trx：合計 588・合格 588・失敗 0・スキップ 0
+trx tests_R.trx：合計 3573・合格 3568・失敗 0・スキップ 5
+trx ui.trx：合計 538・合格 538・失敗 0・スキップ 0
+和：合計 6166・合格 6160・失敗 0・スキップ 6
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.MobilityTests.十分の一税が3割と0の双子は聖職者が国教の側より順に少なく開幕も割るが人は残る;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると就学の需要に届いた割合が昇格なしの双子より高い;PriceOfBread.Tests.MobilityTests.教育市場は昇格の流れがあると教師の人数が昇格なしの双子より多い;PriceOfBread.Tests.PolityTests.鎖の環ウ前半_公教育の農民の識字は宗教教育より高い;PriceOfBread.Tests.PolityTests.鎖の環ウ後半_公教育の農民の識字は開幕より下がらない
+--list-tests の数 6166・欠け（list−和）0・一致
+trx full.trx：合計 6・合格 6・失敗 0・スキップ 0
+FullLength：trx 6 = --list-tests 6・一致
+trx_sum rc=0
+SUITEDONE 2027-01-01 17:24:03
+
+■ 名指しのクラス（2 回目の trx）：反証役の中③の 7 クラスと、この線の門・計算量の表
+  WaterBudgetTests 8 本（不合格とスキップ 0）
+  TreasuryLedgerTests 11 本（不合格とスキップ 0）
+  MilitaryTests 66 本（不合格とスキップ 0）
+  RecruitWageLaborPriceTests 4 本（不合格とスキップ 0）
+  SoldierFoodPriceTests 9 本（不合格とスキップ 0）
+  SoldierPayFoodTests 11 本（不合格とスキップ 0）
+  DevaluationCapReliefTests 4 本（不合格とスキップ 0）
+  PriceAfterClearingTests 9 本（不合格とスキップ 0）
+  WorldPriceByQuantityTests 11 本（不合格とスキップ 0）
+  WriterRatchetTests 73 本（不合格とスキップ 0）

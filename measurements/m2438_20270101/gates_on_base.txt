@@ -1,0 +1,21 @@
+  失敗 PriceOfBread.Tests.PriceAfterClearingTests.G2_一国の道の締めの直後の値段は次の月末に歩いた値段と同じ [2 s]
+   ロンドン・パン：期待 1.4940626765897487・実際 0.9770000000000001（比 0.6539216963976622）
+  失敗 PriceOfBread.Tests.PriceAfterClearingTests.G3_港の凍った州も歩く [143 ms]
+   サンクトペテルブルク：期待 2.7606046684563554・実際 2.6820000000000004（比 0.9715262857610437）
+  失敗 PriceOfBread.Tests.PriceAfterClearingTests.G1_値段は荷が着いた後の在庫と輸出で決まる [108 ms]
+   売り手の値段：期待 0.5602616357043876・実際 0.44700000000000006（比 0.7978415288742917）
+  失敗 PriceOfBread.Tests.PriceAfterClearingTests.G5_多国の道は一か月に一回だけ歩く [433 ms]
+Expected: 2255
+Actual:   0
+  失敗 PriceOfBread.Tests.PriceAfterClearingTests.G6_為替が違っても金建ての値段の動きは同じ [21 ms]
+   値段が動かない（3.5760000000000005→3.5760000000000005）
+  失敗 PriceOfBread.Tests.PriceAfterClearingTests.G5_一国の道も一か月に一回だけ歩く [29 ms]
+Expected: 335
+Actual:   0
+  失敗 PriceOfBread.Tests.PriceAfterClearingTests.G7_先読みの見込んだ値段と歩の書いた値段は同じ [36 ms]
+   先読み 15.122454577410345・歩 17.880000000000003
+  失敗 PriceOfBread.Tests.PriceAfterClearingTests.G4_どの順の財も清算の前の値段で払い後の在庫で歩く [68 ms]
+   売り手の軍用機：期待 2.349062677034436・実際 2.20165625（比 0.9372488318529975）
+  失敗 PriceOfBread.Tests.PriceAfterClearingTests.G3_清算を通らない財とつながらない州も歩く [30 ms]
+   肉：期待 3.4351468405014534・実際 3.0820000000000003（比 0.8971959986287219）
+失敗!   -失敗:     9、合格:     0、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)

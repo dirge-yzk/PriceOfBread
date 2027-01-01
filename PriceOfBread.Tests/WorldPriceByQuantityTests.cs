@@ -21,12 +21,16 @@ public class WorldPriceByQuantityTests
         public double Clear() { Sim.Market.Step(Sim.Nations, Sim.Coef); return Sim.Market.Price[G] / Ref; }
     }
 
-    private static Bd Board()
+    /// <summary>(2438) 清算の終わりの財の値段の歩を止める（置いた値段のまま平均を見る盤）。歩いた後の値段で平均を取る事は G9 が見る。</summary>
+    private static void Still(Coefficients c) { c.PriceAdjustSpeed = 0; c.FlowAdjustSpeed = 0; c.PriceFloorFactor = 1e-300; c.PriceCeilFactor = 1e300; }
+
+    private static Bd Board(bool walk = false)
     {
         var (sim, g, _, _) = ClearingScopeTests.Board(2);
         foreach (var n in sim.Nations)
         {
             n.World.ExchangeRate = 1.0;
+            if (!walk) Still(n.World.Coef);
             foreach (var r in n.World.Regions)
             { var m = r.Markets[g]; m.Price = 0; m.LastDemand = 0; m.LastProduced = 0; m.Stock = 0; m.TargetStock = 0; }
         }
@@ -165,6 +169,19 @@ public class WorldPriceByQuantityTests
         b.Sim.Nations[1].World.ExchangeRate = 0.5;
         b.Put(b.A[0], 2, 10, 0); b.Put(b.B, 2, 0, 30);
         Assert.Equal(1.25, b.Clear(), 12);   // (2×10＋2×0.5×30)÷40
+    }
+
+    /// <summary>(2438) 世界の値段は、清算の終わりに歩いた後の州の値段の平均＝州の値段と同じ時点。荷の動く 2 国の盤（フランスの為替 0.5）で、歩く前の値段の平均とは 1% 以上違う。
+    /// ⚠突然変異：歩の前に平均を取る → 赤。</summary>
+    [Fact]
+    public void G9_世界の値段は歩いた後の州の値段の平均()
+    {
+        var b = Board(walk: true); b.Sim.Nations[1].World.ExchangeRate = 0.5;
+        b.Put(b.A[0], 0.5, 1000, 900); b.A[0].Markets[b.G].Stock = 2600; b.Put(b.A[1], 2, 1000, 100); b.Put(b.B, 6, 1000, 200);
+        double Avg() { double s = 0, q = 0; foreach (var n in b.Sim.Nations) foreach (var r in n.World.Regions) { var m = r.Markets[b.G]; double w = m.LastDemand + m.LastProduced; s += m.Price * n.World.FxRate * w; q += w; } return s / q / b.Ref; }
+        double before = Avg(), got = b.Clear(), after = Avg();
+        Assert.True(Math.Abs(after / before - 1) > 0.01, $"盤の前提：歩く前と後の平均が分かれない（{before}・{after}）");
+        Assert.Equal(1.0, got / after, 12);
     }
 
     [Fact]

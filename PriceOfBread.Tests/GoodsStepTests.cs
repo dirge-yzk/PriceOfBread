@@ -33,7 +33,7 @@ public class GoodsStepTests
             var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());   // 束ごとに新しい国＝いつも月の初めから
             var r = sim.World.Region; coef?.Invoke(sim.World.Coef);
             var goods = r.Goods.Where(g => g.Tier != GoodTier.Service && g.RefPrice > 0).ToArray();
-            foreach (var m in r.Markets) { m.LastDemand = 0; m.LastProduced = 0; m.Stock = 0; m.LastExport = 0; m.LastImport = 0; m.FlowAsleep = false; }
+            foreach (var m in r.Markets) { m.LastDemand = 0; m.LastProduced = 0; m.Stock = 0; m.LastExport = 0; m.LastImport = 0; }
             int n = Math.Min(goods.Length, cases.Count - o);
             for (int i = 0; i < n; i++)
             {
@@ -51,8 +51,8 @@ public class GoodsStepTests
     /// <summary>T1 と同じ引数の口：市場の欄をそのまま純関数へ渡す（値段は基準の倍）。</summary>
     private static double Pure(in MarketFlow.GoodsK k, double refAbs, Case b, int h) => MarketFlow.GoodsStep(k, b.P * refAbs, b.D, b.Q, b.S, b.X, refAbs, h, out _) / refAbs;
 
-    /// <summary>T1：純関数の歩みは、国内の値段の歩み（StepDay）と同じビット＝同じ引数で同じ値・市場の欄の読み落としが無い。
-    /// 式の中身（輸出の足しなど）を落とす突然変異は T16 が赤になる（StepDay も同じ 1 本を呼ぶので、ここでは見えない）。</summary>
+    /// <summary>T1：純関数の歩みは、国内の値段の歩み（StepGoods）と同じビット＝同じ引数で同じ値・市場の欄の読み落としが無い。
+    /// 式の中身（輸出の足しなど）を落とす突然変異は T16 が赤になる（StepGoods も同じ 1 本を呼ぶので、ここでは見えない）。</summary>
     [Theory]
     [InlineData(30)]
     [InlineData(10)]
@@ -62,12 +62,12 @@ public class GoodsStepTests
         var grid = Grid();
         var k = new MarketFlow.GoodsK(new Coefficients());
         var refs = new List<double>();
-        var got = OnBoard(grid, (sim, r) => { foreach (var g in r.Goods.Where(g => g.Tier != GoodTier.Service && g.RefPrice > 0)) refs.Add(g.RefPrice * r.PriceLevel); MarketFlow.StepDay(r, sim.World.Coef, h); });
+        var got = OnBoard(grid, (sim, r) => { foreach (var g in r.Goods.Where(g => g.Tier != GoodTier.Service && g.RefPrice > 0)) refs.Add(g.RefPrice * r.PriceLevel); MarketFlow.StepGoods(r, sim.World.Coef, h); });
         int moved = 0, exp = 0;
         for (int i = 0; i < grid.Count; i++)
         {
             double want = Pure(k, refs[i], grid[i], h);
-            Assert.True(BitConverter.DoubleToInt64Bits(want) == BitConverter.DoubleToInt64Bits(got[i]), $"h={h} {grid[i]}：純関数 {want:R} ≠ StepDay {got[i]:R}");
+            Assert.True(BitConverter.DoubleToInt64Bits(want) == BitConverter.DoubleToInt64Bits(got[i]), $"h={h} {grid[i]}：純関数 {want:R} ≠ StepGoods {got[i]:R}");
             if (want != grid[i].P) moved++;
             if (grid[i].X > 0 && Math.Abs(want / Pure(k, refs[i], grid[i] with { X = 0 }, h) - 1) > 1e-3) exp++;
         }

@@ -92,18 +92,18 @@ public class TradeBuyFillsStockGapTests
     {
         var b = Make(1);
         var m = b.Buyer.Markets[b.G]; var ms = b.Sellers[0].Markets[b.G]; var mer = b.Buyer.MerchantPop!;
-        double eps = b.Sim.Coef.PriceElasticity, d0 = m.LastDemand, pay = double.NaN, first = double.NaN;
+        double eps = b.Sim.Coef.PriceElasticity, d0 = m.LastDemand, pay = double.NaN, first = double.NaN, sell = ms.Price;
         double rp = b.Bw.Region.GoodOf(b.G)!.RefPrice * b.Buyer.PriceLevel;
         int bought = 0, bad = 0, over = 0;
         for (int k = 1; k <= 24; k++)
         {
-            MarketFlow.StepDay(b.Buyer, b.Sim.Coef, Calendar.DaysPerMonth);
+            if (k == 1) MarketFlow.StepGoods(b.Buyer, b.Sim.Coef, Calendar.DaysPerMonth);   // 次の月からは Clear の終わりの歩が書く
             if (k == 1) first = m.Price / rp;
             if (m.Price < 0.96 * pay) bad++;
             m.Stock -= Math.Min(m.Stock, m.LastDemand);   // 締め：家計が需要の分を使う
             m.LastImport = 0; m.LastProduced = 0;
             m.LastDemand = d0 * Math.Pow(rp / m.Price, eps); m.TargetStock = m.LastDemand;   // 値の効き・目標は今の需要（先読みと必要の側が同じ目標）
-            ms.Stock = 1e6; ms.LastExport = 0; ms.LastImport = 0; mer.Debt = default; mer.SetSavings(1e9);
+            ms.Stock = 1e6; ms.Price = sell; ms.LastExport = 0; ms.LastImport = 0; mer.Debt = default; mer.SetSavings(1e9);
             double s = m.Stock, need = m.TargetStock + m.LastDemand * Math.Pow(Ratio(b), eps);
             Clear(b);
             pay = double.NaN; if (m.LastImport > 1e-9) { bought++; pay = mer.Debt.Value / m.LastImport; }

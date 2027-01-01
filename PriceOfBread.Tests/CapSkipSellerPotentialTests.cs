@@ -52,7 +52,7 @@ public class CapSkipSellerPotentialTests
     /// <summary>州の海の容量（重さの盤＝国の船×海の潜在量の取り分）。清算の前の盤面で読む。</summary>
     private static double SeaCap(World w, Region r) => w.ShipCapacity * Transport.SeaShare(Transport.ShareBasis(w, w.Coef), r, w.Coef);
 
-    private static void Clear(Bd b) => b.Sim.Market.Step(b.Sim.Nations, b.Sim.Coef, firstClearingOfQuarter: true);
+    private static void Clear(Bd b) => b.Sim.Market.StepHold(b.Sim.Nations, b.Sim.Coef, firstClearingOfQuarter: true);
 
     /// <summary>次の四半期の最初の清算の前：流れの記帳を 0 へ・買い手の在庫を 0 へ（潜在量は残す＝次の取り分の入力）。</summary>
     private static void NextQuarter(Bd b)

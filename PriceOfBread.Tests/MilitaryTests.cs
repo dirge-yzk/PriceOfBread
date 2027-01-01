@@ -1175,7 +1175,7 @@ public class MilitaryTests
             w.ConscriptionLaw = ConscriptionLaw.Volunteer; w.Policy.ConscriptionLaw = ConscriptionLaw.Volunteer;   // ★(161) 志願制＝兵卒と幹部の代金の分が同じ単価（徴兵制の手当は「徴兵制の兵卒の給与は…」の番人）・施行の目標も同じ法（月の施行が戻さない）
             c.MilitaryEnvelopeShare = new Share(envShare); c.MilitaryCadrePayRatio = cadre;
             for (int d = 0; d < Calendar.DaysPerMonth - 1; d++) sim.StepDay();
-            sim.StepDayOpen(); sim.StepDayDaily();   // 30日目の日次まで＝請求が読む作り手と市場
+            sim.StepDayOpen(); sim.StepDayDaily();   // 30日目の日次（役務と労働の値段の歩）まで＝請求が読む作り手と市場（財の値段は前の月の終わりに歩いた物・(2438)）
             double cash = 0;   // (2199) 幹部の給与の満額の手の和＝兵数×代金÷働き盛り
             foreach (var r in w.Regions)
                 if (r.SoldierPopIndex >= 0) cash += r.Pops[r.SoldierPopIndex].Size * RecruitWageLaborPriceTests.HandBill(r, c) / RecruitWageLaborPriceTests.HandPool(r, c).Adults;
@@ -1886,7 +1886,7 @@ public class MilitaryTests
             c.MilitaryEnvelopeShare = new Share(1e9); c.MilitaryCadrePayRatio = cadre;
             c.MaxSoldierFraction = new Share(1e-12);   // 席をほぼ0＝徴兵で兵が増えない（減らす枝は Military に無い・Meritocracy は四半期＝この1か月に走らない）
             for (int d = 0; d < Calendar.DaysPerMonth - 1; d++) sim.StepDay();   // 月の決算（30日目の締め）の直前まで
-            sim.StepDayOpen(); sim.StepDayDaily();   // (1826) c246rw 30日目の日次（値段の歩）まで＝請求が読む作り手と市場（単価の入力は日次で動く・旧の所得の欄は月の中で動かなかった）
+            sim.StepDayOpen(); sim.StepDayDaily();   // (1826) c246rw 30日目の日次（役務と労働の値段の歩）まで＝請求が読む作り手と市場（賃金は月末の日に動く・財の値段は前の月の終わりに歩いた物〔(2438)〕・旧の所得の欄は月の中で動かなかった）
             double e = 0, k = 0, g = 0;
             bool conscript = law >= ConscriptionLaw.Selective;
             foreach (var r in w.Regions)

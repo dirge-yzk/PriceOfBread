@@ -213,6 +213,7 @@ public class TransitTests
         double tB0 = genoa.Treasury.Value, tC0 = tuscany.Treasury.Value;
         var france = sim.Nations[3].World; var fport = france.Regions.First(r => r.IsPort && r.Tier != RegionTier.Colonial);
         swiss.Tariff = 0; genoa.Tariff = 0; tuscany.Tariff = 0; france.Tariff = 0;   // 国庫の動き＝通行料だけにして「不発」を金でも確認
+        foreach (var n in sim.Nations) n.World.CornLaws = ReformLevel.None;   // (2438) 穀物法の関税も国庫に入る＝同じ前提に足す（値段が歩いた後の盤では、ジェノヴァが穀物を輸入して関税 0.229 が入る。通行料の区分 OtherIn の動きは 0）
         // ★2026-09-26（棚卸し econ-15＝旧経路の削除）：S4 の水準式で交易を1本立てる（ベルン＝産出のある激安の売り手・フランスの港の州＝需要のある高値の買い手）
         var gd = swiss.Region.Goods.First(g => !g.IsColonial && !g.NonTradeable && g.Tier != GoodTier.Staple && !g.GrainChain
                                                && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, g.Id) < 0);

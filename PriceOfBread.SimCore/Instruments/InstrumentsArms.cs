@@ -7,6 +7,20 @@ public static partial class Instruments
     sealed class ArmsSink { public System.IO.StreamWriter? W; public bool Header; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, ArmsSink> ArmsSinks = new();
 
+    /// <summary>(2438) 首都の軍需の財の、月の決算が使った値段（財の番号ごと・写していない財は非数）。四半期の末の値段は清算の後に 1 か月歩いた物＝決算の発注の写しには使えない。計器だけ・セーブに載らない。</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, double[]> ArmsPxs = new();
+
+    /// <summary>EconomyStep.Run の頭（<see cref="MbillHead"/> の中から）：首都の軍需の財の値段を控える（月の決算の間、財の値段は動かない）。</summary>
+    static void ArmsHead(World w, Region r)
+    {
+        if (!Tg.Arms || w.Regions.Count == 0 || !ReferenceEquals(w.Regions[0], r)) return;
+        var px = ArmsPxs.GetValue(r, static x => { var a = new double[x.Markets.Length]; System.Array.Fill(a, double.NaN); return a; });
+        foreach (int g in w.Coef.MilitaryGoods) if (g >= 0 && g < px.Length) px[g] = r.Markets[g].Price;
+    }
+
+    /// <summary>最後の月の決算が使った値段（控えが無ければ今の値段）。</summary>
+    internal static double ArmsPx(Region r, int g) => ArmsPxs.TryGetValue(r, out var px) && g < px.Length && !double.IsNaN(px[g]) ? px[g] : r.Markets[g].Price;
+
     static readonly (string Name, int Id)[] ArmsNamed = [("rifle", Catalog.RifleId), ("ammo", Catalog.AmmunitionId), ("artillery", Catalog.ArtilleryId), ("horse", Catalog.HorseId)];
     static readonly string[] ArmsGoodCols =
     [
@@ -62,7 +76,7 @@ public static partial class Instruments
         {
             if (!land[b]) continue;
             int gid = c.MilitaryGoods[b];
-            double p = cap.Markets[gid].Price, rp = gid < Catalog.RefPrices.Length ? Catalog.RefPrices[gid] * priceLevel : 0.0;
+            double p = ArmsPx(cap, gid), rp = gid < Catalog.RefPrices.Length ? Catalog.RefPrices[gid] * priceLevel : 0.0;
             // 値段の門（式の写し）
             gates[b] = 1.0;
             if (rp > eps)
@@ -105,7 +119,7 @@ public static partial class Instruments
                 if (!ReferenceEquals(rg, cap)) stockOther += rg.Markets[gid].Stock;
             }
             row.AddRange([F(rate[b]), F(want), F(held), F(target), F(order), F(afford), F(gate), F(ration), F(got),
-                F(rp > eps ? mk.Price / rp : double.NaN), F(mk.Stock), F(outAll), F(stockOther), F(wantPeace > 0 ? contrib / wantPeace : double.NaN)]);
+                F(rp > eps ? ArmsPx(cap, gid) / rp : double.NaN), F(mk.Stock), F(outAll), F(stockOther), F(wantPeace > 0 ? contrib / wantPeace : double.NaN)]);
         }
         // 四つの財のどれかが陸の段に無い盤面（小シナリオ）は行を出さない（列の数がずれた行を書かない）
         if (row.Count != 3 + ArmsNamed.Length * ArmsGoodCols.Length) return;

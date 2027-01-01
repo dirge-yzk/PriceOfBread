@@ -26,27 +26,175 @@ public static class MarketFlow
         foreach (var g in live)
         {
             var m = region.Markets[g.Id];
-            acc += m.Price + m.LastDemand + m.LastProduced + m.LastImport + m.Stock + m.ReservationWage + (m.FlowAsleep ? 1 : 0) + g.RefPrice + (int)g.Tier;
+            acc += m.Price + m.LastDemand + m.LastProduced + m.LastImport + m.Stock + m.ReservationWage + g.RefPrice + (int)g.Tier;
         }
         PrefetchSink += acc;
     }
     [System.ThreadStatic] private static double PrefetchSink;
 
-    public static void StepDay(Region region, Coefficients coef, int days = 1, long[]? cost = null, bool monthStart = true, MinimumWageLaw minWage = MinimumWageLaw.None)
+    /// <summary>役務と労働の値段を days 日進める（月の締めの直前＝Simulation.StepDayDaily）。財は動かさない（<see cref="StepGoods"/>）。</summary>
+    public static void StepDay(Region region, Coefficients coef, int days = 1, long[]? cost = null, MinimumWageLaw minWage = MinimumWageLaw.None)
     {
         int h = days;
         double div = Calendar.DaysPerMonth;
         double k = coef.SoftBandSharpness;
         double lnCeilGoods = DetMath.Log(coef.PriceCeilFactor);
         double lnFloorGoods = -DetMath.Log(coef.PriceFloorFactor);
-        var gk = new GoodsK(coef);   // 財の歩みの係数の写し（州ごとに 1 度）
         double effWageMax = coef.WageClampMax;
         double lnCeilWage = DetMath.Log(effWageMax);
         double lnFloorWage = -DetMath.Log(coef.WageClampMin);
-        long nSteps = 0, nClosedL = 0, nClosedG = 0, nClosedS = 0, nClosedP = 0, nStart = 0, nStartHi = 0, nStartSvc = 0, nPred = 0, nLabor = 0, nHard = 0, nNaN = 0, nStep1 = 0, nRun = 0, nSkip = 0;
-        long kLabor = 0, kSvcD = 0, kGoodsD = 0, kRunL = 0, kRunS = 0, kRunG = 0;
+        long nLive = 0, nSteps = 0, nClosedL = 0, nClosedS = 0, nStart = 0, nStartHi = 0, nStartSvc = 0, nPred = 0, nLabor = 0, nHard = 0, nNaN = 0, nStep1 = 0, nRun = 0, nSkip = 0;
+        long kLabor = 0, kSvcD = 0, kRunL = 0, kRunS = 0;
         bool insOn = Instruments.On;
-        if (monthStart && cost is not null)
+        foreach (var good in region.EnsureLiveGoods())
+        {
+            if (good.Tier != GoodTier.Service) continue;
+            nLive++;
+            int gi = good.Id;
+            var m = region.Markets[gi];
+            double totalDemand = m.LastDemand;
+            if (totalDemand < Eps && m.LastProduced < Eps) continue;
+            nSteps++;
+
+            m.TargetStock = TargetStockOf(coef, totalDemand);   // (1510) 目標＝需要×覆う月数（床を外した）・(1712) 開幕の解き（Simulation.SolveOpeningStockCredit）と同じ関数
+
+            double pl = region.PriceLevel;
+            double supply = SupplyOf(m.LastProduced, m.Stock, m.LastExport, totalDemand);   // (1592) c181im 役務は需要の側が D＝上限も D（役務は NonTradeable で清算が飛ばす＝LastExport は立たない）
+            double flow = (totalDemand - supply) / (totalDemand + supply + Eps);
+            double adj = coef.FlowAdjustSpeed * flow / div;
+            double wrp = good.RefPrice * pl;
+            if (Catalog.IsLaborGood(gi))
+            {
+                double mwFloor = 0;
+                if (minWage != MinimumWageLaw.None && MinimumWageFloor.Applies(minWage, gi))
+                {
+                    mwFloor = MinimumWageFloor.AbsFloor(region, gi, wrp * effWageMax, minWage);
+                    if (cost is not null) cost[CostLedger.MinimumWageBasketScans] += region.Goods.Count + region.Producers.Count;
+                }
+                bool laborClosed = h > 1;   // 帯の床は置かない
+                double P = m.Price, RW = m.ReservationWage;
+                int run = 0;
+                while (run < h)
+                {
+                    run++;
+                    double target = P * (1 + adj);
+                    double rw = RW;
+                    if (!(rw > Eps)) rw = P;
+                    double rwSpeed = target >= rw ? coef.ReservationWageRisePerDay : coef.ReservationWageFallPerDay;
+                    rw = PoliticalQuantities.Toward(rw, target, rwSpeed);
+                    double want = System.Math.Max(target, rw);
+                    double p1 = want < wrp
+                        ? System.Math.Max(want, Eps)
+                        : SoftBandLn(want, wrp, lnFloorWage, lnCeilWage, k);
+                    bool free1 = laborClosed && run == 1 && want < wrp && !(mwFloor > 0 && p1 < mwFloor);
+                    if (mwFloor > 0 && p1 < mwFloor) p1 = mwFloor;
+                    bool still = Same(p1, P) && Same(rw, RW);
+                    P = p1; RW = rw;
+                    if (still) break;
+                    if (free1 && LaborClosed(P, RW, adj, h - 1, wrp, mwFloor, coef.ReservationWageRisePerDay, coef.ReservationWageFallPerDay, out double pL))
+                    {
+                        P = pL; RW = pL;
+                        nClosedL++;
+                        break;
+                    }
+                }
+                m.ReservationWage = RW;
+                m.Price = P;
+                if (insOn) Instruments.LwStep(region, gi, P, mwFloor);
+                if (h == 1) nStep1++; else nLabor++;
+                nRun += run; nSkip += h - run; kLabor++; kRunL += run;
+            }
+            else
+            {
+                // 〔例外 ⑧ A133〕家事奉仕だけは財の側の広い帯（止まる所は供給 0 で参照の約 21.8 倍・下見の腕 10 種の最大は 9 倍＝その腕では帯は値段を止めていない）。買い手が全て家計で、値段が上がれば欲しい量が減る。供給 0 の役務の値段を決める形ができたら消す〈AI の推奨・確認待ち〉
+                bool wide = gi == Catalog.DomesticServiceId;
+                double lnFloorSvc = wide ? lnFloorGoods : lnFloorWage, lnCeilSvc = wide ? lnCeilGoods : lnCeilWage;
+                bool closedSvc = h > 1 && lnFloorSvc > Eps && lnCeilSvc > Eps;
+                double P0 = m.Price;
+                if (closedSvc)
+                {
+                    double t0 = BandT(P0, wrp, lnFloorSvc, lnCeilSvc, out _, out _);
+                    if (System.Math.Abs(t0) < InnerT)
+                    {
+                        double g1 = 1 + adj;
+                        double tp = BandT(P0 * DetMath.Pow(g1, h), wrp, lnFloorSvc, lnCeilSvc, out double lp, out _);
+                        if (g1 > 0 && System.Math.Abs(tp) < InnerT)
+                        {
+                            m.Price = wrp * DetMath.Exp(lp * SoftT(tp, k, h));
+                            nClosedS++;
+                            continue;
+                        }
+                        nPred++;
+                    }
+                    else if (MultiNationSim.TimeOn && double.IsNaN(t0)) nNaN++;
+                    else { nStart++; if (MultiNationSim.TimeOn) { nStartSvc++; if (t0 > 0) nStartHi++; } }
+                }
+                else if (h == 1) nStep1++;
+                else nHard++;
+                if (closedSvc && ServiceClosed(P0, wrp, adj, lnFloorSvc, lnCeilSvc, k, h, out double psc, coef.ServiceClosedMaxCurv))
+                {
+                    m.Price = psc;
+                    nClosedS++;
+                    continue;
+                }
+                double P = P0;
+                int run = 0;
+                while (run < h)
+                {
+                    run++;
+                    double p1 = SoftBandLn(P * (1 + adj), wrp, lnFloorSvc, lnCeilSvc, k);
+                    bool still = Same(p1, P);
+                    P = p1;
+                    if (still) break;
+                }
+                m.Price = P;
+                nRun += run; nSkip += h - run; kSvcD++; kRunS += run;
+            }
+        }
+        if (insOn) Instruments.PxStep(region, nLive, nSteps, kLabor, nClosedS, kSvcD, 0, 0, 0, kRunL, kRunS, 0);
+        if (cost is not null) { cost[CostLedger.PriceGoods] += nLive; cost[CostLedger.PriceDailyRunsSvc] += kRunL + kRunS; }   // 財と、役務・労働は 1 日の時間が違う＝日次の写像は 2 行
+        if (MultiNationSim.TimeOn)
+        {
+            CountSteps(nSteps, nStart, nStartHi, nPred, nHard, nNaN, nStep1, nRun, nSkip);
+            System.Threading.Interlocked.Add(ref CntClosedService, nClosedS);
+            System.Threading.Interlocked.Add(ref CntDailyStartService, nStartSvc);
+            System.Threading.Interlocked.Add(ref CntDailyLabor, nLabor);
+            System.Threading.Interlocked.Add(ref CntClosedLabor, nClosedL);
+        }
+    }
+
+    private static void CountSteps(long steps, long start, long startHi, long pred, long hard, long nan, long step1, long run, long skip)
+    {
+        System.Threading.Interlocked.Add(ref CntGoodSteps, steps);
+        System.Threading.Interlocked.Add(ref CntDailyStartBand, start);
+        System.Threading.Interlocked.Add(ref CntDailyStartHigh, startHi);
+        System.Threading.Interlocked.Add(ref CntDailyPredBand, pred);
+        System.Threading.Interlocked.Add(ref CntDailyHardBand, hard);
+        System.Threading.Interlocked.Add(ref CntDailyNaN, nan);
+        System.Threading.Interlocked.Add(ref CntDailyStep1, step1);
+        System.Threading.Interlocked.Add(ref CntDailyDaysRun, run);
+        System.Threading.Interlocked.Add(ref CntDailyDaysSkipped, skip);
+    }
+
+    /// <summary>国内の値段の刻み（日）。財は月の清算の後に 1 か月分をこの刻みで歩き、役務と労働は刻みの末の日に歩く。清算の買い手の先読みも同じ刻みで読む。</summary>
+    internal static int SpanDays(Coefficients c)
+    {
+        int h = c.PriceOnlyStepDays > 0 ? c.PriceOnlyStepDays : c.PriceFlowStepDays;
+        if (h < 1 || Calendar.DaysPerMonth % h != 0)
+            throw new System.InvalidOperationException($"PriceOnlyStepDays={h} は {Calendar.DaysPerMonth} の約数でない（旬は月をまたげない）");
+        return h;
+    }
+
+    /// <summary>州の財（役務でない全て。清算を通らない肉・電力・建造物・住居も）の値段を days 日進める。刻みは span 日（0 なら days を 1 回）。
+    /// 呼び手は Simulation.StepGoodsPrices＝月の清算が全部終わった後に 1 か月分を 1 回（1 国だけの道は月の締めの直後）。読む在庫・需要・産出・輸出は清算の後の物。
+    /// 供給の無い財が止まる値段に着いたら、残りの刻みは歩かない。</summary>
+    public static void StepGoods(Region region, Coefficients coef, int days = Calendar.DaysPerMonth, long[]? cost = null, int span = 0)
+    {
+        int h = span > 0 ? span : days;
+        var gk = new GoodsK(coef);   // 財の歩みの係数の写し（州ごとに 1 度）
+        long nSteps = 0, nClosedG = 0, nClosedP = 0, nStart = 0, nStartHi = 0, nPred = 0, nHard = 0, nNaN = 0, nStep1 = 0, nRun = 0, nSkip = 0, kGoodsD = 0;
+        bool insOn = Instruments.On;
+        if (cost is not null)
         {
             long deadM = 0;
             foreach (var mk in region.Markets) if (mk.LastDemand == 0.0 && mk.LastProduced == 0.0 && mk.Stock == 0.0) deadM++;
@@ -54,153 +202,42 @@ public static class MarketFlow
         }
         var live = region.EnsureLiveGoods();
         Prefetch(region, live);
-        long nAsleep = 0;
         foreach (var good in live)
         {
-            int gi = good.Id;
-            var m = region.Markets[gi];
-            if (!monthStart && m.FlowAsleep) { nAsleep++; continue; }
-            m.FlowAsleep = false;
+            if (good.Tier == GoodTier.Service) continue;
+            var m = region.Markets[good.Id];
             double totalDemand = m.LastDemand;
             if (totalDemand < Eps && m.LastProduced < Eps) continue;
-            nSteps++;
-
             m.TargetStock = TargetStockOf(coef, totalDemand);   // (1510) 目標＝需要×覆う月数（床を外した）・(1712) 開幕の解き（Simulation.SolveOpeningStockCredit）と同じ関数
-            if (insOn && monthStart) Instruments.ImcapCount(region, good);   // (1592) c181im 計器 imcap_s・(1902) c265pr 旧と新の供給（流れに輸入を読む・読まない）を計器が自分で数える
-
-            double pl = region.PriceLevel;
-            if (good.Tier == GoodTier.Service)
+            if (insOn) Instruments.ImcapCount(region, good);   // (1592) c181im 計器 imcap_s・(1902) c265pr 旧と新の供給（流れに輸入を読む・読まない）を計器が自分で数える
+            double rp = System.Math.Max(good.RefPrice * region.PriceLevel, Eps);
+            for (int left = days; left > 0; left -= h)
             {
-                double supply = SupplyOf(m.LastProduced, m.Stock, m.LastExport, totalDemand);   // (1592) c181im 役務は需要の側が D＝上限も D（役務は NonTradeable で清算が飛ばす＝LastExport は立たない）
-                double flow = (totalDemand - supply) / (totalDemand + supply + Eps);
-                double adj = coef.FlowAdjustSpeed * flow / div;
-                double wrp = good.RefPrice * pl;
-                if (Catalog.IsLaborGood(gi))
-                {
-                    double mwFloor = 0;
-                    if (minWage != MinimumWageLaw.None && MinimumWageFloor.Applies(minWage, gi))
-                    {
-                        mwFloor = MinimumWageFloor.AbsFloor(region, gi, wrp * effWageMax, minWage);
-                        if (cost is not null) cost[CostLedger.MinimumWageBasketScans] += region.Goods.Count + region.Producers.Count;
-                    }
-                    bool laborClosed = h > 1;   // 帯の床は置かない
-                    double P = m.Price, RW = m.ReservationWage;
-                    int run = 0;
-                    while (run < h)
-                    {
-                        run++;
-                        double target = P * (1 + adj);
-                        double rw = RW;
-                        if (!(rw > Eps)) rw = P;
-                        double rwSpeed = target >= rw ? coef.ReservationWageRisePerDay : coef.ReservationWageFallPerDay;
-                        rw = PoliticalQuantities.Toward(rw, target, rwSpeed);
-                        double want = System.Math.Max(target, rw);
-                        double p1 = want < wrp
-                            ? System.Math.Max(want, Eps)
-                            : SoftBandLn(want, wrp, lnFloorWage, lnCeilWage, k);
-                        bool free1 = laborClosed && run == 1 && want < wrp && !(mwFloor > 0 && p1 < mwFloor);
-                        if (mwFloor > 0 && p1 < mwFloor) p1 = mwFloor;
-                        bool still = Same(p1, P) && Same(rw, RW);
-                        P = p1; RW = rw;
-                        if (still) break;
-                        if (free1 && LaborClosed(P, RW, adj, h - 1, wrp, mwFloor, coef.ReservationWageRisePerDay, coef.ReservationWageFallPerDay, out double pL))
-                        {
-                            P = pL; RW = pL;
-                            nClosedL++;
-                            break;
-                        }
-                    }
-                    m.ReservationWage = RW;
-                    m.Price = P;
-                    if (insOn) Instruments.LwStep(region, gi, P, mwFloor);
-                    if (h == 1) nStep1++; else nLabor++;
-                    nRun += run; nSkip += h - run; kLabor++; kRunL += run;
-                }
-                else
-                {
-                    // 〔例外 ⑧ A133〕家事奉仕だけは財の側の広い帯（止まる所は供給 0 で参照の約 21.8 倍・下見の腕 10 種の最大は 9 倍＝その腕では帯は値段を止めていない）。買い手が全て家計で、値段が上がれば欲しい量が減る。供給 0 の役務の値段を決める形ができたら消す〈AI の推奨・確認待ち〉
-                    bool wide = gi == Catalog.DomesticServiceId;
-                    double lnFloorSvc = wide ? lnFloorGoods : lnFloorWage, lnCeilSvc = wide ? lnCeilGoods : lnCeilWage;
-                    bool closedSvc = h > 1 && lnFloorSvc > Eps && lnCeilSvc > Eps;
-                    double P0 = m.Price;
-                    if (closedSvc)
-                    {
-                        double t0 = BandT(P0, wrp, lnFloorSvc, lnCeilSvc, out _, out _);
-                        if (System.Math.Abs(t0) < InnerT)
-                        {
-                            double g1 = 1 + adj;
-                            double tp = BandT(P0 * DetMath.Pow(g1, h), wrp, lnFloorSvc, lnCeilSvc, out double lp, out _);
-                            if (g1 > 0 && System.Math.Abs(tp) < InnerT)
-                            {
-                                m.Price = wrp * DetMath.Exp(lp * SoftT(tp, k, h));
-                                nClosedS++;
-                                continue;
-                            }
-                            nPred++;
-                        }
-                        else if (MultiNationSim.TimeOn && double.IsNaN(t0)) nNaN++;
-                        else { nStart++; if (MultiNationSim.TimeOn) { nStartSvc++; if (t0 > 0) nStartHi++; } }
-                    }
-                    else if (h == 1) nStep1++;
-                    else nHard++;
-                    if (closedSvc && ServiceClosed(P0, wrp, adj, lnFloorSvc, lnCeilSvc, k, h, out double psc, coef.ServiceClosedMaxCurv))
-                    {
-                        m.Price = psc;
-                        nClosedS++;
-                        continue;
-                    }
-                    double P = P0;
-                    int run = 0;
-                    while (run < h)
-                    {
-                        run++;
-                        double p1 = SoftBandLn(P * (1 + adj), wrp, lnFloorSvc, lnCeilSvc, k);
-                        bool still = Same(p1, P);
-                        P = p1;
-                        if (still) break;
-                    }
-                    m.Price = P;
-                    nRun += run; nSkip += h - run; kSvcD++; kRunS += run;
-                }
-            }
-            else
-            {
-                m.Price = GoodsStep(gk, m.Price, totalDemand, m.LastProduced, m.Stock, m.LastExport, System.Math.Max(good.RefPrice * pl, Eps), h, out var walk);
-                if (walk.AtRest) m.FlowAsleep = true;
+                nSteps++;
+                m.Price = GoodsStep(gk, m.Price, totalDemand, m.LastProduced, m.Stock, m.LastExport, rp, h, out var walk);
+                bool daily = false;
                 switch (walk.Path)
                 {
-                    case GoodsPath.Closed: nClosedG++; continue;
-                    case GoodsPath.Pinned: nClosedP++; continue;
-                    case GoodsPath.Step1: nStep1++; break;
-                    case GoodsPath.Hard: nHard++; break;
-                    case GoodsPath.Pred: nPred++; break;
-                    case GoodsPath.NaN: nNaN++; break;
-                    case GoodsPath.High: nStart++; nStartHi++; break;
-                    default: nStart++; break;
+                    case GoodsPath.Closed: nClosedG++; break;
+                    case GoodsPath.Pinned: nClosedP++; break;
+                    case GoodsPath.Step1: nStep1++; daily = true; break;
+                    case GoodsPath.Hard: nHard++; daily = true; break;
+                    case GoodsPath.Pred: nPred++; daily = true; break;
+                    case GoodsPath.NaN: nNaN++; daily = true; break;
+                    case GoodsPath.High: nStart++; nStartHi++; daily = true; break;
+                    default: nStart++; daily = true; break;
                 }
-                nRun += walk.Run; nSkip += h - walk.Run; kGoodsD++; kRunG += walk.Run;
+                if (daily) { nRun += walk.Run; nSkip += h - walk.Run; kGoodsD++; }
+                if (walk.AtRest) break;
             }
         }
-        if (insOn) Instruments.PxStep(region, live.Length, nSteps, nAsleep, kLabor, nClosedS, kSvcD, nClosedG, nClosedP, kGoodsD, kRunL, kRunS, kRunG);
-        if (cost is not null) cost[CostLedger.PriceGoods] += live.Length - nAsleep;
-        if (cost is not null) { cost[CostLedger.PriceDailyRuns] += kRunG; cost[CostLedger.PriceDailyRunsSvc] += kRunL + kRunS; }   // 財と、役務・労働は 1 日の時間が違う＝2 行
+        if (insOn) Instruments.PxStep(region, nSteps, nSteps, 0, 0, 0, nClosedG, nClosedP, kGoodsD, 0, 0, nRun);
+        if (cost is not null) { cost[CostLedger.PriceGoods] += nSteps; cost[CostLedger.PriceDailyRuns] += nRun; }
         if (MultiNationSim.TimeOn)
         {
-            System.Threading.Interlocked.Add(ref CntGoodSteps, nSteps);
+            CountSteps(nSteps, nStart, nStartHi, nPred, nHard, nNaN, nStep1, nRun, nSkip);
             System.Threading.Interlocked.Add(ref CntClosedGoods, nClosedG);
-            System.Threading.Interlocked.Add(ref CntClosedService, nClosedS);
             System.Threading.Interlocked.Add(ref CntClosedPinned, nClosedP);
-            System.Threading.Interlocked.Add(ref CntDailyStartBand, nStart);
-            System.Threading.Interlocked.Add(ref CntDailyStartHigh, nStartHi);
-            System.Threading.Interlocked.Add(ref CntDailyStartService, nStartSvc);
-            System.Threading.Interlocked.Add(ref CntDailyPredBand, nPred);
-            System.Threading.Interlocked.Add(ref CntDailyLabor, nLabor);
-            System.Threading.Interlocked.Add(ref CntClosedLabor, nClosedL);
-            System.Threading.Interlocked.Add(ref CntDailyHardBand, nHard);
-            System.Threading.Interlocked.Add(ref CntDailyNaN, nNaN);
-            System.Threading.Interlocked.Add(ref CntDailyStep1, nStep1);
-            System.Threading.Interlocked.Add(ref CntDailyDaysRun, nRun);
-            System.Threading.Interlocked.Add(ref CntDailyDaysSkipped, nSkip);
         }
     }
 
@@ -248,7 +285,7 @@ public static class MarketFlow
         }
     }
 
-    /// <summary>1 つの州の 1 つの財の値段を h 日進めた値段（純関数＝市場を書かない）。国内の値段（StepDay）と、清算の買い手の先読みが同じこの 1 本を呼ぶ。
+    /// <summary>1 つの州の 1 つの財の値段を h 日進めた値段（純関数＝市場を書かない）。国内の値段（StepGoods）と、清算の買い手の先読みが同じこの 1 本を呼ぶ。
     /// 引数＝今の値段・前の月の需要・産出・在庫・輸出・基準の値段（参照×物価）・日数。在庫の目標は中で作る（TargetStockOf）。</summary>
     internal static double GoodsStep(in GoodsK c, double P0, double demand, double produced, double stock, double export, double rp, int h, out GoodsWalk walk)
     {
@@ -310,7 +347,7 @@ public static class MarketFlow
         return u;
     }
 
-    /// <summary>清算の買い手 1 行（州×財）の先読み：荷が着いた後、次の月末に売る時の値段を、国内の値段の歩みと同じ 1 本（GoodsLn）で求める。
+    /// <summary>清算の買い手 1 行（州×財）の先読み：荷が着いた後、次の月の締めで売る時の値段（清算の直後に StepGoods が書く値段）を、国内の値段の歩みと同じ 1 本（GoodsLn）で求める。
     /// 同じ行の中では値段・需要・産出・輸出が動かない＝先の値段は在庫だけの関数で、在庫が増えれば下がる。求めた組（在庫・先の値段）は払いに依らないので、行の間は使い回す。
     /// 市場を書かない。覚えは計算を減らすためだけの物で、答えは必ず本物の歩みで確かめる。</summary>
     internal sealed class Ahead
@@ -328,7 +365,7 @@ public static class MarketFlow
         /// <summary>行の始め：買い手の州の市場 m と基準の値段 rp（参照×物価）。</summary>
         internal void Begin(in GoodsK k, Market m, double rp)
         {
-            _k = k; _h = k.Coef.PriceOnlyStepDays > 0 ? k.Coef.PriceOnlyStepDays : k.Coef.PriceFlowStepDays;   // 国内の値段の刻み（Simulation.StepDayDaily と同じ読み）
+            _k = k; _h = SpanDays(k.Coef);
             _rp = System.Math.Max(rp, Eps); _u0 = DetMath.Log(System.Math.Max(m.Price, Eps) / _rp);
             _d = m.LastDemand; _q = m.LastProduced; _x = m.LastExport; _memN = 0;
         }
@@ -339,7 +376,7 @@ public static class MarketFlow
         private double LnAt(double stock)
         {
             double u = _u0; Calls++;
-            if (_d < Eps && _q < Eps) return u;   // 死んだ財は歩まない（StepDay と同じ判定）
+            if (_d < Eps && _q < Eps) return u;   // 死んだ財は歩まない（StepGoods と同じ判定）
             for (int left = Calendar.DaysPerMonth; left > 0; left -= _h)
             {
                 u = GoodsLn(_k, u, _d, _q, stock, _x, _rp, _h, out var walk); Steps += walk.Steps;
