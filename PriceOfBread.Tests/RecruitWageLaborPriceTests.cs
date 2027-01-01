@@ -139,7 +139,7 @@ public class RecruitWageLaborPriceTests
         c.MilitaryEnvelopeShare = new Share(1e9); c.MilitaryCadrePayRatio = 0.0;   // 給与の充足 1・幹部の給与 0（MilitaryTests の請求の番人の型）
         c.MaxSoldierFraction = new Share(1e-12);
         for (int d = 0; d < Calendar.DaysPerMonth - 1; d++) sim.StepDay();
-        sim.StepDayOpen(); sim.StepDayDaily();   // 30日目の日次（値段の歩）まで＝月の決算の請求の直前（単価の入力は日次で動く）
+        sim.StepDayOpen(); sim.StepDayDaily();   // 30日目の日次（役務と労働の値段の歩）まで＝月の決算の請求の直前（賃金は月末の日に動く・財の値段は前の月の終わりに歩いた物〔(2438)〕）
         var unit = new double[w.Regions.Count]; var size = new double[w.Regions.Count];
         for (int i = 0; i < w.Regions.Count; i++)
         {

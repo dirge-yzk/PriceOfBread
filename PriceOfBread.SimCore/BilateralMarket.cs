@@ -827,19 +827,19 @@ public sealed partial class InternationalMarket
             _volume[g] = 0;
             if (gd is null || gd.NonTradeable) continue;
 
-            double sum = 0, qty = 0; bool anyPrice = false;
+            bool anyPrice = false;
             for (int t = 0; t < tc; t++)
             {
                 if (!tr[t].linked) continue;
                 var mk0 = tr[t].r.Markets[g];
                 double lp0 = mk0.Price * exRate[tr[t].nation];
                 mktOf[t] = mk0; lpOf[t] = lp0;
-                if (lp0 > 1e-9) { double w0 = mk0.LastDemand + mk0.LastProduced; sum += lp0 * w0; qty += w0; anyPrice = true; }
+                if (lp0 > 1e-9) anyPrice = true;
             }
             if (!anyPrice) continue;   // つながる州に正の値段が 1 つも無い財は清算しない（量は問わない）
-            // (2355) c370pw 世界の値段の平均＝金建ての州の値段を、その州の需要＋産出で重くする（台帳 A133＝参照の値段の 0.1〜10 倍の切りは消した）。
-            // どの州も需要と産出が 0 の財は前の値のまま（割り算の守りはこの 1 つだけ）
-            if (qty > 0) _price[g] = sum / qty;
+            // (2355) c370pw 世界の値段の平均は、財の値段が歩いた後に取る（SetWorldPrices）＝いつ比べても州の値段と同じ時点。
+            // 〔(2438) ここから 2 行は行の数を保つ注：計器が行の番号を鍵に持つ〕
+            //
 
             double weightAdd = WeightMarginAdd(g);
             double Wg = Catalog.TransportWeight(g);
@@ -1347,7 +1347,7 @@ public sealed partial class InternationalMarket
         }
         Cost[CostLedger.ClearingKmCompose] += ks.NComp; Cost[CostLedger.ClearingKmRaw] += ks.NRaw;
         Cost[CostLedger.ClearingA1Eval] += nA1;
-        PrepNations(nations, i => nations[i].StepGoodsPrices()); Cost[CostLedger.ClearingA1Invalidate] += A1Invalidate(a1Pr, a1Tot);   // 写しはその月の清算だけが読む＝並べた生産者だけ 0 へ戻す。その前に、全ての財の清算が終わった盤で財の値段を 1 か月分歩かせる（財のループの途中で書くと、後の財が歩いた後の値段を読む）
+        PrepNations(nations, i => nations[i].StepGoodsPrices()); SetWorldPrices(tr, tc, exRate, goodById); Cost[CostLedger.ClearingA1Invalidate] += A1Invalidate(a1Pr, a1Tot);   // 写しはその月の清算だけが読む＝並べた生産者だけ 0 へ戻す。その前に、全ての財の清算が終わった盤で財の値段を 1 か月分歩かせる（財のループの途中で書くと、後の財が歩いた後の値段を読む）
         if (Instruments.On) Instruments.CearnImportPayRegion(null); ts?.End(Cost[CostLedger.ClearingRows]); if (dip is not null) dip.CumulativeFxResidual += fxIntended;
         for (int i = 0; i < nn; i++)
         {
@@ -1491,5 +1491,24 @@ public sealed partial class InternationalMarket
             if (st is null) return;
             if (isGeo[a]) Array.Clear(st, o, n); else for (int q = 0; q < ng; q++) st[o + gch[q]] = 0;
         });
+    }
+
+    /// <summary>(2355)・(2438) 世界の値段の平均＝道のつながる州の金建ての値段を、その州の需要＋産出で重くする（台帳 A133＝切りは置かない）。財の値段が歩いた後に取る＝州の値段と同じ時点。
+    /// どの州も需要と産出が 0 の財は前の値のまま（割り算の守りはこの 1 つだけ）。足す順は州の並び。</summary>
+    private void SetWorldPrices(TrEntry[] tr, int tc, double[] exRate, Good?[] goodById)
+    {
+        int gc = _price.Length; var sum = new double[gc]; var qty = new double[gc];
+        for (int t = 0; t < tc; t++)
+        {
+            if (!tr[t].linked) continue;
+            var ms = tr[t].r.Markets; double fx = exRate[tr[t].nation];
+            for (int g = 0; g < gc; g++)
+            {
+                if (goodById[g] is not { NonTradeable: false }) continue;
+                var m = ms[g]; double lp = m.Price * fx;
+                if (lp > 1e-9) { double w = m.LastDemand + m.LastProduced; sum[g] += lp * w; qty[g] += w; }
+            }
+        }
+        for (int g = 0; g < gc; g++) if (qty[g] > 0) _price[g] = sum[g] / qty[g];
     }
 }
