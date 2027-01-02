@@ -279,7 +279,7 @@ public static partial class Instruments
     internal const string DeadsumHeaderText = "year\tnation\tregionMonths\tdeadMonths\tevalMonths\tfamineK\tfamDead\tfamNoSeller\tfamNoOther\tfamCheapAvg\tfamCheapMin\tfamCheapStuck\tfamBoth\tfamAnyBoth\tunmet\tunmetDead\tunmetCheapAvg\tunmetCheapStuck\tunmetBoth\tunmetAnyBoth\tdeadShort\tauditDeals\tauditBad\tfamCheapStaple\tfamTook\tfamTookCheapAvg\tfamTookCheapStaple\tfamTookPaidStaple\tfamSecondStaple\tfamPayAvg\tfamPayStaple\tfamNoStaple\toctRegions\toctDead";
     static bool DrWanted => Wants("deadrice_s") || Wants("deaddraw_s") || Wants("deadsecond_s") || Wants("deadsum_s");
     static readonly ConditionalWeakTable<InternationalMarket, InternationalMarket.DrAcc> DrAccs = new();
-    static readonly ConditionalWeakTable<Region, StrongBox<double>> DrFamines = new();
+    static readonly ConditionalWeakTable<Region, double[]> DrFamines = new();
     sealed class DrSink { public System.IO.StreamWriter? WDead, WDraw, WSec, WSum; }
     static readonly ConditionalWeakTable<MultiNationSim, DrSink> DrSinks = new();
     internal static string DrName(World w) => NameOf(w);
@@ -290,8 +290,8 @@ public static partial class Instruments
     internal static InternationalMarket.DrAcc? DrSnapshot(InternationalMarket m) => DrAccs.TryGetValue(m, out var a) ? a : null;
 
     /// <summary>飢えの死（千人）：その月の人口の歩の中から州へ足し、その月の清算の頭で取り出す（食べた月と清算の月が同じ）。</summary>
-    internal static void DrFamine(World w, Region r, double d) { if (!w.WarmupFrozen && DrWanted) DrFamines.GetValue(r, _ => new StrongBox<double>()).Value += d; }
-    internal static double DrFamineTake(Region r) { if (!DrFamines.TryGetValue(r, out var b)) return 0; double v = b.Value; b.Value = 0; return v; }
+    internal static void DrFamine(World w, Region r, double d) { if (!w.WarmupFrozen && DrWanted) DrFamines.GetValue(r, _ => new double[1])[0] += d; }
+    internal static double DrFamineTake(Region r) { if (!DrFamines.TryGetValue(r, out var b)) return 0; double v = b[0]; b[0] = 0; return v; }
 
     static void DeadriceTable(MultiNationSim sim, ulong seed, int q)
     {
