@@ -1,0 +1,4 @@
+part=R rc=1 sec=682 {'Passed': 3625, 'Failed': 3, 'NotExecuted': 5}
+PriceOfBread.Tests.CalendarTests.量の換算は暦の関数を通す_裸の換算は宣言した数まで	裸の時間換算が宣言より多いファイル：MarketFlow.cs 1（宣言 0）。率・流れの換算は Calendar.PerYearToPerMonth ほかの名前のある関数を通すこと： SelfPlay.cs: double outQ = (w.NominalGdpPerMonth * Calendar.MonthsPerQuarter).Value; SelfPlay.cs: int within = 0; foreach (var fq in t.FlipQuarters) if (q - fq <= Calendar.QuartersPerYear * 10) within++; Mul
+PriceOfBread.Tests.Dq1612FastPathTests.開戦した直後の国の輪は新しい交戦の組を見て宥和を押さない	前提が崩れた：米が弱小・仏と日が同じ束
+PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ	値 210.90800899871476
