@@ -1,0 +1,81 @@
+# 死んだ米の市場の計器（probe/deadrice・main へは入れない）の種 1〜10・全期間。登録＝measurements/probe_deadrice/readplan.md。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: ra, sha: 820fd3df9ffc2992325add699722a118726365f0, s0: 1, n: 5}
+          - {name: rb, sha: 820fd3df9ffc2992325add699722a118726365f0, s0: 6, n: 5}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          S0: ${{ matrix.s0 }}
+          N: ${{ matrix.n }}
+        run: |
+          mkdir -p res ins
+          python3 - <<'PATCH' || { echo "報告の書き換えが当たらない" > res/${NAME}_error.txt; exit 0; }
+          p = 'PriceOfBread.SimCore/SelfPlay.cs'; b = open(p, 'rb').read().decode('utf-8'); x = 'int totalAnom = results.Sum(r => r.Anomalies.Count);'
+          assert b.count(x) == 1; b = b.replace(x, x + ' foreach (var ra in results) foreach (var xa in ra.Anomalies) System.Console.WriteLine($"異常の行 seed{ra.Seed} {xa}");')
+          open(p, 'wb').write(b.encode('utf-8'))
+          PATCH
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          rc=0; t0=$(date +%s)
+          export POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=deadrice_s,deaddraw_s,deadsecond_s,deadsum_s,popyear_s,tsreg_s
+          (cd PriceOfBread.Runner && POB_COST_OUT=$PWD/../res/${NAME}_cost.txt POB_INSTRUMENTS=$PWD/../ins dotnet run -c Release --no-build -- selfplay-batch $N - 3 $S0 668) > b.txt 2> err.txt || rc=$?
+          cp b.txt res/${NAME}_b.txt
+          { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD)"; tail -5 err.txt; (cd ins && sha256sum *.tsv); } > res/${NAME}_info.txt
+          tar czf - -C ins . | split -b 45m - res/${NAME}_ins.tgz.
+          du -b res/* >> res/${NAME}_info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [batch]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
