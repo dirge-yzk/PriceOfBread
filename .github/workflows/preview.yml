@@ -1,0 +1,172 @@
+# 水の値段の直し（fx/waterprice）の全試験と壊しと 20 種 2 本。ca〜cd＝鉄だけ（丙）・da〜dd＝鉄＋値段（丁′）・bs＝枝を切った所の種 1・2（手元の基線と合うかだけを見る）。登録＝measurements/fx_waterprice_20270102_prereg.txt。採否は手元の読み手で見る。
+name: preview
+on:
+  push:
+    branches: ['pv/**']
+permissions:
+  contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [H1, H2, I1, I2, T1, T2, R, UI]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: test
+        shell: bash
+        run: |
+          mkdir -p out
+          P=PriceOfBread.Tests
+          F=""
+          if [ "${{ matrix.part }}" = UI ]; then
+            P=PriceOfBread.Tests.Ui
+          else
+            . scripts/instruments/suite/filters.sh
+            F="$(split_filter ${{ matrix.part }})"
+          fi
+          t0=$(date +%s)
+          rc=0
+          if [ -n "$F" ]; then
+            dotnet test $P -c Release --filter "$F" --logger "trx;LogFileName=t.trx" --results-directory out/trx > out/log.txt 2>&1 || rc=$?
+          else
+            dotnet test $P -c Release --logger "trx;LogFileName=t.trx" --results-directory out/trx > out/log.txt 2>&1 || rc=$?
+          fi
+          t1=$(date +%s)
+          mkdir -p res
+          PART=${{ matrix.part }} RC=$rc SEC=$((t1-t0)) python3 - <<'PY'
+          import os, glob, collections
+          import xml.etree.ElementTree as ET
+          ns = '{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}'
+          part = os.environ['PART']
+          c = collections.Counter(); bad = []
+          for p in glob.glob('out/trx/**/*.trx', recursive=True):
+              for r in ET.parse(p).getroot().iter(ns + 'UnitTestResult'):
+                  c[r.get('outcome')] += 1
+                  if r.get('outcome') == 'Failed':
+                      m = r.find('.//' + ns + 'Message')
+                      bad.append(r.get('testName') + '\t' + ((m.text or '') if m is not None else '').replace('\n', ' ')[:300])
+          with open(f'res/tests_{part}.txt', 'w', encoding='utf-8') as f:
+              f.write(f"part={part} rc={os.environ['RC']} sec={os.environ['SEC']} {dict(c)}\n")
+              f.write('\n'.join(sorted(bad)) + '\n')
+              if not c:
+                  f.write(open('out/log.txt', encoding='utf-8', errors='replace').read()[-4000:])
+          PY
+          head -1 res/tests_${{ matrix.part }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.part }}
+          path: res/
+          retention-days: 7
+  batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: ca, sha: c0fb17759bfc22aba00bf3a08c7fba4c2147e5b1, s0: 1, n: 5}
+          - {name: da, sha: 7630f437ba8ccb7812433d088a51dc55ae8e1763, s0: 1, n: 5}
+          - {name: cb, sha: c0fb17759bfc22aba00bf3a08c7fba4c2147e5b1, s0: 6, n: 5}
+          - {name: db, sha: 7630f437ba8ccb7812433d088a51dc55ae8e1763, s0: 6, n: 5}
+          - {name: cc, sha: c0fb17759bfc22aba00bf3a08c7fba4c2147e5b1, s0: 11, n: 5}
+          - {name: dc, sha: 7630f437ba8ccb7812433d088a51dc55ae8e1763, s0: 11, n: 5}
+          - {name: cd, sha: c0fb17759bfc22aba00bf3a08c7fba4c2147e5b1, s0: 16, n: 5}
+          - {name: dd, sha: 7630f437ba8ccb7812433d088a51dc55ae8e1763, s0: 16, n: 5}
+          - {name: bs, sha: 14aba061725939e66055f434d69059606819be67, s0: 1, n: 2}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: seeds
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          S0: ${{ matrix.s0 }}
+          N: ${{ matrix.n }}
+        run: |
+          mkdir -p res ins
+          python3 - <<'PATCH' || { echo "報告の書き換えが当たらない" > res/${NAME}_error.txt; exit 0; }
+          p = 'PriceOfBread.SimCore/SelfPlay.cs'; b = open(p, 'rb').read().decode('utf-8'); x = 'int totalAnom = results.Sum(r => r.Anomalies.Count);'
+          assert b.count(x) == 1; b = b.replace(x, x + ' foreach (var ra in results) foreach (var xa in ra.Anomalies) System.Console.WriteLine($"異常の行 seed{ra.Seed} {xa}");')
+          open(p, 'wb').write(b.encode('utf-8'))
+          PATCH
+          dotnet build PriceOfBread.Runner -c Release -v q > build.txt 2>&1 || { tail -30 build.txt > res/${NAME}_error.txt; exit 0; }
+          rc=0; t0=$(date +%s)
+          export POB_INSTRUMENTS_NATIONS='清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ' POB_INSTRUMENTS_TABLES=sellr_s,prodcap_s,cearn_s,region_s,fiscal_s,epi_s,popyear_s,nationgood_s
+          (cd PriceOfBread.Runner && POB_COST_OUT=$PWD/../res/${NAME}_cost.txt POB_INSTRUMENTS=$PWD/../ins dotnet run -c Release --no-build -- selfplay-batch $N - 3 $S0 668) > b.txt 2> err.txt || rc=$?
+          cp b.txt res/${NAME}_b.txt
+          { echo "rc=$rc sec=$(($(date +%s)-t0)) head=$(git rev-parse HEAD)"; tail -5 err.txt; (cd ins && sha256sum *.tsv); } > res/${NAME}_info.txt
+          git fetch -q --depth 1 origin 12f1ace650d07ddfd2d12f66f57e3d3f8ac3b37d && git show FETCH_HEAD:measurements/fx_waterprice_20270102_read.py > fold.py
+          python3 -I -X utf8 fold.py fold $PWD/ins $S0 $((S0+N-1)) res/${NAME}_fold.json > res/${NAME}_fold.txt 2>&1 || true
+          mkdir -p cut && cp ins/fiscal_s* ins/epi_s* ins/popyear_s* ins/nationgood_s* cut/
+          for f in ins/sellr_s* ins/prodcap_s*; do (head -1 $f; LC_ALL=C.UTF-8 grep -aP '\t(上下水道|セメント|鋼|鉄|粘土|石炭|建造物|住居|労働力|高度労働力)\t' $f || true) > cut/$(basename $f); done
+          tar czf - -C cut . | split -b 45m - res/${NAME}_ins.tgz.
+          du -b res/* >> res/${NAME}_info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.name }}
+          path: res/
+          retention-days: 7
+  mut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 12f1ace650d07ddfd2d12f66f57e3d3f8ac3b37d
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: mutants
+        shell: bash
+        run: |
+          mkdir -p res m
+          python3 -I -X utf8 scripts/instruments/fxwaterprice/mut_waterprice.py $PWD $PWD/m n0,m9 > res/mut_first.txt 2>&1 || echo "rc=$?" >> res/mut_first.txt
+          python3 -I -X utf8 scripts/instruments/fxwaterprice/mut_waterprice.py $PWD $PWD/m all > res/mut_all.txt 2>&1 || echo "rc=$?" >> res/mut_all.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-mut
+          path: res/
+          retention-days: 7
+  gather:
+    needs: [tests, batch, mut]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+          merge-multiple: true
+      - name: push results
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd res
+          echo "src=$SRC sha=$SHA run=${{ github.run_id }}" > run.txt
+          git init -q -b out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -q -m "preview results: $SRC $SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/pv-out/${SRC#pv/}"
